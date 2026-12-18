@@ -2523,6 +2523,7 @@ const Settings: React.FC = () => {
         {/* 外观救急入口统一放在设置顶部，无需进入已被错误 CSS 遮住的聊天或日记。 */}
         {(!entry || section === 'appearance') && <SettingsSection
             title="外观急救"
+            displayTitle={t('appearanceSettings')}
             badge={hasJournalAppearanceOverride
                 ? <span className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold shrink-0">日记美化已启用</span>
                 : undefined}
