@@ -1,5 +1,6 @@
 import BackupProgressDialog from '../components/settings/BackupProgressDialog';
 import LanguageSettings from '../components/settings/LanguageSettings';
+import { useLanguage } from '../context/LanguageContext';
 import DatabaseRescue from '../components/DatabaseRescue';
 import { isLargeValueReadError } from '../utils/indexedDbRead';
 import type { RescueExportOptions } from '../utils/userSpaceBackup';
