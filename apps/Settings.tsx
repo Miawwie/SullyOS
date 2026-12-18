@@ -2507,7 +2507,7 @@ const Settings: React.FC = () => {
         <div className="flex items-center px-4 py-3">
         <div className="flex items-center gap-2 w-full">
             <BackButton onClick={closeApp} className="text-slate-600" />
-            <h1 className="text-xl font-medium text-slate-700 tracking-wide">系统设置</h1>
+            <h1 className="text-xl font-medium text-slate-700 tracking-wide">{t('systemSettings')}</h1>
         </div>
         </div>
       </div>}
