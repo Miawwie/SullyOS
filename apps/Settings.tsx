@@ -621,6 +621,7 @@ function PresetNameButton({ onHold, onClick, ...props }: React.ComponentProps<'b
 
 
 const Settings: React.FC = () => {
+  const { t } = useLanguage();
   const backupClockStart = useRef(0);
   const floating = React.useContext(FloatingSettingsContext);
   const entry = floating?.entry;
