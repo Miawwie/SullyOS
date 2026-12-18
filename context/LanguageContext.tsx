@@ -27,6 +27,7 @@ const translations = {
     success: 'Berhasil',
     error: 'Terjadi kesalahan',
     networkError: 'Koneksi jaringan gagal',
+    systemSettings: 'Pengaturan Sistem',
   },
 
   en: {
@@ -47,6 +48,7 @@ const translations = {
     success: 'Success',
     error: 'An error occurred',
     networkError: 'Network connection failed',
+    systemSettings: 'System Settings',
   },
 
   zh: {
@@ -67,6 +69,7 @@ const translations = {
     success: '成功',
     error: '发生错误',
     networkError: '网络连接失败',
+    systemSettings: '系统设置',
   },
 } as const;
 
