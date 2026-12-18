@@ -19,6 +19,7 @@ import AmsgOwnerConflictNotice from './components/AmsgOwnerConflictNotice';
 import AmsgRescueAlert from './components/AmsgRescueAlert';
 import { isIOSStandaloneWebApp } from './utils/iosStandalone';
 import { installDevDebugLifecycleCapture } from './utils/devDebug';
+import { LanguageProvider } from './context/LanguageContext';
 
 const App: React.FC = () => {
   React.useEffect(() => {
@@ -44,6 +45,7 @@ const App: React.FC = () => {
           className={`${useAbsoluteShell ? 'absolute' : 'fixed'} inset-0 w-full h-full z-0 bg-transparent`}
           style={{ transform: 'translateZ(0)' }}
         >
+         <LanguageProvider>
           <OSProvider>
             <ContractActivityProvider>
               <MusicProvider>
@@ -60,6 +62,7 @@ const App: React.FC = () => {
             <UserSpaceNotice />
             <RemoteVectorUpgradeNotice />
           </OSProvider>
+         </LanguageProvider>
         </div>
       </div>
       <BuildBadge />
