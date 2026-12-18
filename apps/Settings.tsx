@@ -193,6 +193,7 @@ const formatBackupBytes = (bytes: number): string => {
 const SettingsSection: React.FC<{
     icon: React.ReactNode;
     title: string;
+    displayTitle?: string;
     badge?: React.ReactNode;
     actions?: React.ReactNode;
     sectionProps?: Record<string, any>;
@@ -200,7 +201,7 @@ const SettingsSection: React.FC<{
     onFocusRequest?: (detail?: string) => void;
     onServiceFocus?: (target: string, provider?: string) => void;
     children: React.ReactNode;
-}> = ({ icon, title, badge, actions, sectionProps, onFocusRequest, onServiceFocus, children }) => {
+}> = ({ icon, title, displayTitle, badge, actions, sectionProps, onFocusRequest, onServiceFocus, children }) => {
     const floating = React.useContext(FloatingSettingsContext);
     const guideStep = useFirstUseGuideStep();
     const [open, setOpen] = useState(() => title === 'API 配置' && guideStep === 0);
@@ -254,7 +255,7 @@ const SettingsSection: React.FC<{
             <div className={`flex items-center justify-between gap-2 ${open ? 'mb-4' : ''}`}>
                 <button type="button" onClick={() => setOpen(v => !v)} className="flex items-center gap-2 flex-1 min-w-0 text-left">
                     {icon}
-                    <h2 className="text-sm font-semibold text-slate-600 tracking-wider">{title}</h2>
+                    <h2 className="text-sm font-semibold text-slate-600 tracking-wider">{displayTitle ?? title}</h2>
                     {badge}
                     {/* 展开箭头和「主动消息 2.0」的跳转箭头都靠行尾，位置一致，形状区分原地展开和进入新页 */}
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className={`ml-auto w-3 h-3 text-slate-300 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}>
