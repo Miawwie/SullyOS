@@ -1,4 +1,5 @@
 import BackupProgressDialog from '../components/settings/BackupProgressDialog';
+import LanguageSettings from '../components/settings/LanguageSettings';
 import DatabaseRescue from '../components/DatabaseRescue';
 import { isLargeValueReadError } from '../utils/indexedDbRead';
 import type { RescueExportOptions } from '../utils/userSpaceBackup';
@@ -2472,6 +2473,11 @@ const Settings: React.FC = () => {
 
   return (
     <div className="sully-system-ui h-full w-full bg-[#f3f4f8] flex flex-col font-light relative isolate">
+        {!floating && (
+  <div className="px-5 pt-5">
+    <LanguageSettings />
+  </div>
+)}
 
       {/* GLOBAL PROGRESS OVERLAY */}
       {sysOperation.status === 'processing' && (
