@@ -91,51 +91,51 @@ export const Icons: Record<string, React.FC<{ className?: string }>> = {
 };
 
 export const INSTALLED_APPS: AppConfig[] = [
-  { id: AppID.Character, name: '神经链接', icon: 'Character', color: 'indigo' },
-  { id: AppID.MemoryPalace, name: '记忆宫殿', icon: 'MemoryPalace', color: 'violet' },
+  { id: AppID.Character, name: 'Character', icon: 'Character', color: 'indigo' },
+  { id: AppID.MemoryPalace, name: 'MemoryPalace', icon: 'MemoryPalace', color: 'violet' },
   { id: AppID.Chat, name: 'Message', icon: 'Chat', color: 'green' },
-  { id: AppID.Call, name: '电话', icon: 'Call', color: 'emerald' },
-  { id: AppID.Companion, name: '同行', icon: 'Companion', color: 'emerald' },
-  { id: AppID.GroupChat, name: '群聊', icon: 'GroupChat', color: 'violet' },
-  { id: AppID.Room, name: '小小窝', icon: 'Room', color: 'rose' },
+  { id: AppID.Call, name: 'Call', icon: 'Call', color: 'emerald' },
+  { id: AppID.Companion, name: 'Companion', icon: 'Companion', color: 'emerald' },
+  { id: AppID.GroupChat, name: 'GroupChat', icon: 'GroupChat', color: 'violet' },
+  { id: AppID.Room, name: 'Room', icon: 'Room', color: 'rose' },
   // 家园不再做独立桌面图标，改从「小小窝 · 像素家园」里进入（openApp(AppID.WorldHome) 仍可渲染）
   // { id: AppID.WorldHome, name: '家园', icon: 'WorldHome', color: 'emerald' },
-  { id: AppID.CheckPhone, name: '查手机', icon: 'CheckPhone', color: 'slate' },
-  { id: AppID.DesktopPet, name: '随行桌宠', icon: 'DesktopPet', color: 'amber' },
-  { id: AppID.FriendFeed, name: '哔哔', icon: 'FriendFeed', color: 'emerald' },
+  { id: AppID.CheckPhone, name: 'CheckPhone', icon: 'CheckPhone', color: 'slate' },
+  { id: AppID.DesktopPet, name: 'DesktopPet', icon: 'DesktopPet', color: 'amber' },
+  { id: AppID.FriendFeed, name: 'FriendFeed', icon: 'FriendFeed', color: 'emerald' },
   // { id: AppID.Browser, name: '浏览器', icon: 'Browser', color: 'blue' }, // Hidden
-  { id: AppID.Date, name: '见面', icon: 'Date', color: 'pink' },
-  { id: AppID.User, name: '档案', icon: 'User', color: 'blue' },
-  { id: AppID.LifeRecord, name: '生活记录', icon: 'LifeRecord', color: 'emerald' },
-  { id: AppID.Bank, name: '存钱罐', icon: 'Bank', color: 'lime' }, // Hidden
-  { id: AppID.Journal, name: '交换日记', icon: 'Journal', color: 'amber' },
+  { id: AppID.Date, name: 'Date', icon: 'Date', color: 'pink' },
+  { id: AppID.User, name: 'User', icon: 'User', color: 'blue' },
+  { id: AppID.LifeRecord, name: 'LifeRecord', icon: 'LifeRecord', color: 'emerald' },
+  { id: AppID.Bank, name: 'Bank', icon: 'Bank', color: 'lime' }, // Hidden
+  { id: AppID.Journal, name: 'Journal', icon: 'Journal', color: 'amber' },
   // { id: AppID.Handbook, name: '手账', icon: 'Handbook', color: 'fuchsia' }, // Hidden temporarily, pending update
   { id: AppID.Social, name: 'Spark', icon: 'Social', color: 'red' },
-  { id: AppID.Study, name: '自习室', icon: 'Study', color: 'emerald' },
+  { id: AppID.Study, name: 'Study', icon: 'Study', color: 'emerald' },
   { id: AppID.Game, name: 'TRPG', icon: 'Game', color: 'orange' },
-  { id: AppID.Novel, name: '笔友会', icon: 'Novel', color: 'amber' },
-  { id: AppID.Songwriting, name: '写歌', icon: 'Songwriting', color: 'fuchsia' },
-  { id: AppID.VRWorld, name: '彼方', icon: 'VRWorld', color: 'indigo' },
-  { id: AppID.Schedule, name: '时光契约', icon: 'Schedule', color: 'cyan' },
-  { id: AppID.Worldbook, name: '世界书', icon: 'Worldbook', color: 'indigo' },
-  { id: AppID.HotNews, name: '热点', icon: 'HotNews', color: 'red' },
-  { id: AppID.FAQ, name: '使用帮助', icon: 'FAQ', color: 'indigo' },
-  { id: AppID.Gallery, name: '相册', icon: 'Gallery', color: 'orange' },
+  { id: AppID.Novel, name: 'Novel', icon: 'Novel', color: 'amber' },
+  { id: AppID.Songwriting, name: 'Songwriting', icon: 'Songwriting', color: 'fuchsia' },
+  { id: AppID.VRWorld, name: 'VRWorld', icon: 'VRWorld', color: 'indigo' },
+  { id: AppID.Schedule, name: 'Schedule', icon: 'Schedule', color: 'cyan' },
+  { id: AppID.Worldbook, name: 'Worldbook', icon: 'Worldbook', color: 'indigo' },
+  { id: AppID.HotNews, name: 'HotNews', icon: 'HotNews', color: 'red' },
+  { id: AppID.FAQ, name: 'FAQ', icon: 'FAQ', color: 'indigo' },
+  { id: AppID.Gallery, name: 'Gallery', icon: 'Gallery', color: 'orange' },
   // iOS 包不带小红书，两个 App 不进桌面（docs/ios-package.md）；openApp 里另有一道闸。
   ...(packageHas('xiaohongshu') ? [
-    { id: AppID.XhsFreeRoam, name: '自由活动', icon: 'XhsFreeRoam', color: 'rose' },
-    { id: AppID.XhsStock, name: '小红书图库', icon: 'XhsStock', color: 'red' },
+    { id: AppID.XhsFreeRoam, name: 'XhsFreeRoam', icon: 'XhsFreeRoam', color: 'rose' },
+    { id: AppID.XhsStock, name: 'XhsStock', icon: 'XhsStock', color: 'red' },
   ] : []),
-  { id: AppID.Appearance, name: '外观', icon: 'Appearance', color: 'slate' },
-  { id: AppID.Settings, name: '设置', icon: 'Settings', color: 'slate' },
-  { id: AppID.Guidebook, name: '攻略本', icon: 'Guidebook', color: 'slate' },
-  { id: AppID.LifeSim, name: '都市人生', icon: 'LifeSim', color: 'purple' },
-  { id: AppID.SpecialMoments, name: '特别时光', icon: 'SpecialMoments', color: 'pink' },
-  { id: AppID.Music, name: '音乐', icon: 'Music', color: 'rose' },
+  { id: AppID.Appearance, name: 'Appearance', icon: 'Appearance', color: 'slate' },
+  { id: AppID.Settings, name: 'Settings', icon: 'Settings', color: 'slate' },
+  { id: AppID.Guidebook, name: 'Guidebook', icon: 'Guidebook', color: 'slate' },
+  { id: AppID.LifeSim, name: 'LifeSim', icon: 'LifeSim', color: 'purple' },
+  { id: AppID.SpecialMoments, name: 'SpecialMoments', icon: 'SpecialMoments', color: 'pink' },
+  { id: AppID.Music, name: 'Music', icon: 'Music', color: 'rose' },
   // 新 App 接在末尾：没整理过、也没存过图标顺序的桌面按这份顺序排，插在中间会让后面的图标全挪一格
-  { id: AppID.AppManager, name: '应用管理', icon: 'AppManager', color: 'slate' },
-  { id: AppID.CharCreatorDev, name: '捏脸·开发', icon: 'CharCreatorDev', color: 'amber' }, // 仅开发模式显示（Launcher 过滤）
-  { id: AppID.SpaceManager, name: '空间管家', icon: 'SpaceManager', color: 'violet' },
+  { id: AppID.AppManager, name: 'AppManager', icon: 'AppManager', color: 'slate' },
+  { id: AppID.CharCreatorDev, name: 'CharCreatorDev', icon: 'CharCreatorDev', color: 'amber' }, // 仅开发模式显示（Launcher 过滤）
+  { id: AppID.SpaceManager, name: 'SpaceManager', icon: 'SpaceManager', color: 'violet' },
   // { id: AppID.QQBridge, name: 'QQ 桥', icon: 'QQBridge', color: 'sky' }, // Hidden temporarily
 ];
 
