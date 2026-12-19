@@ -16,7 +16,7 @@ const pending = Object.entries(newKeys).filter(([k]) => !dict.langs.id.entries.h
 if (!pending.length) { console.log('Nothing to translate.'); process.exit(0); }
 
 const ph = (s) => (String(s).match(/\{[A-Za-z0-9_]+\}/g) || []).sort().join(',');
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
 
 const PROMPT = `You translate UI strings of a React app called "Sully OS" from Simplified Chinese into Indonesian (id) and English (en).
 Rules:
