@@ -36,6 +36,7 @@ const App: React.FC = () => {
     : { height: 'var(--app-height, 100lvh)', minHeight: 'var(--app-height, 100lvh)' };
 
   return (
+    <LanguageProvider>
     <>
       <div
         className={shellClassName}
@@ -45,7 +46,6 @@ const App: React.FC = () => {
           className={`${useAbsoluteShell ? 'absolute' : 'fixed'} inset-0 w-full h-full z-0 bg-transparent`}
           style={{ transform: 'translateZ(0)' }}
         >
-         <LanguageProvider>
           <OSProvider>
             <ContractActivityProvider>
               <MusicProvider>
@@ -62,7 +62,6 @@ const App: React.FC = () => {
             <UserSpaceNotice />
             <RemoteVectorUpgradeNotice />
           </OSProvider>
-         </LanguageProvider>
         </div>
       </div>
       <BuildBadge />
@@ -74,6 +73,7 @@ const App: React.FC = () => {
       {/* 救援模式安全警告：全局只挂这一处，自己进浏览器顶层盖住一切。 */}
       <AmsgRescueAlert />
     </>
+   </LanguageProvider>
   );
 };
 
