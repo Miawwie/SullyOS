@@ -10,6 +10,7 @@ import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidget
 import { useWidgetCharacter } from '../widgetData';
 import { useOpenCharacterApp, useRoomTodo } from '../widgetData/life';
 import type { WidgetRoomTodoItem } from '../../../utils/launcherWidgetData/life';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'roomTodo';
 
@@ -22,6 +23,7 @@ const TodoRow = ({ item, accent }: { item: WidgetRoomTodoItem; accent?: string }
 );
 
 const RoomTodoWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openCharApp = useOpenCharacterApp();
@@ -31,10 +33,10 @@ const RoomTodoWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 <WidgetAvatar char={null} className="w-10 h-10 text-base" />
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -42,7 +44,7 @@ const RoomTodoWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
     const done = items?.filter(item => item.done).length || 0;
     const open = () => openCharApp(char.id, AppID.Room);
     const list = items === null
-        ? <WidgetPlaceholder>TA 今天还没列待办</WidgetPlaceholder>
+        ? <WidgetPlaceholder>{t('auto_37fe28d7')}</WidgetPlaceholder>
         : items && <span className="flex-1 min-w-0 min-h-0 flex flex-col justify-center gap-1.5">{items.slice(0, 4).map((item, index) => <TodoRow key={index} item={item} accent={accent} />)}</span>;
     const progress = items && <span className="sully-widget-value shrink-0 text-[11px] font-bold tabular-nums opacity-65">{done}/{items.length}</span>;
 
@@ -50,7 +52,7 @@ const RoomTodoWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
         return (
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex gap-4 p-3.5">
                 <span className="shrink-0 w-[30%] flex flex-col">
-                    <WidgetAppHeader app={AppID.Room} title="今日待办" />
+                    <WidgetAppHeader app={AppID.Room} title={t('auto_35eb97be')} />
                     <span className="flex-1" />
                     <WidgetAvatar char={char} className="w-10 h-10 text-base" />
                     <span className="sully-widget-title block mt-1.5 truncate text-[13px] font-bold">{char.name}</span>
@@ -63,7 +65,7 @@ const RoomTodoWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
 
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col gap-1.5 p-3.5">
-            <WidgetAppHeader app={AppID.Room} title={`${char.name} 的待办`} right={progress} />
+            <WidgetAppHeader app={AppID.Room} title={t('auto_6029cf84').split('{name}').join(String(char.name))} right={progress} />
             {list}
         </WidgetCard>
     );

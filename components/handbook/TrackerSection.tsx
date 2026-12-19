@@ -18,6 +18,7 @@ import CalendarView from './CalendarView';
 import TrackerEntrySheet from './TrackerEntrySheet';
 import { PAPER_TONES, SERIF_STACK, CUTE_STACK, WashiTape } from './paper';
 import { ScatteredStickers } from './stickers';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     tracker: Tracker;
@@ -25,6 +26,7 @@ interface Props {
 }
 
 const TrackerSection: React.FC<Props> = ({ tracker, onAddToast }) => {
+  const { t } = useLanguage();
     const [entries, setEntries] = useState<TrackerEntry[]>([]);
     const [loading, setLoading] = useState(true);
     const [openDate, setOpenDate] = useState<string | null>(null);
@@ -153,9 +155,7 @@ const TrackerSection: React.FC<Props> = ({ tracker, onAddToast }) => {
                 <div
                     className="text-center py-10 text-sm"
                     style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-                >
-                    翻开中…
-                </div>
+                >{t('auto_64eb5aa9')}</div>
             ) : (
                 <div
                     className="mx-3 rounded-2xl"
@@ -169,7 +169,7 @@ const TrackerSection: React.FC<Props> = ({ tracker, onAddToast }) => {
                         renderCell={renderCell}
                         onCellTap={(d) => setOpenDate(d)}
                         accentColor={tracker.color}
-                        title="点格子打卡 · 留白也可以 ♡"
+                        title={t('auto_f2ad4056')}
                     />
                 </div>
             )}

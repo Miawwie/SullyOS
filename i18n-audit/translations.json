@@ -1,0 +1,814 @@
+{
+  "auto_81600b50": {
+    "id": "Koin Makanan Penutup tidak cukup (butuh {guestbookRefreshCost} koin), silakan sajikan hidangan di Meja Teh atau catat transaksi dulu",
+    "en": "Insufficient Dessert Coins (requires {guestbookRefreshCost} coins), please serve at the Tea Table or record an entry first"
+  },
+  "auto_7599825c": {
+    "id": "). Timbre karakter dapat diisi dengan reference_id di 「Karakter → Suara」. Lingkungan web statis akan meneruskan Key dan teks yang akan disintesis melalui Web Worker saat sintesis, proyek tidak menyimpannya.",
+    "en": "). Character voice timbre can be filled with reference_id in 「Character → Voice」. The static web environment will forward the Key and text to be synthesized via Web Worker during synthesis, and the project does not store it."
+  },
+  "auto_a1cb43e0": {
+    "id": "Koin Skala yang ingin diterima",
+    "en": "Scale Coins expected to be received"
+  },
+  "auto_51b3b748": {
+    "id": "＋ Folder Baru…",
+    "en": "＋ New Folder…"
+  },
+  "auto_eb7b2bdb": {
+    "id": "Nama folder baru",
+    "en": "New folder name"
+  },
+  "auto_1a39794c": {
+    "id": "Buat dan Gunakan",
+    "en": "Create and Use"
+  },
+  "auto_c1e9b056": {
+    "id": "Nama emoji dan tautan gambar",
+    "en": "Emoji name and image link"
+  },
+  "auto_75f715da": {
+    "id": "senang--https://example.com/happy.gif\npeluk--https://example.com/hug.png",
+    "en": "happy--https://example.com/happy.gif\nhug--https://example.com/hug.png"
+  },
+  "auto_e6fdaae4": {
+    "id": "Satu \"Nama--Tautan Gambar\" per baris. Emoji dengan nama yang sama akan ditimpa.",
+    "en": "One \"Name--Image Link\" per line. Emojis with the same name will be overwritten."
+  },
+  "auto_e1fa5c72": {
+    "id": "Kembali ke Impor",
+    "en": "Back to Import"
+  },
+  "auto_74ee595a": {
+    "id": "Impor Tautan",
+    "en": "Import Link"
+  },
+  "auto_cc025c50": {
+    "id": "Kompres gambar statis yang besar",
+    "en": "Compress large static images"
+  },
+  "auto_7e2c72e5": {
+    "id": "Mode hemat ruang akan memperkecil foto statis dan PNG yang besar, serta mempertahankan latar belakang transparan. GIF animasi dan ZIP yang diekspor dari mesin Nuomi akan mempertahankan file aslinya.",
+    "en": "Space-saving mode shrinks large static photos and PNGs while preserving transparent backgrounds. Animated GIFs and ZIPs exported from the Nuomi machine will keep their original files."
+  },
+  "auto_f6987fc0": {
+    "id": "Anda dapat memilih beberapa sekaligus. Nama file akan digunakan secara default, Anda dapat mengganti namanya atau memilih \"Beri nama dari gambar\" setelah impor.",
+    "en": "You can select multiple at once. File names are used by default, and you can still rename or choose \"Name from image\" after importing."
+  },
+  "auto_219bde30": {
+    "id": "Diproses",
+    "en": "Processed"
+  },
+  "auto_9516ae14": {
+    "id": "Nama dan gambar sama · Lewati",
+    "en": "Same name and image · Skip"
+  },
+  "auto_2c9b157c": {
+    "id": "Lanjutkan mengimpor gambar yang tersisa",
+    "en": "Continue importing remaining images"
+  },
+  "auto_890e3e97": {
+    "id": "Gagal membaca penggunaan penyimpanan gambar emoji",
+    "en": "Failed to read emoji image storage usage"
+  },
+  "auto_04abc5d2": {
+    "id": "Kelola Emoji",
+    "en": "Emoji Management"
+  },
+  "auto_07942db6": {
+    "id": "Kelola Kolom",
+    "en": "Manage Columns"
+  },
+  "auto_cc64acb0": {
+    "id": "Pilih Grup Emoji",
+    "en": "Select Emoji Group"
+  },
+  "auto_fa4ff6b1": {
+    "id": "Grup Baru",
+    "en": "New Group"
+  },
+  "auto_20e3a9ce": {
+    "id": "Cari nama emoji",
+    "en": "Search emoji name"
+  },
+  "auto_224480dc": {
+    "id": "Semua Emoji",
+    "en": "All Emojis"
+  },
+  "auto_129fa1b4": {
+    "id": "Kelola Grup Saat Ini",
+    "en": "Manage Current Group"
+  },
+  "auto_f9320a2f": {
+    "id": "Pilih Semua Hasil Saat Ini",
+    "en": "Select All Current Results"
+  },
+  "auto_cccf53c6": {
+    "id": "Nama ini tidak ditemukan",
+    "en": "Name not found"
+  },
+  "auto_3676aa79": {
+    "id": "Grup ini belum memiliki emoji",
+    "en": "This group has no emojis yet"
+  },
+  "auto_afa87f71": {
+    "id": "Impor Gambar",
+    "en": "Import Images"
+  },
+  "auto_9273cc90": {
+    "id": "item",
+    "en": "items"
+  },
+  "auto_0e1c86bd": {
+    "id": "Nama emoji yang diberikan kepada TA akan masuk ke konteks obrolan. Semakin banyak grup, semakin sedikit ruang yang tersisa untuk riwayat obrolan dan pengaturan. Disarankan untuk hanya menetapkan grup yang sering digunakan.",
+    "en": "Emoji names given to TA will enter the chat context. The more groups, the less space left for chat history and settings. It is recommended to assign only frequently used groups."
+  },
+  "auto_225138d7": {
+    "id": "Lihat Gambar Obrolan Pribadi",
+    "en": "Private Chat Image Viewing"
+  },
+  "auto_4b340898": {
+    "id": "Biarkan TA memahami gambar emoji yang saya kirim",
+    "en": "Let TA understand the emoji images I send"
+  },
+  "auto_61178c9c": {
+    "id": ". Mengaktifkan ini akan meningkatkan penggunaan, dan gambar lain di galeri tidak akan dikirim.",
+    "en": ". Enabling this will increase usage, and other images in the gallery will not be sent."
+  },
+  "auto_a44ee0b4": {
+    "id": "API pengenalan gambar independen akan mengubah emoji yang dikirim menjadi deskripsi.",
+    "en": "The independent image recognition API will convert sent emojis into descriptions."
+  },
+  "auto_bc195ae9": {
+    "id": "Emoji yang dikirim akan diserahkan ke model obrolan saat ini, pastikan model tersebut mendukung gambar.",
+    "en": "Sent emojis will be handed over to the current chat model, please ensure it supports images."
+  },
+  "auto_5d666cf0": {
+    "id": "Harap konfigurasikan terlebih dahulu di Pengaturan",
+    "en": "Please configure first in Settings"
+  },
+  "auto_895f31ea": {
+    "id": "Penggunaan lokal gambar emoji",
+    "en": "Local usage of emoji images"
+  },
+  "auto_0f449019": {
+    "id": "Menghitung…",
+    "en": "Calculating..."
+  },
+  "auto_22688ff6": {
+    "id": "Ini menghitung gambar dan tembolok image hosting yang disimpan di perpustakaan emoji saat ini, gambar yang sama hanya dihitung sekali.",
+    "en": "This calculates the images and image hosting cache saved in the current emoji library, the same image is only counted once."
+  },
+  "auto_ca99aa47": {
+    "id": "Lihat berdasarkan grup",
+    "en": "View by group"
+  },
+  "auto_af1d90c8": {
+    "id": "Segarkan dan periksa semua emoji",
+    "en": "Refresh and check all emojis"
+  },
+  "auto_ac08e71d": {
+    "id": "Pindah grup",
+    "en": "Move group"
+  },
+  "auto_91866580": {
+    "id": "Cadangan media menunggu pemulihan",
+    "en": "Media backup pending restore"
+  },
+  "auto_474477c1": {
+    "id": "Terima saat balasan berikutnya",
+    "en": "Accept on next reply"
+  },
+  "auto_679cd900": {
+    "id": "Menunggu jurnal pertama",
+    "en": "Waiting for the first journal"
+  },
+  "auto_848f6caa": {
+    "id": "Undang seorang partner",
+    "en": "Invite a partner"
+  },
+  "auto_05dcf801": {
+    "id": "Belum ada partner",
+    "en": "No partners yet"
+  },
+  "auto_3f77b324": {
+    "id": "Beri camilan pada partner dan catat hal kecil pertama hari ini.",
+    "en": "Give your partner a snack and note down today's first little thing."
+  },
+  "auto_c48e0750": {
+    "id": "Makan camilan bersama, atau keluar untuk melakukan sesuatu.",
+    "en": "Have a snack together, or go out to do something."
+  },
+  "auto_4aa5b55f": {
+    "id": "Setelah partner kembali dari perjalanan, kamu akan menerima kartu pos.",
+    "en": "When the partner returns from a trip, you'll receive a postcard."
+  },
+  "auto_eb19674b": {
+    "id": "Buka \"Neural Link\" untuk membuat karakter, lalu kamu bisa mengundang TA untuk bertugas.",
+    "en": "Go to \"Neural Link\" to create a character, then you can invite them to duty."
+  },
+  "auto_59dfd15e": {
+    "id": "Rawat",
+    "en": "Care for"
+  },
+  "auto_6f478c4d": {
+    "id": "Pilih partner tugas",
+    "en": "Choose duty partner"
+  },
+  "auto_45525400": {
+    "id": "Gagal mengirim kartu pos",
+    "en": "Failed to send postcard"
+  },
+  "auto_22356def": {
+    "id": "Pemimpin perjalanan ini tidak ditemukan",
+    "en": "Trip leader not found"
+  },
+  "auto_dab3e0b8": {
+    "id": "Kartu pos telah berubah, silakan buka kembali.",
+    "en": "Postcard has changed, please reopen."
+  },
+  "auto_4fe67234": {
+    "id": "Gagal membuka fitur menulis, silakan coba lagi nanti.",
+    "en": "Failed to open writing feature, please try again later."
+  },
+  "auto_e4aae2e0": {
+    "id": "Gagal mengatur",
+    "en": "Failed to organize"
+  },
+  "auto_28d28c77": {
+    "id": "Perjalanan",
+    "en": "Journey"
+  },
+  "auto_179afcf0": {
+    "id": "Kepulauan Lokal",
+    "en": "Local Archipelago"
+  },
+  "auto_7900029c": {
+    "id": "Album Kartu Pos",
+    "en": "Postcard Album"
+  },
+  "auto_d46c3913": {
+    "id": "Penulisan dihentikan.",
+    "en": "Writing stopped."
+  },
+  "auto_5504c17b": {
+    "id": "Partner akan kembali dari perjalanan dan menerima surat di sini.",
+    "en": "Partners will return from trips and receive letters here."
+  },
+  "auto_2ccdb923": {
+    "id": "Landmark ini belum mengirimkan kembali kartu pos.",
+    "en": "This landmark hasn't sent back a postcard yet."
+  },
+  "auto_674a31cf": {
+    "id": "Souvenir",
+    "en": "Souvenirs"
+  },
+  "auto_e6671c65": {
+    "id": "Pernah dikunjungi",
+    "en": "Visited"
+  },
+  "auto_a63858a2": {
+    "id": "Belum dikunjungi",
+    "en": "Unvisited"
+  },
+  "auto_5af3bfd0": {
+    "id": "Setiap belokan di bawah nama pulau sesuai dengan satu halte di rute saat ini",
+    "en": "Each diamond under the island name corresponds to a stop on the current route"
+  },
+  "auto_6c1b6e15": {
+    "id": "Perkecil peta",
+    "en": "Zoom out map"
+  },
+  "auto_2e465fe4": {
+    "id": "Perbesar peta",
+    "en": "Zoom in map"
+  },
+  "auto_f81c7a6c": {
+    "id": "Rute Perjalanan",
+    "en": "Travel Route"
+  },
+  "auto_213e5c3c": {
+    "id": "Kembali ke Peta",
+    "en": "Back to Map"
+  },
+  "auto_0f32bab1": {
+    "id": "Sudah dikunjungi",
+    "en": "Visited"
+  },
+  "auto_b9cf6756": {
+    "id": "Belum dikunjungi",
+    "en": "Not visited"
+  },
+  "auto_cbb0df3e": {
+    "id": "Tampilan Perjalanan",
+    "en": "Journey View"
+  },
+  "auto_d991c8b0": {
+    "id": "Panduan Perjalanan",
+    "en": "Travel Compendium"
+  },
+  "auto_7b934c5d": {
+    "id": "Rute Panduan",
+    "en": "Compendium Route"
+  },
+  "auto_826e11e8": {
+    "id": "Cari landmark atau souvenir",
+    "en": "Search landmark or souvenir"
+  },
+  "auto_64b84442": {
+    "id": "Hanya yang belum lengkap",
+    "en": "Incomplete only"
+  },
+  "auto_5671d7d3": {
+    "id": "Kumpulkan",
+    "en": "Collect all"
+  },
+  "auto_f2ef6ef2": {
+    "id": "Tips Perjalanan",
+    "en": "Travel Tips"
+  },
+  "auto_15a9d51f": {
+    "id": "Kedua versi rute ini telah dikumpulkan.",
+    "en": "Both versions of this route have been collected."
+  },
+  "auto_dafc2506": {
+    "id": "‹ Minggu lalu",
+    "en": "‹ Last week"
+  },
+  "auto_b4d1da54": {
+    "id": "Minggu lalu",
+    "en": "Previous week"
+  },
+  "auto_d4844d09": {
+    "id": " · Kembali ke Hari Ini",
+    "en": " · Back to Today"
+  },
+  "auto_27075677": {
+    "id": " · Hari Ini",
+    "en": " · Today"
+  },
+  "auto_48e18796": {
+    "id": "Minggu depan ›",
+    "en": "Next week ›"
+  },
+  "auto_c72907b3": {
+    "id": "Minggu depan",
+    "en": "Next week"
+  },
+  "auto_d26fbc53": {
+    "id": "Jadwal Hari Ini",
+    "en": "Today's Schedule"
+  },
+  "auto_d0ceab29": {
+    "id": "Tidak ada jadwal hari ini, klik \"+ To-Do Baru\" di pojok kanan atas untuk menambahkan",
+    "en": "No schedule for today. Click \"+ New To-Do\" in the top right to add one."
+  },
+  "auto_0c91e388": {
+    "id": "Semua Tugas Belum Selesai",
+    "en": "All Incomplete Tasks"
+  },
+  "auto_24840382": {
+    "id": "Belum ada item yang selesai",
+    "en": "No completed items yet"
+  },
+  "auto_0a8982f4": {
+    "id": "Edit To-Do",
+    "en": "Edit To-Do"
+  },
+  "auto_ad1633db": {
+    "id": "Edit Item To-Do",
+    "en": "Edit To-Do Item"
+  },
+  "auto_a848b1fe": {
+    "id": "Nama To-Do saya",
+    "en": "My To-Do Name"
+  },
+  "auto_a90d7361": {
+    "id": "Tuliskan hal yang harus diselesaikan (cth: menggambar, siapkan laporan…)",
+    "en": "Write down a task to complete (e.g., drawing, weekly report...)"
+  },
+  "auto_eba7b6e3": {
+    "id": "Tanggal Mulai (Opsional)",
+    "en": "Start Date (Optional)"
+  },
+  "auto_ca960665": {
+    "id": "Slot Waktu To-Do",
+    "en": "To-Do Time Slot"
+  },
+  "auto_06759e60": {
+    "id": "Catatan Waktu (Opsional, cth: Sore / 20:00)",
+    "en": "Time Note (Optional, e.g., Afternoon / 20:00)"
+  },
+  "auto_edc2c528": {
+    "id": "✦ Tambah ke To-Do",
+    "en": "✦ Add to To-Do"
+  },
+  "auto_0a211cdd": {
+    "id": "Telah diserahkan ke jam sistem, harap verifikasi apakah sudah disimpan",
+    "en": "Submitted to system clock, please verify if saved"
+  },
+  "auto_9951e972": {
+    "id": "Sedang latihan: {title}",
+    "en": "Working out: {title}"
+  },
+  "auto_ec921dfb": {
+    "id": "✕ Keluar",
+    "en": "✕ Exit"
+  },
+  "auto_3b14d050": {
+    "id": "✦ Pengumuman Waktu Aktif",
+    "en": "✦ Time Announce On"
+  },
+  "auto_61be4884": {
+    "id": "Check-in latihan selesai!",
+    "en": "Workout check-in completed!"
+  },
+  "auto_8b0b189c": {
+    "id": "Istirahat Antar Set",
+    "en": "Rest Between Sets"
+  },
+  "auto_77d479fd": {
+    "id": "Gerakan Berlangsung",
+    "en": "Movement in Progress"
+  },
+  "auto_7d032b15": {
+    "id": "{name} Langkah {p}",
+    "en": "{name} Step {p}"
+  },
+  "auto_c9781e3d": {
+    "id": "Set Berikutnya: {name} ({durationSec}s)",
+    "en": "Next Set: {name} ({durationSec}s)"
+  },
+  "auto_461b709f": {
+    "id": "Ini adalah set gerakan terakhir",
+    "en": "Already the last set of movements"
+  },
+  "auto_d2a0f57c": {
+    "id": "‹ Set Sebelumnya",
+    "en": "‹ Previous Set"
+  },
+  "auto_05b92016": {
+    "id": "Jeda Hitung Mundur",
+    "en": "Pause Timer"
+  },
+  "auto_5297782d": {
+    "id": "Lanjutkan Hitung Mundur",
+    "en": "Resume Timer"
+  },
+  "auto_642f5b90": {
+    "id": "Set Berikutnya ›",
+    "en": "Next Set ›"
+  },
+  "auto_42d5ef91": {
+    "id": "✦ Catat sebagai Latihan Hari Ini & Keluar",
+    "en": "✦ Log Today's Workout & Exit"
+  },
+  "auto_a559ac76": {
+    "id": "Selesai Lebih Awal & Catat Check-in ✓",
+    "en": "Complete Early & Check-in ✓"
+  },
+  "auto_d877d36c": {
+    "id": "Kalender Panorama Kehidupan",
+    "en": "Life Panorama Calendar"
+  },
+  "auto_b251808c": {
+    "id": "{p} · Hari Ini",
+    "en": "{p} · Today"
+  },
+  "auto_7677be17": {
+    "id": "Kalender Bulanan ▾",
+    "en": "Monthly Calendar ▾"
+  },
+  "auto_69bb1687": {
+    "id": "Bulan lalu",
+    "en": "Last month"
+  },
+  "auto_8c9b38e2": {
+    "id": "Bulan depan",
+    "en": "Next month"
+  },
+  "auto_aa1e1da8": {
+    "id": "Tutup kalender mingguan ▴",
+    "en": "Collapse weekly calendar ▴"
+  },
+  "auto_8109eefd": {
+    "id": "Komposisi Harian",
+    "en": "Daily Composition"
+  },
+  "auto_13881b8d": {
+    "id": " · Telah disetel",
+    "en": " · Set"
+  },
+  "auto_766ac14b": {
+    "id": "Seret wajah ke tengah layar dan sesuaikan ke ukuran ideal. Setelah disimpan, interaksi wajah atau penggunaan fitur \"Zoom In\" oleh AI akan selalu jatuh ke posisi ini tanpa menebak berdasarkan proporsi seluruh tubuh.",
+    "en": "Drag the face to the center of the frame and adjust to the ideal size. Once saved, touching the face or AI using \"Zoom In\" will always target this position instead of guessing by full-body proportions."
+  },
+  "auto_d31fc840": {
+    "id": "Pilih bagian tubuh terlebih dahulu, lalu tahan dan seret pada model di sebelah kiri untuk melingkari area elips. Anda dapat menggambar beberapa lingkaran untuk bagian yang sama; lingkaran akan mengikuti model ini terlepas dari setengah badan, seluruh badan, atau skala komposisi.",
+    "en": "Select a body part first, then press and drag on the left model to circle an elliptical area. You can draw multiple circles for the same part; circles will follow this model regardless of half-body, full-body, or composition scaling."
+  },
+  "auto_d9713792": {
+    "id": "Prioritaskan lingkaran yang lebih kecil saat tumpang tindih",
+    "en": "Prioritize smaller circles when overlapping"
+  },
+  "auto_064c5125": {
+    "id": "Hapus bagian ini",
+    "en": "Clear this part"
+  },
+  "auto_1d12b9c6": {
+    "id": "Hapus Semua",
+    "en": "Clear All"
+  },
+  "auto_d24881ed": {
+    "id": "Ukuran & Posisi Titik Anchor Wajah",
+    "en": "Face Anchor Size & Position"
+  },
+  "auto_73ee4c7e": {
+    "id": "Posisi Model saat Melingkari",
+    "en": "Model Position when Circling"
+  },
+  "auto_f1319adf": {
+    "id": "Ukuran & Posisi",
+    "en": "Size & Position"
+  },
+  "auto_fc7a4273": {
+    "id": "Reset Anchor",
+    "en": "Reset Anchor"
+  },
+  "auto_9dee6894": {
+    "id": "Reset Komposisi",
+    "en": "Reset Composition"
+  },
+  "auto_7c899c7c": {
+    "id": "Reset Semua",
+    "en": "Reset All"
+  },
+  "auto_7c8d817b": {
+    "id": "Ukuran Close-up",
+    "en": "Close-up Size"
+  },
+  "auto_a7594e1a": {
+    "id": "Ukuran Karakter",
+    "en": "Character Size"
+  },
+  "auto_40d6ee76": {
+    "id": "Pusatkan Karakter",
+    "en": "Center Character"
+  },
+  "auto_32372da3": {
+    "id": "Sesuaikan ke Panggung",
+    "en": "Fit to Stage"
+  },
+  "auto_9d31e313": {
+    "id": "Pangkas Kustom",
+    "en": "Custom Crop"
+  },
+  "auto_5e66be3d": {
+    "id": "Perketat kotak putus-putus untuk menyembunyikan tepi berlebih dari kanvas karakter",
+    "en": "Tighten the dashed box to hide excess edges of the character canvas"
+  },
+  "auto_6902dd5b": {
+    "id": "Kosongkan Pangkasan",
+    "en": "Clear Crop"
+  },
+  "auto_6cc402f8": {
+    "id": "Latar Belakang Panggung",
+    "en": "Stage Background"
+  },
+  "auto_99a739c4": {
+    "id": "Pencahayaan Waktu",
+    "en": "Time Lighting"
+  },
+  "auto_0016d830": {
+    "id": "Warna Tema Kustom",
+    "en": "Custom Theme Color"
+  },
+  "auto_b3a42c60": {
+    "id": "Menggunakan warna pilihan · Hanya berlaku untuk karakter saat ini",
+    "en": "Using custom color · Applies only to current character"
+  },
+  "auto_280b0127": {
+    "id": "Pengambilan warna otomatis · Mengikuti karakter & adegan",
+    "en": "Auto color picking · Follows character & scene"
+  },
+  "auto_8d4e1e38": {
+    "id": "Pulihkan Otomatis",
+    "en": "Restore Auto"
+  },
+  "auto_684046bd": {
+    "id": "Bahasa Visual Panggung",
+    "en": "Stage Visual Language"
+  },
+  "auto_5a3856b7": {
+    "id": "Bingkai Saat Ini",
+    "en": "Current Frame"
+  },
+  "auto_4aca4908": {
+    "id": "Buka panel komposisi karakter",
+    "en": "Expand character composition panel"
+  },
+  "auto_e55a200e": {
+    "id": "Buka Komposisi",
+    "en": "Expand Composition"
+  },
+  "auto_02421997": {
+    "id": "{unreadCount} pesan baru",
+    "en": "{unreadCount} new messages"
+  },
+  "auto_1e2e3433": {
+    "id": "Panggung {characterName} sedang disiapkan",
+    "en": "Stage for {characterName} is preparing"
+  },
+  "auto_6af72a2f": {
+    "id": "Tutup Lemari Pakaian",
+    "en": "Close Wardrobe"
+  },
+  "auto_931a5af2": {
+    "id": "Pakaian",
+    "en": "Outfit"
+  },
+  "auto_c36187b4": {
+    "id": "Adegan & Komposisi",
+    "en": "Scene & Composition"
+  },
+  "auto_45cf6653": {
+    "id": "Jika Anda ingin mengganti adegan atau pakaian nanti, masuk dari sini.",
+    "en": "If you want to change scenes or outfits later, enter from here."
+  },
+  "auto_29ee27b7": {
+    "id": "Ketuk \"Adegan & Komposisi\" untuk mengubah gaya desktop, latar belakang, dan posisi karakter.",
+    "en": "Tap \"Scene & Composition\" to change desktop style, background, and character position."
+  },
+  "auto_091a9e37": {
+    "id": "Pakaian berasal dari ilustrasi mode Meet. Desktop memiliki pilihan independen, AI hanya bertugas mengganti ekspresi dalam set pakaian yang sama sesuai emosi dialog.",
+    "en": "Outfits come from Meet mode illustrations. Desktop has independent selection, and AI only switches expressions within the same outfit based on dialogue emotion."
+  },
+  "auto_b0f60a7c": {
+    "id": "Anda dapat terus mengimpor PNG / GIF; lemari pakaian hanya menerima tipe yang sama, dan gambar yang dipilih akan dibagikan di Beranda dan Panggilan Video.",
+    "en": "You can continue importing PNG / GIF; the wardrobe only accepts the same type, and the selected image will be shared on Home and Video Call."
+  },
+  "auto_368d2078": {
+    "id": "Dapat menyimpan tombol ganti pakaian dari model yang sama, atau mengimpor lebih banyak model utuh dengan tipe yang sama. Pilihan saat ini dikunci oleh Anda, baik AI maupun umpan balik klik tidak dapat menggantikannya.",
+    "en": "Can store outfit change buttons for the same model, or import more full models of the same type. The current selection is locked by you, and neither AI nor click feedback can replace it."
+  },
+  "auto_433bc51d": {
+    "id": "{expressionCount}/5 ekspresi dasar",
+    "en": "{expressionCount}/5 basic expressions"
+  },
+  "auto_ade6bd4d": {
+    "id": "Model Live2D Utuh",
+    "en": "Full Live2D Model"
+  },
+  "auto_47e496b1": {
+    "id": "Model VRM Utuh",
+    "en": "Full VRM Model"
+  },
+  "auto_448c21c7": {
+    "id": "Tombol asli {hotkey}",
+    "en": "Original hotkey {hotkey}"
+  },
+  "auto_750b2234": {
+    "id": "Aksi Pakaian",
+    "en": "Outfit Actions"
+  },
+  "auto_7c300f3a": {
+    "id": "Grup Parameter Pakaian",
+    "en": "Outfit Parameter Group"
+  },
+  "auto_0c10b94c": {
+    "id": "Ekspresi Pakaian",
+    "en": "Outfit Expression"
+  },
+  "auto_822b23cd": {
+    "id": "Belum ada pakaian Meet",
+    "en": "No Meet outfits yet"
+  },
+  "auto_b5cc4156": {
+    "id": "Gambar tunggal tidak memiliki pakaian tambahan",
+    "en": "Single image has no extra outfits"
+  },
+  "auto_29baefb9": {
+    "id": "Belum ada aksi pakaian yang ditandai",
+    "en": "No outfit actions marked yet"
+  },
+  "auto_84b88683": {
+    "id": "Buka mode Meet untuk menambahkan ilustrasi default atau skin baru. Setiap set pakaian dapat menyiapkan lima ekspresi dasar.",
+    "en": "Go to Meet mode to add default illustrations or new skins. Each set of clothes can have five basic expressions prepared."
+  },
+  "auto_b525def2": {
+    "id": "Anda dapat terus menggunakan gambar saat ini, atau masuk ke adegan dan komposisi untuk menyesuaikan desktop.",
+    "en": "You can continue using the current image, or enter the scene and composition to adjust the desktop."
+  },
+  "auto_6a5896af": {
+    "id": "Buka pustaka aksi untuk mempratinjau tombol model, dan tambahkan aksi ganti pakaian ke lemari.",
+    "en": "Go to the action library to preview model buttons and add outfit-changing actions to the wardrobe."
+  },
+  "auto_a0f845e1": {
+    "id": "Kelola Ilustrasi Meet",
+    "en": "Manage Meet Illustrations"
+  },
+  "auto_d1520ef6": {
+    "id": "Kelola Aksi Pakaian",
+    "en": "Manage Outfit Actions"
+  },
+  "auto_61a9a2ba": {
+    "id": "GAMBAR STATIS · PNG / GIF · Tekan lama untuk menghapus",
+    "en": "STATIC IMAGE · PNG / GIF · Long press to delete"
+  },
+  "auto_6928d0a3": {
+    "id": "AKSI LEMARI · HANYA PENGGUNA · Tekan lama untuk menghapus",
+    "en": "WARDROBE ACTIONS · USER ONLY · Long press to delete"
+  },
+  "auto_3aa69add": {
+    "id": "Batal Hapus",
+    "en": "Cancel Delete"
+  },
+  "auto_90b68391": {
+    "id": "Hapus dari lemari?",
+    "en": "Delete from wardrobe?"
+  },
+  "auto_b5fde682": {
+    "id": "Peringatan Sumber Versi",
+    "en": "Version Source Warning"
+  },
+  "auto_8d18c9a4": {
+    "id": "Tidak dapat memastikan apakah mesin Nuomi yang digunakan saat ini adalah versi resmi.",
+    "en": "Unable to confirm whether the Nuomi machine currently in use is the official version."
+  },
+  "auto_aba49e02": {
+    "id": "Versi mesin Nuomi yang digunakan saat ini adalah versi tidak resmi / modifikasi.",
+    "en": "The Nuomi machine version currently in use is an unofficial/modified version."
+  },
+  "auto_f3b47bd1": {
+    "id": "Harap pastikan Anda telah mengonfirmasi bahwa sumber tersebut tepercaya dan kodenya dapat diandalkan.",
+    "en": "Please ensure you have confirmed that the source is trustworthy and the code is reliable."
+  },
+  "auto_d9b24eaa": {
+    "id": "Versi tidak resmi mungkin memiliki",
+    "en": "Unofficial versions may have"
+  },
+  "auto_6fc87a38": {
+    "id": "dan kebocoran data sensitif lainnya, serta",
+    "en": "and other sensitive data leaks, as well as"
+  },
+  "auto_c2277dba": {
+    "id": "dan risiko serius lainnya.",
+    "en": "and other serious risks."
+  },
+  "auto_66db133f": {
+    "id": "semua riwayat obrolan, API key",
+    "en": "all chat history, API keys"
+  },
+  "auto_306a0ba8": {
+    "id": "penipuan, kode berbahaya, atau virus",
+    "en": "fraud, malicious code, or viruses"
+  },
+  "auto_2ea30779": {
+    "id": "Versi tidak resmi",
+    "en": "Unofficial version"
+  },
+  "auto_a3a723d0": {
+    "id": "Versi ini",
+    "en": "This version"
+  },
+  "auto_05a0563d": {
+    "id": "Setuju ({remaining} dtk)",
+    "en": "Confirm ({remaining}s)"
+  },
+  "auto_50ca8c7a": {
+    "id": "Tutup Pengenalan Pet Desktop",
+    "en": "Close Desktop Pet Intro"
+  },
+  "auto_8fd1efcb": {
+    "id": "Pet Desktop Telah Tiba",
+    "en": "Desktop Pet Has Arrived"
+  },
+  "auto_4e9f7e21": {
+    "id": "Gameplay Pet",
+    "en": "Desktop Pet Gameplay"
+  },
+  "auto_b879f09a": {
+    "id": "Pilih Partner",
+    "en": "Choose Partner"
+  },
+  "auto_8ca13f8b": {
+    "id": "Mimpi Terwujud · Masuk",
+    "en": "Dream Realized · Enter"
+  },
+  "auto_08534652": {
+    "id": "Penyalinan otomatis dibatasi, harap tekan lama kotak detail di bawah untuk memilih dan menyalin secara manual.",
+    "en": "Auto-copy is restricted, please long-press the detail box below to manually select and copy."
+  },
+  "auto_9eb33f79": {
+    "id": "Detail Teknis",
+    "en": "Technical Details"
+  },
+  "auto_488b648d": {
+    "id": "Salin secara manual",
+    "en": "Please copy manually"
+  },
+  "auto_0d1bb050": {
+    "id": "Pengingat interaksi baru BiliBili",
+    "en": "Bilibili New Interaction Reminder"
+  }
+}

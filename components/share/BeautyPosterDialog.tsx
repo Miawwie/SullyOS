@@ -7,8 +7,10 @@ import { safeShareFileName } from '../../utils/pngShare';
 import { shareOrDownloadBlob } from '../../utils/shareExport';
 import BeautyPresetPreview, { type BeautyPreviewHandle } from './BeautyPresetPreview';
 import './BeautySharePanel.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 function BeautyPosterDialog({ code, close }: { code: string; close: () => void }) {
+  const { t } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const preview = useRef<BeautyPreviewHandle>(null);
   const [share, setShare] = useState<BeautyShare | null>(null);
@@ -22,7 +24,7 @@ function BeautyPosterDialog({ code, close }: { code: string; close: () => void }
         const approved = await beautyRequest<BeautyShare>(`/shares/${code}`);
         const data = await downloadBeauty(approved, approved.kind);
         if (alive) { setShare(approved); setPack(data); }
-      } catch (e) { if (alive) setError(e instanceof Error ? e.message : '预览读取失败'); }
+      } catch (e) { if (alive) setError(e instanceof Error ? e.message : t('auto_9fbde1f7')); }
     })();
     return () => { alive = false; };
   }, [code]);
@@ -35,16 +37,16 @@ function BeautyPosterDialog({ code, close }: { code: string; close: () => void }
       const canvas = await preview.current.capture();
       const blob = await beautyPoster(canvas, share);
       await shareOrDownloadBlob({ blob, fileName: `${safeShareFileName(share.metadata.name)}-${code}.png`, shareTitle: share.metadata.name });
-    } catch (e) { setError(e instanceof Error ? e.message : '预览图生成失败'); }
+    } catch (e) { setError(e instanceof Error ? e.message : t('auto_e90cdef2')); }
     finally { setBusy(false); }
   };
   return <dialog ref={dialog} className="beauty-poster-dialog" onCancel={e => { e.preventDefault(); if (!busy) close(); }}>
-    <div className="beauty-share-panel"><header className="beauty-share-actions"><h2>分享预览图</h2><button disabled={busy} onClick={close}>关闭</button></header>
-      <p>使用当前审核通过的版本，图片带有署名和美化码。</p>
+    <div className="beauty-share-panel"><header className="beauty-share-actions"><h2>{t('auto_c09faf9f')}</h2><button disabled={busy} onClick={close}>{t('auto_6c14bd7f')}</button></header>
+      <p>{t('auto_79e8c5eb')}</p>
       {error && <p role="alert" className="beauty-share-error">{error}</p>}
       {!!pack && <BeautyPresetPreview ref={preview} data={pack}/>}
-      {!pack && !error && <p role="status">正在读取已发布预设…</p>}
-      {share && <><p><strong>{share.metadata.name}</strong> · {share.metadata.credit}</p><p className="beauty-share-code">{share.code}</p><button disabled={busy || !pack} onClick={save}>{busy ? '正在生成…' : '一键生成并分享预览图'}</button></>}
+      {!pack && !error && <p role="status">{t('auto_8d57db7f')}</p>}
+      {share && <><p><strong>{share.metadata.name}</strong> · {share.metadata.credit}</p><p className="beauty-share-code">{share.code}</p><button disabled={busy || !pack} onClick={save}>{busy ? t('auto_3885305c') : t('auto_a07cf279')}</button></>}
     </div>
   </dialog>;
 }

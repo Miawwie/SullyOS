@@ -20,6 +20,7 @@ import { migrateDataUrlToRef, resolveBlobRefsDeep, useBlobRefUrl } from '../../u
 import TokenImg from '../../components/os/TokenImg';
 import Switch from '../os/Switch';
 import { CssCodeExpandModal } from './CssCodeEditor';
+import { useLanguage } from '../../context/LanguageContext';
 
 const cloneTheme = (theme: ChatTheme): ChatTheme => {
     if (typeof structuredClone === 'function') {
@@ -505,6 +506,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
 
 interface ThemeMakerProps { embedded?:boolean; initialTheme?:ChatTheme; onClose?:()=>void; onSaveTheme?:(theme:ChatTheme)=>Promise<void> }
 const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onClose,onSaveTheme}) => {
+  const { t } = useLanguage();
     const { closeApp:closeOSApp, addCustomTheme, removeCustomTheme, addToast, characters, updateCharacter, customThemes } = useOS();
     const closeApp=onClose||closeOSApp;
     const [initialThemeId] = useState(() => `theme-${Date.now()}`);
@@ -700,7 +702,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
         setUndoStack([]);
         setRedoStack([]);
         setPaddingVal(extractPaddingFromCss(copy.customCss || ''));
-        addToast(`正在修改「${theme.name}」`, 'info');
+        addToast(t('auto_c3ae5059').split('{name}').join(String(theme.name)), 'info');
     });
 
     // 导入别人分享的 .sully-bubble.json（exportSavedTheme 的逆操作，此前只有导出没有入口）。
@@ -711,14 +713,14 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
             const parsed = JSON.parse(await readShareText(file, 'chat-theme'));
             const raw = (parsed && typeof parsed === 'object' && parsed.kind === 'sullyos-chat-theme') ? parsed.theme : parsed;
             if (!raw || typeof raw !== 'object' || !raw.user || !raw.ai) {
-                addToast('导入失败：不是有效的气泡主题文件', 'error');
+                addToast(t('auto_48a8a4e0'), 'error');
                 return;
             }
             const css = typeof raw.customCss === 'string' ? raw.customCss : '';
             if (css) {
                 const renderability = runCssRenderabilityCheck(css, validateCustomCss(css));
                 if (!renderability.ok) {
-                    addToast(`导入失败：${renderability.message}`, 'error');
+                    addToast(t('auto_344262af').split('{message}').join(String(renderability.message)), 'error');
                     return;
                 }
             }
@@ -731,9 +733,9 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
             imported.ai = await bubbleStyleToBlobRefs(imported.ai);
             await addCustomTheme(imported);
             await writeDecorationOrigin('bubble-'+imported.id,importedOrigin(parsed));
-            addToast(`已导入「${name}」，在作品区可选用`, 'success');
+            addToast(t('auto_68515066').split('{name}').join(String(name)), 'success');
         } catch {
-            addToast('导入失败：无法解析文件', 'error');
+            addToast(t('auto_efa9feec'), 'error');
         }
     };
 
@@ -745,13 +747,13 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
         try {
             await resolveBlobRefsDeep(portable);
         } catch {
-            addToast('导出失败：图片读取不出来', 'error');
+            addToast(t('auto_ce7a4c0a'), 'error');
             return;
         }
 
         try {
             const origin=await readDecorationOrigin('bubble-'+theme.id);
-            if(origin.allowRedistribute===false){addToast('作者禁止二次传播','error');return;}
+            if(origin.allowRedistribute===false){addToast(t('auto_b84f4109'),'error');return;}
             const result = await shareOrDownloadFile({
                 card: { kind: 'chat-theme', title: theme.name || '自定义气泡' },
                 content: JSON.stringify({ kind: 'sullyos-chat-theme', version: 1, theme: portable,beautyOrigin:{...origin,share:undefined} }, null, 2),
@@ -760,9 +762,9 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 shareTitle: `气泡主题：${theme.name || '自定义气泡'}`,
             });
             if (result === 'cancelled') return;
-            addToast(result === 'shared' ? `已打开「${theme.name}」分享面板` : `已导出「${theme.name}」`, 'success');
+            addToast(result === 'shared' ? t('auto_8a1cd0fc').split('{name}').join(String(theme.name)) : t('auto_4ed8a04e').split('{name}').join(String(theme.name)), 'success');
         } catch {
-            addToast('导出失败：无法分享或下载文件', 'error');
+            addToast(t('auto_556425d0'), 'error');
         }
     };
 
@@ -775,7 +777,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
         if (editingTheme.id === theme.id) {
             setIsAppliedToPreview(false);
         }
-        addToast(`已删除「${theme.name}」`, 'success');
+        addToast(t('auto_ff68d22e').split('{name}').join(String(theme.name)), 'success');
     };
 
     // Initialize padding state from CSS on load
@@ -845,7 +847,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
             if (type === 'bg') updateStyle('backgroundImage', stored);
             else if (type === 'deco') updateStyle('decoration', stored);
             else if (type === 'avatarDeco' && activeTab !== 'css') updateTheme(prev => ({...prev,[activeTab]:{...prev[activeTab],...UPLOADED_AVATAR_FRAME_STYLE,avatarDecoration:stored}}));
-            addToast('图片上传成功', 'success');
+            addToast(t('auto_a14ed84a'), 'success');
         } catch (e: any) {
             addToast(e.message, 'error');
         }
@@ -854,11 +856,11 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
     const handleUrlApply = (type: 'bg' | 'deco' | 'avatarDeco') => {
         const url = assetUrlDraft[type].trim();
         if (!url) {
-            addToast('请输入图床 URL', 'error');
+            addToast(t('auto_b6466203'), 'error');
             return;
         }
         if (!isValidHttpImageUrl(url)) {
-            addToast('URL 无效，请填写 http(s) 图床地址', 'error');
+            addToast(t('auto_5f46bab2'), 'error');
             return;
         }
 
@@ -867,7 +869,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
         else if(activeTab !== 'css') updateTheme(prev => ({...prev,[activeTab]:{...prev[activeTab],...UPLOADED_AVATAR_FRAME_STYLE,avatarDecoration:url}}));
 
         setAssetUrlDraft(prev => ({ ...prev, [type]: '' }));
-        addToast('已应用图床图片', 'success');
+        addToast(t('auto_403282d6'), 'success');
     };
 
     const [savingEmbedded,setSavingEmbedded]=useState(false);
@@ -894,7 +896,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 setLastSavedTheme(cloneTheme(draft));
                 setIsDirty(false);
             } catch (error) {
-                addToast(error instanceof Error ? error.message : '保存失败', 'error');
+                addToast(error instanceof Error ? error.message : t('auto_40525a73'), 'error');
             } finally {
                 setSavingEmbedded(false);
             }
@@ -904,15 +906,15 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
         let savedTheme=draft;
         try{
             const origin=existing?await readDecorationOrigin('bubble-'+editingTheme.id):{kind:'self' as const};
-            if(!canEditDecoration(origin)){addToast('作者禁止二改，这份作品已锁定编辑','error');return;}
+            if(!canEditDecoration(origin)){addToast(t('auto_ffea1daa'),'error');return;}
             if(origin.kind==='imported')savedTheme={...draft,id:'custom-'+crypto.randomUUID()};
             await addCustomTheme(savedTheme);await writeDecorationOrigin('bubble-'+savedTheme.id,remixOrigin(origin));
             setEditingTheme(savedTheme);
-        }catch(e){addToast(e instanceof Error?e.message:'保存失败','error');return;}
+        }catch(e){addToast(e instanceof Error?e.message:t('auto_40525a73'),'error');return;}
         setLastSavedTheme(cloneTheme(savedTheme));
         setIsDirty(false);
         setIsAppliedToPreview(true);
-        addToast('已保存到气泡库', 'success');
+        addToast(t('auto_5d7fb89d'), 'success');
         if (exitAfterSave) { closeApp(); return; }
         // 保存 ≠ 生效：气泡要指派给角色才会在聊天里出现。保存完直接弹「应用到角色」，
         // 预勾选已经在用这套气泡的角色（再次保存同名主题时不打乱现状）。
@@ -939,7 +941,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
         if (applied || removed) {
             addToast(`已应用到 ${applySelection.size} 个角色${removed ? `，${removed} 个角色回落默认气泡` : ''}`, 'success');
         } else {
-            addToast('角色气泡没有变化', 'info');
+            addToast(t('auto_b8e3d8ab'), 'info');
         }
     };
 
@@ -966,11 +968,11 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
 
     const restoreLastUsableCss = () => {
         if ((editingTheme.customCss || '') === lastUsableCss) {
-            addToast('当前已是上次可用 CSS', 'success');
+            addToast(t('auto_3ff1fe6a'), 'success');
             return;
         }
         updateTheme(prev => ({ ...prev, customCss: lastUsableCss }));
-        addToast('已恢复到上次可用 CSS', 'success');
+        addToast(t('auto_bf3d8086'), 'success');
     };
 
     const applyTemplate = (template: StyleTemplate) => {
@@ -980,7 +982,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
             ai: { ...prev.ai, ...template.ai },
             customCss: injectShadowCss(prev.customCss || '', template.userShadow, template.aiShadow)
         }));
-        addToast(`已应用 ${template.name} 模板`, 'success');
+        addToast(t('auto_11b7f8de').split('{name}').join(String(template.name)), 'success');
         trackEvent('应用气泡风格模板', { template: template.id });
     };
 
@@ -1011,7 +1013,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 backgroundImageOpacity: 0.35
             }
         }));
-        addToast('已生成同色系配色', 'success');
+        addToast(t('auto_b895b812'), 'success');
     };
 
     const mirrorToOtherBubble = () => {
@@ -1025,7 +1027,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 ...prev[sourceKey]
             }
         }));
-        addToast('已镜像当前气泡参数', 'success');
+        addToast(t('auto_cae894f0'), 'success');
     };
 
     const currentScene = useMemo(
@@ -1070,7 +1072,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 backgroundImageOpacity: Math.min(prev[activeTab].backgroundImageOpacity ?? 0.5, 0.55)
             }
         }));
-        addToast('已自动优化文字对比度', 'success');
+        addToast(t('auto_6c80977c'), 'success');
     };
 
     useEffect(() => {
@@ -1127,7 +1129,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 data-bubble-preview={panel}
                 className={`relative w-full flex items-end transition-all duration-300 cursor-pointer opacity-100 scale-100 ${isUser ? 'sully-chat-message-user justify-end' : 'sully-chat-message-ai justify-start'}`}
                 onClick={() => panel === 'A' && requestTabSwitch(role)}
-                title={panel === 'A' ? `点击编辑${isUser ? '用户' : '角色'}气泡` : '上次保存版本'}
+                title={panel === 'A' ? `点击编辑${isUser ? '用户' : '角色'}气泡` : t('auto_3cd2aa4c')}
             >
                 {/* Avatar + decoration: align with MessageItem layering */}
                 <div className={`absolute bottom-0 ${isUser ? 'right-0' : 'left-0'} w-9 h-9 z-10`}>
@@ -1190,7 +1192,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                     if (!isVoicePreviewPlaying) trackEvent('播放气泡制作器语音预览');
                                 }}
                                 aria-pressed={isVoicePreviewPlaying}
-                                aria-label={isVoicePreviewPlaying ? '暂停语音条播放预览' : '播放语音条样式预览'}
+                                aria-label={isVoicePreviewPlaying ? t('auto_83171054') : t('auto_a830c177')}
                             >
                                 <span
                                     className="sully-voice-bar-button flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] transition-all duration-300"
@@ -1222,12 +1224,10 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                         );
                                     })}
                                 </span>
-                                <span className="sully-voice-bar-toggle rounded-lg bg-black/5 px-1.5 py-0.5 text-[9px] font-medium" style={{ color: style.voiceBarTextColor || '#64748b' }}>转文字</span>
+                                <span className="sully-voice-bar-toggle rounded-lg bg-black/5 px-1.5 py-0.5 text-[9px] font-medium" style={{ color: style.voiceBarTextColor || '#64748b' }}>{t('auto_5d67c098')}</span>
                             </button>
                         ) : mock.kind === 'image' ? (
-                            <div className="relative z-10 w-40 h-28 rounded-xl bg-black/10 border border-black/10 flex items-center justify-center text-xs" style={{ color: style.textColor }}>
-                                🖼️ 图片占位
-                            </div>
+                            <div className="relative z-10 w-40 h-28 rounded-xl bg-black/10 border border-black/10 flex items-center justify-center text-xs" style={{ color: style.textColor }}>{t('auto_909a05c6')}</div>
                         ) : mock.kind === 'emoji' ? (
                             <div className="relative z-10 text-3xl leading-none">{mock.content}</div>
                         ) : (
@@ -1238,7 +1238,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
 
                         {isActive && (
                             <div className="absolute -top-2.5 left-3 px-2 py-0.5 rounded-full bg-primary text-white text-[9px] font-bold tracking-wider z-20">
-                                正在编辑{isUser ? '用户' : '角色'}
+                                正在编辑{isUser ? t('auto_9ba763ea') : t('auto_6b26695e')}
                             </div>
                         )}
                     </div>
@@ -1267,17 +1267,15 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                         </svg>
                     </button>
                     <div className="flex flex-col">
-                        <h1 className="text-xl font-medium text-slate-700">气泡制作器</h1>
+                        <h1 className="text-xl font-medium text-slate-700">{t('auto_01f4a7e7')}</h1>
                         <div className="text-[10px] flex items-center gap-1.5 text-slate-500">
                             <span className={`inline-flex w-2 h-2 rounded-full ${isAppliedToPreview && !isDirty ? 'bg-emerald-500' : 'bg-amber-400'}`}></span>
-                            {isAppliedToPreview && !isDirty ? '已保存到气泡库' : '有未保存的改动'}
+                            {isAppliedToPreview && !isDirty ? t('auto_5d7fb89d') : t('auto_7ea284c6')}
                         </div>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
-                    <button disabled={savingEmbedded} onClick={() => saveTheme({ exitAfterSave: false })} className="px-4 py-1.5 bg-primary text-white rounded-full text-xs font-bold shadow-lg shadow-primary/30 active:scale-95 transition-all">
-                        保存
-                    </button>
+                    <button disabled={savingEmbedded} onClick={() => saveTheme({ exitAfterSave: false })} className="px-4 py-1.5 bg-primary text-white rounded-full text-xs font-bold shadow-lg shadow-primary/30 active:scale-95 transition-all">{t('save')}</button>
                 </div>
             </div>
             </div>
@@ -1286,8 +1284,8 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
             {!embedded&&<section className="shrink-0 bg-white/80 border-b border-slate-100 px-4 py-3">
                 <button type="button" onClick={() => { setIsThemeLibraryOpen(prev => !prev); if (!isThemeLibraryOpen) trackEvent('展开我的气泡作品库'); }} aria-expanded={isThemeLibraryOpen} className="w-full flex items-center justify-between text-left">
                     <div>
-                        <h2 className="text-xs font-bold text-slate-600">我的自定义气泡</h2>
-                        <p className="text-[10px] text-slate-400 mt-0.5">点击{isThemeLibraryOpen ? '收起' : '展开并选择'} · 可搜索、导入、修改或导出</p>
+                        <h2 className="text-xs font-bold text-slate-600">{t('auto_10c7a888')}</h2>
+                        <p className="text-[10px] text-slate-400 mt-0.5">点击{isThemeLibraryOpen ? t('auto_5d581564') : t('auto_bc5a4d7b')} · 可搜索、导入、修改或导出</p>
                     </div>
                     <div className="flex items-center gap-2">
                         <span className="text-[10px] text-slate-400">{customThemes.length} 套</span>
@@ -1306,15 +1304,13 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                         <button
                             onClick={() => themeImportInputRef.current?.click()}
                             className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold active:scale-95 transition-transform"
-                        >
-                            ⬆ 导入气泡文件
-                        </button>
+                        >{t('auto_fa2a7fda')}</button>
                     </div>
                 )}
                 {isThemeLibraryOpen && (customThemes.length > 0 ? (
                     <div className="mt-3">
                         {customThemes.length > 6 && (
-                            <input value={themeLibrarySearch} onChange={e => setThemeLibrarySearch(e.target.value)} placeholder="搜索我的气泡…" className="w-full mb-2.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 outline-none focus:border-indigo-300" />
+                            <input value={themeLibrarySearch} onChange={e => setThemeLibrarySearch(e.target.value)} placeholder={t('auto_a6ea35fe')} className="w-full mb-2.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 outline-none focus:border-indigo-300" />
                         )}
                         <div className="grid grid-cols-2 gap-2 max-h-[42vh] overflow-y-auto no-scrollbar pb-1">
                         {visibleSavedThemes.map((theme: ChatTheme) => (
@@ -1327,9 +1323,9 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                     <span className="text-xs font-bold text-slate-700 truncate">{theme.name}</span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-1.5 mt-2.5">
-                                    <button onClick={() => editSavedTheme(theme)} className="py-1.5 rounded-xl bg-indigo-50 text-indigo-600 text-[11px] font-bold">选择载入</button>
-                                    <button onClick={() => void exportSavedTheme(theme)} className="py-1.5 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold">导出</button>
-                                    <button onClick={() => setPendingDeleteTheme(theme)} className="py-1.5 rounded-xl bg-red-50 text-red-500 text-[11px] font-bold">删除</button>
+                                    <button onClick={() => editSavedTheme(theme)} className="py-1.5 rounded-xl bg-indigo-50 text-indigo-600 text-[11px] font-bold">{t('auto_ecabad6e')}</button>
+                                    <button onClick={() => void exportSavedTheme(theme)} className="py-1.5 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold">{t('auto_18889679')}</button>
+                                    <button onClick={() => setPendingDeleteTheme(theme)} className="py-1.5 rounded-xl bg-red-50 text-red-500 text-[11px] font-bold">{t('auto_3755f56f')}</button>
                                 </div>
                             </div>
                         ))}
@@ -1337,9 +1333,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                         {visibleSavedThemes.length === 0 && <div className="py-4 text-center text-[10px] text-slate-400">没有找到「{themeLibrarySearch.trim()}」</div>}
                     </div>
                 ) : (
-                    <div className="mt-3 rounded-2xl border border-dashed border-slate-200 px-3 py-2.5 text-[11px] text-slate-400">
-                        还没有作品。完成设计并保存后，会陈列在这里。
-                    </div>
+                    <div className="mt-3 rounded-2xl border border-dashed border-slate-200 px-3 py-2.5 text-[11px] text-slate-400">{t('auto_f21fd667')}</div>
                 ))}
             </section>}
 
@@ -1376,13 +1370,9 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
 
                     <div className="flex flex-wrap gap-3 text-[11px] text-slate-500 mb-2">
                         <label className="flex items-center gap-1.5 cursor-pointer">
-                            <Switch size="sm" checked={showPreviewBgImage} onChange={setShowPreviewBgImage} />
-                            显示背景图层
-                        </label>
+                            <Switch size="sm" checked={showPreviewBgImage} onChange={setShowPreviewBgImage} />{t('auto_d86601c9')}</label>
                         <label className="flex items-center gap-1.5 cursor-pointer">
-                            <Switch size="sm" checked={isPreviewDark} onChange={setIsPreviewDark} />
-                            深色聊天背景
-                        </label>
+                            <Switch size="sm" checked={isPreviewDark} onChange={setIsPreviewDark} />{t('auto_7f30f56a')}</label>
                     </div>
 
                     <div className="flex items-center justify-end">
@@ -1390,19 +1380,19 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                             onClick={() => setIsPreviewFullscreen(prev => !prev)}
                             className="px-2.5 py-1 rounded-full text-[11px] bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
                         >
-                            {isPreviewFullscreen ? '退出全屏预览' : '全屏预览'}
+                            {isPreviewFullscreen ? t('auto_eb1b70a9') : t('auto_50f84bc4')}
                         </button>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="text-slate-500">A/B 对比：</span>
-                        <button onClick={() => setPreviewCompareMode('single')} className={`px-2 py-1 rounded-full ${previewCompareMode === 'single' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'}`}>单预览</button>
-                        <button onClick={() => setPreviewCompareMode('split')} className={`px-2 py-1 rounded-full ${previewCompareMode === 'split' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'}`}>左右分屏</button>
-                        <button onClick={() => setPreviewCompareMode('toggle')} className={`px-2 py-1 rounded-full ${previewCompareMode === 'toggle' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'}`}>一键切换</button>
+                        <span className="text-slate-500">{t('auto_fc0b5501')}</span>
+                        <button onClick={() => setPreviewCompareMode('single')} className={`px-2 py-1 rounded-full ${previewCompareMode === 'single' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'}`}>{t('auto_e4ea91aa')}</button>
+                        <button onClick={() => setPreviewCompareMode('split')} className={`px-2 py-1 rounded-full ${previewCompareMode === 'split' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'}`}>{t('auto_9e57544f')}</button>
+                        <button onClick={() => setPreviewCompareMode('toggle')} className={`px-2 py-1 rounded-full ${previewCompareMode === 'toggle' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'}`}>{t('auto_e34e38c1')}</button>
                         {previewCompareMode === 'toggle' && (
                             <div className="flex items-center gap-1">
-                                <button onClick={() => setPreviewToggleTarget('A')} className={`px-2 py-1 rounded ${previewToggleTarget === 'A' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}`}>A 当前编辑</button>
-                                <button onClick={() => setPreviewToggleTarget('B')} className={`px-2 py-1 rounded ${previewToggleTarget === 'B' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}`}>B 上次保存</button>
+                                <button onClick={() => setPreviewToggleTarget('A')} className={`px-2 py-1 rounded ${previewToggleTarget === 'A' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}`}>{t('auto_83f7adbe')}</button>
+                                <button onClick={() => setPreviewToggleTarget('B')} className={`px-2 py-1 rounded ${previewToggleTarget === 'B' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}`}>{t('auto_be0f483e')}</button>
                             </div>
                         )}
                     </div>
@@ -1428,7 +1418,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                     </div>
                 )}
                 
-                <div className={`text-[10px] absolute bottom-2 ${isPreviewDark ? 'text-slate-400' : 'text-slate-500'}`}>A 为当前编辑，B 为上次保存版本</div>
+                <div className={`text-[10px] absolute bottom-2 ${isPreviewDark ? 'text-slate-400' : 'text-slate-500'}`}>{t('auto_cfb77ff2')}</div>
             </div>
 
             {/* 与外观 App 相同的悬浮设置钮：点按开关面板，拖动避开想观察的气泡。 */}
@@ -1443,8 +1433,8 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                     style={editorBubblePos
                         ? { left: editorBubblePos.x, top: editorBubblePos.y, touchAction: 'none' }
                         : { right: 12, top: 'calc(var(--safe-top, 0px) + 35vh)', touchAction: 'none' }}
-                    aria-label={editorPanelOpen ? '收起气泡编辑面板' : '展开气泡编辑面板'}
-                    title="点按开关设置 · 按住拖动"
+                    aria-label={editorPanelOpen ? t('auto_3114c2de') : t('auto_c3cb3511')}
+                    title={t('auto_c7e180b8')}
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6" aria-hidden="true">
                         <path strokeLinecap="round" d="M4 7h10M18 7h2M4 17h2M10 17h10M8 4v6M8 14v6M16 4v6M16 14v6" />
@@ -1465,31 +1455,30 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 {/* Main Tabs (User / AI / CSS) */}
                 <div className="flex items-center gap-3 px-5 pt-4 pb-2">
                     <div className="flex min-w-0 flex-1 gap-5 overflow-x-auto no-scrollbar">
-                        <button onClick={() => requestTabSwitch('user')} className={`text-sm font-bold transition-colors whitespace-nowrap ${activeTab === 'user' ? 'text-slate-800' : 'text-slate-300'}`}>用户气泡</button>
-                        <button onClick={() => requestTabSwitch('ai')} className={`text-sm font-bold transition-colors whitespace-nowrap ${activeTab === 'ai' ? 'text-slate-800' : 'text-slate-300'}`}>角色气泡</button>
+                        <button onClick={() => requestTabSwitch('user')} className={`text-sm font-bold transition-colors whitespace-nowrap ${activeTab === 'user' ? 'text-slate-800' : 'text-slate-300'}`}>{t('auto_9ed3bc61')}</button>
+                        <button onClick={() => requestTabSwitch('ai')} className={`text-sm font-bold transition-colors whitespace-nowrap ${activeTab === 'ai' ? 'text-slate-800' : 'text-slate-300'}`}>{t('auto_66cea90c')}</button>
                         <button onClick={() => requestTabSwitch('css')} className={`text-sm font-bold transition-colors whitespace-nowrap flex items-center gap-1 ${activeTab === 'css' ? 'text-indigo-600' : 'text-slate-300'}`}>
-                            <span>⚡</span> 自定义CSS
-                        </button>
+                            <span>⚡</span>{' '}{t('auto_89c91624')}</button>
                     </div>
                     <button
                         type="button"
                         onClick={() => setEditorPanelOpen(false)}
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg leading-none text-slate-400 transition active:scale-90"
-                        aria-label="收起气泡编辑面板"
+                        aria-label={t('auto_3114c2de')}
                     >×</button>
                 </div>
 
                 <div className="px-8 pb-2 flex items-center gap-2">
-                    <button onClick={handleUndo} disabled={undoStack.length === 0} className="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 disabled:opacity-40">撤销</button>
-                    <button onClick={handleRedo} disabled={redoStack.length === 0} className="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 disabled:opacity-40">重做</button>
+                    <button onClick={handleUndo} disabled={undoStack.length === 0} className="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 disabled:opacity-40">{t('auto_9fcefd8d')}</button>
+                    <button onClick={handleRedo} disabled={redoStack.length === 0} className="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 disabled:opacity-40">{t('auto_1238f0d3')}</button>
                 </div>
 
                 {/* Conditional Sub-Tool Tabs */}
                 {activeTab !== 'css' && (
                     <div className="flex px-6 border-b border-slate-100 mb-2 overflow-x-auto no-scrollbar">
-                        <button onClick={() => requestToolSectionSwitch('base')} className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all shrink-0 ${toolSection === 'base' ? 'border-primary text-primary' : 'border-transparent text-slate-400'}`}>基础样式</button>
-                        <button onClick={() => requestToolSectionSwitch('sticker')} className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all shrink-0 ${toolSection === 'sticker' ? 'border-primary text-primary' : 'border-transparent text-slate-400'}`}>气泡贴纸</button>
-                        {!embedded&&<button onClick={() => requestToolSectionSwitch('avatar')} className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all shrink-0 ${toolSection === 'avatar' ? 'border-primary text-primary' : 'border-transparent text-slate-400'}`}>头像挂件</button>}
+                        <button onClick={() => requestToolSectionSwitch('base')} className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all shrink-0 ${toolSection === 'base' ? 'border-primary text-primary' : 'border-transparent text-slate-400'}`}>{t('auto_0da6c156')}</button>
+                        <button onClick={() => requestToolSectionSwitch('sticker')} className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all shrink-0 ${toolSection === 'sticker' ? 'border-primary text-primary' : 'border-transparent text-slate-400'}`}>{t('auto_e5be633c')}</button>
+                        {!embedded&&<button onClick={() => requestToolSectionSwitch('avatar')} className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all shrink-0 ${toolSection === 'avatar' ? 'border-primary text-primary' : 'border-transparent text-slate-400'}`}>{t('auto_e6dc8dea')}</button>}
                     </div>
                 )}
 
@@ -1499,54 +1488,48 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                     {activeTab === 'css' && (
                         <div className="space-y-6 animate-fade-in h-full flex flex-col">
                             <div className="text-[10px] text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed space-y-2">
-                                <span className="font-bold block mb-1 text-slate-500">CSS 增强模式</span>
-                                可使用 <code className="bg-slate-200 px-1 rounded">.sully-bubble-user</code>、<code className="bg-slate-200 px-1 rounded">.sully-bubble-ai</code> 定制气泡，使用 <code className="bg-slate-200 px-1 rounded">.sully-voice-bar</code>、<code className="bg-slate-200 px-1 rounded">.sully-voice-bar-button</code>、<code className="bg-slate-200 px-1 rounded">.sully-voice-bar-wave-segment</code> 单独定制语音条。
-                                <br/>连续消息可用 <code className="bg-slate-200 px-1 rounded">.sully-bubble-group-last</code> 命中组末气泡；基础样式里的“尾巴出现位置”也会自动隐藏中间气泡的伪元素尾巴。
-                                <br/>{BUBBLE_CSS_GUIDE}
-                                <br/>支持使用 <code className="text-red-400">!important</code> 覆盖可视化编辑器的设置。
-                                <div className="rounded-lg border border-indigo-100 bg-indigo-50 px-2.5 py-2 text-[10px] text-indigo-700">
-                                    <div className="font-semibold">优先级说明：可视化参数 vs CSS 覆盖</div>
-                                    <div>1) 可视化滑杆/颜色面板先生成基础样式；2) 自定义 CSS 后应用；3) <code>!important</code> 仅对命中的属性强制生效，会压过同属性的可视化参数。</div>
+                                <span className="font-bold block mb-1 text-slate-500">{t('auto_f6ac23e8')}</span>{t('auto_15e3d55c')}{' '}<code className="bg-slate-200 px-1 rounded">.sully-bubble-user</code>、<code className="bg-slate-200 px-1 rounded">.sully-bubble-ai</code>{' '}{t('auto_74d18073')}{' '}<code className="bg-slate-200 px-1 rounded">.sully-voice-bar</code>、<code className="bg-slate-200 px-1 rounded">.sully-voice-bar-button</code>、<code className="bg-slate-200 px-1 rounded">.sully-voice-bar-wave-segment</code>{' '}{t('auto_5af2cdf3')}<br/>{t('auto_24efbe3a')}{' '}<code className="bg-slate-200 px-1 rounded">.sully-bubble-group-last</code>{' '}{t('auto_6f2df41b')}<br/>{BUBBLE_CSS_GUIDE}
+                                <br/>{t('auto_b815e871')}{' '}<code className="text-red-400">!important</code>{' '}{t('auto_22cfdd40')}<div className="rounded-lg border border-indigo-100 bg-indigo-50 px-2.5 py-2 text-[10px] text-indigo-700">
+                                    <div className="font-semibold">{t('auto_82fd7a3f')}</div>
+                                    <div>{t('auto_532e92e8')}{' '}<code>!important</code>{' '}{t('auto_4e1ed996')}</div>
                                 </div>
                                 <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2">
                                     <div>
                                         <div className={`text-[10px] font-semibold ${cssValidation.legacyScope ? 'text-amber-700' : cssValidation.isValid ? 'text-emerald-600' : 'text-rose-600'}`}>
                                             {cssValidation.legacyScope
-                                                ? '已兼容原有 CSS，可直接调整小尾巴等设置。修改代码后需符合气泡范围。'
-                                                : cssValidation.isValid ? '语法检查通过' : 'CSS 校验未通过'}
+                                                ? t('auto_6a60b94b')
+                                                : cssValidation.isValid ? t('auto_a4701484') : t('auto_92610196')}
                                         </div>
-                                        <div className="text-[10px] text-slate-500">检测到 <code className="text-red-500">!important</code> {cssValidation.importantCount} 处</div>
+                                        <div className="text-[10px] text-slate-500">{t('auto_e8a18275')}{' '}<code className="text-red-500">!important</code> {cssValidation.importantCount} 处</div>
                                     </div>
                                     <button
                                         onClick={restoreLastUsableCss}
                                         disabled={(editingTheme.customCss || '') === lastUsableCss}
                                         className="text-[10px] px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 disabled:opacity-50"
-                                    >
-                                        重置为上次可用 CSS
-                                    </button>
+                                    >{t('auto_9faef772')}</button>
                                 </div>
                             </div>
 
                             <div className="flex items-center justify-between gap-2 -mb-3">
-                                <span className="text-[11px] font-bold text-slate-500">气泡 CSS 代码</span>
+                                <span className="text-[11px] font-bold text-slate-500">{t('auto_873eeb63')}</span>
                                 <div className="flex items-center gap-1.5">
                                     <button
                                         type="button"
                                         onClick={(e) => openCssExpanded(true, e.currentTarget)}
-                                        aria-label="搜索气泡 CSS"
+                                        aria-label={t('auto_f4c49343')}
                                         className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
                                     >
                                         <MagnifyingGlass size={12} aria-hidden="true" />
-                                        <span>搜索</span>
+                                        <span>{t('auto_f0409080')}</span>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={(e) => openCssExpanded(false, e.currentTarget)}
-                                        aria-label="放大编辑气泡 CSS"
+                                        aria-label={t('auto_95fa4775')}
                                         className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
                                     >
                                         <ArrowsOutSimple size={12} aria-hidden="true" />
-                                        <span>放大</span>
+                                        <span>{t('auto_d7f48a05')}</span>
                                     </button>
                                 </div>
                             </div>
@@ -1561,7 +1544,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                     if (!cssHasEmbeddedImages) cssExpandSelectionRef.current = [e.target.selectionStart, e.target.selectionEnd];
                                     updateTheme(prev => ({ ...prev, customCss: e.target.value }));
                                 }}
-                                placeholder="/* 在这里输入 CSS 代码 */"
+                                placeholder={t('auto_030f6664')}
                                 className="flex-1 min-h-[160px] w-full bg-slate-800 text-slate-300 font-mono text-xs p-4 rounded-xl resize-none shadow-inner focus:ring-2 focus:ring-indigo-500 outline-none leading-relaxed"
                                 spellCheck={false}
                             />
@@ -1571,8 +1554,8 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                 value={editingTheme.customCss || ''}
                                 onChange={(next) => updateTheme(prev => ({ ...prev, customCss: next }))}
                                 onClose={closeCssExpanded}
-                                title="气泡 CSS"
-                                placeholder="/* 在这里输入 CSS 代码 */"
+                                title={t('auto_68739879')}
+                                placeholder={t('auto_030f6664')}
                                 tone="dark"
                                 focusSearchOnOpen={cssExpandState.focusSearch}
                                 initialSelection={cssHasEmbeddedImages ? null : cssExpandSelectionRef.current}
@@ -1589,7 +1572,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                             )}
 
                             <div>
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">限定作用域插入器（气泡 / 语音条）</label>
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">{t('auto_d1dd1fad')}</label>
                                 <div className="grid grid-cols-2 gap-2">
                                     {CSS_SCOPE_SNIPPETS.map(snippet => (
                                         <button
@@ -1605,7 +1588,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                             </div>
 
                             <div>
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">快速模板 (Templates)</label>
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">{t('auto_e3978318')}</label>
                                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
                                     {CSS_EXAMPLES.map((ex, i) => (
                                         <button 
@@ -1626,14 +1609,14 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                         <div className="space-y-6 animate-fade-in"> 
                             {/* Name Input (Only on Base) */}
                             <div>
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">主题名称 (Theme Name)</label>
-                                <input value={editingTheme.name} onChange={(e) => updateTheme(prev => ({ ...prev, name: e.target.value }), { trackHistory: false })} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary/50 transition-all outline-none" placeholder="我的个性主题" />
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">{t('auto_6a23d96f')}</label>
+                                <input value={editingTheme.name} onChange={(e) => updateTheme(prev => ({ ...prev, name: e.target.value }), { trackHistory: false })} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary/50 transition-all outline-none" placeholder={t('auto_a727770c')} />
                             </div>
 
                             <div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">风格模板卡片</label>
-                                    <button onClick={randomizeMonochrome} className="text-[10px] px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100 hover:bg-indigo-100">随机生成（同色系）</button>
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('auto_ecf0d54e')}</label>
+                                    <button onClick={randomizeMonochrome} className="text-[10px] px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100 hover:bg-indigo-100">{t('auto_dcc2a074')}</button>
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
                                     {STYLE_TEMPLATES.map(template => (
@@ -1650,13 +1633,11 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                             </div>
 
                             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                                <div className="text-[10px] font-bold text-slate-400 uppercase mb-2">快速联动</div>
+                                <div className="text-[10px] font-bold text-slate-400 uppercase mb-2">{t('auto_135ac3a9')}</div>
                                 <div className="flex items-center gap-2 flex-wrap">
                                     <label className="text-xs text-slate-600 flex items-center gap-2">
-                                        <Switch size="sm" checked={userFollowAi} onChange={setUserFollowAi} />
-                                        用户气泡跟随角色气泡
-                                    </label>
-                                    <button onClick={mirrorToOtherBubble} className="text-[10px] px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200 hover:border-primary/30">镜像参数到另一个气泡</button>
+                                        <Switch size="sm" checked={userFollowAi} onChange={setUserFollowAi} />{t('auto_62123bac')}</label>
+                                    <button onClick={mirrorToOtherBubble} className="text-[10px] px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200 hover:border-primary/30">{t('auto_00252be9')}</button>
                                 </div>
                             </div>
 
@@ -1666,19 +1647,15 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                         <div>
                                             <div className="text-[11px] font-semibold text-slate-700">实时可读性评分：{activeContrastScore.grade}（{activeContrastScore.ratio.toFixed(2)}:1）</div>
                                             <div className={`text-[10px] mt-1 ${showLowContrastWarning ? 'text-amber-700' : 'text-emerald-700'}`}>
-                                                {showLowContrastWarning ? '文字可读性偏低，建议提升文字与背景对比。' : '当前文字与背景对比良好。'}
+                                                {showLowContrastWarning ? t('auto_d4a00068') : t('auto_5590d9cb')}
                                             </div>
                                         </div>
                                         {showLowContrastWarning && (
-                                            <button onClick={oneClickFixContrast} className="text-[10px] px-2.5 py-1 rounded-full bg-amber-500 text-white font-semibold hover:bg-amber-600 transition-colors">
-                                                一键修复
-                                            </button>
+                                            <button onClick={oneClickFixContrast} className="text-[10px] px-2.5 py-1 rounded-full bg-amber-500 text-white font-semibold hover:bg-amber-600 transition-colors">{t('auto_438876ea')}</button>
                                         )}
                                     </div>
                                     {showCombinedRisk && (
-                                        <div className="mt-2 text-[10px] text-rose-600 font-medium">
-                                            组合风险：背景图透明层较强 + 对比度不足，可能在复杂壁纸上难以阅读。
-                                        </div>
+                                        <div className="mt-2 text-[10px] text-rose-600 font-medium">{t('auto_57bc57b4')}</div>
                                     )}
                                 </div>
                             </>
@@ -1686,11 +1663,11 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                             {/* Colors & Opacity */}
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <div className="flex items-center justify-between mb-2"><label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">文字颜色</label><span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">推荐：自动对比</span></div>
+                                    <div className="flex items-center justify-between mb-2"><label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('auto_07f568da')}</label><span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">{t('auto_59d2defe')}</span></div>
                                     <div className="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-100"><input type="color" value={activeStyle.textColor} onChange={(e) => updateStyle('textColor', e.target.value)} className="w-8 h-8 rounded-lg border-none cursor-pointer bg-transparent" /></div>
                                 </div>
                                 <div>
-                                    <div className="flex items-center justify-between mb-2"><label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">气泡颜色 (Base)</label><span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">推荐：同色系</span></div>
+                                    <div className="flex items-center justify-between mb-2"><label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('auto_e8116dec')}</label><span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">{t('auto_7e1b7668')}</span></div>
                                     <div className="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-100">
                                         <input 
                                             type="color" 
@@ -1705,8 +1682,8 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                             {/* Background Alpha (Transparency) */}
                             <div>
                                 <div className="flex justify-between mb-2">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase">背景透明度 (Background Alpha)</label>
-                                    <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">推荐：85%</span>
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase">{t('auto_82640268')}</label>
+                                    <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">{t('auto_e88d7d33')}</span>
                                 </div>
                                 <input 
                                     type="range" min="0" max="1" step="0.05" 
@@ -1719,29 +1696,29 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                             {/* Padding (Compactness) */}
                             <div>
                                 <div className="flex justify-between mb-2">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase">气泡大小/紧凑度 (Size/Padding)</label>
-                                    <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">推荐：12</span>
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase">{t('auto_da18c33d')}</label>
+                                    <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">{t('auto_1cc189f6')}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[10px] text-slate-400">紧凑</span>
+                                    <span className="text-[10px] text-slate-400">{t('auto_c837edc2')}</span>
                                     <input 
                                         type="range" min="4" max="24" step="1" 
                                         value={paddingVal} 
                                         onChange={(e) => updatePadding(parseInt(e.target.value))} 
                                         className="flex-1 h-1.5 bg-slate-200 rounded-full appearance-none cursor-pointer accent-primary" 
                                     />
-                                    <span className="text-[10px] text-slate-400">宽敞</span>
+                                    <span className="text-[10px] text-slate-400">{t('auto_1f4e75f9')}</span>
                                 </div>
                             </div>
 
                             {/* Border Radius */}
                             <div className="space-y-3">
                                 <div>
-                                    <div className="flex justify-between mb-2"><label className="text-[10px] font-bold text-slate-400 uppercase">四角一起调</label><span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">{activeStyle.borderRadius}px</span></div>
+                                    <div className="flex justify-between mb-2"><label className="text-[10px] font-bold text-slate-400 uppercase">{t('auto_eacd7284')}</label><span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">{activeStyle.borderRadius}px</span></div>
                                     <input type="range" min="0" max="36" value={activeStyle.borderRadius} onChange={(e) => updateAllCornerRadii(parseInt(e.target.value))} className="w-full h-1.5 bg-slate-200 rounded-full appearance-none cursor-pointer accent-primary" />
                                 </div>
                                 <details className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                                    <summary className="cursor-pointer text-xs font-semibold text-slate-600">独立调整四个角</summary>
+                                    <summary className="cursor-pointer text-xs font-semibold text-slate-600">{t('auto_38964199')}</summary>
                                     <div className="mt-3 grid grid-cols-2 gap-3">
                                         {([
                                             ['borderTopLeftRadius', '左上'],
@@ -1762,10 +1739,10 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                             );
                                         })}
                                     </div>
-                                    <button type="button" onClick={() => updateAllCornerRadii(activeStyle.borderRadius)} className="mt-3 w-full rounded-lg bg-white py-2 text-[10px] font-semibold text-slate-500">重新统一四角</button>
+                                    <button type="button" onClick={() => updateAllCornerRadii(activeStyle.borderRadius)} className="mt-3 w-full rounded-lg bg-white py-2 text-[10px] font-semibold text-slate-500">{t('auto_c988792e')}</button>
                                 </details>
                                 <div>
-                                    <div className="mb-2 text-[10px] font-bold uppercase text-slate-400">小尾巴出现位置</div>
+                                    <div className="mb-2 text-[10px] font-bold uppercase text-slate-400">{t('auto_5d601693')}</div>
                                     <div className="grid grid-cols-3 gap-2">
                                         {([
                                             ['last', '仅组末'],
@@ -1776,7 +1753,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                             return <button key={mode} type="button" onClick={() => updateStyle('tailMode', mode)} className={`rounded-xl border py-2 text-[10px] font-semibold transition ${selected ? 'border-primary bg-primary/10 text-primary' : 'border-slate-200 bg-white text-slate-500'}`}>{label}</button>;
                                         })}
                                     </div>
-                                    <p className="mt-1.5 text-[9px] leading-relaxed text-slate-400">适用于用 ::before / ::after 画出的 CSS 尾巴；“仅组末”就是 iMessage 那种连续消息只在最后一条保留尾巴。</p>
+                                    <p className="mt-1.5 text-[9px] leading-relaxed text-slate-400">{t('auto_6838d949')}</p>
                                 </div>
                             </div>
 
@@ -1785,11 +1762,11 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                 {activeStyle.backgroundImage ? (
                                     <>
                                         <TokenImg value={activeStyle.backgroundImage} className="absolute inset-0 w-full h-full object-cover opacity-50" />
-                                        <span className="relative z-10 text-[10px] bg-white/80 px-2 py-1 rounded shadow-sm font-bold">更换底纹</span>
+                                        <span className="relative z-10 text-[10px] bg-white/80 px-2 py-1 rounded shadow-sm font-bold">{t('auto_c9d881d9')}</span>
                                     </>
-                                ) : <span className="text-xs font-bold">+ 上传底纹图片 (Texture)</span>}
+                                ) : <span className="text-xs font-bold">{t('auto_ca4c5116')}</span>}
                                 <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], 'bg')} />
-                                {activeStyle.backgroundImage && <button onClick={(e) => { e.stopPropagation(); updateStyle('backgroundImage', undefined); }} className="absolute top-2 right-2 text-[10px] bg-red-100 text-red-500 px-2 py-0.5 rounded-full z-20">移除</button>}
+                                {activeStyle.backgroundImage && <button onClick={(e) => { e.stopPropagation(); updateStyle('backgroundImage', undefined); }} className="absolute top-2 right-2 text-[10px] bg-red-100 text-red-500 px-2 py-0.5 rounded-full z-20">{t('auto_2f752c00')}</button>}
                             </div>
                             <div className="flex gap-2">
                                 <input
@@ -1797,26 +1774,24 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                     value={assetUrlDraft.bg}
                                     onChange={(e) => setAssetUrlDraft(prev => ({ ...prev, bg: e.target.value }))}
                                     onClick={(e) => e.stopPropagation()}
-                                    placeholder="或粘贴图床 URL"
+                                    placeholder={t('auto_9ef962f8')}
                                     className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary/30"
                                 />
-                                <button onClick={() => handleUrlApply('bg')} className="px-3 py-2 rounded-lg bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200">应用</button>
+                                <button onClick={() => handleUrlApply('bg')} className="px-3 py-2 rounded-lg bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200">{t('auto_4562024d')}</button>
                             </div>
 
                             {/* Background Image Opacity */}
                             {activeStyle.backgroundImage && (
                                 <div>
-                                    <div className="flex justify-between mb-2"><label className="text-[10px] font-bold text-slate-400 uppercase">底纹透明度</label><span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">推荐：35%~55%</span></div>
+                                    <div className="flex justify-between mb-2"><label className="text-[10px] font-bold text-slate-400 uppercase">{t('auto_9f7899ad')}</label><span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600">{t('auto_cfe82092')}</span></div>
                                     <input type="range" min="0" max="1" step="0.05" value={activeStyle.backgroundImageOpacity ?? 0.5} onChange={(e) => updateStyle('backgroundImageOpacity', parseFloat(e.target.value))} className="w-full h-1.5 bg-slate-200 rounded-full appearance-none cursor-pointer accent-primary" />
                                 </div>
                             )}
                             {/* Voice Bar Style */}
                             <div data-bubble-preview="A" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
                                 <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4"><path d="M7 4a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0V4Z" /><path d="M5.5 9.643a.75.75 0 0 0-1.5 0V10c0 3.06 2.29 5.585 5.25 5.954V17.5h-1.5a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5h-1.5v-1.546A6.001 6.001 0 0 0 16 10v-.357a.75.75 0 0 0-1.5 0V10a4.5 4.5 0 0 1-9 0v-.357Z" /></svg>
-                                    语音条样式
-                                </h3>
-                                <p className="mb-3 text-[9px] leading-relaxed text-slate-400">你和角色共用这套语音条样式。可在「自定义 CSS」里用 .sully-voice-bar 调整尺寸、圆角和布局。</p>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4"><path d="M7 4a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0V4Z" /><path d="M5.5 9.643a.75.75 0 0 0-1.5 0V10c0 3.06 2.29 5.585 5.25 5.954V17.5h-1.5a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5h-1.5v-1.546A6.001 6.001 0 0 0 16 10v-.357a.75.75 0 0 0-1.5 0V10a4.5 4.5 0 0 1-9 0v-.357Z" /></svg>{t('auto_7657b915')}</h3>
+                                <p className="mb-3 text-[9px] leading-relaxed text-slate-400">{t('auto_285c792a')}</p>
                                 <div className="sully-bubble-ai mb-4 rounded-2xl bg-slate-50 p-2">
                                     <button
                                         type="button"
@@ -1859,49 +1834,49 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                             })}
                                         </span>
                                         <span className="sully-voice-bar-toggle text-[9px]" style={{ color: voiceBarStyle.voiceBarTextColor || '#475569' }}>
-                                            {playingVoicePreviewKey === 'editor-inline' ? '播放中' : '播放预览'}
+                                            {playingVoicePreviewKey === 'editor-inline' ? t('auto_5f7e5d57') : t('auto_bd1bcc32')}
                                         </span>
                                     </button>
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-[10px] text-slate-400 block mb-1">背景色</label>
+                                        <label className="text-[10px] text-slate-400 block mb-1">{t('auto_498e3000')}</label>
                                         <div className="flex items-center gap-2">
                                             <input type="color" value={voiceBarStyle.voiceBarBg || '#f1f5f9'} onChange={(e) => updateVoiceBarStyle('voiceBarBg', e.target.value)} className="w-7 h-7 rounded-lg border-0 cursor-pointer" />
-                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarBg || '默认'}</span>
-                                            {voiceBarStyle.voiceBarBg && <button onClick={() => updateVoiceBarStyle('voiceBarBg', undefined)} className="text-[9px] text-red-400">重置</button>}
+                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarBg || t('auto_c8d09cf9')}</span>
+                                            {voiceBarStyle.voiceBarBg && <button onClick={() => updateVoiceBarStyle('voiceBarBg', undefined)} className="text-[9px] text-red-400">{t('auto_3d813453')}</button>}
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 block mb-1">播放时背景</label>
+                                        <label className="text-[10px] text-slate-400 block mb-1">{t('auto_0ce46777')}</label>
                                         <div className="flex items-center gap-2">
                                             <input type="color" value={voiceBarStyle.voiceBarActiveBg || '#d1fae5'} onChange={(e) => updateVoiceBarStyle('voiceBarActiveBg', e.target.value)} className="w-7 h-7 rounded-lg border-0 cursor-pointer" />
-                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarActiveBg || '默认'}</span>
-                                            {voiceBarStyle.voiceBarActiveBg && <button onClick={() => updateVoiceBarStyle('voiceBarActiveBg', undefined)} className="text-[9px] text-red-400">重置</button>}
+                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarActiveBg || t('auto_c8d09cf9')}</span>
+                                            {voiceBarStyle.voiceBarActiveBg && <button onClick={() => updateVoiceBarStyle('voiceBarActiveBg', undefined)} className="text-[9px] text-red-400">{t('auto_3d813453')}</button>}
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 block mb-1">按钮颜色</label>
+                                        <label className="text-[10px] text-slate-400 block mb-1">{t('auto_cfb34f78')}</label>
                                         <div className="flex items-center gap-2">
                                             <input type="color" value={voiceBarStyle.voiceBarBtnColor || '#10b981'} onChange={(e) => updateVoiceBarStyle('voiceBarBtnColor', e.target.value)} className="w-7 h-7 rounded-lg border-0 cursor-pointer" />
-                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarBtnColor || '默认'}</span>
-                                            {voiceBarStyle.voiceBarBtnColor && <button onClick={() => updateVoiceBarStyle('voiceBarBtnColor', undefined)} className="text-[9px] text-red-400">重置</button>}
+                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarBtnColor || t('auto_c8d09cf9')}</span>
+                                            {voiceBarStyle.voiceBarBtnColor && <button onClick={() => updateVoiceBarStyle('voiceBarBtnColor', undefined)} className="text-[9px] text-red-400">{t('auto_3d813453')}</button>}
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 block mb-1">波形颜色</label>
+                                        <label className="text-[10px] text-slate-400 block mb-1">{t('auto_8b780d3b')}</label>
                                         <div className="flex items-center gap-2">
                                             <input type="color" value={voiceBarStyle.voiceBarWaveColor || '#10b981'} onChange={(e) => updateVoiceBarStyle('voiceBarWaveColor', e.target.value)} className="w-7 h-7 rounded-lg border-0 cursor-pointer" />
-                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarWaveColor || '默认'}</span>
-                                            {voiceBarStyle.voiceBarWaveColor && <button onClick={() => updateVoiceBarStyle('voiceBarWaveColor', undefined)} className="text-[9px] text-red-400">重置</button>}
+                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarWaveColor || t('auto_c8d09cf9')}</span>
+                                            {voiceBarStyle.voiceBarWaveColor && <button onClick={() => updateVoiceBarStyle('voiceBarWaveColor', undefined)} className="text-[9px] text-red-400">{t('auto_3d813453')}</button>}
                                         </div>
                                     </div>
                                     <div className="col-span-2">
-                                        <label className="text-[10px] text-slate-400 block mb-1">文字颜色</label>
+                                        <label className="text-[10px] text-slate-400 block mb-1">{t('auto_07f568da')}</label>
                                         <div className="flex items-center gap-2">
                                             <input type="color" value={voiceBarStyle.voiceBarTextColor || '#475569'} onChange={(e) => updateVoiceBarStyle('voiceBarTextColor', e.target.value)} className="w-7 h-7 rounded-lg border-0 cursor-pointer" />
-                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarTextColor || '默认'}</span>
-                                            {voiceBarStyle.voiceBarTextColor && <button onClick={() => updateVoiceBarStyle('voiceBarTextColor', undefined)} className="text-[9px] text-red-400">重置</button>}
+                                            <span className="text-[10px] text-slate-400 font-mono">{voiceBarStyle.voiceBarTextColor || t('auto_c8d09cf9')}</span>
+                                            {voiceBarStyle.voiceBarTextColor && <button onClick={() => updateVoiceBarStyle('voiceBarTextColor', undefined)} className="text-[9px] text-red-400">{t('auto_3d813453')}</button>}
                                         </div>
                                     </div>
                                 </div>
@@ -1913,27 +1888,27 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                     {activeTab !== 'css' && toolSection === 'sticker' && (
                         <div className="space-y-6 animate-fade-in">
                             <div onClick={() => decorationInputRef.current?.click()} className="cursor-pointer group relative h-20 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-400 hover:border-primary/50 hover:text-primary transition-all">
-                                 {activeStyle.decoration ? <TokenImg value={activeStyle.decoration} className="h-10 w-10 object-contain" /> : <span className="text-xs font-bold">+ 上传气泡角标/贴纸</span>}
+                                 {activeStyle.decoration ? <TokenImg value={activeStyle.decoration} className="h-10 w-10 object-contain" /> : <span className="text-xs font-bold">{t('auto_955ec950')}</span>}
                                  <input type="file" ref={decorationInputRef} className="hidden" accept="image/*" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], 'deco')} />
-                                 {activeStyle.decoration && <button onClick={(e) => { e.stopPropagation(); updateStyle('decoration', undefined); }} className="absolute top-2 right-2 text-[10px] bg-red-100 text-red-500 px-2 py-0.5 rounded-full">移除</button>}
+                                 {activeStyle.decoration && <button onClick={(e) => { e.stopPropagation(); updateStyle('decoration', undefined); }} className="absolute top-2 right-2 text-[10px] bg-red-100 text-red-500 px-2 py-0.5 rounded-full">{t('auto_2f752c00')}</button>}
                             </div>
                             <div className="flex gap-2 -mt-4">
                                 <input
                                     type="url"
                                     value={assetUrlDraft.deco}
                                     onChange={(e) => setAssetUrlDraft(prev => ({ ...prev, deco: e.target.value }))}
-                                    placeholder="或粘贴贴纸图床 URL"
+                                    placeholder={t('auto_e65c9dc4')}
                                     className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary/30"
                                 />
-                                <button onClick={() => handleUrlApply('deco')} className="px-3 py-2 rounded-lg bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200">应用</button>
+                                <button onClick={() => handleUrlApply('deco')} className="px-3 py-2 rounded-lg bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200">{t('auto_4562024d')}</button>
                             </div>
 
                             {activeStyle.decoration && (
                                 <details className="rounded-xl border border-slate-200 bg-slate-50 p-3" open={showAdvancedSettings}>
-                                    <summary onClick={(e) => { e.preventDefault(); setShowAdvancedSettings(prev => !prev); }} className="text-xs font-semibold text-slate-600 cursor-pointer">高级设置 · 贴纸坐标与旋转</summary>
+                                    <summary onClick={(e) => { e.preventDefault(); setShowAdvancedSettings(prev => !prev); }} className="text-xs font-semibold text-slate-600 cursor-pointer">{t('auto_fb98e65f')}</summary>
                                     {showAdvancedSettings && (
                                         <div className="grid grid-cols-2 gap-x-6 gap-y-6 pt-4">
-                                            <div className="col-span-2"><label className="text-[10px] text-slate-400 uppercase block mb-2">位置坐标 (X / Y)</label>
+                                            <div className="col-span-2"><label className="text-[10px] text-slate-400 uppercase block mb-2">{t('auto_ebd70b06')}</label>
                                                 <div className="flex gap-3">
                                                     <input type="range" min="-50" max="150" value={activeStyle.decorationX ?? 90} onChange={(e) => updateStyle('decorationX', parseInt(e.target.value))} className="flex-1 h-1.5 bg-slate-200 rounded-full accent-primary" />
                                                     <input type="range" min="-50" max="150" value={activeStyle.decorationY ?? -10} onChange={(e) => updateStyle('decorationY', parseInt(e.target.value))} className="flex-1 h-1.5 bg-slate-200 rounded-full accent-primary" />
@@ -1956,27 +1931,27 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                     {activeTab !== 'css' && toolSection === 'avatar' && (
                         <div className="space-y-6 animate-fade-in">
                             <div onClick={() => avatarDecoInputRef.current?.click()} className="cursor-pointer group relative h-20 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-400 hover:border-primary/50 hover:text-primary transition-all">
-                                 {activeStyle.avatarDecoration ? <TokenImg value={activeStyle.avatarDecoration} className="h-10 w-10 object-contain" /> : <span className="text-xs font-bold">+ 上传头像框/挂件</span>}
+                                 {activeStyle.avatarDecoration ? <TokenImg value={activeStyle.avatarDecoration} className="h-10 w-10 object-contain" /> : <span className="text-xs font-bold">{t('auto_6e4cc42f')}</span>}
                                  <input type="file" ref={avatarDecoInputRef} className="hidden" accept="image/*" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], 'avatarDeco')} />
-                                 {activeStyle.avatarDecoration && <button onClick={(e) => { e.stopPropagation(); updateStyle('avatarDecoration', undefined); }} className="absolute top-2 right-2 text-[10px] bg-red-100 text-red-500 px-2 py-0.5 rounded-full">移除</button>}
+                                 {activeStyle.avatarDecoration && <button onClick={(e) => { e.stopPropagation(); updateStyle('avatarDecoration', undefined); }} className="absolute top-2 right-2 text-[10px] bg-red-100 text-red-500 px-2 py-0.5 rounded-full">{t('auto_2f752c00')}</button>}
                             </div>
                             <div className="flex gap-2 -mt-4">
                                 <input
                                     type="url"
                                     value={assetUrlDraft.avatarDeco}
                                     onChange={(e) => setAssetUrlDraft(prev => ({ ...prev, avatarDeco: e.target.value }))}
-                                    placeholder="或粘贴挂件图床 URL"
+                                    placeholder={t('auto_7b48a5cf')}
                                     className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary/30"
                                 />
-                                <button onClick={() => handleUrlApply('avatarDeco')} className="px-3 py-2 rounded-lg bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200">应用</button>
+                                <button onClick={() => handleUrlApply('avatarDeco')} className="px-3 py-2 rounded-lg bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200">{t('auto_4562024d')}</button>
                             </div>
 
                             {activeStyle.avatarDecoration && (
                                 <details className="rounded-xl border border-slate-200 bg-slate-50 p-3" open={showAdvancedSettings}>
-                                    <summary onClick={(e) => { e.preventDefault(); setShowAdvancedSettings(prev => !prev); }} className="text-xs font-semibold text-slate-600 cursor-pointer">高级设置 · 挂件偏移与旋转</summary>
+                                    <summary onClick={(e) => { e.preventDefault(); setShowAdvancedSettings(prev => !prev); }} className="text-xs font-semibold text-slate-600 cursor-pointer">{t('auto_6ef774db')}</summary>
                                     {showAdvancedSettings && (
                                         <div className="grid grid-cols-2 gap-x-6 gap-y-6 pt-4">
-                                            <div className="col-span-2"><label className="text-[10px] text-slate-400 uppercase block mb-2">中心偏移 (Offset X / Y)</label>
+                                            <div className="col-span-2"><label className="text-[10px] text-slate-400 uppercase block mb-2">{t('auto_79c8f41d')}</label>
                                                 <div className="flex gap-3">
                                                     <input type="range" min="-50" max="150" value={activeStyle.avatarDecorationX ?? 50} onChange={(e) => updateStyle('avatarDecorationX', parseInt(e.target.value))} className="flex-1 h-1.5 bg-slate-200 rounded-full accent-primary" />
                                                     <input type="range" min="-50" max="150" value={activeStyle.avatarDecorationY ?? 50} onChange={(e) => updateStyle('avatarDecorationY', parseInt(e.target.value))} className="flex-1 h-1.5 bg-slate-200 rounded-full accent-primary" />
@@ -2003,11 +1978,11 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
             {pendingDiscardAction && (
                 <div className="absolute inset-0 z-[999] bg-black/40 flex items-center justify-center px-6">
                     <div className="w-full max-w-sm bg-white text-slate-800 rounded-3xl p-5 shadow-2xl">
-                        <div className="text-base font-bold text-slate-700">有未保存的改动</div>
-                        <p className="mt-2 text-sm text-slate-500">继续操作将丢失当前未保存的改动。</p>
+                        <div className="text-base font-bold text-slate-700">{t('auto_7ea284c6')}</div>
+                        <p className="mt-2 text-sm text-slate-500">{t('auto_5f47d542')}</p>
                         <div className="mt-5 flex gap-3">
-                            <button onClick={() => setPendingDiscardAction(null)} className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold">取消</button>
-                            <button onClick={() => { const action = pendingDiscardAction; setPendingDiscardAction(null); action(); }} className="flex-1 py-2.5 rounded-2xl bg-red-500 text-white font-bold">放弃改动</button>
+                            <button onClick={() => setPendingDiscardAction(null)} className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold">{t('cancel')}</button>
+                            <button onClick={() => { const action = pendingDiscardAction; setPendingDiscardAction(null); action(); }} className="flex-1 py-2.5 rounded-2xl bg-red-500 text-white font-bold">{t('auto_cf1fe2f1')}</button>
                         </div>
                     </div>
                 </div>
@@ -2017,11 +1992,11 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
             {pendingDeleteTheme && (
                 <div className="absolute inset-0 z-[999] bg-black/40 flex items-center justify-center px-6">
                     <div className="w-full max-w-sm bg-white text-slate-800 rounded-3xl p-5 shadow-2xl">
-                        <div className="text-base font-bold text-slate-700">删除这套气泡？</div>
+                        <div className="text-base font-bold text-slate-700">{t('auto_42cf0012')}</div>
                         <p className="mt-2 text-sm text-slate-500">「{pendingDeleteTheme.name}」将从气泡库中移除，正在使用它的角色会回落到默认气泡。此操作无法撤销，删除前可先导出备份。</p>
                         <div className="mt-5 flex gap-3">
-                            <button onClick={() => setPendingDeleteTheme(null)} className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold">取消</button>
-                            <button onClick={confirmDeleteTheme} className="flex-1 py-2.5 rounded-2xl bg-red-500 text-white font-bold">删除</button>
+                            <button onClick={() => setPendingDeleteTheme(null)} className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold">{t('cancel')}</button>
+                            <button onClick={confirmDeleteTheme} className="flex-1 py-2.5 rounded-2xl bg-red-500 text-white font-bold">{t('auto_3755f56f')}</button>
                         </div>
                     </div>
                 </div>
@@ -2031,11 +2006,11 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
             {showLowContrastConfirm && (
                 <div className="absolute inset-0 z-[999] bg-black/40 flex items-center justify-center px-6">
                     <div className="w-full max-w-sm bg-white text-slate-800 rounded-3xl p-5 shadow-2xl">
-                        <div className="text-base font-bold text-slate-700">可读性评分极低</div>
-                        <p className="mt-2 text-sm text-slate-500">当前文字与背景的对比度过低，可能导致聊天内容难以辨认。仍要保存此样式吗？</p>
+                        <div className="text-base font-bold text-slate-700">{t('auto_f91ec1aa')}</div>
+                        <p className="mt-2 text-sm text-slate-500">{t('auto_bf2ee02b')}</p>
                         <div className="mt-5 flex gap-3">
-                            <button onClick={() => setShowLowContrastConfirm(false)} className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold">再调整一下</button>
-                            <button onClick={() => { setShowLowContrastConfirm(false); saveTheme({ exitAfterSave: pendingSaveExit, contrastConfirmed: true }); }} className="flex-1 py-2.5 rounded-2xl bg-amber-500 text-white font-bold">仍然保存</button>
+                            <button onClick={() => setShowLowContrastConfirm(false)} className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold">{t('auto_ba3ed5a8')}</button>
+                            <button onClick={() => { setShowLowContrastConfirm(false); saveTheme({ exitAfterSave: pendingSaveExit, contrastConfirmed: true }); }} className="flex-1 py-2.5 rounded-2xl bg-amber-500 text-white font-bold">{t('auto_499f8fa5')}</button>
                         </div>
                     </div>
                 </div>
@@ -2049,27 +2024,20 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                         onClick={e => e.stopPropagation()}
                     >
                         <div className="px-5 pt-5 pb-3 border-b border-slate-100 shrink-0">
-                            <div className="text-base font-bold text-slate-700">✅ 已存进气泡库 · 给谁穿上？</div>
+                            <div className="text-base font-bold text-slate-700">{t('auto_fae9bf57')}</div>
                             <p className="mt-1.5 text-[11px] text-slate-400 leading-relaxed">
                                 勾选角色，「{editingTheme.name}」就会用在 ta 的聊天里；取消勾选则换回默认气泡。
-                                想全局生效就点「全选」。之后也能随时在 <b>聊天 → 顶栏会话面板 → 气泡样式</b> 里切换。
-                            </p>
-                            <p className="mt-1 text-[10px] text-slate-400 leading-relaxed">
-                                气泡主题会盖过「外观 → 聊天界面」的可视化设置；但角色手写的「白框」自定义 CSS 优先级更高，撞上时以 CSS 为准。
-                            </p>
+                                想全局生效就点「全选」。之后也能随时在 <b>{t('auto_41491937')}</b>{' '}{t('auto_2797842a')}</p>
+                            <p className="mt-1 text-[10px] text-slate-400 leading-relaxed">{t('auto_934b2dc6')}</p>
                             <div className="mt-2.5 flex items-center gap-2">
                                 <button
                                     onClick={() => setApplySelection(new Set(characters.map(c => c.id)))}
                                     className="text-[10px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 font-bold active:scale-95 transition"
-                                >
-                                    全选
-                                </button>
+                                >{t('auto_3e44b2a9')}</button>
                                 <button
                                     onClick={() => setApplySelection(new Set())}
                                     className="text-[10px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 font-bold active:scale-95 transition"
-                                >
-                                    全不选
-                                </button>
+                                >{t('auto_ba20eba2')}</button>
                                 <span className="text-[10px] text-slate-400 ml-auto">已选 {applySelection.size}/{characters.length}</span>
                             </div>
                         </div>
@@ -2092,7 +2060,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                         <div className="flex-1 min-w-0">
                                             <div className="text-[13px] font-bold text-slate-700 truncate">{c.name}</div>
                                             <div className="text-[10px] text-slate-400 truncate">
-                                                {usingThis ? '正在用这套气泡' : (currentBubble && currentBubble !== 'default' ? '在用其他气泡' : '默认气泡')}
+                                                {usingThis ? t('auto_13791c4a') : (currentBubble && currentBubble !== 'default' ? t('auto_77bf66e2') : t('auto_669dffdd'))}
                                             </div>
                                         </div>
                                         <div className={`shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${checked ? 'bg-indigo-500 border-indigo-500' : 'border-slate-300'}`}>
@@ -2103,8 +2071,8 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                             })}
                         </div>
                         <div className="px-5 py-4 border-t border-slate-100 flex gap-3 shrink-0" style={{ paddingBottom: 'calc(1rem + var(--safe-bottom, 0px))' }}>
-                            <button onClick={() => setShowApplySheet(false)} className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-sm">稍后再说</button>
-                            <button onClick={applyThemeToCharacters} className="flex-1 py-2.5 rounded-2xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/30">应用</button>
+                            <button onClick={() => setShowApplySheet(false)} className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-sm">{t('auto_52b7c8fa')}</button>
+                            <button onClick={applyThemeToCharacters} className="flex-1 py-2.5 rounded-2xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/30">{t('auto_4562024d')}</button>
                         </div>
                     </div>
                 </div>

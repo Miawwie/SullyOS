@@ -1,6 +1,7 @@
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { CaretDown, Check, MagnifyingGlass } from '@phosphor-icons/react';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Option = { id: string; name: string; detail?: string; groupId?: string };
 type Props = {
@@ -17,6 +18,7 @@ const pageSize = 30;
 
 /** Both directories use vertical, searchable pages, including the role-group filter. */
 export default function StickerPicker({ label, searchLabel, options, groups, value, disabled, onChange }: Props) {
+  const { t } = useLanguage();
     const [view, setView] = useState<'closed' | 'items' | 'groups'>('closed');
     const [query, setQuery] = useState(''), [groupQuery, setGroupQuery] = useState('');
     const [filter, setFilter] = useState(''), [page, setPage] = useState(0);
@@ -55,19 +57,19 @@ export default function StickerPicker({ label, searchLabel, options, groups, val
                 if (view !== 'closed') { close(); return; }
                 setQuery(''); setGroupQuery(''); setFilter(''); setPage(0); setView('items');
             }}>
-            <span><small>{label}</small><strong>{selected?.name || '请选择'}</strong></span><CaretDown />
+            <span><small>{label}</small><strong>{selected?.name || t('auto_382f4b55')}</strong></span><CaretDown />
         </button>
         {view !== 'closed' && <div className="st-picker-panel" id={listId}>
             <label className="st-search">
                 <MagnifyingGlass aria-hidden="true" />
-                <input key={view} autoFocus type="search" aria-label={choosingGroup ? '搜索角色分组' : searchLabel}
-                    placeholder={choosingGroup ? '搜索角色分组' : searchLabel} value={search}
+                <input key={view} autoFocus type="search" aria-label={choosingGroup ? t('auto_e4642ff4') : searchLabel}
+                    placeholder={choosingGroup ? t('auto_e4642ff4') : searchLabel} value={search}
                     onChange={event => { (choosingGroup ? setGroupQuery : setQuery)(event.target.value); setPage(0); }} />
             </label>
             {groups && <button className="st-picker-filter" type="button" onClick={() => {
                 setGroupQuery(''); setPage(0); setView(choosingGroup ? 'items' : 'groups');
-            }}>{choosingGroup ? '返回角色列表' : '按分组筛选 · ' + (groups.find(g => g.id === filter)?.name || '全部角色')}</button>}
-            <div className="st-picker-list" key={view + current + search + filter} aria-label={choosingGroup ? '角色分组' : label}>
+            }}>{choosingGroup ? t('auto_5a00c68e') : '按分组筛选 · ' + (groups.find(g => g.id === filter)?.name || '全部角色')}</button>}
+            <div className="st-picker-list" key={view + current + search + filter} aria-label={choosingGroup ? t('auto_25772234') : label}>
                 {matches.slice(current * pageSize, (current + 1) * pageSize).map(item => {
                     const active = item.id === (choosingGroup ? filter : value);
                     return <button key={item.id} type="button" aria-pressed={active} onClick={() => {
@@ -77,12 +79,12 @@ export default function StickerPicker({ label, searchLabel, options, groups, val
                         <span>{item.name}</span>{item.detail && <small>{item.detail}</small>}{active && <Check aria-hidden="true" />}
                     </button>;
                 })}
-                {!matches.length && <p role="status">没有找到匹配项</p>}
+                {!matches.length && <p role="status">{t('auto_b9f42fa2')}</p>}
             </div>
             {pages > 1 && <div className="st-foot">
-                <button type="button" disabled={!current} onClick={() => setPage(current - 1)}>上一页</button>
+                <button type="button" disabled={!current} onClick={() => setPage(current - 1)}>{t('auto_b41561d8')}</button>
                 <span>{current + 1} / {pages}</span>
-                <button type="button" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>下一页</button>
+                <button type="button" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>{t('auto_67a246a3')}</button>
             </div>}
         </div>}
     </div>;

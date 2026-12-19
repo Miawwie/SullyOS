@@ -4,6 +4,7 @@ import type { BankPosterThemeId, BankMochiPetConfig, ShopStaff } from '../../typ
 import BankMochiPetSvg, { MOCHI_PRESET_TEMPLATES } from './BankMochiPetSvg';
 import { isBlobRef, useBlobRefUrl } from '../../utils/blobRef';
 import './cafePoster.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const DEFAULT_POSTER_THEME: BankPosterThemeId = 'cloud';
 
@@ -88,6 +89,7 @@ export function StaffPortrait({ staff, fallback }: { staff?: ShopStaff; fallback
 }
 
 export function RefinedRosetteSeal({ label = '特批' }: { label?: string }) {
+  const { t } = useLanguage();
     return (
         <svg className="cafe-rosette" viewBox="-31 -31 62 78" role="img" aria-label={label + '花章'}>
             <path d="M-12 16l-10 27 10-6 7 8 3-27 M12 16l10 27-10-6-7 8-3-27" fill="var(--accent)" />
@@ -121,7 +123,7 @@ export function RefinedRosetteSeal({ label = '特批' }: { label?: string }) {
             <circle r="15.2" fill="none" stroke="#e2b66d" />
             <circle r="13.2" fill="none" stroke="#a45b55" strokeDasharray="2 1.6" />
             <g textAnchor="middle" fontSize="7.4" fontFamily="serif" fontWeight="bold" fill="#81483a">
-                <text y="-1">主厨</text>
+                <text y="-1">{t('auto_055c6cee')}</text>
                 <text y="8">{label}</text>
             </g>
         </svg>
@@ -138,17 +140,18 @@ export function ThermalReceiptToast({
     bonus: number;
     onClose: () => void;
 }) {
+  const { t } = useLanguage();
     return (
         <aside className="cafe-receipt" role="status">
             <div className="cafe-row">
-                <strong>小店收银回执</strong>
-                <button onClick={onClose} aria-label="收起小票">
+                <strong>{t('auto_446fdc7b')}</strong>
+                <button onClick={onClose} aria-label={t('auto_4ce7be1a')}>
                     ×
                 </button>
             </div>
             <p>{note}</p>
             <p>{message}</p>
-            <small>{bonus ? '勤勉奖 +' + bonus + ' 甜点币' : '今日小票已收好'}</small>
+            <small>{bonus ? '勤勉奖 +' + bonus + ' 甜点币' : t('auto_ce28a462')}</small>
         </aside>
     );
 }

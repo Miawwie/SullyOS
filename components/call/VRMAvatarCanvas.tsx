@@ -22,6 +22,7 @@ import {
   type AvatarTouchHit,
   type AvatarTouchRequest,
 } from '../../utils/avatarTouch';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type AvatarMotionState = 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking' | 'ended' | 'error';
 
@@ -101,6 +102,7 @@ const VRMAvatarCanvas: React.FC<VRMAvatarCanvasProps> = ({
   onAvatarTouch,
   maxFps,
 }) => {
+  const { t } = useLanguage();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const audioFeedRef = useRef<CallAudioFeed | undefined>(audioFeed);
   const headMotionLockedRef = useRef(headMotionLocked);
@@ -624,7 +626,7 @@ const VRMAvatarCanvas: React.FC<VRMAvatarCanvasProps> = ({
     };
   }, [modelUrl, maxFps]);
 
-  return <div ref={hostRef} className="absolute inset-0 touch-none" aria-label="VRM 角色舞台" />;
+  return <div ref={hostRef} className="absolute inset-0 touch-none" aria-label={t('auto_93abb668')} />;
 };
 
 export default VRMAvatarCanvas;

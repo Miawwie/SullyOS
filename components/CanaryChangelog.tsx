@@ -4,6 +4,7 @@ import { formatCanaryChangelogDate, markCanaryChangelogSeen, takeCanaryChangelog
 import { CanaryBird } from './CanaryBird';
 import { WELCOME_ON_BOOT } from './CanaryDot';
 import './CanaryChangelog.css';
+import { useLanguage } from '../context/LanguageContext';
 
 /**
  * canary 更新后第一次打开时，按天列出没看过的改动（docs/canary-channel.md「更新日志」）。
@@ -18,6 +19,7 @@ export default function CanaryChangelog({ days, onClose, preview = false }: {
     /** 预览页用：不计数、不写已读。 */
     preview?: boolean;
 }) {
+  const { t } = useLanguage();
     const dialog = useRef<HTMLDialogElement>(null);
     useEffect(() => {
         dialog.current?.showModal();
@@ -34,7 +36,7 @@ export default function CanaryChangelog({ days, onClose, preview = false }: {
             onCancel={(event) => { event.preventDefault(); close(); }}>
             <CanaryBird size={34} mode="idle" className="canary-changelog-bird" />
             <p className="canary-changelog-eyebrow">canary</p>
-            <h2 id="canary-changelog-title">这次更新了这些</h2>
+            <h2 id="canary-changelog-title">{t('auto_1c34b7e6')}</h2>
             <div className="canary-changelog-body">
                 {days.map((day) => (
                     <section key={day.date}>
@@ -43,7 +45,7 @@ export default function CanaryChangelog({ days, onClose, preview = false }: {
                     </section>
                 ))}
             </div>
-            <button type="button" onClick={close}>知道啦</button>
+            <button type="button" onClick={close}>{t('auto_42fb577b')}</button>
         </dialog>
     );
 }

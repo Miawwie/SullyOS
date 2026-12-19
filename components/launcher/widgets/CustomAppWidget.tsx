@@ -23,6 +23,7 @@ import { useReducedBlur } from '../../../utils/blurPolicy';
 import { TemplateWidgetFrame } from '../TemplateWidgetFrame';
 import { WidgetCard } from '../WidgetCard';
 import { useLauncherLook, type LauncherWidgetProps } from '../widgetTypes';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const NO_TEMPLATE_DATA: Readonly<Record<string, string>> = Object.freeze({});
 
@@ -71,6 +72,7 @@ function SourceCaption({ name, onClick }: { name: string; onClick?: () => void }
 }
 
 const CustomAppWidget: React.FC<LauncherWidgetProps> = ({ id, size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openCustomApp } = useOS();
     const { contentColor } = useLauncherLook();
     const target = useMemo(() => parseCustomAppWidgetKind(widgetKindOf(id) || ''), [id]);
@@ -108,7 +110,7 @@ const CustomAppWidget: React.FC<LauncherWidgetProps> = ({ id, size, editing, sta
     }
     if (!app || !widget) {
         return editing
-            ? <div className="launcher-widget-placeholder" style={{ color: contentColor }}>这个组件有问题，无法显示</div>
+            ? <div className="launcher-widget-placeholder" style={{ color: contentColor }}>{t('auto_10e9e92f')}</div>
             : null;
     }
 

@@ -3,6 +3,7 @@ import { claimFeedbackInvitation, FEEDBACK_INVITATION_EVENT, hasPendingFeedbackI
 import './FeedbackInvitation.css';
 import wechatCode from '../assets/sully-support/wechat-sully-code.png';
 import { packageHas } from '../utils/iosPackage';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function FeedbackInvitation({ ready, blocked }: { ready: boolean; blocked: boolean }) {
     const [open, setOpen] = useState(false);
@@ -53,6 +54,7 @@ export default function FeedbackInvitation({ ready, blocked }: { ready: boolean;
 
 /** 独立展示组件，预览与正式弹窗共用，不在预览中修改邀请资格。 */
 export function FeedbackInvitationDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useLanguage();
     const button = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         const previous = document.activeElement as HTMLElement | null;
@@ -71,11 +73,11 @@ export function FeedbackInvitationDialog({ onClose }: { onClose: () => void }) {
                 }}>
                 <div className="sully-repo-tape" aria-hidden="true" />
                 <div className="sully-repo-scroll">
-                    <header className="sully-repo-topline"><span>糯米机 · 作者来信</span><span aria-hidden="true">一张小纸条 ↗</span></header>
+                    <header className="sully-repo-topline"><span>{t('auto_392c30f3')}</span><span aria-hidden="true">{t('auto_b9514a6c')}</span></header>
                     <div className="sully-repo-hero">
                         <div>
-                            <span className="sully-repo-aside">（悄悄探头）</span>
-                            <h2 id="feedback-invitation-title">想蹲一份<br /><span>你的 repo</span><i aria-hidden="true">！</i></h2>
+                            <span className="sully-repo-aside">{t('auto_af5da40c')}</span>
+                            <h2 id="feedback-invitation-title">{t('auto_f7f282b8')}<br /><span>{t('auto_c1e26f7e')}</span><i aria-hidden="true">！</i></h2>
                         </div>
                         <svg className="sully-repo-cat" viewBox="0 0 132 152" fill="none" aria-hidden="true">
                             <path d="M18 78 22 32 43 43Q63 33 84 44L108 26 113 79Q117 108 68 112 20 111 18 78Z" fill="#302d35" stroke="#242129" strokeWidth="2.6" strokeLinejoin="round" />
@@ -92,25 +94,25 @@ export function FeedbackInvitationDialog({ onClose }: { onClose: () => void }) {
                         </svg>
                     </div>
                     <div id="feedback-invitation-body" className="sully-repo-copy">
-                        <p>你的小手机里，最近发生了什么？</p>
-                        <p>欢迎在 <strong>小红书 / DC 社区</strong> 晒晒使用体验。喜欢的小功能、和角色发生的趣事，都想看看！几句话、几张图就很好。</p>
+                        <p>{t('auto_f2f212df')}</p>
+                        <p>{t('auto_c29fba53')}{' '}<strong>{t('auto_0116b2ad')}</strong>{' '}{t('auto_9d9f67ca')}</p>
                         <div className="sully-repo-note">
-                            <span className="sully-repo-note-label">作者的更新动力</span>
-                            <p>原来真的有人在玩<br />我做的小手机啊 <span aria-hidden="true">:)</span></p>
+                            <span className="sully-repo-note-label">{t('auto_d6bcb837')}</span>
+                            <p>{t('auto_d768a265')}<br />{t('auto_a4887767')}{' '}<span aria-hidden="true">:)</span></p>
                             <span className="sully-repo-note-star" aria-hidden="true">✳</span>
                         </div>
-                        <p className="sully-repo-closing">糯米机是免费项目。你愿意分享的每一份真实 repo，都是让我继续更新的一点动力。</p>
+                        <p className="sully-repo-closing">{t('auto_02dfb5c3')}</p>
                         {/* iOS 包不带打赏入口：打赏须走应用内购买（docs/ios-package.md）。 */}
-                        {packageHas('tipping') && <section className="sully-repo-support" aria-label="打赏 Sully">
-                            <h3>也可以打赏 Sully</h3>
-                            <p>用于项目的更新与维护。按心意与余力，完全自愿，不影响正常使用。</p>
-                            <img src={wechatCode} alt="Sully 的微信赞赏码" width="168" height="168" loading="lazy" />
-                            <span>长按保存图片，用微信扫一扫</span>
+                        {packageHas('tipping') && <section className="sully-repo-support" aria-label={t('auto_9bde8f50')}>
+                            <h3>{t('auto_8ba850ee')}</h3>
+                            <p>{t('auto_9e56bf0b')}</p>
+                            <img src={wechatCode} alt={t('auto_41c06cf3')} width="168" height="168" loading="lazy" />
+                            <span>{t('auto_4ce92364')}</span>
                         </section>}
                     </div>
-                    <div className="sully-repo-signoff"><span>谢谢你来玩，故事还在继续。</span><span>— 作者留</span></div>
+                    <div className="sully-repo-signoff"><span>{t('auto_3dccfd74')}</span><span>{t('auto_260b6053')}</span></div>
                 </div>
-                <button ref={button} type="button" onClick={onClose} className="sully-repo-button">我知道了</button>
+                <button ref={button} type="button" onClick={onClose} className="sully-repo-button">{t('auto_dd3760c8')}</button>
             </section>
         </div>
     );

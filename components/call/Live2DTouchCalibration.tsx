@@ -11,6 +11,7 @@ import type { Live2DAvatarConfig } from '../../utils/live2dModelStore';
 import { groupLive2DTouchElements } from '../../utils/live2dTouchClassifier';
 import { LIVE2D_TOUCH_ZONE_COLORS, LIVE2D_TOUCH_ZONE_LABELS } from '../../utils/live2dTouchGeometry';
 import './live2dTouchCalibration.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const noBindings: Live2DTouchBinding[] = [];
 const noRegions: AvatarTouchRegion[] = [];
@@ -149,37 +150,37 @@ type Calibration = ReturnType<typeof useLive2DTouchCalibration>;
 const partOptions = AVATAR_TOUCH_PARTS.map(part => <option key={part} value={part}>{part === 'other' ? '其他（角色身边）' : avatarTouchPartLabel(part)}</option>);
 
 export function Live2DTouchCalibrationPanel({ calibration: c }: { calibration: Calibration }) {
+  const { t } = useLanguage();
   const [confirmRemove, setConfirmRemove] = useState('');
   useEffect(() => { trackEvent('打开 Live2D 触摸校准'); }, []);
   const probeLabel = c.probe?.zone === 'other' ? '其他（角色身边）' : c.probe ? avatarTouchTargetLabel(c.probe) : '';
   return (
-    <section className="live2d-calibration" aria-label="触摸校准">
+    <section className="live2d-calibration" aria-label={t('auto_83158303')}>
       <div className="live2d-calibration__toolbar">
-        <div className="live2d-calibration__modes" role="group" aria-label="校准方式">
+        <div className="live2d-calibration__modes" role="group" aria-label={t('auto_5577d900')}>
           <button type="button" aria-pressed={c.mode === 'pick'} onClick={() => c.setMode('pick')}>
-            <span><CursorClick size={14} aria-hidden />点选部件</span>
+            <span><CursorClick size={14} aria-hidden />{t('auto_e90d232a')}</span>
           </button>
           <button type="button" aria-pressed={c.mode === 'draw'} onClick={() => c.setMode('draw')}>
-            <span><CircleDashed size={14} aria-hidden />手动画圈</span>
+            <span><CircleDashed size={14} aria-hidden />{t('auto_6d018f3a')}</span>
           </button>
         </div>
         <label className="live2d-calibration__toggle">
-          <input type="checkbox" checked={c.canvasProps.showTouchOverlay} disabled={c.mode === 'draw'} onChange={e => c.setColorsVisible(e.target.checked)} /> 显示色块
-        </label>
+          <input type="checkbox" checked={c.canvasProps.showTouchOverlay} disabled={c.mode === 'draw'} onChange={e => c.setColorsVisible(e.target.checked)} />{' '}{t('auto_d46c25d6')}</label>
       </div>
-      <div className="live2d-calibration__legend" aria-label="色块对应部位">
+      <div className="live2d-calibration__legend" aria-label={t('auto_2fb1de4e')}>
         {AVATAR_TOUCH_ZONES.map(zone => <span key={zone}><i aria-hidden="true" style={{ background: LIVE2D_TOUCH_ZONE_COLORS[zone] }} />{LIVE2D_TOUCH_ZONE_LABELS[zone]}</span>)}
       </div>
       <Live2DCalibrationParts c={c} options={partOptions} probeLabel={probeLabel} />
       {c.mode === 'draw' && <>
-        <label className="live2d-calibration__field">要圈的部位<select aria-label="要圈的部位" value={c.drawPart} onChange={e => c.setDrawPart(e.target.value as AvatarTouchPart)}>{partOptions}</select></label>
-        <p className="live2d-calibration__hint">在模型上拖出一个椭圆。手画区域优先，重叠时取较小的圈。</p>
+        <label className="live2d-calibration__field">{t('auto_1c12c41f')}<select aria-label={t('auto_1c12c41f')} value={c.drawPart} onChange={e => c.setDrawPart(e.target.value as AvatarTouchPart)}>{partOptions}</select></label>
+        <p className="live2d-calibration__hint">{t('auto_d872bfe7')}</p>
         {c.regions.map((region, index) => <div className="live2d-calibration__region" key={region.id}>
           <span>{index + 1} · {avatarTouchPartLabel(region.part ?? partForTouchZone(region.zone))}</span>
           <button type="button" onClick={() => {
             if (confirmRemove !== region.id) { setConfirmRemove(region.id); return; }
             c.removeRegion(region.id); setConfirmRemove('');
-          }}>{confirmRemove === region.id ? '确认移除' : '移除'}</button>
+          }}>{confirmRemove === region.id ? t('auto_050ff5c7') : t('auto_2f752c00')}</button>
         </div>)}
       </>}
     </section>

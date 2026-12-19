@@ -12,10 +12,12 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetAvatar, WidgetBadge, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useOpenCharacterChat } from '../widgetData';
 import { useUnreadSummary } from '../widgetData/social';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'unreadSummary';
 
 const UnreadSummaryWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const openChat = useOpenCharacterChat();
     const accent = useWidgetAccent(AppID.Chat);
@@ -27,7 +29,7 @@ const UnreadSummaryWidget: React.FC<LauncherWidgetProps> = ({ size, editing, sta
     const totalBlock = (
         <span className="flex items-baseline gap-1 min-w-0">
             <span className={`sully-widget-value font-bold leading-none tabular-nums ${wide ? 'text-[40px]' : 'text-[30px]'}`} style={{ color: accent }}>{total}</span>
-            <span className="sully-widget-label shrink-0 text-[11px] font-semibold opacity-65">条未读</span>
+            <span className="sully-widget-label shrink-0 text-[11px] font-semibold opacity-65">{t('auto_c20364e3')}</span>
         </span>
     );
     const rows = shown.length > 0 ? (
@@ -51,12 +53,12 @@ const UnreadSummaryWidget: React.FC<LauncherWidgetProps> = ({ size, editing, sta
             ))}
             {wide && more > 0 && <span className="sully-widget-meta block pt-0.5 text-[10px] opacity-60">还有 {more} 位</span>}
         </span>
-    ) : <WidgetPlaceholder>没有未读消息</WidgetPlaceholder>;
+    ) : <WidgetPlaceholder>{t('auto_ab62f5c7')}</WidgetPlaceholder>;
 
     if (wide) {
         return (
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={() => openApp(AppID.Chat)} className="flex flex-col gap-2 p-3.5">
-                <WidgetAppHeader app={AppID.Chat} title="未读消息" />
+                <WidgetAppHeader app={AppID.Chat} title={t('auto_11ef5e8d')} />
                 <span className="flex-1 min-h-0 flex items-center gap-3.5">
                     <span className="shrink-0 w-[34%] pr-3 border-r self-stretch flex items-center" style={{ borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' }}>{totalBlock}</span>
                     <span className="flex-1 min-w-0">{rows}</span>
@@ -67,7 +69,7 @@ const UnreadSummaryWidget: React.FC<LauncherWidgetProps> = ({ size, editing, sta
 
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={() => openApp(AppID.Chat)} className="flex flex-col gap-1.5 p-3.5">
-            <WidgetAppHeader app={AppID.Chat} title="未读消息" />
+            <WidgetAppHeader app={AppID.Chat} title={t('auto_11ef5e8d')} />
             {totalBlock}
             <span className="flex-1 min-h-0 flex flex-col justify-end">{rows}</span>
         </WidgetCard>

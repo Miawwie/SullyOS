@@ -10,6 +10,7 @@ import cat from '../../../assets/sully-support/receipts/cat.webp';
 import './SupportReport.css';
 import NovemberJournal from './NovemberJournal';
 import { NovemberWorkStats } from '../../os/NovemberWorkStats';
+import { useLanguage } from '../../../context/LanguageContext';
 
 interface DirectoryPage { page: number; total: number; version: string; names: string[] }
 function isPage(value: DirectoryPage | undefined): value is DirectoryPage {
@@ -30,6 +31,7 @@ const messages: Record<Failure, string> = {
 };
 
 function ReceiptActions({ children, onMemoSearch, busy }: { children: React.ReactNode; onMemoSearch?: () => void; busy?: boolean }) {
+  const { t } = useLanguage();
     const [help, setHelp] = useState(false);
     const helpId = React.useId();
     return <div className="feeding-actions">
@@ -38,19 +40,20 @@ function ReceiptActions({ children, onMemoSearch, busy }: { children: React.Reac
             onClick={() => {
                 if (!help) trackEvent('查看投喂补录说明');
                 setHelp(!help);
-            }}>没有我的？</button>
+            }}>{t('auto_048f31d9')}</button>
         <aside id={helpId} hidden={!help} className="feeding-help">
             {onMemoSearch && <>
-                <strong>记得那天给猫儿留过什么话吗？</strong>
-                <p>哪怕付款时间对不上，也可以用原始留言的前两个字，再配上实付金额或完整留言署名，找回你的小票。</p>
-                <button type="button" disabled={busy} onClick={() => { setHelp(false); onMemoSearch(); }}>用留言再查一次 →</button>
+                <strong>{t('auto_59e0509a')}</strong>
+                <p>{t('auto_6ad97814')}</p>
+                <button type="button" disabled={busy} onClick={() => { setHelp(false); onMemoSearch(); }}>{t('auto_ad5c1515')}</button>
             </>}
             <p>{cutoffNote}</p>
-            <p>截止前投了小鱼干，却还是找不到自己的名字？猫儿很抱歉，让你翻了这么久。请把这笔打赏的截图私信给 DC（Discord）管理员。核实后，我们会为你补上记录、补发小票，把这声谢谢好好送到你手里。</p>
+            <p>{t('auto_0e1debf2')}</p>
         </aside>
     </div>;
 }
 export default function SupportReport({ onClose, ...owners }: FigureOwners & { onClose: () => void }) {
+  const { t } = useLanguage();
     const [searchMode, setSearchMode] = useState<'time' | 'memo' | null>(null);
     const searching = searchMode !== null;
     const [directory, setDirectory] = useState<DirectoryPage | null>(null);
@@ -165,55 +168,55 @@ export default function SupportReport({ onClose, ...owners }: FigureOwners & { o
         }
     }
 
-    return <section className="feeding-report" aria-label="11 月打赏报告" onKeyDown={e => {
+    return <section className="feeding-report" aria-label={t('auto_35b31a0a')} onKeyDown={e => {
         if (e.key === 'Escape' && !receipt) { e.preventDefault(); e.stopPropagation(); back(); }
     }}>
-        <header className="support-header"><button type="button" className="header-back" aria-label={searching ? '返回感谢名单' : '返回打赏页面'} onClick={back}><SupportIcon name="back" /></button>
-            <h1>{searching ? '查找我的小票' : '11 月打赏报告'}</h1><span /></header>
+        <header className="support-header"><button type="button" className="header-back" aria-label={searching ? t('auto_dace5c31') : t('auto_3e4754a8')} onClick={back}><SupportIcon name="back" /></button>
+            <h1>{searching ? t('auto_2e9f6c2b') : t('auto_35b31a0a')}</h1><span /></header>
         <div className="support-scroll" key={searching ? 'search' : 'directory'}>
             <div className="feeding-content">
                 {searching ? <div className="feeding-cover">
                     <span className="feeding-code">SULLYOS / NOV. 2026</span>
-                    <h2 tabIndex={-1} ref={heading}>认领投喂小票</h2>
+                    <h2 tabIndex={-1} ref={heading}>{t('auto_24fe3453')}</h2>
                     <i>Feeding Receipt</i>
                     <img src={cat} alt="" />
                 </div> : <section className="feeding-letter" aria-labelledby="feeding-letter-title">
                     <div className="feeding-letter-register"><span>SULLYOS</span><span>Nº 2026.11</span></div>
                     <div className="feeding-letter-art">
                         <div><i lang="en">With love,</i>
-                            <h2 tabIndex={-1} ref={heading} id="feeding-letter-title">致十一月<br />投喂过的你</h2>
+                            <h2 tabIndex={-1} ref={heading} id="feeding-letter-title">{t('auto_bfb5c4c5')}<br />{t('auto_7be4ec0b')}</h2>
                         </div>
-                        <img src={cat} alt="Sully 黑猫把一颗粉色爱心抱在怀里" />
+                        <img src={cat} alt={t('auto_3320d083')} />
                     </div>
                     <div className="feeding-letter-note">
-                        <p>有时候翻到一句「给猫猫加餐」，我们会在屏幕这头偷偷笑很久。也有的小鱼干安安静静，什么话都没留。猫儿都收到啦。</p>
+                        <p>{t('auto_f8a84e76')}</p>
                         <NovemberWorkStats />
-                        <p>谢谢在 DC 答疑区贴截图、一起试办法的你。这个月的好多改动，就从这样一个帖子开始。</p>
+                        <p>{t('auto_403fb731')}</p>
                         <NovemberJournal />
-                        <p>这一页给你留了位置。等你找到自己的名字，就挑几个喜欢的小家伙，拍张合照带回家吧。</p>
-                        <p className="feeding-letter-sign">用爪爪按个印，Sully 猫儿 <span aria-hidden="true">♥</span></p>
+                        <p>{t('auto_ec388b64')}</p>
+                        <p className="feeding-letter-sign">{t('auto_a0ea1788')}{' '}<span aria-hidden="true">♥</span></p>
                     </div>
                 </section>}
                 {searching ? <ReceiptLookupForm byMemo={searchMode === 'memo'} onChangeMethod={() => openSearch(searchMode === 'memo' ? 'time' : 'memo')}
                     busy={busy} error={error} clearError={() => setError('')} onLookup={lookup}>
                     <ReceiptActions busy={busy} onMemoSearch={searchMode === 'time' ? () => openSearch('memo') : undefined}>
-                        <button className="feeding-primary" disabled={busy}>{busy ? '正在核对…' : '查找我的小票'}</button>
+                        <button className="feeding-primary" disabled={busy}>{busy ? t('auto_c7f0151d') : t('auto_2e9f6c2b')}</button>
                     </ReceiptActions>
                 </ReceiptLookupForm> : <>
                     <ReceiptActions onMemoSearch={() => openSearch('memo')}><button type="button" ref={searchButton} className="feeding-search" onClick={() => openSearch('time')}>
-                        <span>查找我的小票</span><SupportIcon name="arrow" /></button></ReceiptActions>
-                    <div className="feeding-list-title"><strong>饲养员感谢名单</strong><span>{directory && directory.total + ' 份心意 · '}按时间排列</span></div>
-                    {listBusy && <p role="status">正在翻开感谢名单…</p>}
-                    {failedPage !== null && <p role="alert">名单暂时没有载入。<button onClick={() => void loadPage(failedPage)}>重新加载</button></p>}
+                        <span>{t('auto_2e9f6c2b')}</span><SupportIcon name="arrow" /></button></ReceiptActions>
+                    <div className="feeding-list-title"><strong>{t('auto_c71e2edc')}</strong><span>{directory && directory.total + ' 份心意 · '}按时间排列</span></div>
+                    {listBusy && <p role="status">{t('auto_a4e1c977')}</p>}
+                    {failedPage !== null && <p role="alert">{t('auto_2e6b6e0d')}<button onClick={() => void loadPage(failedPage)}>{t('auto_5982c44c')}</button></p>}
                     <ol className="feeding-list" ref={list} start={page * PAGE_SIZE + 1}>{directory?.names.map((name, offset) => {
                         const index = page * PAGE_SIZE + offset;
                         const mine = match?.index === index;
                         return <li key={index} className={mine ? 'feeding-hit' : undefined}>
                             <small>{String(index + 1).padStart(3, '0')}</small><strong>{name}</strong>
-                            {mine && <button ref={hit} onClick={() => { autoOpen.current = false; setReceipt(true); }}>我的小票 ↗</button>}</li>;
+                            {mine && <button ref={hit} onClick={() => { autoOpen.current = false; setReceipt(true); }}>{t('auto_d59fc4d7')}</button>}</li>;
                     })}</ol>
-                    {directory && <nav aria-label="感谢名单分页"><button disabled={listBusy || page === 0} onClick={() => changePage(page - 1)}>上一页</button>
-                        <span aria-live="polite">{page + 1} / {pages}</span><button disabled={listBusy || page >= pages - 1} onClick={() => changePage(page + 1)}>下一页</button></nav>}
+                    {directory && <nav aria-label={t('auto_3b8ba156')}><button disabled={listBusy || page === 0} onClick={() => changePage(page - 1)}>{t('auto_b41561d8')}</button>
+                        <span aria-live="polite">{page + 1} / {pages}</span><button disabled={listBusy || page >= pages - 1} onClick={() => changePage(page + 1)}>{t('auto_67a246a3')}</button></nav>}
                 </>}
             </div>
         </div>

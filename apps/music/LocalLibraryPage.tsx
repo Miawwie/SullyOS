@@ -10,6 +10,7 @@ import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { trackEvent } from '../../utils/analytics';
 import { C, Sparkle, MizuHeader, BokehBg, MiniPlayer } from './MusicUI';
 import { AUDIO_FILE_ACCEPT, LocalTrack, deleteLocalTrack, importLocalTracks, listLocalTracks, localTrackToSong } from '../../utils/localMusic';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   onBack: () => void;
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const LocalLibraryPage: React.FC<Props> = ({ onBack, onOpenPlayer }) => {
+  const { t } = useLanguage();
   const { addToast, characters, userProfile } = useOS();
   const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
   const {
@@ -92,7 +94,7 @@ const LocalLibraryPage: React.FC<Props> = ({ onBack, onOpenPlayer }) => {
       disabled={importing}
       className="p-1.5 rounded-full transition-all disabled:opacity-40"
       style={{ color: C.primary }}
-      title="导入"
+      title={t('auto_60e2bcad')}
     >
       <Plus size={16} weight="bold" />
     </button>
@@ -102,7 +104,7 @@ const LocalLibraryPage: React.FC<Props> = ({ onBack, onOpenPlayer }) => {
     <div className="flex flex-col h-full relative"
       style={{ background: `linear-gradient(180deg, #ffffff 0%, ${C.bg} 50%, ${C.bgDeep} 100%)` }}>
       <BokehBg />
-      <MizuHeader title="本地音乐" onBack={onBack} right={pickButton} />
+      <MizuHeader title={t('auto_3aa83ae0')} onBack={onBack} right={pickButton} />
       <input ref={inputRef} type="file" accept={AUDIO_FILE_ACCEPT} multiple hidden onChange={onPick} />
 
       <div className="relative z-10 flex-1 overflow-y-auto pb-24 px-3 pt-3 shizuku-scrollbar">
@@ -110,10 +112,8 @@ const LocalLibraryPage: React.FC<Props> = ({ onBack, onOpenPlayer }) => {
           <div className="text-center mt-16 space-y-4">
             <Sparkle size={24} className="mx-auto" color={C.glow} delay={0} />
             <div className="space-y-1.5">
-              <div className="text-sm" style={{ color: C.text }}>还没有导入的音乐</div>
-              <div className="text-[11px] leading-relaxed" style={{ color: C.muted }}>
-                文件只存在这台设备上，不进备份
-              </div>
+              <div className="text-sm" style={{ color: C.text }}>{t('auto_7cd5898f')}</div>
+              <div className="text-[11px] leading-relaxed" style={{ color: C.muted }}>{t('auto_eaac6c50')}</div>
             </div>
             <button
               onClick={() => inputRef.current?.click()}
@@ -121,7 +121,7 @@ const LocalLibraryPage: React.FC<Props> = ({ onBack, onOpenPlayer }) => {
               className="px-5 py-2 rounded-full text-xs text-white tracking-wider disabled:opacity-60"
               style={{ background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, boxShadow: `0 3px 18px ${C.glow}30` }}
             >
-              {importing ? '导入中…' : '导入音频'}
+              {importing ? t('auto_de56a0bf') : t('auto_460285a7')}
             </button>
           </div>
         )}
@@ -158,7 +158,7 @@ const LocalLibraryPage: React.FC<Props> = ({ onBack, onOpenPlayer }) => {
                 onClick={() => void remove(s)}
                 className="text-[10px] px-1.5 py-0.5 rounded shrink-0 transition-colors"
                 style={{ color: C.faint }}
-                title="删除"
+                title={t('auto_3755f56f')}
               >
                 ✕
               </button>

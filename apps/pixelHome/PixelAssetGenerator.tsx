@@ -13,6 +13,7 @@ import { pixelizeImage, removeBackground } from '../../utils/pixelizer';
 import { extractPalette } from '../../utils/paletteExtractor';
 import { processImage } from '../../utils/file';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   onGenerated: () => void;
@@ -69,6 +70,7 @@ const ROOM_TAG_OPTIONS = [
 ] as const;
 
 const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<GeneratorMode>('generate');
   const [pending, setPending] = useState<PendingImage[]>([]);
   const [pixelSize, setPixelSize] = useState(32);
@@ -301,13 +303,9 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
       {/* 模式切换 */}
       <div className="flex gap-1 bg-slate-800/60 rounded-xl p-1">
         <button onClick={() => setMode('generate')}
-          className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${mode === 'generate' ? 'bg-amber-500 text-white' : 'text-slate-400 hover:text-slate-200'}`}>
-          图片转像素
-        </button>
+          className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${mode === 'generate' ? 'bg-amber-500 text-white' : 'text-slate-400 hover:text-slate-200'}`}>{t('auto_a4e4282a')}</button>
         <button onClick={() => setMode('import')}
-          className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${mode === 'import' ? 'bg-amber-500 text-white' : 'text-slate-400 hover:text-slate-200'}`}>
-          直接导入像素资产
-        </button>
+          className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${mode === 'import' ? 'bg-amber-500 text-white' : 'text-slate-400 hover:text-slate-200'}`}>{t('auto_c4fed0c0')}</button>
       </div>
 
       {/* ─── 直接导入模式 ─── */}
@@ -317,9 +315,9 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
           onDragOver={e => e.preventDefault()}
           onClick={() => importInputRef.current?.click()}
           className="border-2 border-dashed border-emerald-600/60 rounded-2xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-emerald-400/60 transition-colors min-h-[100px]">
-          <span className="text-sm text-emerald-400 font-medium">导入已有像素资产</span>
-          <span className="text-[10px] text-slate-500">直接导入，不做像素化转换</span>
-          <span className="text-[10px] text-slate-500">PNG / WebP / JPEG / GIF，可多选或分多次导入</span>
+          <span className="text-sm text-emerald-400 font-medium">{t('auto_0f4fc098')}</span>
+          <span className="text-[10px] text-slate-500">{t('auto_d2462813')}</span>
+          <span className="text-[10px] text-slate-500">{t('auto_cc82e369')}</span>
           <input ref={importInputRef} type="file" accept="image/png,image/webp,image/jpeg,image/gif" multiple className="hidden"
             onChange={e => { if (e.target.files) { handleImportFiles(e.target.files); e.target.value = ''; } }} />
         </div>
@@ -327,7 +325,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
         {/* 默认分类 + 默认房间（应用给之后新拖进来的图片）+ 一键批改 */}
         <div className="bg-slate-800/60 rounded-xl p-3 space-y-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-300 w-16 shrink-0">默认分类</span>
+            <span className="text-xs text-slate-300 w-16 shrink-0">{t('auto_37461d38')}</span>
             <div className="flex gap-1 flex-1 flex-wrap">
               {CATEGORY_OPTIONS.map(cat => (
                 <button key={cat} onClick={() => setImportCategory(cat)}
@@ -338,7 +336,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-300 w-16 shrink-0">默认房间</span>
+            <span className="text-xs text-slate-300 w-16 shrink-0">{t('auto_51a17b2c')}</span>
             <div className="flex gap-1 flex-1 flex-wrap">
               {ROOM_TAG_OPTIONS.map(r => (
                 <button key={r.id} onClick={() => setImportRoom(r.id)}
@@ -349,7 +347,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
             </div>
           </div>
           <div className="text-[9px] text-slate-500 leading-relaxed space-y-0.5">
-            <div>新导入的图片自动用这里的默认值；每张下面可单独改。</div>
+            <div>{t('auto_4cc5138e')}</div>
             {importItems.length > 0 && (
               <div className="flex flex-wrap gap-x-2 gap-y-0.5">
                 <button onClick={() => applyCategoryToAll(importCategory)}
@@ -374,9 +372,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
               </h4>
               {/* 系统文件选择器不支持多选时，可以多次点这里累积添加 */}
               <button onClick={() => importInputRef.current?.click()}
-                className="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 active:scale-95 transition-all">
-                + 继续添加
-              </button>
+                className="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 active:scale-95 transition-all">{t('auto_9d6c8141')}</button>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {importItems.map(item => (
@@ -393,7 +389,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
                       <span className="text-[8px] text-slate-500">{item.width}×{item.height}</span>
                     </div>
                     <button onClick={() => removeImportItem(item.id)}
-                      className="text-[9px] text-slate-500 hover:text-red-400 ml-1 shrink-0">移除</button>
+                      className="text-[9px] text-slate-500 hover:text-red-400 ml-1 shrink-0">{t('auto_2f752c00')}</button>
                   </div>
                   {/* 每张单独分类 */}
                   <div className="px-2 pb-1 flex flex-wrap gap-0.5">
@@ -433,7 +429,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
               className={`w-full py-3 rounded-xl text-sm font-bold transition-all active:scale-95 ${
                 saving ? 'bg-slate-700 text-slate-400 cursor-wait' : 'bg-emerald-500 text-white'
               }`}>
-              {saving ? '导入中...' : `确认导入 (${importItems.length})`}
+              {saving ? t('auto_3c5abf85') : t('auto_b33e3bcd').split('{length}').join(String(importItems.length))}
             </button>
           </div>
         )}
@@ -446,18 +442,18 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
         onDragOver={e => e.preventDefault()}
         onClick={() => fileInputRef.current?.click()}
         className="border-2 border-dashed border-slate-600 rounded-2xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-amber-500/50 transition-colors min-h-[100px]">
-        <span className="text-sm text-slate-400 font-medium">点击或拖拽上传图片</span>
-        <span className="text-[10px] text-slate-500">PNG / WebP / JPEG，可批量上传</span>
+        <span className="text-sm text-slate-400 font-medium">{t('auto_a9467e8e')}</span>
+        <span className="text-[10px] text-slate-500">{t('auto_154be7a5')}</span>
         <input ref={fileInputRef} type="file" accept="image/png,image/webp,image/jpeg" multiple className="hidden"
           onChange={e => e.target.files && handleFiles(e.target.files)} />
       </div>
 
       {/* 参数（改参数实时刷新预览） */}
       <div className="bg-slate-800/60 rounded-xl p-3 space-y-3">
-        <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">生成参数</h4>
+        <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('auto_8da679fb')}</h4>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-300 w-16">像素尺寸</span>
+          <span className="text-xs text-slate-300 w-16">{t('auto_8a7f7b37')}</span>
           <div className="flex gap-1 flex-1">
             {PIXEL_SIZES.map(s => (
               <button key={s} onClick={() => setPixelSize(s)}
@@ -469,7 +465,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-300 w-16">调色板</span>
+          <span className="text-xs text-slate-300 w-16">{t('auto_5e6fcb56')}</span>
           <input type="range" min={4} max={16} value={paletteCount}
             onChange={e => setPaletteCount(parseInt(e.target.value))}
             className="flex-1 h-1 accent-amber-500" />
@@ -477,7 +473,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-xs text-slate-300">自动去除背景</span>
+          <span className="text-xs text-slate-300">{t('auto_815e993c')}</span>
           <button onClick={toggleRemoveBg}
             className={`w-10 h-5 rounded-full transition-colors ${removeBg ? 'bg-amber-500' : 'bg-slate-600'}`}>
             <div className={`w-4 h-4 rounded-full bg-white shadow transition-transform ${removeBg ? 'translate-x-5' : 'translate-x-0.5'}`} />
@@ -485,7 +481,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-300 w-16">分类</span>
+          <span className="text-xs text-slate-300 w-16">{t('auto_435c5259')}</span>
           <div className="flex gap-1 flex-1 flex-wrap">
             {CATEGORY_OPTIONS.map(cat => (
               <button key={cat} onClick={() => setDefaultCategory(cat)}
@@ -497,7 +493,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-300 w-16">房间</span>
+          <span className="text-xs text-slate-300 w-16">{t('auto_dab2ced9')}</span>
           <div className="flex gap-1 flex-1 flex-wrap">
             {ROOM_TAG_OPTIONS.map(r => (
               <button key={r.id} onClick={() => setDefaultRoom(r.id)}
@@ -514,7 +510,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
         <div className="space-y-2">
           <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
             预览 ({pending.length})
-            <span className="text-slate-500 font-normal ml-1">调整参数实时刷新</span>
+            <span className="text-slate-500 font-normal ml-1">{t('auto_7c715b71')}</span>
           </h4>
           <div className="grid grid-cols-2 gap-2">
             {pending.map(item => (
@@ -522,16 +518,16 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
                 {/* 原图 vs 像素化对比 */}
                 <div className="flex">
                   <div className="w-1/2 aspect-square bg-slate-900 flex items-center justify-center p-1">
-                    <img src={item.originalDataUri} alt="原图" className="max-w-full max-h-full object-contain" draggable={false} />
+                    <img src={item.originalDataUri} alt={t('auto_cd0f3ad8')} className="max-w-full max-h-full object-contain" draggable={false} />
                   </div>
                   <div className="w-1/2 aspect-square bg-slate-900/50 flex items-center justify-center p-1" style={{
                     backgroundImage: 'linear-gradient(45deg, #1e293b 25%, transparent 25%, transparent 75%, #1e293b 75%), linear-gradient(45deg, #1e293b 25%, transparent 25%, transparent 75%, #1e293b 75%)',
                     backgroundSize: '8px 8px', backgroundPosition: '0 0, 4px 4px',
                   }}>
                     {item.previewUri ? (
-                      <img src={item.previewUri} alt="预览" className="max-w-full max-h-full object-contain" style={{ imageRendering: 'pixelated' }} draggable={false} />
+                      <img src={item.previewUri} alt={t('auto_de61aa8e')} className="max-w-full max-h-full object-contain" style={{ imageRendering: 'pixelated' }} draggable={false} />
                     ) : (
-                      <span className="text-[9px] text-slate-500">处理中...</span>
+                      <span className="text-[9px] text-slate-500">{t('auto_dde1db57')}</span>
                     )}
                   </div>
                 </div>
@@ -539,7 +535,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
                 <div className="px-2 py-1.5 flex items-center justify-between">
                   <span className="text-[9px] text-slate-300 truncate flex-1">{item.name}</span>
                   <button onClick={() => removePending(item.id)}
-                    className="text-[9px] text-slate-500 hover:text-red-400 ml-1 shrink-0">移除</button>
+                    className="text-[9px] text-slate-500 hover:text-red-400 ml-1 shrink-0">{t('auto_2f752c00')}</button>
                 </div>
                 {/* 调色板 */}
                 {item.previewPalette && (
@@ -560,7 +556,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
               saving ? 'bg-slate-700 text-slate-400 cursor-wait'
                 : readyCount > 0 ? 'bg-amber-500 text-white' : 'bg-slate-700 text-slate-500'
             }`}>
-            {saving ? '保存中...' : `确定生成 (${readyCount})`}
+            {saving ? t('auto_d70d4250') : t('auto_bcd5f17e').split('{readyCount}').join(String(readyCount))}
           </button>
         </div>
       )}

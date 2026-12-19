@@ -3,6 +3,7 @@ import { CharacterProfile, ApiPreset, APIConfig, CharacterBuff } from '../../typ
 import { useOS } from '../../context/OSContext';
 import { isScheduleFeatureOn } from '../../utils/scheduleGenerator';
 import ApiSlotEditor from '../settings/ApiSlotEditor';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface EmotionSettingsPanelProps {
     char: CharacterProfile;
@@ -27,6 +28,7 @@ const INTENSITY_DOTS = (n: number | undefined | null) => {
 const EmotionSettingsPanel: React.FC<EmotionSettingsPanelProps> = ({
     char, onSave, onClearBuffs,
 }) => {
+  const { t } = useLanguage();
     const { apiConfig, updateApiConfig } = useOS();
     const buffs: CharacterBuff[] = char.activeBuffs || [];
     const scheduleOn = isScheduleFeatureOn(char);
@@ -34,13 +36,11 @@ const EmotionSettingsPanel: React.FC<EmotionSettingsPanelProps> = ({
     return (
         <div className="space-y-4 pt-4 border-t border-slate-100">
             <div>
-                <div className="text-xs font-bold text-slate-700 mb-1">🎭 情绪 / 意识流 API</div>
+                <div className="text-xs font-bold text-slate-700 mb-1">{t('auto_b7b70808')}</div>
             </div>
 
             {!scheduleOn && (
-                <div className="text-[11px] text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-lg px-3 py-2">
-                    尚未选择日程风格。选择「生活系」或「意识系」后，情绪/意识流会自动启用。
-                </div>
+                <div className="text-[11px] text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-lg px-3 py-2">{t('auto_691f6fdb')}</div>
             )}
 
             <ApiSlotEditor
@@ -52,7 +52,7 @@ const EmotionSettingsPanel: React.FC<EmotionSettingsPanelProps> = ({
                 }}
                 followButtonLabel="清空并回退主 API"
                 globalScopeNotice="全局共用 · 修改后对所有角色的情绪与意识流评估生效"
-                helperText="与日程开关联动：日程开启时自动启用情绪评估。留空时自动使用主对话 API。"
+                helperText={t('auto_a757fe80')}
                 meta={{ appId: 'chat', appName: '消息', charId: char.id, charName: char.name }}
             />
 
@@ -60,8 +60,8 @@ const EmotionSettingsPanel: React.FC<EmotionSettingsPanelProps> = ({
             {buffs.length > 0 ? (
                 <div>
                     <div className="flex items-center justify-between mb-2">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">当前情绪状态</label>
-                        <button type="button" onClick={onClearBuffs} className="text-xs text-slate-400 hover:text-red-400 transition-colors">清除</button>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">{t('auto_a2b1020b')}</label>
+                        <button type="button" onClick={onClearBuffs} className="text-xs text-slate-400 hover:text-red-400 transition-colors">{t('auto_7b15e5e8')}</button>
                     </div>
                     <div className="flex flex-wrap gap-2">
                         {buffs.map(buff => (
@@ -82,9 +82,7 @@ const EmotionSettingsPanel: React.FC<EmotionSettingsPanelProps> = ({
                     </div>
                 </div>
             ) : scheduleOn ? (
-                <div className="text-xs text-slate-400 text-center py-2">
-                    暂无情绪状态 — 发几条消息后会自动生成
-                </div>
+                <div className="text-xs text-slate-400 text-center py-2">{t('auto_4864ee50')}</div>
             ) : null}
         </div>
     );

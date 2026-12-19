@@ -5,12 +5,14 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { trackEvent } from '../../utils/analytics';
 import { clipClock, type CompanionArchive } from '../../utils/companion/archive';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Outing { charId: string; sessionId: string; name: string; first: Message; count: number }
 const order = (a: Message, b: Message) => a.timestamp - b.timestamp || a.id - b.id;
 const when = (at: number) => new Date(at).toLocaleString('zh-CN', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', year: 'numeric' });
 
 export function CompanionArchiveView({ characters, store, close, onHistoryChanged }: { characters: CharacterProfile[]; store: CompanionArchive; close(): void; onHistoryChanged?(charId: string): void }) {
+  const { t } = useLanguage();
   const [outing, setOuting] = useState<Outing>();
   const [list, setList] = useState<Outing[]>([]);
   const [rows, setRows] = useState<Message[]>([]);
@@ -43,7 +45,7 @@ export function CompanionArchiveView({ characters, store, close, onHistoryChange
         if (current) setList(outings.flat().sort((a, b) => order(b.first, a.first)));
       }
     };
-    void load().catch(() => { if (current) setError('同行记录读取失败。'); }).finally(() => { if (current) setBusy(false); });
+    void load().catch(() => { if (current) setError(t('auto_1f5dfebe')); }).finally(() => { if (current) setBusy(false); });
     return () => { current = false; };
   }, [characters, store, outing, revision]);
 
@@ -60,19 +62,19 @@ export function CompanionArchiveView({ characters, store, close, onHistoryChange
       setSelected(undefined);
       if (ids.length === rows.length) setOuting(undefined);
       else reload(n => n + 1);
-    } catch { setError('删除未完成，请重试。'); }
+    } catch { setError(t('auto_8ce5f209')); }
     finally { setRemoving(false); }
   };
-  return <section className="companion-app companion-picker companion-archive" aria-label="同行记录">
-    <header><button aria-label="返回" disabled={removing} onClick={back}><ArrowLeft size={22}/></button><span>同行记录</span></header>
-    <main><h1>{outing ? '与' + outing.name + '的同行' : '同行记录'}</h1>
+  return <section className="companion-app companion-picker companion-archive" aria-label={t('auto_aededbf3')}>
+    <header><button aria-label={t('back')} disabled={removing} onClick={back}><ArrowLeft size={22}/></button><span>{t('auto_aededbf3')}</span></header>
+    <main><h1>{outing ? '与' + outing.name + '的同行' : t('auto_aededbf3')}</h1>
       {outing && <p>{when(outing.first.timestamp)}</p>}
-      {error && <p role="alert">{error} <button onClick={() => reload(n => n + 1)}>重试</button></p>}
-      {busy ? <p role="status">正在读取…</p> : outing ? <>
+      {error && <p role="alert">{error} <button onClick={() => reload(n => n + 1)}>{t('auto_e2d53a6d')}</button></p>}
+      {busy ? <p role="status">{t('auto_fcabadb2')}</p> : outing ? <>
         <div className="companion-archive-tools">
-          <button disabled={removing || !rows.length} onClick={() => setSelected(selected ? undefined : new Set())}>{selected ? '取消多选' : '多选'}</button>
+          <button disabled={removing || !rows.length} onClick={() => setSelected(selected ? undefined : new Set())}>{selected ? t('auto_43a1210e') : t('auto_83c68005')}</button>
           {selected ? <button disabled={removing || !selected.size} onClick={() => void remove(false)}>删除所选（{selected.size}）</button>
-            : <button disabled={removing || !rows.length} onClick={() => void remove(true)}>删除整段</button>}
+            : <button disabled={removing || !rows.length} onClick={() => void remove(true)}>{t('auto_dc57b1e9')}</button>}
         </div>
         <ul>{rows.map(row => {
           const source = row.metadata?.companionKind === 'video' ? '视频摘要' : row.role === 'user' ? '我' : outing.name;
@@ -83,7 +85,7 @@ export function CompanionArchiveView({ characters, store, close, onHistoryChange
         })}</ul>
       </> : list.length ? <ul>{list.map(item => <li key={item.first.id}><button className="companion-archive-row" onClick={() => setOuting(item)}>
         <div><strong>{item.name}</strong><small>{when(item.first.timestamp)} · {item.count} 条</small><span>{item.first.content}</span></div><CaretRight size={18}/>
-      </button></li>)}</ul> : !error && <p>还没有同行记录</p>}
+      </button></li>)}</ul> : !error && <p>{t('auto_d9dbf059')}</p>}
     </main>{confirmDialog}
   </section>;
 }

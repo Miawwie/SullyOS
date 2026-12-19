@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { disableCredentialAutofill } from '../../utils/credentialAutofill';
 import './apiInput.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const hints = {
   ...disableCredentialAutofill, autoCorrect: 'off', autoCapitalize: 'none', spellCheck: false,
@@ -45,6 +46,7 @@ type SecretProps = Pick<React.ComponentProps<'input'>, 'className' | 'style' | '
 // A browser-filled value may look exactly like typing. Only an explicit Apply can
 // reach the caller, even if autofill runs while the credential editor is open.
 export function ApiSecretInput({ value, revealed, onApply, placeholder, ...props }: SecretProps) {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState<string | null>(null);
   const open = draft !== null;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -62,17 +64,17 @@ export function ApiSecretInput({ value, revealed, onApply, placeholder, ...props
     <button {...props} type="button" data-api-secret="" aria-label={props['aria-label'] || placeholder || title} aria-haspopup="dialog" aria-expanded={open}
       onClick={() => setDraft(value)}>{value ? (revealed ? value : '••••••••')
       // 没填时要看得出是空的：按普通输入框的占位文字画，不沿用调用方给已填值的等宽字体和颜色
-      : <span className="api-secret-placeholder">{placeholder || '填写密钥'}</span>}</button>
+      : <span className="api-secret-placeholder">{placeholder || t('auto_992d62d8')}</span>}</button>
     {open && createPortal(<dialog ref={dialog} className="api-secret-dialog" aria-label={title}
       onCancel={e => { e.preventDefault(); close(); }}>
       <strong>{title}</strong>
       <ApiInput aria-label={title} type={revealed ? 'text' : 'password'} value={draft}
         onChange={event => setDraft(event.target.value)} placeholder={placeholder} />
-      <div><button type="button" onClick={close}>取消</button>
+      <div><button type="button" onClick={close}>{t('cancel')}</button>
         <button type="button" onClick={() => {
           if (draft !== value) onApply(draft);
           close();
-        }}>应用</button></div>
+        }}>{t('auto_4562024d')}</button></div>
     </dialog>, document.body)}
   </>;
 }

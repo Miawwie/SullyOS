@@ -9,6 +9,7 @@ import { PAPER_TONES, CUTE_STACK, WashiTape } from './paper';
 import { HeartSticker, StarSticker, SparkleDot } from './stickers';
 import { Sparkle, X } from '@phosphor-icons/react';
 import TokenImg from '../os/TokenImg';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface PickerProps {
     visible: boolean;
@@ -30,6 +31,7 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
     onToggleChat, onToggleLife, onCancel, onConfirm, generating,
     depth, onDepthChange,
 }) => {
+  const { t } = useLanguage();
     if (!visible) return null;
 
     const renderRow = (
@@ -65,7 +67,7 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
                 className="text-[10px] tracking-widest font-bold"
                 style={{ ...CUTE_STACK, color: excluded ? PAPER_TONES.inkSoft : accent }}
             >
-                {excluded ? '已 排 除' : '入 册 ♡'}
+                {excluded ? t('auto_0419ecec') : t('auto_ffef4c1b')}
             </span>
         </button>
     );
@@ -99,13 +101,11 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
 
                 {/* 标题 */}
                 <div className="px-5 pt-2 pb-3 text-center">
-                    <WashiTape color="rose" pattern="heart" rotate={-1.5}>生 成 今 日 ♡</WashiTape>
+                    <WashiTape color="rose" pattern="heart" rotate={-1.5}>{t('auto_a7b8fbc1')}</WashiTape>
                     <div
                         className="text-[11px] mt-3"
                         style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-                    >
-                        默认全部入册 · 想跳过的勾掉就好
-                    </div>
+                    >{t('auto_f0389910')}</div>
                 </div>
 
                 {/* 我的一天 · 取材自 */}
@@ -115,18 +115,14 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
                         <span
                             className="text-[11px] tracking-[0.3em] font-bold"
                             style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-                        >
-                            我 的 一 天 · 取 材 自
-                        </span>
+                        >{t('auto_c15ab3e9')}</span>
                         <div style={{ flex: 1, height: 1, background: PAPER_TONES.accentRose, opacity: 0.4 }} />
                     </div>
                     {chatChars.length === 0 ? (
                         <div
                             className="text-[12px] py-2 text-center"
                             style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-                        >
-                            今天还没和谁说过话 …
-                        </div>
+                        >{t('auto_f6950b06')}</div>
                     ) : (
                         <div className="space-y-2">
                             {chatChars.map(c => renderRow(
@@ -143,9 +139,7 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
                         <span
                             className="text-[11px] tracking-[0.3em] font-bold"
                             style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-                        >
-                            让 ta 在 这 页 也 写 一 笔
-                        </span>
+                        >{t('auto_01c0c51f')}</span>
                         <div style={{ flex: 1, height: 1, background: PAPER_TONES.accentBlue, opacity: 0.4 }} />
                     </div>
 
@@ -160,9 +154,7 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
                         <div
                             className="text-[10px] tracking-widest mb-2"
                             style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-                        >
-                            ◆ 深度档位 · 想看 ta 怎样的一天
-                        </div>
+                        >{t('auto_503b191d')}</div>
                         <div className="flex gap-1.5">
                             {([
                                 { v: 'light',  label: '日常',  hint: '纯小事' },
@@ -201,9 +193,7 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
                         <div
                             className="text-[12px] py-2 text-center"
                             style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-                        >
-                            还没有任何角色 …
-                        </div>
+                        >{t('auto_1ada65d5')}</div>
                     ) : (
                         <div className="space-y-2">
                             {lifeChars.map(c => renderRow(
@@ -231,8 +221,7 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
                             border: `1.5px solid ${PAPER_TONES.accentRose}`,
                         }}
                     >
-                        <X className="w-3.5 h-3.5" /> 算了
-                    </button>
+                        <X className="w-3.5 h-3.5" />{' '}{t('auto_88037773')}</button>
                     <button
                         onClick={onConfirm}
                         disabled={generating || (chatChars.length === 0 && lifeChars.length === 0)}
@@ -245,7 +234,7 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
                         }}
                     >
                         <Sparkle weight="fill" className="w-3.5 h-3.5" />
-                        {generating ? '正在落笔…' : '开 始 落 笔 ♡'}
+                        {generating ? t('auto_fe6dd521') : t('auto_d7ac00f6')}
                     </button>
                 </div>
             </div>

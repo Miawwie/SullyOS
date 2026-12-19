@@ -3,6 +3,7 @@ import type { WorkoutRoutine } from '../../types';
 import { formatSecondsClock, getMoveThumbs } from '../../utils/videoRoutineExtractor';
 import TokenImg from '../os/TokenImg';
 import { CompassStarIcon, FourPointStar, WaxSealStamp } from './OrnatePrimitives';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface RoutineIntervalPlayerProps {
     routine: WorkoutRoutine;
@@ -58,6 +59,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
     onClose,
     onCompleteWorkout,
 }) => {
+  const { t } = useLanguage();
     const moves = routine.moves;
     const [index, setIndex] = useState(0);
     const [secondsLeft, setSecondsLeft] = useState(() => moves[0]?.durationSec || 40);
@@ -125,7 +127,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
     return (
         <div
             role="dialog"
-            aria-label={`正在跟练：${routine.title}`}
+            aria-label={t('auto_9951e972').split('{title}').join(String(routine.title))}
             className="absolute inset-0 z-[120] flex flex-col justify-between p-4 select-none overflow-y-auto"
             style={{
                 background: 'linear-gradient(180deg, var(--lf-desk-top) 0%, var(--lf-desk-bot) 100%)',
@@ -140,9 +142,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                     type="button"
                     onClick={onClose}
                     className="px-3 py-1.5 text-xs font-semibold lf-btn-brass bg-white/85"
-                >
-                    ✕ 退出
-                </button>
+                >{t('auto_ec921dfb')}</button>
                 <div className="text-center min-w-0 flex-1">
                     <div className="text-xs font-bold truncate" style={{ color: 'var(--lf-crimson)' }}>
                         {routine.title}
@@ -156,7 +156,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                     onClick={() => setSoundOn(v => !v)}
                     className="px-3 py-1.5 text-xs font-semibold lf-btn-brass bg-white/85"
                 >
-                    {soundOn ? '✦ 报时开' : '静音'}
+                    {soundOn ? t('auto_3b14d050') : t('auto_afdbd1dd')}
                 </button>
             </div>
 
@@ -168,9 +168,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                     <div className="space-y-3 py-4 flex flex-col items-center">
                         <CompassStarIcon size={34} color="var(--lf-chip-active-bg)" />
                         <WaxSealStamp text="整套完成" active />
-                        <h3 className="text-xl font-bold" style={{ color: 'var(--lf-ink)' }}>
-                            跟练打卡完成啦！
-                        </h3>
+                        <h3 className="text-xl font-bold" style={{ color: 'var(--lf-ink)' }}>{t('auto_61be4884')}</h3>
                         <p className="text-xs" style={{ color: 'var(--lf-muted)' }}>
                             共完成 {moves.length} 组动作 · 约 {Math.max(1, Math.round(routine.totalDurationSec / 60))} 分钟
                         </p>
@@ -185,7 +183,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                                 border: '1px solid var(--lf-rule-strong)',
                             }}
                         >
-                            {current.isRest ? '组间休息' : (current.tag || '动作进行中')}
+                            {current.isRest ? t('auto_8b0b189c') : (current.tag || t('auto_77d479fd'))}
                         </span>
 
                         <h3 className="text-lg font-bold px-2 leading-snug" style={{ color: 'var(--lf-ink)' }}>
@@ -209,7 +207,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                                         className="relative h-24 rounded-xl overflow-hidden p-0.5 bg-white"
                                         style={{ border: '1px solid var(--lf-rule-strong)' }}
                                     >
-                                        <TokenImg value={ref} alt={`${current.name} 步骤${ti + 1}`} className="w-full h-full object-cover rounded-[10px]" />
+                                        <TokenImg value={ref} alt={t('auto_7d032b15').split('{name}').join(String(current.name)).split('{p}').join(String(ti + 1))} className="w-full h-full object-cover rounded-[10px]" />
                                         <span className="absolute top-1 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-black/50 text-white tabular-nums">
                                             步骤 {ti + 1}
                                         </span>
@@ -258,8 +256,8 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
 
                         <div className="text-[11px]" style={{ color: 'var(--lf-faint)' }}>
                             {nextMove
-                                ? `下一组：${nextMove.name}（${nextMove.durationSec}s）`
-                                : '已是最后一组动作'}
+                                ? t('auto_c9781e3d').split('{name}').join(String(nextMove.name)).split('{durationSec}').join(String(nextMove.durationSec))
+                                : t('auto_461b709f')}
                         </div>
                     </>
                 )}
@@ -274,24 +272,20 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                             disabled={index === 0}
                             onClick={() => jumpTo(index - 1)}
                             className="py-2.5 text-xs font-semibold lf-btn-brass bg-white/85 disabled:opacity-35"
-                        >
-                            ‹ 上一组
-                        </button>
+                        >{t('auto_d2a0f57c')}</button>
                         <button
                             type="button"
                             onClick={() => setRunning(r => !r)}
                             className="py-2.5 text-xs font-bold lf-btn-primary"
                         >
-                            {running ? '暂停读秒' : '继续读秒'}
+                            {running ? t('auto_05b92016') : t('auto_5297782d')}
                         </button>
                         <button
                             type="button"
                             disabled={index + 1 >= moves.length}
                             onClick={() => jumpTo(index + 1)}
                             className="py-2.5 text-xs font-semibold lf-btn-brass bg-white/85 disabled:opacity-35"
-                        >
-                            下一组 ›
-                        </button>
+                        >{t('auto_642f5b90')}</button>
                     </div>
                 )}
 
@@ -300,7 +294,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                     onClick={handleFinishCheckIn}
                     className={`w-full py-3 text-xs font-bold ${finished ? 'lf-btn-primary' : 'lf-btn-brass bg-white/90'}`}
                 >
-                    {finished ? '✦ 记入今日锻炼并退出' : '提前完成并记入打卡 ✓'}
+                    {finished ? t('auto_42d5ef91') : t('auto_a559ac76')}
                 </button>
             </div>
         </div>

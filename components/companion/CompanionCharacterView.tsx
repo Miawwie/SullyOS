@@ -7,13 +7,15 @@ import TokenImg from '../os/TokenImg';
 import { inferAvatarPerformanceFromText, type AvatarPerformanceDirection } from '../../utils/avatarPerformance';
 import type { AvatarMotionState } from '../call/VRMAvatarCanvas';
 import type { Live2DActionTrigger } from '../call/Live2DAvatarCanvas';
+import { useLanguage } from '../../context/LanguageContext';
 
 const VideoAvatar = lazy(() => import('../call/VRMVideoCallStage'));
 
 export const CompanionCharacterView = React.memo(function CompanionCharacterView({ char, view, motion, spokenText, direction, immersive = false }: { char?: CharacterProfile; view: RoleCameraView; motion: AvatarMotionState; spokenText?: string; direction?: AvatarPerformanceDirection; immersive?: boolean }) {
+  const { t } = useLanguage();
   const [wardrobeTrigger, setWardrobeTrigger] = React.useState<Live2DActionTrigger | null>(null);
   const inferred = React.useMemo(() => spokenText ? inferAvatarPerformanceFromText(spokenText) : undefined, [spokenText]);
-  if (!char) return <p className="companion-no-partner">请先选择同行角色</p>;
+  if (!char) return <p className="companion-no-partner">{t('auto_c1ddf166')}</p>;
   const performance = immersive ? direction ?? inferred : undefined;
   const portrait = view === 'chibi' ? roleChibi(char) : view === 'date' || view === 'upload'
     ? resolveCompanionPortrait(char, performance?.emotion, performance?.faces, view) : undefined;

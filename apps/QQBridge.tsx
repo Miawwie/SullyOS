@@ -10,6 +10,7 @@ import { CharacterGroupFilterBar, filterCharactersByGroup, GROUP_FILTER_ALL } fr
 import TokenImg from '../components/os/TokenImg';
 import BackButton from '../components/os/BackButton';
 import { trackEvent } from '../utils/analytics';
+import { useLanguage } from '../context/LanguageContext';
 
 const LS = {
   wsUrl: 'qqBridge:wsUrl',
@@ -45,6 +46,7 @@ const formatTs = (ts: number) => {
 };
 
 const QQBridge: React.FC = () => {
+  const { t } = useLanguage();
   const {
     characters,
     characterGroups,
@@ -294,7 +296,7 @@ const QQBridge: React.FC = () => {
         <div className="flex items-center px-4 py-3">
           <div className="flex items-center gap-2 w-full">
             <BackButton onClick={closeApp} className="text-slate-600" />
-            <h1 className="text-xl font-medium text-slate-700 tracking-wide">QQ 桥</h1>
+            <h1 className="text-xl font-medium text-slate-700 tracking-wide">{t('auto_901ded3b')}</h1>
             <span className={`ml-auto text-[10px] font-bold px-2 py-1 rounded-full ${statusColor}`}>{statusText}</span>
           </div>
         </div>
@@ -305,13 +307,13 @@ const QQBridge: React.FC = () => {
         <section className="bg-gradient-to-br from-sky-50 to-indigo-50 rounded-3xl p-5 border border-sky-100/80">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 bg-sky-100 rounded-xl text-sky-600"><Plugs weight="bold" className="w-4 h-4" /></div>
-            <h2 className="text-sm font-semibold text-slate-700 tracking-wider">怎么用</h2>
+            <h2 className="text-sm font-semibold text-slate-700 tracking-wider">{t('auto_89bb3d68')}</h2>
           </div>
           <ol className="text-[11px] leading-5 text-slate-600 list-decimal pl-5 space-y-1">
-            <li>在自己的小号上跑 NapCat（OneBot v11，反向 WebSocket 关掉，用「正向 WS」）。</li>
-            <li>把 NapCat 的正向 WS 地址（默认 <code className="bg-white px-1 rounded">ws://127.0.0.1:3001</code>）填到下面。</li>
-            <li>挑一个角色作为回复方，开关一打开就生效。</li>
-            <li>页面要保持打开：回复由这个页面调用模型生成，关掉页面角色就不会回了。</li>
+            <li>{t('auto_f8b3492f')}</li>
+            <li>{t('auto_07558484')}{' '}<code className="bg-white px-1 rounded">ws://127.0.0.1:3001</code>{t('auto_7dc9bda0')}</li>
+            <li>{t('auto_e6302b65')}</li>
+            <li>{t('auto_aac92cf6')}</li>
           </ol>
         </section>
 
@@ -319,11 +321,11 @@ const QQBridge: React.FC = () => {
         <section className="bg-white/80 rounded-3xl p-5 shadow-sm border border-white/50 space-y-3">
           <div className="flex items-center gap-2 mb-1">
             <div className="p-2 bg-indigo-100 rounded-xl text-indigo-600"><Plug weight="bold" className="w-4 h-4" /></div>
-            <h2 className="text-sm font-semibold text-slate-600 tracking-wider">NapCat 连接</h2>
+            <h2 className="text-sm font-semibold text-slate-600 tracking-wider">{t('auto_11dee736')}</h2>
           </div>
 
           <label className="block">
-            <div className="text-[11px] text-slate-500 mb-1">WebSocket 地址</div>
+            <div className="text-[11px] text-slate-500 mb-1">{t('auto_0d32d879')}</div>
             <ApiInput
               type="text"
               value={wsUrl}
@@ -335,23 +337,23 @@ const QQBridge: React.FC = () => {
           </label>
 
           <label className="block">
-            <div className="text-[11px] text-slate-500 mb-1">Access Token（可选，NapCat 没设可留空）</div>
+            <div className="text-[11px] text-slate-500 mb-1">{t('auto_74bd7b0e')}</div>
             <ApiSecretInput
               value={token}
               onApply={next => setToken(next)}
-              placeholder="留空即不发送"
+              placeholder={t('auto_3c1b2e62')}
               disabled={enabled}
               className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-300 disabled:opacity-60"
             />
           </label>
 
           <label className="block">
-            <div className="text-[11px] text-slate-500 mb-1">QQ 白名单（多个用空格/逗号分隔，留空 = 任何人都能聊）</div>
+            <div className="text-[11px] text-slate-500 mb-1">{t('auto_823582e7')}</div>
             <ApiInput
               type="text"
               value={whitelist}
               onChange={e => setWhitelist(e.target.value)}
-              placeholder="例如 12345678 87654321"
+              placeholder={t('auto_568e086c')}
               className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-300"
             />
           </label>
@@ -360,11 +362,11 @@ const QQBridge: React.FC = () => {
         {/* Character picker */}
         <section className="bg-white/80 rounded-3xl p-5 shadow-sm border border-white/50 space-y-3">
           <div className="flex items-center gap-2 mb-1">
-            <h2 className="text-sm font-semibold text-slate-600 tracking-wider">回复角色</h2>
+            <h2 className="text-sm font-semibold text-slate-600 tracking-wider">{t('auto_016f187f')}</h2>
           </div>
 
           {characters.length === 0 ? (
-            <div className="text-xs text-slate-500">还没有角色，请先去「神经链接」创建一个。</div>
+            <div className="text-xs text-slate-500">{t('auto_781a9d8e')}</div>
           ) : (
             <>
             {/* 分组筛选（没建分组时不渲染）：只影响显示，已选角色不受影响 */}
@@ -401,11 +403,11 @@ const QQBridge: React.FC = () => {
         <section className="bg-white/80 rounded-3xl p-5 shadow-sm border border-white/50">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-sm font-semibold text-slate-700">桥接开关</div>
+              <div className="text-sm font-semibold text-slate-700">{t('auto_9426f6da')}</div>
               <div className="text-[11px] text-slate-500 mt-0.5">
                 {enabled
-                  ? '已启用 — 收到的 QQ 私聊会走当前角色的完整上下文。'
-                  : '关闭中 — 打开后会立刻连接 NapCat。'}
+                  ? t('auto_20a83301')
+                  : t('auto_3878d63a')}
               </div>
               <div className="text-[10px] text-slate-400 mt-1">
                 收到 {stats.received} 条 · 已回复 {stats.sent} 条
@@ -420,7 +422,7 @@ const QQBridge: React.FC = () => {
               }`}
             >
               <Power weight="bold" className="w-4 h-4" />
-              {enabled ? '停止' : '启动'}
+              {enabled ? t('auto_a17f70a8') : t('auto_ebd26da4')}
             </button>
           </div>
           {chatAI.isTyping && (
@@ -434,18 +436,18 @@ const QQBridge: React.FC = () => {
         {/* Logs */}
         <section className="bg-white/80 rounded-3xl p-5 shadow-sm border border-white/50">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-semibold text-slate-600 tracking-wider">运行日志</h2>
+            <h2 className="text-sm font-semibold text-slate-600 tracking-wider">{t('auto_a8ce4026')}</h2>
             <button
               onClick={() => setLogs([])}
               className="p-1.5 rounded-lg hover:bg-slate-100 active:scale-90 transition-transform text-slate-400"
-              title="清空日志"
+              title={t('auto_1ef9339d')}
             >
               <Trash weight="bold" className="w-3.5 h-3.5" />
             </button>
           </div>
           <div className="font-mono text-[10px] leading-4 max-h-60 overflow-y-auto bg-slate-900 text-slate-100 rounded-2xl p-3 no-scrollbar">
             {logs.length === 0 ? (
-              <div className="text-slate-500">暂无日志</div>
+              <div className="text-slate-500">{t('auto_44060e77')}</div>
             ) : (
               logs.map((l, i) => (
                 <div

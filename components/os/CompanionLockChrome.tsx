@@ -12,6 +12,7 @@ import {
 import type { CharacterProfile } from '../../types';
 import type { CompanionFrameStyleId } from './companionFrameStyles';
 import './CompanionLockChrome.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 type CompanionLockChromeProps = {
   variant: CompanionFrameStyleId;
@@ -41,6 +42,7 @@ const CompanionLockChrome: React.FC<CompanionLockChromeProps> = ({
   unreadCount,
   preserveWallpaper = false,
 }) => {
+  const { t } = useLanguage();
   const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'short' }).format(new Date());
   const numericDate = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })
     .format(new Date())
@@ -105,8 +107,8 @@ const CompanionLockChrome: React.FC<CompanionLockChromeProps> = ({
           <span className="companion-lock-notice-icon">
             {variant === 'cat' ? <PawPrint weight="fill" /> : variant === 'idol' ? <Broadcast weight="fill" /> : variant === 'archive' ? <Sparkle weight="fill" /> : <ChatCircleDots weight="fill" />}
           </span>
-          <span><strong>{unreadCharacter?.name || 'Message'}</strong><small>{unreadCount > 1 ? `${unreadCount} 条新消息` : '发来了一条新消息'}</small></span>
-          <em>刚刚</em>
+          <span><strong>{unreadCharacter?.name || 'Message'}</strong><small>{unreadCount > 1 ? t('auto_02421997').split('{unreadCount}').join(String(unreadCount)) : t('auto_7af9fafe')}</small></span>
+          <em>{t('auto_9e636642')}</em>
         </section>
       )}
 

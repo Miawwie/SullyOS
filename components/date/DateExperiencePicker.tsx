@@ -7,6 +7,7 @@ import DateStylePicker from './DateStylePicker';
 import DatePresetPicker from './DatePresetPicker';
 import { trackEvent } from '../../utils/analytics';
 import { applyDateExperiencePreset, DATE_TONE_PRESETS, savedDatePresetExperience } from '../../utils/dateExperience';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     char: CharacterProfile;
@@ -25,6 +26,7 @@ interface Props {
 
 /** 入口与设置复用；这里只改体验字段，不接管人称、语音或显示偏好。 */
 export default function DateExperiencePicker({ char, value, presets = [], onChange, onSaveDefault, onReset, dark = false, detailed = true, compact = false, hidePreset = false, hideExtras = false, children }: Props) {
+  const { t } = useLanguage();
     const sceneId = React.useId();
     const { updateCharacter } = useOS();
     const [confirmDefault, setConfirmDefault] = useState(false);
@@ -43,41 +45,41 @@ export default function DateExperiencePicker({ char, value, presets = [], onChan
         }
     };
     if (compact) {
-        return <div className="date-entry__preset"><FilmSlate className="date-entry__control-icon" size={29} weight="thin" aria-hidden="true" /><span className="date-entry__control-divider" aria-hidden="true" /><span className="date-entry__control-label">本次文风</span><span className="date-entry__select-wrap">
+        return <div className="date-entry__preset"><FilmSlate className="date-entry__control-icon" size={29} weight="thin" aria-hidden="true" /><span className="date-entry__control-divider" aria-hidden="true" /><span className="date-entry__control-label">{t('auto_6bf98463')}</span><span className="date-entry__select-wrap">
             <svg className="date-entry__select-frame" viewBox="0 0 180 32" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M12 1H169L179 16L169 31H12C-2 31-2 1 12 1Z" fill="currentColor" fillOpacity=".12" stroke="currentColor" strokeOpacity=".7" strokeWidth=".7" /></svg>
             <DateStylePicker value={value.style} onChange={style => patch({ style })} compact dark={dark} />
         </span></div>;
     }
     return <div className={`date-writing${dark ? ' date-writing--dark' : ''}`}>
         <section className="date-writing__group">
-            <label className="date-writing__heading" htmlFor={sceneId}>场景 · 在哪里，做什么</label>
-            <textarea id={sceneId} aria-label="陪伴场景描述" value={value.sceneSeed || ''} onChange={e => patch({ sceneSeed: e.target.value })} placeholder="例如：雨夜，在书房一起挑一部电影。" rows={3} className={`${field} resize-y`} />
-            <p className="date-writing__hint">留空沿用当前场景，不替你预设行动。</p>
+            <label className="date-writing__heading" htmlFor={sceneId}>{t('auto_e127bf7e')}</label>
+            <textarea id={sceneId} aria-label={t('auto_21d5568f')} value={value.sceneSeed || ''} onChange={e => patch({ sceneSeed: e.target.value })} placeholder={t('auto_3d0027f7')} rows={3} className={`${field} resize-y`} />
+            <p className="date-writing__hint">{t('auto_3e7b8f97')}</p>
         </section>
-        <section className="date-writing__group" aria-label="陪伴互动基调">
-            <h4 className="date-writing__heading">相处氛围 · 怎样相处</h4>
+        <section className="date-writing__group" aria-label={t('auto_40c13f53')}>
+            <h4 className="date-writing__heading">{t('auto_1aa7ce3c')}</h4>
             <div className="date-writing__choices">{DATE_TONE_PRESETS.map(p => <button type="button" key={p.id} className="date-writing__choice" aria-pressed={tone.id === p.id} onClick={() => patch({ tone: p.id })}>{p.label}</button>)}</div>
             <p className="date-writing__hint">{tone.hint}</p>
         </section>
-        {detailed && <section className="date-writing__group"><h4 className="date-writing__heading">文风 · 怎样写</h4><DateStylePicker value={value.style} onChange={style => patch({ style })} dark={dark} /></section>}
+        {detailed && <section className="date-writing__group"><h4 className="date-writing__heading">{t('auto_818d7eae')}</h4><DateStylePicker value={value.style} onChange={style => patch({ style })} dark={dark} /></section>}
         {detailed && !hideExtras && <section className="date-writing__group">
-            <h4 className="date-writing__heading">补充要求 · 还有什么偏好</h4>
+            <h4 className="date-writing__heading">{t('auto_34c25d4b')}</h4>
             <DateSupplementField key={char.id} char={char} className={`${field} resize-y`} />
-            <label className="flex items-center gap-2 text-xs py-3"><input type="checkbox" checked={value.digDeeper !== false} onChange={e => patch({ digDeeper: e.target.checked })} />细节深挖引导</label>
+            <label className="flex items-center gap-2 text-xs py-3"><input type="checkbox" checked={value.digDeeper !== false} onChange={e => patch({ digDeeper: e.target.checked })} />{t('auto_f5409fbd')}</label>
         </section>}
         {children}
-        {!hidePreset && presets.length > 0 && <details className="py-3"><summary className="cursor-pointer text-xs">应用我的预设</summary>
-            <DatePresetPicker label="选择陪伴体验" presets={presets} onSelect={applyPreset} placeholder="选择已保存的预设…" dark={dark} />
+        {!hidePreset && presets.length > 0 && <details className="py-3"><summary className="cursor-pointer text-xs">{t('auto_3b57e86e')}</summary>
+            <DatePresetPicker label={t('auto_916ae224')} presets={presets} onSelect={applyPreset} placeholder={t('auto_5c4ae02c')} dark={dark} />
         </details>}
         {onSaveDefault && <div className="space-y-2 border-t border-current/10 pt-3">
-            <p className="text-[11px] opacity-60 leading-relaxed">场景、氛围、文风和细节深挖只用于这一场，也可存为角色默认。</p>
+            <p className="text-[11px] opacity-60 leading-relaxed">{t('auto_8ef00cad')}</p>
             <div className="flex flex-wrap gap-3 text-xs">
-                {onReset && <button type="button" disabled={saving} onClick={() => { setConfirmDefault(false); onReset(); }} className="min-h-10 underline underline-offset-4">恢复角色默认</button>}
+                {onReset && <button type="button" disabled={saving} onClick={() => { setConfirmDefault(false); onReset(); }} className="min-h-10 underline underline-offset-4">{t('auto_4e7a94cd')}</button>}
                 <button type="button" disabled={saving} className="min-h-10 underline underline-offset-4 disabled:opacity-40" onClick={async () => {
                     if (!confirmDefault) { setConfirmDefault(true); return; }
                     setSaving(true); setError('');
-                    try { await onSaveDefault(); setConfirmDefault(false); } catch { setError('保存失败，请重试'); } finally { setSaving(false); }
-                }}>{saving ? '正在保存…' : confirmDefault ? '确认覆盖角色默认体验' : '设为角色默认'}</button>
+                    try { await onSaveDefault(); setConfirmDefault(false); } catch { setError(t('auto_18b4e26f')); } finally { setSaving(false); }
+                }}>{saving ? t('auto_9ca32f98') : confirmDefault ? t('auto_3461109a') : t('auto_6c7a737e')}</button>
             </div>
             {error && <p role="alert" className="text-xs text-red-500">{error}</p>}
         </div>}

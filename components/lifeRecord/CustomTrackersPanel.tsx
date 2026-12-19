@@ -7,6 +7,7 @@ import {
     OrnateTicketPlaque,
     WaxSealStamp,
 } from './OrnatePrimitives';
+import { useLanguage } from '../../context/LanguageContext';
 
 const QUICK_TAB_PRESETS: ReadonlyArray<{
     name: string;
@@ -39,6 +40,7 @@ export const AddCustomTabModal: React.FC<AddCustomTabModalProps> = ({
     onCreateTracker,
     addToast,
 }) => {
+  const { t } = useLanguage();
     const [name, setName] = useState('');
     const [kind, setKind] = useState<'check' | 'choice' | 'number'>('check');
     const [unit, setUnit] = useState('kg');
@@ -55,11 +57,11 @@ export const AddCustomTabModal: React.FC<AddCustomTabModalProps> = ({
     const handleSubmit = async () => {
         const trimmed = name.trim();
         if (!trimmed) {
-            addToast('请先给这张便签起个名字哦', 'error');
+            addToast(t('auto_32532b61'), 'error');
             return;
         }
         if (existingTrackers.some(t => t.name === trimmed)) {
-            addToast(`已经有「${trimmed}」便签啦`, 'info');
+            addToast(t('auto_d054b114').split('{trimmed}').join(String(trimmed)), 'info');
             return;
         }
         const parsedChoices = choicesRaw
@@ -84,7 +86,7 @@ export const AddCustomTabModal: React.FC<AddCustomTabModalProps> = ({
     return (
         <div
             role="dialog"
-            aria-label="新建自定义便签"
+            aria-label={t('auto_31cf4610')}
             className="absolute inset-0 z-[115] flex items-center justify-center p-4 animate-fade-in"
             style={{ background: 'var(--lf-overlay)', backdropFilter: 'blur(4px)' }}
             onClick={onClose}
@@ -98,18 +100,14 @@ export const AddCustomTabModal: React.FC<AddCustomTabModalProps> = ({
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                         <FourPointStar size={9} color="var(--lf-chip-active-bg)" />
-                        <h3 className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>
-                            添加一张新便签
-                        </h3>
+                        <h3 className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>{t('auto_f8c0b1dd')}</h3>
                     </div>
-                    <button type="button" onClick={onClose} className="text-xs px-2 py-0.5" style={{ color: 'var(--lf-muted)' }}>
-                        关闭 ✕
-                    </button>
+                    <button type="button" onClick={onClose} className="text-xs px-2 py-0.5" style={{ color: 'var(--lf-muted)' }}>{t('auto_78bf7613')}</button>
                 </div>
 
                 {/* 常用灵感小标签（点一下自动填入，也可任意手写） */}
                 <div className="space-y-1.5">
-                    <div className="text-[11px]" style={{ color: 'var(--lf-muted)' }}>点选灵感，或直接在下方输入任意名字：</div>
+                    <div className="text-[11px]" style={{ color: 'var(--lf-muted)' }}>{t('auto_4fbb72f6')}</div>
                     <div className="flex flex-wrap gap-1.5">
                         {QUICK_TAB_PRESETS.map(p => (
                             <button
@@ -127,12 +125,12 @@ export const AddCustomTabModal: React.FC<AddCustomTabModalProps> = ({
                 <input
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    placeholder="便签标题（如：练琴、背单词、拉伸、喝花茶…）"
+                    placeholder={t('auto_0ca05912')}
                     className="lf-ruled-input w-full font-bold"
                 />
 
                 <div className="space-y-1.5">
-                    <div className="text-[11px]" style={{ color: 'var(--lf-muted)' }}>记录方式：</div>
+                    <div className="text-[11px]" style={{ color: 'var(--lf-muted)' }}>{t('auto_8d329c66')}</div>
                     <div className="grid grid-cols-3 gap-1.5">
                         {([
                             ['check', '轻点打卡'],
@@ -153,11 +151,11 @@ export const AddCustomTabModal: React.FC<AddCustomTabModalProps> = ({
 
                 {kind === 'number' && (
                     <div className="flex items-baseline gap-2 text-xs">
-                        <span style={{ color: 'var(--lf-muted)' }}>单位（可选）：</span>
+                        <span style={{ color: 'var(--lf-muted)' }}>{t('auto_fe237d3c')}</span>
                         <input
                             value={unit}
                             onChange={e => setUnit(e.target.value)}
-                            placeholder="如 kg / 页 / 分钟"
+                            placeholder={t('auto_11d7804b')}
                             className="lf-ruled-input w-28 font-bold"
                         />
                     </div>
@@ -165,11 +163,11 @@ export const AddCustomTabModal: React.FC<AddCustomTabModalProps> = ({
 
                 {kind === 'choice' && (
                     <div className="space-y-1">
-                        <span className="text-[11px]" style={{ color: 'var(--lf-muted)' }}>可选状态（逗号或空格隔开）：</span>
+                        <span className="text-[11px]" style={{ color: 'var(--lf-muted)' }}>{t('auto_bdef6dc4')}</span>
                         <input
                             value={choicesRaw}
                             onChange={e => setChoicesRaw(e.target.value)}
-                            placeholder="如：元气满满, 平静, 小困"
+                            placeholder={t('auto_f5c06700')}
                             className="lf-ruled-input w-full"
                         />
                     </div>
@@ -179,7 +177,7 @@ export const AddCustomTabModal: React.FC<AddCustomTabModalProps> = ({
                     className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs cursor-pointer"
                     style={{ background: 'var(--lf-card-alt)', border: '1px solid var(--lf-rule)' }}
                 >
-                    <span style={{ color: 'var(--lf-ink)' }}>允许开启「生活记录注入」的角色感知此便签</span>
+                    <span style={{ color: 'var(--lf-ink)' }}>{t('auto_89393a7c')}</span>
                     <input
                         type="checkbox"
                         checked={injectToChar}
@@ -191,9 +189,7 @@ export const AddCustomTabModal: React.FC<AddCustomTabModalProps> = ({
                     type="button"
                     onClick={() => void handleSubmit()}
                     className="w-full py-2.5 text-xs font-bold lf-btn-primary"
-                >
-                    ✦ 夹上便签栏
-                </button>
+                >{t('auto_78b2164d')}</button>
             </div>
         </div>
     );
@@ -227,6 +223,7 @@ export const CustomTrackerSheet: React.FC<CustomTrackerSheetProps> = ({
     onDeleteTracker,
     addToast,
 }) => {
+  const { t } = useLanguage();
     const [numInput, setNumInput] = useState('');
     const latestToday = dayRecords[0];
     const recentIds = new Set(allTrackerRecords.slice(0, 12).map(r => r.id));
@@ -264,17 +261,15 @@ export const CustomTrackerSheet: React.FC<CustomTrackerSheetProps> = ({
                                 border: '1px dashed var(--lf-rule-strong)',
                             }}
                         >
-                            {tracker.injectToChar ? '角色可感知' : '仅自己可见'}
+                            {tracker.injectToChar ? t('auto_da7d2be8') : t('auto_e91c925f')}
                         </button>
                         <button
                             type="button"
                             onClick={() => void onDeleteTracker()}
                             className="text-[11px] px-1.5 py-0.5"
                             style={{ color: 'var(--lf-faint)' }}
-                            title="移除这张自定义便签"
-                        >
-                            移除便签
-                        </button>
+                            title={t('auto_72866b9b')}
+                        >{t('auto_d89bf4bb')}</button>
                     </div>
                 </div>
 
@@ -284,7 +279,7 @@ export const CustomTrackerSheet: React.FC<CustomTrackerSheetProps> = ({
                         onClick={() => (latestToday ? void onDeleteRecord(latestToday) : void onLogValue('已完成'))}
                         className={`w-full py-3 text-xs font-bold ${latestToday ? 'lf-btn-brass' : 'lf-btn-primary'}`}
                     >
-                        {latestToday ? `✓ ${dateLabel}已打卡（轻点可撤销）` : `✦ 今日打卡「${tracker.name}」`}
+                        {latestToday ? t('auto_31b601d0').split('{dateLabel}').join(String(dateLabel)) : t('auto_7fa07a80').split('{name}').join(String(tracker.name))}
                     </button>
                 )}
 
@@ -312,7 +307,7 @@ export const CustomTrackerSheet: React.FC<CustomTrackerSheetProps> = ({
                             inputMode="decimal"
                             value={numInput}
                             onChange={e => setNumInput(e.target.value)}
-                            placeholder={latestToday ? `当前已记：${latestToday.payload?.value}${tracker.unit || ''}` : `输入${tracker.name}数值`}
+                            placeholder={latestToday ? `当前已记：${latestToday.payload?.value}${tracker.unit || ''}` : t('auto_b893cb32').split('{name}').join(String(tracker.name))}
                             className="lf-ruled-input flex-1 min-w-0 text-base font-bold tabular-nums"
                         />
                         {tracker.unit && (
@@ -325,23 +320,21 @@ export const CustomTrackerSheet: React.FC<CustomTrackerSheetProps> = ({
                             onClick={async () => {
                                 const n = parseFloat(numInput);
                                 if (!Number.isFinite(n)) {
-                                    addToast('请输入有效数字哦', 'error');
+                                    addToast(t('auto_ed8dc085'), 'error');
                                     return;
                                 }
                                 await onLogValue(n);
                                 setNumInput('');
                             }}
                             className="px-5 py-2 text-xs font-bold lf-btn-primary shrink-0"
-                        >
-                            记一笔
-                        </button>
+                        >{t('auto_1f62e3f5')}</button>
                     </div>
                 )}
             </OrnateTicketPlaque>
 
             {allTrackerRecords.length > 0 && (
                 <OrnateFanCard className="space-y-2">
-                    <OrnateSectionTitle title={`「${tracker.name}」近期留痕`} />
+                    <OrnateSectionTitle title={t('auto_6101e54f').split('{name}').join(String(tracker.name))} />
                     <div className="space-y-1">
                         {visibleRecords.map(rec => (
                             <div
@@ -354,7 +347,7 @@ export const CustomTrackerSheet: React.FC<CustomTrackerSheetProps> = ({
                                     <span className="font-bold tabular-nums" style={{ color: 'var(--lf-ink)' }}>
                                         {String(rec.payload?.value ?? '已打卡')}{rec.payload?.unit || ''}
                                     </span>
-                                    <button type="button" onClick={() => onEditRecord(rec)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>编辑</button>
+                                    <button type="button" onClick={() => onEditRecord(rec)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>{t('auto_a7f814c0')}</button>
                                     <button
                                         type="button"
                                         onClick={() => void onDeleteRecord(rec)}

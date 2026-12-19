@@ -4,6 +4,7 @@ import {sheetNames,travelSheet} from '../../utils/desktopPet/branchStops';
 import {LANDMARKS} from '../../utils/desktopPet/islands';
 import {linelessGlyph} from './mapArt';
 import TideIslands from './TideIslands';
+import { useLanguage } from '../../context/LanguageContext';
 
 const regions = [
     {id:'north',name:'北境',x:168,y:108},
@@ -24,6 +25,7 @@ type Props={
 };
 
 export default function TravelFootprints({sheet,changeSheet,visited,active,read,zoom,onZoom}:Props) {
+  const { t } = useLanguage();
     const groups=useRef(new Map<string,HTMLElement>());
     const atlas=useRef<HTMLDivElement>(null);
     const [current,setCurrent]=useState(active==null?'':LANDMARKS[active]?.region);
@@ -52,7 +54,7 @@ export default function TravelFootprints({sheet,changeSheet,visited,active,read,
         pane.scrollLeft=(pane.scrollWidth*(region?.x??195)/390)-pane.clientWidth/2;
         pane.scrollTop=(pane.scrollHeight*((region?.y??183)-25)/366)-pane.clientHeight/2;
     },[zoom,current]);
-    return <section className="ta-atlas" aria-label="本地群岛">
+    return <section className="ta-atlas" aria-label={t('auto_179afcf0')}>
         <div className="ta-chart">
             <div className="ta-window" ref={atlas} data-zoom={zoom}>
                 <div className="ta-scene">
@@ -70,16 +72,14 @@ export default function TravelFootprints({sheet,changeSheet,visited,active,read,
             </div>
             {!zoom&&<div className="ta-stamps">
                 <span>已到访 {marks.size} / {LANDMARKS.length}</span>
-                <span className="ta-key" aria-label="岛名下每颗菱形对应当前线路的一站">
-                    <i className="ta-mark" data-seen="true"/>去过
-                    <i className="ta-mark" data-seen="false"/>未去
-                </span>
+                <span className="ta-key" aria-label={t('auto_5af3bfd0')}>
+                    <i className="ta-mark" data-seen="true"/>{t('auto_e6671c65')}<i className="ta-mark" data-seen="false"/>{t('auto_a63858a2')}</span>
             </div>}
-            <button className="ta-loupe" aria-label={zoom?'缩小地图':'放大地图'} onClick={()=>onZoom(!zoom)}>
+            <button className="ta-loupe" aria-label={zoom?t('auto_6c1b6e15'):t('auto_2e465fe4')} onClick={()=>onZoom(!zoom)}>
                 {zoom?<MagnifyingGlassMinus weight="bold"/>:<MagnifyingGlassPlus weight="bold"/>}
             </button>
         </div>
-        <div className="ta-lines" role="group" aria-label="旅行线路">
+        <div className="ta-lines" role="group" aria-label={t('auto_f81c7a6c')}>
             {sheetNames.map((label,n)=><button key={label} aria-pressed={sheet===n} onClick={()=>changeSheet(n)}>
                 <StarFour weight="fill" aria-hidden="true"/>{label}
             </button>)}
@@ -88,14 +88,14 @@ export default function TravelFootprints({sheet,changeSheet,visited,active,read,
             ref={node=>{if(node)groups.current.set(id,node);else groups.current.delete(id);}}
             aria-label={name} tabIndex={-1}>
             <h3><StarFour aria-hidden="true" weight="fill"/>{name}<small>到访 {count} / {subset.length}</small>
-                <button aria-label="回到地图" onClick={top}><ArrowUp weight="bold"/></button>
+                <button aria-label={t('auto_213e5c3c')} onClick={top}><ArrowUp weight="bold"/></button>
             </h3>
             {subset.map(s=>
                 <button key={s.id} className="ta-station" data-spot={s.id} onClick={()=>read(s.station)}>
                     <svg viewBox="-12 -12 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:linelessGlyph(s.icon)}}/>
                     <span>{s.name}</span>
                     <i className="ta-mark" data-seen={marks.has(s.station)} role="img"
-                        aria-label={marks.has(s.station)?'已到访':'未到访'}/>
+                        aria-label={marks.has(s.station)?t('auto_0f32bab1'):t('auto_b9cf6756')}/>
                     <CaretRight aria-hidden="true"/>
                 </button>)}
         </section>)}

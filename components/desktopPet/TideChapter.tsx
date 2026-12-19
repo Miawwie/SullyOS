@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 const chapters = {care:'照顾', travel:'旅途', journal:'手记', settings:'感知'};
 type Chapter = keyof typeof chapters;
@@ -78,6 +79,7 @@ export function TideChapter({section}: {section:Chapter}) {
 }
 
 export function TideBlank({section,onGo,canInvite}: {section:Exclude<Chapter,'settings'>;onGo:()=>void;canInvite?:boolean}) {
+  const { t } = useLanguage();
     const journal = section==='journal';
     return <div className="tide-blank">
         <svg viewBox="0 0 112 78" aria-hidden="true">
@@ -89,8 +91,8 @@ export function TideBlank({section,onGo,canInvite}: {section:Exclude<Chapter,'se
             </g>
             <path fill="var(--tide-tint)" d="M84 2Q85 13 92 14Q85 15 84 26Q83 15 76 14Q83 13 84 2M19 16L21 22L26 24L21 26L19 33L17 26L12 24L17 22Z"/>
         </svg>
-        <h3>{journal?'等第一篇手记':canInvite?'邀请一位伙伴':'还没有伙伴'}</h3>
-        <p>{journal?'给伙伴喂份点心，记下今天的第一件小事。':canInvite?(section==='care'?'一起吃点心，或出门做点事。':'伙伴旅行归来，就能收到明信片。'):'去「神经链接」创建角色，就能邀请 TA 出勤。'}</p>
-        {(journal||canInvite)&&<button type="button" onClick={onGo}>{journal?'去照顾':'去选出勤伙伴'}</button>}
+        <h3>{journal?t('auto_679cd900'):canInvite?t('auto_848f6caa'):t('auto_05dcf801')}</h3>
+        <p>{journal?t('auto_3f77b324'):canInvite?(section==='care'?t('auto_c48e0750'):t('auto_4aa5b55f')):t('auto_eb19674b')}</p>
+        {(journal||canInvite)&&<button type="button" onClick={onGo}>{journal?t('auto_59dfd15e'):t('auto_6f478c4d')}</button>}
     </div>;
 }

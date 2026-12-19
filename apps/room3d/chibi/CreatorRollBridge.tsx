@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {readRollCache,writeRollCache,rollCacheKey} from './rollCache';
 import {captureCreatorLayer} from './captureCreatorLayer';
 import type {EyeTint} from './faceTint';
+import { useLanguage } from '../../../context/LanguageContext';
 export interface RollResult { layers:Record<string,string>; image:string; state?:unknown; eyeColors?:{L:string;R:string}; eyeTints?:{L:EyeTint;R:EyeTint} }
 type BridgeProps={ request:number; savedState?:unknown; extraItems?:unknown[]; editing?:boolean; captureOnly?:boolean; onReady:()=>void; onResult:(r:RollResult)=>void; onError:(message:string)=>void };
 function RawCreatorRollBridge({ request, savedState, extraItems, editing=false, captureOnly=false, onReady, onResult, onError }: BridgeProps) {
+  const { t } = useLanguage();
     const frame=useRef<HTMLIFrameElement>(null),callbacks=useRef({onReady,onResult,onError});callbacks.current={onReady,onResult,onError};
     const [html,setHtml]=useState('');
     const active=useRef(0);
@@ -103,7 +105,7 @@ function RawCreatorRollBridge({ request, savedState, extraItems, editing=false, 
         active.current=request;
         frame.current?.contentWindow?.postMessage({type:'experiment-roll',id:request,savedState,extraItems,captureOnly},location.origin);
     },[request,savedState,extraItems,captureOnly]);
-    return html?<iframe ref={frame} title="小人捏人器" aria-hidden={!editing} tabIndex={editing?0:-1} srcDoc={html} style={editing?{position:'fixed',inset:'60px 0 0',width:'100%',height:'calc(100dvh - 60px)',border:0,zIndex:30,background:'#fff8f0'}:{position:'fixed',left:-10000,top:0,width:472,height:472,border:0,pointerEvents:'none'}}/>:null;
+    return html?<iframe ref={frame} title={t('auto_252d7f32')} aria-hidden={!editing} tabIndex={editing?0:-1} srcDoc={html} style={editing?{position:'fixed',inset:'60px 0 0',width:'100%',height:'calc(100dvh - 60px)',border:0,zIndex:30,background:'#fff8f0'}:{position:'fixed',left:-10000,top:0,width:472,height:472,border:0,pointerEvents:'none'}}/>:null;
 }
 
 export function CreatorRollBridge(props:React.ComponentProps<typeof RawCreatorRollBridge>){

@@ -10,10 +10,12 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useWidgetCharacter } from '../widgetData';
 import { useMemoryNote } from '../widgetData/archive';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'memoryNote';
 
 const MemoryNoteWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp, setActiveCharacterId } = useOS();
     const char = useWidgetCharacter(config);
     const state = useMemoryNote(char, staticPreview);
@@ -22,10 +24,10 @@ const MemoryNoteWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 <WidgetAvatar char={null} className="w-10 h-10 text-base" />
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -41,7 +43,7 @@ const MemoryNoteWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
     if (!note) {
         const hint = state.status === 'off' ? '没有开启记忆宫殿' : state.status === 'empty' ? '还没有记忆' : '';
         return (
-            <WidgetCard kind={KIND} size={size} label={`${char.name}的记忆便利贴`} editing={editing} onClick={open}
+            <WidgetCard kind={KIND} size={size} label={t('auto_6175d8d8').split('{name}').join(String(char.name))} editing={editing} onClick={open}
                 className="flex flex-col gap-2 p-3.5">
                 {header}
                 {hint && <WidgetPlaceholder className="flex-1 flex items-center">{hint}</WidgetPlaceholder>}

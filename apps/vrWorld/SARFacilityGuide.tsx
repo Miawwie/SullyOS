@@ -5,8 +5,10 @@ import { SAR_FACILITY_GUIDES, sarFacilityGuideKey, registerSARGuideCloser, type 
 import { readSARClubState } from '../../utils/vrWorld/sarClub';
 import { SARNpcChibi } from './SARNpcArt';
 import './sar-facility-guide.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function SARFacilityGuide({ facility, auto = true, onOpenChange }: { facility: SARFacilityId; auto?: boolean; onOpenChange?: (open: boolean) => void }) {
+  const { t } = useLanguage();
     const npcVisible = readSARClubState().npcPreference !== 'hide';
     const original = SAR_FACILITY_GUIDES[facility];
     const guide = npcVisible ? original : { ...original, title: original.title.replace('艾文的', ''), steps: original.steps.map(step =>
@@ -29,9 +31,9 @@ export function SARFacilityGuide({ facility, auto = true, onOpenChange }: { faci
         return () => { cancelAnimationFrame(frame); unregister(); window.removeEventListener('keydown', key, true); };
     }, [open, close]);
     return <>
-        <button ref={trigger} type="button" className="sar-facility-help" aria-label={`${guide.title} · 玩法说明`} aria-expanded={open} onClick={() => setOpen(true)}><Question size={21}/></button>
+        <button ref={trigger} type="button" className="sar-facility-help" aria-label={t('auto_735bf2b0').split('{title}').join(String(guide.title))} aria-expanded={open} onClick={() => setOpen(true)}><Question size={21}/></button>
         {open && createPortal(<div className="sar-facility-guide-backdrop" onClick={event => { if (event.target === event.currentTarget) close(); }}>
-            <section ref={sheet} className="sar-facility-guide" role="dialog" aria-modal="true" aria-label={`${guide.title}玩法引导`} data-sar-guide={facility}
+            <section ref={sheet} className="sar-facility-guide" role="dialog" aria-modal="true" aria-label={t('auto_dae560ca').split('{title}').join(String(guide.title))} data-sar-guide={facility}
                 onKeyDown={event => {
                     if (event.key !== 'Tab') return;
                     const buttons = sheet.current?.querySelectorAll<HTMLButtonElement>('button');
@@ -39,13 +41,13 @@ export function SARFacilityGuide({ facility, auto = true, onOpenChange }: { faci
                     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
                     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
                 }}>
-                <header><span>SAR · 玩法指南</span><button type="button" aria-label="关闭玩法引导" onClick={close}><X size={21}/></button></header>
+                <header><span>{t('auto_918a8095')}</span><button type="button" aria-label={t('auto_847cc923')} onClick={close}><X size={21}/></button></header>
                 <div className="sar-facility-guide-intro">
                     {npcVisible && <SARNpcChibi who={guide.npc}/>}
-                    <div><small>{npcVisible ? guide.npc === 'aiven' ? '艾文' : '凯恩' : '使用说明'}</small><h2>{guide.title}</h2><p>{guide.intro}</p></div>
+                    <div><small>{npcVisible ? guide.npc === 'aiven' ? t('auto_dae12098') : t('auto_21fd71db') : t('auto_15683f6c')}</small><h2>{guide.title}</h2><p>{guide.intro}</p></div>
                 </div>
                 <ol>{guide.steps.map((step, index) => <li key={step.title}><b>0{index + 1}</b><div><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol>
-                <footer><span>以后随时点「?」再看</span><button type="button" onClick={close}>知道了，开始玩</button></footer>
+                <footer><span>{t('auto_4a714dd7')}</span><button type="button" onClick={close}>{t('auto_43fd64a2')}</button></footer>
             </section>
         </div>, document.body)}
     </>;

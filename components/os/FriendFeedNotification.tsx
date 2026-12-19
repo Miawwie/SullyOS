@@ -6,9 +6,11 @@ import {readFriendFeed,subscribeFriendFeed} from '../../utils/friendFeed';
 import {claimFriendInboxAnnouncements,friendUserInbox,requestFriendInbox} from '../../utils/friendFeedInbox';
 import BibiIcon from './BibiIcon';
 import './friendFeedNotification.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** App-wide banner; no OS notification permission or additional API request. */
 export default function FriendFeedNotification(){
+  const { t } = useLanguage();
     const {openApp}=useOS();
     const [items,setItems]=useState<ReturnType<typeof friendUserInbox>>([]);
     const timer=useRef<ReturnType<typeof setTimeout>>();
@@ -38,8 +40,8 @@ export default function FriendFeedNotification(){
     if(!items.length)return null;
     const first=items[0],samePost=items.every(r=>r.notice.postId===first.notice.postId);
     const message=items.length>1?`收到了 ${items.length} 条新互动`:`${first.comment.authorName}${first.notice.kind==='reply'?'回复了你的评论':'评论了你的动态'}`;
-    return <aside className="bibi-global-notification" role="status" aria-label="哔哔新互动提醒">
-        <BibiIcon size={30}/><button className="bibi-notification-open" onClick={()=>{requestFriendInbox(samePost?{postId:first.notice.postId,commentId:first.notice.commentId}:{});openApp(AppID.FriendFeed);setItems([]);}}><strong>哔哔 · 新回复</strong><span>{message}</span><small>查看 →</small></button>
-        <button className="bibi-notification-close" aria-label="收起哔哔提醒" onClick={()=>setItems([])}><X size={17}/></button>
+    return <aside className="bibi-global-notification" role="status" aria-label={t('auto_0d1bb050')}>
+        <BibiIcon size={30}/><button className="bibi-notification-open" onClick={()=>{requestFriendInbox(samePost?{postId:first.notice.postId,commentId:first.notice.commentId}:{});openApp(AppID.FriendFeed);setItems([]);}}><strong>{t('auto_2890545c')}</strong><span>{message}</span><small>{t('auto_55c8e81d')}</small></button>
+        <button className="bibi-notification-close" aria-label={t('auto_ce125637')} onClick={()=>setItems([])}><X size={17}/></button>
     </aside>;
 }

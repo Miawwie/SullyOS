@@ -10,6 +10,7 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useWidgetCharacter } from '../widgetData';
 import { useCharListening, useOpenCharacterApp } from '../widgetData/life';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'charListening';
 
@@ -21,6 +22,7 @@ const Cover = ({ accent, className }: { accent?: string; className: string }) =>
 );
 
 const CharListeningWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openCharApp = useOpenCharacterApp();
@@ -30,10 +32,10 @@ const CharListeningWidget: React.FC<LauncherWidgetProps> = ({ size, config, edit
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 {!compact && <WidgetAvatar char={null} className="w-10 h-10 text-base" />}
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -45,14 +47,14 @@ const CharListeningWidget: React.FC<LauncherWidgetProps> = ({ size, config, edit
             <span className="sully-widget-meta block truncate text-[11px] opacity-65">{listening.artists}</span>
         </span>
     );
-    const idle = listening === null && <WidgetPlaceholder className="flex-1 min-w-0">TA 现在没在听歌</WidgetPlaceholder>;
+    const idle = listening === null && <WidgetPlaceholder className="flex-1 min-w-0">{t('auto_efbe0020')}</WidgetPlaceholder>;
 
     if (compact) {
         return (
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex items-center gap-2.5 px-3">
                 <Cover accent={accent} className="w-11 h-11" />
                 <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                    <WidgetAppHeader app={AppID.Music} title={`${char.name} 在听`} />
+                    <WidgetAppHeader app={AppID.Music} title={t('auto_16290847').split('{name}').join(String(char.name))} />
                     {song}{idle}
                 </span>
             </WidgetCard>
@@ -61,7 +63,7 @@ const CharListeningWidget: React.FC<LauncherWidgetProps> = ({ size, config, edit
 
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col gap-2 p-3.5">
-            <WidgetAppHeader app={AppID.Music} title={`${char.name} 在听`} />
+            <WidgetAppHeader app={AppID.Music} title={t('auto_16290847').split('{name}').join(String(char.name))} />
             <span className="flex items-center gap-2.5 min-w-0">
                 <Cover accent={accent} className="w-12 h-12" />
                 {song}{idle}

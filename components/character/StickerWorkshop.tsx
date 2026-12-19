@@ -14,6 +14,7 @@ import {
   reactions,
   stickerGroups,
 } from '../../utils/desktopPet/stickerCatalog';
+import { useLanguage } from '../../context/LanguageContext';
 const StickerGrid = React.lazy(() => import('./StickerGrid'));
 
 type Renderer = Awaited<
@@ -68,6 +69,7 @@ function PackPreview({ name, scenes, draw, cancel, confirm }: {
   cancel: () => void;
   confirm: () => void;
 }) {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   useLocalBackHandler(() => { cancel(); return true; }, 110);
   useEffect(() => {
@@ -88,7 +90,7 @@ function PackPreview({ name, scenes, draw, cancel, confirm }: {
       }
     });
   }, [draw, scenes]);
-  return <dialog className="sw-mail" data-pet-private ref={ref} aria-label="寄出表情礼物"
+  return <dialog className="sw-mail" data-pet-private ref={ref} aria-label={t('auto_10e90b4b')}
     onClick={e=>{if(e.target===e.currentTarget)cancel();}} onCancel={e=>{e.preventDefault();cancel();}}>
     <div>
       <div className="sw-mail-title"><Sparkle weight="fill" />致 {name}<Sparkle weight="fill" /></div>
@@ -98,10 +100,10 @@ function PackPreview({ name, scenes, draw, cancel, confirm }: {
         ) : <Gift weight="duotone" size={58}/>}
       </div>
       <strong>给你挑了 {scenes.length} 张专属表情，请查收！</strong>
-      <p>卡片会送到你们的私聊。重复的会跳过，等对方下次回复再签收。</p>
+      <p>{t('auto_266e8662')}</p>
       <div className="sw-actions">
-        <button type="button" onClick={cancel}>再选选</button>
-        <button type="button" onClick={confirm}><PaperPlaneTilt weight="fill"/>寄到私聊</button>
+        <button type="button" onClick={cancel}>{t('auto_314196a6')}</button>
+        <button type="button" onClick={confirm}><PaperPlaneTilt weight="fill"/>{t('auto_0085762c')}</button>
       </div>
     </div>
   </dialog>;
@@ -119,6 +121,7 @@ export default function StickerWorkshop({
   standalone?: boolean;
   openStudio?: () => void;
 }) {
+  const { t } = useLanguage();
   const os = useOS();
   const self = isSelfPet(char.id);
   const saveLabel = self ? '加入我的表情' : '加入角色专属表情';
@@ -167,7 +170,7 @@ export default function StickerWorkshop({
       .catch(() => {
         if (!signal.aborted) {
           preparing.current = null;
-          setStatus('造型预览加载失败，可重新展开或直接生成');
+          setStatus(t('auto_23c4ae0b'));
         }
       });
     return () => {
@@ -178,7 +181,7 @@ export default function StickerWorkshop({
   }, [project, open, char.id]);
   const previewError = useCallback(() => {
     play('');
-    setStatus('这个动作暂时无法播放，请重新点开试试');
+    setStatus(t('auto_bcae1354'));
     petEvent('表情失败');
   }, []);
   const groupScenes = stickerGroups[pack].scenes;
@@ -202,7 +205,7 @@ export default function StickerWorkshop({
   }
   function stop() {
     request.current?.abort();
-    setStatus('已停止制作，勾选已保留');
+    setStatus(t('auto_75878d3f'));
   }
   async function run(action: 'save' | 'export' | 'portrait') {
     if (request.current || !look) return;
@@ -222,7 +225,7 @@ export default function StickerWorkshop({
     setPosted(false);
     try {
       if (action === 'portrait') {
-        setStatus('正在绘制造型…');
+        setStatus(t('auto_fc8470a9'));
         const [runtime, {shareOrDownloadBlob}] = await Promise.all([loadPetRuntime(), import('../../utils/shareExport')]);
         controller.signal.throwIfAborted();
         const blob = await runtime.exportPetPortrait(look);
@@ -232,8 +235,8 @@ export default function StickerWorkshop({
           blob, fileName: '桌宠透明立绘.png', shareTitle: '桌宠透明立绘', nativeChunked: true,
         });
         if (outcome !== 'cancelled') petEvent('导出透明立绘');
-        if (!controller.signal.aborted) setStatus(outcome === 'cancelled' ? '已取消分享'
-          : outcome === 'shared' ? '已分享透明立绘' : '已下载透明立绘');
+        if (!controller.signal.aborted) setStatus(outcome === 'cancelled' ? t('auto_858c5a9b')
+          : outcome === 'shared' ? t('auto_38170189') : t('auto_49cae32a'));
         return;
       }
       if (!project) return;
@@ -262,7 +265,7 @@ export default function StickerWorkshop({
       }
       setCanStop(false);
       if (action === 'save') {
-        setStatus('正在检查重复的表情…');
+        setStatus(t('auto_0d8e74c6'));
         const snapshot = new Blob([JSON.stringify(project)], { type: 'application/vnd.sully.chibi+json' });
         if (self) {
           const { installPersonalStickers } = await import('../../utils/desktopPet/personalStickers');
@@ -280,9 +283,9 @@ export default function StickerWorkshop({
         setPosted(true);
         setStatus(queued
           ? '已寄出 ' + queued + ' 张，等待签收。' + (duplicate ? '跳过 ' + duplicate + ' 张重复表情。' : '')
-          : '这些表情已寄出或已收下。');
+          : t('auto_6af778fc'));
       } else if (action === 'export') {
-        setStatus('正在打包…');
+        setStatus(t('auto_534de739'));
         const [{prepareEmojiExport}, {shareOrDownloadBlob}] = await Promise.all([
           import('../../utils/emojiExport'), import('../../utils/shareExport'),
         ]);
@@ -301,7 +304,7 @@ export default function StickerWorkshop({
           nativeChunked: true,
         });
         if (outcome !== 'cancelled') petEvent('导出表情',format);
-        if (!controller.signal.aborted) setStatus(outcome === 'cancelled' ? '已取消分享'
+        if (!controller.signal.aborted) setStatus(outcome === 'cancelled' ? t('auto_858c5a9b')
           : (outcome === 'shared' ? '已分享 ' : '已下载 ') + result.length +
             (format === 'gif' ? ' 张 GIF 动图' : ' 张动态 PNG（APNG，后缀为 .png）'));
       }
@@ -312,7 +315,7 @@ export default function StickerWorkshop({
       }
       if (!controller.signal.aborted)
         setStatus(
-          action === 'portrait' ? '立绘导出失败，请检查造型素材或系统分享后重试' : e instanceof Error ? e.message : '制作失败，请重试',
+          action === 'portrait' ? t('auto_25e40c83') : e instanceof Error ? e.message : t('auto_3998ab34'),
         );
     } finally {
       originals.forEach((url) => URL.revokeObjectURL(url));
@@ -325,13 +328,11 @@ export default function StickerWorkshop({
   }
   const disabled = busy || !chosen.length;
   const portraitButton = <button type="button" className="sw-portrait" disabled={busy}
-    onClick={() => void run('portrait')} title="导出当前造型的 1024 × 1024 透明背景 PNG">
-    导出透明立绘
-  </button>;
+    onClick={() => void run('portrait')} title={t('auto_88bb913d')}>{t('auto_4ac4d003')}</button>;
   if (!project) return standalone && look ? <div className="pet-sticker-start">
-    <p>当前造型可以导出全身透明 PNG。制作动态表情请到造型室保存分片素体 01 或 02。</p>
+    <p>{t('auto_446195ca')}</p>
     {portraitButton}
-    {openStudio && <button type="button" disabled={busy} onClick={openStudio}>去造型室</button>}
+    {openStudio && <button type="button" disabled={busy} onClick={openStudio}>{t('auto_6fa193db')}</button>}
     {status && <p role="status">{status}</p>}
   </div> : null;
   return (
@@ -341,21 +342,19 @@ export default function StickerWorkshop({
         className="sw-title"
         disabled={busy}
         aria-expanded={open}
-        aria-label="动态表情工坊"
+        aria-label={t('auto_4dfff442')}
         onClick={() => {
           play('');
           setOpen(!open);
         }}
       >
-        <Sticker weight="duotone" size={24} />
-        动态表情工坊
-        <span>{busy ? '制作中' : reactions.length + ' 款表情'}</span>
+        <Sticker weight="duotone" size={24} />{t('auto_4dfff442')}<span>{busy ? t('auto_2336e99f') : reactions.length + ' 款表情'}</span>
         <CaretDown size={16} />
       </button>}
       {open && (
         <>
           <StampShelf name={char.name} picked={selectedScenes} draw={renderer}/>
-          <div className="sw-tabs" role="group" aria-label="动作分组">
+          <div className="sw-tabs" role="group" aria-label={t('auto_1bb74cee')}>
             {stickerGroups.map(({label, scenes}, i) => (
               <button
                 type="button"
@@ -371,7 +370,7 @@ export default function StickerWorkshop({
           </div>
           <div className="sw-selection">
             <span>
-              {review ? '已选动作' : !renderer ? '正在准备造型…' : '点图播放 · 点名称勾选'}
+              {review ? t('auto_a53227db') : !renderer ? t('auto_3523dcf5') : t('auto_129c23cb')}
             </span>
             {!review && (
               <button
@@ -384,16 +383,14 @@ export default function StickerWorkshop({
                   );
                 }}
               >
-                {selected === groupScenes.length ? '取消本组' : '全选本组'}
+                {selected === groupScenes.length ? t('auto_18775daa') : t('auto_eacd1392')}
               </button>
             )}
             {review && (
-              <button type="button" disabled={busy} onClick={() => switchPack(pack)}>
-                返回本组
-              </button>
+              <button type="button" disabled={busy} onClick={() => switchPack(pack)}>{t('auto_8fdd6a3e')}</button>
             )}
           </div>
-          <React.Suspense fallback={<p role="status">正在载入预览…</p>}>
+          <React.Suspense fallback={<p role="status">{t('auto_f3064dc2')}</p>}>
             <StickerGrid
               key={previewId + '-' + pack + '-' + review}
               scenes={review ? selectedScenes : groupScenes}
@@ -419,12 +416,12 @@ export default function StickerWorkshop({
             >
               已选 {chosen.length} 张{chosen.length > 0 && !review ? ' ›' : ''}
             </button>
-            <div className="sw-format" role="group" aria-label="表情导出格式">
+            <div className="sw-format" role="group" aria-label={t('auto_e68694c0')}>
               {(['gif','apng'] as const).map(value=>
                 <button key={value} type="button" disabled={busy} aria-pressed={format===value}
                   title={value==='gif'?gifSize+' 像素，适合聊天分享':exportSize+' 像素，保留半透明细节'}
                   onClick={()=>{setFormat(value);setStatus('');}}>
-                  {value==='gif'?'GIF':'动态 PNG'}
+                  {value==='gif'?'GIF':t('auto_66396ebd')}
                 </button>
               )}
             </div>
@@ -432,13 +429,11 @@ export default function StickerWorkshop({
           </div>
           <div className="sw-actions">
             {canStop && busy ? (
-              <button type="button" onClick={stop}>
-                停止制作
-              </button>
+              <button type="button" onClick={stop}>{t('auto_9d2b5a59')}</button>
             ) : (
               <button type="button" disabled={disabled} onClick={() => void run('export')}>
                 <DownloadSimple />
-                {chosen.length === 1 ? '导出单张' : '导出表情包'}
+                {chosen.length === 1 ? t('auto_e4c2edb0') : t('auto_824abb5b')}
               </button>
             )}
             <button
@@ -452,7 +447,7 @@ export default function StickerWorkshop({
             </button>
           </div>
           {status && <p role="status">{status}
-            {!self && posted && !busy && <button type="button" className="sw-read" onClick={()=>openPetChat(os,char.id)}>查看私聊</button>}
+            {!self && posted && !busy && <button type="button" className="sw-read" onClick={()=>openPetChat(os,char.id)}>{t('auto_a7a82c5c')}</button>}
           </p>}
           {!self && confirming && <PackPreview name={char.name} scenes={selectedScenes} draw={renderer}
             cancel={()=>setConfirming(false)}

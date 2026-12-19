@@ -12,24 +12,26 @@ import { useStorageView } from '../widgetData/extra';
 import { WidgetMeter } from '../WidgetMeter';
 import { isAutoBackupSupported } from '../../../utils/autoBackup';
 import { autoBackupStatusText, readAutoBackupState } from '../../../utils/autoBackupState';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'storage';
 
 const StorageWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const { color } = useWidgetLook();
     const accent = useWidgetAccent(AppID.Settings) || color;
     const view = useStorageView(staticPreview);
     const open = () => { requestSettingsFocus('usage'); openApp(AppID.Settings); };
     const compact = size.h < 2;
-    const header = <WidgetAppHeader app={AppID.Settings} title="存储空间"
+    const header = <WidgetAppHeader app={AppID.Settings} title={t('auto_89266e3e')}
         right={compact && view?.percentText ? <span className="sully-widget-value shrink-0 text-[12px] font-bold tabular-nums">{view.percentText}</span> : undefined} />;
 
     if (view === null) {
         return (
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className={`flex flex-col gap-1.5 ${compact ? 'justify-center px-3.5' : 'p-3.5'}`}>
                 {header}
-                <WidgetPlaceholder>这台设备读不到</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_ce93a34c')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }

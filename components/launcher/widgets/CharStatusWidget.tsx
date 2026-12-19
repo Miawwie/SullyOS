@@ -8,6 +8,7 @@ import { useOS } from '../../../context/OSContext';
 import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAvatar, WidgetCard, WidgetPlaceholder } from '../WidgetCard';
 import { useCharMood, useCharSchedule, useOpenCharacterChat, useWidgetCharacter, type WidgetScheduleState } from '../widgetData';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'charStatus';
 
@@ -25,6 +26,7 @@ function scheduleNotice(state: WidgetScheduleState): string | null {
 const slotMeta = (slot: ScheduleSlot) => [`${slot.startTime} 起`, slot.location].filter(Boolean).join(' · ');
 
 const CharStatusWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openChat = useOpenCharacterChat();
@@ -63,7 +65,7 @@ const CharStatusWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
                     )}
                 </span>
                 <span className="flex-1 min-w-0 flex flex-col gap-0.5 text-[13px]">
-                    <span className="sully-widget-title block text-[10.5px] font-semibold opacity-65 truncate">{char ? `${char.name} 此刻` : '角色此刻'}</span>
+                    <span className="sully-widget-title block text-[10.5px] font-semibold opacity-65 truncate">{char ? t('auto_cd8edac5').split('{name}').join(String(char.name)) : t('auto_c39f0cf8')}</span>
                     {activity}
                 </span>
                 {(moodChip || next) && (
@@ -81,7 +83,7 @@ const CharStatusWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
             className="flex flex-col gap-2 p-3.5">
             <span className="sully-widget-header flex items-center gap-2 min-w-0">
                 <WidgetAvatar char={char} className="w-8 h-8 text-sm" />
-                <span className="sully-widget-title flex-1 min-w-0 truncate text-[12px] font-bold">{char?.name || '角色此刻'}</span>
+                <span className="sully-widget-title flex-1 min-w-0 truncate text-[12px] font-bold">{char?.name || t('auto_c39f0cf8')}</span>
             </span>
             <span className="flex-1 min-h-0 flex flex-col justify-center gap-0.5 text-[14px]">
                 {current?.emoji && <span className="sully-widget-emoji block text-[26px] leading-none mb-1" aria-hidden="true">{current.emoji}</span>}

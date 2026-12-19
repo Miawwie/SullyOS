@@ -5,6 +5,7 @@ import { OBSERVE_DIMENSIONS } from '../../utils/datePrompts';
 import ObserveHUD, { OBSERVE_STYLES } from './ObserveHUD';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { DateFeatureHeader, DateSettingSwitch } from './DateSettingsControls';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 见面设置里的「观测协议 OBSERVE」配置块（默认折叠）：
@@ -47,6 +48,7 @@ const buildCustomDraft = (char: CharacterProfile): FieldDraft => {
 };
 
 const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
+  const { t } = useLanguage();
     const { updateCharacter, addToast } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const enabled = !!char.dateObserve?.enabled;
@@ -73,7 +75,7 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
 
     // —— 自定义维度 ——
     const addCustom = () => {
-        if (customs.length >= MAX_CUSTOM) { addToast(`最多 ${MAX_CUSTOM} 个自定义维度`, 'info'); return; }
+        if (customs.length >= MAX_CUSTOM) { addToast(t('auto_564ff4d9').split('{MAX_CUSTOM}').join(String(MAX_CUSTOM)), 'info'); return; }
         const id = genId();
         patchObserve({ custom: [...customs, { id, label: '', hint: '', enabled: true }] });
         setCustomDraft(d => ({ ...d, [id]: { label: '', hint: '' } }));
@@ -110,7 +112,7 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
         updateCharacter(char.id, { dateObserve: { enabled: char.dateObserve?.enabled, style: undefined, fields: undefined, custom: undefined } });
         setDraft(buildFieldDraft({ ...char, dateObserve: { enabled } }));
         setCustomDraft({});
-        addToast('观测样式与提示词已重置为默认', 'success');
+        addToast(t('auto_9e472c64'), 'success');
     };
 
     // 预览：默认四维用示例文案，自定义维度塞占位内容，让样式预览也能看到追加的格子
@@ -123,19 +125,19 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
 
     return (
         <section className="date-feature">
-            <DateFeatureHeader title="观测协议" description={`每条回复附上 ${char.name} 此刻的状态，可独立查看。`}
+            <DateFeatureHeader title={t('auto_a764f8ba')} description={t('auto_71deebc5').split('{name}').join(String(char.name))}
                 open={open} onExpand={() => setOpen(o => !o)} checked={enabled} onChange={enabled => patchObserve({ enabled })} switchLabel="切换观测协议" />
 
             {open && (
                 !enabled ? (
-                    <p className="px-4 pb-4 -mt-1 text-[11px] text-slate-400">先打开右上角开关，即可选择面板样式、自定义每格生成什么、追加观察维度。</p>
+                    <p className="px-4 pb-4 -mt-1 text-[11px] text-slate-400">{t('auto_767a157a')}</p>
                 ) : (
                 <div className="px-4 pb-4 space-y-4">
                     {/* ── 样式选择 ── */}
                     <div>
                         <div className="flex items-center justify-between mb-2">
-                            <h4 className="text-[11px] font-bold text-slate-500">面板样式</h4>
-                            <button onClick={() => void resetAll()} className="text-[10px] font-bold text-primary/80 hover:text-primary px-2 py-0.5 rounded-full bg-primary/5 active:scale-95 transition-transform">一键重置</button>
+                            <h4 className="text-[11px] font-bold text-slate-500">{t('auto_9e70d0b4')}</h4>
+                            <button onClick={() => void resetAll()} className="text-[10px] font-bold text-primary/80 hover:text-primary px-2 py-0.5 rounded-full bg-primary/5 active:scale-95 transition-transform">{t('auto_0263ad56')}</button>
                         </div>
                         <div className="grid grid-cols-5 gap-1.5">
                             {OBSERVE_STYLES.map(s => (
@@ -155,7 +157,7 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
 
                     {/* ── 实时预览 ── */}
                     <div>
-                        <h4 className="text-[11px] font-bold text-slate-500 mb-2">预览</h4>
+                        <h4 className="text-[11px] font-bold text-slate-500 mb-2">{t('auto_de61aa8e')}</h4>
                         <div className="rounded-xl p-4 flex justify-center" style={{ background: style === 'ink' ? '#e9e0cd' : 'radial-gradient(circle at 30% 20%, #1e2433, #0a0d16)' }}>
                             <div className="w-full max-w-[260px]">
                                 <ObserveHUD observation={previewObs} variant="card" charName={char.name} config={char.dateObserve} />
@@ -165,8 +167,8 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
 
                     {/* ── 每个维度的提示词与标签自定义 ── */}
                     <div>
-                        <h4 className="text-[11px] font-bold text-slate-500 mb-1">每个部分生成什么（自定义提示词）</h4>
-                        <p className="text-[10px] text-slate-400 mb-2.5 leading-snug">「显示标签」只改面板上的字样；「生成提示」决定这一格让 AI 写什么。留空即用默认。关掉的维度不会生成、面板上也不显示。</p>
+                        <h4 className="text-[11px] font-bold text-slate-500 mb-1">{t('auto_a3e89ff0')}</h4>
+                        <p className="text-[10px] text-slate-400 mb-2.5 leading-snug">{t('auto_56e4b58d')}</p>
                         <div className="space-y-2.5">
                             {OBSERVE_DIMENSIONS.map(dim => {
                                 const on = fields[dim.key]?.enabled !== false;
@@ -175,7 +177,7 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
                                     <div key={dim.key} className={`rounded-xl border p-2.5 transition-opacity ${on ? 'border-slate-200 bg-slate-50/60' : 'border-slate-100 bg-slate-50/30 opacity-60'}`}>
                                         <div className="flex items-center justify-between mb-2">
                                             <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5"><span className="text-slate-400">{dim.glyph}</span>{dim.label}</span>
-                                            <DateSettingSwitch small label={`观测${dim.label}`} checked={on} onChange={enabled => patchField(dim.key, { enabled })} />
+                                            <DateSettingSwitch small label={t('auto_4125c6a5').split('{label}').join(String(dim.label))} checked={on} onChange={enabled => patchField(dim.key, { enabled })} />
                                         </div>
                                         {on && (
                                             <div className="space-y-1.5">
@@ -183,14 +185,14 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
                                                     value={draft[dim.key]?.label || ''}
                                                     onChange={e => setDraft(d => ({ ...d, [dim.key]: { ...d[dim.key], label: e.target.value } }))}
                                                     onBlur={() => commitField(dim.key, 'label')}
-                                                    placeholder={`显示标签（默认「${dim.label}」）`}
+                                                    placeholder={t('auto_c319c499').split('{label}').join(String(dim.label))}
                                                     className="w-full text-[12px] px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-primary focus:outline-none bg-white text-slate-800 placeholder:text-slate-400"
                                                 />
                                                 <textarea
                                                     value={draft[dim.key]?.hint || ''}
                                                     onChange={e => setDraft(d => ({ ...d, [dim.key]: { ...d[dim.key], hint: e.target.value } }))}
                                                     onBlur={() => commitField(dim.key, 'hint')}
-                                                    placeholder={`生成提示（默认：${defHint}）`}
+                                                    placeholder={t('auto_79339b7d').split('{defHint}').join(String(defHint))}
                                                     rows={2}
                                                     className="w-full text-[12px] px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-primary focus:outline-none bg-white text-slate-800 placeholder:text-slate-400 leading-relaxed resize-none"
                                                 />
@@ -205,16 +207,16 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
                     {/* ── 追加自定义维度 ── */}
                     <div>
                         <div className="flex items-center justify-between mb-1">
-                            <h4 className="text-[11px] font-bold text-slate-500">追加维度</h4>
+                            <h4 className="text-[11px] font-bold text-slate-500">{t('auto_c3880925')}</h4>
                             <button
                                 onClick={addCustom}
                                 disabled={customs.length >= MAX_CUSTOM}
                                 className="text-[10px] font-bold text-primary px-2.5 py-1 rounded-full bg-primary/5 hover:bg-primary/10 disabled:opacity-40 active:scale-95 transition-all"
                             >+ 添加（{customs.length}/{MAX_CUSTOM}）</button>
                         </div>
-                        <p className="text-[10px] text-slate-400 mb-2.5 leading-snug">在四个默认维度之外，自己开观察项（如「穿着」「天气」「和你的距离」）。标签同时用于 AI 输出与面板显示。</p>
+                        <p className="text-[10px] text-slate-400 mb-2.5 leading-snug">{t('auto_a0a36446')}</p>
                         {customs.length === 0 ? (
-                            <div className="text-[11px] text-slate-300 text-center py-3 border border-dashed border-slate-200 rounded-xl">还没有自定义维度，点「+ 添加」开一格</div>
+                            <div className="text-[11px] text-slate-300 text-center py-3 border border-dashed border-slate-200 rounded-xl">{t('auto_d69e3d84')}</div>
                         ) : (
                             <div className="space-y-2.5">
                                 {customs.map(c => {
@@ -226,11 +228,11 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
                                                     value={customDraft[c.id]?.label || ''}
                                                     onChange={e => setCustomDraft(d => ({ ...d, [c.id]: { ...d[c.id], label: e.target.value } }))}
                                                     onBlur={() => commitCustom(c.id, 'label')}
-                                                    placeholder="维度名（如 穿着 / 天气）"
+                                                    placeholder={t('auto_2b76b57d')}
                                                     className="flex-1 min-w-0 text-[12px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-primary focus:outline-none bg-white text-slate-800 placeholder:text-slate-400"
                                                 />
                                                 <DateSettingSwitch small label={`观测${c.label || '自定义维度'}`} checked={on} onChange={enabled => toggleCustom(c.id, enabled)} />
-                                                <button onClick={() => void delCustom(c.id)} title="删除" className="text-slate-300 hover:text-red-400 transition-colors shrink-0 p-0.5">
+                                                <button onClick={() => void delCustom(c.id)} title={t('auto_3755f56f')} className="text-slate-300 hover:text-red-400 transition-colors shrink-0 p-0.5">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
                                                 </button>
                                             </div>
@@ -239,7 +241,7 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
                                                     value={customDraft[c.id]?.hint || ''}
                                                     onChange={e => setCustomDraft(d => ({ ...d, [c.id]: { ...d[c.id], hint: e.target.value } }))}
                                                     onBlur={() => commitCustom(c.id, 'hint')}
-                                                    placeholder="生成提示：这一格让 AI 写什么（留空给个通用默认）"
+                                                    placeholder={t('auto_718cd79b')}
                                                     rows={2}
                                                     className="w-full text-[12px] px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-primary focus:outline-none bg-white text-slate-800 placeholder:text-slate-400 leading-relaxed resize-none"
                                                 />

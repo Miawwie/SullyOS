@@ -13,6 +13,7 @@ import JournalCanvas from './JournalCanvas';
 import JournalPageEditor from './JournalPageEditor';
 import { PAPER_TONES, CUTE_STACK } from './paper';
 import { Notebook } from '@phosphor-icons/react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface DayViewProps {
     date: string;
@@ -104,18 +105,18 @@ const HandbookDayView: React.FC<DayViewProps> = ({
 };
 
 // ─── 空状态 ──────────────────────────────────────
-const EmptyDay: React.FC = () => (
+const EmptyDay: React.FC = () => {
+  const { t } = useLanguage();
+  return (
     <div
         className="h-full w-full flex flex-col items-center justify-center text-center"
         style={{ color: PAPER_TONES.inkSoft }}
     >
         <Notebook className="w-12 h-12 mb-3 opacity-40" weight="thin" />
-        <div className="text-[14px]" style={CUTE_STACK}>这一页 · 还是空白 ♡</div>
-        <div className="text-[11px] mt-2 opacity-70 leading-relaxed px-8" style={CUTE_STACK}>
-            点下方书签让 AI 替你写一份草稿<br />
-            或者按 + 自己写一页
-        </div>
+        <div className="text-[14px]" style={CUTE_STACK}>{t('auto_bb8853b7')}</div>
+        <div className="text-[11px] mt-2 opacity-70 leading-relaxed px-8" style={CUTE_STACK}>{t('auto_9571c6b3')}<br />{t('auto_b26c0064')}</div>
     </div>
 );
+};
 
 export default HandbookDayView;

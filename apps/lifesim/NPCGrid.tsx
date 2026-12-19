@@ -6,6 +6,7 @@ import React, { useRef, useState } from 'react';
 import { LifeSimState, SimNPC } from '../../types';
 import { getMoodLabel, getProfessionInfo, getGenderLabel } from '../../utils/lifeSimEngine';
 import { NPCAvatar, IconFlame, IconCrush } from '../../utils/styledIcons';
+import { useLanguage } from '../../context/LanguageContext';
 
 const MOOD_COLORS = (norm: number) =>
     norm > 60 ? '#5b9b6b' : norm > 30 ? '#b89840' : '#b85050';
@@ -17,6 +18,7 @@ const NPCCard: React.FC<{
     gameState: LifeSimState;
     onLongPressNpc?: (npc: SimNPC) => void;
 }> = ({ npc, gameState, onLongPressNpc }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const didLongPress = useRef(false);
@@ -199,7 +201,7 @@ const NPCCard: React.FC<{
                         )}
                         {npc.backstory && (
                             <div className="retro-inset" style={{ padding: '4px 6px', marginTop: 4 }}>
-                                <p style={{ fontSize: 8, color: '#888', fontWeight: 600, marginBottom: 2 }}>背景故事</p>
+                                <p style={{ fontSize: 8, color: '#888', fontWeight: 600, marginBottom: 2 }}>{t('auto_638c0751')}</p>
                                 <p style={{ fontSize: 9, color: '#555', lineHeight: 1.5 }}>{npc.backstory}</p>
                             </div>
                         )}
@@ -214,20 +216,19 @@ const NPCGrid: React.FC<{
     gameState: LifeSimState;
     onLongPressNpc?: (npc: SimNPC) => void;
 }> = ({ gameState, onLongPressNpc }) => {
+  const { t } = useLanguage();
     const allNpcs = gameState.npcs;
 
     if (allNpcs.length === 0) {
         return (
-            <div className="flex items-center justify-center p-8" style={{ color: '#999', fontSize: 12 }}>
-                还没有居民入住
-            </div>
+            <div className="flex items-center justify-center p-8" style={{ color: '#999', fontSize: 12 }}>{t('auto_eea3ca0c')}</div>
         );
     }
 
     return (
         <div style={{ padding: 6 }}>
             <div className="retro-inset" style={{ padding: '4px 6px', marginBottom: 6 }}>
-                <p style={{ fontSize: 9, color: '#7a7488' }}>提示：点一下展开居民故事，长按可以改这局的角色设定。</p>
+                <p style={{ fontSize: 9, color: '#7a7488' }}>{t('auto_fe11ad46')}</p>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
                 {allNpcs.map(npc => (

@@ -10,6 +10,7 @@ import { SARPortrait } from './SARNpcArt';
 import { readExpressionEdits, subscribeExpressionEdits, type ExpressionEdit } from '../../utils/vrWorld/sarFamiliarity/expressionReview';
 import { SARExpressionExport } from './SARExpressionReview';
 import './sar-familiarity-roster.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const PROFILES = {
     caian: { name: '凯恩', roman: 'Caian', number: '01', role: 'SAR 社长', occupation: '彼方兼职管理员',
@@ -31,16 +32,18 @@ const rankNames = ['一', '二', '三', '四', '五'];
 const formatDate = (at: number) => new Date(at).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' });
 
 function MemoryRow({ scene, progress, index, onOpen }: { scene: FamiliarityScene; progress: FamiliarityProgress; index: number; onOpen: () => void }) {
+  const { t } = useLanguage();
     const completed = progress.completed[scene.id], preview = !completed && canPreviewFamiliarityEvent(scene), available = !!completed || preview;
     const label = available ? scene.title : scene.kind === 'event' ? `${rankNames[scene.rank - 1]}星事件` : `${scene.kind === 'topic' ? '话题' : '彩蛋'} ${String(index + 1).padStart(2, '0')}`;
-    return <button data-scene-id={scene.id} className={`sar-roster-memory ${available ? 'is-complete' : 'is-locked'}`} type="button" disabled={!available} onClick={onOpen} aria-label={available ? `回顾${scene.title}` : `${label} · 尚未解锁`}>
+    return <button data-scene-id={scene.id} className={`sar-roster-memory ${available ? 'is-complete' : 'is-locked'}`} type="button" disabled={!available} onClick={onOpen} aria-label={available ? t('auto_516c8bc2').split('{title}').join(String(scene.title)) : t('auto_3ad29f30').split('{label}').join(String(label))}>
         <span className="sar-roster-memory-icon">{available ? <Play size={15} weight="fill"/> : <LockKey size={15}/>}</span>
-        <span className="sar-roster-memory-title"><strong>{label}</strong><small>{completed ? `${formatDate(completed.at)} · 已收录` : preview ? '临时开放 · 测试回顾' : '尚未解锁'}</small></span>
+        <span className="sar-roster-memory-title"><strong>{label}</strong><small>{completed ? t('auto_81982c40').split('{p}').join(String(formatDate(completed.at))) : preview ? t('auto_43caf20b') : t('auto_196b839b')}</small></span>
         {scene.kind === 'event' && <span className="sar-roster-memory-rank">{'★'.repeat(scene.rank)}</span>}
     </button>;
 }
 
 export function SARFamiliarityRoster({ onOpenScene }: { onOpenScene: (npc: FamiliarityNpc, sceneId?: string) => void }) {
+  const { t } = useLanguage();
     const reviewEnabled=useSARExpressionReviewEnabled();
     const [npc, setNpc] = useState<FamiliarityNpc>('caian');
     const [tab, setTab] = useState<'profile' | 'memories'>('profile');
@@ -55,7 +58,7 @@ export function SARFamiliarityRoster({ onOpenScene }: { onOpenScene: (npc: Famil
         refresh();return subscribeExpressionEdits(refresh);
     },[reviewEnabled]);
     useEffect(() => {
-        const refresh = () => { try { setState(readFishingMarketState().sarFamiliarity || freshFamiliarity()); setError(''); } catch (e) { setError(e instanceof Error ? e.message : '名册暂时无法读取'); } };
+        const refresh = () => { try { setState(readFishingMarketState().sarFamiliarity || freshFamiliarity()); setError(''); } catch (e) { setError(e instanceof Error ? e.message : t('auto_f5bf2d7a')); } };
         const storage = (event: StorageEvent) => { if (!event.key || event.key === FISHING_MARKET_STORAGE_KEY) refresh(); };
         refresh(); window.addEventListener('vr-fishing-market-updated', refresh); window.addEventListener('storage', storage); window.addEventListener('focus', refresh);
         return () => { window.removeEventListener('vr-fishing-market-updated', refresh); window.removeEventListener('storage', storage); window.removeEventListener('focus', refresh); };
@@ -73,21 +76,21 @@ export function SARFamiliarityRoster({ onOpenScene }: { onOpenScene: (npc: Famil
     const row = (scene: FamiliarityScene, index: number) => <MemoryRow key={scene.id} scene={scene} index={index} progress={progress} onOpen={() => { if (!error && (progress.completed[scene.id] || canPreviewFamiliarityEvent(scene))) onOpenScene(npc, scene.id); }}/>;
     return <section className="sar-familiarity-roster" ref={root}>
         <main className="sar-roster-scroll" ref={scroll}>
-            <nav className="sar-roster-person-tabs" aria-label="选择名册角色">{(['caian', 'aiven'] as const).map(who => <button type="button" key={who} aria-pressed={npc === who} onClick={() => setNpc(who)}><small>{PROFILES[who].number}</small>{PROFILES[who].name}<span>{PROFILES[who].roman}</span></button>)}</nav>
+            <nav className="sar-roster-person-tabs" aria-label={t('auto_7798b1f6')}>{(['caian', 'aiven'] as const).map(who => <button type="button" key={who} aria-pressed={npc === who} onClick={() => setNpc(who)}><small>{PROFILES[who].number}</small>{PROFILES[who].name}<span>{PROFILES[who].roman}</span></button>)}</nav>
             <div className={`sar-roster-hero is-${npc}`}>
-                <div className="sar-roster-identity"><small>彼方常驻成员</small><h3>{profile.name}</h3><span className="sar-roster-roman">{profile.roman}</span><p>18 岁 · 大学一年级</p><p>{profile.role}<br/>{profile.occupation}</p></div>
+                <div className="sar-roster-identity"><small>{t('auto_d577d3fa')}</small><h3>{profile.name}</h3><span className="sar-roster-roman">{profile.roman}</span><p>{t('auto_342fd28f')}</p><p>{profile.role}<br/>{profile.occupation}</p></div>
                 <div className="sar-roster-portrait"><SARPortrait who={npc} expression="normal"/></div>
-                <div className="sar-roster-familiarity"><span>熟悉度</span><div className="sar-roster-stars" role="img" aria-label={`熟悉度 ${progress.stars} / 5 星`}>{[1, 2, 3, 4, 5].map(star => <Star key={star} size={19} weight={progress.stars >= star ? 'fill' : 'regular'} className={progress.stars >= star ? 'is-lit' : ''}/>)}</div><small>{completedCount} 段回忆</small></div>
+                <div className="sar-roster-familiarity"><span>{t('auto_9f047706')}</span><div className="sar-roster-stars" role="img" aria-label={t('auto_f0ac0c16').split('{stars}').join(String(progress.stars))}>{[1, 2, 3, 4, 5].map(star => <Star key={star} size={19} weight={progress.stars >= star ? 'fill' : 'regular'} className={progress.stars >= star ? 'is-lit' : ''}/>)}</div><small>{completedCount} 段回忆</small></div>
             </div>
-            <nav className="sar-roster-detail-tabs" aria-label="名册内容"><button type="button" aria-pressed={tab === 'profile'} onClick={() => setTab('profile')}>人物档案</button><button type="button" aria-pressed={tab === 'memories'} onClick={() => setTab('memories')}>回忆 <span>{completedCount}</span></button></nav>
+            <nav className="sar-roster-detail-tabs" aria-label={t('auto_ed5747d8')}><button type="button" aria-pressed={tab === 'profile'} onClick={() => setTab('profile')}>{t('auto_1a86c16f')}</button><button type="button" aria-pressed={tab === 'memories'} onClick={() => setTab('memories')}>{t('auto_aec50b8b')}{' '}<span>{completedCount}</span></button></nav>
             {error ? <p role="alert" className="sar-roster-error">{error}</p> : tab === 'profile' ? <article className="sar-roster-biography" key={npc}>
                 {profile.description.map(text => <p key={text}>{text}</p>)}
                 <blockquote>{profile.quote.map(text => <p key={text}>{text}</p>)}</blockquote>
             </article> : <div className="sar-roster-memories" key={npc}>
-                {reviewEnabled?<div className="sar-roster-review-note"><p>临时校对 · 两人全部话题、事件和彩蛋已开放。进入回顾后点「表情校对」逐句调整。</p><SARExpressionExport edits={edits}/>{reviewError&&<p role="alert">{reviewError}</p>}</div>:<p className="sar-roster-hint">相遇过的话题会留在这里，随时可以再看一遍。</p>}
-                <section><h4>星级事件 <span>{events.filter(scene => progress.completed[scene.id]).length} / 3</span></h4>{events.map(row)}<div className="sar-roster-coming"><LockKey size={13}/><span>四星、五星故事尚未开放</span></div></section>
-                <section><h4>日常话题</h4>{ranks.map(rank => { const topics = scenes.filter(scene => scene.kind === 'topic' && scene.rank === rank); return <details className="sar-roster-topic-group" key={rank} open={rank === Math.min(3, progress.stars + 1)}><summary tabIndex={0}><span>{rankNames[rank - 1]}星篇章</span><small>{topics.filter(scene => progress.completed[scene.id]).length} / {topics.length}</small><CaretDown size={14}/></summary>{topics.map(row)}</details>; })}</section>
-                <section><h4>彩蛋与偶遇 <span>{eggs.filter(scene => progress.completed[scene.id]).length} / {eggs.length}</span></h4>{eggs.length ? eggs.map(row) : <p className="sar-roster-hint">暂时没有收录条目。</p>}</section>
+                {reviewEnabled?<div className="sar-roster-review-note"><p>{t('auto_6b8305b0')}</p><SARExpressionExport edits={edits}/>{reviewError&&<p role="alert">{reviewError}</p>}</div>:<p className="sar-roster-hint">{t('auto_f739ffd3')}</p>}
+                <section><h4>{t('auto_4cceb9bd')}{' '}<span>{events.filter(scene => progress.completed[scene.id]).length} / 3</span></h4>{events.map(row)}<div className="sar-roster-coming"><LockKey size={13}/><span>{t('auto_7d065898')}</span></div></section>
+                <section><h4>{t('auto_6f5810ca')}</h4>{ranks.map(rank => { const topics = scenes.filter(scene => scene.kind === 'topic' && scene.rank === rank); return <details className="sar-roster-topic-group" key={rank} open={rank === Math.min(3, progress.stars + 1)}><summary tabIndex={0}><span>{rankNames[rank - 1]}星篇章</span><small>{topics.filter(scene => progress.completed[scene.id]).length} / {topics.length}</small><CaretDown size={14}/></summary>{topics.map(row)}</details>; })}</section>
+                <section><h4>{t('auto_2e16fa1f')}{' '}<span>{eggs.filter(scene => progress.completed[scene.id]).length} / {eggs.length}</span></h4>{eggs.length ? eggs.map(row) : <p className="sar-roster-hint">{t('auto_109760a4')}</p>}</section>
             </div>}
         </main>
     </section>;

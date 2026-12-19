@@ -9,12 +9,14 @@ import {
 } from '../../utils/navigationBallAppearance';
 import { trackBallAppearance } from '../../utils/navigationSettingsAnalytics';
 import NavigationBallFace from '../os/NavigationBallFace';
+import { useLanguage } from '../../context/LanguageContext';
 
 const DEFAULT_COLOR = '#23262b';
 export const COLOR_COMMIT_DELAY_MS = 800;
 const control = 'flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 text-xs font-medium text-slate-700 hover:bg-slate-200';
 
 export default function NavigationBallAppearanceSettings() {
+  const { t } = useLanguage();
   const appearance = useNavigationBallAppearance();
   const { color, image } = appearance;
   const [preview, setPreview] = useState<string>();
@@ -26,7 +28,7 @@ export default function NavigationBallAppearanceSettings() {
 
   function save(action: Parameters<typeof trackBallAppearance>[0], next: NavigationBallAppearance) {
     const saved = saveNavigationBallAppearance(next);
-    setError(saved ? '' : '无法保存悬浮球样式，请检查本机存储空间后重试。');
+    setError(saved ? '' : t('auto_9bee7da4'));
     trackBallAppearance(action, saved ? '成功' : '保存失败');
   }
 
@@ -87,30 +89,28 @@ export default function NavigationBallAppearanceSettings() {
       }
       const current = readNavigationBallAppearance();
       if (current.image !== image) {
-        setError('悬浮球图片已在其他页面更改，请重试。');
+        setError(t('auto_d2bf015b'));
         trackBallAppearance(action, '取消');
         return;
       }
       save(action, action === '恢复默认' ? {} : { color: current.color, image: thumbnail });
     } catch {
-      setError('无法读取这张图片，请换一张 JPG、PNG 或 WebP 图片。');
+      setError(t('auto_fcf4f4ba'));
       trackBallAppearance(action, '处理失败');
     } finally { setBusy(false); }
   }
 
   return <div className="mt-4 border-t border-slate-100 pt-3">
     <div className="flex min-h-8 items-center justify-between gap-2">
-      <h3 className="text-xs font-medium text-slate-600">悬浮球样式</h3>
+      <h3 className="text-xs font-medium text-slate-600">{t('auto_9b672bd1')}</h3>
       {(color || image) && <button type="button" disabled={busy} onClick={() => changeImage('恢复默认')}
-        className="py-2 text-xs text-slate-500">恢复默认样式</button>}
+        className="py-2 text-xs text-slate-500">{t('auto_7cfa5c33')}</button>}
     </div>
     <div className="mt-2.5 flex items-center gap-3">
       <NavigationBallFace color={preview ?? color} image={image} />
       <div className="flex flex-1 flex-wrap items-center gap-2">
         <label className={control + ' relative cursor-pointer focus-within:ring-2 focus-within:ring-slate-400'}>
-          <span className="h-4 w-4 rounded-full border border-black/10" style={{ backgroundColor: preview ?? color ?? DEFAULT_COLOR }} />
-          改底色
-          <input type="color" aria-label="悬浮球底色" ref={colorInput} disabled={busy}
+          <span className="h-4 w-4 rounded-full border border-black/10" style={{ backgroundColor: preview ?? color ?? DEFAULT_COLOR }} />{t('auto_ff696a1e')}<input type="color" aria-label={t('auto_d413cb39')} ref={colorInput} disabled={busy}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             value={preview ?? color ?? DEFAULT_COLOR} onChange={event => {
               if (event.nativeEvent.type === 'input') setPreview(event.target.value);
@@ -119,19 +119,19 @@ export default function NavigationBallAppearanceSettings() {
         <button type="button" className={control} disabled={busy} onClick={() => {
           trackBallAppearance('传图', '开始');
           fileInput.current?.click();
-        }}><ImageSquare size={16} aria-hidden="true" />{image ? '更换图片' : '上传图片'}</button>
+        }}><ImageSquare size={16} aria-hidden="true" />{image ? t('auto_294eaf59') : t('auto_59b308c8')}</button>
         {image && <button type="button" disabled={busy} onClick={() => changeImage('移除图片')}
-          className="min-h-10 text-xs text-slate-500">移除图片</button>}
+          className="min-h-10 text-xs text-slate-500">{t('auto_089db36f')}</button>}
       </div>
     </div>
-    <input ref={fileInput} type="file" accept="image/*" hidden aria-label="选择悬浮球图片"
+    <input ref={fileInput} type="file" accept="image/*" hidden aria-label={t('auto_03b502a4')}
       onChange={event => {
         const file = event.target.files?.[0];
         event.target.value = '';
         if (file) void changeImage('传图', file);
         else trackBallAppearance('传图', '取消');
       }} />
-    <p className="mt-2 text-[11px] leading-relaxed text-slate-500">图片会居中裁成方形。样式仅保存在这台设备的当前用户下。</p>
+    <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{t('auto_20197219')}</p>
     {error && <p role="alert" className="mt-1 text-xs text-rose-600">{error}</p>}
     {confirmDialog}
   </div>;

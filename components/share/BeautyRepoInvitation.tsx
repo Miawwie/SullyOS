@@ -9,6 +9,7 @@ import Switch from '../os/Switch';
 import Checkbox from '../os/Checkbox';
 import { BEAUTY_CHECKBOX_CLASS } from './BeautyShareContents';
 import './BeautySharePanel.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const OPEN = 'sully-open-beauty-repo';
 function useRepoStatus(code: string) {
@@ -21,19 +22,21 @@ function useRepoStatus(code: string) {
   return status;
 }
 export function BeautyRepoBadge({ share }: { share: BeautyShare }) {
+  const { t } = useLanguage();
   const status = useRepoStatus(share.code);
   const [open, setOpen] = useState(false);
   return <><button type="button" className="wardrobe-repo-badge" onClick={() => setOpen(true)} aria-label={`${share.metadata.name}：${status ? '查看 Repo' : '待 Repo'}`}>
-    {status === 'submitted' ? '已写 Repo' : status === 'manual' ? '已 Repo' : '待 Repo'}
+    {status === 'submitted' ? t('auto_b2b8941b') : status === 'manual' ? t('auto_67aa29e5') : t('auto_2b7d4958')}
   </button>{open && <BeautyRepoDialog share={share} onClose={() => setOpen(false)}/>}</>;
 }
 export function BeautyRepoLibrary() {
+  const { t } = useLanguage();
   const [state, setState] = useState(readBeautyUsage);
   useEffect(() => { const sync = () => setState(readBeautyUsage()); window.addEventListener(BEAUTY_USAGE_EVENT, sync); return () => window.removeEventListener(BEAUTY_USAGE_EVENT, sync); }, []);
   // 只有一个开关，直接平铺，不再收进折叠区
   return <div className="beauty-repo-library">
-    <label className="items-center justify-between !mt-0"><span className="text-sm font-medium text-[#344a3c]">使用超过 3 天时提醒我支持作者</span><Switch size="sm" aria-label="使用超过 3 天时提醒我支持作者" checked={!state.disabled} onChange={next => setBeautyRepoDisabled(!next)}/></label>
-    <p>想分享感受时，点装扮右上角的 Repo 就好。不着急，也不影响使用。</p>
+    <label className="items-center justify-between !mt-0"><span className="text-sm font-medium text-[#344a3c]">{t('auto_e763bed6')}</span><Switch size="sm" aria-label={t('auto_e763bed6')} checked={!state.disabled} onChange={next => setBeautyRepoDisabled(!next)}/></label>
+    <p>{t('auto_3c8a908e')}</p>
   </div>;
 }
 export default function BeautyRepoInvitation({ ready, blocked }: { ready: boolean; blocked: boolean }) {
@@ -64,6 +67,7 @@ export default function BeautyRepoInvitation({ ready, blocked }: { ready: boolea
   return share && ready ? <BeautyRepoDialog key={share.code} share={share} onClose={() => setShare(null)}/> : null;
 }
 export function BeautyRepoDialog({ share, onClose }: { share: BeautyShare; onClose: () => void }) {
+  const { t } = useLanguage();
   const repoStatus = useRepoStatus(share.code);
   const dialog = useRef<HTMLDialogElement>(null);
   const requestId = useRef(crypto.randomUUID());
@@ -74,7 +78,7 @@ export function BeautyRepoDialog({ share, onClose }: { share: BeautyShare; onClo
   useEffect(() => { dialog.current?.showModal(); return () => dialog.current?.close(); }, []);
   const submit = async () => {
     if (busy) return; setError('');
-    if (!consent || !signature.trim() || !message.trim()) { setError('请填写署名和 Repo，并确认人工转达说明。'); return; }
+    if (!consent || !signature.trim() || !message.trim()) { setError(t('auto_8887490b')); return; }
     setBusy(true);
     try {
       // Keep the same payload and idempotency key after an uncertain network result.
@@ -82,18 +86,18 @@ export function BeautyRepoDialog({ share, onClose }: { share: BeautyShare; onClo
       await beautyRequest('/repos', { method: 'POST', body: pendingBody.current });
       try { setBeautyRepoStatus(share.code, 'submitted'); markBeautyRepoPrompt(share.code); } catch { /* Server receipt already succeeded. */ }
       setMode('done');
-    } catch (e) { setError(e instanceof Error ? e.message : '提交失败，请重试'); }
+    } catch (e) { setError(e instanceof Error ? e.message : t('auto_d31e41d3')); }
     finally { setBusy(false); }
   };
   return createPortal(<dialog ref={dialog} className="beauty-repo-dialog" onCancel={e => { e.preventDefault(); if (!busy) onClose(); }} aria-labelledby="beauty-repo-title">
-    <div className="beauty-repo-paper"><header><span>SULLY · 给作者的小纸条</span><button disabled={busy} onClick={onClose} aria-label="关闭 Repo">×</button></header>
-      <p className="beauty-repo-eyebrow">{share.metadata.credit} 的作品</p><h2 id="beauty-repo-title">{mode === 'done' ? '心意，已收到。' : mode === 'write' ? '让 Sully 帮你转达' : '喜欢的话，告诉作者吧。'}</h2>
+    <div className="beauty-repo-paper"><header><span>{t('auto_79e04d8e')}</span><button disabled={busy} onClick={onClose} aria-label={t('auto_b7f5ab06')}>×</button></header>
+      <p className="beauty-repo-eyebrow">{share.metadata.credit} 的作品</p><h2 id="beauty-repo-title">{mode === 'done' ? t('auto_52ee49a9') : mode === 'write' ? t('auto_8468f792') : t('auto_bd5311a9')}</h2>
       <p className="beauty-repo-work">{share.metadata.name}</p>
-      {mode === 'invitation' && <><p>{repoStatus === 'submitted' ? '管理员已收到你的小纸条，谢谢你愿意把感受告诉作者。' : '喜欢这份美化的话，可以留下一点使用感受。不着急，什么时候想说都可以。'}</p><div className="beauty-repo-choices"><button className="primary" onClick={() => setMode('write')}>{repoStatus ? '再留一点感受 · 请 Sully 转达' : '写一份 Repo · 请 Sully 转达'}</button><button onClick={() => setMode('platform')}>自己去作者的平台 Repo</button></div><button className="quiet" onClick={onClose}>先收好，以后再说</button></>}
-      {mode === 'platform' && <><p>可以在这些平台找到作者：</p><strong>{share.metadata.platforms.join(' / ')}</strong><p className="beauty-share-message">{share.metadata.contact || '作者没有补充昵称，可凭作品名和署名在发放平台寻找。'}</p><p>署名：{share.metadata.credit}<br/>美化码：{share.code}</p><button onClick={() => setMode('write')}>也可以请 Sully 转达 →</button></>}
-      {(mode === 'invitation' || mode === 'platform') && repoStatus !== 'submitted' && <div className="beauty-repo-personal"><label className="beauty-share-check"><Checkbox className={BEAUTY_CHECKBOX_CLASS} checked={repoStatus === 'manual'} onChange={next => { try { setBeautyRepoStatus(share.code, next ? 'manual' : null); setError(''); } catch { setError('这次没能保存标记，请稍后重试。'); } }}/>我已当面完成 Repo</label><p className="beauty-repo-footnote">只在这台设备记一下，也可以取消勾选。不会通知作者，不影响美化的使用。</p>{repoStatus === 'manual' && <p>心意已经送到，就不再为这份美化提醒你啦。</p>}{error && <p role="alert">{error}</p>}</div>}
-      {mode === 'write' && <><p>管理员会先审核这张小纸条，通过后可投递到作品作者的私密收件箱，也可通过 QQ 转交。</p><fieldset disabled={busy || !!pendingBody.current}><label>你的署名<input autoComplete="off" value={signature} maxLength={60} placeholder="作者会看到这个名字" onChange={e => setSignature(e.target.value)}/></label><label>想对作者说<textarea rows={5} maxLength={1200} value={message} placeholder="喜欢的细节、使用感受，或想说的一声谢谢……" onChange={e => setMessage(e.target.value)}/></label><small>{message.length} / 1200</small><label className="beauty-share-check"><Checkbox className={BEAUTY_CHECKBOX_CLASS} checked={consent} onChange={setConsent}/>我同意让管理员审核我的署名和文字，并转交给这份美化的作者。</label></fieldset><p className="beauty-repo-footnote">小纸条只包含你填写的署名和文字，仅供管理员和这份作品的作者查看。</p>{error && <p role="alert" className="beauty-share-error">{error}</p>}{pendingBody.current && error && <p>为避免重复，重试会发送同一份内容。</p>}<button className="primary" disabled={busy || !consent || !signature.trim() || !message.trim()} onClick={submit}>{busy ? '正在提交…' : '提交私密 Repo'}</button></>}
-      {mode === 'done' && <><p>管理员已收到这张小纸条，审核后会转达给作者。谢谢你愿意把喜欢告诉作者。</p><button className="primary" onClick={onClose}>好，辛苦 Sully 啦</button></>}
+      {mode === 'invitation' && <><p>{repoStatus === 'submitted' ? t('auto_05931743') : t('auto_196d8ac3')}</p><div className="beauty-repo-choices"><button className="primary" onClick={() => setMode('write')}>{repoStatus ? t('auto_c6fa359f') : t('auto_b11ae22c')}</button><button onClick={() => setMode('platform')}>{t('auto_29660bc2')}</button></div><button className="quiet" onClick={onClose}>{t('auto_f2a9a700')}</button></>}
+      {mode === 'platform' && <><p>{t('auto_f483f315')}</p><strong>{share.metadata.platforms.join(' / ')}</strong><p className="beauty-share-message">{share.metadata.contact || t('auto_59e27e75')}</p><p>署名：{share.metadata.credit}<br/>美化码：{share.code}</p><button onClick={() => setMode('write')}>{t('auto_62653bb9')}</button></>}
+      {(mode === 'invitation' || mode === 'platform') && repoStatus !== 'submitted' && <div className="beauty-repo-personal"><label className="beauty-share-check"><Checkbox className={BEAUTY_CHECKBOX_CLASS} checked={repoStatus === 'manual'} onChange={next => { try { setBeautyRepoStatus(share.code, next ? 'manual' : null); setError(''); } catch { setError(t('auto_07bec4fa')); } }}/>{t('auto_ac09f3b1')}</label><p className="beauty-repo-footnote">{t('auto_fa8105f6')}</p>{repoStatus === 'manual' && <p>{t('auto_ca010ab5')}</p>}{error && <p role="alert">{error}</p>}</div>}
+      {mode === 'write' && <><p>{t('auto_a490451f')}</p><fieldset disabled={busy || !!pendingBody.current}><label>{t('auto_92df1f45')}<input autoComplete="off" value={signature} maxLength={60} placeholder={t('auto_8d3d074a')} onChange={e => setSignature(e.target.value)}/></label><label>{t('auto_f0f69f76')}<textarea rows={5} maxLength={1200} value={message} placeholder={t('auto_acf6b706')} onChange={e => setMessage(e.target.value)}/></label><small>{message.length} / 1200</small><label className="beauty-share-check"><Checkbox className={BEAUTY_CHECKBOX_CLASS} checked={consent} onChange={setConsent}/>{t('auto_5a583293')}</label></fieldset><p className="beauty-repo-footnote">{t('auto_27ff8e95')}</p>{error && <p role="alert" className="beauty-share-error">{error}</p>}{pendingBody.current && error && <p>{t('auto_b9640b72')}</p>}<button className="primary" disabled={busy || !consent || !signature.trim() || !message.trim()} onClick={submit}>{busy ? t('auto_10b2dbd5') : t('auto_311f0d42')}</button></>}
+      {mode === 'done' && <><p>{t('auto_9b367a15')}</p><button className="primary" onClick={onClose}>{t('auto_fb723f57')}</button></>}
     </div>
   </dialog>, document.body);
 }

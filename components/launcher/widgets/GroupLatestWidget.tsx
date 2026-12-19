@@ -11,10 +11,12 @@ import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder } from '..
 import { useGroupLatest, useOpenWidgetShortcut } from '../widgetData/social';
 import { PREVIEW_GROUP, resolveWidgetGroup } from '../../../utils/launcherWidgetData/social';
 import { formatWidgetMessageTime } from '../../../utils/launcherWidgetData';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'groupLatest';
 
 const GroupLatestWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { groups, openApp } = useOS();
     const openShortcut = useOpenWidgetShortcut();
     const resolved = resolveWidgetGroup(groups, config.groupId);
@@ -23,10 +25,10 @@ const GroupLatestWidget: React.FC<LauncherWidgetProps> = ({ size, config, editin
 
     if (!group) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有群聊，去创建" editing={editing} onClick={() => openApp(AppID.GroupChat)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_32846007')} editing={editing} onClick={() => openApp(AppID.GroupChat)}
                 className={`flex flex-col justify-center gap-1.5 ${size.h < 2 ? 'px-3.5' : 'p-3.5'}`}>
                 <WidgetAppHeader app={AppID.GroupChat} />
-                <WidgetPlaceholder>还没有群聊</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_1224f44e')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -36,7 +38,7 @@ const GroupLatestWidget: React.FC<LauncherWidgetProps> = ({ size, config, editin
     const timeNode = time ? <span className="sully-widget-time shrink-0 text-[10px] font-medium opacity-60 tabular-nums">{time}</span> : undefined;
     const avatar = { name: group.name, avatar: group.avatar || '' };
     const message = (clamp: string) => last === null
-        ? <WidgetPlaceholder>群里还没有消息</WidgetPlaceholder>
+        ? <WidgetPlaceholder>{t('auto_c4c02969')}</WidgetPlaceholder>
         : last ? (
             <span className={`sully-widget-text block text-[12px] leading-relaxed break-words ${clamp}`}>
                 {last.sender && <span className="font-bold">{last.sender}：</span>}{last.text}

@@ -62,6 +62,7 @@ import {
     getExternalMemoryLengthInfo,
     getExternalMemoryOverLimitMessage,
 } from '../utils/memoryPalace/externalMemory';
+import { useLanguage } from '../context/LanguageContext';
 
 // ── 神经链接 · 列表页视觉件（主题色留白风）────────────────────
 // 之前的「星点 + 玻璃饰带 + 华丽头像框」看久了眼花、低端机也重绘卡。
@@ -85,7 +86,9 @@ const CharacterCard: React.FC<{
     active?: boolean;
     onClick: () => void;
     onDelete: (e: React.MouseEvent) => void;
-}> = ({ char, active, onClick, onDelete }) => (
+}> = ({ char, active, onClick, onDelete }) => {
+  const { t } = useLanguage();
+  return (
     <div
         data-guide={char.id === 'preset-sully-v2' ? 'sully-card' : undefined}
         onClick={onClick}
@@ -102,7 +105,7 @@ const CharacterCard: React.FC<{
                     {char.name}
                 </h3>
                 <p className="text-xs truncate mt-0.5 text-primary/55">
-                    {char.description || '暂无描述'}
+                    {char.description || t('auto_4b64e784')}
                 </p>
             </div>
         </div>
@@ -116,8 +119,10 @@ const CharacterCard: React.FC<{
         </button>
     </div>
 );
+};
 
 const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacterId }) => {
+  const { t } = useLanguage();
   const { closeApp, openApp, characters, activeCharacterId, setActiveCharacterId, addCharacter, updateCharacter, deleteCharacter, characterGroups, createCharacterGroup, renameCharacterGroup, deleteCharacterGroup, apiConfig, addToast, userProfile, worldbooks, addWorldbook } = useOS();
   const { requestConfirm, confirmDialog } = useConfirmDialog();
   const launchIntent = profileCharacterId ? null : characterLaunch.peek();
@@ -235,7 +240,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
   const handleLoadMiniMaxVoices = async () => {
       const minimaxApiKey = resolveMiniMaxApiKey(apiConfig);
       if (!minimaxApiKey) {
-          addToast('请先在设置中填入 MiniMax API Key（未填写时会回退使用通用 API Key）', 'error');
+          addToast(t('auto_70e8f5d0'), 'error');
           return;
       }
 
@@ -247,10 +252,10 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
               voice_cloning: result.voice_cloning,
               voice_generation: result.voice_generation,
           });
-          addToast(`已拉取音色：系统 ${result.system_voice.length} / 复刻 ${result.voice_cloning.length} / 文生 ${result.voice_generation.length}`, 'success');
+          addToast(t('auto_dc707771').split('{length}').join(String(result.system_voice.length)).split('{length2}').join(String(result.voice_cloning.length)).split('{length3}').join(String(result.voice_generation.length)), 'success');
       } catch (e: any) {
           console.error('[MiniMax Voice] load failed', e);
-          addToast(e?.message || '拉取 MiniMax 音色失败', 'error');
+          addToast(e?.message || t('auto_5a9ee076'), 'error');
       } finally {
           setIsLoadingVoices(false);
       }
@@ -275,11 +280,11 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
       if (!formData || isTestingElevenLabsVoice) return;
       const voiceId = normalizeElevenLabsVoiceId(formData.voiceProfile?.elevenLabsVoiceId);
       if (!voiceId) {
-          addToast('请先填写 ElevenLabs Voice ID', 'info');
+          addToast(t('auto_d88c363c'), 'info');
           return;
       }
       if (!apiConfig.elevenLabsApiKey?.trim()) {
-          addToast('请先在设置 → 语音与写歌 保存 ElevenLabs Key', 'info');
+          addToast(t('auto_a56c2f48'), 'info');
           return;
       }
       setIsTestingElevenLabsVoice(true);
@@ -303,10 +308,10 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
           audio.onended = releasePreviewUrl;
           audio.onerror = releasePreviewUrl;
           await audio.play();
-          addToast('ElevenLabs 试听已开始', 'success');
+          addToast(t('auto_d96c5741'), 'success');
       } catch (error: any) {
           releasePreviewUrl();
-          addToast(error?.message || 'ElevenLabs 试听失败', 'error');
+          addToast(error?.message || t('auto_025da1ca'), 'error');
       } finally {
           setIsTestingElevenLabsVoice(false);
       }
@@ -349,7 +354,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
       const name = newGroupName.trim();
       if (!name) return;
       if (characterGroups.some(g => g.name === name)) {
-          addToast('已有同名分组', 'error');
+          addToast(t('auto_fe490cd8'), 'error');
           return;
       }
       await createCharacterGroup(name);
@@ -394,13 +399,13 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
       try {
           const outcome = await disableCharacterAmsg2Schedule(targetChar);
           if (outcome.cleanupFailed) {
-              addToast('TA 在云端的聊天上下文没能清掉，可以稍后进主动消息 2.0 面板再关一次。', 'error');
+              addToast(t('auto_c0e8726f'), 'error');
           }
           updateCharacter(targetId, prev => ({
               timeAwarenessEnabled: false,
               activeMsg2Config: outcome.applyToConfig(prev.activeMsg2Config),
           }));
-          addToast(`已关闭聊天时间感知。${outcome.toastMessage}`, outcome.toastType);
+          addToast(t('auto_1c6bfe62').split('{toastMessage}').join(String(outcome.toastMessage)), outcome.toastType);
           setShowTimeAwareAmsgModal(false);
       } finally {
           setIsDisablingAmsgFromTimeAware(false);
@@ -417,7 +422,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
           },
       }));
       setShowTimeAwareAmsgModal(false);
-      addToast('已关闭聊天时间感知并保留主动消息 2.0（主动消息仍按现实时间运行）。', 'info');
+      addToast(t('auto_c58104ab'), 'info');
   };
 
   // Worldbook Logic
@@ -428,7 +433,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
 
       const currentBooks = formData.mountedWorldbooks || [];
       if (currentBooks.some(b => b.id === book.id)) {
-          addToast('已挂载该世界书', 'info');
+          addToast(t('auto_22873a9e'), 'info');
           return;
       }
 
@@ -436,7 +441,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
       const newBookEntry = toMountedWorldbook(book);
       handleChange('mountedWorldbooks', [...currentBooks, newBookEntry]);
       setShowWorldbookModal(false);
-      addToast(`已挂载: ${book.title}`, 'success');
+      addToast(t('auto_0543bdc8').split('{title}').join(String(book.title)), 'success');
       trackEvent('给角色挂载世界书');
   };
 
@@ -459,9 +464,9 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
 
       if (addedCount > 0) {
           handleChange('mountedWorldbooks', [...currentBooks, ...newEntries]);
-          addToast(`已挂载「${category}」共 ${addedCount} 条词条`, 'success');
+          addToast(t('auto_16ab239b').split('{category}').join(String(category)).split('{addedCount}').join(String(addedCount)), 'success');
       } else {
-          addToast('该本世界书已全部挂载', 'info');
+          addToast(t('auto_d379cdac'), 'info');
       }
       setShowWorldbookModal(false);
   };
@@ -485,9 +490,9 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
 
       if (addedCount > 0) {
           handleChange('mountedWorldbooks', [...currentBooks, ...newEntries]);
-          addToast(`已整组挂载「${groupName}」共 ${addedCount} 条词条`, 'success');
+          addToast(t('auto_002a6ef0').split('{groupName}').join(String(groupName)).split('{addedCount}').join(String(addedCount)), 'success');
       } else {
-          addToast('该分组内的世界书已全部挂载', 'info');
+          addToast(t('auto_1408f486'), 'info');
       }
       setShowWorldbookModal(false);
   };
@@ -539,9 +544,9 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
               // 头像存令牌，二进制单独躺在 blob_assets 里（省掉 base64 那 ~33% 的膨胀）。
               // 同一张图之前存过就复用它的令牌；转不动时原样还回这条 data URL，图不会丢。
               handleChange('avatar', await migrateDataUrlToRef(processedBase64));
-              addToast('头像上传成功', 'success');
+              addToast(t('auto_b44d98bf'), 'success');
           } catch (error: any) { 
-              addToast(error.message || '图片处理失败', 'error'); 
+              addToast(error.message || t('auto_7ed1686d'), 'error'); 
           } finally {
               setIsCompressing(false);
               if (fileInputRef.current) fileInputRef.current.value = '';
@@ -550,7 +555,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
   };
   
   const handleRefineMonth = async (year: string, month: string, rawText: string, formattedPrompt?: string) => {
-      if (!apiConfig.apiKey) { addToast('请先配置 API Key', 'error'); return; }
+      if (!apiConfig.apiKey) { addToast(t('auto_0e46ed78'), 'error'); return; }
       if (!formData) return;
 
       const targetId = formData.id; // LOCK ID
@@ -614,17 +619,17 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
           if (editingIdRef.current === targetId) {
               // Still on same page
               handleChange('refinedMemories', { ...(formData.refinedMemories || {}), [key]: summary });
-              addToast(`${year}年${month}月记忆精炼完成`, 'success');
+              addToast(t('auto_285250e1').split('{year}').join(String(year)).split('{month}').join(String(month)), 'success');
           } else {
               // Switched page - Save to DB directly
               const currentRefined = characters.find(c => c.id === targetId)?.refinedMemories || {};
               updateCharacter(targetId, { refinedMemories: { ...currentRefined, [key]: summary } });
-              addToast('后台任务完成：记忆已保存到原角色', 'success');
+              addToast(t('auto_83d16d09'), 'success');
           }
-      } catch (e: any) { addToast(`精炼失败: ${e.message}`, 'error'); }
+      } catch (e: any) { addToast(t('auto_457e763b').split('{message}').join(String(e.message)), 'error'); }
   };
 
-  const handleDeleteMemories = (ids: string[]) => { if (!formData) return; handleChange('memories', (formData.memories || []).filter(m => !ids.includes(m.id))); addToast(`已删除 ${ids.length} 条记忆`, 'success'); };
+  const handleDeleteMemories = (ids: string[]) => { if (!formData) return; handleChange('memories', (formData.memories || []).filter(m => !ids.includes(m.id))); addToast(t('auto_168322b5').split('{length}').join(String(ids.length)), 'success'); };
   const handleUpdateMemory = async (id: string, newSummary: string) => {
       if (!formData) return;
       const targetId = formData.id;
@@ -638,7 +643,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
       const update = (memories: MemoryFragment[]) => memories.map(item => item.id === id
           ? { ...item, summary: newSummary, palaceMemoryId: linkedMemoryEnabled ? item.palaceMemoryId : undefined } : item);
       updateCharacter(targetId, previous => ({ memories: update(previous.memories || []) }));
-      addToast('记忆已更新', 'success');
+      addToast(t('auto_07505d2d'), 'success');
   };
 
   /**
@@ -653,7 +658,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
    */
   const handleForceArchiveDate = async (dateStr: string, overridePromptId?: string): Promise<void> => {
 
-      if (!apiConfig.apiKey || !formData) { addToast('请先配置 API Key', 'error'); return; }
+      if (!apiConfig.apiKey || !formData) { addToast(t('auto_0e46ed78'), 'error'); return; }
       const targetId = formData.id;
       try {
           const allMsgs = await DB.getMessagesByCharId(targetId, true);
@@ -663,7 +668,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
               const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
               return key === dateStr;
           });
-          if (dayMsgs.length === 0) { addToast(`${dateStr} 当天无消息可总结`, 'info'); return; }
+          if (dayMsgs.length === 0) { addToast(t('auto_abb893df').split('{dateStr}').join(String(dateStr)), 'info'); return; }
 
           const timeFmt = (ts: number) => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
           const rawLog = dayMsgs
@@ -711,7 +716,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
               const curKept = currentMems.filter(m => !isReplacedByForceArchive(m, dateStr));
               updateCharacter(targetId, { memories: [...curKept, newFrag] });
           }
-          addToast(`${dateStr} 已强制重新总结`, 'success');
+          addToast(t('auto_b8a4b637').split('{dateStr}').join(String(dateStr)), 'success');
       } catch (e: any) {
           addToast(isOutputLimitError(e) ? `重总结失败。${outputLimitShortMessage(true)}` : `重总结失败: ${e.message || '未知错误'}`, 'error');
       }
@@ -722,7 +727,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
       if (!formData) return;
       const key = `${year}-${month}`;
       handleChange('refinedMemories', { ...(formData.refinedMemories || {}), [key]: newContent });
-      addToast('核心记忆已更新', 'success');
+      addToast(t('auto_0dbc4bc0'), 'success');
   };
 
   const handleDeleteRefinedMemory = (year: string, month: string) => {
@@ -731,10 +736,10 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
       const newRefined = { ...formData.refinedMemories };
       delete newRefined[key];
       handleChange('refinedMemories', newRefined);
-      addToast('核心记忆已删除', 'success');
+      addToast(t('auto_a0099d6c'), 'success');
   };
 
-  const handleExportPreview = async () => { if (!formData) return; let mems: MemoryFragment[]; try { mems = linkedMemoryEnabled ? await resolveLinkedArchives(formData.id, formData.memories || [], true) : (formData.memories || []); } catch { addToast("读取关联记忆失败，请重试", "error"); return; } if (!mems || mems.length === 0) { addToast('暂无记忆数据可导出', 'info'); return; } const sortedMemories = [...mems].sort((a, b) => a.date.localeCompare(b.date)); let text = `【角色档案】\nName: ${formData.name}\nExported: ${new Date().toLocaleString()}\n\n`; if (formData.refinedMemories) { text += `=== 核心记忆 ===\n`; Object.entries(formData.refinedMemories).sort().forEach(([k, v]) => { text += `[${k}]: ${v}\n`; }); text += `\n=== 详细日志 ===\n`; } let currentYear = '', currentMonth = ''; sortedMemories.forEach(mem => { const match = mem.date.match(/(\d{4})[-/年](\d{1,2})/); if (match) { const y = match[1], m = match[2]; if (y !== currentYear) { text += `\n[ ${y}年 ]\n`; currentYear = y; currentMonth = ''; } if (m !== currentMonth) { text += `\n-- ${parseInt(m)}月 --\n\n`; currentMonth = m; } } text += `${mem.date} ${mem.mood ? `(#${mem.mood})` : ''}\n${mem.summary}\n\n--------------------------\n\n`; }); setExportText(text); setShowExportModal(true); navigator.clipboard.writeText(text).then(() => addToast('内容已自动复制到剪贴板', 'info')).catch(() => {}); };
+  const handleExportPreview = async () => { if (!formData) return; let mems: MemoryFragment[]; try { mems = linkedMemoryEnabled ? await resolveLinkedArchives(formData.id, formData.memories || [], true) : (formData.memories || []); } catch { addToast(t('auto_53016336'), "error"); return; } if (!mems || mems.length === 0) { addToast(t('auto_e313484a'), 'info'); return; } const sortedMemories = [...mems].sort((a, b) => a.date.localeCompare(b.date)); let text = `【角色档案】\nName: ${formData.name}\nExported: ${new Date().toLocaleString()}\n\n`; if (formData.refinedMemories) { text += `=== 核心记忆 ===\n`; Object.entries(formData.refinedMemories).sort().forEach(([k, v]) => { text += `[${k}]: ${v}\n`; }); text += `\n=== 详细日志 ===\n`; } let currentYear = '', currentMonth = ''; sortedMemories.forEach(mem => { const match = mem.date.match(/(\d{4})[-/年](\d{1,2})/); if (match) { const y = match[1], m = match[2]; if (y !== currentYear) { text += `\n[ ${y}年 ]\n`; currentYear = y; currentMonth = ''; } if (m !== currentMonth) { text += `\n-- ${parseInt(m)}月 --\n\n`; currentMonth = m; } } text += `${mem.date} ${mem.mood ? `(#${mem.mood})` : ''}\n${mem.summary}\n\n--------------------------\n\n`; }); setExportText(text); setShowExportModal(true); navigator.clipboard.writeText(text).then(() => addToast(t('auto_d963f0f8'), 'info')).catch(() => {}); };
   const handleExportMemoryFile = async () => {
       if (!exportText) return;
       try {
@@ -744,20 +749,20 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
               mimeType: 'text/plain;charset=utf-8',
               shareTitle: '记忆档案',
           });
-          addToast(result === 'shared' ? '已打开记忆档案分享面板' : '记忆档案已导出', 'success');
+          addToast(result === 'shared' ? t('auto_346c4859') : t('auto_6b2f10ba'), 'success');
       } catch (error) {
           console.error('Memory export failed', error);
-          addToast('文件导出失败，请直接复制文本', 'error');
+          addToast(t('auto_ade92b67'), 'error');
       }
   };
   
   const handleImportMemories = async () => { 
-      if (!importText.trim() || !apiConfig.apiKey) { addToast('请检查输入内容或 API 设置', 'error'); return; } 
+      if (!importText.trim() || !apiConfig.apiKey) { addToast(t('auto_ac9ef3ef'), 'error'); return; } 
       if (!formData) return;
       if (importLengthInfo.overLimit) {
           const message = getExternalMemoryOverLimitMessage(importText);
           setImportStatus(message);
-          addToast(`内容超过 5 万字，建议分 ${importLengthInfo.suggestedBatches} 批导入`, 'error');
+          addToast(t('auto_a2b07095').split('{suggestedBatches}').join(String(importLengthInfo.suggestedBatches)), 'error');
           return;
       }
       
@@ -804,14 +809,14 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
               handleChange('memories', [...(formData.memories || []), ...newMems]);
               setShowImportModal(false);
               setImportText('');
-              addToast(`成功导入 ${newMems.length} 条记忆`, 'success');
+              addToast(t('auto_5b36547c').split('{length}').join(String(newMems.length)), 'success');
           } else {
               // Background update
               const currentMems = characters.find(c => c.id === targetId)?.memories || [];
               updateCharacter(targetId, { memories: [...currentMems, ...newMems] });
-              addToast(`后台任务完成：已保存 ${newMems.length} 条导入记忆`, 'success');
+              addToast(t('auto_213f3dd4').split('{length}').join(String(newMems.length)), 'success');
           }
-      } catch (e: any) { setImportStatus(`错误: ${e.message || '未知错误'}`); addToast('记忆清洗失败', 'error'); } finally { setIsProcessingMemory(false); } 
+      } catch (e: any) { setImportStatus(`错误: ${e.message || '未知错误'}`); addToast(t('auto_2bb05f96'), 'error'); } finally { setIsProcessingMemory(false); } 
   };
   
   const handleBatchSummarize = async () => {
@@ -942,14 +947,14 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
             setBatchProgress(`Error: ${e.message}`);
             setIsBatchProcessing(false);
             setShowBatchModal(false);
-            addToast(`批量总结失败: ${e.message}`, 'error');
+            addToast(t('auto_e6ef936f').split('{message}').join(String(e.message)), 'error');
         }
     };
 
   const handleGenerateImpression = async (type: 'initial' | 'update') => {
 
       if (!formData || !apiConfig.apiKey) {
-          addToast('请先配置 API Key', 'error');
+          addToast(t('auto_0e46ed78'), 'error');
           return;
       }
       
@@ -1085,15 +1090,15 @@ ${isInitialGeneration ? `
 
           if (editingIdRef.current === targetId) {
               handleChange('impression', parsed);
-              addToast(isInitialGeneration ? '印象档案已生成' : '印象档案已更新', 'success');
+              addToast(isInitialGeneration ? t('auto_01bc83ba') : t('auto_b91afcd2'), 'success');
           } else {
               updateCharacter(targetId, { impression: parsed });
-              addToast('后台任务完成：印象已更新到原角色', 'success');
+              addToast(t('auto_096097e6'), 'success');
           }
 
       } catch (e: any) {
           console.error(e);
-          addToast(`生成失败: ${e.message}`, 'error');
+          addToast(t('auto_4faa3089').split('{message}').join(String(e.message)), 'error');
       } finally {
           setIsGeneratingImpression(false);
       }
@@ -1111,7 +1116,7 @@ ${isInitialGeneration ? `
               return;
           }
           setCloudCleanupFailTarget(null);
-          addToast(result.cloudUnconfirmed ? '本地角色已删除，云端清理未确认，请到设置里的云端数据管理重试。' : result.cloudPending ? '角色已删除，云端清理已受理，可在设置里查看进度。' : '连接已断开', result.cloudUnconfirmed ? 'error' : 'success');
+          addToast(result.cloudUnconfirmed ? t('auto_67d927f8') : result.cloudPending ? t('auto_f0703871') : t('auto_570f6d33'), result.cloudUnconfirmed ? 'error' : 'success');
       } finally {
           setIsDeleting(false);
       }
@@ -1160,7 +1165,7 @@ ${isInitialGeneration ? `
       try {
           await resolveBlobRefsDeep(portableData);
       } catch {
-          addToast('导出失败：角色身上的图读取不出来', 'error');
+          addToast(t('auto_3c3189fc'), 'error');
           return;
       }
 
@@ -1178,8 +1183,8 @@ ${isInitialGeneration ? `
               shareTitle: '导出角色卡',
           });
           if (result === 'cancelled') return;
-          addToast(result === 'shared' ? '已打开角色卡分享面板' : '角色卡已生成并导出', 'success');
-      } catch (error: any) { addToast(error?.message || '角色卡导出失败', 'error'); }
+          addToast(result === 'shared' ? t('auto_3211e0e0') : t('auto_f66b6927'), 'success');
+      } catch (error: any) { addToast(error?.message || t('auto_68a5add4'), 'error'); }
   };
 
   const handleImportCard = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1250,11 +1255,11 @@ ${isInitialGeneration ? `
           setTimeout(() => window.location.reload(), 500);
 
           const wbToastSuffix = importedWbCount > 0 ? `，并同步 ${importedWbCount} 本世界书` : '';
-          addToast(`角色 ${newChar.name} 导入成功${wbToastSuffix}`, 'success');
+          addToast(t('auto_005efa00').split('{name}').join(String(newChar.name)).split('{wbToastSuffix}').join(String(wbToastSuffix)), 'success');
 
       } catch (err: any) {
           console.error(err);
-          addToast(err.message || '导入失败', 'error');
+          addToast(err.message || t('auto_a01a8d53'), 'error');
       } finally {
           if (cardImportRef.current) cardImportRef.current.value = '';
       }
@@ -1270,21 +1275,21 @@ ${isInitialGeneration ? `
                    <div className="relative">
                        <span className="absolute -top-3 -left-2 text-primary/50 text-xs select-none">✦</span>
                        <span className="absolute -top-1 left-9 text-primary/30 text-[10px] select-none">✦</span>
-                       <h1 className="text-[30px] font-serif font-bold tracking-wide leading-tight text-slate-800">神经链接</h1>
-                       <p className="text-xs text-primary/65 mt-2">已建立 <span className="font-bold text-primary">{characters.length}</span> 个角色连接</p>
+                       <h1 className="text-[30px] font-serif font-bold tracking-wide leading-tight text-slate-800">{t('auto_6517341b')}</h1>
+                       <p className="text-xs text-primary/65 mt-2">{t('auto_1ec23f9d')}{' '}<span className="font-bold text-primary">{characters.length}</span>{' '}{t('auto_bf18cf30')}</p>
                    </div>
                    <div className="flex gap-3 pt-1">
-                        <ToolButton label="分组" title="角色分组管理" onClick={() => { setShowGroupModal(true); trackEvent('打开角色分组管理弹窗'); }}>
+                        <ToolButton label={t('auto_97d8a6c0')} title={t('auto_52f4a20e')} onClick={() => { setShowGroupModal(true); trackEvent('打开角色分组管理弹窗'); }}>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
                             </svg>
                         </ToolButton>
-                        <ToolButton label="导入" title="导入角色卡" onClick={() => cardImportRef.current?.click()}>
+                        <ToolButton label={t('auto_60e2bcad')} title={t('auto_eff24c79')} onClick={() => cardImportRef.current?.click()}>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
                             </svg>
                         </ToolButton>
-                        <ToolButton label="关闭" title="关闭" onClick={closeApp}>
+                        <ToolButton label={t('auto_6c14bd7f')} title={t('auto_6c14bd7f')} onClick={closeApp}>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
                         </ToolButton>
                         <input type="file" ref={cardImportRef} className="hidden" accept=".json,.png,application/json,image/png" onChange={handleImportCard} />
@@ -1340,7 +1345,7 @@ ${isInitialGeneration ? `
                                                            />
                                                        ))}
                                                        {section.chars.length === 0 && (
-                                                           <div className="text-xs text-primary/50 px-3 pb-1">空分组——在角色「设定」页里指派</div>
+                                                           <div className="text-xs text-primary/50 px-3 pb-1">{t('auto_740952ce')}</div>
                                                        )}
                                                    </div>
                                                )}
@@ -1399,8 +1404,8 @@ ${isInitialGeneration ? `
                {!profileCharacterId && <div className="bg-gradient-to-b from-white/90 to-transparent backdrop-blur-sm shrink-0 z-40 sticky top-0" style={{ paddingTop: 'max(2.75rem, var(--chrome-top))' }}>
                  <div className="flex flex-col px-5 pt-2 pb-2">
                    <div className="flex justify-between items-center mb-3">
-                       <BackButton onClick={handleBack} aria-label="返回角色列表" className="text-slate-600" />
-                       <button data-guide={formData.id === 'preset-sully-v2' ? 'sully-message' : undefined} onClick={() => { setActiveCharacterId(formData.id); openApp(AppID.Chat); }} className="text-xs px-3 py-1.5 bg-primary text-white rounded-full font-bold shadow-sm shadow-primary/30 flex items-center gap-1 active:scale-95 transition-transform"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path d="M3.105 2.288a.75.75 0 0 0-.826.95l1.414 4.926H16.5a.75.75 0 0 1 0 1.5H3.693l-1.414 4.926a.75.75 0 0 0 .826.95 28.897 28.897 0 0 0 15.293-7.155.75.75 0 0 0 0-1.114A28.897 28.897 0 0 0 3.105 2.288Z" /></svg>发消息</button>
+                       <BackButton onClick={handleBack} aria-label={t('auto_5a00c68e')} className="text-slate-600" />
+                       <button data-guide={formData.id === 'preset-sully-v2' ? 'sully-message' : undefined} onClick={() => { setActiveCharacterId(formData.id); openApp(AppID.Chat); }} className="text-xs px-3 py-1.5 bg-primary text-white rounded-full font-bold shadow-sm shadow-primary/30 flex items-center gap-1 active:scale-95 transition-transform"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path d="M3.105 2.288a.75.75 0 0 0-.826.95l1.414 4.926H16.5a.75.75 0 0 1 0 1.5H3.693l-1.414 4.926a.75.75 0 0 0 .826.95 28.897 28.897 0 0 0 15.293-7.155.75.75 0 0 0 0-1.114A28.897 28.897 0 0 0 3.105 2.288Z" /></svg>{t('auto_78345bb0')}</button>
                    </div>
                    <OverflowRow className="flex gap-5 overflow-x-auto whitespace-nowrap no-scrollbar [&>button]:shrink-0 text-sm font-medium text-slate-400 pl-1">
                        <button onClick={() => { setDetailTab('identity'); trackEvent('切换角色详情标签页', { tab: 'identity' }); }} className={`pb-2 transition-colors relative ${detailTab === 'identity' ? 'text-slate-800' : ''}`}>设定{detailTab === 'identity' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
@@ -1421,12 +1426,12 @@ ${isInitialGeneration ? `
                                    <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
                                </div>
                                <div className="min-w-0 flex-1 space-y-3">
-                                   <input value={formData.name} onChange={(e) => handleChange('name', e.target.value)} className="w-full bg-transparent py-1 text-xl font-medium text-slate-800 border-b border-slate-200" placeholder="名称" />
+                                   <input value={formData.name} onChange={(e) => handleChange('name', e.target.value)} className="w-full bg-transparent py-1 text-xl font-medium text-slate-800 border-b border-slate-200" placeholder={t('auto_1be7ae4f')} />
                                    <div className="flex min-w-0 items-center gap-2 border-b border-slate-200">
-                                       <input value={characterRemark(formData.description)} onChange={(e) => handleChange('description', e.target.value)} className="min-w-0 flex-1 bg-transparent py-1 text-sm text-slate-500 outline-none focus-visible:ring-1 focus-visible:ring-primary" placeholder="输入备注" aria-label="输入备注" />
+                                       <input value={characterRemark(formData.description)} onChange={(e) => handleChange('description', e.target.value)} className="min-w-0 flex-1 bg-transparent py-1 text-sm text-slate-500 outline-none focus-visible:ring-1 focus-visible:ring-primary" placeholder={t('auto_d8522381')} aria-label={t('auto_d8522381')} />
                                        <div className="flex shrink-0 items-center gap-1.5 py-2 text-[10px] text-slate-400">
-                                           <span>聊天显示</span>
-                                           <Switch size="sm" aria-label="聊天显示备注" checked={!!formData.chatShowRemark} onChange={next => handleChange('chatShowRemark', next)} />
+                                           <span>{t('auto_043dff16')}</span>
+                                           <Switch size="sm" aria-label={t('auto_e031abd6')} checked={!!formData.chatShowRemark} onChange={next => handleChange('chatShowRemark', next)} />
                                        </div>
                                    </div>
                                    {/* 头像 URL 入口: 与左侧上传文件平级. 走 draft -> 失焦/回车 commit,
@@ -1445,7 +1450,7 @@ ${isInitialGeneration ? `
                                            if (!v) {
                                                if (/^https?:\/\//i.test(formData.avatar || '')) {
                                                    handleChange('avatar', '');
-                                                   addToast('头像 URL 已移除', 'info');
+                                                   addToast(t('auto_51f81cc0'), 'info');
                                                }
                                                return;
                                            }
@@ -1453,36 +1458,36 @@ ${isInitialGeneration ? `
                                                const u = new URL(v);
                                                if (!/^https?:$/.test(u.protocol)) throw new Error();
                                            } catch {
-                                               addToast('请填写有效的 http(s) 图片链接', 'error');
+                                               addToast(t('auto_0e4151cf'), 'error');
                                                return;
                                            }
                                            if (v !== formData.avatar) {
                                                handleChange('avatar', v);
-                                               addToast('头像 URL 已保存', 'success');
+                                               addToast(t('auto_9e459855'), 'success');
                                            }
                                        }}
                                        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                                       placeholder="或粘贴图片 URL（回车确认）"
+                                       placeholder={t('auto_43641ff7')}
                                        className="w-full bg-transparent py-1 text-xs text-slate-400 border-b border-slate-200 placeholder:text-slate-300"
                                    />
                                </div>
                            </div>
 
                            <div>
-                               <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">分组</label>
+                               <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">{t('auto_97d8a6c0')}</label>
                                <div className="flex gap-2 items-center">
                                    <select
                                        value={formData.groupId && characterGroups.some(g => g.id === formData.groupId) ? formData.groupId : ''}
                                        onChange={e => handleChange('groupId', e.target.value || undefined)}
                                        className="flex-1 bg-white rounded-2xl px-4 py-2.5 text-sm text-slate-700 shadow-sm focus:ring-1 focus:ring-primary/20 outline-none appearance-none"
                                    >
-                                       <option value="">未分组</option>
+                                       <option value="">{t('auto_8de957a7')}</option>
                                        {sortCharacterGroups(characterGroups).map(g => (
                                            <option key={g.id} value={g.id}>{g.name}</option>
                                        ))}
                                    </select>
                                    {detailGroupDraft === null ? (
-                                       <button onClick={() => setDetailGroupDraft('')} className="px-3 py-2.5 rounded-2xl bg-white text-xs text-slate-500 shadow-sm active:scale-95 transition-transform shrink-0">＋新建</button>
+                                       <button onClick={() => setDetailGroupDraft('')} className="px-3 py-2.5 rounded-2xl bg-white text-xs text-slate-500 shadow-sm active:scale-95 transition-transform shrink-0">{t('auto_5fbc46f1')}</button>
                                    ) : (
                                        <input
                                            autoFocus
@@ -1498,7 +1503,7 @@ ${isInitialGeneration ? `
                                                if (group) handleChange('groupId', group.id);
                                            }}
                                            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                                           placeholder="分组名，回车确认"
+                                           placeholder={t('auto_6925cca6')}
                                            className="w-36 px-3 py-2.5 rounded-2xl bg-white text-xs text-slate-700 shadow-sm outline-none focus:ring-1 focus:ring-primary/20 shrink-0"
                                        />
                                    )}
@@ -1506,45 +1511,43 @@ ${isInitialGeneration ? `
                            </div>
 
                            <div>
-                               <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">核心指令 (System Prompt)</label>
-                               <ProfileTextField label="核心指令" expandable={!!profileCharacterId} value={formData.systemPrompt} onChange={(e) => handleChange('systemPrompt', e.target.value)} className="w-full h-40 bg-white rounded-3xl p-5 text-sm shadow-sm resize-none focus:ring-1 focus:ring-primary/20 transition-all vr-reader-scroll" placeholder="设定..." />
+                               <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">{t('auto_ac95b6c2')}</label>
+                               <ProfileTextField label={t('auto_bdef48f7')} expandable={!!profileCharacterId} value={formData.systemPrompt} onChange={(e) => handleChange('systemPrompt', e.target.value)} className="w-full h-40 bg-white rounded-3xl p-5 text-sm shadow-sm resize-none focus:ring-1 focus:ring-primary/20 transition-all vr-reader-scroll" placeholder={t('auto_9703ad49')} />
                            </div>
 
                            <div>
-                               <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">世界观 / 设定补充 (Worldview & Lore)</label>
-                               <ProfileTextField label="世界观 / 设定补充" expandable={!!profileCharacterId}
+                               <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">{t('auto_a4ca6529')}</label>
+                               <ProfileTextField label={t('auto_b666a218')} expandable={!!profileCharacterId}
                                     value={formData.worldview || ''}
                                     onChange={(e) => handleChange('worldview', e.target.value)}
                                     className="w-full h-24 bg-white rounded-3xl p-5 text-sm shadow-sm resize-none focus:ring-1 focus:ring-primary/20 transition-all vr-reader-scroll"
-                                    placeholder="在这个世界里，魔法是存在的..."
+                                    placeholder={t('auto_35bce8bf')}
                                 />
                            </div>
 
-                           <CharacterSettingsSection title="时间感知与时区" summary={formData.customTimezoneEnabled ? formData.customTimezone || '自定义时区' : '跟随本机时区'}>
+                           <CharacterSettingsSection title={t('auto_8f2e4c55')} summary={formData.customTimezoneEnabled ? formData.customTimezone || '自定义时区' : '跟随本机时区'}>
                            {/* 时间感知 & 时区：三个独立开关，可任意组合（聊天时间感知 / 自定义时区 / 线下时间感知） */}
                            <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-4">
                                <div>
-                                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest block">时间感知 & 时区</label>
-                                   <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">下面三个开关相互独立、可任意组合。改完即时生效（下一条回复起算）。</p>
+                                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest block">{t('auto_7345bd66')}</label>
+                                   <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{t('auto_a7a12085')}</p>
                                </div>
 
                                {/* 1. 聊天 · 时间感知强化 */}
                                <div className="border-t border-slate-100 pt-3">
                                    <div className="flex items-center justify-between gap-3">
                                        <div className="min-w-0">
-                                           <p className="text-xs font-bold text-slate-700">聊天 · 时间感知强化</p>
-                                           <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">默认开。开启后角色会知道现实时间和你们多久没聊；关掉后不再提供现实时间与消息时间戳，更适合架空剧情。</p>
+                                           <p className="text-xs font-bold text-slate-700">{t('auto_3cf96aab')}</p>
+                                           <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">{t('auto_e800032f')}</p>
                                        </div>
                                        <Switch
-                                           aria-label="聊天 · 时间感知强化"
+                                           aria-label={t('auto_3cf96aab')}
                                            checked={formData.timeAwarenessEnabled !== false}
                                            onChange={handleToggleChatTimeAwareness}
                                        />
                                    </div>
                                    {formData.timeAwarenessEnabled === false && formData.activeMsg2Config?.enabled === true && (
-                                       <p className="mt-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
-                                           当前仍开着主动消息 2.0：后台定时与角色作息继续按现实时间（或角色时区）运行，可能与架空剧情时段不一致。
-                                       </p>
+                                       <p className="mt-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] leading-relaxed text-amber-800">{t('auto_75c51d30')}</p>
                                    )}
                                </div>
 
@@ -1552,11 +1555,11 @@ ${isInitialGeneration ? `
                                <div className="border-t border-slate-100 pt-3">
                                    <div className="flex items-center justify-between gap-3">
                                        <div className="min-w-0">
-                                           <p className="text-xs font-bold text-slate-700">自定义时区</p>
-                                           <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">默认关（跟随本机）。开启后角色活在自己的时区里，按所选时区过日子，也知道和你有时差——适合异国恋、角色身处异国。</p>
+                                           <p className="text-xs font-bold text-slate-700">{t('auto_818bfd11')}</p>
+                                           <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">{t('auto_e9205224')}</p>
                                        </div>
                                        <Switch
-                                           aria-label="自定义时区"
+                                           aria-label={t('auto_818bfd11')}
                                            checked={!!formData.customTimezoneEnabled}
                                            onChange={() => handleChange('customTimezoneEnabled', !formData.customTimezoneEnabled)}
                                        />
@@ -1567,7 +1570,7 @@ ${isInitialGeneration ? `
                                            onChange={(e) => handleChange('customTimezone', e.target.value)}
                                            className="mt-3 w-full bg-slate-50 rounded-2xl px-3 py-2.5 text-xs border border-slate-200 outline-none focus:ring-1 focus:ring-primary/30"
                                        >
-                                           <option value="">请选择角色所在时区…</option>
+                                           <option value="">{t('auto_dbe8d7e5')}</option>
                                            {COMMON_TIMEZONES.map(tz => (
                                                <option key={tz.id} value={tz.id}>{tz.label}</option>
                                            ))}
@@ -1579,11 +1582,11 @@ ${isInitialGeneration ? `
                                <div className="border-t border-slate-100 pt-3">
                                    <div className="flex items-center justify-between gap-3">
                                        <div className="min-w-0">
-                                           <p className="text-xs font-bold text-slate-700">线下时间感知（约会）</p>
-                                           <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">默认开。见面时剧情会跟着现实时间走。关掉后剧情脱离现实时间线，更适合纯架空。</p>
+                                           <p className="text-xs font-bold text-slate-700">{t('auto_3eef3956')}</p>
+                                           <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">{t('auto_af8f7705')}</p>
                                        </div>
                                        <Switch
-                                           aria-label="线下时间感知（约会）"
+                                           aria-label={t('auto_3eef3956')}
                                            checked={formData.dateTimeAwarenessEnabled !== false}
                                            onChange={() => handleChange('dateTimeAwarenessEnabled', formData.dateTimeAwarenessEnabled === false ? undefined : false)}
                                        />
@@ -1593,23 +1596,23 @@ ${isInitialGeneration ? `
 
                            </CharacterSettingsSection>
 
-                           <CharacterSettingsSection title="生活记录注入" summary={formData.lifeRecordEnabled ? '已开启' : '未开启'}>
+                           <CharacterSettingsSection title={t('auto_2f7bb8ec')} summary={formData.lifeRecordEnabled ? '已开启' : '未开启'}>
                            {/* 生活记录注入：总开关 + 4 个模块小开关（数据在档案 App「生活记录」里维护） */}
                            <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-4">
                                <div>
-                                   <label className="text-[10px] font-bold text-rose-500 uppercase tracking-widest block">生活记录注入</label>
-                                    <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">把你在桌面「生活记录」App 里的饮食、饮水、睡眠、锻炼、待办、生理期、药盒与记账作为潜意识背景注入给该角色；你明确说出相关事实时，TA 还能帮你顺手记一笔（聊天里会出卡片，可确认 / 否决）。</p>
+                                   <label className="text-[10px] font-bold text-rose-500 uppercase tracking-widest block">{t('auto_2f7bb8ec')}</label>
+                                    <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{t('auto_0256a24c')}</p>
                                </div>
 
                                {/* 总开关 */}
                                <div className="border-t border-slate-100 pt-3">
                                    <div className="flex items-center justify-between gap-3">
                                        <div className="min-w-0">
-                                           <p className="text-xs font-bold text-slate-700">总开关</p>
-                                           <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">默认关。关闭时不注入任何生活记录内容，连代记指令的用法都不会教给角色。</p>
+                                           <p className="text-xs font-bold text-slate-700">{t('auto_befe9571')}</p>
+                                           <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">{t('auto_8ba0a76e')}</p>
                                        </div>
                                         <Switch
-                                            aria-label="生活记录注入总开关"
+                                            aria-label={t('auto_79c974d0')}
                                             checked={!!formData.lifeRecordEnabled}
                                             onChange={() => { handleChange('lifeRecordEnabled', !formData.lifeRecordEnabled); trackDiaryEvent('开启角色生活记录注入', { state: formData.lifeRecordEnabled ? 'off' : 'on' }); }}
                                         />
@@ -1646,22 +1649,22 @@ ${isInitialGeneration ? `
 
                            </CharacterSettingsSection>
 
-                           <CharacterSettingsSection title="应用锁" summary={formData.appLockEnabled ? '已开启' : '未开启'}>
+                           <CharacterSettingsSection title={t('auto_cf421e9b')} summary={formData.appLockEnabled ? '已开启' : '未开启'}>
                            {/* 应用锁：允许上锁 + 允许主动上锁（docs/app-lock.md）；能锁哪些在设置页的名单里选 */}
                            <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
-                               <p className="text-[11px] text-slate-400 leading-relaxed">可锁的范围在「设置 › 应用锁」里选。</p>
+                               <p className="text-[11px] text-slate-400 leading-relaxed">{t('auto_bc24af80')}</p>
                                <div className="border-t border-slate-100 pt-3 flex items-center justify-between gap-3">
-                                   <p className="text-xs font-bold text-slate-700">允许 TA 上锁</p>
+                                   <p className="text-xs font-bold text-slate-700">{t('auto_9405e998')}</p>
                                    <Switch
-                                       aria-label="允许 TA 上锁"
+                                       aria-label={t('auto_9405e998')}
                                        checked={!!formData.appLockEnabled}
                                        onChange={() => { handleChange('appLockEnabled', !formData.appLockEnabled); trackEvent('开启角色应用锁', { state: formData.appLockEnabled ? 'off' : 'on' }); }}
                                    />
                                </div>
                                <div className={`border-t border-slate-100 pt-3 flex items-center justify-between gap-3 ${formData.appLockEnabled ? '' : 'opacity-40 pointer-events-none'}`}>
-                                   <p className="text-xs font-bold text-slate-700">允许 TA 主动上锁</p>
+                                   <p className="text-xs font-bold text-slate-700">{t('auto_2e30a516')}</p>
                                    <Switch
-                                       aria-label="允许 TA 主动上锁"
+                                       aria-label={t('auto_2e30a516')}
                                        checked={!!formData.appLockProactive}
                                        onChange={() => { handleChange('appLockProactive', !formData.appLockProactive); trackEvent('开启角色主动上锁', { state: formData.appLockProactive ? 'off' : 'on' }); }}
                                    />
@@ -1669,32 +1672,31 @@ ${isInitialGeneration ? `
                            </div>
                            </CharacterSettingsSection>
 
-                           <CharacterSettingsSection title="角色语音音色" summary={formData.voiceProfile?.voiceName || '音色与合成参数'}>
+                           <CharacterSettingsSection title={t('auto_c466b285')} summary={formData.voiceProfile?.voiceName || '音色与合成参数'}>
                            <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
                                <div className="flex items-center justify-between">
-                                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest flex items-center gap-1"><SpeakerHigh size={12} /> 角色语音音色</label>
+                                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest flex items-center gap-1"><SpeakerHigh size={12} />{' '}{t('auto_c466b285')}</label>
                                    <div className="flex gap-1.5">
                                        <button
                                            onClick={() => { setActiveCharacterId(formData.id); openApp(AppID.VoiceDesigner); }}
                                            className="text-[10px] bg-primary/5 text-primary px-2 py-1 rounded font-bold hover:bg-primary/10 flex items-center gap-0.5"
                                        >
-                                           <SlidersHorizontal size={10} weight="bold" /> 捏声音
-                                       </button>
+                                           <SlidersHorizontal size={10} weight="bold" />{' '}{t('auto_c48f8e75')}</button>
                                        <button
                                            onClick={handleLoadMiniMaxVoices}
                                            className="text-[10px] bg-primary/5 text-primary px-2 py-1 rounded font-bold hover:bg-primary/10 disabled:opacity-60"
                                            disabled={isLoadingVoices}
                                        >
-                                           {isLoadingVoices ? '拉取中...' : '拉取可用音色'}
+                                           {isLoadingVoices ? t('auto_a880c9b5') : t('auto_42f151ed')}
                                        </button>
                                    </div>
                                </div>
-                               <p className="text-[11px] text-slate-500">已有 voice_id 可直接填，不依赖查询。聊天角色配置后，后续接 TTS 可直接读取。</p>
+                               <p className="text-[11px] text-slate-500">{t('auto_92b1bc3f')}</p>
 
                                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-2.5 space-y-2">
                                    <div className="flex items-center justify-between gap-2">
-                                       <span className="text-[10px] font-bold text-primary uppercase tracking-widest">MiniMax 合成参数</span>
-                                       <span className="text-[9px] text-slate-400">老角色默认经典</span>
+                                       <span className="text-[10px] font-bold text-primary uppercase tracking-widest">{t('auto_db9802a2')}</span>
+                                       <span className="text-[9px] text-slate-400">{t('auto_7e99117f')}</span>
                                    </div>
                                    <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/80 p-1">
                                        {([
@@ -1719,8 +1721,8 @@ ${isInitialGeneration ? `
                                    </div>
                                    <p className="text-[10px] text-slate-400 leading-relaxed">
                                        {formData.voiceProfile?.minimaxParamVersion === 'natural-v2'
-                                           ? '对齐捏声音试听与聊天、见面、电话参数，保留模型原生韵律，不再自动给每个标点插停顿。'
-                                           : '保留现有自动停顿、参数限幅和动态情感优先规则，历史效果不会改变。'}
+                                           ? t('auto_e06e033e')
+                                           : t('auto_b364f481')}
                                    </p>
                                </div>
 
@@ -1737,7 +1739,7 @@ ${isInitialGeneration ? `
                                            notes: formData.voiceProfile?.notes || '',
                                        })}
                                        className="w-full bg-slate-50 rounded-2xl px-3 py-2 text-xs border border-slate-200"
-                                       placeholder="voice_id（可直接贴）"
+                                       placeholder={t('auto_da7fecc7')}
                                    />
                                    <input
                                        value={formData.voiceProfile?.model || 'speech-2.8-hd'}
@@ -1751,13 +1753,13 @@ ${isInitialGeneration ? `
                                            notes: formData.voiceProfile?.notes || '',
                                        })}
                                        className="w-full bg-slate-50 rounded-2xl px-3 py-2 text-xs border border-slate-200"
-                                       placeholder="TTS 模型（默认 speech-2.8-hd）"
+                                       placeholder={t('auto_da58992b')}
                                    />
                                </div>
 
                                {/* 鱼声 Fish Audio 音色：仅当全局语音服务商切到鱼声时生效（设置 → 语音与写歌） */}
                                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-2.5 space-y-1.5">
-                                   <div className="text-[10px] font-bold text-primary uppercase tracking-widest">鱼声 Fish 音色</div>
+                                   <div className="text-[10px] font-bold text-primary uppercase tracking-widest">{t('auto_d7036295')}</div>
                                    <input
                                        value={formData.voiceProfile?.fishReferenceId || ''}
                                        onChange={(e) => handleChange('voiceProfile', {
@@ -1765,22 +1767,22 @@ ${isInitialGeneration ? `
                                            fishReferenceId: e.target.value,
                                        })}
                                        className="w-full bg-white rounded-2xl px-3 py-2 text-xs border border-slate-200"
-                                       placeholder="粘贴 reference_id 或整条 fish.audio 链接"
+                                       placeholder={t('auto_63792a60')}
                                    />
-                                   <p className="text-[10px] text-slate-400">从 fish.audio 选好音色后，把那一页的链接（含 ?modelId=…）或 32 位 id 直接贴进来都行，会自动识别。设置里语音选「鱼声 Fish」后该角色就用它合成；与上面的 MiniMax voice_id 各存各的。</p>
+                                   <p className="text-[10px] text-slate-400">{t('auto_ab5be63c')}</p>
                                </div>
 
                                {/* ElevenLabs 音色：角色独立保存，设置页只负责 Key / 模型。 */}
                                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-2.5 space-y-1.5">
                                    <div className="flex items-center justify-between gap-2">
-                                       <div className="text-[10px] font-bold text-primary uppercase tracking-widest">ElevenLabs 音色</div>
+                                       <div className="text-[10px] font-bold text-primary uppercase tracking-widest">{t('auto_2be201e3')}</div>
                                        <button
                                            type="button"
                                            onClick={() => void handleTestElevenLabsVoice()}
                                            disabled={isTestingElevenLabsVoice}
                                            className="text-[10px] rounded-lg border border-primary/30 bg-white px-2 py-1 font-bold text-primary disabled:opacity-50"
                                        >
-                                           {isTestingElevenLabsVoice ? '试听中…' : '试听'}
+                                           {isTestingElevenLabsVoice ? t('auto_3020aa73') : t('auto_854b122e')}
                                        </button>
                                    </div>
                                    <input
@@ -1790,15 +1792,15 @@ ${isInitialGeneration ? `
                                            elevenLabsVoiceId: e.target.value,
                                        })}
                                        className="w-full bg-white rounded-2xl px-3 py-2 text-xs border border-slate-200"
-                                       placeholder="粘贴 Voice ID 或 ElevenLabs 音色页面链接"
+                                       placeholder={t('auto_0f956852')}
                                    />
-                                   <p className="text-[10px] text-slate-400">从 ElevenLabs Voices / Voice Library 复制 Voice ID；也可直接粘贴含 voiceId 的页面链接。设置里语音选 ElevenLabs 后使用，与 MiniMax、鱼声音色分别保存。</p>
+                                   <p className="text-[10px] text-slate-400">{t('auto_9a0ad270')}</p>
                                </div>
 
                                {/* 语速：三家 TTS 共用 voiceProfile.speed */}
                                <div className="space-y-1 pt-1">
                                    <div className="flex items-center justify-between">
-                                       <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">语速</label>
+                                       <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('auto_74737477')}</label>
                                        <span className="text-[11px] font-mono text-slate-500">{(formData.voiceProfile?.speed ?? 1).toFixed(2)}×</span>
                                    </div>
                                    <input
@@ -1815,8 +1817,8 @@ ${isInitialGeneration ? `
                                    />
                                    <p className="text-[10px] text-slate-400">
                                        {apiConfig.ttsProvider === 'elevenlabs' && isElevenLabsV4Model(apiConfig.elevenLabsModel)
-                                           ? '当前 ElevenLabs v4 不支持数值语速，这个值会保留给其他模型。v4 请用 [measured]、[Quick, light, playful pace] 等 Audio Tags 控制节奏。'
-                                           : '越小越慢、越像娓娓道来。1.0 正常；觉得“赶”就拉到 0.85–0.95。MiniMax、鱼声与支持语速参数的 ElevenLabs 模型共用该角色的语速。'}
+                                           ? t('auto_b135b04e')
+                                           : t('auto_a06c77c5')}
                                    </p>
                                </div>
 
@@ -1839,7 +1841,7 @@ ${isInitialGeneration ? `
                                                                onClick={() => applyVoiceToCharacter(v, source)}
                                                                className="w-full text-left px-2 py-1 rounded-xl text-xs border border-slate-200 hover:border-primary/30 hover:bg-primary/5"
                                                            >
-                                                               <div className="font-medium text-slate-700 truncate">{v.voice_name || '未命名音色'}</div>
+                                                               <div className="font-medium text-slate-700 truncate">{v.voice_name || t('auto_5b95c4ea')}</div>
                                                                <div className="text-[10px] text-slate-400 truncate">{v.voice_id}</div>
                                                            </button>
                                                        ))}
@@ -1853,10 +1855,10 @@ ${isInitialGeneration ? `
 
                                <div className="flex items-center justify-between gap-3 px-1 py-3">
                                    <div>
-                                       <span className="text-sm font-medium text-slate-700">允许角色主动发语音</span>
-                                       <p className="mt-1 text-xs text-slate-500">开启后，角色在私聊回复时可以选择发语音。关闭时仍可手动将消息转为语音。</p>
+                                       <span className="text-sm font-medium text-slate-700">{t('auto_927ea822')}</span>
+                                       <p className="mt-1 text-xs text-slate-500">{t('auto_273c67e9')}</p>
                                    </div>
-                                   <Switch aria-label="允许角色主动发语音" checked={!!formData.chatVoiceEnabled} onChange={next => handleChange('chatVoiceEnabled', next)} />
+                                   <Switch aria-label={t('auto_927ea822')} checked={!!formData.chatVoiceEnabled} onChange={next => handleChange('chatVoiceEnabled', next)} />
                                </div>
                            </CharacterSettingsSection>
 
@@ -1865,8 +1867,8 @@ ${isInitialGeneration ? `
                            {/* Worldbook Section */}
                            <div>
                                <div className="flex justify-between items-center mb-2 px-1">
-                                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest block flex items-center gap-1"><Books size={12} /> 扩展设定 (Worldbooks)</label>
-                                   <button onClick={openWorldbookModal} className="text-[10px] bg-primary/5 text-primary px-2 py-1 rounded font-bold hover:bg-primary/10">+ 挂载</button>
+                                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest block flex items-center gap-1"><Books size={12} />{' '}{t('auto_300e150d')}</label>
+                                   <button onClick={openWorldbookModal} className="text-[10px] bg-primary/5 text-primary px-2 py-1 rounded font-bold hover:bg-primary/10">{t('auto_ddf1e0af')}</button>
                                 </div>
                                 <div className="space-y-2">
                                    {formData.mountedWorldbooks && formData.mountedWorldbooks.length > 0 ? (
@@ -1875,14 +1877,14 @@ ${isInitialGeneration ? `
                                                <summary className="cursor-pointer px-4 py-3 text-xs font-bold text-slate-700 break-words flex items-center gap-1.5 flex-wrap">
                                                    <span className={bookDisabled ? 'text-slate-400' : 'text-slate-700'}>{category}</span>
                                                    {group && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary/5 text-primary">{group}</span>}
-                                                   {bookDisabled && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">世界书已停用</span>}
+                                                   {bookDisabled && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">{t('auto_683c50db')}</span>}
                                                    <span className="font-normal text-slate-400">· {books.length} 条</span>
                                                    {/* 只解除本角色的挂载、可再挂回，放在标题行不加二次确认；阻止冒泡以免顺带展开收起 */}
                                                    <button type="button" onClick={event => {
                                                        event.preventDefault(); event.stopPropagation();
                                                        const ids = new Set(books.map(book => book.id));
                                                        updateCharacter(formData.id, prev => ({ mountedWorldbooks: (prev.mountedWorldbooks || []).filter(book => !ids.has(book.id)) }));
-                                                   }} className="ml-auto py-1 text-[11px] font-normal text-rose-400">整组取消挂载</button>
+                                                   }} className="ml-auto py-1 text-[11px] font-normal text-rose-400">{t('auto_1676d96b')}</button>
                                                </summary>
                                                <div className="px-4 pb-3">
                                                    {books.map(wb => <div key={wb.id} className="flex items-start gap-2 border-t border-slate-100 py-2">
@@ -1892,7 +1894,7 @@ ${isInitialGeneration ? `
                                                        }}>
                                                            <summary className={`cursor-pointer text-xs break-words ${wb.disable || bookDisabled ? 'text-slate-400' : 'text-slate-600'}`}>
                                                                {wb.title}
-                                                               {wb.disable && <span className="ml-1.5 text-[10px] text-slate-400">（词条已停用）</span>}
+                                                               {wb.disable && <span className="ml-1.5 text-[10px] text-slate-400">{t('auto_3259a817')}</span>}
                                                            </summary>
                                                            {expandedMountedBookIds.has(wb.id) && <p className="mt-2 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-slate-500">{wb.content}</p>}
                                                        </details>
@@ -1902,9 +1904,7 @@ ${isInitialGeneration ? `
                                            </details>
                                        ))
                                    ) : (
-                                       <div className="text-center py-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs">
-                                           暂未挂载任何世界书
-                                       </div>
+                                       <div className="text-center py-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs">{t('auto_86cfe4c0')}</div>
                                    )}
                                </div>
                            </div>
@@ -1917,31 +1917,29 @@ ${isInitialGeneration ? `
                                >
                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                                        <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
-                                   </svg>
-                                   分享 / 导出角色卡
-                               </button>
-                               <p className="text-[10px] text-slate-400 text-center mt-2">导出内容不包含记忆库和聊天记录</p>
+                                   </svg>{t('auto_3065dd30')}</button>
+                               <p className="text-[10px] text-slate-400 text-center mt-2">{t('auto_63b980cb')}</p>
                            </div>
                        </div>
                    )}
                    
                    {detailTab === 'memory' && (
                        <div className="space-y-4 animate-fade-in">
-                           <CharacterSettingsSection title="记忆设置">
+                           <CharacterSettingsSection title={t('auto_538c4d66')}>
                                <MonthlyRecallSetting enabled={formData.monthlyRecallEnabled} onChange={enabled => handleChange('monthlyRecallEnabled', enabled)} />
                                <div className="flex items-center justify-between gap-4 border-t border-slate-100 px-4 py-3">
                                <span className="min-w-0">
-                                   <span className="block text-sm font-semibold text-slate-700">隐藏 RECALL 指令提示</span>
-                                   <span className="mt-1 block text-xs leading-relaxed text-slate-400">只隐藏聊天里的指令提示，不禁止调用。要停用按月查阅，请关闭上方开关。</span>
+                                   <span className="block text-sm font-semibold text-slate-700">{t('auto_d93a313e')}</span>
+                                   <span className="mt-1 block text-xs leading-relaxed text-slate-400">{t('auto_1c4a2b6a')}</span>
                                </span>
-                               <Switch aria-label="隐藏 RECALL 指令提示" checked={formData.hideMonthlyRecallPrompt !== false} onChange={next => handleChange('hideMonthlyRecallPrompt', next)} />
+                               <Switch aria-label={t('auto_d93a313e')} checked={formData.hideMonthlyRecallPrompt !== false} onChange={next => handleChange('hideMonthlyRecallPrompt', next)} />
                                </div>
                            </CharacterSettingsSection>
                            <div className="flex justify-end"><MemoryEyeHelpButton /></div>
                            <div className="flex justify-center gap-2 mb-4">
-                               <button onClick={() => { setShowBatchModal(true); trackEvent('打开批量记忆总结弹窗'); }} className="px-4 py-2 bg-white rounded-full text-xs font-semibold text-slate-500 shadow-sm border border-slate-100">批量总结（可指定日期）</button>
-                               <button onClick={() => setShowImportModal(true)} className="px-4 py-2 bg-white rounded-full text-xs font-semibold text-slate-500 shadow-sm border border-slate-100">导入/清洗</button>
-                               <button onClick={handleExportPreview} className="px-4 py-2 bg-white rounded-full text-xs font-semibold text-slate-500 shadow-sm border border-slate-100">备份</button>
+                               <button onClick={() => { setShowBatchModal(true); trackEvent('打开批量记忆总结弹窗'); }} className="px-4 py-2 bg-white rounded-full text-xs font-semibold text-slate-500 shadow-sm border border-slate-100">{t('auto_71a11f7e')}</button>
+                               <button onClick={() => setShowImportModal(true)} className="px-4 py-2 bg-white rounded-full text-xs font-semibold text-slate-500 shadow-sm border border-slate-100">{t('auto_560066f0')}</button>
+                               <button onClick={handleExportPreview} className="px-4 py-2 bg-white rounded-full text-xs font-semibold text-slate-500 shadow-sm border border-slate-100">{t('auto_2aadd3e0')}</button>
                            </div>
                            <MemoryArchivist
                                memories={archiveMemories}
@@ -1996,16 +1994,14 @@ ${isInitialGeneration ? `
        )}
 
        {/* Modals ... */}
-       <Modal isOpen={showImportModal} title="记忆导入/清洗" onClose={() => setShowImportModal(false)} footer={<><button onClick={() => setShowImportModal(false)} className="flex-1 py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl">取消</button><button onClick={handleImportMemories} disabled={isProcessingMemory || importLengthInfo.overLimit} className={`flex-1 py-3 text-white font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2 ${importLengthInfo.overLimit ? 'bg-slate-300 cursor-not-allowed shadow-none' : 'bg-primary shadow-primary/30'}`}>{isProcessingMemory && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>}{isProcessingMemory ? '处理中...' : importLengthInfo.overLimit ? '请先分批' : '开始执行'}</button></>}>
+       <Modal isOpen={showImportModal} title={t('auto_7c2c2d66')} onClose={() => setShowImportModal(false)} footer={<><button onClick={() => setShowImportModal(false)} className="flex-1 py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl">{t('cancel')}</button><button onClick={handleImportMemories} disabled={isProcessingMemory || importLengthInfo.overLimit} className={`flex-1 py-3 text-white font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2 ${importLengthInfo.overLimit ? 'bg-slate-300 cursor-not-allowed shadow-none' : 'bg-primary shadow-primary/30'}`}>{isProcessingMemory && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>}{isProcessingMemory ? t('auto_dde1db57') : importLengthInfo.overLimit ? t('auto_3da211b5') : t('auto_3fb3114d')}</button></>}>
            <div className="space-y-3">
-               <div className="text-xs text-slate-400 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
-                   适合从其它应用“搬家”。最多 5 万字，字数只在本地统计；AI 只整理时间与事件结构，不摘要、不合并、不省略原有细节。5 万字以内会自动分批，无需手动切。
-               </div>
+               <div className="text-xs text-slate-400 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">{t('auto_b9939c78')}</div>
                {importStatus && <div className="text-xs text-primary font-medium">{importStatus}</div>}
                <textarea
                    value={importText}
                    onChange={e => setImportText(e.target.value)}
-                   placeholder="在此粘贴从别处带来的记忆文本…"
+                   placeholder={t('auto_3ed992a6')}
                    className="w-full h-40 bg-slate-100 border-none rounded-2xl px-4 py-3 text-sm text-slate-700 resize-none focus:ring-2 focus:ring-primary/20 transition-all"
                />
                {importLengthInfo.overLimit && (
@@ -2019,22 +2015,22 @@ ${isInitialGeneration ? `
            </div>
        </Modal>
 
-       <Modal isOpen={showBatchModal} title="批量记忆总结" onClose={() => { setShowBatchModal(false); setShowPromptEditor(false); }} footer={
+       <Modal isOpen={showBatchModal} title={t('auto_2c4c974f')} onClose={() => { setShowBatchModal(false); setShowPromptEditor(false); }} footer={
            isBatchProcessing ?
            <div className="w-full py-3 bg-slate-100 text-primary font-bold rounded-2xl text-center flex items-center justify-center gap-2"><div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>{batchProgress}</div> :
-           <button onClick={handleBatchSummarize} className="w-full py-3 bg-primary text-white font-bold rounded-2xl">开始生成</button>
+           <button onClick={handleBatchSummarize} className="w-full py-3 bg-primary text-white font-bold rounded-2xl">{t('auto_6793e8ac')}</button>
        }>
            <div className="space-y-3">
-               <p className="text-xs text-slate-400">将遍历所有聊天记录，按天使用所选提示词模板生成记忆总结。</p>
+               <p className="text-xs text-slate-400">{t('auto_57861088')}</p>
                {/* Prompt Selection */}
                <div className="bg-primary/5 p-3 rounded-xl border border-primary/20">
-                   <label className="text-[10px] font-bold text-primary/70 uppercase mb-2 block">选择提示词模板</label>
+                   <label className="text-[10px] font-bold text-primary/70 uppercase mb-2 block">{t('auto_90ea0c50')}</label>
                    <div className="flex flex-col gap-2">
                        {archivePrompts.map(p => (
                            <div key={p.id} onClick={() => { setSelectedPromptId(p.id); localStorage.setItem('chat_active_archive_prompt_id', p.id); }} className={`p-2.5 rounded-lg border cursor-pointer flex items-center justify-between ${selectedPromptId === p.id ? 'bg-white border-primary shadow-sm ring-1 ring-primary' : 'bg-white/50 border-primary/30 hover:bg-white'}`}>
                                <span className={`text-xs font-bold ${selectedPromptId === p.id ? 'text-primary' : 'text-slate-600'}`}>{p.name}</span>
                                <div className="flex gap-1.5">
-                                   <button onClick={(e) => { e.stopPropagation(); setEditingPrompt(p); setShowPromptEditor(true); }} className="text-[10px] text-slate-400 hover:text-primary px-2 py-0.5 rounded bg-slate-100 hover:bg-primary/5">查看</button>
+                                   <button onClick={(e) => { e.stopPropagation(); setEditingPrompt(p); setShowPromptEditor(true); }} className="text-[10px] text-slate-400 hover:text-primary px-2 py-0.5 rounded bg-slate-100 hover:bg-primary/5">{t('auto_f7acefd2')}</button>
                                    {!p.id.startsWith('preset_') && (
                                        <button onClick={async (e) => {
                                            e.stopPropagation();
@@ -2055,21 +2051,20 @@ ${isInitialGeneration ? `
                            </div>
                        ))}
                    </div>
-                   <button onClick={() => { const newP = { id: `custom_${Date.now()}`, name: '新自定义模板', content: DEFAULT_ARCHIVE_PROMPTS[0].content }; setEditingPrompt(newP); setShowPromptEditor(true); }} className="mt-2 w-full py-1.5 text-xs font-bold text-primary border border-dashed border-primary/50 rounded-lg hover:bg-primary/10">+ 新建自定义提示词</button>
+                   <button onClick={() => { const newP = { id: `custom_${Date.now()}`, name: '新自定义模板', content: DEFAULT_ARCHIVE_PROMPTS[0].content }; setEditingPrompt(newP); setShowPromptEditor(true); }} className="mt-2 w-full py-1.5 text-xs font-bold text-primary border border-dashed border-primary/50 rounded-lg hover:bg-primary/10">{t('auto_885d624a')}</button>
                </div>
                {/* Date Range */}
                <div className="flex gap-2">
-                   <div className="flex-1"><label className="text-[10px] uppercase text-slate-400 font-bold">开始日期 (可选)</label><input type="date" value={batchRange.start} onChange={e => setBatchRange({...batchRange, start: e.target.value})} className="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs" /></div>
-                   <div className="flex-1"><label className="text-[10px] uppercase text-slate-400 font-bold">结束日期 (可选)</label><input type="date" value={batchRange.end} onChange={e => setBatchRange({...batchRange, end: e.target.value})} className="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs" /></div>
+                   <div className="flex-1"><label className="text-[10px] uppercase text-slate-400 font-bold">{t('auto_a7dba0d8')}</label><input type="date" value={batchRange.start} onChange={e => setBatchRange({...batchRange, start: e.target.value})} className="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs" /></div>
+                   <div className="flex-1"><label className="text-[10px] uppercase text-slate-400 font-bold">{t('auto_c7b3ff5a')}</label><input type="date" value={batchRange.end} onChange={e => setBatchRange({...batchRange, end: e.target.value})} className="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs" /></div>
                </div>
-               <div className="text-[10px] text-slate-400 bg-slate-50 p-2.5 rounded-xl leading-relaxed">
-                   支持变量: <code>{'${dateStr}'}</code>, <code>{'${char.name}'}</code>, <code>{'${userProfile.name}'}</code>, <code>{'${rawLog}'}</code>
+               <div className="text-[10px] text-slate-400 bg-slate-50 p-2.5 rounded-xl leading-relaxed">{t('auto_fa99b9ca')}{' '}<code>{'${dateStr}'}</code>, <code>{'${char.name}'}</code>, <code>{'${userProfile.name}'}</code>, <code>{'${rawLog}'}</code>
                </div>
            </div>
        </Modal>
 
        {/* Prompt Editor Modal */}
-       <Modal isOpen={showPromptEditor} title="编辑提示词" onClose={() => setShowPromptEditor(false)} footer={<button onClick={() => {
+       <Modal isOpen={showPromptEditor} title={t('auto_432fe822')} onClose={() => setShowPromptEditor(false)} footer={<button onClick={() => {
            if (!editingPrompt) return;
            const isNew = !archivePrompts.some(p => p.id === editingPrompt.id);
            const next = isNew ? [...archivePrompts, editingPrompt] : archivePrompts.map(p => p.id === editingPrompt.id ? editingPrompt : p);
@@ -2078,13 +2073,13 @@ ${isInitialGeneration ? `
            localStorage.setItem('chat_archive_prompts', JSON.stringify(next.filter(p => !p.id.startsWith('preset_'))));
            localStorage.setItem('chat_active_archive_prompt_id', editingPrompt.id);
            setShowPromptEditor(false);
-           addToast('提示词已保存', 'success');
-       }} className="w-full py-3 bg-primary text-white font-bold rounded-2xl">保存</button>}>
+           addToast(t('auto_2268a771'), 'success');
+       }} className="w-full py-3 bg-primary text-white font-bold rounded-2xl">{t('save')}</button>}>
            <div className="space-y-3">
                <input
                    value={editingPrompt?.name || ''}
                    onChange={e => setEditingPrompt(prev => prev ? {...prev, name: e.target.value} : null)}
-                   placeholder="预设名称"
+                   placeholder={t('auto_a32b088c')}
                    className="w-full px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-primary/20"
                    readOnly={editingPrompt?.id.startsWith('preset_')}
                />
@@ -2092,43 +2087,41 @@ ${isInitialGeneration ? `
                    value={editingPrompt?.content || ''}
                    onChange={e => setEditingPrompt(prev => prev ? {...prev, content: e.target.value} : null)}
                    className="w-full h-64 bg-slate-100 rounded-xl p-3 text-xs font-mono resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 leading-relaxed"
-                   placeholder="输入提示词内容..."
+                   placeholder={t('auto_4ac98d09')}
                    readOnly={editingPrompt?.id.startsWith('preset_')}
                />
                {editingPrompt?.id.startsWith('preset_') && (
-                   <p className="text-[10px] text-slate-400 text-center">预设模板不可编辑（仅查看）</p>
+                   <p className="text-[10px] text-slate-400 text-center">{t('auto_cd44fedc')}</p>
                )}
            </div>
        </Modal>
 
-       <Modal isOpen={showExportModal} title="导出文本" onClose={() => setShowExportModal(false)} footer={<div className="flex gap-2 w-full"><button onClick={() => { navigator.clipboard.writeText(exportText); addToast('已复制', 'success'); }} className="flex-1 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl">复制全文</button><button onClick={handleExportMemoryFile} className="flex-1 py-3 bg-slate-800 text-white font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" /></svg>导出文件</button></div>}>
-           <div className="bg-slate-50 rounded-2xl p-3 border border-slate-100 space-y-2"><div className="text-[10px] text-slate-400">已自动复制到剪贴板。如果分享失败，请直接手动复制。</div><textarea value={exportText} readOnly className="w-full h-40 bg-transparent border-none text-[10px] font-mono text-slate-600 resize-none focus:ring-0 leading-relaxed select-all" onClick={(e) => e.currentTarget.select()}/></div>
+       <Modal isOpen={showExportModal} title={t('auto_ecbeb5d4')} onClose={() => setShowExportModal(false)} footer={<div className="flex gap-2 w-full"><button onClick={() => { navigator.clipboard.writeText(exportText); addToast(t('auto_e381a576'), 'success'); }} className="flex-1 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl">{t('auto_ecb629bb')}</button><button onClick={handleExportMemoryFile} className="flex-1 py-3 bg-slate-800 text-white font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" /></svg>{t('auto_c2cd73be')}</button></div>}>
+           <div className="bg-slate-50 rounded-2xl p-3 border border-slate-100 space-y-2"><div className="text-[10px] text-slate-400">{t('auto_256604b2')}</div><textarea value={exportText} readOnly className="w-full h-40 bg-transparent border-none text-[10px] font-mono text-slate-600 resize-none focus:ring-0 leading-relaxed select-all" onClick={(e) => e.currentTarget.select()}/></div>
        </Modal>
 
         {/* Worldbook Select Modal */}
         <Modal 
             isOpen={showWorldbookModal} 
-            title="挂载世界书" 
+            title={t('auto_508391c7')} 
             onClose={() => setShowWorldbookModal(false)} 
         >
             <div className="max-h-[50vh] overflow-y-auto no-scrollbar space-y-3 p-1">
                 {worldbooks.length === 0 ? (
-                    <div className="text-center text-slate-400 text-xs py-8">
-                        还没有世界书，请去桌面【世界书】App 创建。
-                    </div>
+                    <div className="text-center text-slate-400 text-xs py-8">{t('auto_889b0366')}</div>
                 ) : (
                     <>
                         <input
                             value={wbModalSearch}
                             onChange={e => setWbModalSearch(e.target.value)}
-                            placeholder="搜索词条标题、世界书名或分组..."
+                            placeholder={t('auto_06f9a6fb')}
                             className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 outline-none focus:bg-white focus:border-primary/50 transition-all"
                         />
                         {wbModalSearchResults ? (
                             // 搜索态：扁平结果列表
                             <div className="space-y-2">
                                 {wbModalSearchResults.books.length === 0 ? (
-                                    <div className="text-center text-slate-400 text-xs py-6">没有匹配的世界书。</div>
+                                    <div className="text-center text-slate-400 text-xs py-6">{t('auto_0549e2dc')}</div>
                                 ) : (
                                     wbModalSearchResults.books.map(wb => {
                                         const isMounted = formData?.mountedWorldbooks?.some(m => m.id === wb.id);
@@ -2141,10 +2134,10 @@ ${isInitialGeneration ? `
                                             >
                                                 <div className="flex justify-between items-center gap-2">
                                                     <span className="font-bold text-slate-700 text-sm truncate">{wb.title}</span>
-                                                    {isMounted && <span className="text-[10px] text-slate-400 shrink-0">已挂载</span>}
+                                                    {isMounted && <span className="text-[10px] text-slate-400 shrink-0">{t('auto_669e6ae8')}</span>}
                                                 </div>
                                                 <div className="text-[10px] text-slate-400 truncate mt-0.5">
-                                                    {wb.group ? `${wb.group} · ` : ''}{wb.category || WORLDBOOK_DEFAULT_CATEGORY}{wb.bookDisabled ? '（已停用）' : ''}
+                                                    {wb.group ? `${wb.group} · ` : ''}{wb.category || WORLDBOOK_DEFAULT_CATEGORY}{wb.bookDisabled ? t('auto_59817894') : ''}
                                                 </div>
                                             </button>
                                         );
@@ -2170,14 +2163,12 @@ ${isInitialGeneration ? `
                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5"><path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" /></svg>
                                             </span>
                                             <h4 className={`flex-1 min-w-0 text-xs font-bold truncate ${bookDisabled ? 'text-slate-400' : 'text-slate-600'}`}>{category}</h4>
-                                            {bookDisabled && <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 font-semibold shrink-0">已停用</span>}
+                                            {bookDisabled && <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 font-semibold shrink-0">{t('auto_6c7dcbb7')}</span>}
                                             <span className="text-[10px] text-slate-400 shrink-0">{books.length}</span>
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); mountCategory(category); }}
                                                 className="text-[10px] bg-primary/5 text-primary px-2 py-0.5 rounded font-bold hover:bg-primary/10 shrink-0"
-                                            >
-                                                挂载整本
-                                            </button>
+                                            >{t('auto_9807a8ac')}</button>
                                         </div>
                                         {isExpanded && (
                                             <div className="px-2 pb-2 space-y-2">
@@ -2192,7 +2183,7 @@ ${isInitialGeneration ? `
                                                         >
                                                             <div className="flex justify-between items-center gap-2">
                                                                 <span className="font-bold text-slate-700 text-sm truncate">{wb.title}</span>
-                                                                {isMounted && <span className="text-[10px] text-slate-400 shrink-0">已挂载</span>}
+                                                                {isMounted && <span className="text-[10px] text-slate-400 shrink-0">{t('auto_669e6ae8')}</span>}
                                                             </div>
                                                         </button>
                                                     );
@@ -2218,9 +2209,7 @@ ${isInitialGeneration ? `
                                                 type="button"
                                                 onClick={() => mountOuterGroup(section.name)}
                                                 className="text-[10px] bg-primary text-white px-2.5 py-0.5 rounded-full font-bold hover:bg-primary/90 shrink-0"
-                                            >
-                                                挂载全组
-                                            </button>
+                                            >{t('auto_5a264c00')}</button>
                                         )}
                                     </div>
                                     <div className="space-y-2">
@@ -2235,20 +2224,20 @@ ${isInitialGeneration ? `
         </Modal>
 
         {/* 角色分组管理 */}
-        <Modal isOpen={showGroupModal} title="角色分组管理" onClose={() => { setShowGroupModal(false); setNewGroupName(''); }}>
+        <Modal isOpen={showGroupModal} title={t('auto_52f4a20e')} onClose={() => { setShowGroupModal(false); setNewGroupName(''); }}>
             <div className="space-y-3">
                 <div className="flex gap-2">
                     <input
                         value={newGroupName}
                         onChange={e => setNewGroupName(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') handleAddGroup(); }}
-                        placeholder="新分组名称"
+                        placeholder={t('auto_168435b6')}
                         className="flex-1 px-4 py-2.5 bg-slate-100 rounded-xl text-sm text-slate-700 outline-none focus:ring-2 focus:ring-primary/20"
                     />
-                    <button onClick={handleAddGroup} className="px-4 py-2.5 bg-primary text-white text-sm font-bold rounded-xl shadow-sm shadow-primary/30 active:scale-95 transition-transform shrink-0">添加</button>
+                    <button onClick={handleAddGroup} className="px-4 py-2.5 bg-primary text-white text-sm font-bold rounded-xl shadow-sm shadow-primary/30 active:scale-95 transition-transform shrink-0">{t('auto_94191ce2')}</button>
                 </div>
                 {characterGroups.length === 0 ? (
-                    <div className="text-center text-xs text-slate-400 py-6">还没有分组。建一个试试——角色列表和各处选角色的地方都会按组展示。</div>
+                    <div className="text-center text-xs text-slate-400 py-6">{t('auto_4899ab75')}</div>
                 ) : (
                     <div className="space-y-2 max-h-64 overflow-y-auto no-scrollbar">
                         {sortCharacterGroups(characterGroups).map(g => (
@@ -2270,7 +2259,7 @@ ${isInitialGeneration ? `
                                         });
                                         if (!ok) return;
                                         deleteCharacterGroup(g.id);
-                                        addToast(`分组「${g.name}」已删除，组内角色回到未分组`, 'info');
+                                        addToast(t('auto_17c37c21').split('{name}').join(String(g.name)), 'info');
                                     }}
                                     className="p-1.5 rounded-full text-slate-300 hover:bg-red-50 hover:text-red-400 transition-all shrink-0"
                                 >
@@ -2280,7 +2269,7 @@ ${isInitialGeneration ? `
                         ))}
                     </div>
                 )}
-                <p className="text-[10px] text-slate-400 leading-relaxed bg-slate-50 p-2.5 rounded-xl">删除分组不会删除角色，组内角色会回到「未分组」。给角色指派分组：进入角色的「设定」页。</p>
+                <p className="text-[10px] text-slate-400 leading-relaxed bg-slate-50 p-2.5 rounded-xl">{t('auto_2c4e3c0c')}</p>
             </div>
         </Modal>
 
@@ -2289,31 +2278,30 @@ ${isInitialGeneration ? `
             在这里给出重试或强行放行的选择。 */}
         <Modal
             isOpen={!!cloudCleanupFailTarget}
-            title="云端清理尚未确认"
+            title={t('auto_4cee2bac')}
             onClose={() => setCloudCleanupFailTarget(null)}
             footer={<div className="flex gap-2 w-full">
                 <button
                     onClick={() => { if (cloudCleanupFailTarget && !isDeleting) void runDeleteCharacter(cloudCleanupFailTarget); }}
                     disabled={isDeleting}
                     className="flex-1 py-3 bg-slate-100 text-slate-600 rounded-2xl font-bold disabled:opacity-50"
-                >{isDeleting ? '重试中...' : '重试'}</button>
+                >{isDeleting ? t('auto_53a7a3f7') : t('auto_e2d53a6d')}</button>
                 <button
                     onClick={() => { if (cloudCleanupFailTarget && !isDeleting) void runDeleteCharacter(cloudCleanupFailTarget, true); }}
                     disabled={isDeleting}
                     className="flex-1 py-3 bg-red-500 text-white font-bold rounded-2xl shadow-lg shadow-red-200 disabled:opacity-50"
-                >仍然删除</button>
+                >{t('auto_da954239')}</button>
             </div>}
         >
-            <p className="text-sm text-slate-600 leading-relaxed py-2">
-                TA 的云端数据还没能确认清理（可能是断网或 Worker 没响应），本地角色暂时没有删除。<br/>
-                <span className="text-xs text-red-400 font-bold">选「仍然删除」的话，残留的任务之后可能仍会到点推送</span>
-                <span className="text-xs text-slate-400">——可以去设置 → 主动消息 2.0 → 云端数据管理继续检查。</span>
+            <p className="text-sm text-slate-600 leading-relaxed py-2">{t('auto_bfe01f68')}<br/>
+                <span className="text-xs text-red-400 font-bold">{t('auto_2382ff67')}</span>
+                <span className="text-xs text-slate-400">{t('auto_e4a034a9')}</span>
             </p>
         </Modal>
 
         <Modal
             isOpen={showTimeAwareAmsgModal}
-            title="关闭时间感知将停用主动消息 2.0"
+            title={t('auto_b9d1593d')}
             onClose={() => { if (!isDisablingAmsgFromTimeAware) setShowTimeAwareAmsgModal(false); }}
             footer={<div className="flex flex-col gap-2 w-full">
                 <button
@@ -2321,30 +2309,26 @@ ${isInitialGeneration ? `
                     onClick={() => void confirmDisableTimeAwarenessAndAmsg2()}
                     disabled={isDisablingAmsgFromTimeAware}
                     className="w-full py-3 bg-primary text-white font-bold rounded-2xl active:scale-95 transition-transform disabled:opacity-50"
-                >{isDisablingAmsgFromTimeAware ? '停用中...' : '关闭时间感知并停用 2.0'}</button>
+                >{isDisablingAmsgFromTimeAware ? t('auto_f13c122c') : t('auto_b4ad5754')}</button>
                 <div className="flex gap-2 w-full">
                     <button
                         type="button"
                         onClick={() => setShowTimeAwareAmsgModal(false)}
                         disabled={isDisablingAmsgFromTimeAware}
                         className="flex-1 py-2.5 bg-slate-100 text-slate-600 rounded-2xl text-xs font-bold active:scale-95 transition-transform disabled:opacity-50"
-                    >取消</button>
+                    >{t('cancel')}</button>
                     <button
                         type="button"
                         onClick={confirmKeepAmsg2WithoutTimeAwareness}
                         disabled={isDisablingAmsgFromTimeAware}
                         className="flex-[1.6] py-2.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl text-xs font-bold active:scale-95 transition-transform disabled:opacity-50"
-                    >我知道自己在做什么，保留 2.0</button>
+                    >{t('auto_78139c62')}</button>
                 </div>
             </div>}
         >
             <div className="space-y-2.5 py-2 text-sm text-slate-600 leading-relaxed">
-                <p>
-                    主动消息 2.0 按现实时间（或角色时区）定时触发、读取当日作息并安排后续联系，无法跟随架空剧情里的虚拟时间推进。
-                </p>
-                <p className="text-xs text-slate-500">
-                    关闭「聊天 · 时间感知强化」后，默认会一并停用该角色的主动消息 2.0 并取消待发排期；强行保留可能出现早晚问候、作息与剧情时段错乱等问题。
-                </p>
+                <p>{t('auto_1fec7a67')}</p>
+                <p className="text-xs text-slate-500">{t('auto_8212f8e6')}</p>
             </div>
         </Modal>
         {confirmDialog}

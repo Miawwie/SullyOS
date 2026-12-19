@@ -5,8 +5,10 @@ import { trackEvent } from '../../../utils/analytics';
 import type { chapters as journalChapters } from './novemberJournalPages';
 import '../../os/SupportSafeDialog.css';
 import './NovemberJournal.css';
+import { useLanguage } from '../../../context/LanguageContext';
 
 export default function NovemberJournal() {
+  const { t } = useLanguage();
     const [open, setOpen] = useState(false);
     const [chapters, setChapters] = useState<typeof journalChapters>();
     const [failed, setFailed] = useState(false);
@@ -50,7 +52,7 @@ export default function NovemberJournal() {
         <button type="button" className="nov-journal-trigger" aria-haspopup="dialog" ref={trigger} onClick={() => {
             setIndex(0); setFailed(false); lastPageSeen.current = false; setOpen(true);
             trackEvent('打开投喂工作手记');
-        }}>翻开猫儿的 11 月工作手记 <span aria-hidden="true">↗</span></button>
+        }}>{t('auto_c72006c4')}{' '}<span aria-hidden="true">↗</span></button>
         {open && createPortal(<dialog className="nov-journal support-safe-dialog" ref={dialog} aria-labelledby={titleId}
             onCancel={e => { e.preventDefault(); e.stopPropagation(); close(); }}
             onKeyDown={e => {
@@ -60,10 +62,9 @@ export default function NovemberJournal() {
                     e.preventDefault(); turn(index + (e.key === 'ArrowLeft' ? -1 : 1));
                 }
             }}>
-            <header><h2 id={titleId}>猫儿的 11 月工作手记</h2><button type="button" aria-label="关闭工作手记" onClick={close}>×</button></header>
+            <header><h2 id={titleId}>{t('auto_1649b2eb')}</h2><button type="button" aria-label={t('auto_96435324')} onClick={close}>×</button></header>
             {pages && current && chapter ? <>
-                <label className="nov-journal-contents">目录
-                    <select value={index} onChange={e => turn(Number(e.target.value))} aria-label="跳到手记章节或页面">
+                <label className="nov-journal-contents">{t('auto_41e5243e')}<select value={index} onChange={e => turn(Number(e.target.value))} aria-label={t('auto_0c9a77bf')}>
                         {chapters?.map(part => <optgroup key={part.title} label={part.title}>
                             {part.pages.map(page => <option key={page[0]} value={pages.indexOf(page)}>{pages.indexOf(page) + 1} · {page[0]}</option>)}
                         </optgroup>)}
@@ -75,13 +76,13 @@ export default function NovemberJournal() {
                     {current.slice(1).map(paragraph => <p key={paragraph}>{paragraph}</p>)}
                 </article>
                 <footer>
-                    <button type="button" disabled={!index} onClick={() => turn(index - 1)}>上一页</button>
-                    <span aria-live="polite" aria-atomic="true" aria-label={`第 ${index + 1} 页，共 ${pages.length} 页，${current[0]}`}>{index + 1} / {pages.length}</span>
+                    <button type="button" disabled={!index} onClick={() => turn(index - 1)}>{t('auto_b41561d8')}</button>
+                    <span aria-live="polite" aria-atomic="true" aria-label={t('auto_07f30e6c').split('{p}').join(String(index + 1)).split('{length}').join(String(pages.length)).split('{p2}').join(String(current[0]))}>{index + 1} / {pages.length}</span>
                     {index < pages.length - 1
-                        ? <button type="button" onClick={() => turn(index + 1)}>下一页</button>
-                        : <button type="button" onClick={close}>合上手记</button>}
+                        ? <button type="button" onClick={() => turn(index + 1)}>{t('auto_67a246a3')}</button>
+                        : <button type="button" onClick={close}>{t('auto_0d0cd7b1')}</button>}
                 </footer>
-            </> : <div className="nov-journal-loading" role="status">{failed ? <>手记暂时没能打开。 <button onClick={() => {setFailed(false); setAttempt(n => n + 1);}}>再试一次</button></> : '正在翻开手记…'}</div>}
+            </> : <div className="nov-journal-loading" role="status">{failed ? <>{t('auto_6da04162')}{' '}<button onClick={() => {setFailed(false); setAttempt(n => n + 1);}}>{t('auto_ab6b7d8c')}</button></> : t('auto_d369b2a8')}</div>}
         </dialog>, document.body)}
     </>;
 }

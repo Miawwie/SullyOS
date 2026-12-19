@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import './BackupProgressDialog.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 function ElapsedTime({ startedAt }: { startedAt: number }) {
+  const { t } = useLanguage();
     const elapsed = () => Math.max(0, Math.floor((performance.now() - startedAt) / 1000));
     const [seconds, setSeconds] = useState(elapsed);
     useEffect(() => {
@@ -15,7 +17,7 @@ function ElapsedTime({ startedAt }: { startedAt: number }) {
     }, [startedAt]);
     const pad = (n: number) => String(n).padStart(2, '0');
     const hours = Math.floor(seconds / 3600);
-    return <span role="timer" aria-label="备份已用时间">已用 {hours > 0 && hours + ':'}{pad(Math.floor(seconds / 60) % 60)}:{pad(seconds % 60)}</span>;
+    return <span role="timer" aria-label={t('auto_23dde674')}>已用 {hours > 0 && hours + ':'}{pad(Math.floor(seconds / 60) % 60)}:{pad(seconds % 60)}</span>;
 }
 
 export default function BackupProgressDialog({ startedAt, message, progress, onCancel }: {
@@ -24,6 +26,7 @@ export default function BackupProgressDialog({ startedAt, message, progress, onC
     progress: number;
     onCancel?: () => void;
 }) {
+  const { t } = useLanguage();
     // The same status text is also used in diagnostics and outside Settings.
     const [first, ...lines] = message.replace(/(?: · |\n)总进度约 \d+%/g, '').split('\n');
     const inline = first.match(/（([^（）\n]+ [条项])）$/);
@@ -41,9 +44,9 @@ export default function BackupProgressDialog({ startedAt, message, progress, onC
             <p title={file}>{file}</p>
         </div>
         <div className="backup-progress-numbers"><span>{count}</span><span>总进度约 {percent}%</span></div>
-        <div className="backup-progress-track" role="progressbar" aria-label="备份总进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+        <div className="backup-progress-track" role="progressbar" aria-label={t('auto_00e741c7')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
             <div className="bg-primary" style={{ width: percent + '%' }} />
         </div>
-        <footer><span>请保持页面打开</span>{onCancel && <button type="button" onClick={onCancel}>取消导出</button>}</footer>
+        <footer><span>{t('auto_49aa1c85')}</span>{onCancel && <button type="button" onClick={onCancel}>{t('auto_56afa043')}</button>}</footer>
     </section>;
 }

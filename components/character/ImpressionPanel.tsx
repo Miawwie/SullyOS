@@ -2,8 +2,11 @@ import React from 'react';
 import { UserImpression } from '../../types';
 import { normalizeUserImpression } from '../../utils/impression';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { useLanguage } from '../../context/LanguageContext';
 
-const TagGroup: React.FC<{ title: string; tags: string[]; color: string; onRemove?: (t: string) => void }> = ({ title, tags, color, onRemove }) => (
+const TagGroup: React.FC<{ title: string; tags: string[]; color: string; onRemove?: (t: string) => void }> = ({ title, tags, color, onRemove }) => {
+  const { t } = useLanguage();
+  return (
     <div className="mb-4">
         <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
             <span className={`w-1.5 h-1.5 rounded-full ${color}`}></span> {title}
@@ -14,12 +17,15 @@ const TagGroup: React.FC<{ title: string; tags: string[]; color: string; onRemov
                     {tag}
                     {onRemove && <button onClick={() => onRemove(tag)} className="ml-1.5 text-slate-300 hover:text-red-400">x</button>}
                 </span>
-            )) : <span className="text-xs text-slate-300 italic">暂无数据</span>}
+            )) : <span className="text-xs text-slate-300 italic">{t('auto_b246458f')}</span>}
         </div>
     </div>
 );
+};
 
-const AnalysisBlock: React.FC<{ title: string; content: string; icon: React.ReactNode }> = ({ title, content, icon }) => (
+const AnalysisBlock: React.FC<{ title: string; content: string; icon: React.ReactNode }> = ({ title, content, icon }) => {
+  const { t } = useLanguage();
+  return (
     <div className="bg-white/60 p-4 rounded-2xl border border-white/60 shadow-sm relative overflow-hidden group">
         <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity transform group-hover:scale-110 duration-500 text-slate-800">
             {icon}
@@ -28,10 +34,11 @@ const AnalysisBlock: React.FC<{ title: string; content: string; icon: React.Reac
             {title}
         </h4>
         <p className="text-sm text-slate-700 leading-relaxed text-justify relative z-10 whitespace-pre-wrap">
-            {content || '需要更多数据进行分析。'}
+            {content || t('auto_cd966144')}
         </p>
     </div>
 );
+};
 
 const MBTIBar: React.FC<{ labelLeft: string; labelRight: string; value: number; color: string }> = ({ labelLeft, labelRight, value, color }) => (
     <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 w-full">
@@ -52,6 +59,7 @@ interface ImpressionPanelProps {
 }
 
 const ImpressionPanel: React.FC<ImpressionPanelProps> = ({ impression, isGenerating, onGenerate, onUpdateImpression, onDelete }) => {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const safeImpression = React.useMemo(() => normalizeUserImpression(impression), [impression]);
 
@@ -78,15 +86,13 @@ const ImpressionPanel: React.FC<ImpressionPanelProps> = ({ impression, isGenerat
                     </svg>
                 </div>
                 <div>
-                    <h3 className="text-lg font-bold text-slate-700">尚未生成印象档案</h3>
-                    <p className="text-sm text-slate-400 mt-2 max-w-xs mx-auto">让 AI 回顾你们的长期记忆和近期互动，生成一份角色视角下的私密印象档案。</p>
+                    <h3 className="text-lg font-bold text-slate-700">{t('auto_9d93ddcb')}</h3>
+                    <p className="text-sm text-slate-400 mt-2 max-w-xs mx-auto">{t('auto_d5721966')}</p>
                 </div>
                 <button
                     onClick={() => onGenerate('initial')}
                     className="px-8 py-3 bg-primary text-white rounded-full font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 active:scale-95 transition-all"
-                >
-                    开始深度分析
-                </button>
+                >{t('auto_f8ac6f11')}</button>
             </div>
         );
     }
@@ -98,8 +104,8 @@ const ImpressionPanel: React.FC<ImpressionPanelProps> = ({ impression, isGenerat
                     <div className="absolute inset-0 border-4 border-slate-100 rounded-full"></div>
                     <div className="absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                 </div>
-                <p className="text-sm text-slate-500 font-medium animate-pulse">正在整理你们的长期互动印象...</p>
-                <p className="text-xs text-slate-400">构建思维侧写 / 梳理情绪轨迹</p>
+                <p className="text-sm text-slate-500 font-medium animate-pulse">{t('auto_966a3b51')}</p>
+                <p className="text-xs text-slate-400">{t('auto_acaf7263')}</p>
             </div>
         );
     }
@@ -122,7 +128,7 @@ const ImpressionPanel: React.FC<ImpressionPanelProps> = ({ impression, isGenerat
                             confirmText: '删除',
                         });
                         if (ok) onDelete?.();
-                    }} className="px-3 py-1.5 text-xs font-bold text-red-400 bg-red-50 rounded-lg hover:bg-red-100">删除</button>}
+                    }} className="px-3 py-1.5 text-xs font-bold text-red-400 bg-red-50 rounded-lg hover:bg-red-100">{t('auto_3755f56f')}</button>}
                     <button onClick={async () => {
                         const ok = await requestConfirm({
                             title: '重置印象档案？',
@@ -131,23 +137,23 @@ const ImpressionPanel: React.FC<ImpressionPanelProps> = ({ impression, isGenerat
                             variant: 'danger',
                         });
                         if (ok) onGenerate('initial');
-                    }} className="px-3 py-1.5 text-xs font-bold text-slate-400 bg-slate-50 rounded-lg hover:bg-slate-100">重置</button>
-                    <button onClick={() => onGenerate('update')} className="px-4 py-1.5 text-xs font-bold text-white bg-primary rounded-lg shadow-md shadow-primary/20 hover:bg-primary/90 active:scale-95 transition-all">追加/更新</button>
+                    }} className="px-3 py-1.5 text-xs font-bold text-slate-400 bg-slate-50 rounded-lg hover:bg-slate-100">{t('auto_3d813453')}</button>
+                    <button onClick={() => onGenerate('update')} className="px-4 py-1.5 text-xs font-bold text-white bg-primary rounded-lg shadow-md shadow-primary/20 hover:bg-primary/90 active:scale-95 transition-all">{t('auto_58dedefe')}</button>
                 </div>
             </div>
 
             <div className="relative bg-gradient-to-br from-primary to-primary rounded-3xl p-6 text-white shadow-lg overflow-hidden">
                 <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
-                <h3 className="text-xs font-bold text-white/60 uppercase tracking-widest mb-3">核心印象</h3>
+                <h3 className="text-xs font-bold text-white/60 uppercase tracking-widest mb-3">{t('auto_df46865b')}</h3>
                 <p className="text-lg font-light leading-relaxed italic opacity-95">"{safeImpression.personality_core.summary}"</p>
 
                 <div className="mt-6 pt-4 border-t border-white/20 grid grid-cols-2 gap-4">
                     <div>
-                        <div className="text-[10px] text-white/60 uppercase mb-1">互动模式</div>
+                        <div className="text-[10px] text-white/60 uppercase mb-1">{t('auto_8ed7ef69')}</div>
                         <div className="text-sm font-medium">{safeImpression.personality_core.interaction_style}</div>
                     </div>
                     <div>
-                        <div className="text-[10px] text-white/60 uppercase mb-1">语气感知</div>
+                        <div className="text-[10px] text-white/60 uppercase mb-1">{t('auto_bca787ca')}</div>
                         <div className="text-sm font-medium">{safeImpression.behavior_profile.tone_style}</div>
                     </div>
                 </div>
@@ -158,8 +164,7 @@ const ImpressionPanel: React.FC<ImpressionPanelProps> = ({ impression, isGenerat
                     <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-50 rounded-full blur-xl pointer-events-none"></div>
                     <div className="flex justify-between items-start mb-4 relative z-10">
                         <h3 className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f9e9.png" alt="" className="w-5 h-5" /> MBTI 侧写
-                        </h3>
+                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f9e9.png" alt="" className="w-5 h-5" />{' '}{t('auto_22d3364c')}</h3>
                         <span className="text-2xl font-black text-slate-800 tracking-tighter bg-teal-100/50 px-2 rounded-lg text-teal-700">
                             {safeImpression.mbti_analysis.type}
                         </span>
@@ -182,36 +187,34 @@ const ImpressionPanel: React.FC<ImpressionPanelProps> = ({ impression, isGenerat
                 <h3 className="text-sm font-bold text-slate-700 mb-6 flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-primary" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4a1 1 0 001.414 0l4-4a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    价值地图
-                </h3>
+                    </svg>{t('auto_21f633db')}</h3>
 
-                <TagGroup title="观察到的特质" tags={safeImpression.personality_core.observed_traits} color="bg-blue-400" onRemove={(tag) => removeTag(['personality_core', 'observed_traits'], tag)} />
-                <TagGroup title="TA 喜欢的" tags={safeImpression.value_map.likes} color="bg-pink-400" onRemove={(tag) => removeTag(['value_map', 'likes'], tag)} />
-                <TagGroup title="TA 讨厌的" tags={safeImpression.value_map.dislikes} color="bg-slate-400" onRemove={(tag) => removeTag(['value_map', 'dislikes'], tag)} />
+                <TagGroup title={t('auto_2566cdfb')} tags={safeImpression.personality_core.observed_traits} color="bg-blue-400" onRemove={(tag) => removeTag(['personality_core', 'observed_traits'], tag)} />
+                <TagGroup title={t('auto_41761142')} tags={safeImpression.value_map.likes} color="bg-pink-400" onRemove={(tag) => removeTag(['value_map', 'likes'], tag)} />
+                <TagGroup title={t('auto_68a40b6e')} tags={safeImpression.value_map.dislikes} color="bg-slate-400" onRemove={(tag) => removeTag(['value_map', 'dislikes'], tag)} />
 
                 <div className="mt-4 p-4 bg-slate-50 rounded-xl">
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">核心价值观推测</div>
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{t('auto_9dc02b87')}</div>
                     <p className="text-sm text-slate-600">{safeImpression.value_map.core_values}</p>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4">
                 <AnalysisBlock
-                    title="情绪状态总结"
+                    title={t('auto_021d0cb1')}
                     content={safeImpression.behavior_profile.emotion_summary}
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
                 />
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
                     <div className="grid grid-cols-2 gap-6">
                         <div>
-                            <div className="text-[10px] font-bold text-green-500 uppercase tracking-widest mb-2">正向触发器</div>
+                            <div className="text-[10px] font-bold text-green-500 uppercase tracking-widest mb-2">{t('auto_5f095c17')}</div>
                             <ul className="list-disc list-inside text-xs text-slate-600 space-y-1">
                                 {safeImpression.emotion_schema.triggers.positive.map((tag, index) => <li key={`${tag}-${index}`}>{tag}</li>)}
                             </ul>
                         </div>
                         <div>
-                            <div className="text-[10px] font-bold text-red-400 uppercase tracking-widest mb-2">压力/雷区</div>
+                            <div className="text-[10px] font-bold text-red-400 uppercase tracking-widest mb-2">{t('auto_4bacf6cf')}</div>
                             <ul className="list-disc list-inside text-xs text-slate-600 space-y-1">
                                 {safeImpression.emotion_schema.triggers.negative.map((tag, index) => <li key={`${tag}-${index}`}>{tag}</li>)}
                             </ul>
@@ -219,14 +222,14 @@ const ImpressionPanel: React.FC<ImpressionPanelProps> = ({ impression, isGenerat
                     </div>
                 </div>
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
-                    <div className="text-[10px] font-bold text-primary/70 uppercase tracking-widest mb-2">舒适区</div>
+                    <div className="text-[10px] font-bold text-primary/70 uppercase tracking-widest mb-2">{t('auto_2a4fb74c')}</div>
                     <p className="text-sm text-slate-600">{safeImpression.emotion_schema.comfort_zone}</p>
                 </div>
             </div>
 
             {safeImpression.observed_changes && safeImpression.observed_changes.length > 0 && (
                 <div className="bg-amber-50 p-4 rounded-2xl border border-amber-100">
-                    <h4 className="text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-2">最近观察到的变化</h4>
+                    <h4 className="text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-2">{t('auto_8c1c5126')}</h4>
                     <ul className="space-y-2">
                         {safeImpression.observed_changes.map((change, index) => (
                             <li key={`${change}-${index}`} className="text-xs text-amber-900 flex items-start gap-2">

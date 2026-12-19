@@ -7,6 +7,7 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { CustomAppLinkError, fetchReviewedCustomAppPackage, parseCustomAppInstallInput } from '../../utils/customApps/installLink';
 import { trackCustomAppLinkInstall, type CustomAppLinkEntry } from '../../utils/customAppAnalytics';
 import type { CustomAppPackage } from '../../utils/customApps/types';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   entry: CustomAppLinkEntry;
@@ -18,6 +19,7 @@ interface Props {
 }
 
 const CustomAppLinkInstall: React.FC<Props> = ({ entry, fingerprint, onClose, onPackage }) => {
+  const { t } = useLanguage();
   const [text, setText] = useState(fingerprint ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; revokeReason?: string } | null>(null);
@@ -72,16 +74,16 @@ const CustomAppLinkInstall: React.FC<Props> = ({ entry, fingerprint, onClose, on
   return (
     <Modal
       isOpen
-      title="用链接安装"
+      title={t('auto_c5474008')}
       onClose={close}
       footer={<>
-        <button onClick={close} className="flex-1 py-3 rounded-2xl bg-slate-100 text-sm font-bold text-slate-600 active:scale-[0.98] transition-transform">取消</button>
+        <button onClick={close} className="flex-1 py-3 rounded-2xl bg-slate-100 text-sm font-bold text-slate-600 active:scale-[0.98] transition-transform">{t('cancel')}</button>
         <button
           onClick={() => void start(text)}
           disabled={busy || !text.trim()}
           className="flex-1 py-3 rounded-2xl bg-primary text-sm font-bold text-white active:scale-[0.98] transition-transform disabled:opacity-40"
         >
-          {busy ? '正在下载…' : '下一步'}
+          {busy ? t('auto_7dada587') : t('auto_ea0ef2ae')}
         </button>
       </>}
     >
@@ -91,8 +93,8 @@ const CustomAppLinkInstall: React.FC<Props> = ({ entry, fingerprint, onClose, on
         onKeyDown={(event) => { if (event.key === 'Enter' && !busy && text.trim()) void start(text); }}
         disabled={busy}
         autoFocus={!fingerprint}
-        placeholder="安装链接或指纹"
-        aria-label="安装链接或指纹"
+        placeholder={t('auto_31891990')}
+        aria-label={t('auto_31891990')}
         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-primary disabled:opacity-60"
       />
       {error && (
@@ -100,7 +102,7 @@ const CustomAppLinkInstall: React.FC<Props> = ({ entry, fingerprint, onClose, on
           <p className="text-xs font-bold text-red-500">{error.message}</p>
           {error.revokeReason?.trim() && (
             <div className="mt-2 rounded-xl bg-slate-50 px-3 py-2">
-              <p className="text-xs font-bold text-slate-500">撤销原因</p>
+              <p className="text-xs font-bold text-slate-500">{t('auto_e28c1ecc')}</p>
               <p className="mt-1 whitespace-pre-wrap break-words text-xs text-slate-700">{error.revokeReason}</p>
             </div>
           )}

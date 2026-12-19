@@ -12,10 +12,12 @@ import { processImageToBlob } from '../../utils/file';
 import { putImageBlob, useBlobRefUrl } from '../../utils/blobRef';
 import { isStandaloneDisplayMode } from '../../utils/iosStandalone';
 import { injectPwaIcon, clearPwaIcon, PWA_ICON_APP_ID, PWA_CLASSIC_ICON_VALUE, PWA_DEFAULT_ICON_URL, PWA_CLASSIC_ICON_URL } from '../../utils/appIcon';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Mode = 'upload' | 'url';
 
 const PwaAppIconEditor: React.FC = () => {
+  const { t } = useLanguage();
   const { customIcons, setCustomIcon, addToast } = useOS();
   const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
   const currentValue: string | undefined = customIcons[PWA_ICON_APP_ID];
@@ -40,7 +42,7 @@ const PwaAppIconEditor: React.FC = () => {
     } catch (e) {
       console.warn('[AppIconEditor] injectPwaIcon 失败', e);
     }
-    addToast('PWA 图标已更新 ✨', 'success');
+    addToast(t('auto_4ef1ac85'), 'success');
   }, [setCustomIcon, addToast]);
 
   // ── 上传 ───────────────────────────────────────────────────
@@ -54,7 +56,7 @@ const PwaAppIconEditor: React.FC = () => {
       const ref = await putImageBlob(blob);
       await saveIcon(ref);
     } catch (err: any) {
-      addToast(err.message || '图片处理失败', 'error');
+      addToast(err.message || t('auto_7ed1686d'), 'error');
     } finally {
       setProcessing(false);
       // 清掉 input 以便再次选同一文件时仍触发 onChange
@@ -70,11 +72,11 @@ const PwaAppIconEditor: React.FC = () => {
 
     // 基础校验
     if (!/^https?:\/\//i.test(trimmed)) {
-      addToast('请输入有效的 http/https 链接', 'error');
+      addToast(t('auto_75878123'), 'error');
       return;
     }
     if (trimmed.length > 2048) {
-      addToast('链接太长，最多 2048 个字符', 'error');
+      addToast(t('auto_f5f06a23'), 'error');
       return;
     }
 
@@ -94,7 +96,7 @@ const PwaAppIconEditor: React.FC = () => {
       await saveIcon(ref);
       setUrlInput('');
     } catch (err: any) {
-      addToast(err.message || '获取图片失败', 'error');
+      addToast(err.message || t('auto_0c8d6a5a'), 'error');
     } finally {
       setProcessing(false);
     }
@@ -105,7 +107,7 @@ const PwaAppIconEditor: React.FC = () => {
   const performReset = useCallback(async () => {
     await setCustomIcon(PWA_ICON_APP_ID, undefined);
     clearPwaIcon();
-    addToast('PWA 图标已恢复默认', 'info');
+    addToast(t('auto_7961ea3e'), 'info');
   }, [setCustomIcon, addToast]);
 
   const handleReset = useCallback(async () => {
@@ -140,7 +142,7 @@ const PwaAppIconEditor: React.FC = () => {
     try {
       if (classic) await saveIcon(PWA_CLASSIC_ICON_VALUE);
       else await performReset();
-    } catch { addToast('图标保存失败，请重试', 'error'); }
+    } catch { addToast(t('auto_d6890877'), 'error'); }
     finally { setProcessing(false); }
   };
 
@@ -153,16 +155,16 @@ const PwaAppIconEditor: React.FC = () => {
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-primary">
           <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
         </svg>
-        <span className="text-sm font-medium text-slate-700">PWA 应用图标</span>
+        <span className="text-sm font-medium text-slate-700">{t('auto_49eb3354')}</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3" role="group" aria-label="内置 PWA 图标">
+      <div className="grid grid-cols-2 gap-3" role="group" aria-label={t('auto_c0359f3e')}>
         {[{ classic: false, name: '水母', image: PWA_DEFAULT_ICON_URL }, { classic: true, name: '经典', image: PWA_CLASSIC_ICON_URL }].map(option => {
           const selected = option.classic ? currentValue === PWA_CLASSIC_ICON_VALUE : !currentValue;
           return <button key={option.name} type="button" disabled={processing} aria-pressed={selected}
             onClick={()=>void chooseBuiltin(option.classic)} className={`flex flex-col items-center gap-2 p-3 rounded-2xl border transition-colors disabled:opacity-50 ${selected ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
             <img src={option.image} alt="" className="w-20 h-20 rounded-2xl"/>
-            <span className="text-xs text-slate-700">{option.name}{selected ? ' · 已选' : ''}</span>
+            <span className="text-xs text-slate-700">{option.name}{selected ? t('auto_1154af74') : ''}</span>
           </button>;
         })}
       </div>
@@ -171,7 +173,7 @@ const PwaAppIconEditor: React.FC = () => {
       <div className="flex items-center gap-4">
         <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-sm bg-slate-100 shrink-0">
           {previewUrl ? (
-            <img src={previewUrl} className="w-full h-full object-cover" alt="当前 PWA 图标" />
+            <img src={previewUrl} className="w-full h-full object-cover" alt={t('auto_70c8e000')} />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor" className="w-8 h-8 text-slate-300">
@@ -182,16 +184,14 @@ const PwaAppIconEditor: React.FC = () => {
         </div>
         <div className="min-w-0">
           <div className="text-xs text-slate-500">
-            {currentValue === PWA_CLASSIC_ICON_VALUE ? '经典图标' : currentValue ? '已设置自定义图标' : '水母图标 · 默认'}
+            {currentValue === PWA_CLASSIC_ICON_VALUE ? t('auto_6d81b1e0') : currentValue ? t('auto_643201eb') : t('auto_17d2afe6')}
           </div>
           {currentValue && (
             <button
               onClick={() => void handleReset()}
               className="text-xs text-red-400 hover:text-red-500 mt-1"
               disabled={processing}
-            >
-              重置为默认
-            </button>
+            >{t('auto_a2381f8d')}</button>
           )}
         </div>
       </div>
@@ -205,9 +205,7 @@ const PwaAppIconEditor: React.FC = () => {
               ? 'bg-white text-slate-700 shadow-sm'
               : 'text-slate-400'
           }`}
-        >
-          上传图片
-        </button>
+        >{t('auto_59b308c8')}</button>
         <button
           onClick={() => setMode('url')}
           className={`flex-1 py-2 text-xs font-medium rounded-lg transition-colors ${
@@ -215,9 +213,7 @@ const PwaAppIconEditor: React.FC = () => {
               ? 'bg-white text-slate-700 shadow-sm'
               : 'text-slate-400'
           }`}
-        >
-          填入链接
-        </button>
+        >{t('auto_2e57d5b6')}</button>
       </div>
 
       {/* 上传模式 */}
@@ -235,11 +231,9 @@ const PwaAppIconEditor: React.FC = () => {
             disabled={processing}
             className="w-full py-3 px-4 border-2 border-dashed border-slate-200 rounded-xl text-sm text-slate-400 hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
           >
-            {processing ? '处理中…' : '点击选择图片'}
+            {processing ? t('auto_1cac8ac7') : t('auto_4f528c17')}
           </button>
-          <div className="text-[10px] text-slate-400 mt-1.5 text-center">
-            支持 PNG / JPEG / WebP，自动缩放到 512px
-          </div>
+          <div className="text-[10px] text-slate-400 mt-1.5 text-center">{t('auto_f70a45ee')}</div>
         </div>
       )}
 
@@ -261,38 +255,27 @@ const PwaAppIconEditor: React.FC = () => {
               disabled={processing || !urlInput.trim()}
               className="px-4 py-2 text-sm font-medium bg-primary text-white rounded-xl disabled:opacity-40 transition-opacity"
             >
-              {processing ? '…' : '确认'}
+              {processing ? '…' : t('confirm')}
             </button>
           </div>
-          <div className="text-[10px] text-slate-400 text-center">
-            输入图床直链（PNG / JPEG），自动抓取并压缩
-          </div>
+          <div className="text-[10px] text-slate-400 text-center">{t('auto_4f46622a')}</div>
         </div>
       )}
 
       {/* 环境感知提示 */}
       {isStandalone ? (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-          <div className="text-sm font-bold text-slate-700">
-            主屏图标更新说明
-          </div>
+          <div className="text-sm font-bold text-slate-700">{t('auto_1086cc1a')}</div>
           <div className="text-xs text-slate-500 leading-relaxed space-y-1.5">
             <p>
-              <strong>功能更新不需要重装。</strong>安卓 Chrome 安装的 PWA 默认图标通常会自动更新，但可能延迟；iPhone / iPad 主屏图标通常需重新添加。自定义上传或切换图标不保证同步到已安装的 App。
-            </p>
-            <p className="text-slate-600 font-medium">
-              卸载或重新添加可能影响本地数据，尤其是 iOS 的独立存储。不要为换图标直接删 App。
-            </p>
-            <p className="text-red-600 font-bold">
-              如需重新添加，请先到设置导出完整备份，确认文件已保存，再操作并导入。
-            </p>
+              <strong>{t('auto_b3d37acd')}</strong>{t('auto_76d18259')}</p>
+            <p className="text-slate-600 font-medium">{t('auto_d40ce4c3')}</p>
+            <p className="text-red-600 font-bold">{t('auto_6cc54de3')}</p>
           </div>
         </div>
       ) : (
         <div className="rounded-xl bg-blue-50 border border-blue-200 p-3">
-          <div className="text-xs text-blue-600 leading-relaxed">
-            这里的选择会用于标签页及下次「添加到主屏幕」。已安装图标能否同步取决于系统；功能更新不需要重装。
-          </div>
+          <div className="text-xs text-blue-600 leading-relaxed">{t('auto_850c584b')}</div>
         </div>
       )}
       {confirmDialog}

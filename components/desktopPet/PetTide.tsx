@@ -3,6 +3,7 @@ import type {CharacterProfile} from '../../types';
 import {MoonStars} from '@phosphor-icons/react';
 import {petImage} from '../../utils/desktopPet/state';
 import PetFigure from './PetFigure';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Icon = 'stage'|'care'|'travel'|'journal'|'settings'|'outfit'|'studio'|'stickers'|'voice';
 
@@ -130,11 +131,12 @@ export function TideWave(){
 }
 
 export function TideName({name,expanded,click}:{name:string;expanded:boolean;click:()=>void}){
+  const { t } = useLanguage();
     const sprig=<svg viewBox="0 -6 80 12" aria-hidden="true">
         <path fill="currentColor" d="M11 0Q43-1.8 76 0Q43 1.8 11 0M16 0Q23-7 31-5Q26 0 16 0M16 0Q24 5 28 4Q26 1 16 0M4-5Q4.4-.4 8 0Q4.4.4 4 5Q3.6.4 0 0Q3.6-.4 4-5"/>
         <circle fill="currentColor" cx="77" r="1.1"/>
     </svg>;
-    return <button type="button" className="pet-tide-name" aria-expanded={expanded} aria-label="试玩动作" title={name+' · 试玩动作'} onClick={click}>
+    return <button type="button" className="pet-tide-name" aria-expanded={expanded} aria-label={t('auto_69e3e5e4')} title={name+' · 试玩动作'} onClick={click}>
         {sprig}<strong>{name}</strong>{sprig}
     </button>;
 }

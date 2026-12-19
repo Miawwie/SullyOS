@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function WardrobeConfirmAction({ label, confirm, children, disabled, onConfirm }: {
     label: string;
@@ -8,6 +9,7 @@ export default function WardrobeConfirmAction({ label, confirm, children, disabl
     disabled?: boolean;
     onConfirm: () => Promise<void>;
 }) {
+  const { t } = useLanguage();
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -24,7 +26,7 @@ export default function WardrobeConfirmAction({ label, confirm, children, disabl
             await onConfirm();
             setOpen(false);
         } catch (e) {
-            setError(e instanceof Error ? e.message : '操作失败，请重试');
+            setError(e instanceof Error ? e.message : t('auto_51d3cb57'));
         } finally {
             pending.current = false;
             setBusy(false);
@@ -35,7 +37,7 @@ export default function WardrobeConfirmAction({ label, confirm, children, disabl
     return <div className="wardrobe-inline-confirm" role="group" aria-label={confirm}>
         <p>{children}</p>
         {error && <p role="alert">{error}</p>}
-        <button type="button" disabled={busy} onClick={cancel}>取消</button>
-        <button type="button" className="is-danger" disabled={busy || disabled} onClick={apply}>{busy ? '处理中…' : confirm}</button>
+        <button type="button" disabled={busy} onClick={cancel}>{t('cancel')}</button>
+        <button type="button" className="is-danger" disabled={busy || disabled} onClick={apply}>{busy ? t('auto_1cac8ac7') : confirm}</button>
     </div>;
 }

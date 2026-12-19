@@ -3,8 +3,10 @@ import { ArrowLeft } from '@phosphor-icons/react';
 import type { FamiliaritySouvenir } from '../../utils/vrWorld/sarFamiliarity/storageTypes';
 import { familiarityScene } from '../../utils/vrWorld/sarFamiliarity/catalog';
 import { SARFamiliarityEffects } from './SARFamiliarityEffects';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function SARFamiliarityKeepsake({ item, onClose, embedded=false }: { item:FamiliaritySouvenir; onClose:()=>void; embedded?:boolean }) {
+  const { t } = useLanguage();
     const [draft,setDraft]=useState({...item.draft,confirmed:true});
     const source=familiarityScene(item.sceneId)?.nodes[item.nodeId]?.effect;
     const effect=source||{kind:'memory-card' as const,title:item.title,text:item.description};
@@ -17,9 +19,9 @@ export function SARFamiliarityKeepsake({ item, onClose, embedded=false }: { item
             event.stopPropagation();
         }
     }}>
-        {!embedded&&<header><button type="button" autoFocus onClick={onClose} aria-label="收好纪念物"><ArrowLeft size={21}/></button><div><small>SAR · KEEPSAKES</small><h3>{item.title}</h3></div></header>}
+        {!embedded&&<header><button type="button" autoFocus onClick={onClose} aria-label={t('auto_11a26217')}><ArrowLeft size={21}/></button><div><small>SAR · KEEPSAKES</small><h3>{item.title}</h3></div></header>}
         <main><SARFamiliarityEffects effect={effect} npc={item.npc} flags={item.flags} userName={item.userName} characters={[]} draft={draft} onDraftChange={value=>setDraft({...value,confirmed:true})} replay/>
-            <p className="sar-keepsake-description">{item.description}</p><small className="sar-keepsake-date">{new Date(item.at).toLocaleDateString('zh-CN')} · {item.npc==='caian'?'凯恩':'艾文'}的回忆</small>
+            <p className="sar-keepsake-description">{item.description}</p><small className="sar-keepsake-date">{new Date(item.at).toLocaleDateString('zh-CN')} · {item.npc==='caian'?t('auto_21fd71db'):t('auto_dae12098')}的回忆</small>
         </main>
     </div>;
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './BootSequence.css';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 // CSS 水母开场：紫黑星空、轻浮与微光，沿用原有数据等待和同会话短开场。
 // 动画仅使用 transform / opacity；减少动态效果时以静态图形呈现。
@@ -20,6 +21,7 @@ const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const JellyfishBootSequence: React.FC<Props> = ({ dataReady, onDone, poster }) => {
+  const { t } = useLanguage();
   const [posterLoaded, setPosterLoaded] = useState(false);
   const [posterFailed, setPosterFailed] = useState(false);
   const showPoster = !!poster && !posterFailed;
@@ -95,17 +97,17 @@ const JellyfishBootSequence: React.FC<Props> = ({ dataReady, onDone, poster }) =
       onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); skip(); } }}
       role="button"
       tabIndex={0}
-      aria-label="SullyOS·糯米机，轻触进入"
+      aria-label={t('auto_f9a98506')}
       style={{ opacity: exiting ? 0 : 1, transition: 'opacity ' + EXIT + 'ms ease-in' }}
     >
       {showPoster ? <div className="sully-boot-poster-scene">
         <div className="sully-boot-poster-frame">
-          <img src={poster} alt="SullyOS 糯米机·中秋，月亮上的猫与玉兔" className="sully-boot-poster" draggable={false}
+          <img src={poster} alt={t('auto_b79c420f')} className="sully-boot-poster" draggable={false}
             onLoad={() => {
               startRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
               setPosterLoaded(true);
             }} onError={() => setPosterFailed(true)} />
-          <p className="sully-boot-poster-greeting">欢迎回家</p>
+          <p className="sully-boot-poster-greeting">{t('auto_eb6f66ba')}</p>
         </div>
       </div> : <div className="sully-boot-scene">
         <div className="sully-boot-halo" aria-hidden="true" />
@@ -125,11 +127,11 @@ const JellyfishBootSequence: React.FC<Props> = ({ dataReady, onDone, poster }) =
           <i className="sully-boot-planet planet-one" /><i className="sully-boot-planet planet-two" /><i className="sully-boot-planet planet-three" />
           <i className="sully-boot-spark spark-one" /><i className="sully-boot-spark spark-two" /><i className="sully-boot-spark spark-three" />
         </div>
-        <div className="sully-boot-wordmark">Sully<span>OS<i /></span><small>糯米机</small></div>
+        <div className="sully-boot-wordmark">Sully<span>OS<i /></span><small>{t('auto_2bc8a82d')}</small></div>
         <div className="sully-boot-rule" aria-hidden="true" />
-        <p className="sully-boot-greeting">欢迎回家</p>
+        <p className="sully-boot-greeting">{t('auto_eb6f66ba')}</p>
       </div>}
-      {cinematic && !exiting && <div className="sully-boot-hint">轻触进入</div>}
+      {cinematic && !exiting && <div className="sully-boot-hint">{t('auto_694647f6')}</div>}
     </div>
   );
 };

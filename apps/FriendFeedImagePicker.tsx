@@ -2,15 +2,18 @@ import React, {useEffect, useRef, useState} from 'react';
 import {ImageSquare, X} from '@phosphor-icons/react';
 import {processImageToBlob} from '../utils/file';
 import {FRIEND_POST_IMAGE_LIMIT} from '../utils/friendFeedImages';
+import { useLanguage } from '../context/LanguageContext';
 
 function DraftPhoto({blob}: {blob: Blob}) {
+  const { t } = useLanguage();
     const [url,setUrl] = useState('');
     useEffect(() => {const value=URL.createObjectURL(blob);setUrl(value);return()=>URL.revokeObjectURL(value);},[blob]);
-    return <img src={url || undefined} alt="待发布配图"/>;
+    return <img src={url || undefined} alt={t('auto_6fc1c384')}/>;
 }
 export default function FriendFeedImagePicker({value,onChange,disabled,onBusy,onError}: {
     value:Blob[];onChange:(next:Blob[])=>void;disabled:boolean;onBusy:(busy:boolean)=>void;onError:(error:string)=>void;
 }) {
+  const { t } = useLanguage();
     const [processing,setProcessing]=useState(false), working=useRef(false), alive=useRef(true);
     useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
     const select=async(event:React.ChangeEvent<HTMLInputElement>)=>{
@@ -31,9 +34,9 @@ export default function FriendFeedImagePicker({value,onChange,disabled,onBusy,on
     };
     return <div className="ff-compose-images">
         {!!value.length&&<div className="ff-compose-thumbnails">{value.map((blob,i)=><div key={i}><DraftPhoto blob={blob}/>
-            <button type="button" aria-label={`移除配图 ${i+1}`} disabled={disabled||processing} onClick={()=>onChange(value.filter((_,n)=>n!==i))}><X size={16}/></button></div>)}</div>}
-        <label className="ff-add-photos"><ImageSquare size={22}/>{processing?'正在处理图片…':`添加图片 · ${value.length}/9`}
-            <input type="file" aria-label="添加动态配图" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={disabled||processing||value.length>=9} onChange={select}/></label>
-        <small>图片保存在本机，不会发布到微博。可以只发图片。</small>
+            <button type="button" aria-label={t('auto_f3a6871b').split('{p}').join(String(i+1))} disabled={disabled||processing} onClick={()=>onChange(value.filter((_,n)=>n!==i))}><X size={16}/></button></div>)}</div>}
+        <label className="ff-add-photos"><ImageSquare size={22}/>{processing?t('auto_2402420b'):t('auto_c2ba0c26').split('{length}').join(String(value.length))}
+            <input type="file" aria-label={t('auto_3ef3c3c4')} multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={disabled||processing||value.length>=9} onChange={select}/></label>
+        <small>{t('auto_78df0b93')}</small>
     </div>;
 }

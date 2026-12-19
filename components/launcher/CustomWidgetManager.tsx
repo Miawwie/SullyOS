@@ -12,6 +12,7 @@ import { removeCustomWidgetPatch } from '../../utils/launcherLayout';
 import { parseWidgetSize } from '../../utils/launcherWidgetKinds';
 import { validateCustomWidget, WIDGET_TEMPLATE_FIELDS } from '../../utils/launcherWidgetTemplate';
 import { TemplateWidgetFrame } from './TemplateWidgetFrame';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** 预览用的示例数据：词表里每个占位符的 sample 值。 */
 const SAMPLE_DATA: Readonly<Record<string, string>> = Object.fromEntries(WIDGET_TEMPLATE_FIELDS.map(field => [field.key, field.sample]));
@@ -58,6 +59,7 @@ function templateJson(raw: LauncherCustomWidget): string {
 }
 
 export function CustomWidgetManager() {
+  const { t } = useLanguage();
     const os = useOS();
     const { theme, addToast } = os;
     // 确认框等待期间主题可能被别处改过（比如照片组件刚写完图），确认之后要按那时最新的主题算补丁
@@ -81,7 +83,7 @@ export function CustomWidgetManager() {
         try {
             parsed = JSON.parse(source);
         } catch {
-            setError('这段内容不是合法的 JSON。请粘贴完整的模板，从 { 开始到 } 结束。');
+            setError(t('auto_5a68dd26'));
             trackEvent('导入桌面组件模板', { 结果: '失败', 原因: '不是JSON' });
             return;
         }
@@ -110,7 +112,7 @@ export function CustomWidgetManager() {
                 launcherCustomWidgets: exists ? list.map(item => (item?.id === widget.id ? widget : item)) : [...list, widget],
             });
         } catch {
-            setError('模板没能保存，请稍后再试一次。');
+            setError(t('auto_3eba0535'));
             trackEvent('导入桌面组件模板', { 结果: '失败', 原因: '保存失败' });
             return;
         }
@@ -126,7 +128,7 @@ export function CustomWidgetManager() {
         try {
             content = await file.text();
         } catch {
-            setError('读不了这个文件，请换一个 .json 文件，或者把内容直接粘贴进来。');
+            setError(t('auto_2c2c3415'));
             trackEvent('导入桌面组件模板', { 结果: '失败', 原因: '读不了文件' });
             return;
         }
@@ -140,7 +142,7 @@ export function CustomWidgetManager() {
         try {
             await navigator.clipboard.writeText(json);
             setCopyFallback(null);
-            addToast('模板已复制', 'success');
+            addToast(t('auto_fe749f0f'), 'success');
         } catch {
             setCopyFallback({ id: widget.id, text: json });
         }
@@ -171,22 +173,22 @@ export function CustomWidgetManager() {
                                 <div className="flex items-center gap-2">
                                     <span className="flex-1 min-w-0">
                                         <span className="block text-sm font-semibold text-[#4b4136] truncate">{widget.name || widget.id}</span>
-                                        <span className="block text-[10px] text-[#8a7a66] truncate">{sizes || '没有可用尺寸'}</span>
+                                        <span className="block text-[10px] text-[#8a7a66] truncate">{sizes || t('auto_b494c57e')}</span>
                                         {!validation.ok && (
                                             <span className="block text-[10px] leading-4 text-rose-600">
-                                                <span className="font-bold">有问题</span>：{firstSentence(validation.error)}
+                                                <span className="font-bold">{t('auto_ec02351e')}</span>：{firstSentence(validation.error)}
                                             </span>
                                         )}
                                     </span>
-                                    <button type="button" onClick={() => void copy(widget)} className="min-w-[44px] min-h-[44px] text-[11px] font-bold text-[#4b4136]">复制</button>
-                                    <button type="button" onClick={() => void remove(widget)} className="min-w-[44px] min-h-[44px] text-[11px] font-bold text-rose-600">删除</button>
+                                    <button type="button" onClick={() => void copy(widget)} className="min-w-[44px] min-h-[44px] text-[11px] font-bold text-[#4b4136]">{t('auto_4edd1d00')}</button>
+                                    <button type="button" onClick={() => void remove(widget)} className="min-w-[44px] min-h-[44px] text-[11px] font-bold text-rose-600">{t('auto_3755f56f')}</button>
                                 </div>
                                 {copyFallback?.id === widget.id && (
                                     <textarea
                                         readOnly
                                         value={copyFallback.text}
                                         rows={5}
-                                        aria-label="模板 JSON，长按全选后复制"
+                                        aria-label={t('auto_93648d5e')}
                                         onFocus={event => event.currentTarget.select()}
                                         className="mb-2 mr-3 w-[calc(100%-0.75rem)] rounded-xl bg-white p-2 font-mono text-[10px] leading-4 text-[#4b4136]"
                                     />
@@ -202,14 +204,14 @@ export function CustomWidgetManager() {
                 onChange={event => setText(event.target.value)}
                 rows={5}
                 spellCheck={false}
-                aria-label="模板 JSON"
-                placeholder={'粘贴模板 JSON：{ "id": …, "name": …, "sizes": […], "html": …, "css": … }'}
+                aria-label={t('auto_2a3055cf')}
+                placeholder={t('auto_31e91237')}
                 className="w-full resize-y rounded-2xl border border-[#e3dbcf] bg-white p-3 font-mono text-[11px] leading-5 text-[#4b4136] outline-none focus:border-[#8a7a66]"
             />
             {error && <div role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-[11px] leading-5 text-rose-600">{error}</div>}
             <div className="flex gap-2">
-                <button type="button" onClick={() => fileRef.current?.click()} className="min-h-[44px] px-4 rounded-2xl bg-[#f6f2ec] text-xs font-bold text-[#4b4136]">选文件</button>
-                <button type="button" disabled={!text.trim()} onClick={() => void importText(text)} className="min-h-[44px] flex-1 rounded-2xl bg-[#4b4136] text-sm font-bold text-white disabled:opacity-40">导入模板</button>
+                <button type="button" onClick={() => fileRef.current?.click()} className="min-h-[44px] px-4 rounded-2xl bg-[#f6f2ec] text-xs font-bold text-[#4b4136]">{t('auto_5153c2d3')}</button>
+                <button type="button" disabled={!text.trim()} onClick={() => void importText(text)} className="min-h-[44px] flex-1 rounded-2xl bg-[#4b4136] text-sm font-bold text-white disabled:opacity-40">{t('auto_a939e0cd')}</button>
                 <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={event => void importFile(event.target.files?.[0])} />
             </div>
 
@@ -220,7 +222,7 @@ export function CustomWidgetManager() {
                 </div>
             )}
 
-            <p className="text-[11px] leading-5 text-[#8a7a66]">也可以在「协同工作」里选「桌面组件」制作器，让角色帮忙写一个模板。</p>
+            <p className="text-[11px] leading-5 text-[#8a7a66]">{t('auto_5d6066b8')}</p>
             {confirmDialog}
         </div>
     );

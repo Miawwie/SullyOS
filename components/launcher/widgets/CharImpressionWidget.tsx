@@ -11,10 +11,12 @@ import { useWidgetCharacter } from '../widgetData';
 import { useOpenWidgetShortcut } from '../widgetData/social';
 import { PREVIEW_IMPRESSION, impressionView } from '../../../utils/launcherWidgetData/social';
 import { formatWidgetMessageTime } from '../../../utils/launcherWidgetData';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'charImpression';
 
 const CharImpressionWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openShortcut = useOpenWidgetShortcut();
@@ -22,17 +24,17 @@ const CharImpressionWidget: React.FC<LauncherWidgetProps> = ({ size, config, edi
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 <WidgetAvatar char={null} className="w-10 h-10 text-base" />
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
 
     const view = staticPreview ? PREVIEW_IMPRESSION : impressionView(char.impression);
     const open = () => openShortcut({ appId: AppID.Character, characterId: char.id, entryId: 'impression' });
-    const header = <WidgetAppHeader app={AppID.Character} title={`${char.name} 眼中的你`} />;
+    const header = <WidgetAppHeader app={AppID.Character} title={t('auto_b6fc62ce').split('{name}').join(String(char.name))} />;
 
     if (!view) {
         return (
@@ -40,7 +42,7 @@ const CharImpressionWidget: React.FC<LauncherWidgetProps> = ({ size, config, edi
                 {header}
                 <span className="flex-1 flex flex-col items-center justify-center gap-2 text-center">
                     <WidgetAvatar char={char} className="w-10 h-10 text-base" />
-                    <WidgetPlaceholder>还没有生成印象</WidgetPlaceholder>
+                    <WidgetPlaceholder>{t('auto_2cf392a8')}</WidgetPlaceholder>
                 </span>
             </WidgetCard>
         );

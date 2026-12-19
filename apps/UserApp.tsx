@@ -10,8 +10,10 @@ import { migrateDataUrlToRef } from '../utils/blobRef';
 import PerCharAvatarPicker from '../components/user/PerCharAvatarPicker';
 import TokenImg from '../components/os/TokenImg';
 import HomeFigureStudio from '../components/character/HomeFigureStudio';
+import { useLanguage } from '../context/LanguageContext';
 
 const UserApp: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp, openApp, userProfile, updateUserProfile, addToast } = useOS();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showFigures, setShowFigures] = useState(false);
@@ -30,7 +32,7 @@ const UserApp: React.FC = () => {
             try {
                 const base64 = await processImage(file);
                 updateUserProfile({ avatar: await migrateDataUrlToRef(base64) });
-                addToast('头像已更新', 'success');
+                addToast(t('auto_78876934'), 'success');
             } catch (err: any) {
                 addToast(err.message, 'error');
             }
@@ -44,7 +46,7 @@ const UserApp: React.FC = () => {
             <div className="bg-white/70 backdrop-blur-md border-b border-slate-100 shrink-0 sticky top-0 z-10" style={{ paddingTop: 'var(--chrome-top)' }}>
                 <div className="flex items-center px-4 py-3 gap-2">
                     <BackButton onClick={closeApp} className="text-slate-600" />
-                    <h1 className="text-lg font-bold text-slate-700 tracking-wide">个人档案</h1>
+                    <h1 className="text-lg font-bold text-slate-700 tracking-wide">{t('auto_b0734a57')}</h1>
                 </div>
             </div>
 
@@ -74,16 +76,16 @@ const UserApp: React.FC = () => {
                             </div>
                         </div>
                         <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleAvatarChange} />
-                        <p className="mt-2 text-center text-[10px] text-slate-400">整体头像：所有聊天的默认。专属头像与额外信息可在下面「在 TA 面前的我」中设置。</p>
+                        <p className="mt-2 text-center text-[10px] text-slate-400">{t('auto_b482baec')}</p>
 
                         {/* Name field */}
                         <div className="mt-4">
-                            <label className="text-[11px] font-bold text-slate-400 tracking-widest block text-center mb-1">你的名字</label>
+                            <label className="text-[11px] font-bold text-slate-400 tracking-widest block text-center mb-1">{t('auto_fb468b08')}</label>
                             <div className="relative">
                                 <input
                                     value={userProfile.name}
                                     onChange={(e) => updateUserProfile({ name: e.target.value })}
-                                    placeholder="点击输入名字"
+                                    placeholder={t('auto_e206ecaa')}
                                     className="w-full bg-slate-50 focus:bg-white border border-transparent focus:border-primary/30 rounded-2xl px-4 py-3 text-xl font-bold text-slate-800 text-center outline-none transition-all placeholder:text-slate-300 placeholder:font-normal"
                                 />
                             </div>
@@ -98,16 +100,16 @@ const UserApp: React.FC = () => {
                     className="w-full text-left bg-white rounded-2xl p-4 border border-slate-100 flex items-center justify-between gap-3 hover:border-slate-200 transition-colors"
                 >
                     <div>
-                        <strong className="text-sm text-slate-700">生活记录已独立为桌面 App</strong>
-                        <span className="block text-xs text-slate-400 mt-0.5">全景生活日历、饮食、跟练动作单、饮水、睡眠、待办与周期记录</span>
+                        <strong className="text-sm text-slate-700">{t('auto_26e8f571')}</strong>
+                        <span className="block text-xs text-slate-400 mt-0.5">{t('auto_7b074a4b')}</span>
                     </div>
-                    <span className="text-sm font-bold text-primary shrink-0">前往 ›</span>
+                    <span className="text-sm font-bold text-primary shrink-0">{t('auto_cc070439')}</span>
                 </button>
 
                 {/* 在 TA 面前的我：按角色设置用户头像与资料补充。 */}
                 <UserSpacePanel />
                 <PerCharAvatarPicker />
-                <button onClick={() => setShowFigures(true)} className="w-full text-left bg-white rounded-2xl p-5 border border-slate-100"><strong className="text-slate-700">我的手办柜</strong><span className="block text-sm text-slate-400 mt-1">Chibi 与 3D 家园形象</span></button>
+                <button onClick={() => setShowFigures(true)} className="w-full text-left bg-white rounded-2xl p-5 border border-slate-100"><strong className="text-slate-700">{t('auto_1cb325bf')}</strong><span className="block text-sm text-slate-400 mt-1">{t('auto_3fbcc8b3')}</span></button>
 
                 {/* About / setting card */}
                 <div className="bg-white rounded-[1.75rem] shadow-[0_10px_30px_-12px_rgba(80,70,120,0.18)] border border-slate-100 p-5">
@@ -117,14 +119,14 @@ const UserApp: React.FC = () => {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
                             </svg>
                         </span>
-                        <h2 className="text-sm font-bold text-slate-700">关于我 / 设定</h2>
+                        <h2 className="text-sm font-bold text-slate-700">{t('auto_af2791fa')}</h2>
                     </div>
-                    <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">这些信息会发送给 AI，以便它更好地了解你（例如：大学生、喜欢吃辣、性格内向）。</p>
+                    <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">{t('auto_7fc21ba9')}</p>
                     <textarea
                         value={userProfile.bio}
                         onChange={(e) => updateUserProfile({ bio: e.target.value })}
                         className="w-full h-52 bg-slate-50 focus:bg-white border border-slate-100 focus:border-primary/30 rounded-2xl px-4 py-3 text-sm text-slate-700 leading-relaxed resize-none outline-none transition-all placeholder:text-slate-300"
-                        placeholder="描述你自己..."
+                        placeholder={t('auto_526c828b')}
                     />
                 </div>
             </div>

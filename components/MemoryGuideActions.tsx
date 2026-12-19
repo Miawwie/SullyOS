@@ -9,8 +9,10 @@ import {
     useFirstUseGuideStep,
     useGuideUseMainApi,
 } from '../utils/firstUseGuide';
+import { useLanguage } from '../context/LanguageContext';
 
 export function MainApiMemoryChoice() {
+  const { t } = useLanguage();
     const step = useFirstUseGuideStep();
     const useMainApi = useGuideUseMainApi();
     const { apiConfig, memoryPalaceConfig, updateMemoryPalaceConfig } = useOS();
@@ -22,13 +24,14 @@ export function MainApiMemoryChoice() {
                 lightLLM: { baseUrl: '', apiKey: '', model: '' },
             });
             setGuideUseMainApi(true);
-        }}>我想暂时只用主 API</button>
-        {followingMain && <span className="ml-2 text-[11px] font-semibold text-emerald-700">已确认跟随主 API</span>}
-        <p className="mt-1">保持副 API 留空，自动跟随设置中的主 API 整理记忆（后续主 API 换 Key 或换模型也会自动同步，消耗主 API 额度；之后也可随时换成便宜模型）。</p>
+        }}>{t('auto_f34cd2fa')}</button>
+        {followingMain && <span className="ml-2 text-[11px] font-semibold text-emerald-700">{t('auto_ae9f7cff')}</span>}
+        <p className="mt-1">{t('auto_30ec5a7b')}</p>
     </div>;
 }
 
 export function SkipVectorMemoryChoice() {
+  const { t } = useLanguage();
     const step = useFirstUseGuideStep();
     const useMainApi = useGuideUseMainApi();
     const { apiConfig, memoryPalaceConfig } = useOS();
@@ -38,7 +41,7 @@ export function SkipVectorMemoryChoice() {
         <button type="button" disabled={!canSkip} className="font-bold text-violet-700 underline disabled:opacity-40" onClick={() => {
             setVectorGuideSkipped(true);
             setGuideStep(3);
-        }}>暂时跳过向量记忆</button>
-        <p className="mt-1">先完成上方副 API 的选择即可跳过。跳过后继续学习聊天，不开启向量记忆和全自动记忆；之后可在「记忆宫殿」补配。</p>
+        }}>{t('auto_eccf55ed')}</button>
+        <p className="mt-1">{t('auto_f0c39c96')}</p>
     </div>;
 }

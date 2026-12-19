@@ -21,6 +21,7 @@ import { trackCustomAppCatalogOpened, trackCustomAppLinkInstall } from '../../ut
 import { customAppInitial } from './CustomAppIcon';
 import CustomAppFlagBadges from './CustomAppFlagBadges';
 import { packageHas } from '../../utils/iosPackage';
+import { useLanguage } from '../../context/LanguageContext';
 
 const card = 'rounded-2xl bg-white border border-slate-100 p-4';
 
@@ -40,6 +41,7 @@ const CatalogScreenshot: React.FC<{ sha256: string }> = ({ sha256 }) => {
 const STATE_LABEL = { install: '安装', installed: '已安装', update: '更新' } as const;
 
 const CatalogDetail: React.FC<{ entry: CustomAppCatalogEntry; installed: CustomAppSummary[]; onPackage(pkg: CustomAppPackage): void }> = ({ entry, installed, onPackage }) => {
+  const { t } = useLanguage();
   const state = customAppCatalogInstallState(entry, installed);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; revokeReason?: string } | null>(null);
@@ -98,7 +100,7 @@ const CatalogDetail: React.FC<{ entry: CustomAppCatalogEntry; installed: CustomA
             <p className="text-xs font-bold text-red-500">{error.message}</p>
             {error.revokeReason?.trim() && (
               <div className="mt-2 rounded-xl bg-white border border-slate-100 px-3 py-2">
-                <p className="text-xs font-bold text-slate-500">撤销原因</p>
+                <p className="text-xs font-bold text-slate-500">{t('auto_e28c1ecc')}</p>
                 <p className="mt-1 whitespace-pre-wrap break-words text-xs text-slate-700">{error.revokeReason}</p>
               </div>
             )}
@@ -111,7 +113,7 @@ const CatalogDetail: React.FC<{ entry: CustomAppCatalogEntry; installed: CustomA
           disabled={busy || state === 'installed'}
           className="w-full py-3 rounded-2xl bg-primary text-sm font-bold text-white active:scale-[0.98] transition-transform disabled:opacity-40"
         >
-          {busy ? '正在下载…' : STATE_LABEL[state]}
+          {busy ? t('auto_7dada587') : STATE_LABEL[state]}
         </button>
       </div>
     </>
@@ -128,6 +130,7 @@ interface Props {
 }
 
 const CustomAppCatalog: React.FC<Props> = ({ installed, selected, onSelect, onPackage }) => {
+  const { t } = useLanguage();
   // 先显示本机存的，再拉新的；拉不到就留着本机那份
   const [catalog, setCatalog] = useState<Catalog | null>(readStoredCustomAppCatalog);
   const [loading, setLoading] = useState(true);
@@ -174,7 +177,7 @@ const CustomAppCatalog: React.FC<Props> = ({ installed, selected, onSelect, onPa
 
   const sensitiveToggle = (
     <button onClick={() => setShowSensitive((shown) => !shown)} className="rounded-full bg-slate-100 px-4 py-1.5 text-xs font-bold text-slate-600 active:scale-95 transition-transform">
-      {showSensitive ? '收起敏感内容' : `显示敏感内容（${sensitive.length} 个）`}
+      {showSensitive ? t('auto_c8b7c89f') : t('auto_a2967301').split('{length}').join(String(sensitive.length))}
     </button>
   );
 
@@ -185,15 +188,15 @@ const CustomAppCatalog: React.FC<Props> = ({ installed, selected, onSelect, onPa
           <div className="flex justify-center py-20"><CircleNotch size={28} className="text-slate-300 animate-spin" /></div>
         ) : (
           <div className="py-20 text-center">
-            <p className="text-sm text-slate-500">加载失败</p>
-            <button onClick={() => void load(false)} className="mt-3 rounded-full bg-slate-100 px-4 py-1.5 text-xs font-bold text-slate-600 active:scale-95 transition-transform">重试</button>
+            <p className="text-sm text-slate-500">{t('auto_f6b7a41e')}</p>
+            <button onClick={() => void load(false)} className="mt-3 rounded-full bg-slate-100 px-4 py-1.5 text-xs font-bold text-slate-600 active:scale-95 transition-transform">{t('auto_e2d53a6d')}</button>
           </div>
         )
       ) : plain.length === 0 && sensitive.length === 0 ? (
-        <p className="py-20 text-center text-sm text-slate-500">还没有 App</p>
+        <p className="py-20 text-center text-sm text-slate-500">{t('auto_4c573bcd')}</p>
       ) : plain.length === 0 && !showSensitive ? (
         <div className="py-20 text-center">
-          <p className="text-sm text-slate-500">只有敏感内容</p>
+          <p className="text-sm text-slate-500">{t('auto_0b5836d2')}</p>
           <div className="mt-3">{sensitiveToggle}</div>
         </div>
       ) : (

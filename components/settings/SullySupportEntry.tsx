@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import peeking from '../../assets/sully-support/sully-peeking.webp';
 import './SullySupport.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function SupportIcon({ name }: { name: 'back' | 'arrow' | 'heart' | 'download' }) {
     const paths = {
@@ -13,19 +14,20 @@ export function SupportIcon({ name }: { name: 'back' | 'arrow' | 'heart' | 'down
 }
 
 const SullySupportEntry = forwardRef<HTMLButtonElement, { onOpen: () => void }>(function SullySupportEntry({ onOpen }, ref) {
+  const { t } = useLanguage();
     return <div className="sully-support support-entry-wrap">
-        <button ref={ref} className="support-entry" type="button" onClick={onOpen} aria-label="打开打赏 Sully 页面">
+        <button ref={ref} className="support-entry" type="button" onClick={onOpen} aria-label={t('auto_b8966078')}>
             <span className="gingham entry-gingham" aria-hidden="true" /><span className="paper-tape" aria-hidden="true" />
             <span className="entry-copy">
                 <span className="entry-kicker">SULLY-08 · SNACK STATION</span>
-                <strong>打赏 Sully<span className="star small-star" aria-hidden="true" /></strong>
-                <span className="entry-subtitle">给像素猫买点小鱼干</span>
-                <span className="entry-action">去打赏 <SupportIcon name="arrow" /></span>
+                <strong>{t('auto_9bde8f50')}<span className="star small-star" aria-hidden="true" /></strong>
+                <span className="entry-subtitle">{t('auto_0c059ad3')}</span>
+                <span className="entry-action">{t('auto_d7f38c80')}{' '}<SupportIcon name="arrow" /></span>
             </span>
-            <img className="entry-character" src={peeking} alt="从角落探出头的 Sully" width="360" height="376" loading="lazy" />
+            <img className="entry-character" src={peeking} alt={t('auto_40b7ac07')} width="360" height="376" loading="lazy" />
             <span className="star entry-star" aria-hidden="true" />
         </button>
-        <p className="settings-thanks"><span />谢谢你，让这个小世界继续发光。<span /></p>
+        <p className="settings-thanks"><span />{t('auto_967ecf9f')}<span /></p>
     </div>;
 });
 

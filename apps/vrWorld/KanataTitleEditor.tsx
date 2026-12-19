@@ -3,8 +3,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PencilSimple } from '@phosphor-icons/react';
 import { useOS } from '../../context/OSContext';
 import { KANATA_TITLE_LIMIT, kanataTitleRevision, normalizeKanataTitle } from '../../utils/vrWorld/kanataTitle';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function KanataTitleEditor({ ownerId, unlocked = true, earnedTitles = [] }: { ownerId: string; unlocked?:boolean; earnedTitles?:string[] }) {
+  const { t } = useLanguage();
     const { userProfile, characters, updateCharacter, updateUserProfile } = useOS();
     const profile = ownerId === 'user' ? userProfile : characters.find(char => char.id === ownerId);
     const title = normalizeKanataTitle(profile?.vrState?.title);
@@ -20,20 +22,20 @@ export function KanataTitleEditor({ ownerId, unlocked = true, earnedTitles = [] 
             if (ownerId === 'user') await updateUserProfile(current => ({ vrState: { ...(current.vrState || { enabled: false }), ...change } }));
             else await updateCharacter(ownerId, current => ({ vrState: { ...(current.vrState || { enabled: false, intervalMinutes: 120 }), ...change } }));
             setEditing(false);
-        } catch { setError('称号没有保存成功，请重试。'); }
+        } catch { setError(t('auto_da39f183')); }
         finally { setSaving(false); }
     };
     if (!sarNpcContentEnabled()) return null;
-    if (!unlocked) return <div className="sar-title-editor"><p>彼方称号 · 与艾文的二星回忆后开放</p></div>;
+    if (!unlocked) return <div className="sar-title-editor"><p>{t('auto_d7191b3a')}</p></div>;
     return <div ref={root} className="sar-title-editor">
-        {!editing ? <button type="button" aria-label="修改彼方称号" onClick={() => { setDraft(title); setError(''); setEditing(true); }}><span>彼方称号<strong>{title || '还没有称号'}</strong></span><PencilSimple size={16}/></button>
+        {!editing ? <button type="button" aria-label={t('auto_797b17c5')} onClick={() => { setDraft(title); setError(''); setEditing(true); }}><span>{t('auto_c177aa33')}<strong>{title || t('auto_1781d3cf')}</strong></span><PencilSimple size={16}/></button>
             : <form onSubmit={save} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setEditing(false); } }}>
-                <label htmlFor="kanata-title">彼方称号<small>{length} / {KANATA_TITLE_LIMIT}</small></label>
-                <input id="kanata-title" aria-label="彼方称号" autoFocus value={draft} onChange={event => setDraft(event.target.value)} placeholder="写一个喜欢的称号" aria-invalid={length > KANATA_TITLE_LIMIT} disabled={saving}/>
-                {earnedTitles.length > 0 && <label>获得的称号<select aria-label="选择已获得称号" value="" onChange={event=>setDraft(event.target.value)}><option value="">选一个称号</option>{earnedTitles.map(t=><option key={t} value={t}>{t}</option>)}</select></label>}
-                <p>{ownerId === 'user' ? '留空保存即可清除。' : '角色也可以在活动中改自己的称号。留空保存即可清除。'}</p>
+                <label htmlFor="kanata-title">{t('auto_c177aa33')}<small>{length} / {KANATA_TITLE_LIMIT}</small></label>
+                <input id="kanata-title" aria-label={t('auto_c177aa33')} autoFocus value={draft} onChange={event => setDraft(event.target.value)} placeholder={t('auto_d9422add')} aria-invalid={length > KANATA_TITLE_LIMIT} disabled={saving}/>
+                {earnedTitles.length > 0 && <label>{t('auto_cf3ca1f1')}<select aria-label={t('auto_463de9e3')} value="" onChange={event=>setDraft(event.target.value)}><option value="">{t('auto_8b1d0f73')}</option>{earnedTitles.map(t=><option key={t} value={t}>{t}</option>)}</select></label>}
+                <p>{ownerId === 'user' ? t('auto_f95deaeb') : t('auto_4e30cb82')}</p>
                 {error && <p role="alert">{error}</p>}
-                <div><button type="button" disabled={saving} onClick={() => setEditing(false)}>取消</button><button type="submit" disabled={saving || length > KANATA_TITLE_LIMIT}>{saving ? '保存中…' : '保存称号'}</button></div>
+                <div><button type="button" disabled={saving} onClick={() => setEditing(false)}>{t('cancel')}</button><button type="submit" disabled={saving || length > KANATA_TITLE_LIMIT}>{saving ? t('auto_6644f061') : t('auto_c08e6794')}</button></div>
             </form>}
     </div>;
 }

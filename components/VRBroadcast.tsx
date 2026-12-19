@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 /**
  * 「彼方」大世界喇叭 —— 当某角色正在登入彼方、调用 API 行动时，
@@ -16,6 +17,7 @@ const ROOM_LABEL: Record<string, { name: string }> = {
 };
 
 const VRBroadcast: React.FC = () => {
+  const { t } = useLanguage();
     const [active, setActive] = useState<ActiveSession[]>([]);
     const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -66,7 +68,7 @@ const VRBroadcast: React.FC = () => {
                 <span className="relative text-[12px] opacity-80" style={{ filter: 'drop-shadow(0 0 5px rgba(180,195,255,.6))' }}>✦</span>
                 <span className="relative text-[11px] tracking-[0.04em] text-white/90 whitespace-nowrap font-light">
                     <span className="text-amber-200/90 font-normal">{cur.charName}</span>{extra} 正漫游于彼方 · {room.name}
-                    {cur.novelTitle ? ` 读《${cur.novelTitle}》` : ''}
+                    {cur.novelTitle ? t('auto_0495bdd7').split('{novelTitle}').join(String(cur.novelTitle)) : ''}
                 </span>
                 <span className="relative flex gap-1">
                     {[0, 1, 2].map(i => (

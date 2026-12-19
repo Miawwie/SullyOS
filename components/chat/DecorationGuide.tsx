@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import './DecorationGuide.css';
 import {packageHas} from '../../utils/iosPackage';
+import { useLanguage } from '../../context/LanguageContext';
 const steps=[
  ['collection','你的聊天装扮，都在这里','这里展示你制作和导入的白框、气泡、头像框、聊天背景、心象与提示音。按分类挑选，点开就能预览。','下一步'],
  ['mine','看看当前角色穿了什么','点右上角「我的」，进入这个角色的搭配。',''],
@@ -16,6 +17,7 @@ const steps=[
   :['share-page','文件，或一张分享图片','文件分享和图片分享可直接导出，对方从「导入装扮」带回去。','完成引导'],
 ] as const;
 export default function DecorationGuide({step,onNext,onSkip}:{step:number;onNext:()=>void;onSkip:()=>void}){
+  const { t } = useLanguage();
  const item=steps[step];const [blocked,setBlocked]=useState(()=>!!document.querySelector('dialog[open]'));
  useEffect(()=>{const check=()=>setBlocked(!!document.querySelector('dialog[open]'));const observer=new MutationObserver(check);observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});check();return()=>observer.disconnect();},[]);
  const [rect,setRect]=useState<{left:number;top:number;width:number;height:number}|null>(null);
@@ -33,10 +35,10 @@ export default function DecorationGuide({step,onNext,onSkip}:{step:number;onNext
  if(!item||blocked)return null;
  return createPortal(<div className="dress-guide-layer">
   {rect&&<div aria-hidden="true" className="dress-guide-focus" style={rect}/>}
-  <section role="region" aria-label="聊天装扮使用引导" aria-live="polite" className="dress-guide-note">
-   <header><small>认识聊天装扮 · {step+1}/{steps.length}</small><button onClick={onSkip}>跳过引导</button></header>
+  <section role="region" aria-label={t('auto_3fd2351d')} aria-live="polite" className="dress-guide-note">
+   <header><small>认识聊天装扮 · {step+1}/{steps.length}</small><button onClick={onSkip}>{t('auto_b1bc20fa')}</button></header>
    <h3>{item[1]}</h3><p>{item[2]}</p>
-   {item[3]?<button className="dress-guide-next" onClick={onNext}>{item[3]} →</button>:<small className="dress-guide-wait">轻点高亮的按钮，继续体验</small>}
+   {item[3]?<button className="dress-guide-next" onClick={onNext}>{item[3]} →</button>:<small className="dress-guide-wait">{t('auto_078a5966')}</small>}
   </section>
  </div>,document.body);
 }

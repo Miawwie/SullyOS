@@ -7,6 +7,7 @@ import { normalizeApiBaseUrl, normalizeApiModel } from '../../utils/apiConfigNor
 import { DECISION_FORMATS, DecisionApiError, isDecisionUseEnabled, testDecisionApi } from '../../utils/decisionApi';
 import { trackDecisionUseToggle } from '../../utils/decisionAnalytics';
 import { classifyApiTestError, trackApiConnectionTest, trackApiSlotCommit } from '../../utils/apiSlotAnalytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 // 决策接口和对话接口形态不同，对话预设套过来也打不通，所以用专用小表单，不接 ApiSlotEditor 的预设联动。
 const FORMAT_LABELS: Record<DecisionApiConfig['format'], string> = { gemini: 'Gemini', openrouter: 'OpenRouter' };
@@ -21,6 +22,7 @@ const labelClass = 'text-[10px] font-bold text-slate-400 tracking-widest mb-1.5 
 const fieldClass = 'w-full bg-white/50 border border-slate-200/60 rounded-xl px-4 py-2.5 text-sm font-mono focus:bg-white transition-all';
 
 export default function DecisionModelSettings() {
+  const { t } = useLanguage();
     const { apiConfig, updateApiConfig } = useOS();
     const saved = apiConfig.decisionApi ?? EMPTY;
     const defaults = DECISION_FORMATS[saved.format];
@@ -89,7 +91,7 @@ export default function DecisionModelSettings() {
                 ))}
             </div>
             <div>
-                <span className={labelClass}>格式</span>
+                <span className={labelClass}>{t('auto_9d2601c8')}</span>
                 <div className="flex bg-white/50 border border-slate-200/60 rounded-xl p-1 gap-1">
                     {(Object.keys(FORMAT_LABELS) as DecisionApiConfig['format'][]).map(format => (
                         <button key={format} type="button"
@@ -108,25 +110,25 @@ export default function DecisionModelSettings() {
             </div>
             <label className="block">
                 <span className={labelClass}>API Key</span>
-                <ApiSecretInput aria-label="决策模型 API Key" value={saved.apiKey} onApply={next => save({ apiKey: next.trim() })}
-                    placeholder="填写密钥" className={fieldClass + ' text-left'} />
+                <ApiSecretInput aria-label={t('auto_ee6b170f')} value={saved.apiKey} onApply={next => save({ apiKey: next.trim() })}
+                    placeholder={t('auto_992d62d8')} className={fieldClass + ' text-left'} />
             </label>
             <label className="block">
-                <span className={labelClass}>地址</span>
-                <ApiInput aria-label="决策模型地址" type="url" value={baseUrl} onChange={event => setBaseUrl(event.target.value)}
+                <span className={labelClass}>{t('auto_67d2d797')}</span>
+                <ApiInput aria-label={t('auto_d873691d')} type="url" value={baseUrl} onChange={event => setBaseUrl(event.target.value)}
                     onBlur={commitBaseUrl} placeholder={defaults.defaultBaseUrl} className={fieldClass} />
             </label>
             <label className="block">
-                <span className={labelClass}>模型</span>
-                <ApiInput aria-label="决策模型名称" value={model} onChange={event => setModel(event.target.value)}
+                <span className={labelClass}>{t('auto_98fd0cbd')}</span>
+                <ApiInput aria-label={t('auto_39ada8b9')} value={model} onChange={event => setModel(event.target.value)}
                     onBlur={commitModel} placeholder={defaults.defaultModel} className={fieldClass} />
             </label>
             {saved.format === 'gemini' && (
-                <p className="text-[11px] text-slate-400 leading-relaxed pl-1">免费额度下的请求内容会被服务商用于改进产品，付费层不会。</p>
+                <p className="text-[11px] text-slate-400 leading-relaxed pl-1">{t('auto_fc6b3e94')}</p>
             )}
             <button type="button" onClick={runTest} disabled={testing || !saved.apiKey.trim()}
                 className="w-full py-2.5 bg-primary text-white rounded-xl text-sm font-bold active:scale-95 transition-all disabled:opacity-50">
-                {testing ? '测试中…' : '测试连接'}
+                {testing ? t('auto_49562bf1') : t('auto_10b7d8ec')}
             </button>
             {status && (
                 <div role="status" aria-live="polite" className={`p-3 rounded-xl text-xs font-medium break-words [overflow-wrap:anywhere] ${status.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}`}>

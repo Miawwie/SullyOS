@@ -12,6 +12,7 @@ import {loadPetRuntime,segmentedProject} from '../../utils/desktopPet/runtime';
 import {shareOrDownloadBlob} from '../../utils/shareExport';
 import {petEvent} from '../../utils/desktopPet/actions';
 import {buildPostcardArtworkSVG,landscapeSlots,portraitFloor,POSTCARDS,renderArchiveStampSVG} from './postcardArt';
+import { useLanguage } from '../../context/LanguageContext';
 
 const ns='http://www.w3.org/2000/svg';
 const fullCard='0 0 880 440';
@@ -96,6 +97,7 @@ export default function PostcardView({card,characters:roster,album,preview,notif
     preview?:boolean;
     notify:(s:string)=>void;
 }){
+  const { t } = useLanguage();
     const [leadId,mateId]=card.c;
     const travelers=useMemo(()=>roster.filter(c=>c.id===leadId||c.id===mateId),[roster,leadId,mateId]);
     const {characters,loading}=usePetLooks(travelers);
@@ -177,24 +179,24 @@ export default function PostcardView({card,characters:roster,album,preview,notif
         try{
             const blob=await postcardPNG(paper);
             const result=await shareOrDownloadBlob({blob,fileName:art!.title+'.png',shareTitle:'旅行明信片'});
-            if(result!=='cancelled'){petEvent('导出明信片');notify(result==='shared'?'明信片已分享':'明信片已下载');}
-        }catch{notify('明信片导出失败，请再试一次');}finally{save(false);}
+            if(result!=='cancelled'){petEvent('导出明信片');notify(result==='shared'?t('auto_b7d69c44'):t('auto_99adaef4'));}
+        }catch{notify(t('auto_f887ec62'));}finally{save(false);}
     }
     if(preview)return <div className="sail-picture" data-ready={ready}>
-        <div ref={host}/>{(failed||!art)&&<p role="status">这张明信片暂时无法绘制</p>}
+        <div ref={host}/>{(failed||!art)&&<p role="status">{t('auto_a44ebda9')}</p>}
     </div>;
     if(album){
         const formatted=date.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
         return <AlbumLeaf {...album} card={card} note={note} names={members.map(c=>c.name||'昔日旅伴').join('、')} date={formatted}
             flipped={flipped} flip={()=>flip(v=>!v)} ready={ready} exporting={saving} download={()=>void exportCard()}>
-            <div ref={host}/>{failed&&<p role="status">这张明信片暂时无法绘制</p>}
+            <div ref={host}/>{failed&&<p role="status">{t('auto_a44ebda9')}</p>}
         </AlbumLeaf>;
     }
     return <article className="pet-postcard" data-card={key}>
-        <div ref={host} hidden={flipped}/>{failed&&<p role="status">这张明信片暂时无法绘制</p>}
+        <div ref={host} hidden={flipped}/>{failed&&<p role="status">{t('auto_a44ebda9')}</p>}
         {flipped&&<p className="pet-card-back">{intro}<br/>{note&&<>{note}<br/></>}随信附上 · {spot.souvenir}</p>}
-        <div className="pet-paper-buttons"><button onClick={()=>flip(!flipped)}>{flipped?'看正面':'翻面'}</button>
-        <button disabled={!ready||saving} onClick={exportCard}>导出 PNG</button>
+        <div className="pet-paper-buttons"><button onClick={()=>flip(!flipped)}>{flipped?t('auto_9c2a81e5'):t('auto_56543c08')}</button>
+        <button disabled={!ready||saving} onClick={exportCard}>{t('auto_af1769df')}</button>
 </div>
     </article>;
 }

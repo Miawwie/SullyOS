@@ -4,6 +4,7 @@ import { Icons } from '../../constants';
 import { AppID, type CharacterProfile, type ScheduleSlot } from '../../types';
 import './OtomeCompanionChrome.css';
 import type { FrameShortcut } from './CompanionHome';
+import { useLanguage } from '../../context/LanguageContext';
 
 type OtomeCompanionChromeProps = {
   shortcut: FrameShortcut;
@@ -30,6 +31,7 @@ const OtomeCompanionChrome: React.FC<OtomeCompanionChromeProps> = ({
   openAllApps,
   onHome,
 }) => {
+  const { t } = useLanguage();
   const dateLabel = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit' })
     .format(new Date())
     .replace('/', '.');
@@ -54,13 +56,13 @@ const OtomeCompanionChrome: React.FC<OtomeCompanionChromeProps> = ({
           <span>DAYBOOK · {dateLabel}</span>
           <strong>{character.name}</strong>
           <small className="otome-day-progress">
-            <span>今天的事件</span>
+            <span>{t('auto_c57e5149')}</span>
             <i aria-hidden><b style={{ width: `${dayProgress}%` }} /></i>
             <em>{dayProgress}%</em>
           </small>
         </button>
-        <button type="button" className="otome-keepsake-balance" onClick={() => openApp(AppID.Bank)} aria-label="打开账户">
-          <span>花笺</span><strong>12,860</strong><i aria-hidden />
+        <button type="button" className="otome-keepsake-balance" onClick={() => openApp(AppID.Bank)} aria-label={t('auto_da556f6e')}>
+          <span>{t('auto_206ea3f6')}</span><strong>12,860</strong><i aria-hidden />
         </button>
       </header>
 
@@ -68,20 +70,20 @@ const OtomeCompanionChrome: React.FC<OtomeCompanionChromeProps> = ({
         <span className="otome-letter-seal" aria-hidden><Icons.SpecialMoments /></span>
         <span className="otome-letter-copy">
           <small>SEASON LETTER</small>
-          <strong>晴庭来信</strong>
-          <em>一段新的回忆已寄达</em>
+          <strong>{t('auto_4033382e')}</strong>
+          <em>{t('auto_70321173')}</em>
         </span>
       </button>
 
-      <div className="otome-stage-toolbar pointer-events-auto" aria-label="桌面工具">
+      <div className="otome-stage-toolbar pointer-events-auto" aria-label={t('auto_bede7cfe')}>
         <button {...appearance.props}>{appearance.icon}<span className="truncate">{appearance.label}</span></button>
         <i aria-hidden />
         <button type="button" onClick={openTouchSettings} className="relative">
-          <HandTap weight="bold" /><span>触摸</span>
+          <HandTap weight="bold" /><span>{t('auto_f542877c')}</span>
         </button>
       </div>
 
-      <aside className="otome-bookmark-rail pointer-events-auto" aria-label="晴庭快捷书签">
+      <aside className="otome-bookmark-rail pointer-events-auto" aria-label={t('auto_26952f96')}>
         {rightBookmarks.map(({ key, label, eyebrow, Icon, testId }, index) => {
           const item = shortcut('rail', key === 'wardrobe' ? openWardrobe : key, label, <Icon />, eyebrow);
           return <button key={key} {...item.props} data-testid={testId} data-companion-wardrobe-trigger={key === 'wardrobe' ? 'true' : undefined}>
@@ -94,12 +96,12 @@ const OtomeCompanionChrome: React.FC<OtomeCompanionChromeProps> = ({
 
       <button type="button" className="otome-episode-ribbon pointer-events-auto" onClick={openCharacterSchedule} data-testid="companion-otome-current-trip">
         <span>CURRENT ROUTE</span>
-        <strong>当前行程 · {currentScheduleSlot?.activity || '尚未安排'}</strong>
-        <small>{currentScheduleSlot ? `${currentScheduleSlot.startTime}${currentScheduleSlot.location ? ` · ${currentScheduleSlot.location}` : ''}` : '打开角色日程'}</small>
+        <strong>当前行程 · {currentScheduleSlot?.activity || t('auto_b60bae39')}</strong>
+        <small>{currentScheduleSlot ? `${currentScheduleSlot.startTime}${currentScheduleSlot.location ? ` · ${currentScheduleSlot.location}` : ''}` : t('auto_098df50a')}</small>
         <Icons.Journal />
       </button>
 
-      <nav data-pet-ledge="" className="otome-book-dock pointer-events-auto" aria-label="晴庭手帐导航">
+      <nav data-pet-ledge="" className="otome-book-dock pointer-events-auto" aria-label={t('auto_c890f315')}>
         <div className="otome-book-dock-items">
           {bottomActions.map(({ key, label, Icon, active }) => {
             const item = shortcut('dock', key === 'home' ? onHome : key, label, <Icon />);
@@ -108,9 +110,9 @@ const OtomeCompanionChrome: React.FC<OtomeCompanionChromeProps> = ({
             </button>;
           })}
         </div>
-        <button type="button" className="otome-menu-pearl" onClick={openAllApps} aria-label="打开全部功能">
+        <button type="button" className="otome-menu-pearl" onClick={openAllApps} aria-label={t('auto_d6df79a7')}>
           <Icons.Settings />
-          <span>菜单</span>
+          <span>{t('auto_70824562')}</span>
         </button>
       </nav>
     </div>

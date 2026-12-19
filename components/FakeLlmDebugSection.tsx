@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowCounterClockwise, ArrowsClockwise, Robot } from '@phosphor-icons/react';
 import { useOS } from '../context/OSContext';
 import { fetchFakeLlmScenarios, isOnFakeLlm, readFakeLlmState, restoreFromFakeLlm, switchToFakeLlm } from '../utils/fakeLlmSwitch';
+import { useLanguage } from '../context/LanguageContext';
 
 const buttonClass = (disabled: boolean) => `flex min-h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-center text-[11px] font-bold leading-tight transition-colors [overflow-wrap:anywhere] [&>svg]:shrink-0 ${
     disabled ? 'bg-white/5 text-white/25' : 'bg-white/10 text-white/75 active:scale-95'
@@ -11,6 +12,7 @@ const hostOf = (url: string) => { try { return new URL(url).host; } catch { retu
 
 /** 调试面板里的「假模型」区。换 API 全部经 utils/fakeLlmSwitch.ts，见 docs/fake-llm.md。 */
 const FakeLlmDebugSection: React.FC = () => {
+  const { t } = useLanguage();
     const { apiConfig, updateApiConfig, characters } = useOS();
     const [state, setState] = useState(() => readFakeLlmState());
     const [url, setUrl] = useState(state.url);
@@ -47,9 +49,7 @@ const FakeLlmDebugSection: React.FC = () => {
     return (
         <div className="py-3">
             <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-white/80">
-                <Robot size={14} weight="bold" />
-                假模型
-                <span className="ml-auto truncate font-mono text-[10px] font-normal text-white/40">
+                <Robot size={14} weight="bold" />{t('auto_5fe2482a')}<span className="ml-auto truncate font-mono text-[10px] font-normal text-white/40">
                     {onFake ? apiConfig.model : `${hostOf(apiConfig.baseUrl)} · ${apiConfig.model}`}
                 </span>
             </div>
@@ -63,7 +63,7 @@ const FakeLlmDebugSection: React.FC = () => {
             <div className="mb-2 flex gap-2">
                 <button type="button" className={buttonClass(busy || !url)} disabled={busy || !url} onClick={() => { void loadScenarios(); }}>
                     <ArrowsClockwise size={13} weight="bold" />
-                    {busy ? '拉取中…' : '拉场景'}
+                    {busy ? t('auto_0ed63abf') : t('auto_7277d554')}
                 </button>
                 {scenarios.length > 0 && (
                     <select
@@ -82,7 +82,7 @@ const FakeLlmDebugSection: React.FC = () => {
                     disabled={!scenario || !url}
                     onClick={() => run(() => switchToFakeLlm(apiConfig, url, scenario, updateApiConfig))}
                 >
-                    换成 {scenario || '假模型'}
+                    换成 {scenario || t('auto_5fe2482a')}
                 </button>
                 {backup && (
                     <button type="button" className={buttonClass(false)} onClick={() => run(() => { restoreFromFakeLlm(updateApiConfig); })}>
@@ -93,7 +93,7 @@ const FakeLlmDebugSection: React.FC = () => {
             </div>
             {ownApi.length > 0 && (
                 <div className="mt-2 text-[11px] leading-relaxed text-amber-200/70">
-                    这些角色用独立 API，不走假模型：{ownApi.slice(0, 3).map(c => c.name).join('、')}{ownApi.length > 3 ? ` 等 ${ownApi.length} 个` : ''}
+                    这些角色用独立 API，不走假模型：{ownApi.slice(0, 3).map(c => c.name).join('、')}{ownApi.length > 3 ? t('auto_353f0818').split('{length}').join(String(ownApi.length)) : ''}
                 </div>
             )}
             {error && <div className="mt-2 text-[11px] leading-relaxed text-red-300/80">{error}</div>}

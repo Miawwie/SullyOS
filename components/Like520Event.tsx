@@ -30,6 +30,7 @@ import {
     Like520CallBResult,
     Like520TucaoKey,
 } from '../utils/like520/prompts';
+import { useLanguage } from '../context/LanguageContext';
 
 // ============================================================
 // 日期判定 / 持久化 key
@@ -154,6 +155,7 @@ export interface CreatorIframeProps {
 const CHAR_CREATOR_URL = (((import.meta as any).env?.BASE_URL ?? '/') + 'like520/character_creator.html').replace(/\/+/g, '/');
 
 export const CreatorIframe: React.FC<CreatorIframeProps> = ({ mode, charName, presets, savedState, isSully, draftKey, title, subtitle, onConfirm, temporary = false }) => {
+  const { t } = useLanguage();
     const iframeRef = useRef<HTMLIFrameElement>(null);
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: !temporary, zIndex: 10010 });
     const requestConfirmRef = useRef(requestConfirm);
@@ -295,7 +297,7 @@ export const CreatorIframe: React.FC<CreatorIframeProps> = ({ mode, charName, pr
                 src={CHAR_CREATOR_URL}
                 onLoad={connectImageExport}
                 allow="web-share"
-                title={mode === 'char' ? '捏 char chibi' : '捏 user chibi'}
+                title={mode === 'char' ? t('auto_3bd26af4') : t('auto_7f6d6a0a')}
                 className="w-full h-full border-0"
                 style={{ background: 'linear-gradient(180deg, #FFF1E6 0%, #FFE4EC 100%)' }}
             />
@@ -1275,6 +1277,7 @@ const WishPaperOverlay: React.FC<{
     userAction: string;
     onDismiss: () => void;
 }> = ({ sceneText, userAction, onDismiss }) => {
+  const { t } = useLanguage();
     const [phase, setPhase] = useState<0 | 1 | 2>(0); // 0:进入 1:展开 2:可读
     useEffect(() => {
         const t1 = setTimeout(() => setPhase(1), 250);
@@ -1317,135 +1320,7 @@ const WishPaperOverlay: React.FC<{
                 transition: 'opacity 0.4s ease-out',
             }}
         >
-            <style>{`
-                @keyframes l520-wish-unfold {
-                    0%   { transform: scale(0.18) rotate(-14deg) translateY(40px); opacity: 0; }
-                    35%  { transform: scale(0.62) rotate(-6deg) translateY(20px); opacity: 1; }
-                    65%  { transform: scale(1.04) rotate(-1deg) translateY(0); }
-                    100% { transform: scale(1) rotate(-1.6deg) translateY(0); opacity: 1; }
-                }
-                @keyframes l520-wish-text-in {
-                    from { opacity: 0; letter-spacing: 8px; filter: blur(4px); }
-                    to   { opacity: 1; letter-spacing: 2.5px; filter: blur(0); }
-                }
-                @keyframes l520-wish-caption-in {
-                    from { opacity: 0; transform: translateY(-6px); }
-                    to   { opacity: 0.85; transform: translateY(0); }
-                }
-                .l520-wish-paper {
-                    position: relative;
-                    width: min(86vw, 380px);
-                    max-height: min(78vh, 540px);
-                    padding: 38px 32px 44px;
-                    background:
-                        linear-gradient(176deg, #fffdf4 0%, #fdf5e0 55%, #f6e9c8 100%);
-                    box-shadow:
-                        0 18px 50px rgba(0,0,0,0.45),
-                        0 4px 12px rgba(122,46,58,0.18),
-                        inset 0 0 0 1px rgba(184,146,63,0.25);
-                    border-radius: 4px;
-                    transform: rotate(-1.6deg);
-                    animation: l520-wish-unfold 0.95s cubic-bezier(0.22, 1.1, 0.36, 1) both;
-                    display: flex;
-                    flex-direction: column;
-                }
-                .l520-wish-scroll {
-                    overflow-y: auto;
-                    overflow-x: hidden;
-                    flex: 1;
-                    min-height: 0;
-                    /* 隐藏 webkit 滚动条 */
-                    scrollbar-width: thin;
-                    scrollbar-color: rgba(184,146,63,0.4) transparent;
-                }
-                .l520-wish-scroll::-webkit-scrollbar { width: 4px; }
-                .l520-wish-scroll::-webkit-scrollbar-thumb { background: rgba(184,146,63,0.35); border-radius: 2px; }
-                /* 四角小金线装饰 */
-                .l520-wish-paper .corner {
-                    position: absolute;
-                    width: 14px; height: 14px;
-                    border: 0.5px solid rgba(184,146,63,0.6);
-                }
-                .l520-wish-paper .corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
-                .l520-wish-paper .corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
-                .l520-wish-paper .corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
-                .l520-wish-paper .corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
-                .l520-wish-eyebrow {
-                    text-align: center;
-                    font-family: 'Cormorant Garamond', serif;
-                    font-style: italic;
-                    font-size: 10px;
-                    letter-spacing: 8px;
-                    color: rgba(122,46,58,0.65);
-                    margin-bottom: 14px;
-                    text-transform: uppercase;
-                }
-                .l520-wish-caption {
-                    font-family: 'Noto Serif SC', serif;
-                    font-size: 11.5px;
-                    color: rgba(92,58,74,0.78);
-                    line-height: 1.9;
-                    text-align: center;
-                    margin-bottom: 18px;
-                    letter-spacing: 0.5px;
-                    opacity: 0;
-                    animation: l520-wish-caption-in 0.5s ease-out 0.7s forwards;
-                }
-                .l520-wish-divider {
-                    text-align: center;
-                    color: rgba(184,146,63,0.6);
-                    font-size: 10px;
-                    letter-spacing: 10px;
-                    margin: 14px 0 18px;
-                }
-                .l520-wish-line {
-                    font-family: 'Noto Serif SC', serif;
-                    font-weight: 500;
-                    font-size: clamp(13px, 4.2vw, 17px);
-                    line-height: 2;
-                    color: #5a2230;
-                    text-align: center;
-                    letter-spacing: 1.6px;
-                    text-indent: 1.6px;
-                    opacity: 0;
-                    animation: l520-wish-text-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1s forwards;
-                    white-space: pre-wrap;
-                    word-break: break-word;
-                    overflow-wrap: break-word;
-                    padding: 0 2px;
-                }
-                .l520-wish-line.long {
-                    font-size: clamp(12px, 3.6vw, 15px);
-                    line-height: 1.85;
-                    letter-spacing: 1.2px;
-                    text-align: left;
-                    text-indent: 2em;
-                }
-                .l520-wish-action {
-                    position: absolute;
-                    top: -32px;
-                    left: 0; right: 0;
-                    text-align: center;
-                    font-family: 'Cormorant Garamond', serif;
-                    font-style: italic;
-                    font-size: 11px;
-                    letter-spacing: 3px;
-                    color: rgba(255,236,212,0.7);
-                    opacity: 0;
-                    animation: l520-wish-caption-in 0.6s ease-out 0.4s forwards;
-                }
-                .l520-wish-hint {
-                    text-align: center;
-                    margin-top: 22px;
-                    font-family: 'Cormorant Garamond', serif;
-                    font-style: italic;
-                    font-size: 10px;
-                    letter-spacing: 4px;
-                    color: rgba(122,46,58,0.5);
-                    opacity: 0;
-                    animation: l520-wish-caption-in 0.5s ease-out 2.3s forwards;
-                }
-            `}</style>
+            <style>{t('auto_a0db2e0a')}</style>
             <div className="l520-wish-paper" onClick={(e) => e.stopPropagation()}>
                 <span className="corner tl" />
                 <span className="corner tr" />
@@ -1458,9 +1333,7 @@ const WishPaperOverlay: React.FC<{
                     <div className="l520-wish-divider">❦ ⸙ ❦</div>
                     <div className={`l520-wish-line ${wishLine.length > 36 ? 'long' : ''}`}>{wishLine}</div>
                 </div>
-                <div className="l520-wish-hint" onClick={onDismiss} style={{ cursor: 'pointer' }}>
-                    — 轻 触 任 意 处 继 续 —
-                </div>
+                <div className="l520-wish-hint" onClick={onDismiss} style={{ cursor: 'pointer' }}>{t('auto_4c2a7128')}</div>
             </div>
         </div>
     );
@@ -1471,6 +1344,7 @@ const WishPaperOverlay: React.FC<{
 // ============================================================
 
 const EyesOpeningOverlay: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { t } = useLanguage();
     const [phase, setPhase] = useState<0 | 1 | 2 | 3>(0); // 0:全黑 1:微微一缝 2:渐开 3:淡出
     const onDoneRef = useRef(onDone);
     onDoneRef.current = onDone;
@@ -1539,9 +1413,9 @@ const EyesOpeningOverlay: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                 textAlign: 'center',
                 lineHeight: 2,
             }}>
-                <div style={{ fontSize: 10, letterSpacing: 10, marginBottom: 6 }}>—— 慢慢 ——</div>
+                <div style={{ fontSize: 10, letterSpacing: 10, marginBottom: 6 }}>{t('auto_abea8d83')}</div>
                 <div>睁&nbsp;开&nbsp;眼&nbsp;睛</div>
-                <div style={{ fontSize: 10, letterSpacing: 4, marginTop: 12, opacity: 0.6 }}>（点击跳过）</div>
+                <div style={{ fontSize: 10, letterSpacing: 4, marginTop: 12, opacity: 0.6 }}>{t('auto_ecd85202')}</div>
             </div>
         </div>
     );
@@ -1552,6 +1426,7 @@ const EyesOpeningOverlay: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 // ============================================================
 
 const EyesClosingOverlay: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { t } = useLanguage();
     // 0: 透明 — 让 DoneView 还看得见
     // 1: 朦胧光晕渐起、眼睑开始合拢
     // 2: 眼睑几乎合上
@@ -1627,7 +1502,7 @@ const EyesClosingOverlay: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                 lineHeight: 2,
                 pointerEvents: 'none',
             }}>
-                <div style={{ fontSize: 10, letterSpacing: 10, marginBottom: 6 }}>—— 慢慢 ——</div>
+                <div style={{ fontSize: 10, letterSpacing: 10, marginBottom: 6 }}>{t('auto_abea8d83')}</div>
                 <div>闭&nbsp;上&nbsp;眼&nbsp;睛</div>
                 <div style={{ fontSize: 9, letterSpacing: 4, marginTop: 14, opacity: 0.55 }}>see you ~</div>
             </div>
@@ -1672,6 +1547,7 @@ interface Y520SceneProps {
 }
 
 const Y520Scene: React.FC<Y520SceneProps> = ({ callA, charName, charAvatar, charChibiUrl, onTucaoSelected, onComplete, initialChosenTucao }) => {
+  const { t } = useLanguage();
     const isReplay = !!initialChosenTucao;
     const [stage, setStage] = useState<Y520Stage>(isReplay ? 'opening' : 'eyes_opening');
     const [queue, setQueue] = useState<string[]>(callA.opening);
@@ -1905,7 +1781,7 @@ const Y520Scene: React.FC<Y520SceneProps> = ({ callA, charName, charAvatar, char
                 <div className="l520-header-row">
                     <div className="l520-occasion">
                         <span className="num">520</span>
-                        <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: 11, letterSpacing: 2 }}>限定典藏</span>
+                        <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: 11, letterSpacing: 2 }}>{t('auto_a1f2107d')}</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <div className="l520-charpill">
@@ -2052,7 +1928,7 @@ const Y520Scene: React.FC<Y520SceneProps> = ({ callA, charName, charAvatar, char
             {/* Centered choice overlays */}
             {stage === 'tucao_choose' && (
                 <OrnateChoice
-                    title="今日，你的反应是"
+                    title={t('auto_a816e3a9')}
                     sub="— Choose Thy Reaction —"
                     options={TUCAO_OPTIONS.map(o => ({ key: o.key, label: `「${o.label}」` }))}
                     onPick={(k) => pickTucao(k as Like520TucaoKey)}
@@ -2060,7 +1936,7 @@ const Y520Scene: React.FC<Y520SceneProps> = ({ callA, charName, charAvatar, char
             )}
             {stage === 'anchor_action_choose' && activeAnchor && (
                 <OrnateChoice
-                    title={`你 要 ${activeAnchor.item_label}`}
+                    title={t('auto_bd4caeed').split('{item_label}').join(String(activeAnchor.item_label))}
                     sub="— Choose Thy Gesture —"
                     options={activeAnchor.user_action_options.map((label, i) => ({ key: String(i), label }))}
                     onPick={(k) => pickUserAction(activeAnchor.user_action_options[Number(k)])}
@@ -2068,7 +1944,7 @@ const Y520Scene: React.FC<Y520SceneProps> = ({ callA, charName, charAvatar, char
             )}
             {stage === 'self_reveal_choose' && (
                 <OrnateChoice
-                    title="你 的 反 应"
+                    title={t('auto_7259b687')}
                     sub="— Choose Thy Awakening —"
                     options={SELF_REVEAL_OPTIONS}
                     onPick={pickSelfReveal}
@@ -2120,6 +1996,7 @@ const WakeUpView: React.FC<{
     charName: string;
     onComplete: () => void;
 }> = ({ lines, charName, onComplete }) => {
+  const { t } = useLanguage();
     const [stage, setStage] = useState<'dim' | 'awakening' | 'dialog'>('dim');
     const [idx, setIdx] = useState(0);
 
@@ -2174,9 +2051,7 @@ const WakeUpView: React.FC<{
                         animation: 'l520-wake-text-in 2.2s ease-out both',
                         pointerEvents: 'none',
                     }}
-                >
-                    醒 · 来
-                </div>
+                >{t('auto_d4688401')}</div>
             )}
 
             {/* dialog 阶段：完整装饰 + 对白 */}
@@ -2357,6 +2232,7 @@ const EndingScreen: React.FC<{
     userChibi: string;
     onNext: () => void;
 }> = ({ title, description, charChibi, userChibi, onNext }) => {
+  const { t } = useLanguage();
     const [step, setStep] = useState(0);
 
     useEffect(() => {
@@ -2393,9 +2269,7 @@ const EndingScreen: React.FC<{
                 <button
                     onClick={onNext}
                     className="mt-10 px-8 py-2.5 rounded-full bg-white/15 backdrop-blur text-white text-sm tracking-widest border border-white/30 active:scale-95 transition-transform animate-fade-in"
-                >
-                    继 续
-                </button>
+                >{t('auto_9170b58b')}</button>
             )}
         </div>
     );
@@ -2405,10 +2279,12 @@ const EndingScreen: React.FC<{
 // 信
 // ============================================================
 
-const ExitButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+const ExitButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
+  const { t } = useLanguage();
+  return (
     <button
         onClick={onClick}
-        title="关闭"
+        title={t('auto_6c14bd7f')}
         style={{
             position: 'absolute', top: 'calc(10px + var(--chrome-top))', right: 10, zIndex: 50,
             width: 30, height: 30, borderRadius: '50%',
@@ -2424,8 +2300,10 @@ const ExitButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
         }}
     >✕</button>
 );
+};
 
 const LetterView: React.FC<{ text: string; onNext: () => void; onClose: () => void; charName: string; userName: string }> = ({ text, onNext, onClose, charName, userName }) => {
+  const { t } = useLanguage();
     const letterRef = useRef<HTMLDivElement>(null);
     const saveAreaRef = useRef<HTMLDivElement>(null);
     const [saving, setSaving] = useState(false);
@@ -2481,7 +2359,7 @@ const LetterView: React.FC<{ text: string; onNext: () => void; onClose: () => vo
                         <span className="lp-tl" />
                         <span className="lp-tr" />
                         <div className="l520-letter-header">
-                            <div className="l520-letter-eyebrow">致 · 我的</div>
+                            <div className="l520-letter-eyebrow">{t('auto_c3c9f5da')}</div>
                             <div className="l520-letter-title">{userName}</div>
                             <div className="l520-letter-divider">❦ ⸙ ❦</div>
                         </div>
@@ -2529,7 +2407,7 @@ const LetterView: React.FC<{ text: string; onNext: () => void; onClose: () => vo
                             boxShadow: '0 3px 8px rgba(157,107,120,0.12)',
                         }}
                     >
-                        {saving ? '⏳ 出件中…' : '存 为 图 片'}
+                        {saving ? t('auto_7a749304') : t('auto_60f9a525')}
                     </button>
                     <button className="l520-letter-accept" onClick={onNext} style={{ margin: 0 }}>收&nbsp;下</button>
                 </div>
@@ -2624,6 +2502,7 @@ const PuzzleView: React.FC<{
     onDone: () => void;
     onClose: () => void;
 }> = ({ charChibi, userChibi, title, onDone, onClose }) => {
+  const { t } = useLanguage();
     const [photoUrl, setPhotoUrl] = useState<string | null>(null);
     const [composing, setComposing] = useState(true);
     useEffect(() => {
@@ -2640,24 +2519,24 @@ const PuzzleView: React.FC<{
             <AmbientLayer />
             <ExitButton onClick={onClose} />
             <div style={{ flex: 1, overflowY: 'auto', padding: 'calc(24px + var(--chrome-top)) 16px calc(24px + var(--safe-bottom))', position: 'relative', zIndex: 5, display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: 420, margin: '0 auto' }}>
-                <div style={{ color: '#7a2e3a', fontFamily: "'Noto Serif SC', serif", fontSize: 13, letterSpacing: 5, marginBottom: 4 }}>♥ 拼 图 卡 片 ♥</div>
+                <div style={{ color: '#7a2e3a', fontFamily: "'Noto Serif SC', serif", fontSize: 13, letterSpacing: 5, marginBottom: 4 }}>{t('auto_ba3c79ca')}</div>
                 <div style={{ color: '#9D7585', fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic', fontSize: 11, letterSpacing: 3, marginBottom: 14 }}>{title}</div>
                 {photoUrl ? (
                     <img
                         src={photoUrl}
-                        alt="合照"
+                        alt={t('auto_c5ad2d55')}
                         draggable={false}
                         style={{ width: '100%', display: 'block', borderRadius: 16, boxShadow: '0 12px 32px rgba(199, 97, 130, 0.22), 0 0 0 1px rgba(184, 146, 63, 0.4)' }}
                     />
                 ) : (
-                    <div style={{ width: '100%', aspectRatio: '1200 / 780', borderRadius: 16, background: 'linear-gradient(180deg, #FFE0E8, #FFD3DC)', display: 'grid', placeItems: 'center', color: '#9D7585', fontSize: 11, letterSpacing: 4 }}>{composing ? '正在合成…' : '合成失败'}</div>
+                    <div style={{ width: '100%', aspectRatio: '1200 / 780', borderRadius: 16, background: 'linear-gradient(180deg, #FFE0E8, #FFD3DC)', display: 'grid', placeItems: 'center', color: '#9D7585', fontSize: 11, letterSpacing: 4 }}>{composing ? t('auto_805d7533') : t('auto_3be03f53')}</div>
                 )}
-                <div style={{ color: '#9D7585', fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic', fontSize: 10.5, letterSpacing: 2, marginTop: 6 }}>长按图片保存到相册</div>
-                <div style={{ color: '#5C3A4A', fontStyle: 'italic', fontSize: 13, marginTop: 14, textAlign: 'center' }}>「这很像我们耶。」</div>
+                <div style={{ color: '#9D7585', fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic', fontSize: 10.5, letterSpacing: 2, marginTop: 6 }}>{t('auto_8d51ff1d')}</div>
+                <div style={{ color: '#5C3A4A', fontStyle: 'italic', fontSize: 13, marginTop: 14, textAlign: 'center' }}>{t('auto_d09d8376')}</div>
                 <button
                     onClick={onDone}
                     style={{ marginTop: 22, padding: '11px 32px', borderRadius: 9999, background: 'linear-gradient(90deg, #FFB6C8, #F18AAA)', color: '#fff', fontWeight: 700, border: 'none', boxShadow: '0 6px 14px rgba(199,97,130,0.35)', cursor: 'pointer' }}
-                >完成 ♥</button>
+                >{t('auto_173e139f')}</button>
             </div>
         </div>
     );
@@ -2675,6 +2554,7 @@ const DoneView: React.FC<{
     userChibi?: string;
     onClose: () => void;
 }> = ({ charName, charAvatar, userName, charChibi, userChibi, onClose }) => {
+  const { t } = useLanguage();
     const [heartsKey] = useState(() => Date.now());
     const [closing, setClosing] = useState(false);
     const handleSlowExit = () => {
@@ -2768,7 +2648,7 @@ const DoneView: React.FC<{
                     letterSpacing: 4,
                     textIndent: 4,
                     marginBottom: 14,
-                }}>感觉做了一场不错的梦</h2>
+                }}>{t('auto_8463dee7')}</h2>
 
                 {/* 寄语 */}
                 <div style={{
@@ -2789,11 +2669,7 @@ const DoneView: React.FC<{
                         textAlign: 'center',
                         margin: 0,
                         letterSpacing: 0.5,
-                    }}>
-                        醒过来之后，<br />
-                        身上还带着一点 TA 的温度。<br />
-                        ——好像 TA 还在看着。
-                    </p>
+                    }}>{t('auto_4f2d96c9')}<br />{t('auto_cb1aa45d')}<br />{t('auto_fc869264')}</p>
                 </div>
 
                 <div style={{ fontSize: 9, letterSpacing: 10, color: '#C76182', marginBottom: 22, opacity: 0.75 }}>
@@ -2816,11 +2692,9 @@ const DoneView: React.FC<{
                         letterSpacing: 4,
                         textIndent: 4,
                     }}
-                >回到日常</button>
+                >{t('auto_f62664f9')}</button>
 
-                <div style={{ marginTop: 10, fontSize: 10, color: '#9D7585', letterSpacing: 1 }}>
-                    TA 一直在的 ♥
-                </div>
+                <div style={{ marginTop: 10, fontSize: 10, color: '#9D7585', letterSpacing: 1 }}>{t('auto_9806f888')}</div>
             </div>
         </div>
     );
@@ -2830,12 +2704,15 @@ const DoneView: React.FC<{
 // Loading 视图
 // ============================================================
 
-const LoadingView: React.FC<{ hint?: string }> = ({ hint }) => (
+const LoadingView: React.FC<{ hint?: string }> = ({ hint }) => {
+  const { t } = useLanguage();
+  return (
     <div className="flex flex-col items-center justify-center min-h-full px-6 py-12 max-w-md mx-auto">
         <div className="text-2xl mb-4 animate-pulse">♥</div>
-        <div className="text-[#9D7585] text-xs tracking-widest">{hint ?? '正在准备这个下午…'}</div>
+        <div className="text-[#9D7585] text-xs tracking-widest">{hint ?? t('auto_71ac8421')}</div>
     </div>
 );
+};
 
 // ============================================================
 // 「珍重」BGM — 4 组按 phase 切换，开局各抽一条预加载，crossfade
@@ -3047,6 +2924,7 @@ const HAS_BGM = Object.values(LIKE520_BGM_GROUPS).some(arr => arr && arr.length 
 const BGM_HINT_DISMISSED_KEY = 'sullyos_like520_bgm_hint_dismissed';
 
 const BGMToggle: React.FC = () => {
+  const { t } = useLanguage();
     const ctx = React.useContext(BGMContext);
     const [hintVisible, setHintVisible] = useState<boolean>(() => {
         try {
@@ -3077,7 +2955,7 @@ const BGMToggle: React.FC = () => {
         <div style={{ position: 'relative', display: 'inline-block' }}>
             <button
                 onClick={handleClick}
-                title={muted ? '播放 BGM' : '静音'}
+                title={muted ? t('auto_c98e3317') : t('auto_afdbd1dd')}
                 style={{
                     background: muted
                         ? 'linear-gradient(180deg, rgba(255,248,236,0.95), rgba(245,234,212,0.85))'
@@ -3135,9 +3013,7 @@ const BGMToggle: React.FC = () => {
                             animation: 'l520-bgm-tip-in 5.5s ease-in-out forwards',
                             pointerEvents: 'none',
                         }}
-                    >
-                        ♪ 这里有音乐 · 嫌吵就点 ↑
-                    </div>
+                    >{t('auto_157d6b37')}</div>
                 </>
             )}
         </div>
@@ -3156,6 +3032,7 @@ interface SessionProps {
 type SessionMode = 'fresh' | 'replay' | 'skip-to-letter';
 
 export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
+  const { t } = useLanguage();
     const { characters, userProfile, apiConfig, updateCharacter, addToast } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true, zIndex: 10010 });
     const char = characters.find(c => c.id === charId);
@@ -3360,7 +3237,7 @@ export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
     if (!char) {
         return (
             <div className="fixed inset-0 z-[9997] flex items-center justify-center bg-[#FFF1E6]">
-                <div className="text-[#9D7585]">角色不存在</div>
+                <div className="text-[#9D7585]">{t('auto_3b434ed5')}</div>
             </div>
         );
     }
@@ -3370,9 +3247,7 @@ export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
             <div className="fixed inset-0 z-[9997] flex flex-col items-center justify-center bg-[#FFF1E6] px-8">
                 <div className="text-[#C76182] mb-3">⚠</div>
                 <div className="text-[#5C3A4A] text-sm text-center mb-6">{errorMsg}</div>
-                <button onClick={onClose} className="px-7 py-2.5 rounded-full bg-white text-[#C76182] text-sm font-bold border border-[#FFB6C8] active:scale-95 transition-transform">
-                    关闭
-                </button>
+                <button onClick={onClose} className="px-7 py-2.5 rounded-full bg-white text-[#C76182] text-sm font-bold border border-[#FFB6C8] active:scale-95 transition-transform">{t('auto_6c14bd7f')}</button>
             </div>
         );
     }
@@ -3412,20 +3287,20 @@ export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
                             <span className="cc-tr" />
                             <div className="l520-choice-head">
                                 <div className="ornament">❦ ⸙ ❦</div>
-                                <h3>这个下午已经度过过</h3>
+                                <h3>{t('auto_3153d254')}</h3>
                                 <div className="sub">— Your Treasured Moment —</div>
                             </div>
                             <button className="l520-choice-row" onClick={() => void pickMode('replay')}>
                                 <span className="num">I</span>
-                                <span className="text">重 看 — 把那个下午再过一遍</span>
+                                <span className="text">{t('auto_6c2abc60')}</span>
                             </button>
                             <button className="l520-choice-row" onClick={() => void pickMode('skip-to-letter')}>
                                 <span className="num">II</span>
-                                <span className="text">看 信 — 直接打开 TA 写的信</span>
+                                <span className="text">{t('auto_be4e5ce0')}</span>
                             </button>
                             <button className="l520-choice-row" onClick={() => void pickMode('fresh')}>
                                 <span className="num">III</span>
-                                <span className="text">重 来 — 清掉记录，重新做一次</span>
+                                <span className="text">{t('auto_7af47d8a')}</span>
                             </button>
                             <button
                                 onClick={onClose}
@@ -3442,9 +3317,7 @@ export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
                                     letterSpacing: 2,
                                     cursor: 'pointer',
                                 }}
-                            >
-                                — 关 闭 —
-                            </button>
+                            >{t('auto_ef699119')}</button>
                         </div>
                     </div>
                 </div>
@@ -3459,23 +3332,16 @@ export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
             {phase === 'intro' && (
                 <div className="flex flex-col items-center justify-center min-h-full px-8 py-16 max-w-md mx-auto">
                     <div className="text-[10px] tracking-[8px] text-[#C76182] mb-3">5 · 2 · 0</div>
-                    <div className="text-[#C76182] text-xl font-bold mb-1 tracking-widest">特别活动</div>
-                    <div className="text-[#5C3A4A] text-lg leading-relaxed text-center my-8">
-                        如果<span className="mx-1 text-[#C76182]">{char.name}</span>变得小小的，<br />
-                        那TA会是——？
-                    </div>
+                    <div className="text-[#C76182] text-xl font-bold mb-1 tracking-widest">{t('auto_cd86a085')}</div>
+                    <div className="text-[#5C3A4A] text-lg leading-relaxed text-center my-8">{t('auto_24a9af6f')}<span className="mx-1 text-[#C76182]">{char.name}</span>{t('auto_fa12fd64')}<br />{t('auto_83441a3a')}</div>
                     <button
                         onClick={() => { startCallA(); setPhase('char_creator'); }}
                         className="mt-6 px-10 py-3 rounded-full bg-gradient-to-r from-[#FFB6C8] to-[#F18AAA] text-white font-bold shadow-lg active:scale-95 transition-transform"
-                    >
-                        开始装扮 ♥
-                    </button>
+                    >{t('auto_f574d199')}</button>
                     <button
                         onClick={onClose}
                         className="mt-4 text-xs text-[#9D7585]"
-                    >
-                        以后再说
-                    </button>
+                    >{t('auto_6aa652cc')}</button>
                 </div>
             )}
 
@@ -3496,7 +3362,7 @@ export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
                 </div>
             )}
 
-            {phase === 'loading_a' && <LoadingView hint="TA 在准备这个下午…" />}
+            {phase === 'loading_a' && <LoadingView hint={t('auto_e61b0e94')} />}
 
             {phase === 'yangcheng' && callA && charChibi && (
                 <Y520Scene
@@ -3553,7 +3419,7 @@ export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
                 />
             )}
 
-            {phase === 'loading_b' && <LoadingView hint="醒过来之前…" />}
+            {phase === 'loading_b' && <LoadingView hint={t('auto_710b511a')} />}
 
             {phase === 'wake_up' && callB && (
                 <WakeUpView
@@ -3607,6 +3473,7 @@ export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
 
 // 520 弹窗内嵌的 API 配置面板 —— 配完直接传送进活动，不再绕去设置 App
 const Like520InlineApiSetup: React.FC<{ onDone: () => void; onBack: () => void }> = ({ onDone, onBack }) => {
+  const { t } = useLanguage();
     const { apiConfig, updateApiConfig } = useOS();
 
     return (
@@ -3615,8 +3482,8 @@ const Like520InlineApiSetup: React.FC<{ onDone: () => void; onBack: () => void }
             <div className="relative w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl border border-pink-200/50 overflow-hidden animate-slide-up max-h-[85vh] flex flex-col">
                 <div className="px-6 pt-6 pb-2 text-center shrink-0">
                     <div className="text-2xl mb-1">🔧</div>
-                    <h3 className="text-lg font-bold text-slate-800">API 配置</h3>
-                    <p className="text-[11px] text-slate-400 mt-1">配置完成后即可前往今天的特别活动</p>
+                    <h3 className="text-lg font-bold text-slate-800">{t('auto_64f968b0')}</h3>
+                    <p className="text-[11px] text-slate-400 mt-1">{t('auto_2aba040e')}</p>
                 </div>
 
                 <div className="px-6 py-4 overflow-y-auto no-scrollbar flex-1">
@@ -3628,19 +3495,15 @@ const Like520InlineApiSetup: React.FC<{ onDone: () => void; onBack: () => void }
                             onCommit={(next) => {
                                 if (next) updateApiConfig(next);
                             }}
-                            helperText="此处直接修改全局主对话 API，自动保存生效。"
+                            helperText={t('auto_2181443a')}
                             meta={{ appId: 'event', appName: '节日活动' }}
                         />
                     </div>
                 </div>
 
                 <div className="px-6 pb-6 pt-2 flex gap-3 shrink-0">
-                    <button onClick={onBack} className="flex-1 py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl active:scale-95 transition-transform text-sm">
-                        返回
-                    </button>
-                    <button onClick={onDone} className="flex-1 py-3 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold rounded-2xl shadow-lg shadow-pink-200 active:scale-95 transition-transform text-sm">
-                        前往活动 ♥
-                    </button>
+                    <button onClick={onBack} className="flex-1 py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl active:scale-95 transition-transform text-sm">{t('back')}</button>
+                    <button onClick={onDone} className="flex-1 py-3 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold rounded-2xl shadow-lg shadow-pink-200 active:scale-95 transition-transform text-sm">{t('auto_35071f91')}</button>
                 </div>
             </div>
         </div>
@@ -3653,6 +3516,7 @@ interface Like520ControllerProps {
 }
 
 export const Like520Controller: React.FC<Like520ControllerProps> = ({ onClose, initialCharId }) => {
+  const { t } = useLanguage();
     const { characters } = useOS();
     const [stage, setStage] = useState<'popup' | 'api' | 'select' | 'session'>(initialCharId ? 'session' : 'popup');
     const [charId, setCharId] = useState<string>(initialCharId || '');
@@ -3719,8 +3583,8 @@ export const Like520Controller: React.FC<Like520ControllerProps> = ({ onClose, i
                         <p className="text-[12px] text-slate-500 mt-3 leading-relaxed whitespace-pre-line">{popupBody}</p>
                         <p className="text-[10px] text-slate-400 mt-3 leading-relaxed">
                             {defaultChar && !isSullyDefault
-                                ? '（想换个 TA？桌面「特别时光」里所有 TA 都在）'
-                                : '（这条提醒只会出现一次，活动随时可以在桌面「特别时光」里找到）'}
+                                ? t('auto_ee143495')
+                                : t('auto_623ecb50')}
                         </p>
                     </div>
 
@@ -3737,16 +3601,12 @@ export const Like520Controller: React.FC<Like520ControllerProps> = ({ onClose, i
                         <button
                             onClick={goToApi}
                             className="w-full py-3 bg-pink-50 text-pink-500 font-semibold rounded-2xl text-sm active:scale-95 transition-transform"
-                        >
-                            API 配置
-                        </button>
+                        >{t('auto_64f968b0')}</button>
 
                         <button
                             onClick={dismiss}
                             className="w-full py-2 text-slate-400 text-xs"
-                        >
-                            不感兴趣
-                        </button>
+                        >{t('auto_a990dea3')}</button>
                     </div>
                 </div>
             </div>
@@ -3776,12 +3636,12 @@ export const Like520Controller: React.FC<Like520ControllerProps> = ({ onClose, i
                 <div className="absolute inset-0 bg-black/40 backdrop-blur" onClick={onClose} />
                 <div className="relative w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-2xl border border-white/40 overflow-hidden max-h-[80vh] flex flex-col">
                     <div className="px-6 pt-6 pb-3 text-center shrink-0">
-                        <h3 className="text-lg font-bold text-[#5C3A4A]">选一个 TA</h3>
-                        <p className="text-[11px] text-[#9D7585] mt-1">一起度过这个下午</p>
+                        <h3 className="text-lg font-bold text-[#5C3A4A]">{t('auto_71efc93e')}</h3>
+                        <p className="text-[11px] text-[#9D7585] mt-1">{t('auto_aed45dc3')}</p>
                     </div>
                     <div className="px-4 pb-4 overflow-y-auto flex-1">
                         {characters.length === 0 ? (
-                            <div className="text-center text-sm text-[#9D7585] py-8">还没有角色呢</div>
+                            <div className="text-center text-sm text-[#9D7585] py-8">{t('auto_a024a19c')}</div>
                         ) : (
                             <div className="grid grid-cols-2 gap-3">
                                 {characters.map(c => (

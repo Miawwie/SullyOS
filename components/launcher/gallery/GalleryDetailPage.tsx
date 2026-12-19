@@ -7,6 +7,7 @@ import type { WidgetSize } from '../../../utils/launcherWidgetKinds';
 import type { GalleryApp, GalleryPage, LauncherCellMetrics } from '../../../utils/launcherWidgetGallery';
 import { GalleryAppIcon } from './GalleryAppIcon';
 import { WallpaperLayer, WidgetPreview, useElementSize } from './WidgetPreview';
+import { useLanguage } from '../../../context/LanguageContext';
 
 /** 预览离壁纸底子边缘留的空 */
 const PREVIEW_INSET = 20;
@@ -21,10 +22,11 @@ export function GalleryHeader({ title, icon, onBack, onClose }: {
     onBack?: () => void;
     onClose: () => void;
 }) {
+  const { t } = useLanguage();
     return (
         <div className={`shrink-0 flex items-center gap-1 pt-1 pb-1 ${onBack ? 'px-2' : 'pl-5 pr-2'}`}>
             {onBack && (
-                <button type="button" aria-label="返回" onClick={onBack} className="w-11 h-11 flex items-center justify-center rounded-full active:opacity-60">
+                <button type="button" aria-label={t('back')} onClick={onBack} className="w-11 h-11 flex items-center justify-center rounded-full active:opacity-60">
                     <CaretLeft className="w-[22px] h-[22px]" weight="bold" />
                 </button>
             )}
@@ -36,8 +38,9 @@ export function GalleryHeader({ title, icon, onBack, onClose }: {
 }
 
 export function GalleryCloseButton({ onClose }: { onClose: () => void }) {
+  const { t } = useLanguage();
     return (
-        <button type="button" aria-label="关闭组件库" onClick={onClose} className="w-11 h-11 shrink-0 flex items-center justify-center active:opacity-60">
+        <button type="button" aria-label={t('auto_34ad1f1c')} onClick={onClose} className="w-11 h-11 shrink-0 flex items-center justify-center active:opacity-60">
             <span className="w-[30px] h-[30px] rounded-full flex items-center justify-center bg-[color:var(--wg-fill)] text-[color:var(--wg-muted)]">
                 <X className="w-[15px] h-[15px]" weight="bold" />
             </span>
@@ -54,6 +57,7 @@ export function GalleryDetailPage({ app, pages, initialIndex, metrics, onAdd, on
     onBack: () => void;
     onClose: () => void;
 }) {
+  const { t } = useLanguage();
     const [index, setIndex] = useState(initialIndex);
     const pagerRef = useRef<HTMLDivElement>(null);
     const area = useElementSize(pagerRef);
@@ -110,12 +114,12 @@ export function GalleryDetailPage({ app, pages, initialIndex, metrics, onAdd, on
                 </div>
                 {/* 鼠标用户没法横滑，给两个翻页按钮 */}
                 {index > 0 && (
-                    <button type="button" aria-label="上一个尺寸" onClick={() => goTo(index - 1)} className={`${PAGE_BUTTON} left-0`}>
+                    <button type="button" aria-label={t('auto_103af1f4')} onClick={() => goTo(index - 1)} className={`${PAGE_BUTTON} left-0`}>
                         <span className={PAGE_BUTTON_DOT}><CaretLeft className="w-4 h-4" weight="bold" /></span>
                     </button>
                 )}
                 {index < pages.length - 1 && (
-                    <button type="button" aria-label="下一个尺寸" onClick={() => goTo(index + 1)} className={`${PAGE_BUTTON} right-0`}>
+                    <button type="button" aria-label={t('auto_4f97d06a')} onClick={() => goTo(index + 1)} className={`${PAGE_BUTTON} right-0`}>
                         <span className={PAGE_BUTTON_DOT}><CaretRight className="w-4 h-4" weight="bold" /></span>
                     </button>
                 )}
@@ -132,9 +136,7 @@ export function GalleryDetailPage({ app, pages, initialIndex, metrics, onAdd, on
                     onClick={() => { onAdd(current.def.kind, current.size); onClose(); }}
                     className="w-full min-h-[50px] rounded-full flex items-center justify-center gap-1.5 bg-[color:var(--wg-accent)] text-white text-[17px] font-semibold active:scale-[0.98] transition-transform"
                 >
-                    <Plus className="w-[18px] h-[18px]" weight="bold" />
-                    添加组件
-                </button>
+                    <Plus className="w-[18px] h-[18px]" weight="bold" />{t('auto_aecbef4f')}</button>
             </div>
         </div>
     );

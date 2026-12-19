@@ -10,8 +10,10 @@ import { useOS } from '../../context/OSContext';
 import { sortCharacterGroups, filterCharactersByGroup, GROUP_FILTER_UNGROUPED } from './CharacterGroupFilter';
 import TokenImg from '../os/TokenImg';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function CharacterLinkActions({ onCreate }: { onCreate: () => void }) {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const [chat, setChat] = useState(false), [memory, setMemory] = useState(false), [remove, setRemove] = useState(false);
     const { addToast } = useOS();
@@ -45,44 +47,43 @@ export default function CharacterLinkActions({ onCreate }: { onCreate: () => voi
                 trackEvent('跨用户来源角色删除失败');
                 await requestConfirm({ title: '复制成功，来源未删除', message: '来源角色删除未完成，源角色已保留。请勿重复复制；可稍后在来源用户中删除角色。', confirmText: '知道了', variant: 'warning' });
             }
-            addToast('角色已载入', 'success');
+            addToast(t('auto_9c4f7948'), 'success');
             window.location.reload();
         } catch (e) {
             trackEvent('跨用户角色载入失败');
-            setError(e instanceof MissingCompanionRecordingsError ? e : e instanceof Error ? e.message : '继承失败');
+            setError(e instanceof MissingCompanionRecordingsError ? e : e instanceof Error ? e.message : t('auto_62f78e38'));
         } finally {
             setBusy(false);
         }
     };
     return <>{confirmDialog}<div className="shrink-0"><button onClick={onCreate} className="w-full py-4 rounded-3xl border border-dashed border-primary/35 text-primary/70 text-sm bg-white/50 hover:bg-white transition-colors flex items-center justify-center gap-2">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>新建链接
-    </button>
-        {spaces.length > 0 && <div className="text-center mt-1"><button onClick={() => { setChat(false); setMemory(false); setRemove(false); setOpen(true); trackEvent('打开跨用户角色载入'); }} className="px-3 py-2 text-xs text-primary/70 hover:text-primary transition-colors">从其他用户载入角色</button></div>}
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>{t('auto_5d017e99')}</button>
+        {spaces.length > 0 && <div className="text-center mt-1"><button onClick={() => { setChat(false); setMemory(false); setRemove(false); setOpen(true); trackEvent('打开跨用户角色载入'); }} className="px-3 py-2 text-xs text-primary/70 hover:text-primary transition-colors">{t('auto_fe015590')}</button></div>}
         </div>
-        {open && <div role="dialog" aria-modal="true" aria-label="从其他用户继承角色" className="fixed inset-0 z-[200] bg-black/40 flex items-center justify-center p-5">
+        {open && <div role="dialog" aria-modal="true" aria-label={t('auto_ad9d40c8')} className="fixed inset-0 z-[200] bg-black/40 flex items-center justify-center p-5">
             <div className="w-full max-w-md bg-white rounded-2xl p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-                <h2 className="font-bold">从其他用户继承角色</h2>
-                <p className="text-xs text-slate-500 leading-relaxed">复制设定、外观及语音等配置，素材共用。可选携带私聊记录和记忆，不复制群聊。复制后的主动消息默认关闭。</p>
-                <select aria-label="来源用户" disabled={busy} value={source} onChange={e => { setSource(e.target.value); setSelected([]); setChars([]); setLoading(true); }} className="w-full p-2 border rounded-xl">{spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
-                {loading && <p className="text-sm text-slate-400">正在读取角色…</p>}
-                {!loading && chars.length > 0 && <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" disabled={busy} checked={selected.length === chars.length} ref={el => { if (el) el.indeterminate = selected.length > 0 && selected.length < chars.length; }} onChange={e => toggle(chars.map(c => c.id), e.target.checked)} />全部选择 <span className="ml-auto text-xs text-slate-400">已选 {selected.length} / {chars.length}</span></label>}
+                <h2 className="font-bold">{t('auto_ad9d40c8')}</h2>
+                <p className="text-xs text-slate-500 leading-relaxed">{t('auto_460a1f4a')}</p>
+                <select aria-label={t('auto_2999af2d')} disabled={busy} value={source} onChange={e => { setSource(e.target.value); setSelected([]); setChars([]); setLoading(true); }} className="w-full p-2 border rounded-xl">{spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+                {loading && <p className="text-sm text-slate-400">{t('auto_88d695c5')}</p>}
+                {!loading && chars.length > 0 && <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" disabled={busy} checked={selected.length === chars.length} ref={el => { if (el) el.indeterminate = selected.length > 0 && selected.length < chars.length; }} onChange={e => toggle(chars.map(c => c.id), e.target.checked)} />{t('auto_3e26ad94')}{' '}<span className="ml-auto text-xs text-slate-400">已选 {selected.length} / {chars.length}</span></label>}
                 {sections.map(section => {
                     const count = section.characters.filter(c => selected.includes(c.id)).length;
                     return <section key={section.id} className="border-t border-slate-100 pt-3">
-                        <label className="flex items-center gap-2 text-xs font-medium text-slate-500"><input type="checkbox" aria-label={`全选${section.name}`} disabled={busy} checked={count === section.characters.length} ref={el => { if (el) el.indeterminate = count > 0 && count < section.characters.length; }} onChange={e => toggle(section.characters.map(c => c.id), e.target.checked)} />{section.name}<span className="ml-auto">{count} / {section.characters.length}</span></label>
+                        <label className="flex items-center gap-2 text-xs font-medium text-slate-500"><input type="checkbox" aria-label={t('auto_9bdb1c6e').split('{name}').join(String(section.name))} disabled={busy} checked={count === section.characters.length} ref={el => { if (el) el.indeterminate = count > 0 && count < section.characters.length; }} onChange={e => toggle(section.characters.map(c => c.id), e.target.checked)} />{section.name}<span className="ml-auto">{count} / {section.characters.length}</span></label>
                         {section.characters.map(c => <label key={c.id} className="flex gap-3 items-center py-2 pl-4"><input type="checkbox" disabled={busy} checked={selected.includes(c.id)} onChange={e => toggle([c.id], e.target.checked)} /><TokenImg value={c.avatar} className="w-9 h-9 rounded-full object-cover" /><span>{c.name}</span></label>)}
                     </section>;
                 })}
-                {!loading && !error && !chars.length && <p className="text-sm text-slate-400">这个空间暂时没有可继承的角色。</p>}
-                <label className="flex gap-2 text-sm"><input type="checkbox" disabled={busy} checked={chat} onChange={e => setChat(e.target.checked)} />携带聊天记录</label>
-                <label className="flex gap-2 text-sm"><input type="checkbox" disabled={busy} checked={memory} onChange={e => setMemory(e.target.checked)} />携带记忆（含记忆宫殿）</label>
-                <label className="flex gap-2 text-sm text-red-600"><input type="checkbox" disabled={busy} checked={remove} onChange={e => setRemove(e.target.checked)} />同时删除来源用户下的角色</label>
+                {!loading && !error && !chars.length && <p className="text-sm text-slate-400">{t('auto_b8177d63')}</p>}
+                <label className="flex gap-2 text-sm"><input type="checkbox" disabled={busy} checked={chat} onChange={e => setChat(e.target.checked)} />{t('auto_89176272')}</label>
+                <label className="flex gap-2 text-sm"><input type="checkbox" disabled={busy} checked={memory} onChange={e => setMemory(e.target.checked)} />{t('auto_e45fee7c')}</label>
+                <label className="flex gap-2 text-sm text-red-600"><input type="checkbox" disabled={busy} checked={remove} onChange={e => setRemove(e.target.checked)} />{t('auto_b67b16d7')}</label>
                 {error && <p role="alert" className="text-xs text-red-600">{typeof error === 'string' ? error : error.message}</p>}
                 {error instanceof MissingCompanionRecordingsError && (
-                    remove ? <p className="text-xs text-slate-600">取消勾选「同时删除来源用户下的角色」后，可跳过缺失录音。</p>
-                        : <button disabled={busy || loading} onClick={() => inherit(true)} className="w-full rounded-xl border border-primary/35 py-2 text-sm text-primary">仅跳过缺失录音并载入</button>
+                    remove ? <p className="text-xs text-slate-600">{t('auto_0578fd41')}</p>
+                        : <button disabled={busy || loading} onClick={() => inherit(true)} className="w-full rounded-xl border border-primary/35 py-2 text-sm text-primary">{t('auto_bb9ad5df')}</button>
                 )}
-                <div className="flex gap-3"><button disabled={busy} onClick={() => setOpen(false)} className="flex-1 py-2 rounded-xl bg-slate-100">取消</button><button disabled={busy || loading || !selected.length} className="flex-1 py-2 rounded-xl bg-primary text-white disabled:opacity-40" onClick={() => inherit()}>{busy ? '正在继承…' : `继承 ${selected.length} 位`}</button></div>
+                <div className="flex gap-3"><button disabled={busy} onClick={() => setOpen(false)} className="flex-1 py-2 rounded-xl bg-slate-100">{t('cancel')}</button><button disabled={busy || loading || !selected.length} className="flex-1 py-2 rounded-xl bg-primary text-white disabled:opacity-40" onClick={() => inherit()}>{busy ? t('auto_8887cf29') : t('auto_e70d0f4f').split('{length}').join(String(selected.length))}</button></div>
             </div>
         </div>}</>;
 }

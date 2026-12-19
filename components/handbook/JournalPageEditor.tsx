@@ -20,6 +20,7 @@ import {
 } from '@phosphor-icons/react';
 import TokenImg from '../os/TokenImg';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     page: HandbookPage;
@@ -47,6 +48,7 @@ const JournalPageEditor: React.FC<Props> = ({
     page, char, isRegenerating, onClose, onSave,
     onToggleExclude, onDelete, onRegenerate,
 }) => {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(page.content);
@@ -131,9 +133,7 @@ const JournalPageEditor: React.FC<Props> = ({
                                 <span
                                     className="text-[10px] tracking-widest shrink-0 mr-1"
                                     style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-                                >
-                                    ◆ 纸
-                                </span>
+                                >{t('auto_29a980b5')}</span>
                                 {PAPER_OPTIONS.map(opt => {
                                     const p = PAPERS[opt.kind];
                                     const active = draftPaper === opt.kind;
@@ -225,9 +225,7 @@ const JournalPageEditor: React.FC<Props> = ({
                             }}
                         >
                             {page.content || (
-                                <span style={{ color: PAPER_TONES.inkSoft, fontStyle: 'italic', opacity: 0.6 }}>
-                                    这一页还是空白的…
-                                </span>
+                                <span style={{ color: PAPER_TONES.inkSoft, fontStyle: 'italic', opacity: 0.6 }}>{t('auto_ae6b3470')}</span>
                             )}
                         </p>
                     )}
@@ -248,8 +246,7 @@ const JournalPageEditor: React.FC<Props> = ({
                                 className="px-3 py-2 rounded-full text-[12px] active:scale-95 transition flex items-center gap-1"
                                 style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft, background: '#fff', border: `1.5px solid ${PAPER_TONES.spine}` }}
                             >
-                                <X className="w-3 h-3" /> 取消
-                            </button>
+                                <X className="w-3 h-3" />{' '}{t('cancel')}</button>
                             <button
                                 onClick={() => { onSave(draft, draftPaper); setEditing(false); }}
                                 className="flex-1 px-3 py-2 rounded-full text-[12px] font-bold active:scale-95 transition flex items-center justify-center gap-1.5"
@@ -260,8 +257,7 @@ const JournalPageEditor: React.FC<Props> = ({
                                     boxShadow: '0 1px 3px rgba(122,90,114,0.18)',
                                 }}
                             >
-                                <FloppyDisk className="w-3.5 h-3.5" /> 收下 ♡
-                            </button>
+                                <FloppyDisk className="w-3.5 h-3.5" />{' '}{t('auto_cba814ca')}</button>
                         </>
                     ) : (
                         <>
@@ -274,8 +270,7 @@ const JournalPageEditor: React.FC<Props> = ({
                                     boxShadow: '0 1px 3px rgba(122,90,114,0.18)',
                                 }}
                             >
-                                <PencilSimple className="w-3.5 h-3.5" weight="bold" /> 改写
-                            </button>
+                                <PencilSimple className="w-3.5 h-3.5" weight="bold" />{' '}{t('auto_3e0b21d3')}</button>
                             {onRegenerate && (
                                 <button
                                     onClick={async () => {
@@ -292,7 +287,7 @@ const JournalPageEditor: React.FC<Props> = ({
                                     style={{ ...CUTE_STACK, color: PAPER_TONES.ink, background: '#fff', border: `1.5px solid ${PAPER_TONES.spine}` }}
                                 >
                                     <ArrowsClockwise className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin' : ''}`} weight="bold" />
-                                    {isRegenerating ? '正在写…' : '再写一次'}
+                                    {isRegenerating ? t('auto_0d3f92d4') : t('auto_0407104f')}
                                 </button>
                             )}
                             <button
@@ -301,8 +296,8 @@ const JournalPageEditor: React.FC<Props> = ({
                                 style={{ ...CUTE_STACK, color: PAPER_TONES.ink, background: '#fff', border: `1.5px solid ${PAPER_TONES.spine}` }}
                             >
                                 {page.excluded
-                                    ? <><EyeSlash className="w-3.5 h-3.5" weight="bold" /> 不入册</>
-                                    : <><Eye className="w-3.5 h-3.5" weight="bold" /> 入册</>
+                                    ? <><EyeSlash className="w-3.5 h-3.5" weight="bold" />{' '}{t('auto_b98779ec')}</>
+                                    : <><Eye className="w-3.5 h-3.5" weight="bold" />{' '}{t('auto_e53ff907')}</>
                                 }
                             </button>
                             <button
@@ -313,8 +308,7 @@ const JournalPageEditor: React.FC<Props> = ({
                                     background: '#fff', border: `1.5px solid #f5d0d8`,
                                 }}
                             >
-                                <Trash className="w-3.5 h-3.5" weight="bold" /> 撕掉
-                            </button>
+                                <Trash className="w-3.5 h-3.5" weight="bold" />{' '}{t('auto_d330aab1')}</button>
                         </>
                     )}
                 </div>

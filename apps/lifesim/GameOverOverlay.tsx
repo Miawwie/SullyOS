@@ -5,8 +5,11 @@
 
 import React from 'react';
 import { Buildings, ArrowCounterClockwise } from '@phosphor-icons/react';
+import { useLanguage } from '../../context/LanguageContext';
 
-const GameOverOverlay: React.FC<{ reason?: string; onRestart: () => void }> = ({ reason, onRestart }) => (
+const GameOverOverlay: React.FC<{ reason?: string; onRestart: () => void }> = ({ reason, onRestart }) => {
+  const { t } = useLanguage();
+  return (
     <div className="absolute inset-0 flex items-center justify-center z-[45] px-4"
         style={{ background: 'rgba(0,0,0,0.4)' }}>
         <div className="retro-window w-full" style={{
@@ -29,24 +32,22 @@ const GameOverOverlay: React.FC<{ reason?: string; onRestart: () => void }> = ({
             <div style={{ padding: 16, textAlign: 'center' }}>
                 <Buildings size={48} weight="duotone" style={{ color: '#b85050', marginBottom: 8 }} className="mx-auto" />
 
-                <p style={{ fontSize: 14, fontWeight: 700, color: '#444', marginBottom: 8 }}>
-                    城市空了！
-                </p>
+                <p style={{ fontSize: 14, fontWeight: 700, color: '#444', marginBottom: 8 }}>{t('auto_d43c86d4')}</p>
 
                 <div className="retro-inset" style={{ padding: '8px 12px', marginBottom: 12, textAlign: 'left' }}>
                     <p style={{ fontSize: 10, color: '#666', lineHeight: 1.5 }}>
-                        {reason || '所有人都搬走了……这座城市空无一人。'}
+                        {reason || t('auto_b5d79835')}
                     </p>
                 </div>
 
                 <button onClick={onRestart}
                     className="retro-btn retro-btn-primary w-full flex items-center justify-center gap-1"
                     style={{ padding: '8px 16px', fontSize: 12 }}>
-                    <ArrowCounterClockwise size={13} weight="bold" /> 重建城市
-                </button>
+                    <ArrowCounterClockwise size={13} weight="bold" />{' '}{t('auto_36a6a15c')}</button>
             </div>
         </div>
     </div>
 );
+};
 
 export default GameOverOverlay;

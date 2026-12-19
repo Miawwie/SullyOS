@@ -8,6 +8,7 @@ import {autoApp,observerIds,parseObservation,observationModes,observationMinutes
 import {petImage,type PetState} from '../../utils/desktopPet/state';
 import {isSelfPet} from '../../utils/desktopPet/self';
 import {isPetReleased} from '../../utils/desktopPet/petRecord';
+import { useLanguage } from '../../context/LanguageContext';
 
 function ObserverOption({char,on,select}:{char:CharacterProfile;on:boolean;select:()=>void}){
     const vector=char.chibiStudio?.vectorPet?.img;
@@ -25,6 +26,7 @@ function ObserverOption({char,on,select}:{char:CharacterProfile;on:boolean;selec
 }
 
 export function PetObservationSettings({state,change,apps}:{state:PetState;change:(fn:(s:PetState)=>void)=>void;apps:{id:AppID;name:string}[]}){
+  const { t } = useLanguage();
     const {characters}=useOS();
     const helpId=React.useId();
     const [showHelp,setShowHelp]=useState(false);
@@ -64,57 +66,52 @@ export function PetObservationSettings({state,change,apps}:{state:PetState;chang
                     <path d="M1 14Q14-3 27 14 14 31 1 14Z" opacity=".26"/>
                     <circle cx="14" cy="14" r="6"/>
                     <path fill="var(--tide-on-accent)" d="M15 9q0 4 4 4-4 0-4 4-1-4-4-4 3 0 4-4Z"/>
-                </svg>
-                借眼看屏幕
-            </h2>
-            {!selfOnly&&<button type="button" className="tide-vision-help" aria-label="借眼看屏幕说明"
+                </svg>{t('auto_9b3fe6ee')}</h2>
+            {!selfOnly&&<button type="button" className="tide-vision-help" aria-label={t('auto_ce17b933')}
                 aria-expanded={showHelp} aria-controls={helpId} onClick={()=>setShowHelp(open=>!open)}>
                 <span aria-hidden="true">?</span>
             </button>}
         </div>
-        {hasSelf&&<p className="pet-hint">自己的桌宠不能借眼看屏幕。{selfOnly?'请先让一位角色出勤。':''}</p>}
+        {hasSelf&&<p className="pet-hint">自己的桌宠不能借眼看屏幕。{selfOnly?t('auto_7a891d9e'):''}</p>}
         {!selfOnly&&<>
         <div className="pet-hint tide-privacy tide-vision-notes" id={helpId} hidden={!showHelp}>
-            <p>让伙伴看看你在 SullyOS 里打开的这一屏，说一句感想。看不到手机里的其他应用。</p>
-            <p><strong>手动邀请</strong>　长按想邀请的桌宠，点「吐槽当前页」。选「只看文字」分享可见文字，选「看图」分享这一屏的截图。短评会记入手记，也会发到你们的私聊。</p>
-            <p><strong>自动借看</strong>　选好出勤伙伴、间隔和应用，确认开启后才会定时或随机看一眼。最多选三位，同一轮只有一位借看。只在 SullyOS 前台读取允许页面的可见文字，不截图。短评只留在气泡和手记里。选「仅手动」就能关闭。</p>
-            <p><strong>分享范围</strong>　页面内容和这位伙伴的私聊上下文会交给对话 API，可能产生费用。若启用了识图 API，截图会先交给它生成描述。回避列表里的应用、锁屏和密码页会暂停借看。</p>
+            <p>{t('auto_ab31cfd8')}</p>
+            <p><strong>{t('auto_50a3a87e')}</strong>{t('auto_191a749f')}</p>
+            <p><strong>{t('auto_4f509ae8')}</strong>{t('auto_c2827db1')}</p>
+            <p><strong>{t('auto_f6d0bf42')}</strong>{t('auto_6f3aac69')}</p>
         </div>
         <p className="pet-hint" role="status">{observation?
-            (!state.enabled?'放出桌宠后才会自动观察。':!watching.length?'等待放出指定伙伴。':!observation.apps.some(id=>allowed.some(a=>a.id===id))?'可见范围已全部回避。':watching.join('、')+' · '+observationModes[observation.mode]+'观察中'):
-            mode==='manual'?'长按桌宠，点「吐槽当前页」才会借看。':'确认开启前，伙伴只会在你邀请时看屏幕。'}</p>
-        <div className="pet-pills" role="group" aria-label="借眼方式">{(['manual','interval','random'] as const).map(k=>
+            (!state.enabled?t('auto_9ba664f7'):!watching.length?t('auto_16f20872'):!observation.apps.some(id=>allowed.some(a=>a.id===id))?t('auto_de4f5f24'):watching.join('、')+' · '+observationModes[observation.mode]+'观察中'):
+            mode==='manual'?t('auto_88ce0bd9'):t('auto_2d70a552')}</p>
+        <div className="pet-pills" role="group" aria-label={t('auto_d3bd4667')}>{(['manual','interval','random'] as const).map(k=>
             <button key={k} type="button" aria-pressed={mode===k} onClick={()=>k==='manual'?manual():setMode(k)}>{observationModes[k]}</button>)}</div>
         {mode!=='manual'&&<>
-            <div className="tide-observer-group" role="group" aria-label="谁来看看">
-                <div>谁来看看 <small>{active.length?'可多选 · 每次轮到一位':'请先在阵容里选择伙伴'}</small></div>
+            <div className="tide-observer-group" role="group" aria-label={t('auto_d6fc30ac')}>
+                <div>{t('auto_d6fc30ac')}{' '}<small>{active.length?t('auto_abd54509'):t('auto_d5592797')}</small></div>
                 {!!active.length&&<div className="tide-observers">
                     {active.map(c=><ObserverOption key={c.id} char={c} on={participants.includes(c.id)}
                         select={()=>setIds(participants.includes(c.id)?participants.filter(id=>id!==c.id):[...participants,c.id])}/>)}
                 </div>}
             </div>
-            <TideChoice label="观察间隔" value={String(minutes)}
+            <TideChoice label={t('auto_61064eb0')} value={String(minutes)}
                 pick={n=>setMinutes(Number(n) as Observation['minutes'])}
-                hint={mode==='random'?'每轮在所选范围内随机等一段时间。':'每隔一段时间，轮到一位伙伴看一眼。'}
+                hint={mode==='random'?t('auto_c5e3c2a1'):t('auto_c0bb1db9')}
                 options={observationMinutes.map(n=>({value:String(n),icon:<IntervalIcon weight="duotone"/>,
                     name:(mode==='random'?n+'～'+n*2:'每 '+n)+' 分钟'}))}/>
-            <details><summary>允许自动看的 App <span>{selected.length} 个</span></summary>
+            <details><summary>{t('auto_0106dd3d')}{' '}<span>{selected.length} 个</span></summary>
                 <div className="pet-mute-grid">
-                    {!allowed.length&&<p className="pet-hint">暂无可选应用，请先调整下方的回避列表。</p>}
+                    {!allowed.length&&<p className="pet-hint">{t('auto_c552b9b4')}</p>}
                     {allowed.map(a=><label className="pet-mute-item" key={a.id}>{a.name}
                     <input type="checkbox" checked={selected.includes(a.id)} onChange={()=>setScope(prev=>prev.includes(a.id)?prev.filter(x=>x!==a.id):[...prev,a.id])}/>
                 </label>)}</div>
             </details>
-            <p className="pet-hint tide-privacy" id="tide-observation-privacy">
-                仅当 SullyOS 在前台时，自动观察才会将所选页面的<strong>可见文字和角色私聊上下文</strong>发给对话 API，可能产生费用。
-                不自动截图，回避列表优先。短评只在气泡和手记中显示。
-            </p>
+            <p className="pet-hint tide-privacy" id="tide-observation-privacy">{t('auto_8a5ec75c')}<strong>{t('auto_ff85bd41')}</strong>{t('auto_91cbd8a7')}</p>
             <button className="pet-primary" type="button" aria-describedby="tide-observation-privacy" disabled={!next||!changed} onClick={save}>
-                {!participants.length?'请选择出勤伙伴':!selected.length?'请选择允许的 App':changed?(observation?'更新自动观察':'同意并开启自动观察'):'自动观察设置已保存'}
+                {!participants.length?t('auto_9477d3d5'):!selected.length?t('auto_cf404173'):changed?(observation?t('auto_0450aa38'):t('auto_9d5b488d')):t('auto_55f12739')}
             </button>
         </>}
         </>}
-        {selfOnly&&observation&&<p className="pet-hint" role="status">自动观察已暂停，等待指定角色出勤。</p>}
-        {observation&&<button type="button" className="pet-vision-stop" onClick={manual}>关闭自动观察</button>}
+        {selfOnly&&observation&&<p className="pet-hint" role="status">{t('auto_c3084e3a')}</p>}
+        {observation&&<button type="button" className="pet-vision-stop" onClick={manual}>{t('auto_3a19657f')}</button>}
     </div>;
 }

@@ -3,10 +3,12 @@ import { useOS } from '../../context/OSContext';
 import { AppID } from '../../types';
 import { useDreamSim, dreamSimStore } from '../../utils/dreamSimStore';
 import { MoonStars, CaretRight } from '@phosphor-icons/react';
+import { useLanguage } from '../../context/LanguageContext';
 
 // 全局「梦境」生成指示条 —— 挂在 PhoneShell，随处可见，点击深链回到那场梦。
 // 在云端生成（Worker 已收下、没选「不再提醒」）时提示交给 CloudGenIndicator（弹 3 秒就收起），这里不挂。
 const DreamSimIndicator: React.FC = () => {
+  const { t } = useLanguage();
     const sim = useDreamSim();
     const { openApp } = useOS();
 
@@ -31,7 +33,7 @@ const DreamSimIndicator: React.FC = () => {
                     ? <MoonStars size={16} weight="fill" className="text-[#15121c]" />
                     : <span className="w-3.5 h-3.5 border-2 border-[#cdd6ff]/40 border-t-[#cdd6ff] rounded-full animate-spin" />}
                 <span className={`text-[12px] font-semibold ${ready ? 'text-[#15121c]' : 'text-white/85'}`}>
-                    {ready ? '梦已成形 · 进入' : `梦正在成形${sim.charName ? ' · ' + sim.charName : ''}`}
+                    {ready ? t('auto_8ca13f8b') : `梦正在成形${sim.charName ? ' · ' + sim.charName : ''}`}
                 </span>
                 {ready && <CaretRight size={13} weight="bold" className="text-[#15121c]/80" />}
             </button>

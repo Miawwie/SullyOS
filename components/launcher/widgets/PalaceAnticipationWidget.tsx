@@ -9,10 +9,12 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useWidgetCharacter } from '../widgetData';
 import { useActiveAnticipations, useOpenWidgetShortcut } from '../widgetData/social';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'palaceAnticipation';
 
 const PalaceAnticipationWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openShortcut = useOpenWidgetShortcut();
@@ -22,10 +24,10 @@ const PalaceAnticipationWidget: React.FC<LauncherWidgetProps> = ({ size, config,
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 <WidgetAvatar char={null} className="w-10 h-10 text-base" />
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -34,11 +36,11 @@ const PalaceAnticipationWidget: React.FC<LauncherWidgetProps> = ({ size, config,
     const shown = list?.slice(0, wide ? 3 : 2) || [];
     const more = list ? list.length - shown.length : 0;
     const body = !enabled
-        ? <WidgetPlaceholder>没有开启记忆宫殿</WidgetPlaceholder>
+        ? <WidgetPlaceholder>{t('auto_0d5b4977')}</WidgetPlaceholder>
         : list === undefined
             ? null
             : !list.length
-                ? <WidgetPlaceholder>暂时没有在期待的事</WidgetPlaceholder>
+                ? <WidgetPlaceholder>{t('auto_f43fba49')}</WidgetPlaceholder>
                 : (
                     <span className="flex flex-col">
                         {shown.map((text, index) => (
@@ -55,7 +57,7 @@ const PalaceAnticipationWidget: React.FC<LauncherWidgetProps> = ({ size, config,
         <WidgetCard kind={KIND} size={size} editing={editing}
             onClick={() => openShortcut({ appId: AppID.MemoryPalace, characterId: char.id })}
             className="flex flex-col gap-1.5 p-3.5">
-            <WidgetAppHeader app={AppID.MemoryPalace} title={`${char.name} 在期待`}
+            <WidgetAppHeader app={AppID.MemoryPalace} title={t('auto_b4e4a56b').split('{name}').join(String(char.name))}
                 right={more > 0 ? <span className="sully-widget-meta shrink-0 text-[10px] font-semibold opacity-60 tabular-nums">还有 {more} 件</span> : undefined} />
             <span className="flex-1 min-h-0 flex flex-col justify-center">{body}</span>
         </WidgetCard>

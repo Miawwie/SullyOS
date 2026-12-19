@@ -57,6 +57,7 @@ import {
     pickGuestbookVisitor,
     summarizeRecentChatForGuestbook,
 } from '../utils/bank/cafeGuestbook';
+import { useLanguage } from '../context/LanguageContext';
 
 const tabs = [
     ['game', '茶席', Storefront],
@@ -67,6 +68,7 @@ const tabs = [
 type Tab = (typeof tabs)[number][0];
 
 export default function BankApp() {
+  const { t } = useLanguage();
     const { closeApp, characters, addToast, apiConfig, userProfile } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog();
     const today = useLocalDateKey();
@@ -149,7 +151,7 @@ export default function BankApp() {
             if (alive.current) setState(next);
             return next;
         }).catch((e) => {
-            if (alive.current) addToast('店铺保存失败，请重试', 'error');
+            if (alive.current) addToast(t('auto_3172f13e'), 'error');
             throw e;
         });
     }
@@ -207,7 +209,7 @@ export default function BankApp() {
         try {
             const amount = parseLedgerAmount(txAmount);
             if (amount === null || !txNote.trim()) {
-                addToast('请填写大于零的金额（最多两位小数）和内容哦', 'error');
+                addToast(t('auto_79eed7c9'), 'error');
                 return;
             }
 
@@ -245,7 +247,7 @@ export default function BankApp() {
             trackEvent('存钱罐小票结果', { 结果: '已出小票' });
         } catch {
             trackEvent('存钱罐小票结果', { 结果: recorded ? '店务保存失败' : '流水保存失败' });
-            addToast(recorded ? '流水已保存，小店回执未完成。' : '流水保存失败，请重试。', 'error');
+            addToast(recorded ? t('auto_79acf433') : t('auto_46e8d5d6'), 'error');
         } finally {
             txBusy.current = false;
         }
@@ -272,11 +274,11 @@ export default function BankApp() {
                     ? Math.max(0, roundMoney(p.todaySpent - tx.amount))
                     : p.todaySpent,
         }));
-        addToast('记录已删除', 'success');
+        addToast(t('auto_df5c9239'), 'success');
     };
     const handleAddGoal = async () => {
         const target = parseLedgerAmount(goalTarget);
-        if (!goalName.trim() || target === null) return addToast('请填写心愿和有效金额', 'error');
+        if (!goalName.trim() || target === null) return addToast(t('auto_01e6c23e'), 'error');
         await update((p) => ({
             ...p,
             goals: [
@@ -328,7 +330,7 @@ export default function BankApp() {
                 const avatar = await processImage(file);
                 setEditingStaff({ ...editingStaff, avatar, showMochi: false });
             } catch {
-                addToast('图片读取失败', 'error');
+                addToast(t('auto_7b96a416'), 'error');
             }
     };
     const studio = state.shop.patisserieStudio;
@@ -350,12 +352,12 @@ export default function BankApp() {
         });
         if (resolved) {
             trackEvent('拍板团子值班手记');
-            addToast(`店长已拍板！今日值班手记定稿，领到 ${shiftDecisionReward} 甜点币`, 'success');
+            addToast(t('auto_932d2339').split('{shiftDecisionReward}').join(String(shiftDecisionReward)), 'success');
         }
     }
     async function handleRefreshGuestbook(preferredCharId?: string) {
         if (state.shop.actionPoints < guestbookRefreshCost) {
-            addToast(`甜点币不足（需 ${guestbookRefreshCost} 币），先去茶席出餐或记一笔账吧`, 'error');
+            addToast(t('auto_81600b50').split('{guestbookRefreshCost}').join(String(guestbookRefreshCost)), 'error');
             return;
         }
         const visitor = pickGuestbookVisitor(
@@ -364,7 +366,7 @@ export default function BankApp() {
             preferredCharId,
         );
         if (!visitor) {
-            addToast('请先创建至少一位角色再来邀请串门', 'error');
+            addToast(t('auto_a1711654'), 'error');
             return;
         }
         try {
@@ -475,10 +477,10 @@ export default function BankApp() {
             });
             if (committed) {
                 trackEvent('手动刷新店铺情报志');
-                addToast(`${char.name}与客人们在留言簿留下了新反应！`, 'success');
+                addToast(t('auto_d1bfe7e1').split('{name}').join(String(char.name)), 'success');
             }
         } catch (e) {
-            addToast(e instanceof Error ? e.message : '刷新留言簿失败', 'error');
+            addToast(e instanceof Error ? e.message : t('auto_04ae942e'), 'error');
         }
     }
     async function handleDeleteGuestbookEntry(entryId: string) {
@@ -501,7 +503,7 @@ export default function BankApp() {
                 guestbook: (p.shop.guestbook || []).filter((g) => g.id !== entryId),
             },
         }));
-        addToast('留言已移除', 'info');
+        addToast(t('auto_a3fe366b'), 'info');
     }
     const confirmRemoval = (title: string, message: string) =>
         requestConfirm({ title, message, confirmText: '确认', variant: 'danger' });
@@ -516,14 +518,13 @@ export default function BankApp() {
             style={posterStyle(studio?.posterTheme)}
         >
             <header className="cafe-head" data-statusbar-tone={studio?.posterTheme === 'band' || studio?.posterTheme === 'felt' ? 'dark' : 'light'}>
-                <button className="cafe-back" onClick={() => activeTab === 'manage' && staffRoom ? setStaffRoom(false) : closeApp()} aria-label={activeTab === 'manage' && staffRoom ? '返回店务' : '返回桌面'}>
-                    <CaretLeft size={18} weight="bold" />返回
-                </button>
+                <button className="cafe-back" onClick={() => activeTab === 'manage' && staffRoom ? setStaffRoom(false) : closeApp()} aria-label={activeTab === 'manage' && staffRoom ? t('auto_8ecab5f9') : t('auto_ad79e5c2')}>
+                    <CaretLeft size={18} weight="bold" />{t('back')}</button>
                 <strong>{state.shop.shopName}</strong>
                 <small>{state.shop.actionPoints} 甜点币</small>
                 <button
                     className="cafe-btn"
-                    aria-label="玩法说明"
+                    aria-label={t('auto_a5c9cd3b')}
                     onClick={() => {
                         setShowTutorial(true);
                         trackEvent('打开玩法说明');
@@ -539,15 +540,14 @@ export default function BankApp() {
                         trackEvent('打开记一笔弹窗');
                     }}
                 >
-                    <Plus className="inline" /> 记账
-                </button>
+                    <Plus className="inline" />{' '}{t('auto_83f81756')}</button>
             </header>
             {!ready ? (
                 <div className="cafe-sheet">
                     {error ? (
-                        <button onClick={() => setRetry((v) => v + 1)}>读取失败，重新打开店铺</button>
+                        <button onClick={() => setRetry((v) => v + 1)}>{t('auto_fc7de146')}</button>
                     ) : (
-                        '正在摆好茶席…'
+                        t('auto_b2cfd0d1')
                     )}
                 </div>
             ) : (
@@ -625,7 +625,7 @@ export default function BankApp() {
                                         items.filter((z) => z.starred).length >= 50 &&
                                         !items.find((z) => z.id === id)?.starred
                                     ) {
-                                        addToast('星标已满 50 期', 'info');
+                                        addToast(t('auto_fb7a1a80'), 'info');
                                         return p;
                                     }
                                     return {
@@ -748,7 +748,7 @@ export default function BankApp() {
                                 });
                                 if (fed) {
                                     trackEvent('投喂团子店员');
-                                    addToast('茶点吃完，精力已满', 'success');
+                                    addToast(t('auto_e0f4c6df'), 'success');
                                 }
                             }}
                             onHire={async (staff) => {
@@ -787,7 +787,7 @@ export default function BankApp() {
                                 if (hired) {
                                     trackEvent('雇一个新店员');
                                     addToast(staff.name + ' 已签入排班表', 'success');
-                                } else addToast('岗位、余额或应聘信已变化，请查看最新排班表', 'info');
+                                } else addToast(t('auto_2f0e2678'), 'info');
                             }}
                             onFire={async (id) => {
                                 if (
@@ -847,7 +847,7 @@ export default function BankApp() {
                     )}
                 </>
             )}
-            {cardFailed && <button className="cafe-btn" onClick={() => setCardRetry((n) => n + 1)}>值班手记投递未完成 · 重试</button>}
+            {cardFailed && <button className="cafe-btn" onClick={() => setCardRetry((n) => n + 1)}>{t('auto_32aa6191')}</button>}
             <nav className="cafe-nav">
                 {tabs.map(([id, label, Icon]) => (
                     <button
@@ -868,27 +868,23 @@ export default function BankApp() {
             {/* Premium Modals */}
             <Modal
                 isOpen={showAddTxModal}
-                title="记一笔"
+                title={t('auto_1f62e3f5')}
                 onClose={() => setShowAddTxModal(false)}
                 footer={
                     <button
                         onClick={handleAddTransaction}
                         className="w-full py-4 bg-gradient-to-r from-[#FF8A65] to-[#FF7043] text-white font-bold rounded-2xl shadow-lg hover:shadow-xl active:scale-[0.98] transition-all text-base"
-                    >
-                        确认入账
-                    </button>
+                    >{t('auto_752abea0')}</button>
                 }
             >
                 <div className="space-y-5">
                     <div className="cafe-picker-field">
                         类型{' '}
-                        <SettingsSelect label="收支类型" value={txType}
+                        <SettingsSelect label={t('auto_c939d425')} value={txType}
                                 options={[{value:'expense', label:'支出'}, {value:'income', label:'收入'}]} onChange={v => setTxType(v as 'expense' | 'income')} />
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">
-                            金额
-                        </label>
+                        <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">{t('auto_34943c40')}</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A1887F] text-lg font-bold">
                                 {state.config.currencySymbol}
@@ -903,14 +899,12 @@ export default function BankApp() {
                         </div>
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">
-                            备注
-                        </label>
+                        <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">{t('auto_e0361480')}</label>
                         <input
                             value={txNote}
                             onChange={(e) => setTxNote(e.target.value)}
                             className="w-full bg-[#FDF6E3] border-2 border-[#E8DCC8] rounded-2xl px-4 py-4 text-base font-medium text-[#5D4037] focus:border-[#FF7043] outline-none transition-colors"
-                            placeholder={txType === 'income' ? '收入来源（工资 / 奖金…）' : '买什么了？'}
+                            placeholder={txType === 'income' ? t('auto_8a8130b7') : t('auto_f3ea34b0')}
                         />
                     </div>
                 </div>
@@ -918,33 +912,27 @@ export default function BankApp() {
 
             <Modal
                 isOpen={showGoalModal}
-                title="新目标"
+                title={t('auto_8fb89971')}
                 onClose={() => setShowGoalModal(false)}
                 footer={
                     <button
                         onClick={handleAddGoal}
                         className="w-full py-4 bg-gradient-to-r from-[#66BB6A] to-[#43A047] text-white font-bold rounded-2xl shadow-lg hover:shadow-xl active:scale-[0.98] transition-all text-base"
-                    >
-                        添加目标
-                    </button>
+                    >{t('auto_5444202b')}</button>
                 }
             >
                 <div className="space-y-5">
                     <div>
-                        <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">
-                            目标名称
-                        </label>
+                        <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">{t('auto_d397fce5')}</label>
                         <input
                             value={goalName}
                             onChange={(e) => setGoalName(e.target.value)}
-                            placeholder="例如: Nintendo Switch"
+                            placeholder={t('auto_db584ef0')}
                             className="w-full bg-[#FDF6E3] border-2 border-[#E8DCC8] rounded-2xl px-4 py-4 text-base font-medium text-[#5D4037] focus:border-[#66BB6A] outline-none transition-colors"
                         />
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">
-                            目标金额
-                        </label>
+                        <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">{t('auto_8f88472e')}</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A1887F] text-lg font-bold">
                                 {state.config.currencySymbol}
@@ -964,7 +952,7 @@ export default function BankApp() {
             {/* Staff Edit Modal */}
             <Modal
                 isOpen={showStaffEdit}
-                title="员工档案"
+                title={t('auto_355a1913')}
                 onClose={() => {
                     setShowStaffEdit(false);
                     setEditingStaff(null);
@@ -973,18 +961,15 @@ export default function BankApp() {
                     <button
                         onClick={handleSaveStaff}
                         className="w-full py-4 bg-gradient-to-r from-[#42A5F5] to-[#1E88E5] text-white font-bold rounded-2xl shadow-lg hover:shadow-xl active:scale-[0.98] transition-all text-base"
-                    >
-                        保存修改
-                    </button>
+                    >{t('auto_60b4ae90')}</button>
                 }
             >
                 {editingStaff && (
                     <div className="space-y-5">
-                        {editingStaff.inHouseCat && <p className="cafe-owner-label">所属角色 · 莎莉</p>}
-                        {!editingStaff.inHouseCat && <div className="cafe-picker-field">店员归属
-                            <SettingsSelect label="店员归属" value={editingStaff.ownerCharId || (editingStaff.belongsToPlayer ? '@player' : '')}
+                        {editingStaff.inHouseCat && <p className="cafe-owner-label">{t('auto_55fb9410')}</p>}
+                        {!editingStaff.inHouseCat && <div className="cafe-picker-field">{t('auto_566c7e49')}<SettingsSelect label={t('auto_566c7e49')} value={editingStaff.ownerCharId || (editingStaff.belongsToPlayer ? '@player' : '')}
                                 options={[{value: '', label: '咖啡店'}, {value: '@player', label: '我自己'}, ...characters.map(c => ({value: c.id, label: c.name}))]} onChange={id => setEditingStaff({...editingStaff, belongsToPlayer: id === '@player', ownerCharId: id && id !== '@player' ? id : undefined})} />
-                            <small>归属从下一篇值班手记生效，参演角色会在私聊收到游戏卡。</small>
+                            <small>{t('auto_a5f76d67')}</small>
                         </div>}
                         {!editingStaff.inHouseCat && !editingStaff.recruitRarity && (
                             <div className="space-y-2 rounded-2xl bg-[#FFF6FA] p-3 border border-[#F5DCE6]">
@@ -1006,9 +991,7 @@ export default function BankApp() {
                                             onClick={() =>
                                                 setEditingStaff({ ...editingStaff, showMochi: false })
                                             }
-                                        >
-                                            切回上传头像
-                                        </button>
+                                        >{t('auto_05ba7e57')}</button>
                                     )}
                                 </div>
                             </div>
@@ -1043,9 +1026,7 @@ export default function BankApp() {
                                 {!editingStaff.inHouseCat && !editingStaff.recruitRarity && (
                                     <>
                                         <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <span className="text-white text-xs font-bold bg-black/40 px-2 py-1 rounded-lg">
-                                                上传图
-                                            </span>
+                                            <span className="text-white text-xs font-bold bg-black/40 px-2 py-1 rounded-lg">{t('auto_46514113')}</span>
                                         </div>
                                         <input
                                             type="file"
@@ -1064,48 +1045,44 @@ export default function BankApp() {
                                         setEditingStaff({ ...editingStaff, name: e.target.value })
                                     }
                                     className="w-full font-bold text-xl bg-transparent border-b-2 border-[#E8DCC8] focus:border-[#EE6387] outline-none text-[#5D4037] pb-1"
-                                    placeholder="姓名"
+                                    placeholder={t('auto_be4c2616')}
                                 />
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     <span className="inline-flex items-center gap-1 text-xs text-white bg-gradient-to-r from-[#8D6E63] to-[#6D4C41] px-3 py-1 rounded-full font-bold">
                                         {editingStaff.role === 'manager'
-                                            ? '经理'
+                                            ? t('auto_5b35265d')
                                             : editingStaff.role === 'chef'
-                                              ? '主厨'
-                                              : '服务员'}
+                                              ? t('auto_055c6cee')
+                                              : t('auto_c31abccb')}
                                     </span>
                                     {(editingStaff.inHouseCat || editingStaff.recruitRarity) && (
                                         <span className="inline-flex items-center gap-1 text-xs text-[#9E4462] bg-[#FCE7EF] border border-[#F3BBD0] px-2.5 py-1 rounded-full font-bold">
                                             {editingStaff.inHouseCat
-                                                ? '镇店专属外观'
-                                                : `${editingStaff.recruitRarity} 限定外观`}
+                                                ? t('auto_5585474e')
+                                                : t('auto_8a4675c7').split('{recruitRarity}').join(String(editingStaff.recruitRarity))}
                                         </span>
                                     )}
                                 </div>
                             </div>
                         </div>
                         <div>
-                            <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">
-                                性格 / 备注
-                            </label>
+                            <label className="text-xs font-bold text-[#A1887F] uppercase tracking-wider mb-2 block">{t('auto_c9482180')}</label>
                             <input
                                 value={editingStaff.personality || ''}
                                 onChange={(e) =>
                                     setEditingStaff({ ...editingStaff, personality: e.target.value })
                                 }
                                 className="w-full bg-[#FDF6E3] border-2 border-[#E8DCC8] rounded-2xl px-4 py-3 text-sm text-[#5D4037] focus:border-[#42A5F5] outline-none transition-colors"
-                                placeholder="懒洋洋的，喜欢晒太阳"
+                                placeholder={t('auto_0c0dbe63')}
                             />
                         </div>
                     </div>
                 )}
             </Modal>
 
-            <Modal isOpen={showTutorial} title="小店营业手册" onClose={() => setShowTutorial(false)}>
+            <Modal isOpen={showTutorial} title={t('auto_26e0f9a8')} onClose={() => setShowTutorial(false)}>
                 <div className="text-sm space-y-3 text-stone-800">
-                    <p>
-                        每天开张领 15 枚甜点币。在料理台逐层选料、给作品命名并上架，再回茶席选招牌给客人盖章。
-                    </p>
+                    <p>{t('auto_3639e852')}</p>
                     <p>
                         当天有收入或支出就领 24 币。昨天的支出与小店参考预算决定今天的值班故事，你在茶席为团子的突发状况拍板收场可另领 {shiftDecisionReward} 币。参考预算内省下的钱自动存进第一只未完成的心愿罐。
                     </p>

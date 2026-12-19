@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { trackEvent } from '../../utils/analytics';
 import { cleanErrorStack } from '../../utils/errorSelfCheck';
 import { formatDiagnosticTimestamp, readCompactBuildString, redactRelayTokensInText } from '../../utils/networkRequestSource';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ErrorDialogProps {
     isOpen: boolean;
@@ -14,6 +15,7 @@ interface ErrorDialogProps {
 // 全局错误弹窗：toast 一行装不下的长报错走这里 —— 主说明清晰展示在前，压缩混淆栈默认折叠在后；
 // 复制按钮同时附带标题、自检建议与构建版本号，并在剪贴板 API 被拒时自动降级到 execCommand 与手动复制。
 const ErrorDialog: React.FC<ErrorDialogProps> = ({ isOpen, title, details, advice, onClose }) => {
+  const { t } = useLanguage();
     const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle');
 
     useEffect(() => {
@@ -97,13 +99,11 @@ const ErrorDialog: React.FC<ErrorDialogProps> = ({ isOpen, title, details, advic
                         {advice ? advice.action : primarySummary}
                     </p>
                     {copyState === 'manual' && (
-                        <p role="status" className="mb-2 text-xs text-amber-700">
-                            自动复制受限，请长按下方详情框手动全选复制。
-                        </p>
+                        <p role="status" className="mb-2 text-xs text-amber-700">{t('auto_08534652')}</p>
                     )}
                     {hasTechnicalTrace && (
                         <details key={`${cleanedDetails}:${copyState === 'manual'}`} open={copyState === 'manual' ? true : undefined}>
-                            <summary className="cursor-pointer text-xs text-slate-500">技术详情</summary>
+                            <summary className="cursor-pointer text-xs text-slate-500">{t('auto_9eb33f79')}</summary>
                             <pre className="mt-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-[11px] leading-relaxed text-slate-700 whitespace-pre-wrap break-words max-h-[40vh] overflow-y-auto font-mono select-text">
                                 {copyState === 'manual' ? buildCopyPayload() : cleanedDetails}
                             </pre>
@@ -115,14 +115,12 @@ const ErrorDialog: React.FC<ErrorDialogProps> = ({ isOpen, title, details, advic
                         onClick={handleCopy}
                         className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 active:scale-95 transition-transform"
                     >
-                        {copyState === 'copied' ? '已复制' : copyState === 'manual' ? '请手动复制' : '复制'}
+                        {copyState === 'copied' ? t('auto_e381a576') : copyState === 'manual' ? t('auto_488b648d') : t('auto_4edd1d00')}
                     </button>
                     <button
                         onClick={onClose}
                         className="px-4 py-2 bg-red-500 rounded-xl text-sm font-bold text-white shadow-lg shadow-red-200 active:scale-95 transition-transform"
-                    >
-                        关闭
-                    </button>
+                    >{t('auto_6c14bd7f')}</button>
                 </div>
             </div>
         </div>

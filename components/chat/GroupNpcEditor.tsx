@@ -24,6 +24,7 @@ import {
     parseGeneratedGroupNpcs,
     reservedGroupNpcNames,
 } from '../../utils/groupChat/npc';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 群友列表的编辑器：建群弹窗和群设置共用。改动只进父组件的草稿，点保存时才落库
@@ -36,6 +37,7 @@ export default function GroupNpcEditor({ npcs, onChange, groupName, members }: {
     groupName: string;
     members: CharacterProfile[];
 }) {
+  const { t } = useLanguage();
     const { apiConfig, userProfile, addToast } = useOS();
     // 编辑器在 Modal 里，确认框要挂到 body 才不被 Modal 的 transform 裁掉
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
@@ -64,7 +66,7 @@ export default function GroupNpcEditor({ npcs, onChange, groupName, members }: {
             // 处理期间编辑器关掉了：草稿可能已经换成别的群，不再写入
             if (mountedRef.current) patch(targetId, { avatar });
         } catch {
-            addToast('图片处理失败', 'error');
+            addToast(t('auto_7ed1686d'), 'error');
         }
     };
 
@@ -86,7 +88,7 @@ export default function GroupNpcEditor({ npcs, onChange, groupName, members }: {
     const generate = async () => {
         const api = resolveGlobalMainApi(apiConfig);
         if (!isRunnableLlmApi(api)) {
-            addToast('请先在设置里填好 API', 'error');
+            addToast(t('auto_ab65e20e'), 'error');
             return;
         }
         const want = Math.min(count, remaining);
@@ -122,14 +124,14 @@ export default function GroupNpcEditor({ npcs, onChange, groupName, members }: {
                 trackEvent('生成群友', { mode, result: 'empty' });
                 // 被截断导致解析不出来时直接说原因，「请重试」没用
                 addToast(parsed.length
-                    ? '生成的群友都和现有的人重名了，换个方向再试试'
-                    : isTruncatedCompletionAtOutputLimit(data) ? outputLimitIncompleteMessage() : '没有生成出群友，请重试', 'info');
+                    ? t('auto_f6682585')
+                    : isTruncatedCompletionAtOutputLimit(data) ? outputLimitIncompleteMessage() : t('auto_70abb501'), 'info');
                 return;
             }
             onChange(prev => [...prev, ...fresh.map(item => createGroupNpc(item.name, item.persona))]);
             trackEvent('生成群友', { mode, result: 'ok' });
             const duplicated = parsed.filter(item => taken.has(item.name)).length;
-            if (duplicated) addToast(`跳过了 ${duplicated} 位重名的群友`, 'info');
+            if (duplicated) addToast(t('auto_9792400f').split('{duplicated}').join(String(duplicated)), 'info');
         } catch (error: any) {
             // 编辑器已经关掉：这次生成作废，不提示也不计数
             if (controller.signal.aborted) return;
@@ -157,21 +159,21 @@ export default function GroupNpcEditor({ npcs, onChange, groupName, members }: {
                                         {npc.avatar ? <TokenImg value={npc.avatar} alt="" className="h-full w-full object-cover" /> : avatar.letter}
                                     </button>
                                     {npc.avatar && (
-                                        <button type="button" aria-label="换回首字头像" onClick={() => patch(npc.id, { avatar: undefined })}
+                                        <button type="button" aria-label={t('auto_0a14a163')} onClick={() => patch(npc.id, { avatar: undefined })}
                                             className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-slate-500 text-white">
                                             <X size={9} weight="bold" />
                                         </button>
                                     )}
                                 </div>
                                 <div className="min-w-0 flex-1 space-y-1">
-                                    <input value={npc.name} maxLength={GROUP_NPC_NAME_MAX} placeholder="名字" aria-label="群友名字"
+                                    <input value={npc.name} maxLength={GROUP_NPC_NAME_MAX} placeholder={t('auto_364bd1bf')} aria-label={t('auto_58944898')}
                                         onChange={e => patch(npc.id, { name: e.target.value })}
                                         className="w-full bg-transparent text-xs font-bold text-slate-700 outline-none placeholder:text-slate-300" />
-                                    <textarea value={npc.persona} maxLength={GROUP_NPC_PERSONA_MAX} rows={2} placeholder="人设" aria-label="群友人设"
+                                    <textarea value={npc.persona} maxLength={GROUP_NPC_PERSONA_MAX} rows={2} placeholder={t('auto_f2e23d8f')} aria-label={t('auto_dd4730d6')}
                                         onChange={e => patch(npc.id, { persona: e.target.value })}
                                         className="w-full resize-none bg-transparent text-[11px] leading-snug text-slate-500 outline-none placeholder:text-slate-300" />
                                 </div>
-                                <button type="button" aria-label={`删除群友${npc.name}`} onClick={() => void remove(npc)}
+                                <button type="button" aria-label={t('auto_6838e3d6').split('{name}').join(String(npc.name))} onClick={() => void remove(npc)}
                                     className="self-start rounded-lg p-1 text-red-400 hover:bg-red-50 hover:text-red-500">
                                     <Trash size={16} weight="bold" />
                                 </button>
@@ -181,7 +183,7 @@ export default function GroupNpcEditor({ npcs, onChange, groupName, members }: {
                 </div>
             )}
             <div className="space-y-2 rounded-xl bg-slate-50 p-3">
-                <input value={direction} onChange={e => setDirection(e.target.value)} placeholder="方向，留空随机" aria-label="生成方向"
+                <input value={direction} onChange={e => setDirection(e.target.value)} placeholder={t('auto_39b298fc')} aria-label={t('auto_8138b12d')}
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-primary/40" />
                 <div className="flex items-center gap-1.5">
                     {Array.from({ length: GROUP_NPC_GENERATE_MAX }, (_, i) => i + 1).map(n => (
@@ -190,15 +192,13 @@ export default function GroupNpcEditor({ npcs, onChange, groupName, members }: {
                             {n}
                         </button>
                     ))}
-                    <span className="text-[10px] text-slate-400">位</span>
+                    <span className="text-[10px] text-slate-400">{t('auto_74c77a8a')}</span>
                     <div className="flex-1" />
                     <button type="button" disabled={remaining <= 0} onClick={() => onChange(prev => [...prev, createGroupNpc()])}
-                        className="rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-600 disabled:opacity-40">
-                        添加
-                    </button>
+                        className="rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-600 disabled:opacity-40">{t('auto_94191ce2')}</button>
                     <button type="button" disabled={remaining <= 0 || generating} onClick={() => void generate()}
                         className="rounded-lg bg-primary px-3 py-1.5 text-[11px] font-bold text-white disabled:opacity-40">
-                        {generating ? '生成中…' : '生成'}
+                        {generating ? t('auto_3a98deb0') : t('auto_4aa23063')}
                     </button>
                 </div>
             </div>

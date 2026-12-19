@@ -9,6 +9,7 @@ import { pickDialogueApi } from '../../utils/characterApi';
 import { trackEvent } from '../../utils/analytics';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import TokenImg from '../../components/os/TokenImg';
+import { useLanguage } from '../../context/LanguageContext';
 
 const LifeSimSettingsPanel: React.FC<{
     characters: CharacterProfile[];
@@ -32,6 +33,7 @@ const LifeSimSettingsPanel: React.FC<{
     onSaveApiSettings,
     onClose,
 }) => {
+  const { t } = useLanguage();
     // 参与角色多选的分组筛选（characters 由 props 传入，这里单独取 characterGroups）
     const { characterGroups } = useOS();
     const [charGroupId, setCharGroupId] = useState<string>(GROUP_FILTER_ALL);
@@ -86,22 +88,14 @@ const LifeSimSettingsPanel: React.FC<{
 
                 <div className="overflow-y-auto overflow-x-hidden no-scrollbar flex-1" style={{ padding: 10 }}>
                     <div className="retro-inset" style={{ padding: '6px 8px', marginBottom: 10 }}>
-                        <p style={{ fontSize: 10, color: '#6a6181', lineHeight: 1.6 }}>
-                            这里可以分别控制这局 LifeSim 允许哪些角色参与，以及是否给 LifeSim 单独指定一套 API（所有改动自动保存）。
-                        </p>
+                        <p style={{ fontSize: 10, color: '#6a6181', lineHeight: 1.6 }}>{t('auto_2f957d82')}</p>
                     </div>
 
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#6f6780', marginBottom: 6, letterSpacing: '0.04em' }}>
-                        参与角色
-                    </div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#6f6780', marginBottom: 6, letterSpacing: '0.04em' }}>{t('auto_a138f7e1')}</div>
 
                     <div className="flex gap-2 mb-2">
-                        <button onClick={() => { onSelectAll(); trackEvent('全选参与角色'); }} className="retro-btn" style={{ padding: '4px 10px', fontSize: 10 }}>
-                            全选
-                        </button>
-                        <button onClick={() => { onSelectNone(); trackEvent('清空参与角色'); }} className="retro-btn" style={{ padding: '4px 10px', fontSize: 10 }}>
-                            清空
-                        </button>
+                        <button onClick={() => { onSelectAll(); trackEvent('全选参与角色'); }} className="retro-btn" style={{ padding: '4px 10px', fontSize: 10 }}>{t('auto_3e44b2a9')}</button>
+                        <button onClick={() => { onSelectNone(); trackEvent('清空参与角色'); }} className="retro-btn" style={{ padding: '4px 10px', fontSize: 10 }}>{t('auto_84fcd70d')}</button>
                     </div>
 
                     {/* 分组筛选（没建分组时不渲染）：只影响显示哪些可选项，已勾选参与者不受影响 */}
@@ -130,7 +124,7 @@ const LifeSimSettingsPanel: React.FC<{
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div style={{ fontSize: 11, fontWeight: 700, color: '#504a61' }}>{char.name}</div>
                                         <div style={{ fontSize: 9, color: '#8b8499', lineHeight: 1.5, overflowWrap: 'anywhere' }}>
-                                            {char.description || '暂无描述'}
+                                            {char.description || t('auto_4b64e784')}
                                         </div>
                                     </div>
                                     <div style={{ color: active ? '#5b8fa8' : '#a7a0b6', flexShrink: 0 }}>
@@ -143,9 +137,7 @@ const LifeSimSettingsPanel: React.FC<{
 
                     <div className="retro-divider" style={{ margin: '12px 0 10px' }} />
 
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#6f6780', marginBottom: 6, letterSpacing: '0.04em' }}>
-                        LifeSim 独立 API
-                    </div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#6f6780', marginBottom: 6, letterSpacing: '0.04em' }}>{t('auto_2cdce564')}</div>
 
                     <div className="bg-white/95 rounded-xl p-3 border border-black/10">
                         <ApiSlotEditor
@@ -153,7 +145,7 @@ const LifeSimSettingsPanel: React.FC<{
                             value={useIndependent ? independentApi : undefined}
                             onCommit={(next) => onSaveApiSettings(next)}
                             followButtonLabel="恢复跟随全局主 API"
-                            helperText="未配置时使用全局主对话 API；绑定预设或填写后自动保存进当前存档。"
+                            helperText={t('auto_ce301c23')}
                             meta={{ appId: 'lifesim', appName: '模拟人生' }}
                         />
                     </div>
@@ -164,9 +156,7 @@ const LifeSimSettingsPanel: React.FC<{
                         onClick={onClose}
                         className="retro-btn w-full"
                         style={{ padding: '7px 12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-                    >
-                        完成
-                    </button>
+                    >{t('auto_33246f6a')}</button>
                 </div>
             </div>
         </div>

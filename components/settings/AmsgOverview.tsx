@@ -10,6 +10,7 @@ import { ActiveMsgClient } from '../../utils/activeMsgClient';
 import { CLOUD_GEN_PURPOSES, type CloudGenPurpose } from '../../utils/cloudGen/types';
 import { resolveCloudGenFeatureSwitches, type CloudGenFeatureSwitches } from '../../utils/cloudGen/settings';
 import AmsgCloudGenSettings, { cloudGenSwitchId } from './AmsgCloudGenSettings';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Props = {
   connected: boolean;
@@ -41,6 +42,7 @@ type Props = {
 };
 
 export default function AmsgOverview({ connected, active, enabled, cronEnabled, instantEnabled, busy, instantBlockedReason, worker, push, instantCapabilityBlocked, cloudGen, onChangeCloudGen, characters, characterGroups, onToggleEnabled, onToggleInstant, onToggleCron, onOpenMaintenance, onOpenPush, onConfigureCharacter }: Props) {
+  const { t } = useLanguage();
   const prefix = useId();
   const characterList = useRef<HTMLDivElement>(null);
   // MCP 存在 localStorage，换角色列表或回到总览时重读一次就够了。
@@ -88,15 +90,15 @@ export default function AmsgOverview({ connected, active, enabled, cronEnabled, 
   };
   return <div className="amsg-overview">
     <div className="amsg-overview-functions">
-    <section aria-label="全局功能" className="amsg-overview-controls" data-paused={connected && !enabled || undefined}>
+    <section aria-label={t('auto_62f5dd20')} className="amsg-overview-controls" data-paused={connected && !enabled || undefined}>
       <div className="amsg-overview-control">
-        <h4>主动消息 2.0 总开关</h4>
-        <button type="button" id={`${prefix}-master-switch`} role="switch" aria-label="主动消息 2.0 总开关" aria-describedby={`${prefix}-master-description`} aria-checked={connected && enabled} disabled={busy || !connected} onClick={onToggleEnabled} className="amsg-overview-switch"><span /></button>
+        <h4>{t('auto_c69fdd77')}</h4>
+        <button type="button" id={`${prefix}-master-switch`} role="switch" aria-label={t('auto_c69fdd77')} aria-describedby={`${prefix}-master-description`} aria-checked={connected && enabled} disabled={busy || !connected} onClick={onToggleEnabled} className="amsg-overview-switch"><span /></button>
       </div>
       {cronEnabled !== null && <section aria-labelledby={`${prefix}-cron-title`} className="amsg-overview-instant">
         <div className="amsg-overview-control">
-          <h4 id={`${prefix}-cron-title`}>后台任务</h4>
-          <button type="button" id={`${prefix}-cron-switch`} role="switch" aria-label="后台任务" aria-describedby={`${prefix}-cron-description`} aria-checked={cronEnabled} disabled={busy || !connected || !enabled} onClick={onToggleCron} className="amsg-overview-switch"><span /></button>
+          <h4 id={`${prefix}-cron-title`}>{t('auto_a69c7932')}</h4>
+          <button type="button" id={`${prefix}-cron-switch`} role="switch" aria-label={t('auto_a69c7932')} aria-describedby={`${prefix}-cron-description`} aria-checked={cronEnabled} disabled={busy || !connected || !enabled} onClick={onToggleCron} className="amsg-overview-switch"><span /></button>
         </div>
       </section>}
     </section>
@@ -104,12 +106,12 @@ export default function AmsgOverview({ connected, active, enabled, cronEnabled, 
       cloudGen={cloudGen} disabled={busy || !connected || !enabled} onChangeCloudGen={onChangeCloudGen} />
     {/* 暂停、未就绪的原因统一由下方能力表的红字说明，这里只留几句简介。 */}
     <div className="amsg-overview-footnote">
-      <p id={`${prefix}-master-description`}>主动消息：让 TA 定时来找你。</p>
-      <p>云端生成：交给你的后台在云端写，切到后台、锁屏也不中断。</p>
-      {cronEnabled !== null && <p id={`${prefix}-cron-description`}>后台任务：到点送出主动消息、离开后消息和见面提醒。</p>}
+      <p id={`${prefix}-master-description`}>{t('auto_acbfda27')}</p>
+      <p>{t('auto_890d1f22')}</p>
+      {cronEnabled !== null && <p id={`${prefix}-cron-description`}>{t('auto_cefdea7d')}</p>}
     </div>
     </div>
-    <details className="amsg-overview-explainer"><summary>云端生成和主动消息有什么区别？<AmsgIcon name="chevron" /></summary><div><p>主动消息是 TA 定时来找你；云端生成是把私聊回复、日程、人格模拟、梦境这些原本在页面里写的内容，交给你的后台去写。它不是秒回，模型等待时间与 API 费用照常。</p><p>云端生成属于 2.0，关闭 2.0 总开关会一起暂停，回到本机生成。私聊的角色默认跟随这里的开关，可单独关闭；角色的主动消息开关独立设置。「完成时通知」决定日程、人格模拟、梦境写好时弹不弹通知，不开也能回到应用后看到。</p><p>只想要云端生成、不想被主动找时，可以关掉后台任务。暂停期间到点的消息不发；重新打开后只补发晚到一小时以内的，更早的作废，不会一下子收到一串。</p><p>全局暂停会保留连接和角色选择，恢复后继续沿用。</p></div></details>
+    <details className="amsg-overview-explainer"><summary>{t('auto_59f7f024')}<AmsgIcon name="chevron" /></summary><div><p>{t('auto_803c3ccd')}</p><p>{t('auto_528cbeca')}</p><p>{t('auto_7e163745')}</p><p>{t('auto_44dbd454')}</p></div></details>
     <AmsgCapabilityTable rows={capabilityRows} onSelect={selectCapability} />
     <div ref={characterList}><AmsgCharacterList characters={characters} groups={characterGroups} active={active && connected} onConfigure={onConfigureCharacter} /></div>
   </div>;

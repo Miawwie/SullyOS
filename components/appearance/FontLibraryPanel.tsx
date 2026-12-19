@@ -7,6 +7,7 @@ import { DEFAULT_SUBTITLE_SETTINGS, exportSubtitleSettings, saveSubtitleSettings
 import { formatBytes } from '../../utils/format';
 import { trackEvent } from '../../utils/analytics';
 import { fontBytesBucket, fontCountBucket, fontFailureReason } from '../../utils/fontLibraryAnalytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 外观「全局字体」里的已导入字体列表：看每个字体多大、被谁用着，切换使用或删除。
@@ -25,6 +26,7 @@ const FontLibraryPanel: React.FC<{
     /** 这次打开外观是从哪来的：设置「使用情况」页里存储用量面板的「管理」会带 'storage'。只用于统计。 */
     entry?: 'appearance' | 'storage';
 }> = ({ currentFont, presets, characters, refreshKey, onUse, onCurrentDeleted, requestConfirm, addToast, entry = 'appearance' }) => {
+  const { t } = useLanguage();
     const [fonts, setFonts] = useState<SavedFont[] | null>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
     // 入口可能在列表读完前才由快捷跳转改过来，读完时取最新值；每次挂载只报一次「查看」。
@@ -44,7 +46,7 @@ const FontLibraryPanel: React.FC<{
                 });
             }
         }
-        catch { setFonts([]); addToast('已导入字体读取失败，请稍后重试', 'error'); }
+        catch { setFonts([]); addToast(t('auto_125dadb2'), 'error'); }
     }, [addToast]);
     useEffect(() => { void reload(); }, [reload, refreshKey]);
 
@@ -56,10 +58,10 @@ const FontLibraryPanel: React.FC<{
         try {
             await onUse(font.id);
             trackEvent('管理已导入字体', { 操作: '应用', 结果: '成功' });
-            addToast(`已换成「${font.name}」`, 'success');
+            addToast(t('auto_c668e21c').split('{name}').join(String(font.name)), 'success');
         } catch (error) {
             trackEvent('管理已导入字体', { 操作: '应用', 结果: '失败', 原因: fontFailureReason(error) });
-            addToast('字体切换失败，请重试', 'error');
+            addToast(t('auto_d5e0853b'), 'error');
         }
         finally { setBusyId(null); }
     };
@@ -75,7 +77,7 @@ const FontLibraryPanel: React.FC<{
         const ok = await requestConfirm({
             title: `删除字体「${font.name}」？`,
             message: <>
-                <p>字体文件会从本机删除，之后的备份里也不再带它。想再用需要重新上传。</p>
+                <p>{t('auto_a9cdbfae')}</p>
                 {effects.map(text => <p key={text} className="mt-2">{text}</p>)}
             </>,
             confirmText: '删除',
@@ -88,7 +90,7 @@ const FontLibraryPanel: React.FC<{
             try { await deleteSavedFont(font.id); }
             catch (error) {
                 trackEvent('管理已导入字体', { 操作: '删除', 结果: '失败', 原因: fontFailureReason(error), 引用: referenced });
-                addToast('删除失败，字体仍然保留', 'error');
+                addToast(t('auto_c3e74523'), 'error');
                 return;
             }
             trackEvent('管理已导入字体', { 操作: '删除', 结果: '成功', 引用: referenced });
@@ -99,9 +101,9 @@ const FontLibraryPanel: React.FC<{
                     saveSubtitleSettings(charId, { ...rest, font: DEFAULT_SUBTITLE_SETTINGS.font });
                 }
                 if (usage.appearance) await onCurrentDeleted();
-                addToast(`已删除「${font.name}」`, 'success');
+                addToast(t('auto_ff68d22e').split('{name}').join(String(font.name)), 'success');
             } catch {
-                addToast(`已删除「${font.name}」，但有设置没能换回默认，显示时会自动用默认字体`, 'info');
+                addToast(t('auto_f4bdbdb1').split('{name}').join(String(font.name)), 'info');
             }
         }
         finally { setBusyId(null); void reload(); }
@@ -113,14 +115,12 @@ const FontLibraryPanel: React.FC<{
     return (
         <div className="mt-3">
             {currentMissing && (
-                <p className="text-[11px] text-amber-600 bg-amber-50 rounded-lg px-3 py-2 mb-2">
-                    当前外观字体的文件不在本机（比如只恢复了纯文字备份），现在用的是默认字体。重新上传，或者导入带媒体的备份就能恢复。
-                </p>
+                <p className="text-[11px] text-amber-600 bg-amber-50 rounded-lg px-3 py-2 mb-2">{t('auto_1b179d0d')}</p>
             )}
             {fonts.length > 0 && (
                 <>
                     <div className="flex items-baseline justify-between text-xs text-slate-500 mb-1.5 px-1">
-                        <span>已导入的字体</span>
+                        <span>{t('auto_53da978e')}</span>
                         <span className="tabular-nums text-slate-400">{fonts.length} 个{totalBytes ? ` · ${formatBytes(totalBytes)}` : ''}</span>
                     </div>
                     <ul className="divide-y divide-slate-100 rounded-xl bg-slate-50 border border-slate-100">
@@ -139,12 +139,12 @@ const FontLibraryPanel: React.FC<{
                                         <div className="text-[10px] text-slate-400 truncate">{[formatBytes(font.bytes), ...tags].filter(Boolean).join(' · ')}</div>
                                     </div>
                                     {usage.appearance ? (
-                                        <span className="flex items-center gap-1 text-[11px] text-primary font-bold px-2"><Check size={12} weight="bold" />使用中</span>
+                                        <span className="flex items-center gap-1 text-[11px] text-primary font-bold px-2"><Check size={12} weight="bold" />{t('auto_e6aa2cbd')}</span>
                                     ) : (
                                         <button type="button" disabled={busyId !== null} onClick={() => void handleUse(font)}
-                                            className="text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1 disabled:opacity-50">使用</button>
+                                            className="text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1 disabled:opacity-50">{t('auto_0e2d3a3c')}</button>
                                     )}
-                                    <button type="button" disabled={busyId !== null} onClick={() => void handleDelete(font)} aria-label={`删除字体 ${font.name}`}
+                                    <button type="button" disabled={busyId !== null} onClick={() => void handleDelete(font)} aria-label={t('auto_269604fb').split('{name}').join(String(font.name))}
                                         className="p-1.5 text-red-400 rounded-lg hover:bg-red-50 disabled:opacity-50">
                                         {busy ? <span className="text-[10px]">…</span> : <Trash size={14} />}
                                     </button>

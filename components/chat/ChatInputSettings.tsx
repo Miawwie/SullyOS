@@ -3,6 +3,7 @@ import { Question } from '@phosphor-icons/react';
 import type { ChatInputPreferences } from '../../utils/chatInputPreferences';
 import { packageHas } from '../../utils/iosPackage';
 import Switch from '../os/Switch';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ChatInputSettingsProps {
     value: ChatInputPreferences;
@@ -11,10 +12,11 @@ interface ChatInputSettingsProps {
 }
 
 const ChatInputSettings: React.FC<ChatInputSettingsProps> = ({ value, onChange, scope = 'private' }) => {
+  const { t } = useLanguage();
     const [openHelp, setOpenHelp] = useState<keyof ChatInputPreferences | null>(null);
     return (
         <div className="space-y-1">
-            <p className="mb-2 text-[10px] text-slate-400">{scope === 'group' ? '这些输入习惯与私聊共用' : '发送方式和表情联想与群聊共用，语音键和链接设置用于私聊'}</p>
+            <p className="mb-2 text-[10px] text-slate-400">{scope === 'group' ? t('auto_db9adbc0') : t('auto_3beb94cc')}</p>
             {([
                 {
                     key: 'sendButtonGenerates',
@@ -62,7 +64,7 @@ const ChatInputSettings: React.FC<ChatInputSettingsProps> = ({ value, onChange, 
                         </div>
                         <button
                             type="button"
-                            aria-label={`${label}说明`}
+                            aria-label={t('auto_b7af4117').split('{label}').join(String(label))}
                             aria-expanded={openHelp === key}
                             aria-controls={`chat-input-help-${key}`}
                             onClick={() => setOpenHelp(openHelp === key ? null : key)}

@@ -12,10 +12,12 @@ import { useChatDays } from '../widgetData/social';
 import { chatDaysSince } from '../../../utils/launcherWidgetData/social';
 import { getLocalDateKey } from '../../../utils/localDate';
 import { useLocalDateKey } from '../../../hooks/useLocalDateKey';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'chatDays';
 
 const ChatDaysWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openChat = useOpenCharacterChat();
@@ -25,10 +27,10 @@ const ChatDaysWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex items-center justify-center gap-2 p-3 text-center">
                 <WidgetAvatar char={null} className="w-8 h-8 text-sm" />
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -41,7 +43,7 @@ const ChatDaysWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
     const dayValue = (className: string) => (
         <span className="flex items-baseline gap-1 min-w-0">
             <span className={`sully-widget-value font-bold leading-none tabular-nums ${className}`} style={{ color: accent, opacity: valueOpacity }}>{days ?? 0}</span>
-            <span className="sully-widget-label shrink-0 text-[11px] font-semibold opacity-65">天</span>
+            <span className="sully-widget-label shrink-0 text-[11px] font-semibold opacity-65">{t('auto_c3304d1e')}</span>
         </span>
     );
 
@@ -51,7 +53,7 @@ const ChatDaysWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
                 <WidgetAvatar char={char} className="w-9 h-9 text-sm" />
                 <span className="flex-1 min-w-0 flex flex-col gap-1">
                     <span className="sully-widget-title block text-[10.5px] font-semibold opacity-65 truncate">和 {char.name} 相识</span>
-                    {never ? <WidgetPlaceholder>还没有聊过</WidgetPlaceholder> : dayValue('text-[22px]')}
+                    {never ? <WidgetPlaceholder>{t('auto_53c16ab6')}</WidgetPlaceholder> : dayValue('text-[22px]')}
                 </span>
             </WidgetCard>
         );
@@ -61,8 +63,8 @@ const ChatDaysWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col p-3.5">
             <WidgetAppHeader app={AppID.Chat} title={char.name} />
-            <span className="sully-widget-label block mt-2 text-[11px] font-semibold opacity-65">相识</span>
-            {never ? <WidgetPlaceholder className="mt-1">还没有聊过，点一下打个招呼</WidgetPlaceholder> : dayValue('text-[38px]')}
+            <span className="sully-widget-label block mt-2 text-[11px] font-semibold opacity-65">{t('auto_81da50ed')}</span>
+            {never ? <WidgetPlaceholder className="mt-1">{t('auto_a4c2e143')}</WidgetPlaceholder> : dayValue('text-[38px]')}
             <span className="flex-1" />
             {!never && ([['聊了', stats ? `${stats.count} 条` : ''], ['开始于', since]] as const).map(([name, value]) => (
                 <span key={name} className="sully-widget-row flex items-baseline gap-2 min-w-0 py-1 border-t" style={{ borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' }}>

@@ -12,6 +12,7 @@ import type {PetState} from '../../utils/desktopPet/state';
 import {activities,memories,corpusFields,cleanLines,lineLimit,memoryField,recentExperiences,type Corpus} from '../../utils/desktopPet/localReactions';
 import {petEvent} from '../../utils/desktopPet/actions';
 import {isSelfPet} from '../../utils/desktopPet/self';
+import { useLanguage } from '../../context/LanguageContext';
 
 
 const keys=Object.keys(corpusFields);
@@ -32,6 +33,7 @@ function collect(draft:Record<string,string>){
 }
 
 export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;state:PetState;close:()=>void}){
+  const { t } = useLanguage();
     const os=useOS();
     const self=isSelfPet(char.id);
     const [base]=useState(()=>state.corpora?.[char.id]||{});
@@ -99,14 +101,14 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
                 s.corpora[char.id]={...letters,...next};
                 if(modelDraft)s.auto=true;
             });
-            petEvent('语料保存');os.addToast(modelDraft&&!state.auto?'语料已保存，已开启本地碎碎念':char.name+'的桌宠记住这些话了','success');close();
+            petEvent('语料保存');os.addToast(modelDraft&&!state.auto?t('auto_d49ce4f3'):char.name+'的桌宠记住这些话了','success');close();
         }catch(e){fail((e as Error).message);petEvent('语料保存失败');}
         finally{save(false);}
     }
     const theme=resolvePetTheme(state);
     const progress=phase&&self&&phase==='reading'?'正在整理桌宠经历':phase&&stages[phase];
     if(mini)return <button type="button" data-pet-private data-pet-theme={theme} data-tide={state.tide || 'day'} className="pet-voice-badge" onClick={()=>minimize(false)}>
-        <VoiceCharm/>{progress||(error?'生成待检查':dirty?'草稿未保存 · 退出前请保存':char.name+' · 查看语料稿')}</button>;
+        <VoiceCharm/>{progress||(error?t('auto_b3852a5d'):dirty?t('auto_109e3d0b'):char.name+' · 查看语料稿')}</button>;
     const index=keys.indexOf(key);
     const activeGroup=groups.findIndex(([,items])=>items.some(k=>k===key));
     const lines=(draft[key]||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -120,11 +122,11 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
     }
     const scanTip=self?'生成时只将所选场景、定制要求、桌宠经历和原稿交给对话 API，不读取私聊。保存后可离线使用。':
         '生成会将角色设定、记忆、可见私聊、桌宠经历和原稿交给对话 API。保存后可离线使用。';
-    return <dialog ref={dialog} data-pet-private data-pet-theme={theme} data-tide={state.tide || 'day'} className="pet-voice" aria-label="桌宠语料工坊" onCancel={e=>{e.preventDefault();void leave();}}>
+    return <dialog ref={dialog} data-pet-private data-pet-theme={theme} data-tide={state.tide || 'day'} className="pet-voice" aria-label={t('auto_eafbb97f')} onCancel={e=>{e.preventDefault();void leave();}}>
         <header className="pv-top">
-            <button onClick={()=>minimize(true)} aria-label="收起"><Minus weight="bold"/></button>
-            <h2><Sparkle weight="fill"/>语料工坊<Sparkle weight="fill"/></h2>
-            <button aria-label="关闭语料工坊" onClick={()=>void leave()}><X weight="bold"/></button>
+            <button onClick={()=>minimize(true)} aria-label={t('auto_5d581564')}><Minus weight="bold"/></button>
+            <h2><Sparkle weight="fill"/>{t('auto_fa47aa09')}<Sparkle weight="fill"/></h2>
+            <button aria-label={t('auto_1cb2ac02')} onClick={()=>void leave()}><X weight="bold"/></button>
         </header>
         <section className="pv-paper">
             <div className={'pv-scene'+(phase?' running':'')}>
@@ -136,28 +138,28 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
                 <button type="button" className="pv-talk" aria-disabled={!!phase||lines.length<2} tabIndex={!phase&&lines.length>1?0:-1}
                     onClick={()=>{if(!phase&&lines.length>1)setTake(t=>t+1);}}
                     aria-label={lines.length>1&&!phase?'试读下一句，当前第 '+(n+1)+' 句，'+sample:undefined}>
-                    <span key={key+n} aria-live="polite">{progress?progress+'…':sample||'在下面写一句，让我试试？'}</span>
+                    <span key={key+n} aria-live="polite">{progress?progress+'…':sample||t('auto_e528e151')}</span>
                     {!phase&&lines.length>1&&<small>{n+1} / {lines.length} <CaretRight weight="bold"/></small>}
                 </button>
             </div>
-            <div className="pv-tabs" role="group" aria-label="语料分类">
+            <div className="pv-tabs" role="group" aria-label={t('auto_c62af1a1')}>
                 {groups.map(([label,items],i)=><button key={label} type="button" aria-pressed={activeGroup===i}
                     onClick={()=>jump(remember.current[i]||items[0])}><VoiceCharm kind={i}/>{label}</button>)}
             </div>
             <div className="pv-book">
                 <div className="pv-picker">
-                    <button aria-label="上一项" onClick={()=>jump(keys[(index+keys.length-1)%keys.length])}><CaretLeft weight="bold"/></button>
+                    <button aria-label={t('auto_20837452')} onClick={()=>jump(keys[(index+keys.length-1)%keys.length])}><CaretLeft weight="bold"/></button>
                     <label>
                         <b>{corpusFields[key]}</b><CaretDown weight="bold" size={15}/>
-                        <select aria-label="台词场景" value={key} onChange={e=>jump(e.target.value)}>
+                        <select aria-label={t('auto_5bf2d6ad')} value={key} onChange={e=>jump(e.target.value)}>
                             {groups.map(([label,items])=><optgroup key={label} label={label}>{items.map(k=><option key={k} value={k}>{draft[k]?.trim()?'✓ ':''}{corpusFields[k]}</option>)}</optgroup>)}
                         </select>
                     </label>
-                    <button aria-label="下一项" onClick={()=>jump(keys[(index+1)%keys.length])}><CaretRight weight="bold"/></button>
+                    <button aria-label={t('auto_b2b4a773')} onClick={()=>jump(keys[(index+1)%keys.length])}><CaretRight weight="bold"/></button>
                 </div>
                 <div className="pv-sheet">
-                    <textarea key={key} rows={3} aria-label="场景台词" value={draft[key]||''} disabled={busy} maxLength={lineLimit(key)*12+6}
-                        placeholder={memoryField(key)?'例如，还记得那次的{名称}。':'一句一行，留空使用默认台词'}
+                    <textarea key={key} rows={3} aria-label={t('auto_7ea24b1a')} value={draft[key]||''} disabled={busy} maxLength={lineLimit(key)*12+6}
+                        placeholder={memoryField(key)?t('auto_43fcecdf'):t('auto_f4a0b589')}
                         onChange={e=>{
                             const {value,selectionStart}=e.currentTarget;
                             setDraft({...draft,[key]:value});
@@ -167,13 +169,13 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
                         }}/>
                     <div>
                         <small>{lines.length} / 6 句 · 每句 {lineLimit(key)} 字</small>
-                        <button disabled={busy} aria-label="用 API 改写这一项" onClick={()=>void scan(key)}><MagicWand weight="duotone"/>改写这项</button>
+                        <button disabled={busy} aria-label={t('auto_da339527')} onClick={()=>void scan(key)}><MagicWand weight="duotone"/>{t('auto_f7624bef')}</button>
                     </div>
                 </div>
-                {memoryField(key)&&<p>每句保留「{'{名称}'}」，试读时用{example}代入。</p>}
+                {memoryField(key)&&<p>每句保留「{t('auto_d267072f')}」，试读时用{example}代入。</p>}
                 <label className="pv-hint">
                     <PencilSimpleLine weight="duotone"/>
-                    <input value={direction} maxLength={300} disabled={busy} aria-label="语料定制要求" placeholder="定制语气或称呼（可选）" onChange={e=>instruct(e.target.value)}/>
+                    <input value={direction} maxLength={300} disabled={busy} aria-label={t('auto_db72626b')} placeholder={t('auto_4972d66b')} onChange={e=>instruct(e.target.value)}/>
                 </label>
                 <p className="pv-consent">{scanTip}</p>
             </div>
@@ -181,12 +183,12 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
         <footer className="pv-foot">
             {error?<p role="alert">{error}</p>:<div className="pv-state" role="status">
                 <span><BookOpenText weight="duotone"/>{count} / {keys.length} 场景</span>
-                {progress||message||(dirty?'草稿未保存':count?'已保存':'尚未定制')}
+                {progress||message||(dirty?t('auto_d14ac285'):count?t('auto_cdfab96f'):t('auto_5daddd40'))}
             </div>}
             <div className="pv-actions">
-                {phase?<button className="pv-stop" onClick={stop}>{self?'停止生成':'停止扫描'}</button>:
-                    <button className={'pv-scan'+(!dirty&&!count?' primary':'')} onClick={()=>void scan()} disabled={busy}><Sparkle weight="fill"/>{self?(count?'重写整包':'生成整包'):(count?'重扫整包':'扫描性格')}</button>}
-                <button disabled={busy||!dirty||!count} className="primary" onClick={()=>void commit()}><Check weight="bold"/>{saving?'保存中…':'保存语料包'}</button>
+                {phase?<button className="pv-stop" onClick={stop}>{self?t('auto_76349aa6'):t('auto_60f221ff')}</button>:
+                    <button className={'pv-scan'+(!dirty&&!count?' primary':'')} onClick={()=>void scan()} disabled={busy}><Sparkle weight="fill"/>{self?(count?t('auto_4f38d4de'):t('auto_bc8649c3')):(count?t('auto_65718044'):t('auto_164d45fc'))}</button>}
+                <button disabled={busy||!dirty||!count} className="primary" onClick={()=>void commit()}><Check weight="bold"/>{saving?t('auto_6644f061'):t('auto_67ff9169')}</button>
             </div>
         </footer>{confirmDialog}
     </dialog>;

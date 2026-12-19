@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 麦当劳 MCP 工具结果卡片
@@ -128,6 +129,7 @@ interface MenuItemRowProps {
 }
 
 const MenuItemRow: React.FC<MenuItemRowProps> = ({ item, qty, onAdd, onSub, onCandidate }) => {
+  const { t } = useLanguage();
     const name = pickFirst<string>(item, ['name', 'productName', 'title', 'goodsName', 'mealName', 'displayName']) || '麦当劳商品';
     const desc = pickFirst<string>(item, ['description', 'desc', 'subtitle', 'shortDesc', 'remark']);
     const price = pickFirst<any>(item, ['currentPrice', 'price', 'salePrice', 'memberPrice', 'realPrice', 'amount', 'sellPrice']);
@@ -155,9 +157,9 @@ const MenuItemRow: React.FC<MenuItemRowProps> = ({ item, qty, onAdd, onSub, onCa
                             <button
                                 type="button"
                                 onClick={onCandidate}
-                                title="问问角色这个怎么样"
+                                title={t('auto_fbad81f2')}
                                 className="px-1.5 py-0.5 rounded-md bg-white border border-yellow-300 text-yellow-700 text-[10px] font-bold active:scale-95 transition-transform"
-                            >💭 问 ta</button>
+                            >{t('auto_74ba88a6')}</button>
                         )}
                         {showStepper && (
                             <div className="flex items-center bg-white border border-yellow-300 rounded-md overflow-hidden">
@@ -185,6 +187,7 @@ const MenuItemRow: React.FC<MenuItemRowProps> = ({ item, qty, onAdd, onSub, onCa
 // ========== 子卡片: 订单 ==========
 
 const OrderSummary: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const orderId = pickFirst<string>(data, ['orderId', 'orderNo', 'id', 'orderSn', 'tradeNo']);
     const total = pickFirst<any>(data, ['totalAmount', 'total', 'amount', 'payAmount', 'realPayAmount']);
     const status = pickFirst<string>(data, ['status', 'statusText', 'orderStatus', 'state']);
@@ -194,7 +197,7 @@ const OrderSummary: React.FC<{ data: any }> = ({ data }) => {
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between">
-                <span className="text-[10px] text-yellow-700/70 font-bold uppercase">订单</span>
+                <span className="text-[10px] text-yellow-700/70 font-bold uppercase">{t('auto_81b3798b')}</span>
                 {status && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-700 font-bold">{status}</span>}
             </div>
             {orderId && <div className="text-[11px] text-slate-500 font-mono">#{orderId}</div>}
@@ -208,7 +211,7 @@ const OrderSummary: React.FC<{ data: any }> = ({ data }) => {
             )}
             {total != null && (
                 <div className="flex items-center justify-between border-t border-yellow-200/60 pt-1.5">
-                    <span className="text-[11px] text-slate-600">合计</span>
+                    <span className="text-[11px] text-slate-600">{t('auto_92bcbf71')}</span>
                     <span className="text-[14px] font-bold text-yellow-700">{fmtMoney(total)}</span>
                 </div>
             )}
@@ -219,11 +222,12 @@ const OrderSummary: React.FC<{ data: any }> = ({ data }) => {
 // ========== 子卡片: 门店 ==========
 
 const StoreList: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const stores = extractItems(data, ['stores', 'shops', 'restaurants', 'storeList', 'list', 'data', 'items']) || [];
     if (!stores.length) return null;
     return (
         <div className="space-y-1.5">
-            <div className="text-[10px] text-yellow-700/70 font-bold uppercase">附近门店</div>
+            <div className="text-[10px] text-yellow-700/70 font-bold uppercase">{t('auto_253b6026')}</div>
             {stores.slice(0, 5).map((s, i) => {
                 const name = pickFirst<string>(s, ['name', 'storeName', 'shopName', 'restaurantName']) || '麦当劳门店';
                 const addr = pickFirst<string>(s, ['address', 'storeAddress', 'shopAddress']);
@@ -258,6 +262,7 @@ const itemToCart = (item: any): McdCartItem => ({
 });
 
 const MenuList: React.FC<{ items: any[]; pageSize?: number; onSendCart?: (items: McdCartItem[]) => void; onCandidate?: (item: McdCartItem) => void }> = ({ items, pageSize = 6, onSendCart, onCandidate }) => {
+  const { t } = useLanguage();
     const [page, setPage] = useState(0);
     // selected: key → quantity (跨页保持)
     const [selected, setSelected] = useState<Record<string, number>>({});
@@ -347,12 +352,12 @@ const MenuList: React.FC<{ items: any[]; pageSize?: number; onSendCart?: (items:
                         type="button"
                         onClick={() => { setSelected({}); trackEvent('清空麦当劳购物车'); }}
                         className="text-[10px] text-yellow-700 px-2 py-1.5 active:scale-95"
-                    >清空</button>
+                    >{t('auto_84fcd70d')}</button>
                     <button
                         type="button"
                         onClick={handleSend}
                         className="px-3 py-1.5 bg-yellow-500 text-white text-[11px] font-bold rounded-lg shadow active:scale-95 transition-transform"
-                    >发送给角色 →</button>
+                    >{t('auto_1b492810')}</button>
                 </div>
             )}
         </div>
@@ -362,6 +367,7 @@ const MenuList: React.FC<{ items: any[]; pageSize?: number; onSendCart?: (items:
 // ========== 子卡片: 用户购物车 (用户在菜单选完点"发送给角色"后产生的卡片) ==========
 
 const CartCard: React.FC<{ items: McdCartItem[] }> = ({ items }) => {
+  const { t } = useLanguage();
     const total = items.reduce((sum, c) => {
         const p = typeof c.price === 'string' ? parseFloat(c.price) : (typeof c.price === 'number' ? c.price : 0);
         return sum + (isFinite(p) ? p * c.qty : 0);
@@ -369,7 +375,7 @@ const CartCard: React.FC<{ items: McdCartItem[] }> = ({ items }) => {
     const totalCount = items.reduce((s, c) => s + c.qty, 0);
     return (
         <div className="space-y-2">
-            <div className="text-[10px] text-yellow-700/80 font-bold uppercase">🛒 想要下单的内容</div>
+            <div className="text-[10px] text-yellow-700/80 font-bold uppercase">{t('auto_a411a3e2')}</div>
             <div className="bg-white/80 rounded-lg overflow-hidden border border-yellow-200">
                 {items.map((it, i) => (
                     <div key={i} className="flex items-center gap-2 p-2 border-b border-yellow-50 last:border-b-0">
@@ -395,11 +401,12 @@ const CartCard: React.FC<{ items: McdCartItem[] }> = ({ items }) => {
 // ========== 子卡片: 收货地址 ==========
 
 const AddressList: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const list = extractItems(data, ['addresses', 'addressList', 'list', 'data', 'items']) || [];
     if (!list.length) return null;
     return (
         <div className="space-y-1.5">
-            <div className="text-[10px] text-yellow-700/70 font-bold uppercase">📍 收货地址</div>
+            <div className="text-[10px] text-yellow-700/70 font-bold uppercase">{t('auto_43e233ea')}</div>
             {list.slice(0, 5).map((a, i) => {
                 const name = pickFirst<string>(a, ['contactName', 'name', 'consignee', 'consigneeName']) || '收货人';
                 const phone = pickFirst<string>(a, ['phone', 'mobile', 'tel', 'contactPhone', 'consigneePhone']);
@@ -425,11 +432,12 @@ const AddressList: React.FC<{ data: any }> = ({ data }) => {
 // ========== 子卡片: 优惠券/券 ==========
 
 const CouponList: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const coupons = extractItems(data, ['coupons', 'vouchers', 'myCoupons', 'couponList', 'storeCoupons', 'list', 'data', 'items']) || [];
     if (!coupons.length) return null;
     return (
         <div className="space-y-1.5">
-            <div className="text-[10px] text-yellow-700/70 font-bold uppercase">券</div>
+            <div className="text-[10px] text-yellow-700/70 font-bold uppercase">{t('auto_9caa20ce')}</div>
             {coupons.slice(0, 6).map((c, i) => {
                 const title = pickFirst<string>(c, ['title', 'name', 'couponName', 'goodsName']) || '麦当劳券';
                 const value = pickFirst<any>(c, ['value', 'amount', 'discountAmount', 'price', 'points']);
@@ -451,20 +459,19 @@ const CouponList: React.FC<{ data: any }> = ({ data }) => {
 // ========== 子卡片: 套餐详情 (query-meal-detail 返回) ==========
 
 const MealDetailCard: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const code = data?.code;
     const price = data?.price;
     const rounds = Array.isArray(data?.rounds) ? data.rounds : [];
     return (
         <div className="space-y-2">
-            <div className="text-[10px] text-yellow-700/70 font-bold uppercase">套餐组成</div>
+            <div className="text-[10px] text-yellow-700/70 font-bold uppercase">{t('auto_a0e37a36')}</div>
             <div className="bg-white/70 rounded-lg p-2 border border-yellow-100 flex items-center justify-between">
                 <span className="text-[10px] text-slate-500 font-mono truncate">code: {code || '?'}</span>
                 {price != null && <span className="text-[13px] font-bold text-yellow-700 shrink-0 ml-2">{fmtMoney(price)}</span>}
             </div>
             {rounds.length === 0 ? (
-                <div className="text-[10px] text-slate-500 bg-slate-50/80 rounded-lg p-2 leading-relaxed">
-                    上游对此 code 没返回 round 结构 (可能本身就是单品, 也可能 code 对不上预期套餐)。下单时若已确认 code 正确, 顶层 code 直接放进 calculate-price.items 即可。
-                </div>
+                <div className="text-[10px] text-slate-500 bg-slate-50/80 rounded-lg p-2 leading-relaxed">{t('auto_37556b08')}</div>
             ) : (
                 rounds.map((r: any, i: number) => (
                     <div key={i} className="bg-white/70 rounded-lg p-2 border border-yellow-100">
@@ -484,9 +491,7 @@ const MealDetailCard: React.FC<{ data: any }> = ({ data }) => {
                     </div>
                 ))
             )}
-            <div className="text-[9px] text-slate-400 italic leading-snug">
-                v1.0.3 不支持更换套餐内单品, 下单直接用顶层 code 即可。
-            </div>
+            <div className="text-[9px] text-slate-400 italic leading-snug">{t('auto_2acb3ada')}</div>
         </div>
     );
 };
@@ -494,6 +499,7 @@ const MealDetailCard: React.FC<{ data: any }> = ({ data }) => {
 // ========== 文本/toon 长内容 (list-nutrition-foods / campaign-calendar 之类工具返回的) ==========
 
 const TextResultCard: React.FC<{ text: string; toolName: string }> = ({ text, toolName }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const preview = text.length > 240 ? text.slice(0, 240) + '…' : text;
     const isLong = text.length > 240;
@@ -507,7 +513,7 @@ const TextResultCard: React.FC<{ text: string; toolName: string }> = ({ text, to
             <pre className={`text-[10px] text-slate-700 leading-snug font-mono whitespace-pre-wrap break-all ${expanded ? '' : 'max-h-40 overflow-hidden'}`}>{expanded ? text : preview}</pre>
             {isLong && (
                 <button onClick={() => setExpanded(v => !v)} className="mt-1 text-[10px] text-yellow-700 active:scale-95">
-                    {expanded ? '▲ 收起' : '▼ 展开全部'}
+                    {expanded ? t('auto_bf03e410') : t('auto_57f66ed3')}
                 </button>
             )}
         </div>
@@ -524,6 +530,7 @@ const isMcdEnvelope = (v: any): boolean => {
 };
 
 const EnvelopeNotice: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const ok = data?.success === true || data?.code === 200 || data?.code === '200' || data?.code === 0;
     const msg = data?.message || data?.msg || data?.errMsg || (ok ? '请求成功，但没有返回数据' : '请求失败');
     const code = data?.code ?? data?.errorCode;
@@ -535,9 +542,7 @@ const EnvelopeNotice: React.FC<{ data: any }> = ({ data }) => {
                 <div className="flex-1 min-w-0">
                     <div className={`font-bold text-[12px] ${ok ? 'text-blue-700' : 'text-red-600'}`}>{msg}</div>
                     {ok && (
-                        <div className="text-[10px] text-blue-600/80 mt-1 leading-relaxed">
-                            麦当劳没返回内容。常见原因: 该门店此时段不营业 / 不支持当前模式 / 参数不对 / 服务临时抖动。可以换个门店或让角色重试。
-                        </div>
+                        <div className="text-[10px] text-blue-600/80 mt-1 leading-relaxed">{t('auto_6ac8de8a')}</div>
                     )}
                     {code != null && <div className="text-[9px] text-slate-400 font-mono mt-1">code: {String(code)}{traceId && ` · trace: ${traceId.slice(0, 8)}…`}</div>}
                 </div>
@@ -546,16 +551,20 @@ const EnvelopeNotice: React.FC<{ data: any }> = ({ data }) => {
     );
 };
 
-const EmptyResultNotice: React.FC<{ toolName: string }> = ({ toolName }) => (
+const EmptyResultNotice: React.FC<{ toolName: string }> = ({ toolName }) => {
+  const { t } = useLanguage();
+  return (
     <div className="rounded-lg border p-3 bg-slate-50/70 border-slate-200">
-        <div className="text-[12px] font-bold text-slate-600">这个工具这次没返回可展示的数据</div>
+        <div className="text-[12px] font-bold text-slate-600">{t('auto_440f784f')}</div>
         <div className="text-[10px] text-slate-500 mt-1 leading-relaxed">
             {toolName} 返回了空列表。常见原因：门店/时段不支持、参数组合不匹配、或服务端临时无可用结果。可以换门店或调整参数重试。
         </div>
     </div>
 );
+};
 
 const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string }> = ({ data, rawText, toolName }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const [copyState, setCopyState] = useState<'idle' | 'ok' | 'err'>('idle');
     const diag = useMemo(() => {
@@ -610,7 +619,7 @@ const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string
     return (
         <div className="bg-white/70 rounded-lg border-2 border-dashed border-orange-300">
             <div className="px-2 pt-2 pb-1.5 flex items-center gap-1.5">
-                <span className="text-[9px] px-1.5 py-0.5 bg-orange-100 text-orange-700 rounded-full font-bold">⚠️ 这条点单信息读取失败</span>
+                <span className="text-[9px] px-1.5 py-0.5 bg-orange-100 text-orange-700 rounded-full font-bold">{t('auto_f19d2c88')}</span>
                 <span className="text-[10px] text-slate-400 font-mono truncate">{toolName}</span>
             </div>
             <div className="px-2 pb-1.5 space-y-0.5 text-[10px] text-slate-600 font-mono leading-snug">
@@ -621,7 +630,7 @@ const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string
             {fullJson && (
                 <div className="flex items-center border-t border-orange-200/60">
                     <button onClick={() => setExpanded(v => !v)} className="flex-1 text-left px-2 py-1 text-[10px] text-orange-600 active:scale-[0.99]">
-                        {expanded ? '▼ 收起原始' : '▶ 展开原始 JSON'}
+                        {expanded ? t('auto_257ffd61') : t('auto_3cb8d318')}
                     </button>
                     <button
                         onClick={handleCopy}
@@ -629,7 +638,7 @@ const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string
                             copyState === 'ok' ? 'text-emerald-600' : copyState === 'err' ? 'text-red-500' : 'text-orange-600'
                         }`}
                     >
-                        {copyState === 'ok' ? '✓ 已复制' : copyState === 'err' ? '× 失败' : '📋 复制'}
+                        {copyState === 'ok' ? t('auto_2d402f36') : copyState === 'err' ? t('auto_42dbca89') : t('auto_19bcaf91')}
                     </button>
                 </div>
             )}
@@ -643,6 +652,7 @@ const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string
 // ========== 主入口 ==========
 
 const McdCard: React.FC<McdCardProps> = ({ toolName, args, result, error, rawText, kind = 'generic', onSendCart, onCandidate, cartItems, candidateItem }) => {
+  const { t } = useLanguage();
     // 购物车类型 (用户侧已发送的"想要下单"小卡片)
     if (kind === 'cart' && cartItems && cartItems.length) {
         return (
@@ -650,8 +660,8 @@ const McdCard: React.FC<McdCardProps> = ({ toolName, args, result, error, rawTex
                 <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-yellow-400 to-amber-400">
                     <span className="text-lg">🛒</span>
                     <div className="flex-1 min-w-0">
-                        <div className="text-[11px] font-bold text-yellow-900">麦当劳</div>
-                        <div className="text-[9px] text-yellow-900/70">想要下单</div>
+                        <div className="text-[11px] font-bold text-yellow-900">{t('auto_60f121a8')}</div>
+                        <div className="text-[9px] text-yellow-900/70">{t('auto_fe92baf3')}</div>
                     </div>
                 </div>
                 <div className="p-3"><CartCard items={cartItems} /></div>
@@ -665,8 +675,8 @@ const McdCard: React.FC<McdCardProps> = ({ toolName, args, result, error, rawTex
                 <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-yellow-300 to-amber-300">
                     <span className="text-lg">💭</span>
                     <div className="flex-1 min-w-0">
-                        <div className="text-[11px] font-bold text-yellow-900">麦当劳</div>
-                        <div className="text-[9px] text-yellow-900/70">想问问你的意见</div>
+                        <div className="text-[11px] font-bold text-yellow-900">{t('auto_60f121a8')}</div>
+                        <div className="text-[9px] text-yellow-900/70">{t('auto_720d8cba')}</div>
                     </div>
                 </div>
                 <div className="p-3 flex items-center gap-2">
@@ -719,13 +729,13 @@ const McdCard: React.FC<McdCardProps> = ({ toolName, args, result, error, rawTex
             <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-yellow-400 to-amber-400">
                 <span className="text-lg">🍟</span>
                 <div className="flex-1 min-w-0">
-                    <div className="text-[11px] font-bold text-yellow-900">麦当劳</div>
+                    <div className="text-[11px] font-bold text-yellow-900">{t('auto_60f121a8')}</div>
                     <div className="text-[9px] text-yellow-900/70 font-mono truncate">{toolName}</div>
                 </div>
                 {isError ? (
-                    <span className="text-[9px] px-1.5 py-0.5 bg-red-100 text-red-600 rounded-full font-bold">失败</span>
+                    <span className="text-[9px] px-1.5 py-0.5 bg-red-100 text-red-600 rounded-full font-bold">{t('auto_3e3c8068')}</span>
                 ) : (
-                    <span className="text-[9px] px-1.5 py-0.5 bg-white/70 text-yellow-900 rounded-full font-bold">已返回</span>
+                    <span className="text-[9px] px-1.5 py-0.5 bg-white/70 text-yellow-900 rounded-full font-bold">{t('auto_6db09446')}</span>
                 )}
             </div>
 
@@ -735,7 +745,7 @@ const McdCard: React.FC<McdCardProps> = ({ toolName, args, result, error, rawTex
                         <div className="text-[11px] text-red-600 leading-relaxed whitespace-pre-wrap">{error}</div>
                         {args && Object.keys(args).length > 0 && (
                             <details className="bg-red-50/60 border border-red-200 rounded-lg">
-                                <summary className="text-[10px] text-red-700 px-2 py-1 cursor-pointer font-bold">▶ 模型这次传的参数</summary>
+                                <summary className="text-[10px] text-red-700 px-2 py-1 cursor-pointer font-bold">{t('auto_bd7a9701')}</summary>
                                 <pre className="text-[10px] text-slate-700 px-2 pb-2 overflow-auto max-h-48 leading-tight whitespace-pre-wrap break-all font-mono">{(() => { try { return JSON.stringify(args, null, 2); } catch { return String(args); } })()}</pre>
                             </details>
                         )}

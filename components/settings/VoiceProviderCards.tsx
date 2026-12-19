@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { CaretDown, Check } from '@phosphor-icons/react';
 import type { TtsProvider } from '../../types';
+import { useLanguage } from '../../context/LanguageContext';
 
 const providers = [
   { id: 'fishaudio', name: '鱼声 Fish Audio' },
@@ -14,6 +15,7 @@ export default function VoiceProviderCards({ selected, onSelect, panels, request
   onSelect: (provider: TtsProvider) => void;
   panels: Record<TtsProvider, React.ReactNode>;
 }) {
+  const { t } = useLanguage();
   const groupId = useId();
   const [expanded, setExpanded] = useState<TtsProvider | null>(null);
 
@@ -21,7 +23,7 @@ export default function VoiceProviderCards({ selected, onSelect, panels, request
 
   return (
     <fieldset className="min-w-0 space-y-2">
-      <legend className="mb-2 text-sm font-semibold text-slate-700">角色语音引擎</legend>
+      <legend className="mb-2 text-sm font-semibold text-slate-700">{t('auto_0e3c8105')}</legend>
       {providers.map(({ id, name }) => {
         const checked = selected === id;
         const open = expanded === id;
@@ -40,7 +42,7 @@ export default function VoiceProviderCards({ selected, onSelect, panels, request
               <button type="button" aria-label={`${open ? '收起' : '配置'} ${name}`} aria-expanded={open}
                 aria-controls={panelId} onClick={() => setExpanded(open ? null : id)}
                 className="flex min-h-11 shrink-0 items-center gap-1 px-2 text-xs font-medium text-slate-600">
-                {open ? '收起' : '配置'}
+                {open ? t('auto_5d581564') : t('auto_d7d7ce79')}
                 <CaretDown aria-hidden="true" size={13} className={open ? 'rotate-180' : ''} />
               </button>
             </div>

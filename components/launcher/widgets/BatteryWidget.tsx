@@ -11,21 +11,23 @@ import { useBattery } from '../widgetData/extra';
 import { formatBatteryPercent, isBatteryLow } from '../../../utils/launcherWidgetData/extra';
 import { SystemWidgetHeader } from './ExtraWidgetParts';
 import { WidgetMeter } from '../WidgetMeter';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'battery';
 const LOW_COLOR = '#ef4444';
 
 const BatteryWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { color } = useWidgetLook();
     const reading = useBattery(staticPreview);
     const compact = size.h < 2;
-    const header = <SystemWidgetHeader icon={<BatteryHigh className="w-full h-full" weight="bold" />} title="电量" />;
+    const header = <SystemWidgetHeader icon={<BatteryHigh className="w-full h-full" weight="bold" />} title={t('auto_8a03e2fc')} />;
 
     if (reading === null) {
         return (
             <WidgetCard kind={KIND} size={size} editing={editing} className={`flex flex-col gap-1.5 ${compact ? 'justify-center px-3.5' : 'p-3.5'}`}>
                 {header}
-                <WidgetPlaceholder>这台设备读不到电量</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_f27d5c5c')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }

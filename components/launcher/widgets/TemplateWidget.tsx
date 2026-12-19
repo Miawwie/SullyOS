@@ -10,10 +10,12 @@ import { validateCustomWidget, widgetTemplateNeeds } from '../../../utils/launch
 import { TemplateWidgetFrame } from '../TemplateWidgetFrame';
 import { useOpenCharacterChat, useWidgetCharacter, useWidgetTemplateData } from '../widgetData';
 import { useLauncherLook, type LauncherWidgetProps } from '../widgetTypes';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const NO_NEEDS: ReadonlySet<string> = new Set();
 
 const TemplateWidget: React.FC<LauncherWidgetProps> = ({ id, size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { theme, openApp } = useOS();
     const { contentColor } = useLauncherLook();
     const templateId = (widgetKindOf(id) || '').slice('custom:'.length);
@@ -33,7 +35,7 @@ const TemplateWidget: React.FC<LauncherWidgetProps> = ({ id, size, config, editi
     if (!widget) {
         // 整理模式下给个占位，用户才看得到这一格、能把它删掉；模板本身去「管理自制模板」里删
         return editing
-            ? <div className="launcher-widget-placeholder" style={{ color: contentColor }}>这个模板有问题，无法显示</div>
+            ? <div className="launcher-widget-placeholder" style={{ color: contentColor }}>{t('auto_32c273fe')}</div>
             : null;
     }
 

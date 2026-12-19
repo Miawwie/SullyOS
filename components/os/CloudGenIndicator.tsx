@@ -5,6 +5,7 @@ import { dismissCloudGenJob, listCloudGenJobs, subscribeCloudGenJobs, sweepStale
 import { isCloudGenHintOff, openCloudGenSheet, subscribeCloudGenSheet } from '../../utils/cloudGen/hint';
 import { loadCloudGenLander } from '../../utils/cloudGen/landers';
 import { trackCloudGenHint } from '../../utils/cloudGen/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** 人格模拟、梦境写好后的「… · 进入」用各自原来的胶囊（PersonaSimIndicator / DreamSimIndicator），这里只管日程的。 */
 const OWN_READY_PILL_PURPOSES: ReadonlySet<CloudGenPurpose> = new Set<CloudGenPurpose>(['persona-sim', 'dream']);
@@ -51,6 +52,7 @@ const collapsedJobIds = new Set<string>();
 // 全局「云端生成」提示 —— 挂在 PhoneShell，贴着安全区下方（与挂起的通话、见面条同一高度）。
 // 在飞的提示是一次性的：弹出停 3 秒、或者上滑，就往上收起；日程写好后的「日程好了 · 进入」一直留着，上滑收走。
 const CloudGenIndicator: React.FC = () => {
+  const { t } = useLanguage();
     const [records, setRecords] = useState<CloudGenJobRecord[]>(listCloudGenJobs);
     const [, setVersion] = useState(0);
     const [leaving, setLeaving] = useState(false);
@@ -123,7 +125,7 @@ const CloudGenIndicator: React.FC = () => {
                     const start = swipe.current;
                     if (start && !start.swiped && start.y - e.clientY > SWIPE_UP_PX) { start.swiped = true; collapse(); }
                 }}
-                aria-label={ready ? pill.label : `${pill.label}，上滑收起`}
+                aria-label={ready ? pill.label : t('auto_827c14c7').split('{label}').join(String(pill.label))}
                 className={`pointer-events-auto flex items-center gap-2.5 rounded-full active:scale-95 shadow-[0_8px_30px_rgba(0,0,0,0.5)] border transition-[transform,opacity] duration-300 ${ready ? 'animate-notif-pop px-5 py-3' : 'animate-fade-in px-4 py-2.5'} ${leaving ? '-translate-y-[160%] opacity-0' : ''}`}
                 style={{
                     touchAction: 'none',

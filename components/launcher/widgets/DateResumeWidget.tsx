@@ -15,10 +15,12 @@ import { useWidgetCharacter } from '../widgetData';
 import { useLastDateAt } from '../widgetData/social';
 import { dateSpriteFor, relativeDaysText } from '../../../utils/launcherWidgetData/social';
 import { useLocalDateKey } from '../../../hooks/useLocalDateKey';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'dateResume';
 
 const DateResumeWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp, setActiveCharacterId, suspendedDate } = useOS();
     const char = useWidgetCharacter(config);
     const accent = useWidgetAccent(AppID.Date);
@@ -29,10 +31,10 @@ const DateResumeWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 <WidgetAvatar char={null} className="w-10 h-10 text-base" />
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -41,15 +43,15 @@ const DateResumeWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
     const open = () => { setActiveCharacterId(char.id); openApp(AppID.Date); };
     const status = suspended ? (
         <>
-            <span className="sully-widget-value block text-[18px] font-bold leading-tight" style={{ color: accent }}>见面还没结束</span>
-            <span className="sully-widget-meta block text-[11px] opacity-65">点一下回到 TA 身边</span>
+            <span className="sully-widget-value block text-[18px] font-bold leading-tight" style={{ color: accent }}>{t('auto_ea38f6e8')}</span>
+            <span className="sully-widget-meta block text-[11px] opacity-65">{t('auto_6fa69477')}</span>
         </>
     ) : lastAt ? (
         <>
-            <span className="sully-widget-label block text-[11px] font-semibold opacity-65">上次见面</span>
+            <span className="sully-widget-label block text-[11px] font-semibold opacity-65">{t('auto_8cb53816')}</span>
             <span className="sully-widget-value block text-[22px] font-bold leading-tight tabular-nums" style={{ color: accent }}>{relativeDaysText(lastAt, todayKey)}</span>
         </>
-    ) : lastAt === null ? <WidgetPlaceholder>还没见过面，点一下去见 TA</WidgetPlaceholder> : null;
+    ) : lastAt === null ? <WidgetPlaceholder>{t('auto_eee190aa')}</WidgetPlaceholder> : null;
     const portrait = sprite
         ? <TokenImg value={sprite} alt="" className="w-full h-full object-contain object-bottom" loading="lazy" draggable={false} />
         : <WidgetAvatar char={char} className="w-12 h-12 text-lg" />;

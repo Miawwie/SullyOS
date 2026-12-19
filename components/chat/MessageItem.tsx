@@ -57,10 +57,12 @@ import type { ChatTranslationStyle } from '../../utils/chatTranslationStyle';
 import FriendFeedShareCard from './FriendFeedShareCard';
 import ThinkingActionsMenu from './ThinkingActionsMenu';
 import { readThinkingTranslation, thinkingTranslationPairs, type ThinkingTranslation } from '../../utils/thinkingTranslation';
+import { useLanguage } from '../../context/LanguageContext';
 // 心象卡片的「破格」装饰：溢出卡片边框的风格化元素。
 // 必须渲染在卡片（overflow-hidden）的兄弟层、且父容器 relative + 不裁剪，才能真的探出边框。
 // 被 ThinkingChainBlock 与设置弹窗的 StylePreview 共用；compact 用于迷你预览缩小尺寸。
 export const PsycheDecor: React.FC<{ spec: ThinkingChainStyleSpec; compact?: boolean }> = ({ spec, compact }) => {
+  const { t } = useLanguage();
     switch (spec.decoKind) {
         case 'inkSeal': // 右下角压出边框的朱文印
             return (
@@ -81,7 +83,7 @@ export const PsycheDecor: React.FC<{ spec: ThinkingChainStyleSpec; compact?: boo
                         boxShadow: '0 1px 3px rgba(80, 20, 10, 0.4)',
                         opacity: 0.92,
                     }}
-                >心</span>
+                >{t('auto_481e547b')}</span>
             );
         case 'neonGlitch': // 探出四角的霓虹括角（青 × 品红错位残影）
             return (
@@ -169,6 +171,7 @@ export const ThinkingChainBlock: React.FC<{
     translation?: ThinkingTranslation;
     onTranslate?: () => Promise<ThinkingTranslation>;
 }> = ({ chain, styleId, customColors, onOpenSettings, initiallyExpanded=false, translation, onTranslate }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(initiallyExpanded);
     const [actionsOpen, setActionsOpen] = useState(false);
     const [result, setResult] = useState<ThinkingTranslation>();
@@ -345,8 +348,8 @@ export const ThinkingChainBlock: React.FC<{
             className="sully-psyche relative mb-2 w-full max-w-full select-text cursor-pointer group"
             role="button"
             tabIndex={0}
-            aria-label="心象：点击展开，长按选择复制或翻译"
-            title="长按选择复制或翻译"
+            aria-label={t('auto_fd2aef90')}
+            title={t('auto_044da6cf')}
             onClick={handleClick}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -447,7 +450,7 @@ export const ThinkingChainBlock: React.FC<{
                     >
                         {copyStatusLabel}
                     </span>
-                    <button type="button" aria-label="心象操作" style={{ color: spec.subtext, background: 'none', border: 0, minWidth: 28, minHeight: 28, padding: 0 }}
+                    <button type="button" aria-label={t('auto_fcb49986')} style={{ color: spec.subtext, background: 'none', border: 0, minWidth: 28, minHeight: 28, padding: 0 }}
                         onPointerDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); setActionsOpen(true); }}>···</button>
                 </div>
 
@@ -491,9 +494,9 @@ export const ThinkingChainBlock: React.FC<{
                             </div>)}</div> : displayedText}
                         </div>
                         {(onTranslate || translatedText) && <div className="sully-psyche-translation-tools" style={{ color: spec.subtext }} onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
-                            {translating ? <span role="status">翻译中…</span> : translatedText ? <div className="sully-psyche-view-switch" role="group" aria-label="心象显示方式">
+                            {translating ? <span role="status">{t('auto_fe213b43')}</span> : translatedText ? <div className="sully-psyche-view-switch" role="group" aria-label={t('auto_343b4121')}>
                                 {([['translation', '译文'], ['original', '原文'], ['parallel', '中英对照']] as const).map(([mode, label]) => <button key={mode} type="button" aria-pressed={translationView === mode} onClick={() => setTranslationView(mode)}>{label}</button>)}
-                            </div> : <span>长按可复制或翻译</span>}
+                            </div> : <span>{t('auto_a5d452f9')}</span>}
                             {translationError && <span role="alert" className="sully-psyche-translation-error">{translationError}</span>}
                         </div>}
                     </div>
@@ -522,6 +525,7 @@ const ForwardCard: React.FC<{
     interactionProps: any;
     selectionMode: boolean;
 }> = ({ forwardData, commonLayout, selectionMode }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const cardRef = useRef<HTMLDivElement | null>(null);
 
@@ -554,7 +558,7 @@ const ForwardCard: React.FC<{
                     </div>
                     <div className="px-4 py-2 border-t border-slate-50 text-[10px] text-slate-400 flex items-center justify-between">
                         <span>共 {forwardData.count || 0} 条聊天记录</span>
-                        <span className="text-primary font-medium">点击查看</span>
+                        <span className="text-primary font-medium">{t('auto_4c4b78bf')}</span>
                     </div>
                 </div>
             )}
@@ -583,8 +587,8 @@ const ForwardCard: React.FC<{
                                     <div className={`max-w-[80%] ${isUser ? 'items-end' : 'items-start'} flex flex-col`}>
                                         <div className="text-[10px] text-slate-400 mb-1 px-1">{senderName} {msg.timestamp ? formatTime(msg.timestamp) : ''}</div>
                                         <div className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap break-normal [overflow-wrap:anywhere] ${isUser ? 'bg-primary text-white rounded-br-sm' : 'bg-white text-slate-700 rounded-bl-sm shadow-sm border border-slate-100'}`}>
-                                            {msg.type === 'image' ? (msg.content ? <TokenImg value={msg.content} className="max-w-[200px] rounded-xl" /> : <span className="italic opacity-60">[图片已丢失]</span>) :
-                                             msg.type === 'emoji' ? (msg.content ? <EmojiImage value={msg.content} className="max-w-[100px]" /> : <span className="italic opacity-60">[表情已丢失]</span>) :
+                                            {msg.type === 'image' ? (msg.content ? <TokenImg value={msg.content} className="max-w-[200px] rounded-xl" /> : <span className="italic opacity-60">{t('auto_6b87c563')}</span>) :
+                                             msg.type === 'emoji' ? (msg.content ? <EmojiImage value={msg.content} className="max-w-[100px]" /> : <span className="italic opacity-60">{t('auto_0676c679')}</span>) :
                                              msg.content}
                                         </div>
                                     </div>
@@ -632,6 +636,7 @@ const LifeRecordCard: React.FC<{
     selectionMode: boolean;
     onResolveLifeRecord?: (m: Message, action: 'confirmed' | 'rejected') => void;
 }> = ({ m, charName, commonLayout, selectionMode, onResolveLifeRecord }) => {
+  const { t } = useLanguage();
     const meta = m.metadata || {};
     const style = LIFE_CARD_STYLE[meta.module as string] || LIFE_CARD_STYLE.exercise;
     const summary: string = meta.summary || '生活记录';
@@ -664,38 +669,28 @@ const LifeRecordCard: React.FC<{
                 {isDuplicate ? (
                     <div className="mt-2 flex items-center gap-1.5 text-[10px] text-slate-500 bg-white/60 rounded-xl px-2.5 py-1.5">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3 text-emerald-500 shrink-0"><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
-                        <span>此前已由「{meta.duplicateBy || '其他角色'}」记录，无需重复</span>
+                        <span>此前已由「{meta.duplicateBy || t('auto_30d61006')}」记录，无需重复</span>
                     </div>
                 ) : reviewStatus === 'confirmed' ? (
                     <div className="mt-2 flex items-center gap-1.5 text-[10px] text-emerald-600 font-semibold px-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" strokeWidth={3} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
-                        已确认
-                    </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" strokeWidth={3} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>{t('auto_d9fea67a')}</div>
                 ) : reviewStatus === 'rejected' ? (
                     <div className="mt-2 flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold px-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
-                        已否决（记录已撤销，TA 下次会知道弄错了）
-                    </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>{t('auto_0ff740d7')}</div>
                 ) : canResolve ? (
                     <div className="mt-2.5 flex gap-2">
                         <button
                             onClick={(e) => { e.stopPropagation(); onResolveLifeRecord?.(m, 'confirmed'); }}
                             className="flex-1 py-1.5 rounded-xl bg-white/85 text-emerald-600 text-[11px] font-bold shadow-sm active:scale-95 transition-transform"
-                        >
-                            ✓ 确认
-                        </button>
+                        >{t('auto_49aac6ef')}</button>
                         <button
                             onClick={(e) => { e.stopPropagation(); onResolveLifeRecord?.(m, 'rejected'); }}
                             className="flex-1 py-1.5 rounded-xl bg-white/60 text-slate-500 text-[11px] font-bold shadow-sm active:scale-95 transition-transform"
-                        >
-                            ✗ 否决
-                        </button>
+                        >{t('auto_d977b22d')}</button>
                     </div>
                 ) : null}
             </div>
-            <div className="px-3.5 py-1.5 bg-white/40 border-t border-white/60 text-[9px] text-slate-400">
-                📋 生活记录
-            </div>
+            <div className="px-3.5 py-1.5 bg-white/40 border-t border-white/60 text-[9px] text-slate-400">{t('auto_60b2288e')}</div>
         </div>
     );
 };
@@ -709,6 +704,7 @@ const TransferCard: React.FC<{
     selectionMode: boolean;
     onResolveTransfer?: (m: Message, action: 'accepted' | 'returned') => void;
 }> = ({ m, isUser, charName, commonLayout, selectionMode, onResolveTransfer, initiallyOpen=false }) => {
+  const { t } = useLanguage();
     const [open, setOpen] = useState(initiallyOpen);
     const meta = m.metadata || {};
     const amount = meta.amount;
@@ -737,7 +733,7 @@ const TransferCard: React.FC<{
                 </div>
                 <div className="min-w-0">
                     <div className={`sully-chat-transfer-status text-xs font-semibold ${accepted ? 'text-emerald-700' : 'text-slate-600'}`}>
-                        {actor}{accepted ? '已收款' : '退回了转账'}
+                        {actor}{accepted ? t('auto_ad8ab8c6') : t('auto_80ca3f2f')}
                     </div>
                     {amount !== undefined && (
                         <div className="sully-chat-transfer-amount text-[10px] text-slate-400">¥ {amount}</div>
@@ -791,7 +787,7 @@ const TransferCard: React.FC<{
                 <div className="sully-chat-transfer-overlay fixed inset-0 z-[100] bg-black/40 flex items-center justify-center p-6 animate-fade-in" onClick={(e) => { e.stopPropagation(); setOpen(false); }}>
                     <div
                         className="sully-chat-transfer-dialog w-full max-w-[320px] bg-white text-slate-800 rounded-3xl overflow-hidden shadow-2xl"
-                        role="dialog" aria-modal="true" aria-label="转账详情"
+                        role="dialog" aria-modal="true" aria-label={t('auto_97dc4756')}
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* 顶部金额区 */}
@@ -799,9 +795,9 @@ const TransferCard: React.FC<{
                             <div className="absolute -top-4 -right-4 opacity-15"><SullyPayMark className="w-28 h-28" /></div>
                             <div className="flex items-center gap-2 mb-5">
                                 <div className="p-1.5 bg-white/20 rounded-full"><SullyPayMark className="w-4 h-4" /></div>
-                                <span className="text-sm font-medium text-white/90">Sully Pay 转账</span>
+                                <span className="text-sm font-medium text-white/90">{t('auto_3d369863')}</span>
                             </div>
-                            <div className="text-[11px] text-white/70 mb-1">{isUser ? `你向${charName}转账` : `${charName}向你转账`}</div>
+                            <div className="text-[11px] text-white/70 mb-1">{isUser ? t('auto_7bbaff11').split('{charName}').join(String(charName)) : t('auto_1b7b53a4').split('{charName}').join(String(charName))}</div>
                             <div className="sully-chat-transfer-detail-amount text-4xl font-bold tracking-tight">¥ {amount}</div>
                         </div>
 
@@ -809,24 +805,24 @@ const TransferCard: React.FC<{
                         <div className="sully-chat-transfer-detail-body px-6 py-5 space-y-3.5">
                             {note && (
                                 <div className="sully-chat-transfer-detail-note bg-slate-50 rounded-xl px-3.5 py-2.5">
-                                    <div className="text-[10px] text-slate-400 mb-0.5">转账留言</div>
+                                    <div className="text-[10px] text-slate-400 mb-0.5">{t('auto_f98dca90')}</div>
                                     <div className="text-sm text-slate-700 break-words">{note}</div>
                                 </div>
                             )}
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-slate-400">付款方</span>
-                                <span className="text-slate-700 font-medium">{isUser ? '你' : charName}</span>
+                                <span className="text-slate-400">{t('auto_fc19a367')}</span>
+                                <span className="text-slate-700 font-medium">{isUser ? t('auto_5630b886') : charName}</span>
                             </div>
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-slate-400">收款方</span>
-                                <span className="text-slate-700 font-medium">{isUser ? charName : '你'}</span>
+                                <span className="text-slate-400">{t('auto_e3c1d683')}</span>
+                                <span className="text-slate-700 font-medium">{isUser ? charName : t('auto_5630b886')}</span>
                             </div>
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-slate-400">状态</span>
+                                <span className="text-slate-400">{t('auto_62e951a6')}</span>
                                 <span className={`font-medium ${
                                     status === 'accepted' ? 'text-emerald-600' : status === 'returned' ? 'text-slate-500' : 'text-amber-600'
                                 }`}>
-                                    {status === 'accepted' ? '已收款' : status === 'returned' ? '已退还' : '等待对方处理'}
+                                    {status === 'accepted' ? t('auto_ad8ab8c6') : status === 'returned' ? t('auto_bf461d49') : t('auto_c07ac381')}
                                 </span>
                             </div>
 
@@ -835,17 +831,17 @@ const TransferCard: React.FC<{
                                     <button
                                         onClick={() => handleResolve('returned')}
                                         className="sully-chat-transfer-return flex-1 py-2.5 rounded-xl text-sm font-medium text-slate-500 bg-slate-100 active:scale-95 transition-transform"
-                                    >退回</button>
+                                    >{t('auto_607cd976')}</button>
                                     <button
                                         onClick={() => handleResolve('accepted')}
                                         className="sully-chat-transfer-accept flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-amber-400 to-orange-500 shadow-md active:scale-95 transition-transform"
-                                    >接收</button>
+                                    >{t('auto_de7b4c9e')}</button>
                                 </div>
                             ) : (
                                 <button
                                     onClick={() => setOpen(false)}
                                     className="w-full py-2.5 rounded-xl text-sm font-medium text-slate-500 bg-slate-100 active:scale-95 transition-transform mt-1"
-                                >关闭</button>
+                                >{t('auto_6c14bd7f')}</button>
                             )}
                         </div>
                     </div>
@@ -860,6 +856,7 @@ const TransferCard: React.FC<{
 // ============================================================
 
 const Like520ChatCard: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const [open, setOpen] = useState(false);
     const cardRef = useRef<HTMLDivElement | null>(null);
     const stop = (e: React.MouseEvent | React.TouchEvent) => e.stopPropagation();
@@ -918,7 +915,7 @@ const Like520ChatCard: React.FC<{ data: any }> = ({ data }) => {
                     boxShadow: '0 2px 6px rgba(74,36,24,0.18), inset 0 0 0 1px rgba(184,146,63,0.25)',
                 }}>
                     {data.photoDataUrl
-                        ? <TokenImg value={data.photoDataUrl} alt="合照" style={{ width: '100%', display: 'block' }} />
+                        ? <TokenImg value={data.photoDataUrl} alt={t('auto_c5ad2d55')} style={{ width: '100%', display: 'block' }} />
                         : <div style={{ width: '100%', aspectRatio: '1200 / 780', background: 'linear-gradient(180deg, #FFE0E8, #FFD3DC)' }} />}
                 </div>
 
@@ -933,7 +930,7 @@ const Like520ChatCard: React.FC<{ data: any }> = ({ data }) => {
                     letterSpacing: 1,
                     lineHeight: 1.35,
                 }}>
-                    「 {data.title || '我们的下午'} 」
+                    「 {data.title || t('auto_e89f82bd')} 」
                 </div>
 
                 {/* 日期 + 落款 */}
@@ -965,9 +962,7 @@ const Like520ChatCard: React.FC<{ data: any }> = ({ data }) => {
                     fontSize: 10.5,
                     color: '#b8923f',
                     letterSpacing: 2,
-                }}>
-                    ❦ 点 开 看 信 ❦
-                </div>
+                }}>{t('auto_5449b2ac')}</div>
 
                 {/* 左下角复古火漆/印章："♥ 520" */}
                 <div style={{
@@ -1026,7 +1021,7 @@ const Like520ChatCard: React.FC<{ data: any }> = ({ data }) => {
                     >
                         <button
                             onClick={() => setOpen(false)}
-                            title="关闭"
+                            title={t('auto_6c14bd7f')}
                             style={{
                                 position: 'absolute', top: 10, right: 10, zIndex: 5,
                                 width: 30, height: 30, borderRadius: '50%',
@@ -1042,13 +1037,13 @@ const Like520ChatCard: React.FC<{ data: any }> = ({ data }) => {
 
                         <div style={{ textAlign: 'center', marginBottom: 12 }}>
                             <div style={{ fontSize: 9, letterSpacing: 6, color: '#8b6914', fontFamily: 'Cinzel, serif', fontWeight: 600 }}>5 · 2 · 0 · TRÉSOR</div>
-                            <div style={{ fontSize: 13, color: '#7a2e3a', fontFamily: '"Noto Serif SC", serif', fontWeight: 500, letterSpacing: 4, marginTop: 4 }}>{data.title || '我们的下午'}</div>
+                            <div style={{ fontSize: 13, color: '#7a2e3a', fontFamily: '"Noto Serif SC", serif', fontWeight: 500, letterSpacing: 4, marginTop: 4 }}>{data.title || t('auto_e89f82bd')}</div>
                         </div>
 
                         {data.photoDataUrl ? (
                             <>
-                                <TokenImg value={data.photoDataUrl} alt="合照" draggable={false} style={{ width: '100%', display: 'block', borderRadius: 8, boxShadow: '0 8px 20px rgba(122,46,58,0.2), 0 0 0 1px rgba(184,146,63,0.4)' }} />
-                                <div style={{ fontSize: 10, fontStyle: 'italic', color: '#9D7585', textAlign: 'center', marginTop: 4, fontFamily: '"Cormorant Garamond", serif', letterSpacing: 2 }}>长按图片保存到相册</div>
+                                <TokenImg value={data.photoDataUrl} alt={t('auto_c5ad2d55')} draggable={false} style={{ width: '100%', display: 'block', borderRadius: 8, boxShadow: '0 8px 20px rgba(122,46,58,0.2), 0 0 0 1px rgba(184,146,63,0.4)' }} />
+                                <div style={{ fontSize: 10, fontStyle: 'italic', color: '#9D7585', textAlign: 'center', marginTop: 4, fontFamily: '"Cormorant Garamond", serif', letterSpacing: 2 }}>{t('auto_8d51ff1d')}</div>
                             </>
                         ) : null}
 
@@ -1062,7 +1057,7 @@ const Like520ChatCard: React.FC<{ data: any }> = ({ data }) => {
                             position: 'relative',
                         }}>
                             <div style={{ textAlign: 'center', marginBottom: 14 }}>
-                                <div style={{ fontFamily: '"Cormorant Garamond", serif', fontStyle: 'italic', fontSize: 11, color: '#8b6914', letterSpacing: 3 }}>致 · 我的</div>
+                                <div style={{ fontFamily: '"Cormorant Garamond", serif', fontStyle: 'italic', fontSize: 11, color: '#8b6914', letterSpacing: 3 }}>{t('auto_c3c9f5da')}</div>
                                 <div style={{ fontFamily: '"Noto Serif SC", serif', fontSize: 20, color: '#7a2e3a', letterSpacing: 6, marginTop: 4 }}>{data.userName}</div>
                                 <div style={{ color: '#b8923f', fontSize: 11, letterSpacing: 8, marginTop: 6 }}>❦ ⸙ ❦</div>
                             </div>
@@ -1083,6 +1078,7 @@ const Like520ChatCard: React.FC<{ data: any }> = ({ data }) => {
 };
 
 const LifeSimResetCardView: React.FC<{ card: any }> = ({ card }) => {
+  const { t } = useLanguage();
     const parsed = tryParseLifeSimResetCard(card);
     if (!parsed) return null;
 
@@ -1155,7 +1151,7 @@ const LifeSimResetCardView: React.FC<{ card: any }> = ({ card }) => {
                         <span>回合 {parsed.turnCount}</span>
                     </div>
                     <div className="mt-1 text-[9px] leading-relaxed" style={{ color: '#9b8677' }}>
-                        {parsed.participantNames.join('、') || '无参与角色'}
+                        {parsed.participantNames.join('、') || t('auto_7c690c9c')}
                     </div>
                 </div>
             </div>
@@ -1324,6 +1320,7 @@ const MessageItem = React.memo(({
     senderName,
     renderCustomBody,
 }: MessageItemProps) => {
+  const { t } = useLanguage();
     const isUser = m.role === 'user';
     const showSendProgress = isUser && !selectionMode && !!sendPhase && sendPhase !== 'accepted' && sendPhase !== 'cancelled';
     const isSystem = m.role === 'system';
@@ -1493,7 +1490,7 @@ const MessageItem = React.memo(({
         return (
             <>
                 <Wrap type={opensProfile ? 'button' : undefined}
-                    aria-label={opensProfile ? `查看${charName}的角色名片` : undefined}
+                    aria-label={opensProfile ? t('auto_d8004580').split('{charName}').join(String(charName)) : undefined}
                     onClick={opensProfile ? (event: React.MouseEvent) => { event.stopPropagation(); onOpenCharacterProfile?.(); } : undefined}
                     className={`${visible ? 'sully-chat-avatar-wrap' : ''} ${hasCaption ? 'block' : ''} relative ${avatarSizeClass} z-0 ${turnAvatar ? 'sully-chat-turn-avatar' : 'sully-chat-message-avatar'}`}>
                     {visible && (
@@ -1525,7 +1522,7 @@ const MessageItem = React.memo(({
     if (m.type === 'secret_note') return null;
     if (m.type === 'friend_feed_card' && m.metadata?.friendFeedComment) {
         return <div className={`w-full relative ${selectionMode ? 'pl-8' : ''}`} {...interactionProps}>
-            {selectionMode && <button type="button" aria-label="选择好友圈记录" aria-pressed={isSelected}
+            {selectionMode && <button type="button" aria-label={t('auto_4c72382a')} aria-pressed={isSelected}
                 className="absolute left-1 top-2 text-xs" onClick={event => {event.stopPropagation(); onToggleSelect(m.id);}}>
                 {isSelected ? '☑' : '□'}
             </button>}
@@ -1585,7 +1582,7 @@ const MessageItem = React.memo(({
                                         <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold shrink-0" style={{ background: 'linear-gradient(135deg, #d4a55a, #b8843a)' }}>{scoreData.charName?.[0] || '?'}</div>
                                     )}
                                     <div className="flex-1 min-w-0">
-                                        <div className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#a07840' }}>Exchange Diary · 交换日记</div>
+                                        <div className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#a07840' }}>{t('auto_d629ac18')}</div>
                                         <div className="text-xs font-bold truncate" style={{ color: '#5c3e1a' }}>与 {scoreData.charName} · {scoreData.date}</div>
                                     </div>
                                     <div className="shrink-0 text-right leading-none">
@@ -1597,11 +1594,11 @@ const MessageItem = React.memo(({
                                 {/* User page */}
                                 <div className="px-4 pt-3 pb-2">
                                     <div className="flex items-center justify-between mb-1.5">
-                                        <span className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#a07840' }}>● {scoreData.userName || '我'} 写道</span>
+                                        <span className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#a07840' }}>● {scoreData.userName || t('auto_34f201bc')} 写道</span>
                                         {scoreData.userPaperName && <span className="text-[8px] font-mono opacity-50" style={{ color: '#a07840' }}>{scoreData.userPaperName}</span>}
                                     </div>
                                     <div className="rounded-xl px-3 py-2.5 text-[11px] leading-relaxed whitespace-pre-wrap" style={{ background: 'rgba(255,253,245,0.85)', border: '1px solid rgba(217,180,120,0.25)', color: '#4a3520', fontFamily: 'ui-serif, Georgia, serif' }}>
-                                        {userText ? truncate(userText, 160) : <span className="opacity-40 italic">(空白页)</span>}
+                                        {userText ? truncate(userText, 160) : <span className="opacity-40 italic">{t('auto_8db485c3')}</span>}
                                     </div>
                                 </div>
 
@@ -1612,7 +1609,7 @@ const MessageItem = React.memo(({
                                         {scoreData.charPaperName && <span className="text-[8px] font-mono opacity-50" style={{ color: '#a07840' }}>{scoreData.charPaperName}</span>}
                                     </div>
                                     <div className="rounded-xl px-3 py-2.5 text-[11px] leading-relaxed whitespace-pre-wrap" style={{ background: 'linear-gradient(135deg, rgba(255,245,220,0.85), rgba(255,238,200,0.7))', border: '1px solid rgba(217,180,120,0.3)', color: '#4a3520', fontFamily: 'ui-serif, Georgia, serif' }}>
-                                        {charText ? truncate(charText, 200) : <span className="opacity-40 italic">(空白页)</span>}
+                                        {charText ? truncate(charText, 200) : <span className="opacity-40 italic">{t('auto_8db485c3')}</span>}
                                     </div>
                                 </div>
 
@@ -1621,9 +1618,9 @@ const MessageItem = React.memo(({
                                     <span className="text-[9px]" style={{ color: '#b89060' }}>
                                         {(scoreData.userStickerCount || 0) + (scoreData.charStickerCount || 0) > 0
                                             ? `贴了 ${(scoreData.userStickerCount || 0) + (scoreData.charStickerCount || 0)} 张贴纸`
-                                            : '今天的纸面很干净'}
+                                            : t('auto_d0da48bb')}
                                     </span>
-                                    <span className="text-[9px] font-bold" style={{ color: '#a07840' }}>交换日记 ✿</span>
+                                    <span className="text-[9px] font-bold" style={{ color: '#a07840' }}>{t('auto_d22fc1a3')}</span>
                                 </div>
                             </div>
                         </div>
@@ -1652,7 +1649,7 @@ const MessageItem = React.memo(({
                                         <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold shrink-0" style={{ background: 'linear-gradient(135deg, #b8909a, #a07880)' }}>{scoreData.charName?.[0] || '?'}</div>
                                     )}
                                     <div className="flex-1 min-w-0">
-                                        <div className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#9b8a8e' }}>攻略本 · 结算报告</div>
+                                        <div className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#9b8a8e' }}>{t('auto_048747ed')}</div>
                                         <div className="text-xs font-bold truncate" style={{ color: '#5a4a50' }}>「{scoreData.title}」</div>
                                     </div>
                                     <div className={`text-lg font-black shrink-0 ${isPositive ? 'text-emerald-500' : diff < 0 ? 'text-red-400' : 'text-slate-400'}`}>
@@ -1662,7 +1659,7 @@ const MessageItem = React.memo(({
                                 {/* Body */}
                                 <div className="px-4 py-3 space-y-2.5">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-[9px] font-bold shrink-0" style={{ color: '#9b8a8e' }}>好感度</span>
+                                        <span className="text-[9px] font-bold shrink-0" style={{ color: '#9b8a8e' }}>{t('auto_faec75a8')}</span>
                                         <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(230,220,225,0.6)' }}>
                                             <div className="sully-chat-meter-fill h-full rounded-full" style={{ width: `${Math.min(Math.max((scoreData.finalAffinity + 100) / 200 * 100, 2), 100)}%`, background: isPositive ? 'linear-gradient(90deg, #c9b1bd, #b8909a)' : 'linear-gradient(90deg, #c8a0a8, #b87880)' }} />
                                         </div>
@@ -1673,13 +1670,13 @@ const MessageItem = React.memo(({
                                     )}
                                     {scoreData.charNewInsight && (
                                         <div className="rounded-xl px-3 py-2" style={{ background: 'linear-gradient(135deg, rgba(215,230,248,0.6), rgba(200,220,245,0.45))', border: '1px solid rgba(150,185,225,0.35)' }}>
-                                            <div className="text-[9px] font-bold mb-1" style={{ color: '#4a6a92' }}>◆ 这局游戏让我发现的你</div>
+                                            <div className="text-[9px] font-bold mb-1" style={{ color: '#4a6a92' }}>{t('auto_e5e9de12')}</div>
                                             <div className="text-xs leading-relaxed italic" style={{ color: '#2a4a68' }}>{scoreData.charNewInsight}</div>
                                         </div>
                                     )}
                                     <div className="flex items-center justify-between pt-1" style={{ borderTop: '1px solid rgba(200,185,190,0.15)' }}>
                                         <span className="text-[9px]" style={{ color: '#c0b0b5' }}>{scoreData.rounds} 回合</span>
-                                        <span className="text-[9px] font-bold" style={{ color: '#9b8a8e' }}>攻略本 ♥</span>
+                                        <span className="text-[9px] font-bold" style={{ color: '#9b8a8e' }}>{t('auto_f714e93e')}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1768,9 +1765,9 @@ const MessageItem = React.memo(({
                     <div className="group relative cursor-pointer active:scale-95 transition-transform" {...interactionProps}>
                             <div className="sully-chat-poke text-[11px] text-slate-500 bg-white/60 bg-slate-200/50 backdrop-blur-sm px-4 py-1.5 rounded-full flex items-center gap-1.5 border border-slate-200/70 border-white/40 shadow-sm select-none">
                             <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f449.png" alt="poke" className="w-4 h-4 group-hover:animate-bounce" />
-                            <span className="font-medium opacity-80">{isUser ? '你' : charName}</span>
-                            <span className="opacity-60">戳了戳</span>
-                            <span className="font-medium opacity-80">{isUser ? charName : '你'}</span>
+                            <span className="font-medium opacity-80">{isUser ? t('auto_5630b886') : charName}</span>
+                            <span className="opacity-60">{t('auto_3f5a58dc')}</span>
+                            <span className="font-medium opacity-80">{isUser ? charName : t('auto_5630b886')}</span>
                         </div>
                     </div>
                 </div>
@@ -2032,14 +2029,12 @@ const MessageItem = React.memo(({
                         </div>
                         <div className="relative mt-0.5 text-center text-[11px]"
                             style={{ color: '#5a49a8', fontFamily: `'Noto Serif','Georgia',serif` }}>
-                            <span className="font-medium">你</span>
+                            <span className="font-medium">{t('auto_5630b886')}</span>
                             <span className="mx-1.5 opacity-50">×</span>
                             <span className="font-medium">{charName || 'Ta'}</span>
                             {intent === 'join_and_add' && (
                                 <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full align-middle"
-                                    style={{ background: 'rgba(195,178,255,0.3)', color: '#7a5db0', border: '1px solid rgba(195,178,255,0.5)' }}>
-                                    + 歌单
-                                </span>
+                                    style={{ background: 'rgba(195,178,255,0.3)', color: '#7a5db0', border: '1px solid rgba(195,178,255,0.5)' }}>{t('auto_f03ae7ba')}</span>
                             )}
                         </div>
                     </div>
@@ -2076,15 +2071,13 @@ const MessageItem = React.memo(({
                     {/* 纯"收入歌单"保留角标；一起听意图已在头部表达，不再重复 */}
                     {!isTogether && (
                         <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full backdrop-blur-sm text-[9px] font-medium"
-                            style={{ background: 'rgba(255,255,255,0.85)', color: '#5a49a8' }}>
-                            📌 收入歌单
-                        </div>
+                            style={{ background: 'rgba(255,255,255,0.85)', color: '#5a49a8' }}>{t('auto_9ced8f52')}</div>
                     )}
                 </div>
                 <div className="p-3">
                     <div className="font-bold text-sm line-clamp-1 leading-snug"
                         style={{ color: '#2a1f4d', fontFamily: `'Noto Serif','Georgia',serif` }}>
-                        {song.name || '未命名'}
+                        {song.name || t('auto_35563060')}
                     </div>
                     <div className="text-[10px] mt-0.5 truncate" style={{ color: '#6b5b8f' }}>
                         {song.artists || '—'}
@@ -2097,7 +2090,7 @@ const MessageItem = React.memo(({
                     <div className="mt-2 pt-1.5 flex items-center gap-1 text-[9px] border-t" style={{ color: '#a89bc5', borderColor: '#e0d9f0' }}>
                         <span style={{ color: '#5a49a8', fontWeight: 600 }}>Shizuku Music</span>
                         <span>·</span>
-                        <span>{isUser ? '分享' : '互动'}</span>
+                        <span>{isUser ? t('auto_7a924341') : t('auto_477f5f46')}</span>
                     </div>
                 </div>
             </div>
@@ -2139,25 +2132,25 @@ const MessageItem = React.memo(({
                         {note.type === 'video' && (
                             <div className="absolute top-2 right-2 bg-black/50 rounded-full px-1.5 py-0.5 flex items-center gap-0.5">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3 text-white"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" /></svg>
-                                <span className="text-[9px] text-white font-medium">视频</span>
+                                <span className="text-[9px] text-white font-medium">{t('auto_fa4e33b6')}</span>
                             </div>
                         )}
                     </div>
                 ) : (
                     <div className="sully-chat-card-banner h-14 bg-gradient-to-r from-red-400 to-pink-500 flex items-center justify-center">
-                        <span className="text-white/80 text-xs font-medium tracking-wide">小红书笔记</span>
+                        <span className="text-white/80 text-xs font-medium tracking-wide">{t('auto_f9579c3b')}</span>
                     </div>
                 )}
                 <div className="p-3">
                     {/* Title */}
-                    <div className="font-bold text-sm text-slate-800 line-clamp-2 leading-snug mb-1.5">{note.title || '无标题笔记'}</div>
+                    <div className="font-bold text-sm text-slate-800 line-clamp-2 leading-snug mb-1.5">{note.title || t('auto_dd6e5049')}</div>
                     {/* Description */}
                     {note.desc && <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed mb-2">{note.desc}</p>}
                     {/* Author + Likes */}
                     <div className="flex items-center justify-between pt-2 border-t border-slate-50">
                         <div className="flex items-center gap-1.5">
                             <div className="w-4 h-4 rounded-full bg-gradient-to-br from-red-400 to-pink-400 flex items-center justify-center text-[8px] text-white font-bold">{(note.author || '?')[0]}</div>
-                            <span className="text-[10px] text-slate-500 truncate max-w-[100px]">{note.author || '小红书用户'}</span>
+                            <span className="text-[10px] text-slate-500 truncate max-w-[100px]">{note.author || t('auto_eea0aa6a')}</span>
                         </div>
                         <div className="flex items-center gap-1 text-[10px] text-slate-400">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3 text-red-300"><path d="m9.653 16.915-.005-.003-.019-.01a20.759 20.759 0 0 1-1.162-.682 22.045 22.045 0 0 1-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 0 1 8-2.828A4.5 4.5 0 0 1 18 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 0 1-3.744 2.582l-.019.01-.005.003h-.002a.723.723 0 0 1-.692 0l-.003-.002Z" /></svg>
@@ -2166,13 +2159,13 @@ const MessageItem = React.memo(({
                     </div>
                     {/* Footer label */}
                     <div className="mt-2 pt-1.5 flex items-center gap-1 text-[9px] text-slate-300">
-                        <span className="text-red-400 font-bold">小红书</span> <span>·</span> <span>{note.type === 'video' ? '视频' : '笔记'}{isUser ? '分享' : '推荐'}</span>
+                        <span className="text-red-400 font-bold">{t('auto_e2866d08')}</span> <span>·</span> <span>{note.type === 'video' ? t('auto_fa4e33b6') : t('auto_697dbde0')}{isUser ? t('auto_7a924341') : t('auto_62b46f24')}</span>
                     </div>
                     <div className="mt-1 text-[10px] text-slate-400"
                         onPointerDown={e => { if (!selectionMode) e.stopPropagation(); }}
                         onContextMenu={e => { if (!selectionMode) e.stopPropagation(); }}
                         style={{WebkitTouchCallout:'default'}}>
-                        {noteUrl ? '点击查看原帖 · 长按此处复制链接' : '这张卡片缺少有效链接，可按标题搜索原帖'}
+                        {noteUrl ? t('auto_fff0e214') : t('auto_f5467b66')}
                     </div>
                 </div>
             </a>
@@ -2234,10 +2227,10 @@ const MessageItem = React.memo(({
                                 <path fillRule="evenodd" d="M11.603 7.963a.75.75 0 0 0-.977 1.138 2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.061-1.06l-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z" clipRule="evenodd" />
                             </svg>
                         </span>
-                        <span className="text-[11px] text-slate-400 font-medium truncate">{vd?.platformLabel || host || '网页'}</span>
+                        <span className="text-[11px] text-slate-400 font-medium truncate">{vd?.platformLabel || host || t('auto_06caf5dc')}</span>
                     </div>
                     {/* 标题 */}
-                    <div className="font-semibold text-[15px] text-slate-800 line-clamp-2 leading-snug">{wp.title || host || '网页'}</div>
+                    <div className="font-semibold text-[15px] text-slate-800 line-clamp-2 leading-snug">{wp.title || host || t('auto_06caf5dc')}</div>
                     {/* 视频分享：作者 + 热度行 */}
                     {vd ? (
                         <div className="flex items-center justify-between mt-1.5 gap-2">
@@ -2249,7 +2242,7 @@ const MessageItem = React.memo(({
                     ) : excerpt ? (
                         <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed mt-1.5">{excerpt}</p>
                     ) : (
-                        <p className="text-[11px] text-slate-300 mt-1.5">未能提取到正文预览，点开看原网页</p>
+                        <p className="text-[11px] text-slate-300 mt-1.5">{t('auto_15898073')}</p>
                     )}
                 </div>
             </div>
@@ -2278,16 +2271,14 @@ const MessageItem = React.memo(({
                     <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-yellow-300 to-amber-300">
                         <span className="text-lg">🍟</span>
                         <div className="flex-1 min-w-0">
-                            <div className="text-[10px] text-yellow-900/70 leading-none">麦当劳卡片</div>
+                            <div className="text-[10px] text-yellow-900/70 leading-none">{t('auto_b8a73759')}</div>
                             <div className="text-[11px] font-bold text-yellow-900 leading-tight">{label}</div>
                         </div>
                     </div>
                     <div className="px-3 py-2 text-[10px] text-slate-500 leading-snug min-h-[28px]">
-                        {summary || '在麦当劳小程序里查看完整内容'}
+                        {summary || t('auto_fb88ed0d')}
                     </div>
-                    <div className="px-3 pb-2 text-[9px] text-yellow-700/60 italic">
-                        💳 已记录在麦记录里
-                    </div>
+                    <div className="px-3 pb-2 text-[9px] text-yellow-700/60 italic">{t('auto_c73d86a1')}</div>
                 </div>
             );
         }
@@ -2329,16 +2320,14 @@ const MessageItem = React.memo(({
                     <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-600 to-sky-500">
                         <span className="text-lg">🦌</span>
                         <div className="flex-1 min-w-0">
-                            <div className="text-[10px] text-white/70 leading-none">瑞幸卡片</div>
+                            <div className="text-[10px] text-white/70 leading-none">{t('auto_6dcdaace')}</div>
                             <div className="text-[11px] font-bold text-white leading-tight">{label}</div>
                         </div>
                     </div>
                     <div className="px-3 py-2 text-[10px] text-slate-500 leading-snug min-h-[28px]">
-                        {summary || '在瑞幸小程序里查看完整内容'}
+                        {summary || t('auto_087c9fc7')}
                     </div>
-                    <div className="px-3 pb-2 text-[9px] text-blue-700/60 italic">
-                        💳 已记录在瑞幸记录里
-                    </div>
+                    <div className="px-3 pb-2 text-[9px] text-blue-700/60 italic">{t('auto_7b1b9c01')}</div>
                 </div>
             );
         }
@@ -2388,9 +2377,9 @@ const MessageItem = React.memo(({
                         <div className="px-4 pl-5 pt-3 pb-2.5 flex items-start gap-2 border-b border-stone-400/45">
                             <span className="mt-0.5 text-[15px] text-teal-700">✦</span>
                             <div className="min-w-0 flex-1">
-                                <div className="text-[8px] tracking-[0.22em] font-bold text-teal-800/65">彼方 · 角色柜中随笔</div>
-                                <div className="mt-1 text-[15px] leading-snug font-bold text-stone-800" style={{ fontFamily: "'Noto Serif SC',serif" }}>{sarNote.title || '一次芯片事故'}</div>
-                                <div className="mt-1 text-[9px] text-stone-500">{sarNote.actorName || charName || 'Ta'} 给 {sarNote.targetName || '另一位玩家'} 用了两枚芯片</div>
+                                <div className="text-[8px] tracking-[0.22em] font-bold text-teal-800/65">{t('auto_dd4be197')}</div>
+                                <div className="mt-1 text-[15px] leading-snug font-bold text-stone-800" style={{ fontFamily: "'Noto Serif SC',serif" }}>{sarNote.title || t('auto_0a8b43a7')}</div>
+                                <div className="mt-1 text-[9px] text-stone-500">{sarNote.actorName || charName || 'Ta'} 给 {sarNote.targetName || t('auto_a256f6fe')} 用了两枚芯片</div>
                             </div>
                             <span className="text-[8px] text-stone-400">{timeStr}</span>
                         </div>
@@ -2401,15 +2390,15 @@ const MessageItem = React.memo(({
                             <blockquote className="my-2.5 px-2.5 py-2 border-l-2 border-rose-700/45 bg-[#e8ddce] text-[11px] leading-relaxed text-stone-700" style={{ fontFamily: "'Noto Serif SC',serif" }}>“{sarNote.highlight}”</blockquote>
                             <p className="text-[11px] leading-[1.65] text-stone-600">{activity}</p>
                             <details className="group mt-2 border-t border-dashed border-stone-400/50 pt-2 [&_summary]:list-none [&::-webkit-details-marker]:hidden">
-                                <summary className="cursor-pointer select-none text-[9px] font-bold text-teal-800/70">展开完整事故与 TA 的随笔 <span className="inline-block transition-transform group-open:rotate-90">›</span></summary>
+                                <summary className="cursor-pointer select-none text-[9px] font-bold text-teal-800/70">{t('auto_d39cb84d')}{' '}<span className="inline-block transition-transform group-open:rotate-90">›</span></summary>
                                 <div className="mt-2 space-y-2.5">
-                                    <div><div className="text-[8px] tracking-[0.14em] text-stone-400">事情经过</div><p className="mt-1 whitespace-pre-wrap text-[11px] leading-[1.75] text-stone-600">{sarNote.story}</p></div>
-                                    <div className="border-t border-stone-300/70 pt-2"><div className="text-[8px] tracking-[0.14em] text-rose-800/55">柜中随笔</div><p className="mt-1 whitespace-pre-wrap text-[11px] leading-[1.75] text-stone-700" style={{ fontFamily: "'Noto Serif SC',serif" }}>{sarNote.notes}</p></div>
+                                    <div><div className="text-[8px] tracking-[0.14em] text-stone-400">{t('auto_f866a70e')}</div><p className="mt-1 whitespace-pre-wrap text-[11px] leading-[1.75] text-stone-600">{sarNote.story}</p></div>
+                                    <div className="border-t border-stone-300/70 pt-2"><div className="text-[8px] tracking-[0.14em] text-rose-800/55">{t('auto_7d05a99f')}</div><p className="mt-1 whitespace-pre-wrap text-[11px] leading-[1.75] text-stone-700" style={{ fontFamily: "'Noto Serif SC',serif" }}>{sarNote.notes}</p></div>
                                 </div>
                             </details>
                         </div>
                         <div className="px-4 pl-5 py-1.5 border-t border-stone-400/40 flex items-center justify-between text-[8px] text-stone-500">
-                            <span>TA 自己玩过的一局</span><span className="font-bold text-rose-800/60">已收入角色柜子</span>
+                            <span>{t('auto_3d8141b3')}</span><span className="font-bold text-rose-800/60">{t('auto_82d26b84')}</span>
                         </div>
                     </div>
                 </div>
@@ -2426,7 +2415,7 @@ const MessageItem = React.memo(({
                     <div className="px-3 pt-2.5 pb-2 flex items-center gap-2 border-b border-white/10">
                         <span className="text-base leading-none text-indigo-200/80" style={{ filter: 'drop-shadow(0 0 5px rgba(170,180,255,.6))' }}>✦</span>
                         <div className="flex-1 min-w-0">
-                            <div className="text-[9px] tracking-[0.25em] text-indigo-300/80 font-bold uppercase">彼方 · 动态</div>
+                            <div className="text-[9px] tracking-[0.25em] text-indigo-300/80 font-bold uppercase">{t('auto_6d504460')}</div>
                             <div className="text-[12px] text-indigo-100 font-semibold truncate">{roomInfo.name}{md.novelTitle ? ` · 《${md.novelTitle}》` : ''}</div>
                         </div>
                         <span className="text-[9px] text-indigo-300/60">{timeStr}</span>
@@ -2451,7 +2440,7 @@ const MessageItem = React.memo(({
                         {md.privateWords && <blockquote className="mt-2 border-l-2 border-teal-200/50 pl-2 text-[12px] leading-relaxed text-indigo-50 whitespace-pre-wrap">{md.privateWords}</blockquote>}
                         {md.fishing?.sale && <React.Suspense fallback={null}><AivenFishSaleReceipt sale={md.fishing.sale} sellerName={charName || 'Ta'} sellerWords={md.fishing.sale.sellerWords}/></React.Suspense>}
                         {(md.marketActivity || md.marketEventId) && <details className="mt-2 text-[11px] text-indigo-200/80">
-                            <summary className="cursor-pointer">展开经过与原话</summary>
+                            <summary className="cursor-pointer">{t('auto_cde29e0d')}</summary>
                             <p className="mt-2 whitespace-pre-wrap break-words leading-relaxed">{m.content}</p>
                         </details>}
                         {Array.isArray(md.boardPosts) && md.boardPosts.length > 0 && (
@@ -2466,8 +2455,8 @@ const MessageItem = React.memo(({
                     </div>
                     {/* 页脚 */}
                     <div className="px-3 py-1.5 border-t border-white/10 flex items-center justify-between">
-                        <span className="text-[9px] text-indigo-300/60 italic">{md.userBoardPost ? '你发布到留言墙' : 'Ta 独自度过的时间'}</span>
-                        <span className="text-[9px] text-amber-200/70 font-bold tracking-wide">{md.userBoardPost ? '彼方' : '＋记忆'}</span>
+                        <span className="text-[9px] text-indigo-300/60 italic">{md.userBoardPost ? t('auto_d4ec43c9') : t('auto_86e2e85e')}</span>
+                        <span className="text-[9px] text-amber-200/70 font-bold tracking-wide">{md.userBoardPost ? t('auto_09fe3142') : t('auto_e209f516')}</span>
                     </div>
                 </div>
             </div>
@@ -2489,8 +2478,8 @@ const MessageItem = React.memo(({
                     <div className="relative px-3 pt-2.5 pb-2 flex items-center gap-2 border-b" style={{ borderColor: 'rgba(184,155,255,0.18)' }}>
                         <span className="text-base leading-none" style={{ color: accent, filter: 'drop-shadow(0 1px 4px rgba(184,155,255,.5))' }}>✦</span>
                         <div className="flex-1 min-w-0">
-                            <div className="text-[9px] tracking-[0.25em] font-bold uppercase" style={{ color: accent }}>体验卡 · {sc.mode === 'event' ? '事件' : '日常'}</div>
-                            <div className="text-[12px] text-white/90 font-semibold truncate" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>{sc.title || '一段回忆'}</div>
+                            <div className="text-[9px] tracking-[0.25em] font-bold uppercase" style={{ color: accent }}>体验卡 · {sc.mode === 'event' ? t('auto_550e3280') : t('auto_8d0e83fc')}</div>
+                            <div className="text-[12px] text-white/90 font-semibold truncate" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>{sc.title || t('auto_62832697')}</div>
                         </div>
                         <span className="text-[9px] text-white/35">{timeStr}</span>
                     </div>
@@ -2508,8 +2497,8 @@ const MessageItem = React.memo(({
                     </div>
                     {/* 页脚 */}
                     <div className="relative px-3 py-1.5 border-t flex items-center justify-between" style={{ borderColor: 'rgba(184,155,255,0.18)' }}>
-                        <span className="text-[9px] italic text-white/35">你真实经历过的一天</span>
-                        <span className="text-[9px] font-bold tracking-wide" style={{ color: accent }}>＋ 收藏为回忆</span>
+                        <span className="text-[9px] italic text-white/35">{t('auto_2d455205')}</span>
+                        <span className="text-[9px] font-bold tracking-wide" style={{ color: accent }}>{t('auto_0a1e48e7')}</span>
                     </div>
                 </div>
             </div>
@@ -2524,8 +2513,8 @@ const MessageItem = React.memo(({
                 <div className="px-4 pt-3 pb-2 border-b border-violet-100 flex items-center gap-2">
                     <span className="w-8 h-8 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center">💬</span>
                     <div className="min-w-0 flex-1">
-                        <div className="text-[9px] font-bold tracking-[0.18em] text-violet-400 uppercase">群聊公共话题盒</div>
-                        <div className="text-[13px] font-bold text-slate-700 truncate">{box.title || '一段群聊回忆'}</div>
+                        <div className="text-[9px] font-bold tracking-[0.18em] text-violet-400 uppercase">{t('auto_0dcafe3c')}</div>
+                        <div className="text-[13px] font-bold text-slate-700 truncate">{box.title || t('auto_6515f116')}</div>
                     </div>
                 </div>
                 <div className="px-4 py-3">
@@ -2533,8 +2522,8 @@ const MessageItem = React.memo(({
                     <p className="text-[12px] leading-6 text-slate-600 whitespace-pre-wrap max-h-48 overflow-y-auto no-scrollbar">{box.summary || m.content}</p>
                 </div>
                 <div className="px-4 py-2 border-t border-violet-100 text-[9px] text-violet-400 flex justify-between">
-                    <span>{box.groupName || '群聊'} · 共同经历</span>
-                    <span>{box.messageCount ? `${box.messageCount} 条原文` : ''}</span>
+                    <span>{box.groupName || t('auto_89ed6783')} · 共同经历</span>
+                    <span>{box.messageCount ? t('auto_b164fc02').split('{messageCount}').join(String(box.messageCount)) : ''}</span>
                 </div>
             </div>
         );
@@ -2577,7 +2566,7 @@ const MessageItem = React.memo(({
                             <span className="w-6 h-6 rounded-lg flex items-center justify-center text-[13px] shrink-0" style={{ background: `${mm.accent}22` }}>{mm.glyph}</span>
                             <div className="flex-1 min-w-0">
                                 <div className="text-[9px] tracking-[0.22em] font-bold uppercase" style={{ color: mm.accent }}>智能体 · {mm.label}</div>
-                                <div className="text-[12px] text-white/90 font-semibold truncate">{pc.serviceName ? `${pc.serviceName} · ${pc.title || ''}` : (pc.title || '一段对话')}</div>
+                                <div className="text-[12px] text-white/90 font-semibold truncate">{pc.serviceName ? `${pc.serviceName} · ${pc.title || ''}` : (pc.title || t('auto_e42ba9fb'))}</div>
                             </div>
                             <span className="shrink-0 text-[12px] font-bold leading-none transition-transform group-open:rotate-90" style={{ color: mm.accent }}>›</span>
                         </summary>
@@ -2586,7 +2575,7 @@ const MessageItem = React.memo(({
                         </div>
                         <div className="relative px-3 py-1.5 border-t flex items-center justify-between" style={{ borderColor: `${mm.accent}1e` }}>
                             <span className="text-[9px] italic text-white/35">TA 自己手机上的 AI · {timeStr}</span>
-                            <span className="text-[9px] font-bold tracking-wide" style={{ color: mm.accent }}>来自查手机</span>
+                            <span className="text-[9px] font-bold tracking-wide" style={{ color: mm.accent }}>{t('auto_03fe399f')}</span>
                         </div>
                     </details>
                 </div>
@@ -2606,21 +2595,20 @@ const MessageItem = React.memo(({
                         <div className="relative px-3 pt-2.5 pb-2 flex items-center gap-2 border-b" style={{ borderColor: 'rgba(251,113,133,0.18)' }}>
                             <span className="text-sm leading-none">{isBlock ? '🚫' : '💔'}</span>
                             <div className="flex-1 min-w-0">
-                                <div className="text-[9px] tracking-[0.25em] font-bold uppercase" style={{ color: rAccent }}>人际关系 · 关系变动</div>
-                                <div className="text-[12px] text-white/90 font-semibold truncate">{pc.title || '好友关系变动'}</div>
+                                <div className="text-[9px] tracking-[0.25em] font-bold uppercase" style={{ color: rAccent }}>{t('auto_cfed76a0')}</div>
+                                <div className="text-[12px] text-white/90 font-semibold truncate">{pc.title || t('auto_02cf99df')}</div>
                             </div>
                             <span className="text-[9px] text-white/35">{timeStr}</span>
                         </div>
                         <div className="relative px-3 py-2.5">
                             <p className="text-[12px] leading-[1.6] text-white/70 whitespace-pre-wrap">
-                                <span className="font-semibold" style={{ color: rAccent }}>{pc.by || '对方'}</span> 把你和
-                                <span className="font-semibold text-white/90">「{pc.contactName || '某人'}」</span>
-                                的好友关系{isBlock ? '拉黑' : '删除'}了。
+                                <span className="font-semibold" style={{ color: rAccent }}>{pc.by || t('auto_51c29d67')}</span>{' '}{t('auto_4aa35a52')}<span className="font-semibold text-white/90">「{pc.contactName || t('auto_908b1d15')}」</span>
+                                的好友关系{isBlock ? t('auto_38c3e32c') : t('auto_3755f56f')}了。
                             </p>
                         </div>
                         <div className="relative px-3 py-1.5 border-t flex items-center justify-between" style={{ borderColor: 'rgba(251,113,133,0.16)' }}>
-                            <span className="text-[9px] italic text-white/40">你察觉到是 TA 动的手</span>
-                            <span className="text-[9px] font-bold tracking-wide" style={{ color: rAccent }}>来自查手机</span>
+                            <span className="text-[9px] italic text-white/40">{t('auto_e83d5adf')}</span>
+                            <span className="text-[9px] font-bold tracking-wide" style={{ color: rAccent }}>{t('auto_03fe399f')}</span>
                         </div>
                     </div>
                 </div>
@@ -2639,8 +2627,8 @@ const MessageItem = React.memo(({
                     <div className="relative px-3 pt-2.5 pb-2 flex items-center gap-2 border-b" style={{ borderColor: 'rgba(125,211,252,0.16)' }}>
                         <span className="text-sm leading-none" style={{ color: accent }}>🔍</span>
                         <div className="flex-1 min-w-0">
-                            <div className="text-[9px] tracking-[0.25em] font-bold uppercase" style={{ color: accent }}>查手机 · {pc.app || '手机'}</div>
-                            <div className="text-[12px] text-white/90 font-semibold truncate">{pc.title || '一条痕迹'}</div>
+                            <div className="text-[9px] tracking-[0.25em] font-bold uppercase" style={{ color: accent }}>查手机 · {pc.app || t('auto_9c01ad09')}</div>
+                            <div className="text-[12px] text-white/90 font-semibold truncate">{pc.title || t('auto_21c2c55b')}</div>
                         </div>
                         <span className="text-[9px] text-white/35">{timeStr}</span>
                     </div>
@@ -2655,8 +2643,8 @@ const MessageItem = React.memo(({
                     </div>
                     {/* 页脚 */}
                     <div className="relative px-3 py-1.5 border-t flex items-center justify-between" style={{ borderColor: 'rgba(125,211,252,0.16)' }}>
-                        <span className="text-[9px] italic text-white/35">{isChat ? 'TA 手机里的一段对话' : 'TA 手机里的一条记录'}</span>
-                        <span className="text-[9px] font-bold tracking-wide" style={{ color: accent }}>来自查手机</span>
+                        <span className="text-[9px] italic text-white/35">{isChat ? t('auto_ee52aaa4') : t('auto_16e6eeb3')}</span>
+                        <span className="text-[9px] font-bold tracking-wide" style={{ color: accent }}>{t('auto_03fe399f')}</span>
                     </div>
                 </div>
             </div>
@@ -2741,7 +2729,7 @@ const MessageItem = React.memo(({
                 >
                     <div className="relative px-3 pt-2 pb-1.5 flex items-center gap-2 border-b border-amber-200/50">
                         <span className="text-sm leading-none">{md.emoji || '🏠'}</span>
-                        <span className="flex-1 text-[9px] tracking-[0.25em] text-amber-500/90 font-bold uppercase">小屋 · 生活动态</span>
+                        <span className="flex-1 text-[9px] tracking-[0.25em] text-amber-500/90 font-bold uppercase">{t('auto_51722bae')}</span>
                         <span className="text-[9px] text-amber-400/70">{timeStr}</span>
                     </div>
                     <div className="relative px-3 py-2">
@@ -2776,8 +2764,8 @@ const MessageItem = React.memo(({
                     <div className="relative px-3 pt-2.5 pb-2 flex items-center gap-2 border-b border-violet-200/50">
                         <span className="text-base leading-none text-violet-400" style={{ filter: 'drop-shadow(0 1px 3px rgba(180,150,230,.5))' }}>⌂</span>
                         <div className="flex-1 min-w-0">
-                            <div className="text-[9px] tracking-[0.25em] text-violet-400/90 font-bold uppercase">家园 · {md.storyTime || '生活记录'}</div>
-                            <div className="text-[12px] text-[#5b4b7a] font-semibold truncate font-serif">{md.worldName || '共同世界'}</div>
+                            <div className="text-[9px] tracking-[0.25em] text-violet-400/90 font-bold uppercase">家园 · {md.storyTime || t('auto_06a309d6')}</div>
+                            <div className="text-[12px] text-[#5b4b7a] font-semibold truncate font-serif">{md.worldName || t('auto_c1719bb7')}</div>
                         </div>
                         <span className="text-[9px] text-violet-400/60">{timeStr}</span>
                     </div>
@@ -2785,7 +2773,7 @@ const MessageItem = React.memo(({
                     <div className="relative px-3 py-2.5">
                         <p className="text-[11px] text-[#6a5790] mb-1">
                             <span className="font-bold text-rose-400">{charName || 'Ta'}</span>
-                            {md.location ? ` 在${md.location}` : ''}{md.mood ? ` · ${md.mood}` : ''}
+                            {md.location ? t('auto_2c365738').split('{location}').join(String(md.location)) : ''}{md.mood ? ` · ${md.mood}` : ''}
                         </p>
                         {narrative && (
                             <p className="text-[12px] leading-[1.6] text-[#4a3f63] whitespace-pre-wrap max-h-44 overflow-y-auto no-scrollbar">
@@ -2815,8 +2803,8 @@ const MessageItem = React.memo(({
                     </div>
                     {/* 页脚 */}
                     <div className="relative px-3 py-1.5 border-t border-violet-200/50 flex items-center justify-between">
-                        <span className="text-[9px] text-violet-400/70 italic">Ta 在那个世界的生活</span>
-                        <span className="text-[9px] text-rose-400/80 font-bold tracking-wide">＋记忆</span>
+                        <span className="text-[9px] text-violet-400/70 italic">{t('auto_8b14b135')}</span>
+                        <span className="text-[9px] text-rose-400/80 font-bold tracking-wide">{t('auto_e209f516')}</span>
                     </div>
                 </div>
             </div>
@@ -2889,13 +2877,13 @@ const MessageItem = React.memo(({
                             <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-white"><path d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
                         </div>
                         <div className="flex-1 min-w-0">
-                            <div className="text-[9px] tracking-[0.25em] text-amber-700/70 font-bold uppercase">笔友会 · {isCoauthor ? '一起写的书' : '分享的书'}</div>
+                            <div className="text-[9px] tracking-[0.25em] text-amber-700/70 font-bold uppercase">笔友会 · {isCoauthor ? t('auto_1edfa87a') : t('auto_402f5a42')}</div>
                             <div className="text-[13px] text-amber-950 font-semibold truncate font-serif">《{bookTitle}》{n.subtitle ? <span className="text-amber-800/60 text-[11px] ml-1">{n.subtitle}</span> : null}</div>
                         </div>
                     </div>
                     {/* 章节归档节选 */}
                     <div className="px-3.5 py-3 space-y-2.5 max-h-60 overflow-hidden">
-                        {chapters.length === 0 && <p className="text-[12px] text-amber-800/60 italic font-serif">一段手稿</p>}
+                        {chapters.length === 0 && <p className="text-[12px] text-amber-800/60 italic font-serif">{t('auto_475279d8')}</p>}
                         {chapters.slice(0, 3).map((c, i) => (
                             <div key={i} className="text-[12px] leading-relaxed text-amber-950/85">
                                 <span className="text-amber-700 font-semibold font-serif mr-1">第{c.index ?? '?'}章</span>
@@ -2906,8 +2894,8 @@ const MessageItem = React.memo(({
                     </div>
                     {/* 页脚 */}
                     <div className="px-3.5 py-2 border-t border-amber-900/10 flex items-center justify-between">
-                        <span className="text-[9px] text-amber-700/60 italic truncate">{isCoauthor ? (coauthors.length ? `与 ${coauthors.join('、')} 合著` : '我们合写的手稿') : '递到你手里的手稿'}</span>
-                        <span className="text-[9px] text-amber-700/90 font-bold tracking-wide shrink-0 ml-2">＋共同回忆</span>
+                        <span className="text-[9px] text-amber-700/60 italic truncate">{isCoauthor ? (coauthors.length ? t('auto_3b812816').split('{p}').join(String(coauthors.join('、'))) : t('auto_9ac8fcb0')) : t('auto_fe8d9025')}</span>
+                        <span className="text-[9px] text-amber-700/90 font-bold tracking-wide shrink-0 ml-2">{t('auto_bad26974')}</span>
                     </div>
                 </div>
             </div>
@@ -2935,7 +2923,7 @@ const MessageItem = React.memo(({
                     {/* 报头 */}
                     <div className="px-3 pt-2 pb-1.5 border-b-2 border-double border-stone-500/60">
                         <div className="flex items-center justify-between text-stone-500">
-                            <span className="text-[8.5px] tracking-[0.3em] uppercase font-bold">SullyOS·糯米机 Daily</span>
+                            <span className="text-[8.5px] tracking-[0.3em] uppercase font-bold">{t('auto_788e9c43')}</span>
                             <span className="text-[8.5px] tracking-wide">{dateStr} · 号外</span>
                         </div>
                     </div>
@@ -2966,8 +2954,8 @@ const MessageItem = React.memo(({
                     <div className="px-3 py-1.5 flex items-center justify-between border-t border-stone-400/50">
                         <span className="text-[9px] text-stone-500 italic">{charName || 'Ta'} 转给你看</span>
                         {url
-                            ? <span className="text-[10px] text-red-700 font-bold tracking-wide">查看原文 ›</span>
-                            : <span className="text-[9px] text-stone-400">热点速读</span>}
+                            ? <span className="text-[10px] text-red-700 font-bold tracking-wide">{t('auto_a96cf8f2')}</span>
+                            : <span className="text-[9px] text-stone-400">{t('auto_e31fed51')}</span>}
                     </div>
                 </div>
             </div>
@@ -2981,9 +2969,7 @@ const MessageItem = React.memo(({
         if (!html) {
             // 元数据丢了 (老消息或导入数据), 给个友好占位
             return commonLayout(
-                <div className="px-4 py-3 rounded-2xl bg-fuchsia-50 text-fuchsia-500 text-xs italic border border-fuchsia-100">
-                    [HTML 卡片数据缺失]
-                </div>
+                <div className="px-4 py-3 rounded-2xl bg-fuchsia-50 text-fuchsia-500 text-xs italic border border-fuchsia-100">{t('auto_665786dd')}</div>
             );
         }
         // 渲染逻辑抽到共享组件 components/chat/HtmlCard.tsx（群聊共用），行为不变
@@ -3020,8 +3006,7 @@ const MessageItem = React.memo(({
                     </div>
                     <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{post.content}</p>
                     <div className="mt-2 pt-2 border-t border-slate-50 flex items-center gap-1 text-[10px] text-slate-400">
-                        <span className="text-red-400">Spark</span> • 笔记分享
-                    </div>
+                        <span className="text-red-400">Spark</span>{' '}{t('auto_6d48a78f')}</div>
                 </div>
             </div>
         );
@@ -3057,7 +3042,7 @@ const MessageItem = React.memo(({
                             <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold shrink-0" style={{ background: 'linear-gradient(135deg, #b8909a, #a07880)' }}>{scoreData.charName?.[0] || '?'}</div>
                         )}
                         <div className="flex-1 min-w-0">
-                            <div className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#9b8a8e' }}>攻略本 · 结算报告</div>
+                            <div className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#9b8a8e' }}>{t('auto_048747ed')}</div>
                             <div className="text-xs font-bold truncate" style={{ color: '#5a4a50' }}>「{scoreData.title}」</div>
                         </div>
                         <div className={`text-lg font-black shrink-0 ${isPositive ? 'text-emerald-500' : diff < 0 ? 'text-red-400' : 'text-slate-400'}`}>
@@ -3069,7 +3054,7 @@ const MessageItem = React.memo(({
                     <div className="px-4 py-3 space-y-2.5">
                         {/* Affinity bar */}
                         <div className="flex items-center gap-2">
-                            <span className="text-[9px] font-bold shrink-0" style={{ color: '#9b8a8e' }}>好感度</span>
+                            <span className="text-[9px] font-bold shrink-0" style={{ color: '#9b8a8e' }}>{t('auto_faec75a8')}</span>
                             <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(230,220,225,0.6)' }}>
                                 <div className="sully-chat-meter-fill h-full rounded-full transition-all" style={{ width: `${Math.min(Math.max((scoreData.finalAffinity + 100) / 200 * 100, 2), 100)}%`, background: isPositive ? 'linear-gradient(90deg, #c9b1bd, #b8909a)' : 'linear-gradient(90deg, #c8a0a8, #b87880)' }} />
                             </div>
@@ -3087,8 +3072,7 @@ const MessageItem = React.memo(({
                         {scoreData.charNewInsight && (
                             <div className="rounded-xl px-3 py-2" style={{ background: 'linear-gradient(135deg, rgba(215,230,248,0.6), rgba(200,220,245,0.45))', border: '1px solid rgba(150,185,225,0.35)' }}>
                                 <div className="text-[9px] font-bold mb-1 flex items-center gap-1" style={{ color: '#4a6a92' }}>
-                                    <span>◆</span> 这局游戏让我发现的你
-                                </div>
+                                    <span>◆</span>{' '}{t('auto_2120a891')}</div>
                                 <div className="text-xs leading-relaxed italic" style={{ color: '#2a4a68' }}>
                                     {scoreData.charNewInsight}
                                 </div>
@@ -3098,7 +3082,7 @@ const MessageItem = React.memo(({
                         {/* Rounds info */}
                         <div className="flex items-center justify-between pt-1" style={{ borderTop: '1px solid rgba(200,185,190,0.15)' }}>
                             <span className="text-[9px]" style={{ color: '#c0b0b5' }}>{scoreData.rounds} 回合</span>
-                            <span className="text-[9px] font-bold" style={{ color: '#9b8a8e' }}>攻略本 ♥</span>
+                            <span className="text-[9px] font-bold" style={{ color: '#9b8a8e' }}>{t('auto_f714e93e')}</span>
                         </div>
                     </div>
                 </div>
@@ -3118,7 +3102,7 @@ const MessageItem = React.memo(({
                             <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold shrink-0" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>{scoreData.charName?.[0] || '?'}</div>
                         )}
                         <div className="flex-1 min-w-0">
-                            <div className="text-[9px] font-bold tracking-widest" style={{ color: '#b45309' }}>白色情人节 · 默契测验</div>
+                            <div className="text-[9px] font-bold tracking-widest" style={{ color: '#b45309' }}>{t('auto_a7adbecf')}</div>
                             <div className="text-xs font-bold truncate" style={{ color: '#78350f' }}>{scoreData.charName}</div>
                         </div>
                         <div className="shrink-0 text-right">
@@ -3126,7 +3110,7 @@ const MessageItem = React.memo(({
                                 {scoreData.score}<span className="text-xs opacity-60">/{scoreData.total}</span>
                             </div>
                             <div className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${passed ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-500'}`}>
-                                {passed ? '解锁 🍫' : '未达标'}
+                                {passed ? t('auto_a4fc5d00') : t('auto_b1f5f8be')}
                             </div>
                         </div>
                     </div>
@@ -3161,7 +3145,7 @@ const MessageItem = React.memo(({
                         </div>
                     )}
                     <div className="px-3 pb-2.5 flex justify-end">
-                        <span className="text-[9px]" style={{ color: '#d97706' }}>2026.3.14 白色情人节 🍫</span>
+                        <span className="text-[9px]" style={{ color: '#d97706' }}>{t('auto_2c992833')}</span>
                     </div>
                 </div>
             );
@@ -3181,8 +3165,7 @@ const MessageItem = React.memo(({
                         <div className="text-xs font-bold text-slate-800 truncate">{scoreData.courseTitle}</div>
                         <div className="text-[10px] text-slate-500 truncate mt-0.5">{scoreData.chapterTitle}</div>
                         <div className="mt-2 pt-2 border-t border-slate-50 flex items-center gap-1 text-[10px] text-emerald-500">
-                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f4dd.png" alt="" className="w-3 h-3 inline-block" /> 刷题报告
-                        </div>
+                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f4dd.png" alt="" className="w-3 h-3 inline-block" />{' '}{t('auto_e7a0f2bb')}</div>
                     </div>
                 </div>
             );
@@ -3212,7 +3195,7 @@ const MessageItem = React.memo(({
                         <div className="font-bold text-sm">{scoreData.title}</div>
                         {scoreData.subtitle && <div className="text-[10px] opacity-80">{scoreData.subtitle}</div>}
                         {scoreData.status === 'completed' && (
-                            <div className="absolute top-2 right-2 bg-white/20 backdrop-blur-sm px-1.5 py-0.5 rounded text-[9px]">已完成</div>
+                            <div className="absolute top-2 right-2 bg-white/20 backdrop-blur-sm px-1.5 py-0.5 rounded text-[9px]">{t('auto_e99b48a2')}</div>
                         )}
                     </div>
                     <div className="p-3">
@@ -3227,8 +3210,7 @@ const MessageItem = React.memo(({
                             <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed whitespace-pre-wrap">{scoreData.lyrics.substring(0, 100)}</p>
                         )}
                         <div className="mt-2 pt-2 border-t border-slate-50 flex items-center gap-1 text-[10px] text-fuchsia-500">
-                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f3b5.png" alt="" className="w-3 h-3 inline-block" /> 乐谱分享
-                        </div>
+                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f3b5.png" alt="" className="w-3 h-3 inline-block" />{' '}{t('auto_4865d661')}</div>
                     </div>
                 </div>
             );
@@ -3284,7 +3266,7 @@ const MessageItem = React.memo(({
                 onClick={openFile}
                 disabled={openingCollaborationFile && !selectionMode}
                 className="sully-chat-card-face sully-collaboration-file group w-[min(276px,72vw)] overflow-hidden rounded-[18px] border border-slate-200/90 bg-white text-left shadow-[0_8px_24px_rgba(15,23,42,0.08)] transition-[transform,box-shadow,opacity] duration-150 active:scale-[0.985] disabled:opacity-70"
-                aria-label={`打开文件 ${fileName}`}
+                aria-label={t('auto_cccd31e3').split('{fileName}').join(String(fileName))}
             >
                 <span className="flex min-w-0 items-center gap-3.5 px-3.5 py-3.5">
                     <span className={`sully-collaboration-file-icon relative grid h-12 w-11 shrink-0 place-items-center rounded-[13px] border ${accentClass}`}>
@@ -3308,7 +3290,7 @@ const MessageItem = React.memo(({
                         )}
                     </span>
                 </span>
-                <span className="block border-t border-slate-100 px-3.5 py-2 text-[9px] font-semibold tracking-[0.12em] text-slate-400">协同工作 · {isInstallable ? '可安装作品' : '原始文件'}</span>
+                <span className="block border-t border-slate-100 px-3.5 py-2 text-[9px] font-semibold tracking-[0.12em] text-slate-400">协同工作 · {isInstallable ? t('auto_1ca00e65') : t('auto_97d9441a')}</span>
             </button>
         );
     }
@@ -3321,7 +3303,7 @@ const MessageItem = React.memo(({
             m.content ? (
                 <EmojiImage value={m.content} className="sully-emoji-msg max-w-[var(--sully-emoji-size,96px)] max-h-[var(--sully-emoji-size,96px)] w-auto h-auto object-contain hover:scale-105 transition-transform drop-shadow-md active:scale-95" loading="lazy" decoding="async" />
             ) : (
-                <div className="px-3 py-2 rounded-2xl bg-slate-100 text-slate-400 text-xs italic">[表情已丢失]</div>
+                <div className="px-3 py-2 rounded-2xl bg-slate-100 text-slate-400 text-xs italic">{t('auto_0676c679')}</div>
             )
         );
     }
@@ -3337,7 +3319,7 @@ const MessageItem = React.memo(({
                         onLoad={() => onMediaLoad?.(m.id)}
                     />
                 ) : (
-                    <div className="px-4 py-6 rounded-2xl bg-slate-100 text-slate-400 text-xs italic text-center min-w-[120px]">[图片已丢失]</div>
+                    <div className="px-4 py-6 rounded-2xl bg-slate-100 text-slate-400 text-xs italic text-center min-w-[120px]">{t('auto_6b87c563')}</div>
                 )}
             </div>
         );
@@ -3525,7 +3507,7 @@ const MessageItem = React.memo(({
                 {renderContent(displayContent)}
                 {showExpandedTranslation && translationStyle !== 'subtitle' && (
                     <div className="mt-2.5 pt-2 border-t border-current/15">
-                        <div className="mb-1 text-[9px] font-bold tracking-[0.16em] opacity-40 select-none">翻译</div>
+                        <div className="mb-1 text-[9px] font-bold tracking-[0.16em] opacity-40 select-none">{t('auto_23141370')}</div>
                         {renderContent(langBContent)}
                     </div>
                 )}
@@ -3553,12 +3535,12 @@ const MessageItem = React.memo(({
                         {isShowingTarget ? (
                             <>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path fillRule="evenodd" d="M7.793 2.232a.75.75 0 0 1-.025 1.06L3.622 7.25h10.003a5.375 5.375 0 0 1 0 10.75H10.75a.75.75 0 0 1 0-1.5h2.875a3.875 3.875 0 0 0 0-7.75H3.622l4.146 3.957a.75.75 0 0 1-1.036 1.085l-5.5-5.25a.75.75 0 0 1 0-1.085l5.5-5.25a.75.75 0 0 1 1.06.025Z" clipRule="evenodd" /></svg>
-                                <span>原文</span>
+                                <span>{t('auto_4d69dbdf')}</span>
                             </>
                         ) : (
                             <>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path d="M7.75 2.75a.75.75 0 0 0-1.5 0v1.258a32.987 32.987 0 0 0-3.599.278.75.75 0 1 0 .198 1.487A31.545 31.545 0 0 1 8.7 5.545 19.381 19.381 0 0 1 7.257 9.04a19.391 19.391 0 0 1-1.727-2.29.75.75 0 1 0-1.29.77 20.9 20.9 0 0 0 2.023 2.684 19.549 19.549 0 0 1-3.158 2.57.75.75 0 1 0 .86 1.229A21.056 21.056 0 0 0 7.5 11.03c1.1.95 2.3 1.79 3.593 2.49a.75.75 0 1 0 .69-1.331A19.545 19.545 0 0 1 8.46 9.89a20.893 20.893 0 0 0 1.91-4.644h2.38a.75.75 0 0 0 0-1.5h-3v-1a.75.75 0 0 0-.75-.75Z" /><path d="M12.75 10a.75.75 0 0 1 .692.462l2.5 6a.75.75 0 1 1-1.384.576l-.532-1.278h-3.052l-.532 1.278a.75.75 0 1 1-1.384-.576l2.5-6A.75.75 0 0 1 12.75 10Zm-1.018 4.26h2.036L12.75 11.6l-1.018 2.66Z" /></svg>
-                                <span>翻译</span>
+                                <span>{t('auto_23141370')}</span>
                             </>
                         )}
                     </button>
@@ -3635,7 +3617,7 @@ const MessageItem = React.memo(({
                                         if (!showVoiceText) trackEvent('把语音条转成文字');
                                     }}
                                 >
-                                    {showVoiceText ? '收起' : '转文字'}
+                                    {showVoiceText ? t('auto_5d581564') : t('auto_5d67c098')}
                                 </div>
                             </button>
                             {/* Expandable text area — shows spoken text + Chinese translation */}
@@ -3693,7 +3675,7 @@ const MessageItem = React.memo(({
                                     <div key={i} className="w-[2.5px] rounded-full animate-pulse" style={{ height: `${3 + (i % 3) * 2}px`, backgroundColor: vbWave ? vbWave + '40' : '#e2e8f0', animationDelay: `${i * 100}ms` }} />
                                 ))}
                             </div>
-                            <span className="text-[10px] shrink-0 animate-pulse" style={{ color: vbText || '#94a3b8' }}>合成中</span>
+                            <span className="text-[10px] shrink-0 animate-pulse" style={{ color: vbText || '#94a3b8' }}>{t('auto_459388d3')}</span>
                         </div>
                     ) : hasVoiceTag ? (
                         /* Voice tag exists in content but no audio yet — either TTS is still
@@ -3706,7 +3688,7 @@ const MessageItem = React.memo(({
                                 style={{ background: vbBg || 'linear-gradient(135deg, rgba(0,0,0,0.03) 0%, rgba(0,0,0,0.06) 100%)', border: '1px solid rgba(0,0,0,0.05)' }}
                             >
                                 <button
-                                    aria-label={userVoice || !onPlayVoice ? '查看语音条文字' : '播放语音条'}
+                                    aria-label={userVoice || !onPlayVoice ? t('auto_04b23772') : t('auto_676271a9')}
                                     // 没接语音播放的地方（群聊）点了改成看文字，不留一个点了没反应的按钮
                                     onClick={(e) => { e.stopPropagation(); e.preventDefault(); if (userVoice || !onPlayVoice) setShowVoiceText(v => !v); else onPlayVoice(m.id); }}
                                     className="sully-voice-bar-button shrink-0 w-7 h-7 rounded-full flex items-center justify-center active:scale-[0.92] transition-transform"
@@ -3728,10 +3710,10 @@ const MessageItem = React.memo(({
                                         }}
                                         onClick={(e) => { e.stopPropagation(); e.preventDefault(); setShowVoiceText(v => !v); if (!showVoiceText) trackEvent('把语音条转成文字'); }}
                                     >
-                                        {showVoiceText ? '收起' : '转文字'}
+                                        {showVoiceText ? t('auto_5d581564') : t('auto_5d67c098')}
                                     </div>
                                 ) : (
-                                    <span className="text-[9px] shrink-0" style={{ color: vbText || 'rgba(100,116,139,0.7)' }}>语音</span>
+                                    <span className="text-[9px] shrink-0" style={{ color: vbText || 'rgba(100,116,139,0.7)' }}>{t('auto_7a73e125')}</span>
                                 )}
                             </div>
                             {showVoiceText && (voiceTagText || displayContent) && (

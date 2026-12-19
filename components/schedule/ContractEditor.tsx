@@ -8,6 +8,7 @@ import Modal from '../os/Modal';
 import { deviceContractTimeZone, nextContractDate, previewContractAppointment } from '../../utils/contractAppointments';
 import { parseLocalDateKey } from '../../utils/localDate';
 import { tzShortLabel } from '../../utils/timezone';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type ContractEntry = { type: 'task'; record?: Task; initialPact?: keyof typeof pactLabels } | { type: 'anniversary'; record?: Anniversary };
 export type SavedEntry = { type: 'task'; record: Task } | { type: 'anniversary'; record: Anniversary };
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export default function ContractEditor({ entry, characters, groups, activeCharacterId, today, dark, onSave, onClose }: Props) {
+  const { t } = useLanguage();
     const task = entry.type === 'task' ? entry.record : undefined;
     const anniversary = entry.type === 'anniversary' ? entry.record : undefined;
     const isTask = entry.type === 'task';
@@ -71,19 +73,19 @@ export default function ContractEditor({ entry, characters, groups, activeCharac
 
     const save = async () => {
         if (busy || picker.reading) return;
-        if (!title.trim()) { setError('请填写名称'); return; }
-        if (!selected && (isTask || !anniversary || role)) { setError('请选择关联角色'); return; }
+        if (!title.trim()) { setError(t('auto_1502ce6c')); return; }
+        if (!selected && (isTask || !anniversary || role)) { setError(t('auto_fa5e3ccd')); return; }
         if (isTask && pact === 'habit' && (!Number.isSafeInteger(Number(count)) || Number(count) < Math.max(1, task?.checkInDates?.length || 0))) {
-            setError('目标次数须为正整数，且至少覆盖已有打卡'); return;
+            setError(t('auto_bbb02368')); return;
         }
         if (isTask && pact === 'capsule' && (!note.trim() || (!sealed && date <= today))) {
-            setError('请填写未来的解锁日期和胶囊正文'); return;
+            setError(t('auto_da282ed6')); return;
         }
-        if ((!isTask || withAppointment || date) && !parseLocalDateKey(storedDate)) { setError('请选择有效日期'); return; }
+        if ((!isTask || withAppointment || date) && !parseLocalDateKey(storedDate)) { setError(t('auto_afcd16df')); return; }
         if (withAppointment && (!partnerProfile || !time || !appointment?.activity)) {
-            setError('请补全约定角色、时间和活动'); return;
+            setError(t('auto_f20d05a4')); return;
         }
-        if (withAppointment && !preview) { setError('这个当地时间无效，请调整约定时间'); return; }
+        if (withAppointment && !preview) { setError(t('auto_280f7910')); return; }
         setError('');
         setBusy(true);
         try {
@@ -113,22 +115,22 @@ export default function ContractEditor({ entry, characters, groups, activeCharac
 
     return <Modal isOpen title={(entry.record ? '编辑' : '新建') + noun} onClose={() => { if (!busy) onClose(); }}
         className="tc-modal" footer={<>
-            <button disabled={busy} onClick={onClose} className="tc-cancel">取消</button>
-            <button disabled={busy || picker.reading} onClick={save} className="tc-save">{busy ? '保存中…' : '保存' + noun}</button>
+            <button disabled={busy} onClick={onClose} className="tc-cancel">{t('cancel')}</button>
+            <button disabled={busy || picker.reading} onClick={save} className="tc-save">{busy ? t('auto_6644f061') : '保存' + noun}</button>
         </>}>
         <div className="tc-fields">
-            <label>名称<input autoFocus aria-label={noun + '名称'} value={title} onChange={e => setTitle(e.target.value)}
-                placeholder={isTask ? '例如，读完这本书' : '例如，第一次见面'} /></label>
-            {isTask && <fieldset className="tc-kind"><legend>约定类型</legend>
+            <label>{t('auto_1be7ae4f')}<input autoFocus aria-label={noun + '名称'} value={title} onChange={e => setTitle(e.target.value)}
+                placeholder={isTask ? t('auto_a7ed115d') : t('auto_9b71cae6')} /></label>
+            {isTask && <fieldset className="tc-kind"><legend>{t('auto_b227578f')}</legend>
                 {(Object.keys(pactLabels) as (keyof typeof pactLabels)[]).map(k => <button key={k} disabled={k !== pact && (!!sealed || !!task?.isCompleted || !!task?.checkInDates?.length)}
                     aria-pressed={pact === k} onClick={() => setPact(k)}>{pactLabels[k]}</button>)}
             </fieldset>}
-            {isTask && pact === 'habit' && <label>目标次数<input type="number" min={1} step={1} value={count} onChange={e => setCount(e.target.value)} /></label>}
-            {isTask && pact === 'capsule' && (sealed ? <p>胶囊已封存，可在解锁日拆阅。</p> :
-                <label>写给未来的一段话<textarea value={note} onChange={e => setNote(e.target.value)} rows={4} /></label>)}
-            {!isTask && <div className="tc-actions">{coverImage && <TokenImg value={coverImage} className="w-16 h-12 object-cover" alt="封面配图" />}
-                <button disabled={picker.reading} onClick={picker.open}>{picker.reading ? '读取中…' : coverImage ? '更换配图' : '选择封面配图'}</button>{coverImage && <button onClick={() => setCoverImage('')}>移除配图</button>}{picker.input}</div>}
-            {!isTask && <fieldset className="tc-kind"><legend>日期类型</legend>
+            {isTask && pact === 'habit' && <label>{t('auto_2acbbfd7')}<input type="number" min={1} step={1} value={count} onChange={e => setCount(e.target.value)} /></label>}
+            {isTask && pact === 'capsule' && (sealed ? <p>{t('auto_a747a4fb')}</p> :
+                <label>{t('auto_280273c7')}<textarea value={note} onChange={e => setNote(e.target.value)} rows={4} /></label>)}
+            {!isTask && <div className="tc-actions">{coverImage && <TokenImg value={coverImage} className="w-16 h-12 object-cover" alt={t('auto_cedef110')} />}
+                <button disabled={picker.reading} onClick={picker.open}>{picker.reading ? t('auto_f950213a') : coverImage ? t('auto_dd7c0171') : t('auto_c80f56a9')}</button>{coverImage && <button onClick={() => setCoverImage('')}>{t('auto_1464257c')}</button>}{picker.input}</div>}
+            {!isTask && <fieldset className="tc-kind"><legend>{t('auto_6dc7723a')}</legend>
                 {(Object.keys(anniversaryKinds) as AnniversaryKind[]).map(next => <button key={next} aria-pressed={kind === next}
                     onClick={() => {
                         if (kind === next) return;
@@ -140,32 +142,32 @@ export default function ContractEditor({ entry, characters, groups, activeCharac
                     }}>
                     {anniversaryKinds[next]}</button>)}
             </fieldset>}
-            {annual ? <fieldset className="tc-monthday"><legend>每年的日期</legend>
-                <select aria-label="月份" value={month} onChange={e => {
+            {annual ? <fieldset className="tc-monthday"><legend>{t('auto_27d6baea')}</legend>
+                <select aria-label={t('auto_51d80639')} value={month} onChange={e => {
                     const m = Number(e.target.value);
                     setDate(annualDate(m, Math.min(day || 1, new Date(2000, m, 0).getDate())));
                 }}>{Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1} 月</option>)}</select>
-                <select aria-label="日" value={day} onChange={e => setDate(annualDate(month, Number(e.target.value)))}>
+                <select aria-label={t('auto_15917f3b')} value={day} onChange={e => setDate(annualDate(month, Number(e.target.value)))}>
                     {Array.from({ length: new Date(2000, month || 1, 0).getDate() }, (_, i) => <option key={i} value={i + 1}>{i + 1} 日</option>)}</select>
-                <label className="tc-year">起始年份（选填）<input inputMode="numeric" maxLength={4} value={annualYear} onChange={e => setAnnualYear(e.target.value.replace(/\D/g, ''))} placeholder="只记月日可留空" /></label>
-                {month === 2 && day === 29 && <small>平年在 2 月 28 日纪念。</small>}
-            </fieldset> : <label>{isTask ? pact === 'capsule' ? '解锁日期' : withAppointment ? '相约日期' : '截止日期（可选）' : kind === 'elapsed' ? '起始日期' : '日期'}
+                <label className="tc-year">{t('auto_72209375')}<input inputMode="numeric" maxLength={4} value={annualYear} onChange={e => setAnnualYear(e.target.value.replace(/\D/g, ''))} placeholder={t('auto_9c0112c2')} /></label>
+                {month === 2 && day === 29 && <small>{t('auto_2d5482e8')}</small>}
+            </fieldset> : <label>{isTask ? pact === 'capsule' ? t('auto_39a536a7') : withAppointment ? t('auto_e444a09b') : t('auto_08d8f0e0') : kind === 'elapsed' ? t('auto_fbcbfd56') : t('auto_b6fed9af')}
                 <input aria-label={noun + '日期'} type="date" disabled={!!sealed} value={date} onChange={e => setDate(e.target.value)} /></label>}
             <div className="tc-role">
                 <CharacterGroupFilterBar characters={characters} groups={groups} value={group} onChange={setGroup} dark={dark} />
-                <label>关联角色<select value={role} onChange={e => {
+                <label>{t('auto_e323915c')}<select value={role} onChange={e => {
                     setRole(e.target.value); if (!withAppointment) setPartner(e.target.value);
-                }}><option value="">请选择</option>
-                    {role && !characters.some(c => c.id === role) && <option value={role}>已移除的角色</option>}
+                }}><option value="">{t('auto_382f4b55')}</option>
+                    {role && !characters.some(c => c.id === role) && <option value={role}>{t('auto_f2a8547d')}</option>}
                     {visibleRoles.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             </div>
-            {!isTask && <label className="tc-check"><input type="checkbox" checked={withAppointment} onChange={e => setWithAppointment(e.target.checked)} />加入角色日程</label>}
+            {!isTask && <label className="tc-check"><input type="checkbox" checked={withAppointment} onChange={e => setWithAppointment(e.target.checked)} />{t('auto_6b35cbfe')}</label>}
             {withAppointment && <div className="tc-appointment-fields">
-                {!isTask && <label>约定角色<select value={partner} onChange={e => setPartner(e.target.value)}>
-                    <option value="">请选择</option>{characters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
-                <label>约定时间 · {tzShortLabel(zone)}<input type="time" aria-label="约定时间" value={time} onChange={e => setTime(e.target.value)} /></label>
-                <label>约定活动<input value={activity} onChange={e => setActivity(e.target.value)} placeholder="例如，一起去散步" /></label>
-                {preview && <p className="tc-preview">{partnerProfile?.name} 当地时间 <strong>{preview.date} {preview.time}</strong>{preview.date !== previewDate && '（跨日）'}</p>}
+                {!isTask && <label>{t('auto_a68dff37')}<select value={partner} onChange={e => setPartner(e.target.value)}>
+                    <option value="">{t('auto_382f4b55')}</option>{characters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+                <label>约定时间 · {tzShortLabel(zone)}<input type="time" aria-label={t('auto_67977357')} value={time} onChange={e => setTime(e.target.value)} /></label>
+                <label>{t('auto_684f8305')}<input value={activity} onChange={e => setActivity(e.target.value)} placeholder={t('auto_aa4138ec')} /></label>
+                {preview && <p className="tc-preview">{partnerProfile?.name} 当地时间 <strong>{preview.date} {preview.time}</strong>{preview.date !== previewDate && t('auto_9e0f835a')}</p>}
             </div>}
             {error && <p role="alert" className="tc-error">{error}</p>}
         </div>

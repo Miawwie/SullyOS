@@ -6,6 +6,7 @@ import { resolveSttProvider, startStt, type SttCallbacks, type SttSession } from
 import { countVoiceInput } from '../../utils/chatVoiceUsage';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import './chatVoiceInput.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 // 与笑脸共用 256 画布、208 高的轮廓和 16 的线宽，保持白框依赖的 svg > path。
 // 银晕按舞台缩放，已保存的旧版可直接沿用它的墨色。SVG 属性允许作者用 CSS 覆盖。
@@ -39,6 +40,7 @@ export default function ChatVoiceInput({ config, ...actions }: Omit<VoiceDialogP
 }
 
 export function ChatVoiceDialog({ listen, onSend, onClose }: VoiceDialogProps) {
+  const { t } = useLanguage();
     const [label, setLabel] = useState('按住说话');
     const [draft, setDraft] = useState('');
     const [error, setError] = useState('');
@@ -80,7 +82,7 @@ export function ChatVoiceDialog({ listen, onSend, onClose }: VoiceDialogProps) {
             if (take.current === current) setDraft('');
         } catch {
             countVoiceInput(mode, '保存失败');
-            if (take.current === current) setError('语音条未能保存，请重试。');
+            if (take.current === current) setError(t('auto_2a5670bf'));
         } finally {
             if (take.current === current) { take.current = null; setLabel('按住说话'); }
         }
@@ -135,10 +137,10 @@ export function ChatVoiceDialog({ listen, onSend, onClose }: VoiceDialogProps) {
         onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
         <section className="chat-voice-card">
         <header className="chat-voice-header">
-            <h2 id="chat-voice-title">发送语音条</h2>
-            <button type="button" aria-label="关闭语音输入" className="chat-voice-dismiss" onClick={onClose}><X size={19}/></button>
+            <h2 id="chat-voice-title">{t('auto_356f82d0')}</h2>
+            <button type="button" aria-label={t('auto_034b0248')} className="chat-voice-dismiss" onClick={onClose}><X size={19}/></button>
         </header>
-        {listen ? <div className="chat-voice-recorder"><button type="button" aria-label="按住说话，松开发送"
+        {listen ? <div className="chat-voice-recorder"><button type="button" aria-label={t('auto_e425fc80')}
             className="chat-voice-hold" data-live={label === '松开发送'}
             onPointerDown={e => {
                 if (e.button !== 0 || down.current !== null || take.current) return;
@@ -151,7 +153,7 @@ export function ChatVoiceDialog({ listen, onSend, onClose }: VoiceDialogProps) {
             onBlur={() => discard('keyboard')}>
             <VoiceInputIcon size={32} />
         </button><span role="status">{label}</span></div> : <>
-            <p className="chat-voice-note">尚未配置语音识别，可以用文字发语音条。</p>
+            <p className="chat-voice-note">{t('auto_15f0c97f')}</p>
             <form className="chat-voice-form" onSubmit={event => {
                 event.preventDefault();
                 if (!draft.trim() || take.current) return;
@@ -159,9 +161,9 @@ export function ChatVoiceDialog({ listen, onSend, onClose }: VoiceDialogProps) {
                 const current: Take = {};
                 take.current = current; setError(''); void send(current, draft.trim());
             }}>
-                <textarea aria-label="语音条文字" placeholder="想说点什么？" rows={3} value={draft} onChange={e => setDraft(e.target.value)} />
+                <textarea aria-label={t('auto_2b077749')} placeholder={t('auto_f8cc5a97')} rows={3} value={draft} onChange={e => setDraft(e.target.value)} />
                 <div className="chat-voice-footer"><button type="submit" disabled={!draft.trim() || label === '正在发送…'}>
-                    <span>{label === '正在发送…' ? '发送中' : '发送'}</span><PaperPlaneTilt size={16} aria-hidden />
+                    <span>{label === '正在发送…' ? t('auto_d948e6a3') : t('auto_1214d633')}</span><PaperPlaneTilt size={16} aria-hidden />
                 </button></div>
             </form>
         </>}

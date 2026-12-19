@@ -38,6 +38,7 @@ import TokenImg from '../os/TokenImg';
 import { shareOrDownloadBlob } from '../../utils/shareExport';
 import { trackEvent } from '../../utils/analytics';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { useLanguage } from '../../context/LanguageContext';
 
 const PAGE_SIZE = 10;
 type FavoriteTab = 'chat' | 'voice' | 'image';
@@ -103,6 +104,7 @@ const messageTypeLabel = (type?: string): string => ({
 }[type || ''] || '聊天消息');
 
 const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMessage, inline=false }) => {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: !inline });
     const [tab, setTab] = useState<FavoriteTab>('chat');
     const [contentItems, setContentItems] = useState<ContentFavorite[]>([]);
@@ -331,22 +333,22 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
                     <details className="group min-w-0 flex-1">
                         <summary className="cursor-pointer text-sm text-slate-800">
                             <span className="font-bold">{item.charName}</span>
-                            <span className="ml-2 text-xs text-violet-700">{item.groupId ? '群聊' : '对话'} · {item.conversation.length} 条</span>
+                            <span className="ml-2 text-xs text-violet-700">{item.groupId ? t('auto_89ed6783') : t('auto_00d4cbaf')} · {item.conversation.length} 条</span>
                             <time className="block mt-1 text-[10px] text-slate-500">{formatTime(item.sourceTimestamp)}</time>
                             <p className="mt-2 whitespace-pre-wrap break-words line-clamp-3 group-open:hidden">{plainChatText(item.snapshot?.content)}</p>
-                            <span className="block mt-2 text-xs text-violet-600 group-open:hidden">展开查看对话</span>
-                            <span className="hidden mt-2 text-xs text-violet-600 group-open:block">收起对话</span>
+                            <span className="block mt-2 text-xs text-violet-600 group-open:hidden">{t('auto_c0c6c73f')}</span>
+                            <span className="hidden mt-2 text-xs text-violet-600 group-open:block">{t('auto_843559c0')}</span>
                         </summary>
                         <ol className="mt-3 space-y-3">
                             {item.conversation.map(entry => <li key={entry.messageId} className={`rounded-xl p-3 ${entry.role === 'user' ? 'ml-4 bg-violet-50' : 'mr-4 bg-slate-100'}`}>
                                 <div className="text-[10px] text-slate-500">{entry.senderName} · {formatTime(entry.timestamp)}</div>
-                                {entry.type === 'image' ? (entry.content ? <TokenImg value={entry.content} alt="收藏对话中的图片" className="mt-2 max-w-full max-h-80 object-contain rounded-lg" /> : <p className="mt-2 text-xs text-slate-400">图片未包含在这份备份中</p>)
-                                    : <p className="mt-1 text-sm whitespace-pre-wrap break-words">{plainChatText(entry.content) || '（无文字内容）'}</p>}
+                                {entry.type === 'image' ? (entry.content ? <TokenImg value={entry.content} alt={t('auto_303361b0')} className="mt-2 max-w-full max-h-80 object-contain rounded-lg" /> : <p className="mt-2 text-xs text-slate-400">{t('auto_381d2945')}</p>)
+                                    : <p className="mt-1 text-sm whitespace-pre-wrap break-words">{plainChatText(entry.content) || t('auto_c89b842f')}</p>}
                             </li>)}
                         </ol>
-                        {sourceAvailable && onJumpToMessage && <button type="button" className="mt-3 text-xs text-violet-600" onClick={() => onJumpToMessage(item.charId, item.messageId, item.groupId)}>跳回原聊天</button>}
+                        {sourceAvailable && onJumpToMessage && <button type="button" className="mt-3 text-xs text-violet-600" onClick={() => onJumpToMessage(item.charId, item.messageId, item.groupId)}>{t('auto_f2398ab9')}</button>}
                     </details>
-                    <button type="button" onClick={() => void removeContent(item)} className="shrink-0 w-9 h-9 grid place-items-center rounded-full text-slate-400 active:text-rose-500" aria-label="取消收藏"><Trash size={16} /></button>
+                    <button type="button" onClick={() => void removeContent(item)} className="shrink-0 w-9 h-9 grid place-items-center rounded-full text-slate-400 active:text-rose-500" aria-label={t('auto_26acae04')}><Trash size={16} /></button>
                 </div>
             </article>
         );
@@ -365,17 +367,17 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
                     </div>
                     {message ? (
                         <p className="mt-2 text-[14px] leading-6 text-slate-800 whitespace-pre-wrap break-words line-clamp-4">
-                            {plainChatText(message.content) || '（无文字内容）'}
+                            {plainChatText(message.content) || t('auto_c89b842f')}
                         </p>
                     ) : missing ? (
-                        <p className="mt-2 text-[12px] text-rose-500">旧版收藏没有可恢复的内容</p>
+                        <p className="mt-2 text-[12px] text-rose-500">{t('auto_e95d4810')}</p>
                     ) : (
-                        <p className="mt-2 text-[12px] text-slate-400">正在读取原消息…</p>
+                        <p className="mt-2 text-[12px] text-slate-400">{t('auto_07bb28be')}</p>
                     )}
-                    {resolved && message && !sourceAvailable && <p className="mt-2 text-[10px] font-bold text-amber-700">原消息已删除 · 内容由收藏保留</p>}
-                    {sourceAvailable && onJumpToMessage && <p className="mt-2 text-[10px] font-bold text-violet-600">点按跳回原聊天</p>}
+                    {resolved && message && !sourceAvailable && <p className="mt-2 text-[10px] font-bold text-amber-700">{t('auto_56b56a9f')}</p>}
+                    {sourceAvailable && onJumpToMessage && <p className="mt-2 text-[10px] font-bold text-violet-600">{t('auto_3954c480')}</p>}
                 </button>
-                <button type="button" onClick={() => void removeContent(item)} className="self-start shrink-0 w-9 h-9 grid place-items-center rounded-full text-slate-400 active:bg-rose-50 active:text-rose-500" aria-label="取消收藏">
+                <button type="button" onClick={() => void removeContent(item)} className="self-start shrink-0 w-9 h-9 grid place-items-center rounded-full text-slate-400 active:bg-rose-50 active:text-rose-500" aria-label={t('auto_26acae04')}>
                     <Trash size={16} />
                 </button>
             </article>
@@ -409,7 +411,7 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
         const active = playingId === item.id;
         return (
             <article key={item.id} className="favorite-row flex gap-3 py-4 border-b border-slate-900/10">
-                <button type="button" onClick={() => void playVoice(item)} className={`mt-0.5 shrink-0 w-11 h-11 grid place-items-center rounded-full transition-colors ${active ? 'bg-amber-500 text-white' : 'bg-slate-800 text-white active:bg-slate-700'}`} aria-label={active ? '暂停' : '播放'}>
+                <button type="button" onClick={() => void playVoice(item)} className={`mt-0.5 shrink-0 w-11 h-11 grid place-items-center rounded-full transition-colors ${active ? 'bg-amber-500 text-white' : 'bg-slate-800 text-white active:bg-slate-700'}`} aria-label={active ? t('auto_130448bc') : t('auto_21925350')}>
                     {active ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" className="ml-0.5" />}
                 </button>
                 <div className="min-w-0 flex-1">
@@ -418,14 +420,14 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
                         <span className="whitespace-nowrap px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">{voiceFavoriteSourceLabel(item.source)}</span>
                         <time>{formatTime(item.sourceTimestamp)}</time>
                     </div>
-                    <p className="mt-2 text-[14px] leading-6 text-slate-800 whitespace-pre-wrap break-words">{primary || '（无文字）'}</p>
-                    {showTranslation && <p className="mt-1 text-[12px] leading-5 text-slate-500 whitespace-pre-wrap break-words"><span className="mr-1.5 text-[10px] font-bold text-amber-700">翻译</span>{item.translation}</p>}
-                    {showSpoken && <p className="mt-1 text-[12px] leading-5 text-slate-500 whitespace-pre-wrap break-words"><span className="mr-1.5 text-[10px] font-bold text-amber-700">语音</span>{item.spokenText}</p>}
+                    <p className="mt-2 text-[14px] leading-6 text-slate-800 whitespace-pre-wrap break-words">{primary || t('auto_5e30dd0e')}</p>
+                    {showTranslation && <p className="mt-1 text-[12px] leading-5 text-slate-500 whitespace-pre-wrap break-words"><span className="mr-1.5 text-[10px] font-bold text-amber-700">{t('auto_23141370')}</span>{item.translation}</p>}
+                    {showSpoken && <p className="mt-1 text-[12px] leading-5 text-slate-500 whitespace-pre-wrap break-words"><span className="mr-1.5 text-[10px] font-bold text-amber-700">{t('auto_7a73e125')}</span>{item.spokenText}</p>}
                     <button type="button" disabled={!!exportingVoice} className="mt-1 inline-flex items-center gap-1.5 py-2 text-xs text-slate-600" onClick={() => void downloadVoice(item)}>
-                        <DownloadSimple size={15} />{exportingVoice === item.id ? '正在准备音频…' : '下载音频'}
+                        <DownloadSimple size={15} />{exportingVoice === item.id ? t('auto_805bcf1c') : t('auto_0c7acaad')}
                     </button>
                 </div>
-                <button type="button" onClick={() => void removeVoice(item)} className="self-start shrink-0 w-9 h-9 grid place-items-center rounded-full text-slate-400 active:bg-rose-50 active:text-rose-500" aria-label="取消收藏">
+                <button type="button" onClick={() => void removeVoice(item)} className="self-start shrink-0 w-9 h-9 grid place-items-center rounded-full text-slate-400 active:bg-rose-50 active:text-rose-500" aria-label={t('auto_26acae04')}>
                     <Trash size={16} />
                 </button>
             </article>
@@ -444,21 +446,21 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
                     <article key={item.id} className="relative rounded-2xl overflow-hidden bg-white border border-slate-900/10 shadow-sm">
                         <button type="button" disabled={!imageUrl} onClick={() => imageUrl && setPreviewImage(imageUrl)} className="block w-full aspect-square bg-slate-100 disabled:cursor-default">
                             {imageUrl ? (
-                                <img src={imageUrl} alt="收藏图片" className="w-full h-full object-cover" loading="lazy" />
+                                <img src={imageUrl} alt={t('auto_002925d5')} className="w-full h-full object-cover" loading="lazy" />
                             ) : (
                                 <span className="h-full grid place-items-center px-4 text-center text-[11px] leading-5 text-slate-400">
-                                    {ready ? '原图片已删除或未随备份恢复' : '正在读取原图片…'}
+                                    {ready ? t('auto_39dc0e9e') : t('auto_c2bda66a')}
                                 </span>
                             )}
                         </button>
                         <div className="p-2.5 pr-10">
                             <div className="truncate text-[11px] font-bold text-slate-700">{item.charName}</div>
-                            <div className="mt-0.5 text-[9px] text-slate-400">{formatTime(item.sourceTimestamp)} · {reference?.source === 'gallery' ? '相册引用' : reference?.source === 'chat' ? '聊天引用' : '收藏保留'}</div>
+                            <div className="mt-0.5 text-[9px] text-slate-400">{formatTime(item.sourceTimestamp)} · {reference?.source === 'gallery' ? t('auto_240ce7d6') : reference?.source === 'chat' ? t('auto_87f6d10d') : t('auto_43b2b6e7')}</div>
                             {reference?.source === 'chat' && onJumpToMessage && (
-                                <button type="button" onClick={() => onJumpToMessage(reference.charId, reference.messageId, reference.groupId)} className="mt-1.5 text-[10px] font-bold text-violet-600">查看原聊天</button>
+                                <button type="button" onClick={() => onJumpToMessage(reference.charId, reference.messageId, reference.groupId)} className="mt-1.5 text-[10px] font-bold text-violet-600">{t('auto_46d6b117')}</button>
                             )}
                         </div>
-                        <button type="button" onClick={() => void removeContent(item)} className="absolute right-1.5 bottom-1.5 w-8 h-8 grid place-items-center rounded-full bg-white/90 text-slate-400 shadow-sm active:text-rose-500" aria-label="取消收藏">
+                        <button type="button" onClick={() => void removeContent(item)} className="absolute right-1.5 bottom-1.5 w-8 h-8 grid place-items-center rounded-full bg-white/90 text-slate-400 shadow-sm active:text-rose-500" aria-label={t('auto_26acae04')}>
                             <Trash size={14} />
                         </button>
                     </article>
@@ -488,19 +490,19 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
             <div className="favorites-shell px-4 sm:px-7">
                 <header className="shrink-0 pt-[max(16px,env(safe-area-inset-top))] pb-3 border-b border-slate-900/10">
                     <div className="flex items-center justify-between gap-2 h-12">
-                        <button type="button" onClick={onClose} className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-slate-600 active:bg-black/5" aria-label="关闭收藏">
+                        <button type="button" onClick={onClose} className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-slate-600 active:bg-black/5" aria-label={t('auto_0b7fc244')}>
                             <X size={21} weight="bold" />
                         </button>
                         <div className="min-w-0 flex items-center justify-center gap-2">
-                            <h1 className="shrink-0 text-[17px] font-bold tracking-[.12em]">收藏</h1>
+                            <h1 className="shrink-0 text-[17px] font-bold tracking-[.12em]">{t('auto_d07cee78')}</h1>
                             <label className={`relative flex min-w-0 items-center gap-1 h-9 rounded-full px-3 text-xs font-bold ${owner ? 'bg-violet-100 text-violet-800' : 'bg-white/80 text-slate-600'} focus-within:ring-2 focus-within:ring-violet-300`}>
-                                <span className="truncate">{owners.find(option => option.key === owner)?.label || '全部角色'}</span>
+                                <span className="truncate">{owners.find(option => option.key === owner)?.label || t('auto_9adaf88c')}</span>
                                 <CaretDown className="shrink-0" size={12} weight="bold" />
-                                <select aria-label="按角色筛选收藏" value={owner} onChange={event => {
+                                <select aria-label={t('auto_da3f0c51')} value={owner} onChange={event => {
                                     setOwner(event.target.value);
                                     if (event.target.value) trackEvent('按角色筛选收藏');
                                 }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 bg-white text-slate-900 [color-scheme:light]">
-                                    <option value="">全部角色</option>
+                                    <option value="">{t('auto_9adaf88c')}</option>
                                     {owners.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
                                 </select>
                             </label>
@@ -517,7 +519,7 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
                                 }
                             }}
                             className={`shrink-0 w-10 h-10 grid place-items-center rounded-full transition-colors ${searchOpen ? 'bg-violet-100 text-violet-700' : 'text-slate-600 active:bg-black/5'}`}
-                            aria-label={searchOpen ? '关闭收藏搜索' : '搜索收藏'}
+                            aria-label={searchOpen ? t('auto_f1b12f3b') : t('auto_360be80f')}
                             aria-pressed={searchOpen}
                         >
                             <MagnifyingGlass size={21} weight="bold" />
@@ -535,20 +537,20 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
                                         if (!searchActive) setSearchTab(tab === 'voice' ? 'voice' : 'all');
                                         setSearchQuery(event.target.value);
                                     }}
-                                    placeholder="搜索聊天、语音原文或译文"
+                                    placeholder={t('auto_a1c47b7b')}
                                     className="w-full h-10 rounded-xl border border-slate-900/10 bg-white/80 pl-9 pr-10 text-[12px] text-slate-800 outline-none placeholder:text-slate-400 focus:border-violet-300 focus:bg-white"
-                                    aria-label="搜索聊天和语音收藏"
+                                    aria-label={t('auto_dd3b6878')}
                                 />
                                 {searchQuery && (
-                                    <button type="button" onClick={() => setSearchQuery('')} className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 grid place-items-center rounded-full text-slate-400 active:bg-black/5" aria-label="清空收藏搜索">
+                                    <button type="button" onClick={() => setSearchQuery('')} className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 grid place-items-center rounded-full text-slate-400 active:bg-black/5" aria-label={t('auto_34f7bb38')}>
                                         <X size={14} weight="bold" />
                                     </button>
                                 )}
                             </div>
-                            {searchHydrating && <p className="mt-1.5 px-1 text-[10px] text-slate-500">正在补读旧版收藏…</p>}
+                            {searchHydrating && <p className="mt-1.5 px-1 text-[10px] text-slate-500">{t('auto_fcbe5175')}</p>}
                         </div>
                     )}
-                    <div className="grid grid-cols-3 gap-1.5 mt-2 rounded-2xl bg-slate-900/5 p-1" role="tablist" aria-label="收藏分类">
+                    <div className="grid grid-cols-3 gap-1.5 mt-2 rounded-2xl bg-slate-900/5 p-1" role="tablist" aria-label={t('auto_cab10d52')}>
                         {tabs.map(option => (
                             <button key={option.value} type="button" role="tab" aria-selected={activeTab === option.value} onClick={() => {
                                 if (searchActive && option.value !== 'image') setSearchTab(option.value);
@@ -559,7 +561,7 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
                         ))}
                     </div>
                     {activeTab === 'voice' && (
-                        <div className="flex items-center justify-center gap-1 mt-2" role="tablist" aria-label="按语音来源筛选">
+                        <div className="flex items-center justify-center gap-1 mt-2" role="tablist" aria-label={t('auto_4342f4a0')}>
                             {voiceFilters.map(option => (
                                 <button type="button" key={option.value} onClick={() => setVoiceFilter(option.value)} className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-colors ${voiceFilter === option.value ? 'bg-slate-800 text-white' : 'text-slate-500 active:bg-black/5'}`}>{option.label}</button>
                             ))}
@@ -569,35 +571,35 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
 
                 <main className="favorites-list flex-1 min-h-0 overflow-y-auto">
                     {loading ? (
-                        <div className="h-full grid place-items-center text-sm text-slate-400">正在整理收藏…</div>
+                        <div className="h-full grid place-items-center text-sm text-slate-400">{t('auto_96ca4354')}</div>
                     ) : searchActive && searchHydrating && visibleItems.length === 0 ? (
-                        <div className="h-full min-h-64 grid place-items-center text-center px-8 text-sm text-slate-400">正在补读旧版收藏…</div>
+                        <div className="h-full min-h-64 grid place-items-center text-center px-8 text-sm text-slate-400">{t('auto_fcbe5175')}</div>
                     ) : visibleItems.length === 0 ? (
                         <div className="h-full min-h-64 grid place-items-center text-center px-8">
                             <div>
                                 {searchActive ? <MagnifyingGlass size={34} className="mx-auto text-slate-300" /> : tab === 'chat' ? <ChatCircleDots size={34} className="mx-auto text-slate-300" /> : tab === 'voice' ? <Waveform size={34} className="mx-auto text-slate-300" /> : <Image size={34} className="mx-auto text-slate-300" />}
-                                <p className="mt-4 break-words text-sm font-bold text-slate-500">{searchActive ? `没有找到“${searchQuery.trim()}”` : `这里还没有${tab === 'chat' ? '聊天收藏' : tab === 'voice' ? '语音' : '图片'}`}</p>
-                                <p className="mt-1.5 text-xs leading-5 text-slate-400">{owner || (activeTab === 'voice' && voiceFilter !== 'all') ? '试试切换角色或放宽筛选条件。' : searchActive ? '试试缩短关键词，或换一个更具体的词。' : emptyText}</p>
+                                <p className="mt-4 break-words text-sm font-bold text-slate-500">{searchActive ? t('auto_cd5c3c61').split('{p}').join(String(searchQuery.trim())) : `这里还没有${tab === 'chat' ? '聊天收藏' : tab === 'voice' ? '语音' : '图片'}`}</p>
+                                <p className="mt-1.5 text-xs leading-5 text-slate-400">{owner || (activeTab === 'voice' && voiceFilter !== 'all') ? t('auto_172c9935') : searchActive ? t('auto_74b00812') : emptyText}</p>
                             </div>
                         </div>
                     ) : activeTab === 'image' ? renderImages() : visibleItems.map(item =>
                         !('kind' in item) ? renderVoice(item) : item.kind === 'chat' ? renderChat(item) : null
                     )}
-                    {resolving && activeTab !== 'voice' && <div className="py-2 text-center text-[10px] text-slate-400">正在核对原始内容…</div>}
+                    {resolving && activeTab !== 'voice' && <div className="py-2 text-center text-[10px] text-slate-400">{t('auto_f4c4433b')}</div>}
                 </main>
 
                 {audioError && <div className="shrink-0 py-2 text-center text-[11px] text-rose-600">{audioError}</div>}
                 <footer className="shrink-0 min-h-[62px] pb-[max(12px,env(safe-area-inset-bottom))] pt-2 border-t border-slate-900/10 flex items-center justify-between">
-                    <button type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))} className="w-10 h-10 grid place-items-center rounded-full text-slate-600 disabled:opacity-20 active:bg-black/5" aria-label="上一页"><CaretLeft size={18} weight="bold" /></button>
-                    <span className="text-[11px] tabular-nums text-slate-500">第 {page + 1} / {pageCount} 页 · {searchActive ? `共 ${activeItems.length} 条` : `每页 ${PAGE_SIZE} 条`}</span>
-                    <button type="button" disabled={page >= pageCount - 1} onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))} className="w-10 h-10 grid place-items-center rounded-full text-slate-600 disabled:opacity-20 active:bg-black/5" aria-label="下一页"><CaretRight size={18} weight="bold" /></button>
+                    <button type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))} className="w-10 h-10 grid place-items-center rounded-full text-slate-600 disabled:opacity-20 active:bg-black/5" aria-label={t('auto_b41561d8')}><CaretLeft size={18} weight="bold" /></button>
+                    <span className="text-[11px] tabular-nums text-slate-500">第 {page + 1} / {pageCount} 页 · {searchActive ? t('auto_317e8461').split('{length}').join(String(activeItems.length)) : t('auto_4fff30e7').split('{PAGE_SIZE}').join(String(PAGE_SIZE))}</span>
+                    <button type="button" disabled={page >= pageCount - 1} onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))} className="w-10 h-10 grid place-items-center rounded-full text-slate-600 disabled:opacity-20 active:bg-black/5" aria-label={t('auto_67a246a3')}><CaretRight size={18} weight="bold" /></button>
                 </footer>
             </div>
 
             {previewImage && (
                 <div className="absolute inset-0 z-20 bg-black/95 grid place-items-center p-3" onClick={() => setPreviewImage(null)}>
-                    <button type="button" onClick={() => setPreviewImage(null)} className="absolute top-[max(16px,env(safe-area-inset-top))] right-4 w-10 h-10 grid place-items-center rounded-full bg-white/10 text-white" aria-label="关闭图片预览"><X size={22} /></button>
-                    <img src={previewImage} alt="收藏图片预览" className="max-w-full max-h-full object-contain" onClick={event => event.stopPropagation()} />
+                    <button type="button" onClick={() => setPreviewImage(null)} className="absolute top-[max(16px,env(safe-area-inset-top))] right-4 w-10 h-10 grid place-items-center rounded-full bg-white/10 text-white" aria-label={t('auto_4325bd4d')}><X size={22} /></button>
+                    <img src={previewImage} alt={t('auto_7bf8f16f')} className="max-w-full max-h-full object-contain" onClick={event => event.stopPropagation()} />
                 </div>
             )}
         </div>

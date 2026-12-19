@@ -10,6 +10,7 @@ import Modal from '../os/Modal';
 import { DATE_ENTRY_CHOICES, DateFlourish, DateTicketFrame, DateTicketIcon, type DateEntryChoice } from './DateEntryArtwork';
 import rainWindow from '../../assets/date/rain-window.jpg';
 import './dateEntry.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     char: CharacterProfile;
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export default function DateEntryScreen({ char, experience, onExperienceChange, onSaveDefault, onReset, onBack, onConfirm }: Props) {
+  const { t } = useLanguage();
     const [choice, setChoice] = useState<DateEntryChoice>('approach');
     const entryBackground = useBlobRefUrl(char.dateEntryBackground);
     const [panel, setPanel] = useState<'experience' | 'settings' | null>(null);
@@ -58,7 +60,7 @@ export default function DateEntryScreen({ char, experience, onExperienceChange, 
         if (enteringRef.current) return;
         enteringRef.current = true; setEntering(true); setError('');
         try { await onConfirm(choice); }
-        catch { if (mounted.current) setError('进入失败，请重试'); }
+        catch { if (mounted.current) setError(t('auto_bb435613')); }
         finally { if (mounted.current) { enteringRef.current = false; setEntering(false); } }
     };
     const current = DATE_ENTRY_CHOICES.find(item => item.id === choice)!;
@@ -73,13 +75,13 @@ export default function DateEntryScreen({ char, experience, onExperienceChange, 
             <main className={`date-entry__canvas${entering ? ' is-entering' : ''}`}>
                 {/* 入口页整体是压暗的照片配浅色字，状态栏跟着换白字 */}
                 <header className="date-entry__header" data-statusbar-tone="light">
-                    <button type="button" aria-label="返回" onClick={onBack} disabled={entering}><CaretLeft size={25} weight="thin" /></button>
-                    <div className="date-entry__masthead"><span aria-hidden="true" /><h1>见面</h1><span aria-hidden="true" /></div>
-                    <button type="button" aria-label="打开见面设置" disabled={entering} onClick={() => { setPanel('settings'); trackEvent('打开见面设置面板', { from: 'entry' }); }}><GearSix size={25} weight="thin" /></button>
+                    <button type="button" aria-label={t('back')} onClick={onBack} disabled={entering}><CaretLeft size={25} weight="thin" /></button>
+                    <div className="date-entry__masthead"><span aria-hidden="true" /><h1>{t('auto_21cca561')}</h1><span aria-hidden="true" /></div>
+                    <button type="button" aria-label={t('auto_15a6726b')} disabled={entering} onClick={() => { setPanel('settings'); trackEvent('打开见面设置面板', { from: 'entry' }); }}><GearSix size={25} weight="thin" /></button>
                 </header>
                 <div className="date-entry__identity"><div className="date-entry__name"><h2 title={char.name}>{char.name}</h2></div><DateFlourish /></div>
-                <div className="date-entry__question"><p>这次，怎样见面？</p><DateFlourish /></div>
-                <div className="date-entry__tickets" role="radiogroup" aria-label="选择见面方式">
+                <div className="date-entry__question"><p>{t('auto_adfd8409')}</p><DateFlourish /></div>
+                <div className="date-entry__tickets" role="radiogroup" aria-label={t('auto_4cf4d46a')}>
                     {DATE_ENTRY_CHOICES.map((item, index) => <button key={item.id} type="button" role="radio" aria-checked={choice === item.id} aria-label={item.label}
                         tabIndex={choice === item.id ? 0 : -1} ref={el => { radios.current[index] = el; }} disabled={entering}
                         className={`date-ticket${choice === item.id ? ' is-selected' : ''}`}
@@ -99,18 +101,18 @@ export default function DateEntryScreen({ char, experience, onExperienceChange, 
                     </button>)}
                 </div>
                 <div className="date-entry__confirmation">
-                    <button className="date-entry__confirm" type="button" onClick={() => void confirm()} disabled={entering} aria-label="确认进入见面">
-                        <span aria-hidden="true">◇</span><span>{entering ? '正在进入…' : '确认进入'}</span><span aria-hidden="true">◇</span>
+                    <button className="date-entry__confirm" type="button" onClick={() => void confirm()} disabled={entering} aria-label={t('auto_fbb0ea3b')}>
+                        <span aria-hidden="true">◇</span><span>{entering ? t('auto_5137fd7a') : t('auto_f9593a84')}</span><span aria-hidden="true">◇</span>
                     </button>
-                    <p aria-live="polite">{error || `已选择 · ${current.label}`}</p>
+                    <p aria-live="polite">{error || t('auto_b16cc508').split('{label}').join(String(current.label))}</p>
                 </div>
                 <footer className="date-entry__controls">
                     <DateExperiencePicker compact dark char={char} value={experience} presets={char.dateExtraPresets} onChange={onExperienceChange} />
-                    <button ref={trigger} className="date-entry__tune" type="button" onClick={() => { setPanel('experience'); trackEvent('打开陪伴体验设置', { 范围: '本场' }); }}><SlidersHorizontal className="date-entry__control-icon" size={29} weight="thin" aria-hidden="true" /><span className="date-entry__control-divider" aria-hidden="true" /><span className="date-entry__control-label">场景与微调</span><svg className="date-entry__tune-arrow" viewBox="0 0 10 18" fill="none" aria-hidden="true"><path d="m1 1 8 8-8 8" stroke="currentColor" strokeWidth=".8" /></svg></button>
+                    <button ref={trigger} className="date-entry__tune" type="button" onClick={() => { setPanel('experience'); trackEvent('打开陪伴体验设置', { 范围: '本场' }); }}><SlidersHorizontal className="date-entry__control-icon" size={29} weight="thin" aria-hidden="true" /><span className="date-entry__control-divider" aria-hidden="true" /><span className="date-entry__control-label">{t('auto_32cdd661')}</span><svg className="date-entry__tune-arrow" viewBox="0 0 10 18" fill="none" aria-hidden="true"><path d="m1 1 8 8-8 8" stroke="currentColor" strokeWidth=".8" /></svg></button>
                 </footer>
             </main>
         </div>
-        <Modal isOpen={panel === 'experience'} title="本次体验 · 场景与微调" onClose={() => setPanel(null)} className="date-entry__dialog" scrollFade={false}>
+        <Modal isOpen={panel === 'experience'} title={t('auto_cc5318b2')} onClose={() => setPanel(null)} className="date-entry__dialog" scrollFade={false}>
             <DateExperiencePicker char={char} value={experience} presets={char.dateExtraPresets} onChange={onExperienceChange}
                 hidePreset onSaveDefault={onSaveDefault} onReset={onReset} />
         </Modal>

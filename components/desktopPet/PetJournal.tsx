@@ -10,6 +10,7 @@ import {travelAnecdotes} from '../../utils/desktopPet/travelAnecdotes';
 import {TideBlank} from './TideChapter';
 import {JournalHeading, JournalCover, JournalQuill} from './JournalArt';
 import './petJournal.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const legacyStories=new Set(Object.values(travelAnecdotes));
 const entriesPerPage=5;
@@ -49,6 +50,7 @@ function dateLabel(date:Date, today:Date) {
 }
 
 export function PetJournal({characters,entries,owner,cards,readOnly,filter,onFilter,onRemove,busy,onTell,onCare}:Props) {
+  const { t } = useLanguage();
     const book=React.useRef<HTMLDivElement>(null);
     const swipe=React.useRef<{x:number;y:number}|null>(null);
     const [index,setIndex]=React.useState(0);
@@ -79,8 +81,8 @@ export function PetJournal({characters,entries,owner,cards,readOnly,filter,onFil
         <JournalHeading/>
         <div className="diary-waiting">
             <JournalCover/>
-            {readOnly?<p>还没有这位伙伴的手记</p>:<TideBlank section="journal" onGo={onCare}/>}
-            {filter&&<button type="button" className="diary-see-all" onClick={()=>onFilter(true)}>查看全部伙伴</button>}
+            {readOnly?<p>{t('auto_048972b9')}</p>:<TideBlank section="journal" onGo={onCare}/>}
+            {filter&&<button type="button" className="diary-see-all" onClick={()=>onFilter(true)}>{t('auto_423d666c')}</button>}
         </div>
     </>;
     const people = new Map(characters.map(c=>[c.id,c]));
@@ -98,11 +100,11 @@ export function PetJournal({characters,entries,owner,cards,readOnly,filter,onFil
         <div ref={book} className="tide-journal diary" onTouchStart={beginSwipe} onTouchEnd={endSwipe}
             onTouchCancel={()=>{swipe.current=null;}}>
             <div className="tide-journal-tools">
-                <div role="group" aria-label="按伙伴筛选手记">
-                    {owner&&<button type="button" aria-pressed={!!filter} onClick={()=>onFilter(false)}>个人手记</button>}
-                    <button type="button" aria-pressed={!filter} onClick={()=>onFilter(true)}>全部伙伴</button>
+                <div role="group" aria-label={t('auto_ac883d3c')}>
+                    {owner&&<button type="button" aria-pressed={!!filter} onClick={()=>onFilter(false)}>{t('auto_8d1890aa')}</button>}
+                    <button type="button" aria-pressed={!filter} onClick={()=>onFilter(true)}>{t('auto_04c96b2b')}</button>
                 </div>
-                {!filter&&<button type="button" aria-label="清空手记" onClick={()=>onRemove()}>清空</button>}
+                {!filter&&<button type="button" aria-label={t('auto_4b00804d')} onClick={()=>onRemove()}>{t('auto_84fcd70d')}</button>}
             </div>
             {Array.from(days,([day,notes])=><section key={day+'-'+page}>
                 <div className="diary-date">
@@ -125,7 +127,7 @@ export function PetJournal({characters,entries,owner,cards,readOnly,filter,onFil
                             const reader=companion?owner:char;
                             if(i>0&&e.trigger==='task'&&e.lines[0].charId===line.charId&&(legacyStories.has(line.text)||(letter&&letter.story===line.text))){
                                 return <div key={i} className="tide-trip-note">
-                                    <span><BookOpenText size={16} weight="duotone" aria-hidden="true"/>{legacyStories.has(line.text)?'旧版地标故事':'旅行见闻'}</span>
+                                    <span><BookOpenText size={16} weight="duotone" aria-hidden="true"/>{legacyStories.has(line.text)?t('auto_e85c239f'):t('auto_11b92cea')}</span>
                                     <p>{line.text}</p>
                                 </div>;
                             }
@@ -139,34 +141,30 @@ export function PetJournal({characters,entries,owner,cards,readOnly,filter,onFil
                                             <span>{e.appLabel}{origin && ' · '+origin}</span>
                                         </div>}
                                     </div>
-                                    {i===0 && deletable && <button type="button" aria-label="删除" title="删除这条手记" onClick={()=>onRemove(e.id)}>
+                                    {i===0 && deletable && <button type="button" aria-label={t('auto_3755f56f')} title={t('auto_d51c5f1b')} onClick={()=>onRemove(e.id)}>
                                         <Trash size={16} weight="duotone"/>
                                     </button>}
                                 </div>
                                 <p>{line.text}</p>
                                 {!readOnly&&i===0&&letter&&canTell&&reader&&<footer>
                                     <button type="button" disabled={busy} onClick={()=>onTell(letter,reader)}>
-                                        <BookOpenText size={15} weight="duotone"/>听 TA 讲见闻
-                                    </button>
+                                        <BookOpenText size={15} weight="duotone"/>{t('auto_c7bede42')}</button>
                                 </footer>}
                                 {!readOnly&&!trip&&!companion&&e.trigger==='task'&&e.appLabel!=='旅行见闻'&&author&&<footer>
                                     <button type="button" disabled={busy}
                                         onClick={()=>onTell(e.id,author,e.appLabel+' · '+line.text)}>
-                                        <Sparkle size={15} weight="fill"/>听 TA 讲奇遇
-                                    </button>
+                                        <Sparkle size={15} weight="fill"/>{t('auto_c9e8ae3d')}</button>
                                 </footer>}
                             </div>;
                         })}
                     </article>;
                 })}
             </section>)}
-            {pages>1&&<nav className="diary-pager" aria-label="手记翻页">
+            {pages>1&&<nav className="diary-pager" aria-label={t('auto_db532919')}>
                 <button type="button" disabled={page===0} onClick={()=>turn(page-1)}>
-                    <CaretLeft weight="bold" aria-hidden="true"/>上一页
-                </button>
+                    <CaretLeft weight="bold" aria-hidden="true"/>{t('auto_b41561d8')}</button>
                 <span aria-live="polite" aria-atomic="true">{page+1} / {pages}</span>
-                <button type="button" disabled={page===pages-1} onClick={()=>turn(page+1)}>
-                    下一页<CaretRight weight="bold" aria-hidden="true"/>
+                <button type="button" disabled={page===pages-1} onClick={()=>turn(page+1)}>{t('auto_67a246a3')}<CaretRight weight="bold" aria-hidden="true"/>
                 </button>
             </nav>}
         </div>

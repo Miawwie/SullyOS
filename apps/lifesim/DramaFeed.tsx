@@ -12,6 +12,7 @@ import { formatLifeSimActionDescription } from '../../utils/lifeSimTone';
 import { trackEvent } from '../../utils/analytics';
 import { isImageValue } from '../../utils/blobRef';
 import TokenImg from '../../components/os/TokenImg';
+import { useLanguage } from '../../context/LanguageContext';
 
 const EVENT_ACCENTS: Record<string, string> = {
     fight: '#b85050',
@@ -74,6 +75,7 @@ function matchesDramaFilter(action: SimAction, filter: DramaFilter): boolean {
 }
 
 const DramaEntry: React.FC<{ action: SimAction }> = ({ action }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const accent = getEventAccent(action);
     const narrative = action.narrative;
@@ -185,14 +187,14 @@ const DramaEntry: React.FC<{ action: SimAction }> = ({ action }) => {
 
             {action.chainFromId && (
                 <p style={{ fontSize: 8, color: '#b89840', marginTop: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
-                    <Lightning size={8} weight="bold" style={{ flexShrink: 0 }} /> 连锁事件
-                </p>
+                    <Lightning size={8} weight="bold" style={{ flexShrink: 0 }} />{' '}{t('auto_752e18dd')}</p>
             )}
         </div>
     );
 };
 
 const MainPlotArchive: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
+  const { t } = useLanguage();
     const mainPlots = useMemo(
         () => [...gameState.actionLog].filter(action => action.storyKind === 'main_plot').reverse(),
         [gameState.actionLog]
@@ -226,16 +228,14 @@ const MainPlotArchive: React.FC<{ gameState: LifeSimState }> = ({ gameState }) =
             {!selectedPlot ? (
                 <div className="flex-1 flex items-center justify-center text-center" style={{ padding: 14 }}>
                     <div>
-                        <p style={{ fontSize: 11, fontWeight: 700, color: '#7f6c5d' }}>主线档案室还是空的</p>
-                        <p style={{ fontSize: 10, color: '#9a8f84', marginTop: 6, lineHeight: 1.5 }}>
-                            多点几次“吃瓜”，世界线就会在这里留下记录。
-                        </p>
+                        <p style={{ fontSize: 11, fontWeight: 700, color: '#7f6c5d' }}>{t('auto_01a866a8')}</p>
+                        <p style={{ fontSize: 10, color: '#9a8f84', marginTop: 6, lineHeight: 1.5 }}>{t('auto_43f26ac1')}</p>
                     </div>
                 </div>
             ) : (
                 <>
                     <div style={{ padding: 8, borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
-                        <div style={{ fontSize: 9, fontWeight: 700, color: '#8b7b72', marginBottom: 6 }}>主线历史</div>
+                        <div style={{ fontSize: 9, fontWeight: 700, color: '#8b7b72', marginBottom: 6 }}>{t('auto_bf7befc3')}</div>
                         <div className="space-y-1.5 no-scrollbar" style={{ maxHeight: 168, overflowY: 'auto', overflowX: 'hidden', paddingRight: 2 }}>
                             {mainPlots.map(action => {
                                 const active = action.id === selectedPlot.id;
@@ -284,9 +284,7 @@ const MainPlotArchive: React.FC<{ gameState: LifeSimState }> = ({ gameState }) =
                                     padding: '1px 6px',
                                     letterSpacing: '0.04em',
                                 }}
-                            >
-                                当前主线
-                            </span>
+                            >{t('auto_17126d3e')}</span>
                             <span style={{ fontSize: 8, color: '#a1968c', fontFamily: 'monospace' }}>R{selectedPlot.turnNumber}</span>
                         </div>
                         <p style={{ fontSize: 12, fontWeight: 700, color: '#4b3c31', marginTop: 5, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
@@ -297,7 +295,7 @@ const MainPlotArchive: React.FC<{ gameState: LifeSimState }> = ({ gameState }) =
                         </p>
                         {selectedPlot.immediateResult && (
                             <div className="retro-inset" style={{ padding: '6px 8px', marginTop: 7 }}>
-                                <div style={{ fontSize: 8, fontWeight: 700, color: '#9b765e', marginBottom: 3 }}>阶段结果</div>
+                                <div style={{ fontSize: 8, fontWeight: 700, color: '#9b765e', marginBottom: 3 }}>{t('auto_adf0076a')}</div>
                                 <div style={{ fontSize: 10, color: '#59504a', lineHeight: 1.5, overflowWrap: 'anywhere' }}>{selectedPlot.immediateResult}</div>
                             </div>
                         )}
@@ -326,7 +324,7 @@ const MainPlotArchive: React.FC<{ gameState: LifeSimState }> = ({ gameState }) =
 
                     {(selectedPlot.narrative?.innerThought || selectedPlot.narrative?.commentOnWorld) && (
                         <div style={{ padding: 8 }}>
-                            <div style={{ fontSize: 9, fontWeight: 700, color: '#8b7b72', marginBottom: 6 }}>编剧室批注</div>
+                            <div style={{ fontSize: 9, fontWeight: 700, color: '#8b7b72', marginBottom: 6 }}>{t('auto_6bc3f7ea')}</div>
                             {selectedPlot.narrative?.innerThought && (
                                 <div className="retro-inset" style={{ padding: '6px 8px', marginBottom: selectedPlot.narrative?.commentOnWorld ? 6 : 0 }}>
                                     <p style={{ fontSize: 9, color: '#7d705e', lineHeight: 1.55, fontStyle: 'italic', overflowWrap: 'anywhere' }}>
@@ -348,6 +346,7 @@ const MainPlotArchive: React.FC<{ gameState: LifeSimState }> = ({ gameState }) =
 };
 
 const DramaFeed: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
+  const { t } = useLanguage();
     const [filter, setFilter] = useState<DramaFilter>('all');
     const logs = [...gameState.actionLog]
         .filter(action => matchesDramaFilter(action, filter))
@@ -389,7 +388,7 @@ const DramaFeed: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
                     </div>
                     <div style={{ padding: 6, minWidth: 0 }} className="space-y-1 flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
                         {logs.length === 0 ? (
-                            <div className="text-center py-8" style={{ color: '#999', fontSize: 11 }}>还没有新的动态记录…</div>
+                            <div className="text-center py-8" style={{ color: '#999', fontSize: 11 }}>{t('auto_5976cf4a')}</div>
                         ) : logs.map(action => (
                             <DramaEntry key={action.id} action={action} />
                         ))}

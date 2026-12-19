@@ -4,6 +4,7 @@ import type { CompanionSttConfig } from '../../types';
 import { normalizeApiCredential } from '../../utils/apiConfigNormalize';
 import { testCompanionStt } from '../../utils/companion/apiTests';
 import { CompanionApiTest } from '../companion/CompanionApiTest';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** Keep credential drafts in the parent settings form so every save path sees the same values. */
 export function useDoubaoSpeechDraft(config?: CompanionSttConfig) {
@@ -25,29 +26,30 @@ export function DoubaoSpeechSettings({ form, save, beforeTest }: {
   save(config: CompanionSttConfig): void;
   beforeTest?(): void;
 }) {
+  const { t } = useLanguage();
   const { key, setKey, clear, setClear, resourceId, setSpec, configDraft } = form;
   const draft: CompanionSttConfig = { ...configDraft, provider: 'doubao' };
   const apiKey = draft.apiKey;
   const [message, setMessage] = useState('');
   return <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700">
-    <strong>豆包流式语音识别 2.0</strong>
-    <label className="block">豆包语音 API Key<ApiSecretInput aria-label="豆包语音 API Key"
+    <strong>{t('auto_73c99557')}</strong>
+    <label className="block">{t('auto_3b37d4c4')}<ApiSecretInput aria-label={t('auto_3b37d4c4')}
       className="mt-1 block w-full rounded border p-2" value={key} onApply={next => setKey(next)}
-      placeholder={form.hasSavedKey ? '已保存，留空沿用' : '填写豆包语音控制台的 Key'}/></label>
-    {form.hasSavedKey && <label className="flex gap-2"><input type="checkbox" checked={clear} onChange={e => setClear(e.target.checked)}/>移除已保存的 Key</label>}
-    <label className="block">服务规格<select aria-label="豆包识别服务规格" className="ml-2 rounded border p-1" value={resourceId} onChange={e => setSpec(e.target.value as typeof resourceId)}>
-      <option value="volc.seedasr.sauc.duration">小时版</option><option value="volc.seedasr.sauc.concurrent">并发版</option>
+      placeholder={form.hasSavedKey ? t('auto_e26354c0') : t('auto_36e15f92')}/></label>
+    {form.hasSavedKey && <label className="flex gap-2"><input type="checkbox" checked={clear} onChange={e => setClear(e.target.checked)}/>{t('auto_e11e3527')}</label>}
+    <label className="block">{t('auto_67eeb329')}<select aria-label={t('auto_683a9b0a')} className="ml-2 rounded border p-1" value={resourceId} onChange={e => setSpec(e.target.value as typeof resourceId)}>
+      <option value="volc.seedasr.sauc.duration">{t('auto_8be9442f')}</option><option value="volc.seedasr.sauc.concurrent">{t('auto_ddc4ddac')}</option>
     </select></label>
     <div className="flex flex-wrap gap-3 text-primary underline">
-      <a href="https://console.volcengine.com/speech/new/overview" target="_blank" rel="noreferrer">开通豆包语音</a>
-      <a href="https://console.volcengine.com/speech/new/setting/apikeys?projectName=default" target="_blank" rel="noreferrer">获取语音 Key</a>
+      <a href="https://console.volcengine.com/speech/new/overview" target="_blank" rel="noreferrer">{t('auto_9d8321b1')}</a>
+      <a href="https://console.volcengine.com/speech/new/setting/apikeys?projectName=default" target="_blank" rel="noreferrer">{t('auto_87c85192')}</a>
     </div>
-    <p>开始识别后，麦克风音频和语音 Key 经应用语音代理发给豆包。Key 保存在本机并随系统配置备份。</p>
-    <CompanionApiTest label="测试豆包语音识别" description="说一句话并停顿，显示识别文字后自动停止。测试使用当前填写的 Key。" config={draft}
+    <p>{t('auto_e1724ec6')}</p>
+    <CompanionApiTest label={t('auto_9c98f16c')} description={t('auto_2132877b')} config={draft}
       disabled={!apiKey} begin={() => beforeTest?.()} run={(signal, progress) => testCompanionStt(draft, signal, progress)}/>
     <button type="button" className="rounded-lg bg-primary px-3 py-2 font-semibold text-white disabled:opacity-40" disabled={!apiKey && !clear}
-      onClick={() => { save({ ...draft, provider: apiKey ? 'doubao' : 'browser' }); form.reset(); setMessage(apiKey ? '已保存，同行和电话共用这份语音设置。' : '已移除语音 Key'); }}>
-      {clear && !apiKey ? '确认移除豆包 Key' : '保存并使用豆包'}</button>
+      onClick={() => { save({ ...draft, provider: apiKey ? 'doubao' : 'browser' }); form.reset(); setMessage(apiKey ? t('auto_ce2bb20a') : t('auto_f45b341b')); }}>
+      {clear && !apiKey ? t('auto_675b7456') : t('auto_dcd9481f')}</button>
     {message && <p role="status">{message}</p>}
   </div>;
 }

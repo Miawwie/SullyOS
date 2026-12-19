@@ -3,8 +3,10 @@ import type { Anniversary } from '../../types';
 import { useOS } from '../../context/OSContext';
 import { ContractPager, PAGE_SIZE } from './ContractChronicle';
 import OverflowRow from '../os/OverflowRow';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function AnniversaryChoices({ events, children }: { events: Anniversary[]; children: (event: Anniversary) => React.ReactNode }) {
+  const { t } = useLanguage();
     const { characters } = useOS();
     const [query, setQuery] = useState('');
     const [role, setRole] = useState('');
@@ -18,12 +20,12 @@ export default function AnniversaryChoices({ events, children }: { events: Anniv
             <div className="tc-choice-filter flex flex-col gap-2">
                 <input
                     className="tc-choice-search w-full min-h-[36px] rounded-xl border border-[#dfd7cb] bg-white px-3 py-1.5 text-xs text-[#4b3d37] placeholder:text-[#9c8e82] outline-none focus:border-[#688da8]"
-                    aria-label="搜索小卡纪念日"
-                    placeholder="搜索纪念日标题"
+                    aria-label={t('auto_c148bdf8')}
+                    placeholder={t('auto_3f2fad46')}
                     value={query}
                     onChange={e => { setQuery(e.target.value); setPage(0); }}
                 />
-                <OverflowRow role="group" aria-label="筛选纪念日角色" wrapperClassName="w-full" className="tc-choice-roles flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <OverflowRow role="group" aria-label={t('auto_750905d1')} wrapperClassName="w-full" className="tc-choice-roles flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                     {[{ id: '', name: '全部角色' }, ...characters.filter(c => ids.has(c.id))].map(c => {
                         const selected = role === c.id;
                         return (
@@ -42,7 +44,7 @@ export default function AnniversaryChoices({ events, children }: { events: Anniv
             </div>
         )}
         {rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE).map(children)}
-        {!rows.length && searchable && <small className="tc-choice-empty block py-3 text-center text-xs text-[#8a7a66]">没有匹配的纪念日</small>}
+        {!rows.length && searchable && <small className="tc-choice-empty block py-3 text-center text-xs text-[#8a7a66]">{t('auto_5c4eca92')}</small>}
         <ContractPager page={current} count={rows.length} onPage={setPage} />
     </>;
 }

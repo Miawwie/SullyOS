@@ -6,6 +6,7 @@ import hello from '../../assets/pet-release/hello.webp';
 import outfit from '../../assets/pet-release/outfit.webp';
 import trip from '../../assets/pet-release/trip.webp';
 import './DesktopPetUpdatePopup.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const PET_UPDATE_KEY = 'sullyos_update_20261216_desktop_pet_seen';
 const version = { 版本: 'changelog-2026-12-16-desktop-pet' };
@@ -29,6 +30,7 @@ export function DesktopPetUpdatePopup({ onDone, onVisit, preview = false }: {
     onVisit: () => void;
     preview?: boolean;
 }) {
+  const { t } = useLanguage();
     const [index, setIndex] = useState(0);
     const scene = scenes[index];
     const dialog = useRef<HTMLDialogElement>(null);
@@ -59,7 +61,7 @@ export function DesktopPetUpdatePopup({ onDone, onVisit, preview = false }: {
         <div className="pet-release-layout" data-scene={scene.id}>
             <div className="pet-release-stage">
                 <div className="pet-release-version"><PawPrint weight="fill" size={17} /> v3.20</div>
-                <button type="button" className="pet-release-close" aria-label="关闭随行桌宠介绍" onClick={() => finish(false)}><X size={19} weight="bold" /></button>
+                <button type="button" className="pet-release-close" aria-label={t('auto_50ca8c7a')} onClick={() => finish(false)}><X size={19} weight="bold" /></button>
                 <div className="pet-release-portrait" key={scene.id}>
                     <img src={scene.image} alt={scene.alt} width="768" height="810" decoding="async" draggable={false} />
                     <span>{scene.line}</span>
@@ -70,16 +72,15 @@ export function DesktopPetUpdatePopup({ onDone, onVisit, preview = false }: {
                 </svg>
             </div>
             <div className="pet-release-body">
-                <h2 id={title}>随行桌宠来了</h2>
-                <div className="pet-release-scenes" role="group" aria-label="桌宠玩法">
+                <h2 id={title}>{t('auto_8fd1efcb')}</h2>
+                <div className="pet-release-scenes" role="group" aria-label={t('auto_4e9f7e21')}>
                     {scenes.map(({ id, label, icon: Icon }, i) =>
                         <button type="button" key={id} aria-pressed={index === i} onClick={() => setIndex(i)}>
                             <Icon size={19} weight={index === i ? 'fill' : 'regular'} aria-hidden="true" />{label}
                         </button>)}
                 </div>
                 <p aria-live="polite">{scene.copy}</p>
-                <button type="button" className="pet-release-visit" onClick={() => finish(true)}>
-                    去选伙伴<ArrowRight size={18} weight="bold" aria-hidden="true" />
+                <button type="button" className="pet-release-visit" onClick={() => finish(true)}>{t('auto_b879f09a')}<ArrowRight size={18} weight="bold" aria-hidden="true" />
                 </button>
             </div>
         </div>

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { DATE_STYLE_PRESETS } from '../../utils/dateStylePresets';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import './dateWriting.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const DESCRIPTIONS: Record<string, string> = {
     cinematic: '像电影镜头一样，用动作、光影和现场声响带出情绪。',
@@ -20,11 +21,12 @@ const DESCRIPTIONS: Record<string, string> = {
 export default function DateStylePicker({ value, onChange, compact = false, dark = false }: {
     value?: string; onChange: (id: string) => void; compact?: boolean; dark?: boolean;
 }) {
+  const { t } = useLanguage();
     const [open, setOpen] = useState(false);
     const selected = DATE_STYLE_PRESETS.find(style => style.id === value) || DATE_STYLE_PRESETS[0];
     const trigger = useRef<HTMLButtonElement>(null);
     return <>
-        <button ref={trigger} type="button" aria-label={compact ? '选择陪伴文风' : '本次写作风格'} aria-haspopup="dialog" aria-expanded={open}
+        <button ref={trigger} type="button" aria-label={compact ? t('auto_1fd258d3') : t('auto_a2b476bc')} aria-haspopup="dialog" aria-expanded={open}
             data-style-value={selected.id} className={compact ? 'date-entry__style-trigger' : 'date-writing__style-trigger'} onClick={() => setOpen(true)}>
             {compact ? selected.label : <span><strong>{selected.label}</strong><small>{selected.title.split(' · ').slice(1).join(' · ')}</small></span>}
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m8 5 5 5-5 5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -36,6 +38,7 @@ export default function DateStylePicker({ value, onChange, compact = false, dark
 function StyleDialog({ selectedId, dark, onSelect, onClose, restoreFocus }: {
     selectedId: string; dark: boolean; onSelect: (id: string) => void; onClose: () => void; restoreFocus: () => void;
 }) {
+  const { t } = useLanguage();
     const panel = useRef<HTMLDivElement>(null);
     const restore = useRef(restoreFocus);
     const [query, setQuery] = useState('');
@@ -49,7 +52,7 @@ function StyleDialog({ selectedId, dark, onSelect, onClose, restoreFocus }: {
         return () => restore.current();
     }, []);
     return createPortal(<div className={`date-style-overlay${dark ? ' date-style-overlay--dark' : ''}`} onClick={event => { event.stopPropagation(); onClose(); }}>
-        <div ref={panel} role="dialog" aria-modal="true" aria-label="选择写作风格" tabIndex={-1} className="date-style-panel" onClick={event => event.stopPropagation()} onKeyDown={event => {
+        <div ref={panel} role="dialog" aria-modal="true" aria-label={t('auto_bfa1d89c')} tabIndex={-1} className="date-style-panel" onClick={event => event.stopPropagation()} onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); }
             if (event.key !== 'Tab') return;
             const fields = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button, input'));
@@ -57,9 +60,9 @@ function StyleDialog({ selectedId, dark, onSelect, onClose, restoreFocus }: {
             if (event.shiftKey && index <= 0) { event.preventDefault(); fields.at(-1)?.focus(); }
             else if (!event.shiftKey && (index < 0 || index === fields.length - 1)) { event.preventDefault(); fields[0]?.focus(); }
         }}>
-            <header className="date-style-header"><div><h3>写作风格</h3><p>十套文风，按文学偏好选择</p></div><button type="button" aria-label="关闭文风选择" onClick={onClose}><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg></button></header>
-            <input aria-label="搜索文风" className="date-style-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索日式、哥特、日常……" />
-            <div role="listbox" aria-label="文风列表" className="date-style-list" onKeyDown={event => {
+            <header className="date-style-header"><div><h3>{t('auto_fb0bc685')}</h3><p>{t('auto_254ed4a7')}</p></div><button type="button" aria-label={t('auto_80029742')} onClick={onClose}><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg></button></header>
+            <input aria-label={t('auto_69aa132e')} className="date-style-search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('auto_774a23ec')} />
+            <div role="listbox" aria-label={t('auto_ba6d4db1')} className="date-style-list" onKeyDown={event => {
                 if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
                 event.preventDefault();
                 const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'));
@@ -72,9 +75,9 @@ function StyleDialog({ selectedId, dark, onSelect, onClose, restoreFocus }: {
                     <span className="date-style-option__literature">{style.title.split(' · ').slice(1).join(' · ')}</span>
                     <span className="date-style-option__description">{DESCRIPTIONS[style.id]}</span>
                 </button>)}
-                {styles.length === 0 && <p role="status" className="date-style-empty">没有匹配的文风，试试其他关键词。</p>}
+                {styles.length === 0 && <p role="status" className="date-style-empty">{t('auto_d52a9941')}</p>}
             </div>
-            <p className="date-style-footer">选择即应用，角色设定与人称保持不变。</p>
+            <p className="date-style-footer">{t('auto_f499dbfa')}</p>
         </div>
     </div>, document.body);
 }

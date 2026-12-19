@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { COMMON_TIMEZONES } from '../../../utils/timezone';
 import { receiptCents, receiptMemoPrefix, type ReceiptQuery } from '../../../utils/supportReceiptQuery';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const otherZones = typeof Intl.supportedValuesOf === 'function'
     ? Intl.supportedValuesOf('timeZone').filter(zone => !COMMON_TIMEZONES.some(item => item.id === zone) && zone !== 'UTC') : [];
@@ -10,6 +11,7 @@ export function ReceiptLookupForm({ byMemo, onChangeMethod, busy, error, clearEr
     busy: boolean; error: string; clearError: () => void;
     onLookup: (query: ReceiptQuery) => void; children: React.ReactNode;
 }) {
+  const { t } = useLanguage();
     const memoLabel = useRef<HTMLLabelElement>(null);
     const [amount, setAmount] = useState('');
     const [stamp, setStamp] = useState('');
@@ -50,33 +52,33 @@ export function ReceiptLookupForm({ byMemo, onChangeMethod, busy, error, clearEr
     return <form className="feeding-form" onSubmit={submit} onChange={clear}>
         <fieldset disabled={busy} className="feeding-fields">
             {byMemo && <>
-                <label ref={memoLabel} tabIndex={-1}>原始留言前两个字<input value={prefix} onChange={e => setPrefix(e.target.value)} required autoComplete="off" placeholder="只有一个字就填一个" /></label>
-                <fieldset className="receipt-clues"><legend>再选一项核对（二选一）</legend>
-                    <label><input type="radio" name="memo-clue" checked={memoClue === 'amount'} onChange={() => setMemoClue('amount')} />实付金额</label>
-                    <label><input type="radio" name="memo-clue" checked={memoClue === 'signature'} onChange={() => setMemoClue('signature')} />完整留言署名</label>
+                <label ref={memoLabel} tabIndex={-1}>{t('auto_bc7a4c65')}<input value={prefix} onChange={e => setPrefix(e.target.value)} required autoComplete="off" placeholder={t('auto_e9c7f709')} /></label>
+                <fieldset className="receipt-clues"><legend>{t('auto_e05024a9')}</legend>
+                    <label><input type="radio" name="memo-clue" checked={memoClue === 'amount'} onChange={() => setMemoClue('amount')} />{t('auto_202abaa8')}</label>
+                    <label><input type="radio" name="memo-clue" checked={memoClue === 'signature'} onChange={() => setMemoClue('signature')} />{t('auto_4bc93d33')}</label>
                 </fieldset>
             </>}
-            {showAmount && <label>实付金额（元）<input inputMode="decimal" autoComplete="off" required value={amount}
-                onChange={e => setAmount(e.target.value)} placeholder="按账单填写，如 6.66" /></label>}
-            {byMemo && memoClue === 'signature' && <label>打赏时留下的完整署名<input value={signature} required onChange={e => setSignature(e.target.value)} autoComplete="off" placeholder="感谢名单上显示的那个名字" /></label>}
+            {showAmount && <label>{t('auto_9bf19999')}<input inputMode="decimal" autoComplete="off" required value={amount}
+                onChange={e => setAmount(e.target.value)} placeholder={t('auto_da1ac061')} /></label>}
+            {byMemo && memoClue === 'signature' && <label>{t('auto_6daeb020')}<input value={signature} required onChange={e => setSignature(e.target.value)} autoComplete="off" placeholder={t('auto_9234962c')} /></label>}
             {!byMemo && <>
-                <label>付款时间<input type="datetime-local" required step="60" value={stamp} onChange={e => setStamp(e.target.value)} /></label>
-                <label>账单显示的时区<select value={zone} onChange={e => setZone(e.target.value)}>
+                <label>{t('auto_334ddb69')}<input type="datetime-local" required step="60" value={stamp} onChange={e => setStamp(e.target.value)} /></label>
+                <label>{t('auto_aac87423')}<select value={zone} onChange={e => setZone(e.target.value)}>
                     {COMMON_TIMEZONES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
                     {deviceZone && !COMMON_TIMEZONES.some(item => item.id === deviceZone) && deviceZone !== 'UTC' &&
                         <option value={deviceZone}>本机时区（{deviceZone}）</option>}
-                    <option value="UTC">UTC（世界协调时）</option>
-                    {otherZones.length > 0 && <optgroup label="其他地区">{otherZones.filter(id => id !== deviceZone)
+                    <option value="UTC">{t('auto_eaf12b89')}</option>
+                    {otherZones.length > 0 && <optgroup label={t('auto_6b7e253d')}>{otherZones.filter(id => id !== deviceZone)
                         .map(id => <option key={id} value={id}>{id}</option>)}</optgroup>}
                 </select></label>
-                <p>照着账单填写日期和时间，到分钟即可。海外账单可选择当地时区，系统会自动换算。</p>
+                <p>{t('auto_6b1f1d92')}</p>
             </>}
         </fieldset>
-        <p>提交后由 Sully 的 Cloudflare 服务核对，只有唯一匹配才会打开小票。</p>
+        <p>{t('auto_2d84b5ea')}</p>
         {children}
         {(formError || error) && <p role="alert">{formError || error}</p>}
         <button type="button" className="feeding-method" disabled={busy} onClick={() => {
             clear(); onChangeMethod();
-        }}>{byMemo ? '返回金额＋时间查询' : '时间对不上？用留言查找'}</button>
+        }}>{byMemo ? t('auto_84b8f406') : t('auto_bafb3f11')}</button>
     </form>;
 }

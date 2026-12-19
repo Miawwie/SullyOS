@@ -9,6 +9,7 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useWidgetCharacter } from '../widgetData';
 import { useLatestDiary, useOpenCharacterApp } from '../widgetData/life';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'journalLatest';
 
@@ -19,6 +20,7 @@ const dateText = (date: string) => {
 };
 
 const JournalLatestWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openCharApp = useOpenCharacterApp();
@@ -28,21 +30,21 @@ const JournalLatestWidget: React.FC<LauncherWidgetProps> = ({ size, config, edit
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 {!compact && <WidgetAvatar char={null} className="w-10 h-10 text-base" />}
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
 
     const replied = diary?.replied && (
         <span className="sully-widget-label shrink-0 px-1.5 py-0.5 rounded-full text-[9.5px] font-bold leading-none"
-            style={{ color: accent, background: 'color-mix(in srgb, currentColor 12%, transparent)' }}>TA 回信了</span>
+            style={{ color: accent, background: 'color-mix(in srgb, currentColor 12%, transparent)' }}>{t('auto_f189166c')}</span>
     );
     const body = diary
-        ? <span className="sully-widget-text">{diary.opening || '（空白页）'}</span>
-        : diary === null ? <WidgetPlaceholder className="!text-[12px]">还没写过日记，点一下写第一篇</WidgetPlaceholder> : null;
+        ? <span className="sully-widget-text">{diary.opening || t('auto_48286649')}</span>
+        : diary === null ? <WidgetPlaceholder className="!text-[12px]">{t('auto_127ab710')}</WidgetPlaceholder> : null;
     const open = () => openCharApp(char.id, AppID.Journal);
 
     if (compact) {

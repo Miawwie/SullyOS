@@ -8,16 +8,18 @@ import { useOS } from '../../../context/OSContext';
 import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder } from '../WidgetCard';
 import { PREVIEW_USER_CARD } from '../../../utils/launcherWidgetData/social';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'userCard';
 
 const UserCardWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp, userProfile } = useOS();
     const user = staticPreview ? PREVIEW_USER_CARD : { name: userProfile?.name || '', avatar: userProfile?.avatar || '', bio: userProfile?.bio || '' };
     const name = user.name.trim() || '还没有名字';
     const bio = (clamp: string) => user.bio.trim()
         ? <span className={`sully-widget-text block max-w-full text-[11.5px] leading-snug opacity-75 break-words ${clamp}`}>{user.bio.trim()}</span>
-        : <WidgetPlaceholder className={clamp}>还没有写简介</WidgetPlaceholder>;
+        : <WidgetPlaceholder className={clamp}>{t('auto_59b025a7')}</WidgetPlaceholder>;
     const open = () => openApp(AppID.User);
 
     if (size.h < 2) {
@@ -34,7 +36,7 @@ const UserCardWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPr
 
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col gap-2 p-3.5">
-            <WidgetAppHeader app={AppID.User} title="我的名片" />
+            <WidgetAppHeader app={AppID.User} title={t('auto_61acc5c3')} />
             <span className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 text-center">
                 <WidgetAvatar char={user} className="w-14 h-14 text-xl" />
                 <span className="sully-widget-title block max-w-full text-[14px] font-bold truncate">{name}</span>

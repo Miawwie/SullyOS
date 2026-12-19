@@ -10,6 +10,7 @@ import {SESSION_SPACE_ID} from '../../utils/userSpaces';
 import {studioBase} from '../../utils/desktopPet/runtime';
 import {lookSaveMessage,saveVectorPet} from '../../utils/desktopPet/saveLook';
 import {petEvent,recordStudioAction} from '../../utils/desktopPet/actions';
+import { useLanguage } from '../../context/LanguageContext';
 type Tide='day'|'night';
 
 const studioExports={
@@ -94,6 +95,7 @@ function dressStudio(doc:Document,tide:Tide){
 }
 
 export function PetStudio({char,close,report,voice,voiceBusy,tide='day'}:{voice:()=>void;voiceBusy:boolean;char:CharacterProfile;close:()=>void;report:(text:string)=>void;tide?:Tide}){
+  const { t } = useLanguage();
     const frame=useRef<HTMLIFrameElement>(null),saving=useRef(false);
     const [tools,setTools]=useState<HTMLElement|null>(null);
     const [attempt,setAttempt]=useState(0);
@@ -171,16 +173,16 @@ export function PetStudio({char,close,report,voice,voiceBusy,tide='day'}:{voice:
         window.addEventListener('message',message);return ()=>window.removeEventListener('message',message);
     },[char,close,report,tide]);
     return <div className="pet-studio" data-pet-private data-tide={tide} data-phase={phase} data-build-badge={__BUILD_BADGE_VISIBLE__ || undefined}>
-        {tools && createPortal(<button type="button" className="studio-voice" disabled={voiceBusy} onClick={voice}>语料工坊</button>,tools)}
-        <iframe key={attempt} ref={frame} title="造型室" onLoad={installTheme} src={studioBase+'index.html?embed=desktop-pet'}/>
+        {tools && createPortal(<button type="button" className="studio-voice" disabled={voiceBusy} onClick={voice}>{t('auto_fa47aa09')}</button>,tools)}
+        <iframe key={attempt} ref={frame} title={t('auto_a82bd5fd')} onLoad={installTheme} src={studioBase+'index.html?embed=desktop-pet'}/>
         {phase!=='ready' && <div className="pet-studio-wait">
-            <button type="button" className="pet-studio-back" aria-label="返回" onClick={close}>
+            <button type="button" className="pet-studio-back" aria-label={t('back')} onClick={close}>
                 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
             </button>
             {phase==='error' ? <>
-                <span role="alert">{failure || '造型室暂时无法打开'}</span>
-                <button type="button" onClick={retry}>重新加载</button>
-            </> : <span role="status">正在打开造型室</span>}
+                <span role="alert">{failure || t('auto_a5e74c65')}</span>
+                <button type="button" onClick={retry}>{t('auto_5982c44c')}</button>
+            </> : <span role="status">{t('auto_c4ff39c6')}</span>}
         </div>}
     </div>;
 }

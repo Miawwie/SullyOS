@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { attachAudioMirrorFallback } from '../../../utils/assetUrl';
+import { useLanguage } from '../../../context/LanguageContext';
 
 export type QixiBGMGroup = 'fall' | 'explore' | 'otherSide' | 'bridge';
 
@@ -209,8 +210,11 @@ export function useQixiBGM(stage: string, sceneIndex: number) {
     return { group, muted, toggleMuted: useCallback(() => setMuted(value => !value), []) };
 }
 
-export const QixiBGMToggle: React.FC<{ muted: boolean; onToggle: () => void }> = ({ muted, onToggle }) => (
-    <button type="button" className={`q7-bgm ${muted ? 'is-muted' : ''}`} onClick={onToggle} aria-label={muted ? '播放七夕背景音乐' : '静音七夕背景音乐'} title={muted ? '播放 BGM' : '静音 BGM'}>
+export const QixiBGMToggle: React.FC<{ muted: boolean; onToggle: () => void }> = ({ muted, onToggle }) => {
+  const { t } = useLanguage();
+  return (
+    <button type="button" className={`q7-bgm ${muted ? 'is-muted' : ''}`} onClick={onToggle} aria-label={muted ? t('auto_50a0165c') : t('auto_b8c92273')} title={muted ? t('auto_c98e3317') : t('auto_d13483f3')}>
         <i>{muted ? '×' : '♪'}</i><span>{muted ? 'BGM OFF' : 'BGM'}</span>
     </button>
 );
+};

@@ -45,6 +45,7 @@ import {
   validateThirdPartyPushConfig,
   type ThirdPartyPushConfig,
 } from '../../utils/amsgThirdPartyPush';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface PushSubscriptionPanelProps {
   addToast: (message: string, type?: 'success' | 'error' | 'info') => void;
@@ -74,6 +75,7 @@ const REGISTRATION_TEXT: Record<AmsgPushRegistrationState, { value: string; bad:
 };
 
 const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast, onOpenSettings, active = true, workspace = false, testResult }) => {
+  const { t } = useLanguage();
   const native = detectCapacitorNative();
   const [nativeStatus, setNativeStatus] = useState<ActiveMsg2PushStatus | null>(null);
   const [readError, setReadError] = useState('');
@@ -159,7 +161,7 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
         await ActiveMsgClient.resetPushSubscription();
       }
       setZombieStreak(0);
-      addToast('订阅已重建，并登记到了 Worker 上。', 'success');
+      addToast(t('auto_73e7ca0c'), 'success');
       // 只报「成不成 / 是哪一档 / 之前失败了几次」，全是源码里写死的枚举。
       trackEvent(deepMode ? '深度重置推送订阅' : '重置推送订阅', {
         result: 'success',
@@ -171,7 +173,7 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
       // 别的失败（没配 VAPID、权限被拒、断网）换深度重置一点用没有，不计数。
       if (failKind === '端点僵尸') setZombieStreak((count) => count + 1);
       // 报错原文可能带 push endpoint，只留在 toast 和控制台里，不进上报。
-      addToast(error?.message || '重置订阅失败。', 'error');
+      addToast(error?.message || t('auto_bddee5c0'), 'error');
       trackEvent(deepMode ? '深度重置推送订阅' : '重置推送订阅', {
         result: failKind,
         attempt: bucketRetryCount(zombieStreak),
@@ -197,22 +199,22 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
         // 补回来了，但同一趟里还有超窗的——两件事都得说，不然用户以为全找回来了。
         addToast(
           stale > 0
-            ? `补回 ${written} 条消息，去聊天里看看。另有 ${stale} 条超过两天，拿不回来了。`
-            : `补回 ${written} 条消息，去聊天里看看。`,
+            ? t('auto_a958f6f8').split('{written}').join(String(written)).split('{stale}').join(String(stale))
+            : t('auto_3de688df').split('{written}').join(String(written)),
           'success',
         );
       } else if (stale > 0) {
         // 有本该收到的消息、但全都过了两天：说清楚是「丢了」不是「没有」——这是用户
         // 唯一一次知道这件事的机会，含糊过去他会以为链路是好的。
-        addToast(`有 ${stale} 条消息超过两天没能收到，已经拿不回来了。`, 'error');
+        addToast(t('auto_1ef094b5').split('{stale}').join(String(stale)), 'error');
       } else if (scanned > 0) {
         // 账本上有行，但没一条是该上屏的聊天内容（思维链、工具请求这些不进聊天流）。
-        addToast('云端暂存里没有未收到的聊天消息。', 'info');
+        addToast(t('auto_82541b5b'), 'info');
       } else {
-        addToast('云端暂时没有可补收的消息。', 'info');
+        addToast(t('auto_d9c71c4e'), 'info');
       }
     } catch (error: any) {
-      addToast(error?.message || '读取云端暂存消息失败，请稍后再试。', 'error');
+      addToast(error?.message || t('auto_2bd2a375'), 'error');
     } finally {
       setCatchingUp(false);
     }
@@ -251,14 +253,14 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
     <div className={workspace ? 'amsg-status-workspace' : undefined}>
       <p className="text-xs text-slate-500 mb-3 leading-relaxed">
         {native && !isThirdParty
-          ? '这里检查 App 的通知权限、通道与云端登记。是否实际收到通知，请用测试通知确认。'
-          : '查看当前通知通道是否登记到你的 Worker；如果有遗漏，也可以在这里补收消息。'}
+          ? t('auto_bb8df943')
+          : t('auto_dad60ac8')}
       </p>
       {readError && <p role="status" className="mb-3 text-xs leading-relaxed text-amber-700">{readError}</p>}
 
       <div className="amsg-status-box bg-slate-50/70 rounded-2xl p-4 border border-slate-100">
         <div className="flex items-center justify-between mb-3">
-          <p className="text-xs font-semibold text-slate-600">{workspace ? '当前连接' : '链路状态'}</p>
+          <p className="text-xs font-semibold text-slate-600">{workspace ? t('auto_564f2b71') : t('auto_cde4aabf')}</p>
           <button
             onClick={() => {
               // 全是浏览器/设备状态的固定枚举，不含端点地址、也不含任何用户配置值
@@ -282,66 +284,62 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
             disabled={refreshing || resetting}
             className="text-[10px] px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:text-slate-300"
           >
-            {refreshing ? '读取中…' : '刷新'}
+            {refreshing ? t('auto_f950213a') : t('auto_38108eaa')}
           </button>
         </div>
 
         {isThirdParty ? (
           <div className="space-y-1.5 text-[11px]">
-            <Row label="推送模式" value="第三方推送 App" />
-            <Row label="推送平台" value={(IS_IOS_PACKAGE ? thirdPartyMeta?.shortLabel : thirdPartyMeta?.label) || 'WxPusher（推荐）'} />
+            <Row label={t('auto_a5f3546a')} value="第三方推送 App" />
+            <Row label={t('auto_5fed0cbf')} value={(IS_IOS_PACKAGE ? thirdPartyMeta?.shortLabel : thirdPartyMeta?.label) || 'WxPusher（推荐）'} />
             <Row
-              label="本地配置"
+              label={t('auto_628e5801')}
               value={tpValidation?.ok ? '已填写' : (tpValidation?.error || '未填写')}
               bad={!tpValidation?.ok}
             />
-            <Row label="云端登记" value={registrationText.value} bad={registrationText.bad} />
-            <Row label="上次投递" value={deliveryText.value} bad={deliveryText.bad} />
+            <Row label={t('auto_012f03d2')} value={registrationText.value} bad={registrationText.bad} />
+            <Row label={t('auto_c018ea79')} value={deliveryText.value} bad={deliveryText.bad} />
             {registration === 'other-endpoint' && (
-              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">
-                Worker 上登记的推送地址与当前本地配置不一致——点下面的「重新登记到 Worker」即可覆盖更新。
-              </div>
+              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">{t('auto_20b18d02')}</div>
             )}
             {registration === 'missing' && tpValidation?.ok && (
-              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">
-                Worker 上还没有登记这条推送通道，点下面的「重新登记到 Worker」登记即可。
-              </div>
+              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">{t('auto_9ed387e1')}</div>
             )}
           </div>
         ) : native ? (
           <div className="space-y-3 text-xs">
-            {nativeStatus && <Row label="系统通知权限" value={nativeStatus.permission === 'granted' ? '已授权' : nativeStatus.permission === 'denied' ? '未允许 · 请到系统设置开启' : nativeStatus.permission === 'unsupported' ? '暂时无法确认' : '尚未授权'} warning={nativeStatus.permission !== 'granted'} />}
-            <Row label="运行环境" value={IS_IOS_PACKAGE ? 'iOS App' : 'Android App'} />
-            <Row label="通知通道" value={nativeStatus?.transport === 'unified-push' ? '第三方接收 · UnifiedPush / ntfy' : nativeStatus?.transport === 'apns' ? '系统推送（苹果 APNs）' : '第三方接收（App）'} />
+            {nativeStatus && <Row label={t('auto_b087f145')} value={nativeStatus.permission === 'granted' ? '已授权' : nativeStatus.permission === 'denied' ? '未允许 · 请到系统设置开启' : nativeStatus.permission === 'unsupported' ? '暂时无法确认' : '尚未授权'} warning={nativeStatus.permission !== 'granted'} />}
+            <Row label={t('auto_f427fcbd')} value={IS_IOS_PACKAGE ? 'iOS App' : 'Android App'} />
+            <Row label={t('auto_010a5fe3')} value={nativeStatus?.transport === 'unified-push' ? '第三方接收 · UnifiedPush / ntfy' : nativeStatus?.transport === 'apns' ? '系统推送（苹果 APNs）' : '第三方接收（App）'} />
             {nativeStatus ? <>
-              <Row label="本机通道" value={nativeStatus.hasSubscription ? '已连接' : nativeStatus.needsDistributor ? '等待连接 ntfy' : '尚未连接'} warning={!nativeStatus.hasSubscription} />
-              <Row label="云端登记" value={registrationText.value} warning={registrationText.bad} />
-              {testResult && <Row label="本次通知测试" value={{ idle: '尚未测试', sending: '正在发送…', sent: '已发出 · 请查看通知栏', failed: '发送失败，请重试' }[testResult]} warning={testResult === 'failed'} />}
-              <Row label="上次投递" value={deliveryText.value} bad={deliveryText.bad} />
+              <Row label={t('auto_3e0c93e9')} value={nativeStatus.hasSubscription ? '已连接' : nativeStatus.needsDistributor ? '等待连接 ntfy' : '尚未连接'} warning={!nativeStatus.hasSubscription} />
+              <Row label={t('auto_012f03d2')} value={registrationText.value} warning={registrationText.bad} />
+              {testResult && <Row label={t('auto_ff1cdb15')} value={{ idle: '尚未测试', sending: '正在发送…', sent: '已发出 · 请查看通知栏', failed: '发送失败，请重试' }[testResult]} warning={testResult === 'failed'} />}
+              <Row label={t('auto_c018ea79')} value={deliveryText.value} bad={deliveryText.bad} />
               {nativeStatus.detail && <p className="pt-3 border-t border-slate-200 text-slate-500 leading-relaxed">{nativeStatus.detail}</p>}
-              {registration === 'other-endpoint' && <p className="text-amber-700 leading-relaxed">云端登记的是其他通知通道。若要由这台 App 接收，请在配置里重新开启通知。</p>}
-              {nativeStatus.permission === 'denied' && <p className="text-amber-700 leading-relaxed">系统没有允许 App 显示通知，可以在手机的应用设置中开启。</p>}
-            </> : <p role="status" className="text-slate-500">{refreshing ? '正在读取 App 通知状态…' : '状态尚未确认，请刷新或打开通知配置检查。'}</p>}
+              {registration === 'other-endpoint' && <p className="text-amber-700 leading-relaxed">{t('auto_9b1afe2c')}</p>}
+              {nativeStatus.permission === 'denied' && <p className="text-amber-700 leading-relaxed">{t('auto_06f53559')}</p>}
+            </> : <p role="status" className="text-slate-500">{refreshing ? t('auto_d1507d0e') : t('auto_bf698136')}</p>}
           </div>
         ) : browser ? (
           <div className="space-y-1.5 text-[11px]">
-            <Row label="浏览器支持" value={describeSupport(browser)} bad={isSupportBad(browser)} />
-            <Row label="通知权限" value={describePermission(browser.permission)} bad={browser.permission !== 'granted'} />
+            <Row label={t('auto_4b34dce1')} value={describeSupport(browser)} bad={isSupportBad(browser)} />
+            <Row label={t('auto_f1fb214b')} value={describePermission(browser.permission)} bad={browser.permission !== 'granted'} />
             <Row label="Service Worker" value={describeServiceWorker(browser)} bad={browser.swState !== 'activated'} />
             <Row
-              label="浏览器订阅"
+              label={t('auto_dd3e218f')}
               value={describeSubscription(browser)}
               bad={!browser.endpoint || browser.endpointDead}
             />
-            <Row label="推送通道" value={browser.channel} />
-            <Row label="云端登记" value={registrationText.value} bad={registrationText.bad} />
+            <Row label={t('auto_080a0726')} value={browser.channel} />
+            <Row label={t('auto_012f03d2')} value={registrationText.value} bad={registrationText.bad} />
             {/* 上面每一行答的都是「配好了吗」，这一行答的是「实际推出去了吗」。前面全绿
                 后面照样能红——那正是「任务建得成、到点没消息」最难自己发现的一种坏法。 */}
-            <Row label="上次投递" value={deliveryText.value} bad={deliveryText.bad} />
+            <Row label={t('auto_c018ea79')} value={deliveryText.value} bad={deliveryText.bad} />
 
             {browser.endpoint && (
               <div className="pt-2 mt-2 border-t border-slate-200">
-                <p className="text-[10px] text-slate-400 mb-1">订阅端点（前 60 字符）</p>
+                <p className="text-[10px] text-slate-400 mb-1">{t('auto_eed6d2d7')}</p>
                 <p className={`text-[10px] font-mono break-all leading-relaxed ${browser.endpointDead ? 'text-rose-600' : 'text-slate-500'}`}>
                   {browser.endpoint.slice(0, 60)}…
                 </p>
@@ -363,20 +361,13 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
                   <p className="font-semibold mb-1">上次建订阅失败{elapsed && `（${elapsed}）`}</p>
                   <p>{failure.text}。</p>
                   {(failure.kind === 'channel-unreachable' || failure.kind === 'no-subscription') && (
-                    <p className="mt-1.5 pt-1.5 border-t border-rose-200">
-                      这一类<b>重试多少次都是一样的结果</b>，问题不在这个站点、也不在权限，
-                      换个浏览器、换个网络或换台设备才有用，或者在「主动消息 2.0」设置里改用「第三方推送 App（WxPusher / Bark / MeoW）」。
-                    </p>
+                    <p className="mt-1.5 pt-1.5 border-t border-rose-200">{t('auto_38c9dc1a')}<b>{t('auto_501bfe2d')}</b>{t('auto_3a92d8c7')}</p>
                   )}
                 </div>
               );
             })()}
             {browser.endpointDead && (
-              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">
-                订阅地址变成了 <code className="font-mono">permanently-removed.invalid</code>，
-                意思是浏览器把这条订阅吊销了（常见原因：很久没打开、通知权限被改过、站点数据被清过）。
-                这个域名全球都不会解析，推送发过去必然失败。点下面的「重置订阅」重建一条就行。
-              </div>
+              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">{t('auto_486001ca')}{' '}<code className="font-mono">permanently-removed.invalid</code>{t('auto_eb89ce00')}</div>
             )}
             {deliveryVerdict?.level === 'bad' && (
               <div className={`mt-2 p-2 border rounded-lg text-[10px] leading-relaxed ${
@@ -384,46 +375,33 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
                   ? 'bg-rose-50 border-rose-200 text-rose-700'
                   : 'bg-amber-50 border-amber-200 text-amber-700'
               }`}>
-                <p className="font-semibold mb-1">推送被退回了</p>
+                <p className="font-semibold mb-1">{t('auto_c34c85c0')}</p>
                 <p>{deliveryVerdict.what}。</p>
                 {/* 这段解释只在坐实了的时候说：warn 那档是 Worker 问不到，上面几行本来
                     就红着，再说一句「上面都没问题」只会自相矛盾。 */}
                 {deliveryVerdict.level === 'bad' && (
-                  <p className="mt-1.5 pt-1.5 border-t border-current/20">
-                    上面每一行<b>都没问题</b>，坏的是那条订阅本身——它在推送服务
-                    （Chrome 走 FCM、Firefox 走 Mozilla、iOS 走 Apple）那侧已经作废了，
-                    这件事只有推送服务知道，前面几行谁都查不出来。点下面的「重置订阅」换一条新的。
-                  </p>
+                  <p className="mt-1.5 pt-1.5 border-t border-current/20">{t('auto_011e4715')}<b>{t('auto_200c6cb1')}</b>{t('auto_a9a0a6b4')}</p>
                 )}
               </div>
             )}
             {registration === 'other-endpoint' && (
-              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">
-                Worker 上登记的订阅不是这台设备——主动消息到点会推到<b>别处</b>，这台收不到。
-                换过设备、换过浏览器、或者换过 Worker 之后会这样（一个账号只存一份订阅，后登记的顶掉先前的）。
-                点「重置订阅」把它改成这台。
-              </div>
+              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">{t('auto_23ab0113')}<b>{t('auto_8b80a6c0')}</b>{t('auto_2bb3495d')}</div>
             )}
             {/* 通道不通 / 内核不支持的时候不提「点重置订阅」：那一步必挂在建订阅上，
                 登记根本轮不到，上面那个失败框才是这台设备真正的结论。 */}
             {registration === 'missing' && !isSupportBad(browser) && (
-              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">
-                Worker 上一份订阅都没有，到点没地方推。点「重置订阅」登记一下这台设备。
-              </div>
+              <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">{t('auto_1b54a674')}</div>
             )}
             {browser.iosNeedsPwa && (
-              <div className="mt-2 p-2 bg-amber-50 border border-amber-200 rounded-lg text-[10px] text-amber-700 leading-relaxed">
-                检测到 iOS Safari，但现在不是从主屏图标启动的。
-                iOS 的网页推送必须先「添加到主屏幕」、再从主屏图标打开才能用；或者去「主动消息 2.0」设置里改用「第三方推送 App」。
-              </div>
+              <div className="mt-2 p-2 bg-amber-50 border border-amber-200 rounded-lg text-[10px] text-amber-700 leading-relaxed">{t('auto_4ac13fbc')}</div>
             )}
           </div>
         ) : (
-          <p className="text-xs text-slate-400">{refreshing ? '读取中…' : '状态尚未确认，请刷新重试。'}</p>
+          <p className="text-xs text-slate-400">{refreshing ? t('auto_f950213a') : t('auto_340f4bb0')}</p>
         )}
 
         {native && !isThirdParty ? (
-          onOpenSettings && <button type="button" onClick={onOpenSettings} className="mt-4 w-full py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-primary">打开配置与通知测试</button>
+          onOpenSettings && <button type="button" onClick={onOpenSettings} className="mt-4 w-full py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-primary">{t('auto_ec5d709c')}</button>
         ) : <><button
           disabled={globallyPaused || resetting || refreshing || (!isThirdParty && browser?.capacitorNative)}
           onClick={() => void handleReset()}
@@ -439,9 +417,9 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
         </button>
         <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
           {isThirdParty
-            ? '把当前填写的第三方推送通道重新覆盖登记到 Worker 上。'
-            : '「重置订阅」会清掉现在这条、重建一条，再登记到 Worker 上。换了浏览器、换了 Worker、或者订阅被吊销之后点它。'}
-          {deepMode && <><br/>连着几次都没成，已经切到「深度重置」——它会把 Service Worker 整个装一遍，更彻底。</>}
+            ? t('auto_b6705355')
+            : t('auto_ff457110')}
+          {deepMode && <><br/>{t('auto_b956e31d')}</>}
         </p>
         </>}
 
@@ -460,12 +438,9 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
               }`}
             >
-              {catchingUp ? '正在找…' : '找回没收到的消息'}
+              {catchingUp ? t('auto_21bf961d') : t('auto_0673627d')}
             </button>
-            <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
-              每条消息发出去之前，云端都先记了一行，你这边收到了才销账。所以推送要是在路上丢了
-              （网络不稳、挂着代理、手机压后台），内容还留在云端——点它把最近一天里漏掉的捞回来。
-            </p>
+            <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">{t('auto_211635c9')}</p>
           </>
         )}
       </div>

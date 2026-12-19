@@ -9,17 +9,19 @@ import { useOS } from '../../../context/OSContext';
 import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useVRMusicRoom } from '../widgetData/extra';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'vrMusicRoom';
 
 const VRMusicRoomWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const accent = useWidgetAccent(AppID.VRWorld);
     const playing = useVRMusicRoom(staticPreview);
 
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={() => openApp(AppID.VRWorld)} className="flex flex-col gap-1.5 p-3.5">
-            <WidgetAppHeader app={AppID.VRWorld} title="听歌房" />
+            <WidgetAppHeader app={AppID.VRWorld} title={t('auto_5c6b0d57')} />
             {playing ? (
                 <>
                     <span className="flex items-center gap-2.5 min-w-0 mt-0.5">
@@ -36,7 +38,7 @@ const VRMusicRoomWidget: React.FC<LauncherWidgetProps> = ({ size, editing, stati
                     {playing.vibe && <span className="sully-widget-text block text-[11.5px] leading-snug opacity-80 line-clamp-2 break-words">{playing.vibe}</span>}
                     {playing.by && <span className="sully-widget-label block text-[10.5px] font-semibold truncate" style={{ color: accent }}>{playing.by} 点的</span>}
                 </>
-            ) : playing === null ? <WidgetPlaceholder className="!text-[12px]">现在没在放歌</WidgetPlaceholder> : null}
+            ) : playing === null ? <WidgetPlaceholder className="!text-[12px]">{t('auto_5d7cde7b')}</WidgetPlaceholder> : null}
         </WidgetCard>
     );
 };

@@ -55,6 +55,7 @@ import StudyProgressWidget from './widgets/StudyProgressWidget';
 import TrpgProgressWidget from './widgets/TrpgProgressWidget';
 import GuidebookProgressWidget from './widgets/GuidebookProgressWidget';
 import ApiUsageWidget from './widgets/ApiUsageWidget';
+import { useLanguage } from '../../context/LanguageContext';
 
 const LAUNCHER_WIDGET_COMPONENTS: Readonly<Record<string, LauncherWidgetComponent>> = {
     clock: ClockWidget,
@@ -111,11 +112,12 @@ const LAUNCHER_WIDGET_COMPONENTS: Readonly<Record<string, LauncherWidgetComponen
 
 /** 没有登记组件的种类：平时什么都不画，整理模式下画一个带组件名字的虚线占位，方便拖动和删除。 */
 const MissingWidget = ({ id, editing }: LauncherWidgetProps) => {
+  const { t } = useLanguage();
     const { theme } = useOS();
     const { contentColor } = useLauncherLook();
     const kinds = useMemo(() => launcherWidgetKinds(theme), [theme.launcherCustomWidgets]); // eslint-disable-line react-hooks/exhaustive-deps
     if (!editing) return null;
-    return <div className="launcher-widget-placeholder" style={{ color: contentColor }}>{widgetKindDef(kinds, id)?.name || '组件'}</div>;
+    return <div className="launcher-widget-placeholder" style={{ color: contentColor }}>{widgetKindDef(kinds, id)?.name || t('auto_7359f06c')}</div>;
 };
 
 /** 按种类取组件；没登记的种类返回占位组件。 */

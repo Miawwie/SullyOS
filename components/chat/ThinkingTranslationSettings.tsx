@@ -2,6 +2,7 @@ import React from 'react';
 import type { ApiPreset, DialogueApiConfig } from '../../types';
 import { describeDialogueApi } from '../../utils/characterApi';
 import ApiSlotEditor from '../settings/ApiSlotEditor';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function ThinkingTranslationSettings({ value, dialogueApi, presets, onChange }: {
     value?: DialogueApiConfig;
@@ -10,10 +11,11 @@ export default function ThinkingTranslationSettings({ value, dialogueApi, preset
     onChange: (api: DialogueApiConfig | undefined) => void;
     onAddPreset?: (name: string, api: DialogueApiConfig) => void;
 }) {
+  const { t } = useLanguage();
     return (
         <section className="thinking-translation-settings">
             <div className="thinking-setting-heading mb-2">
-                <h3>翻译 API</h3>
+                <h3>{t('auto_9656be5f')}</h3>
             </div>
             <ApiSlotEditor
                 slotName="心象翻译"
@@ -22,7 +24,7 @@ export default function ThinkingTranslationSettings({ value, dialogueApi, preset
                 followButtonLabel="清空并回退主 API"
                 followSummary={describeDialogueApi(dialogueApi, presets)}
                 globalScopeNotice="全局共用 · 所有角色共用，译文保存后不重复调用"
-                helperText="长按心象卡片选择翻译时调用。未单独配置时默认回退使用主对话 API；也可绑定便宜模型预设。"
+                helperText={t('auto_4300cf68')}
                 meta={{ appId: 'chat', appName: '心象翻译' }}
             />
         </section>

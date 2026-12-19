@@ -11,6 +11,7 @@
 import React from 'react';
 import { PAPER_TONES, MONO_STACK, SCRIPT_STACK, seedFloat } from './paper';
 import { Camera, Plus } from '@phosphor-icons/react';
+import { useLanguage } from '../../context/LanguageContext';
 
 type FrameKind = 'polaroid' | 'filmstrip' | 'frame' | 'tape';
 
@@ -32,6 +33,7 @@ interface Props {
 }
 
 const JournalImageSlot: React.FC<Props> = ({ seed, src, caption, frame = 'polaroid', onPick }) => {
+  const { t } = useLanguage();
     const gradient = GRADIENT_PALETTE[Math.floor(seedFloat(seed, 1) * GRADIENT_PALETTE.length)];
 
     const inner = src ? (
@@ -104,7 +106,7 @@ const JournalImageSlot: React.FC<Props> = ({ seed, src, caption, frame = 'polaro
                         letterSpacing: '0.3em',
                     }}
                 >
-                    {onPick ? '+ 添 加 图 片' : 'IMAGE'}
+                    {onPick ? t('auto_504999a2') : 'IMAGE'}
                 </span>
             </span>
         </button>

@@ -1,5 +1,6 @@
 import React, { useSyncExternalStore } from 'react';
 import type { CompanionDebugStore, CompanionDebugTurn, CompanionPhase } from '../../utils/companion/debug';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const companionReplyLabel = (phase?: CompanionPhase) => phase === 'quick' ? 'a · 接话' : phase === 'full' ? 'a′ · 完整回复' : '';
 
@@ -31,9 +32,10 @@ function phaseStatus(turn: CompanionDebugTurn, phase: CompanionPhase) {
 
 /** The tools panel follows the current turn even when inspecting an older trace. */
 export function CompanionReplyProgress({ store }: { store: CompanionDebugStore }) {
+  const { t } = useLanguage();
   const turn = useSyncExternalStore(store.subscribe, store.getSnapshot).at(-1);
   if (!turn) return null;
-  return <div className="companion-reply-progress" role="status" aria-label="本轮回复进度" aria-live="polite">
+  return <div className="companion-reply-progress" role="status" aria-label={t('auto_5b004546')} aria-live="polite">
     {(['quick', 'full'] as const).map(phase => <div key={phase} data-phase={phase}>
       <strong>{companionReplyLabel(phase)}</strong><span>{phaseStatus(turn, phase)}</span>
     </div>)}

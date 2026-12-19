@@ -9,6 +9,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   /** 当前房间名（已本地化） */
@@ -115,7 +116,9 @@ const MemoryDiveAmbient: React.FC<Props> = ({
 
 // ─── 错误态浮层 ────────────────────────────────────────
 
-const ErrorRetry: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
+const ErrorRetry: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => {
+  const { t } = useLanguage();
+  return (
   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 z-10">
     {/* 柔光环（琥珀色，表示"卡住了" vs 紫色的"正常加载"） */}
     <div className="absolute w-36 h-36 rounded-full"
@@ -127,9 +130,7 @@ const ErrorRetry: React.FC<{ message: string; onRetry?: () => void }> = ({ messa
 
     <div className="relative text-[12px] italic text-amber-200/80 text-center tracking-[0.15em]"
       style={{ textShadow: '0 0 10px rgba(251,191,36,0.35)' }}
-    >
-      记忆像卡在薄雾里了
-    </div>
+    >{t('auto_9b95e85b')}</div>
 
     <button
       type="button"
@@ -139,7 +140,7 @@ const ErrorRetry: React.FC<{ message: string; onRetry?: () => void }> = ({ messa
         boxShadow: '0 2px 0 #0f172a, inset 0 0 0 1px rgba(251,191,36,0.08)',
       }}
     >
-      <span className="mr-1.5">✦</span>重新召回<span className="ml-1.5">✦</span>
+      <span className="mr-1.5">✦</span>{t('auto_0c051983')}<span className="ml-1.5">✦</span>
       {/* 悬停光晕 */}
       <span className="absolute inset-0 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
         style={{ boxShadow: '0 0 16px rgba(251,191,36,0.25)' }} />
@@ -160,6 +161,7 @@ const ErrorRetry: React.FC<{ message: string; onRetry?: () => void }> = ({ messa
     `}</style>
   </div>
 );
+};
 
 // ─── 内部：背景星点 + 沉浸式加载 ────────────────────────
 

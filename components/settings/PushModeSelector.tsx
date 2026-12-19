@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { IS_IOS_PACKAGE } from '../../utils/iosPackage';
 import { THIRD_PARTY_PUSH_PROVIDERS, getThirdPartyPushProviderMeta, type ThirdPartyPushProviderMeta } from '../../utils/amsgThirdPartyPush';
+import { useLanguage } from '../../context/LanguageContext';
 
 // iOS 包默认用系统推送（APNs，docs/ios-native-push.md，通知带角色头像），第三方推送 App 是备选；其中 Bark 同样走苹果推送，排第一。
 // provider 元数据和 worker 共用、不能读构建开关，所以 iOS 的名字和说明只在界面这层换。
@@ -22,6 +23,7 @@ export default function PushModeSelector({ nativeApp, thirdParty, disabled, onSe
   disabled: boolean;
   onSelect: (mode: 'web-push' | 'third-party') => void;
 }) {
+  const { t } = useLanguage();
   // The guide and notification panel can both be mounted; each needs its own radio group.
   const id = useId();
   const options = [
@@ -29,14 +31,14 @@ export default function PushModeSelector({ nativeApp, thirdParty, disabled, onSe
     { value: 'third-party' as const, title: '第三方推送 App', description: '选择一个推送 App 来接收通知', selected: thirdParty, unavailable: false },
   ];
   return <fieldset className="amsg-push-choice" aria-describedby={`${id}-help`}>
-    <legend>通知接收方式<span>二选一</span></legend>
-    <p id={`${id}-help`} className="amsg-push-choice-help">选择一种即可，不需要两边都开启。</p>
+    <legend>{t('auto_8d84dea0')}<span>{t('auto_5c545728')}</span></legend>
+    <p id={`${id}-help`} className="amsg-push-choice-help">{t('auto_c11c5de8')}</p>
     <div className="amsg-push-options">
       {options.map(option => <label key={option.value} className="amsg-push-option" data-selected={option.selected} data-disabled={disabled || option.unavailable}>
         <input type="radio" name={`${id}-push-mode`} value={option.value} checked={option.selected} disabled={disabled || option.unavailable}
           aria-label={option.title} aria-describedby={`${id}-${option.value}-description`} onChange={() => onSelect(option.value)} />
         <span className="amsg-push-option-copy"><strong>{option.title}</strong><small id={`${id}-${option.value}-description`}>{option.description}</small></span>
-        {option.selected && <span className="amsg-push-selected" aria-hidden="true">已选择</span>}
+        {option.selected && <span className="amsg-push-selected" aria-hidden="true">{t('auto_743aaf95')}</span>}
       </label>)}
     </div>
   </fieldset>;

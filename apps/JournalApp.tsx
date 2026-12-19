@@ -78,6 +78,7 @@ const getLocalDateStr = () => {
 };
 
 const JournalApp: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp, characters, activeCharacterId, apiConfig, addToast, userProfile, updateCharacter, memoryPalaceConfig, characterGroups, theme } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     // 预览草稿只活在当前 JournalApp 会话里，不写 theme/localStorage。状态放在
@@ -162,7 +163,7 @@ const JournalApp: React.FC = () => {
         setMode(target ? 'calendar' : 'select');
         if (target) void DB.getDiariesByCharId(target.id).then(items => {
             if (isCurrent()) setDiaries(items.sort((a, b) => b.date.localeCompare(a.date)));
-        }).catch(() => { if (isCurrent()) addToast('日记读取失败，请重试', 'error'); });
+        }).catch(() => { if (isCurrent()) addToast(t('auto_0783679b'), 'error'); });
     });
 
     const openEntry = (date: string) => {
@@ -246,7 +247,7 @@ const JournalApp: React.FC = () => {
         setCustomStickers(await DB.getJournalStickers()); // Changed Store
         setImportText('');
         setShowImportModal(false);
-        addToast(`成功添加 ${count} 个贴纸`, 'success');
+        addToast(t('auto_72061b01').split('{count}').join(String(count)), 'success');
         trackEvent('导入自定义贴纸');
     };
 
@@ -255,9 +256,7 @@ const JournalApp: React.FC = () => {
             title: '删除贴纸素材',
             message: (
                 <>
-                    <img src={sticker.url} alt="" className="block w-16 h-16 object-contain rounded-lg bg-slate-100 border mb-2" />
-                    确定要删除这个贴纸素材吗？已经贴进日记的不受影响。
-                </>
+                    <img src={sticker.url} alt="" className="block w-16 h-16 object-contain rounded-lg bg-slate-100 border mb-2" />{t('auto_b4eba8c7')}</>
             ),
             confirmText: '删除',
             variant: 'danger',
@@ -265,7 +264,7 @@ const JournalApp: React.FC = () => {
         if (!ok) return;
         await DB.deleteJournalSticker(sticker.name); // Changed Store
         setCustomStickers(prev => prev.filter(s => s.name !== sticker.name));
-        addToast('贴纸已删除', 'success');
+        addToast(t('auto_af52835d'), 'success');
         trackEvent('删除一个自定义贴纸');
     };
 
@@ -332,7 +331,7 @@ const JournalApp: React.FC = () => {
         await DB.saveDiary(toSave);
         if (toSave !== currentEntry) setCurrentEntry(toSave);
         await loadDiaries(toSave.charId);
-        if (!options.silent) addToast('日记已保存', 'success');
+        if (!options.silent) addToast(t('auto_019eea36'), 'success');
     };
 
     const handleDeleteDiary = async (deletingDiary: DiaryEntry) => {
@@ -351,7 +350,7 @@ const JournalApp: React.FC = () => {
         }
         await DB.deleteDiary(deletingDiary.id);
         await loadDiaries(selectedChar.id);
-        addToast('日记已删除', 'success');
+        addToast(t('auto_1f31af1f'), 'success');
         trackEvent('删除一篇日记');
     };
 
@@ -458,11 +457,11 @@ const JournalApp: React.FC = () => {
     const handleExchange = async () => {
 
         if (!currentEntry || !selectedChar || !apiConfig.apiKey) {
-            addToast('配置错误或内容为空', 'error');
+            addToast(t('auto_9ca22da8'), 'error');
             return;
         }
         if (!currentEntry.userPage.text.trim()) {
-            addToast('请先写下今天的日记', 'info');
+            addToast(t('auto_f9192091'), 'info');
             return;
         }
 
@@ -477,7 +476,7 @@ const JournalApp: React.FC = () => {
             if (!confirmed) return;
         }
         setIsThinking(true);
-        addToast(isRewrite ? `正在请 ${selectedChar.name} 重新写这篇日记…` : `正在请 ${selectedChar.name} 写交换日记…`, 'info');
+        addToast(isRewrite ? t('auto_1ec47235').split('{name}').join(String(selectedChar.name)) : t('auto_251203e6').split('{name}').join(String(selectedChar.name)), 'info');
         trackEvent(isRewrite ? '重新生成角色日记' : '邀请角色交换日记');
 
         try {
@@ -596,7 +595,7 @@ Structure:
             await DB.saveDiary(synced);
             await loadDiaries(selectedChar.id);
             setActiveTab('char');
-            addToast(isRewrite ? '角色日记已重新写好 · 已同步到聊天' : '对方已回复 · 已同步到聊天', 'success');
+            addToast(isRewrite ? t('auto_9b27cfaf') : t('auto_3ac8eda7'), 'success');
 
         } catch (e: any) {
             addToast(`${isRewrite ? '重新写日记' : '交换日记'}失败: ${e.message}`, 'error');
@@ -617,9 +616,9 @@ Structure:
     // 召回链路不看 mood,只是元数据 / UI 徽章,所以两种 mood 都正常进 chat 上下文。
     const handleArchiveDiary = async (diary: DiaryEntry) => {
         if (!selectedChar || diary.isArchived) return;
-        if (!apiConfig.apiKey) { addToast('请先配置主 API', 'error'); return; }
+        if (!apiConfig.apiKey) { addToast(t('auto_530ef524'), 'error'); return; }
         if (!diary.userPage.text.trim() && !diary.charPage?.text?.trim()) {
-            addToast('日记内容为空,无法归档', 'info');
+            addToast(t('auto_dd3eb48f'), 'info');
             return;
         }
 
@@ -751,7 +750,7 @@ ${charPart}
             });
         } catch (e: any) {
             console.error(e);
-            addToast(`归档失败: ${e.message}`, 'error');
+            addToast(t('auto_87b3407a').split('{message}').join(String(e.message)), 'error');
         } finally {
             setArchivingId(null);
         }
@@ -787,7 +786,7 @@ ${charPart}
                     <textarea 
                         value={page.text}
                         onChange={e => updatePage({ text: e.target.value }, side)}
-                        placeholder={side === 'user' ? "记录今天发生的事情..." : "等待回复..."}
+                        placeholder={side === 'user' ? t('auto_158ea8bc') : t('auto_4b235988')}
                         className={`sully-journal-textarea flex-1 w-full bg-transparent resize-none outline-none leading-loose text-[16px] font-normal ${style.text} placeholder:opacity-30 no-scrollbar`}
                         readOnly={isThinking} 
                     />
@@ -849,7 +848,7 @@ ${charPart}
             <div className="opacity-20 animate-pulse"><img src={twemojiUrl('1f48c')} alt="letter" className="w-12 h-12" /></div>
             {isThinking ? (
                 <div className="space-y-2">
-                    <p className="text-sm font-medium text-amber-500">对方正在阅读你的日记...</p>
+                    <p className="text-sm font-medium text-amber-500">{t('auto_86d557b8')}</p>
                     <div className="flex justify-center gap-1">
                         <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-bounce"></div>
                         <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-bounce delay-100"></div>
@@ -858,13 +857,11 @@ ${charPart}
                 </div>
             ) : (
                 <>
-                    <p className="text-sm">写完今天的日记，<br/>邀请 {selectedChar?.name} 和你交换。</p>
+                    <p className="text-sm">{t('auto_f662f7e4')}<br/>邀请 {selectedChar?.name} 和你交换。</p>
                     <button
                         onClick={handleExchange}
                         className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-white text-sm font-bold rounded-full shadow-[0_0_20px_rgba(245,158,11,0.3)] active:scale-95 transition-all mt-2"
-                    >
-                        邀请 TA 交换日记
-                    </button>
+                    >{t('auto_b505a53e')}</button>
                 </>
             )}
         </div>
@@ -901,31 +898,24 @@ ${charPart}
         return (
             <Modal
                 isOpen={true}
-                title={`已归档 · ${archiveResult.date}`}
+                title={t('auto_305b2e6c').split('{date}').join(String(archiveResult.date))}
                 onClose={() => setArchiveResult(null)}
                 footer={
-                    <button onClick={() => setArchiveResult(null)} className="w-full py-3 bg-amber-500 text-white font-bold rounded-2xl active:scale-95 transition-transform">
-                        知道了
-                    </button>
+                    <button onClick={() => setArchiveResult(null)} className="w-full py-3 bg-amber-500 text-white font-bold rounded-2xl active:scale-95 transition-transform">{t('auto_cb63c62e')}</button>
                 }
             >
                 <div className="space-y-3 text-sm text-slate-700 leading-relaxed max-h-[60vh] overflow-y-auto no-scrollbar pr-1">
                     {/* 顶部一行: 数据流向示意 */}
                     {archiveResult.summaryOrigin === 'palace_bullets' ? (
-                        <div className="rounded-xl bg-gradient-to-r from-emerald-50 to-purple-50 border border-emerald-200/60 px-3 py-2 text-[11px] text-slate-600">
-                            ✓ 这次归档同时进了 <b className="text-emerald-700">神经链接</b> 和 <b className="text-purple-700">记忆宫殿</b>,
-                            两边拿的是 <b>同一组提取出来的内容</b> —— 这次提取出的几条记忆会一并存进神经链接。
-                        </div>
+                        <div className="rounded-xl bg-gradient-to-r from-emerald-50 to-purple-50 border border-emerald-200/60 px-3 py-2 text-[11px] text-slate-600">{t('auto_9e21fe82')}{' '}<b className="text-emerald-700">{t('auto_6517341b')}</b>{' '}{t('auto_9a3eb340')}{' '}<b className="text-purple-700">{t('auto_9c56897b')}</b>{t('auto_b9b9adb1')}{' '}<b>{t('auto_f9fff1d9')}</b>{' '}{t('auto_cae51f21')}</div>
                     ) : (
-                        <div className="rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-2 text-[11px] text-slate-600">
-                            这次归档只进了 <b className="text-emerald-700">神经链接</b>, 用主 API 生成的散文式总结。原因看下面"记忆宫殿"那块。
-                        </div>
+                        <div className="rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-2 text-[11px] text-slate-600">{t('auto_0e7184ba')}{' '}<b className="text-emerald-700">{t('auto_6517341b')}</b>{t('auto_77e236df')}</div>
                     )}
 
                     {/* 神经链接 */}
                     <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 px-4 py-3 space-y-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[10px] font-bold tracking-widest uppercase text-emerald-700">● 神经链接</span>
+                            <span className="text-[10px] font-bold tracking-widest uppercase text-emerald-700">{t('auto_ac22f87d')}</span>
                             <span className="text-[10px] text-emerald-600/70">写入 1 条 · 日期 {archiveResult.date}</span>
                             <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">mood={archiveResult.summaryOrigin === 'palace_bullets' ? 'diary_palace' : 'diary'}</span>
                         </div>
@@ -935,7 +925,7 @@ ${charPart}
                         <p className="text-[10px] text-emerald-700/70">
                             ↑ 这条会出现在「{archiveResult.charName}」的本月详细记录里, 自动跟聊天上下文一起送进 LLM。
                             {archiveResult.summaryOrigin === 'palace_bullets'
-                                ? ' 每个 bullet 都对应下面记忆宫殿里的一个节点。'
+                                ? t('auto_73982424')
                                 : ''}
                         </p>
                     </div>
@@ -991,8 +981,8 @@ ${charPart}
                 <JournalThemeArtwork preset={effectiveJournalPreset} scene="select" />
                 <div className="sully-journal-header border-b border-amber-100 bg-amber-50/80 backdrop-blur-sm sticky top-0 z-20 shrink-0" data-statusbar-tone={effectiveJournalPreset === 'sakura' ? 'light' : undefined} style={{ paddingTop: 'var(--chrome-top)' }}>
                     <div className="h-12 px-6 flex items-center justify-between">
-                        <BackButton onClick={closeApp} aria-label="返回桌面" className="sully-journal-back text-amber-900" />
-                        <span className="sully-journal-header-title font-bold text-amber-900 text-lg tracking-wide">选择日记本</span>
+                        <BackButton onClick={closeApp} aria-label={t('auto_ad79e5c2')} className="sully-journal-back text-amber-900" />
+                        <span className="sully-journal-header-title font-bold text-amber-900 text-lg tracking-wide">{t('auto_283c571c')}</span>
                         <JournalAppearanceButton compact {...journalAppearanceButtonProps} />
                     </div>
                 </div>
@@ -1025,7 +1015,7 @@ ${charPart}
                 <JournalThemeArtwork preset={effectiveJournalPreset} scene="calendar" />
                 <div className="sully-journal-calendar-hero pb-6 px-6 bg-amber-500 shadow-lg shrink-0 rounded-b-[2rem] z-20" data-statusbar-tone={['original', 'letterpress', 'sakura'].includes(effectiveJournalPreset) ? 'light' : undefined} style={{ paddingTop: 'max(3rem, var(--chrome-top))' }}>
                     <div className="flex justify-between items-start mb-4">
-                         <BackButton onClick={() => setMode('select')} aria-label="返回日记本选择" className="sully-journal-back text-white/80 hover:text-white" />
+                         <BackButton onClick={() => setMode('select')} aria-label={t('auto_77125e44')} className="sully-journal-back text-white/80 hover:text-white" />
                          <JournalAppearanceButton tone="dark" compact {...journalAppearanceButtonProps} />
                     </div>
                     <div className="sully-journal-calendar-heading text-white">
@@ -1036,8 +1026,7 @@ ${charPart}
 
                 <div className="sully-journal-calendar-list flex-1 overflow-y-auto p-5 pb-20 no-scrollbar">
                     <button onClick={() => openEntry(getLocalDateStr())} className="sully-journal-new-entry w-full py-5 mb-8 border-2 border-dashed border-amber-200 rounded-2xl text-amber-500 font-bold flex items-center justify-center gap-2 hover:bg-amber-50 active:scale-95 transition-all">
-                        <span className="text-xl">+</span> 写今天的日记
-                    </button>
+                        <span className="text-xl">+</span>{' '}{t('auto_22ce1a7f')}</button>
                     
                     <div className="space-y-4">
                         {diaries.map(d => (
@@ -1048,13 +1037,13 @@ ${charPart}
                                     <span className="text-xl font-bold leading-none">{d.date.split('-')[2]}</span>
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="sully-journal-entry-text text-sm text-slate-700 truncate font-medium">{d.userPage.text || '(空)'}</p>
+                                    <p className="sully-journal-entry-text text-sm text-slate-700 truncate font-medium">{d.userPage.text || t('auto_9e1138c9')}</p>
                                     <div className="flex justify-between items-center mt-1">
                                         <p className="sully-journal-entry-year text-xs text-slate-400 font-mono">{d.date.split('-')[0]}</p>
                                         <div className="sully-journal-entry-badges flex gap-2">
-                                            {d.charPage && <span className="px-2 py-0.5 bg-green-100 text-green-600 rounded-full text-[9px] font-bold">已回复</span>}
-                                            {d.chatCardMessageId && <span className="px-2 py-0.5 bg-emerald-50 text-emerald-500 rounded-full text-[9px] font-bold">同步聊天</span>}
-                                            {d.isArchived && <span className="px-2 py-0.5 bg-amber-100 text-amber-600 rounded-full text-[9px] font-bold">已归档</span>}
+                                            {d.charPage && <span className="px-2 py-0.5 bg-green-100 text-green-600 rounded-full text-[9px] font-bold">{t('auto_ae980f6f')}</span>}
+                                            {d.chatCardMessageId && <span className="px-2 py-0.5 bg-emerald-50 text-emerald-500 rounded-full text-[9px] font-bold">{t('auto_80f384cd')}</span>}
+                                            {d.isArchived && <span className="px-2 py-0.5 bg-amber-100 text-amber-600 rounded-full text-[9px] font-bold">{t('auto_5cfbea2b')}</span>}
                                         </div>
                                     </div>
                                 </div>
@@ -1065,8 +1054,8 @@ ${charPart}
                                         void handleDeleteDiary(d);
                                     }}
                                     className="w-8 h-8 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors flex items-center justify-center"
-                                    title="删除日记"
-                                    aria-label="删除日记"
+                                    title={t('auto_21557424')}
+                                    aria-label={t('auto_21557424')}
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
@@ -1092,7 +1081,7 @@ ${charPart}
             {/* Editor Header */}
             <div className="sully-journal-editor-header bg-[#1a1a1a]/90 backdrop-blur-md text-white shrink-0 z-30" data-statusbar-tone="light" style={{ paddingTop: 'var(--chrome-top)' }}>
                 <div className="h-12 px-4 flex items-center justify-between">
-                    <BackButton onClick={() => setMode('calendar')} aria-label="返回日记列表" className="sully-journal-back text-white/60 hover:text-white" />
+                    <BackButton onClick={() => setMode('calendar')} aria-label={t('auto_6ce3f770')} className="sully-journal-back text-white/60 hover:text-white" />
                     <div className="flex gap-3">
                         <JournalAppearanceButton tone="dark" compact {...journalAppearanceButtonProps} />
                         {/* Toggle Char Sticker Visibility Button */}
@@ -1100,7 +1089,7 @@ ${charPart}
                             <button
                                 onClick={() => setHideCharStickers(!hideCharStickers)}
                                 className={`p-2 rounded-full transition-colors ${hideCharStickers ? 'bg-red-500/20 text-red-400' : 'bg-white/10 text-white/60'}`}
-                                title={hideCharStickers ? "显示贴纸" : "隐藏贴纸"}
+                                title={hideCharStickers ? t('auto_a07d34f5') : t('auto_d0142a7e')}
                             >
                                 {hideCharStickers ? (
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>
@@ -1111,16 +1100,12 @@ ${charPart}
                         )}
 
                         {currentEntry?.chatCardMessageId && (
-                            <div className="px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 flex items-center gap-1.5" title="该日记已自动同步为聊天卡片">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
-                                已同步聊天
-                            </div>
+                            <div className="px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 flex items-center gap-1.5" title={t('auto_376bfc43')}>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>{t('auto_5e6545a1')}</div>
                         )}
                         {currentEntry?.isArchived && (
-                            <div className="px-3 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 flex items-center gap-1.5" title="该日记已归档进神经链接">
-                                <Archive size={11} weight="fill" />
-                                已归档
-                            </div>
+                            <div className="px-3 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 flex items-center gap-1.5" title={t('auto_7226ed50')}>
+                                <Archive size={11} weight="fill" />{t('auto_5cfbea2b')}</div>
                         )}
                         {/* 老日记 (本次更新前留下的, autoSync 未设) 且角色已回复 → 右上角出现归档按钮.
                             新日记走自动同步聊天那条线, 不显示这个按钮防止重复入库. */}
@@ -1133,20 +1118,14 @@ ${charPart}
                             >
                                 {archivingId === currentEntry.id ? (
                                     <>
-                                        <div className="w-3 h-3 border-2 border-amber-200/40 border-t-amber-100 rounded-full animate-spin"></div>
-                                        归档中
-                                    </>
+                                        <div className="w-3 h-3 border-2 border-amber-200/40 border-t-amber-100 rounded-full animate-spin"></div>{t('auto_eea4d709')}</>
                                 ) : (
                                     <>
-                                        <Archive size={12} weight="fill" />
-                                        归档
-                                    </>
+                                        <Archive size={12} weight="fill" />{t('auto_ddfde75b')}</>
                                 )}
                             </button>
                         )}
-                        <button onClick={() => { saveEntry(); trackEvent('保存日记'); }} className="px-4 py-1.5 bg-white/10 rounded-full text-xs font-bold hover:bg-white/20 active:scale-95 transition-transform">
-                            保存
-                        </button>
+                        <button onClick={() => { saveEntry(); trackEvent('保存日记'); }} className="px-4 py-1.5 bg-white/10 rounded-full text-xs font-bold hover:bg-white/20 active:scale-95 transition-transform">{t('save')}</button>
                     </div>
                 </div>
             </div>
@@ -1217,8 +1196,8 @@ ${charPart}
                             <button
                                 onClick={handleExchange}
                                 className="w-11 h-11 bg-white/10 text-white rounded-full flex items-center justify-center active:scale-90 transition-transform border border-white/5"
-                                title="重新写角色日记"
-                                aria-label="重新写角色日记"
+                                title={t('auto_137eb731')}
+                                aria-label={t('auto_137eb731')}
                                 data-testid="journal-rewrite-character-page"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
@@ -1267,11 +1246,11 @@ ${charPart}
 
             {/* Sticker Import Modal */}
             <Modal 
-                isOpen={showImportModal} title="添加日记贴纸" onClose={() => setShowImportModal(false)}
-                footer={<button onClick={handleImportStickers} className="w-full py-3 bg-slate-900 text-white font-bold rounded-2xl hover:bg-slate-800 transition-all">确认添加</button>}
+                isOpen={showImportModal} title={t('auto_0b5ee03e')} onClose={() => setShowImportModal(false)}
+                footer={<button onClick={handleImportStickers} className="w-full py-3 bg-slate-900 text-white font-bold rounded-2xl hover:bg-slate-800 transition-all">{t('auto_f4f917cf')}</button>}
             >
                 <div className="space-y-3">
-                    <p className="text-xs text-slate-500">格式：贴纸名称--图片URL (每行一个)</p>
+                    <p className="text-xs text-slate-500">{t('auto_f6823bea')}</p>
                     <textarea 
                         value={importText} 
                         onChange={e => setImportText(e.target.value)} 
@@ -1289,3 +1268,4 @@ ${charPart}
 export default JournalApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
+import { useLanguage } from '../context/LanguageContext';

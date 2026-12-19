@@ -18,6 +18,7 @@ import { PAPER_TONES, SERIF_STACK, CUTE_STACK, WashiTape } from './paper';
 import { HeartSticker, StarSticker } from './stickers';
 import { Trash, X, FloppyDisk } from '@phosphor-icons/react';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     visible: boolean;
@@ -32,6 +33,7 @@ interface Props {
 const TrackerEntrySheet: React.FC<Props> = ({
     visible, tracker, date, existingEntry, onCancel, onSave, onDelete,
 }) => {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const [values, setValues] = useState<Record<string, any>>({});
 
@@ -166,7 +168,7 @@ const TrackerEntrySheet: React.FC<Props> = ({
                     <textarea
                         value={v ?? ''}
                         onChange={e => setField(field.key, e.target.value)}
-                        placeholder={field.placeholder || '一句话就好…'}
+                        placeholder={field.placeholder || t('auto_a9db44c1')}
                         rows={2}
                         className="w-full outline-none resize-none rounded-lg px-3 py-2"
                         style={{
@@ -205,7 +207,7 @@ const TrackerEntrySheet: React.FC<Props> = ({
                             : <div className="w-16 h-16 flex items-center justify-center text-2xl" style={{ color: PAPER_TONES.inkFaint }}>📷</div>
                         }
                         <span className="text-[12px]" style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}>
-                            {v ? '换一张' : '点这里拍/选'}
+                            {v ? t('auto_e656beb0') : t('auto_d040af39')}
                         </span>
                     </label>
                 );
@@ -296,7 +298,7 @@ const TrackerEntrySheet: React.FC<Props> = ({
                                 background: '#fff',
                                 border: '1.5px solid #f0c0d0',
                             }}
-                            aria-label="删除"
+                            aria-label={t('auto_3755f56f')}
                         >
                             <Trash className="w-4 h-4" weight="bold" />
                         </button>
@@ -311,8 +313,7 @@ const TrackerEntrySheet: React.FC<Props> = ({
                             border: `1.5px solid ${PAPER_TONES.spine}`,
                         }}
                     >
-                        <X className="w-3.5 h-3.5" /> 算了
-                    </button>
+                        <X className="w-3.5 h-3.5" />{' '}{t('auto_88037773')}</button>
                     <button
                         onClick={handleSave}
                         className="flex-1 flex items-center justify-center gap-2 py-3 rounded-full text-[13px] font-bold active:scale-95 transition"
@@ -324,7 +325,7 @@ const TrackerEntrySheet: React.FC<Props> = ({
                         }}
                     >
                         <FloppyDisk weight="fill" className="w-3.5 h-3.5" />
-                        {existingEntry ? '更新 ♡' : '收下 ♡'}
+                        {existingEntry ? t('auto_df8a8b21') : t('auto_cba814ca')}
                     </button>
                 </div>
             </div>

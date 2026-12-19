@@ -4,31 +4,32 @@ import './homeDefinition.css';
 import {House,Intersect,Robot} from '@phosphor-icons/react';
 import HomeScheduleTip from './HomeScheduleTip';
 import BackButton from '../../components/os/BackButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function HomeDefinitionForm({value, onSave, onBack, recommendSchedule=false, style}: {value?: HomeDefinition; onSave: (value: HomeDefinition) => void; onBack: () => void; recommendSchedule?: boolean; style?: React.CSSProperties}) {
+  const { t } = useLanguage();
   const [kind, setKind] = useState<HomeDefinitionKind | undefined>(value?.kind);
   const [notes, setNotes] = useState(value?.notes ?? '');
   const selected = HOME_DEFINITIONS.find(option => option.kind === kind);
   return <section className="home-definition" style={style} aria-labelledby="home-definition-title">
     <div className="home-definition-content">
-      <BackButton onClick={onBack} className="home-definition-back" aria-label={value ? '取消修改' : '返回'} />
-      <p className="home-definition-eyebrow">入住 · 认识这个家</p>
-      <h1 id="home-definition-title">这里，是你们怎样的家？</h1>
-      <p className="home-definition-intro">选一个你们都自在的解释。</p>
+      <BackButton onClick={onBack} className="home-definition-back" aria-label={value ? t('auto_11eecf50') : t('back')} />
+      <p className="home-definition-eyebrow">{t('auto_343b28ff')}</p>
+      <h1 id="home-definition-title">{t('auto_60f0868d')}</h1>
+      <p className="home-definition-intro">{t('auto_d46bb8b1')}</p>
       <form onSubmit={event => {event.preventDefault(); if (kind) onSave({kind, notes: notes.trim()});}}>
         <fieldset>
-          <legend className="home-definition-sr">家园定义</legend>
+          <legend className="home-definition-sr">{t('auto_67bcf120')}</legend>
           {HOME_DEFINITIONS.map((option,index) => <label key={option.kind} className="home-definition-option">
             <input type="radio" name="home-definition" value={option.kind} checked={kind === option.kind} onChange={() => setKind(option.kind)} required />
-            <span className="home-definition-symbol" aria-hidden="true">{index===0?<House/>:index===1?<Intersect/>:<Robot/>}</span><span><strong>{option.title}</strong><span>{index===0?'原本世界里的共同住所':index===1?'各有各的世界，在这里相见':'彼此知晓 AI 身份的陪伴空间'}</span></span>
+            <span className="home-definition-symbol" aria-hidden="true">{index===0?<House/>:index===1?<Intersect/>:<Robot/>}</span><span><strong>{option.title}</strong><span>{index===0?t('auto_5bcd6294'):index===1?t('auto_fa5c32d8'):t('auto_c447fe7f')}</span></span>
           </label>)}
         </fieldset>
-        <details className="home-definition-extra"><summary>补充设定 · 选填</summary>{selected && <p className="home-definition-detail">{selected.detail}</p>}<label className="home-definition-notes">你们自己的解释
-          <textarea value={notes} onChange={event => setNotes(event.target.value)} rows={3} maxLength={2000} placeholder="比如：我们各自生活，闲暇时会来这里见面。" />
+        <details className="home-definition-extra"><summary>{t('auto_075e4faf')}</summary>{selected && <p className="home-definition-detail">{selected.detail}</p>}<label className="home-definition-notes">{t('auto_142b88f3')}<textarea value={notes} onChange={event => setNotes(event.target.value)} rows={3} maxLength={2000} placeholder={t('auto_e3b2166b')} />
         </label></details>
         {!value&&recommendSchedule&&<HomeScheduleTip/>}
-        <button className="home-definition-submit" type="submit" disabled={!kind}>{value ? '保存设定' : '下一步'}</button>
-        <p className="home-onboarding-footnote">以后可以在「我的家」中修改</p>
+        <button className="home-definition-submit" type="submit" disabled={!kind}>{value ? t('auto_392c3093') : t('auto_ea0ef2ae')}</button>
+        <p className="home-onboarding-footnote">{t('auto_9a8cb271')}</p>
       </form>
     </div>
   </section>;

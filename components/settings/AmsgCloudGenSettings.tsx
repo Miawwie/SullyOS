@@ -4,6 +4,7 @@ import type { ActiveMsg2GlobalConfig } from '../../types';
 import { CLOUD_GEN_PURPOSES, CLOUD_GEN_PURPOSE_META, type CloudGenPurpose } from '../../utils/cloudGen/types';
 import { resolveCloudGenFeatureSwitches, type CloudGenFeatureSwitches } from '../../utils/cloudGen/settings';
 import { isCloudGenHintOff, setCloudGenHintOff, subscribeCloudGenSheet } from '../../utils/cloudGen/hint';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type CloudGenConfig = NonNullable<ActiveMsg2GlobalConfig['cloudGen']>;
 
@@ -38,15 +39,16 @@ const Switch = ({ id, label, checked, disabled, onClick }: { id?: string; label:
  * 功能关着时「完成时通知」置灰但保留原值，重新打开还是原来的选择。
  */
 export default function AmsgCloudGenSettings({ prefix, instantOn, instantDisabled, onToggleInstant, cloudGen, disabled, onChangeCloudGen }: Props) {
+  const { t } = useLanguage();
   // 「本功能不再提醒」存在这台设备的 localStorage；说明页那边点了也会经 subscribeCloudGenSheet 通知过来。
   const [hintOff, setHintOff] = useState(() => CLOUD_GEN_PURPOSES.filter(isCloudGenHintOff));
   useEffect(() => subscribeCloudGenSheet(() => setHintOff(CLOUD_GEN_PURPOSES.filter(isCloudGenHintOff))), []);
 
   return <section aria-labelledby={`${prefix}-cloud-gen-title`} className="amsg-overview-controls amsg-cloud-gen">
-    <h4 id={`${prefix}-cloud-gen-title`} className="amsg-cloud-gen-title">云端生成</h4>
+    <h4 id={`${prefix}-cloud-gen-title`} className="amsg-cloud-gen-title">{t('auto_30343963')}</h4>
     <div className="amsg-overview-control">
-      <h4>私聊</h4>
-      <Switch id={cloudGenSwitchId(prefix, 'instant')} label="私聊云端生成" checked={instantOn} disabled={instantDisabled} onClick={onToggleInstant} />
+      <h4>{t('auto_3adfdbe7')}</h4>
+      <Switch id={cloudGenSwitchId(prefix, 'instant')} label={t('auto_e227b678')} checked={instantOn} disabled={instantDisabled} onClick={onToggleInstant} />
     </div>
     {CLOUD_GEN_PURPOSES.map((purpose) => {
       const { label } = CLOUD_GEN_PURPOSE_META[purpose];
@@ -54,15 +56,15 @@ export default function AmsgCloudGenSettings({ prefix, instantOn, instantDisable
       return <div key={purpose} className="amsg-cloud-gen-feature">
         <div className="amsg-overview-control">
           <h4>{label}</h4>
-          <Switch id={cloudGenSwitchId(prefix, purpose)} label={`${label}云端生成`} checked={switches.enabled} disabled={disabled} onClick={() => onChangeCloudGen(purpose, { enabled: !switches.enabled })} />
+          <Switch id={cloudGenSwitchId(prefix, purpose)} label={t('auto_42e6800e').split('{label}').join(String(label))} checked={switches.enabled} disabled={disabled} onClick={() => onChangeCloudGen(purpose, { enabled: !switches.enabled })} />
         </div>
-        <section aria-label={`${label}完成时通知`} className="amsg-overview-instant">
+        <section aria-label={t('auto_b876a8bc').split('{label}').join(String(label))} className="amsg-overview-instant">
           <div className="amsg-overview-control">
-            <h4>完成时通知</h4>
-            <Switch label={`${label}完成时通知`} checked={switches.notify} disabled={disabled || !switches.enabled} onClick={() => onChangeCloudGen(purpose, { notify: !switches.notify })} />
+            <h4>{t('auto_9e9d44f8')}</h4>
+            <Switch label={t('auto_b876a8bc').split('{label}').join(String(label))} checked={switches.notify} disabled={disabled || !switches.enabled} onClick={() => onChangeCloudGen(purpose, { notify: !switches.notify })} />
           </div>
         </section>
-        {hintOff.includes(purpose) && <button type="button" className="amsg-text-button amsg-cloud-gen-restore" onClick={() => setCloudGenHintOff(purpose, false)}>恢复云端生成提醒</button>}
+        {hintOff.includes(purpose) && <button type="button" className="amsg-text-button amsg-cloud-gen-restore" onClick={() => setCloudGenHintOff(purpose, false)}>{t('auto_c062cca3')}</button>}
       </div>;
     })}
   </section>;

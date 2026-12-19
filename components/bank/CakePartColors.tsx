@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { resolvePatisserieAssetUrl, type PatisseriePartItem } from '../../utils/bankPatisseriePsd';
+import { useLanguage } from '../../context/LanguageContext';
 
 const palette = [
     ['草莓粉', '#f69fae'], ['奶油黄', '#ffe2a2'], ['薄荷绿', '#a8d8c3'],
@@ -13,6 +14,7 @@ export function CakePartColors({ part, label, value, fallback, onChange }: {
     fallback: string;
     onChange: (color?: string) => void;
 }) {
+  const { t } = useLanguage();
     const [original, setOriginal] = useState(fallback);
     useEffect(() => {
         const image = new Image();
@@ -40,10 +42,10 @@ export function CakePartColors({ part, label, value, fallback, onChange }: {
         return () => { image.onload = null; };
     }, [part.src]);
     return <div className="atelier-palette" role="group" aria-label={label + '配色'}>
-        <button type="button" aria-pressed={!value} onClick={() => onChange()}>原色</button>
+        <button type="button" aria-pressed={!value} onClick={() => onChange()}>{t('auto_6992ce34')}</button>
         {palette.map(([name, color]) => <button type="button" key={color} title={name} aria-label={name}
             aria-pressed={value === color} style={{backgroundColor: color}} onClick={() => onChange(color)} />)}
-        <label>自选色<input type="color" aria-label={part.name + '自选色'} value={value || original}
+        <label>{t('auto_40758426')}<input type="color" aria-label={part.name + '自选色'} value={value || original}
             onChange={e => onChange(e.target.value)} /></label>
     </div>;
 }

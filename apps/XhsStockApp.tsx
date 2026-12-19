@@ -7,8 +7,10 @@ import ConfirmDialog from '../components/os/ConfirmDialog';
 import BackButton from '../components/os/BackButton';
 import OverflowRow from '../components/os/OverflowRow';
 import { trackEvent } from '../utils/analytics';
+import { useLanguage } from '../context/LanguageContext';
 
 const XhsStockApp: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp, addToast } = useOS();
     const [images, setImages] = useState<XhsStockImage[]>([]);
     const [view, setView] = useState<'list' | 'add'>('list');
@@ -37,11 +39,11 @@ const XhsStockApp: React.FC = () => {
 
     const handleAdd = async () => {
         const url = newUrl.trim();
-        if (!url) { addToast('请填写图片URL', 'error'); return; }
-        if (!/^https?:\/\//i.test(url)) { addToast('URL必须以 http(s):// 开头', 'error'); return; }
+        if (!url) { addToast(t('auto_c95411c3'), 'error'); return; }
+        if (!/^https?:\/\//i.test(url)) { addToast(t('auto_97911e14'), 'error'); return; }
 
         const tags = newTags.split(/[,，\s#]+/).map(t => t.trim()).filter(Boolean);
-        if (tags.length === 0) { addToast('至少填一个标签', 'error'); return; }
+        if (tags.length === 0) { addToast(t('auto_a03034f0'), 'error'); return; }
 
         const img: XhsStockImage = {
             id: `xhs_stock_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -57,7 +59,7 @@ const XhsStockApp: React.FC = () => {
         setPreviewOk(null);
         setView('list');
         await loadImages();
-        addToast('图片已入库', 'success');
+        addToast(t('auto_12cafc2f'), 'success');
     };
 
     const handleDelete = (img: XhsStockImage) => {
@@ -69,7 +71,7 @@ const XhsStockApp: React.FC = () => {
             onConfirm: async () => {
                 await DB.deleteXhsStockImage(img.id);
                 await loadImages();
-                addToast('已删除', 'success');
+                addToast(t('auto_fb5fe1e2'), 'success');
                 setConfirmDialog(null);
             }
         });
@@ -79,7 +81,7 @@ const XhsStockApp: React.FC = () => {
         <div className="p-5 space-y-5 animate-fade-in">
             {/* URL Input */}
             <div>
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">图片URL</label>
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">{t('auto_40ccb306')}</label>
                 <input
                     type="url"
                     value={newUrl}
@@ -102,7 +104,7 @@ const XhsStockApp: React.FC = () => {
                     />
                     {previewOk === false && (
                         <div className="absolute inset-0 flex items-center justify-center bg-red-50/90">
-                            <span className="text-sm text-red-500 font-medium">图片加载失败，请检查URL</span>
+                            <span className="text-sm text-red-500 font-medium">{t('auto_39e0e749')}</span>
                         </div>
                     )}
                 </div>
@@ -110,12 +112,12 @@ const XhsStockApp: React.FC = () => {
 
             {/* Tags Input */}
             <div>
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">标签 (空格/逗号分隔)</label>
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">{t('auto_4c4a35be')}</label>
                 <input
                     type="text"
                     value={newTags}
                     onChange={e => setNewTags(e.target.value)}
-                    placeholder="美食 咖啡 下午茶 或 #穿搭 #日常"
+                    placeholder={t('auto_5580e5ea')}
                     className="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-transparent placeholder:text-slate-300"
                 />
                 {newTags && (
@@ -132,9 +134,7 @@ const XhsStockApp: React.FC = () => {
                 onClick={handleAdd}
                 disabled={!newUrl || previewOk === false}
                 className="w-full py-3.5 bg-gradient-to-r from-red-400 to-rose-500 text-white font-bold rounded-2xl shadow-lg active:scale-[0.98] transition-transform disabled:opacity-40 disabled:pointer-events-none text-sm"
-            >
-                添加到图库
-            </button>
+            >{t('auto_572e70a7')}</button>
         </div>
     );
 
@@ -174,8 +174,8 @@ const XhsStockApp: React.FC = () => {
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor" className="w-14 h-14 opacity-40">
                         <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
                     </svg>
-                    <span className="text-sm">还没有囤图</span>
-                    <span className="text-xs text-slate-300">点右上角 + 添加图片</span>
+                    <span className="text-sm">{t('auto_6c4b7e8f')}</span>
+                    <span className="text-xs text-slate-300">{t('auto_0160c735')}</span>
                 </div>
             ) : (
                 <div className="grid grid-cols-3 gap-1 p-1">
@@ -200,7 +200,7 @@ const XhsStockApp: React.FC = () => {
                             {/* 删除键常驻：手机上没有悬停 */}
                             <button
                                 onClick={(e) => { e.stopPropagation(); handleDelete(img); }}
-                                aria-label="删除图片"
+                                aria-label={t('auto_0e2f36da')}
                                 className="absolute top-1 right-1 w-6 h-6 bg-black/40 backdrop-blur-sm rounded-full flex items-center justify-center"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="white" className="w-3.5 h-3.5">
@@ -221,7 +221,7 @@ const XhsStockApp: React.FC = () => {
                 title={confirmDialog?.title || ''}
                 message={confirmDialog?.message || ''}
                 variant={confirmDialog?.variant}
-                confirmText="删除"
+                confirmText={t('auto_3755f56f')}
                 onConfirm={confirmDialog?.onConfirm || (() => setConfirmDialog(null))}
                 onCancel={() => setConfirmDialog(null)}
             />
@@ -231,7 +231,7 @@ const XhsStockApp: React.FC = () => {
                 <div className="h-14 flex items-center px-4">
                     <BackButton onClick={view === 'add' ? () => setView('list') : closeApp} className="text-slate-600" />
                     <h1 className="text-lg font-semibold text-slate-800 ml-2 tracking-tight">
-                        {view === 'add' ? '添加图片' : '小红书图库'}
+                        {view === 'add' ? t('auto_e5393019') : t('auto_eebe8232')}
                     </h1>
                     {view === 'list' && <span className="text-xs text-slate-400 ml-2 font-mono">{images.length}</span>}
                     <div className="flex-1" />

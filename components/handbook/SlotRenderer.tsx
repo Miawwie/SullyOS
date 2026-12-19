@@ -20,6 +20,7 @@ import {
 } from './paper';
 import JournalFragmentCard from './JournalFragmentCard';
 import JournalRichText from './JournalRichText';
+import { useLanguage } from '../../context/LanguageContext';
 
 // ─── skin variant → 配色 ──────────────────────────────────
 const SKIN_PALETTES: Record<string, { bg: string; border: string; accent: string; ink: string }> = {
@@ -158,6 +159,7 @@ const TodoSlot: React.FC<{ payload: Extract<SlotPayload, { kind: 'todo' }>; auth
 
 // ─── gratitude ───────────────────────────────────────────
 const GratitudeSlot: React.FC<{ payload: Extract<SlotPayload, { kind: 'gratitude' }>; authorName: string }> = ({ payload, authorName }) => {
+  const { t } = useLanguage();
     const pal = palette('rose');
     return (
         <div style={{ padding: '4px 6px' }}>
@@ -165,9 +167,7 @@ const GratitudeSlot: React.FC<{ payload: Extract<SlotPayload, { kind: 'gratitude
                 <span style={{
                     ...HANDWRITTEN_STACK, fontSize: 12, color: pal.accent, fontWeight: 700,
                     letterSpacing: '0.1em',
-                }}>
-                    今日感恩 ♡
-                </span>
+                }}>{t('auto_9926f93e')}</span>
             </div>
             <ul className="space-y-0.5 list-none m-0 p-0">
                 {payload.items.map((s, i) => (
@@ -237,6 +237,7 @@ const PhotoSlot: React.FC<{
     payload?: Extract<SlotPayload, { kind: 'photo' }>;
     authorName: string;
 }> = ({ payload, authorName }) => {
+  const { t } = useLanguage();
     const caption = payload?.caption || '';
     const src = payload?.src;
     return (
@@ -256,9 +257,7 @@ const PhotoSlot: React.FC<{
                 {!src && (
                     <div className="absolute inset-0 flex items-center justify-center" style={{
                         ...HANDWRITTEN_STACK, fontSize: 11, color: PAPER_TONES.inkFaint,
-                    }}>
-                        贴一张今日照片
-                    </div>
+                    }}>{t('auto_f386a565')}</div>
                 )}
             </div>
             <div className="mt-1 text-center" style={{

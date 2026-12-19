@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type CompanionStageCurtainPhase = 'covered' | 'opening' | 'hidden';
 
@@ -23,6 +24,7 @@ const CompanionStageLoadingCurtain: React.FC<CompanionStageLoadingCurtainProps> 
   surfaceColor,
   lightSurface = false,
 }) => {
+  const { t } = useLanguage();
   const [statusIndex, setStatusIndex] = useState(0);
 
   useEffect(() => {
@@ -52,7 +54,7 @@ const CompanionStageLoadingCurtain: React.FC<CompanionStageLoadingCurtainProps> 
       }}
       role="status"
       aria-live="polite"
-      aria-label={`${characterName}舞台正在准备`}
+      aria-label={t('auto_1e2e3433').split('{characterName}').join(String(characterName))}
       data-testid="companion-stage-loading-curtain"
       data-phase={phase}
     >

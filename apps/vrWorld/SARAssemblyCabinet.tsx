@@ -28,6 +28,7 @@ import {
     type SARIdentityCard,
     type SARSimulationRun,
 } from '../../utils/vrWorld/sarSimulation';
+import { useLanguage } from '../../context/LanguageContext';
 
 type CabinetView = 'assemble' | 'cards' | 'card' | 'note' | 'session';
 type CabinetShelf = 'mine' | 'characters';
@@ -51,6 +52,7 @@ const ModuleSocket: React.FC<{
     module: SARModuleDefinition | null;
     onClick: () => void;
 }> = ({ pool, module, onClick }) => {
+  const { t } = useLanguage();
     const label = poolLabel(pool);
     return (
         <button type="button" className={`sarc-socket ${module ? 'is-filled' : ''}`} onClick={onClick}>
@@ -59,7 +61,7 @@ const ModuleSocket: React.FC<{
             <div className="sarc-socket__glyph"><i /><i /><b /></div>
             <strong>{module?.title || label.empty}</strong>
             <span className="sarc-socket__group">{module?.group || label.cn}</span>
-            <em>{module ? '已装载 · 点击更换' : 'EMPTY SOCKET'}</em>
+            <em>{module ? t('auto_663cc42f') : 'EMPTY SOCKET'}</em>
         </button>
     );
 };
@@ -70,11 +72,12 @@ const ModulePicker: React.FC<{
     onChoose: (module: SARModuleDefinition) => void;
     onClose: () => void;
 }> = ({ pool, collection, onChoose, onClose }) => {
+  const { t } = useLanguage();
     const modules = getSARModules(pool).filter(module => (collection[module.id] || 0) > 0);
     return (
-        <div className="sarc-picker-backdrop" role="dialog" aria-modal="true" aria-label={`选择${poolLabel(pool).cn}`} onClick={onClose}>
+        <div className="sarc-picker-backdrop" role="dialog" aria-modal="true" aria-label={t('auto_dddffd92').split('{cn}').join(String(poolLabel(pool).cn))} onClick={onClose}>
             <section className="sarc-picker" onClick={event => event.stopPropagation()}>
-                <header><div><small>{poolLabel(pool).en} COLLECTION</small><h2>装载{poolLabel(pool).cn}</h2></div><button type="button" onClick={onClose} aria-label="关闭模块选择"><X size={16} /></button></header>
+                <header><div><small>{poolLabel(pool).en} COLLECTION</small><h2>装载{poolLabel(pool).cn}</h2></div><button type="button" onClick={onClose} aria-label={t('auto_c1461771')}><X size={16} /></button></header>
                 {modules.length ? (
                     <div className="sarc-picker__list">
                         {modules.map(module => (
@@ -86,7 +89,7 @@ const ModulePicker: React.FC<{
                         ))}
                     </div>
                 ) : (
-                    <div className="sarc-picker__empty"><div><i /><b /></div><h3>尚未收录模块</h3><p>先去扭蛋机抽取一枚{poolLabel(pool).cn}，再回来装入槽位。</p></div>
+                    <div className="sarc-picker__empty"><div><i /><b /></div><h3>{t('auto_fef41abe')}</h3><p>先去扭蛋机抽取一枚{poolLabel(pool).cn}，再回来装入槽位。</p></div>
                 )}
             </section>
         </div>
@@ -104,6 +107,7 @@ const IdentityCardView: React.FC<{
     onDelete: () => Promise<void>;
     error?: string;
 }> = ({ card, actor, run, onStartRun, onEnterRun, onAssemble, onDelete, error }) => {
+  const { t } = useLanguage();
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const worldline = resolveSARWorldlineProfile(card);
@@ -111,18 +115,18 @@ const IdentityCardView: React.FC<{
         <div className="sarc-card-reading">
             <div className="sarc-card-byline"><CharacterPortrait char={actor || { name: card.charName, avatar: '' }}/><span>{card.charName}<small>{worldline.worldName}</small></span></div>
             <h2>{card.profile.title}</h2><p className="sarc-card-logline">{card.profile.logline}</p>
-            <section className="sarc-card-opening"><h3>故事的开头</h3><p>{card.profile.openingScene}</p><blockquote><span>{card.charName}</span>{card.profile.openingLine}</blockquote></section>
+            <section className="sarc-card-opening"><h3>{t('auto_568b3a5c')}</h3><p>{card.profile.openingScene}</p><blockquote><span>{card.charName}</span>{card.profile.openingLine}</blockquote></section>
             <SARIdentityDetails card={card} />
-            <p className="sarc-card-limit">一次故事最多五十次互动。你可以探索、陪伴，也可以只过眼前的生活。</p>
-            <button type="button" className="sarc-card-another" onClick={onAssemble}>再铸一张异格</button>
-            <button type="button" className="sarc-card-another" disabled={deleting} onClick={() => setConfirmDelete(true)}>{card.deletionPending ? '重试删除档案' : '删除这张档案'}</button>
-            {confirmDelete && <div className="sarc-delete-backdrop"><section role="alertdialog" aria-modal="true" aria-label="删除异格档案" className="sarc-delete-dialog">
-                <h3>删除「{card.profile.title}」？</h3><p>这张身份卡和它的全部故事记录会一并删除，无法撤销。原角色、私聊及收藏的模块不受影响。</p>
-                <button type="button" className="sarc-card-another" disabled={deleting} onClick={() => setConfirmDelete(false)}>取消</button>
-                <button type="button" className="sarc-card-another" disabled={deleting} onClick={async () => { setDeleting(true); try { await onDelete(); } finally { setDeleting(false); } }}>{deleting ? '正在删除…' : '确认删除档案'}</button>
+            <p className="sarc-card-limit">{t('auto_aed6176e')}</p>
+            <button type="button" className="sarc-card-another" onClick={onAssemble}>{t('auto_8e2d5b93')}</button>
+            <button type="button" className="sarc-card-another" disabled={deleting} onClick={() => setConfirmDelete(true)}>{card.deletionPending ? t('auto_88aff06b') : t('auto_4bf0d4ac')}</button>
+            {confirmDelete && <div className="sarc-delete-backdrop"><section role="alertdialog" aria-modal="true" aria-label={t('auto_f8fd3cbb')} className="sarc-delete-dialog">
+                <h3>删除「{card.profile.title}」？</h3><p>{t('auto_18bb673e')}</p>
+                <button type="button" className="sarc-card-another" disabled={deleting} onClick={() => setConfirmDelete(false)}>{t('cancel')}</button>
+                <button type="button" className="sarc-card-another" disabled={deleting} onClick={async () => { setDeleting(true); try { await onDelete(); } finally { setDeleting(false); } }}>{deleting ? t('auto_91647936') : t('auto_8be4218d')}</button>
             </section></div>}
         </div>
-        <footer className="sarc-card-start">{error && <p className="sarc-error" role="alert">{error}</p>}<button type="button" disabled={deleting || card.deletionPending} aria-label={!run?'进入故事':run.status==='active'?'继续故事':'重读这段故事'} onClick={run?onEnterRun:onStartRun}><Play size={16} weight="fill"/>{!run?'进入故事':run.status==='active'?'继续故事':'重读这段故事'}{run&&<small>{run.interactionsUsed} / {run.maxInteractions}</small>}</button></footer>
+        <footer className="sarc-card-start">{error && <p className="sarc-error" role="alert">{error}</p>}<button type="button" disabled={deleting || card.deletionPending} aria-label={!run?t('auto_d088d954'):run.status==='active'?t('auto_3b61e858'):t('auto_6aca255a')} onClick={run?onEnterRun:onStartRun}><Play size={16} weight="fill"/>{!run?t('auto_d088d954'):run.status==='active'?t('auto_3b61e858'):t('auto_6aca255a')}{run&&<small>{run.interactionsUsed} / {run.maxInteractions}</small>}</button></footer>
     </main>;
 };
 
@@ -136,6 +140,7 @@ const CabinetRecordsView: React.FC<{
     notesError: string; onRetryNotes: () => void;
     onOpenCard: (card: SARIdentityCard) => void; onOpenNote: (note: CharacterCabinetNoteRecord) => void;
 }> = ({ shelf, onShelfChange, characters, characterGroups, selectedCharId, onSelectChar, cards, runs, notes, notesLoading, notesError, onRetryNotes, onOpenCard, onOpenNote }) => {
+  const { t } = useLanguage();
     const selectedChar = characters.find(char => char.id === selectedCharId) || characters[0] || null;
     const selectedCards = useMemo(() => cards.filter(card => card.charId === selectedChar?.id), [cards, selectedChar?.id]);
     const selectedNotes = notes.filter(note => note.actorId === selectedChar?.id);
@@ -155,14 +160,14 @@ const CabinetRecordsView: React.FC<{
     const count = shelf === 'mine' ? selectedCards.length : selectedNotes.length;
     const pages = Math.max(1, Math.ceil(count / 6)), page = Math.min(recordPage, pages - 1);
     return <main className="sarc-records sarc-archive">
-        <p className="sarc-library-lead">收好另一个世界的你们。</p>
-        <div className="sarc-archive__switch" role="tablist" aria-label="选择柜子归属">
-            <button type="button" role="tab" aria-selected={shelf === 'mine'} onClick={() => onShelfChange('mine')}><BookOpen size={16}/><span>我的史册</span></button>
-            <button type="button" role="tab" aria-selected={shelf === 'characters'} onClick={() => onShelfChange('characters')}><Eye size={16}/><span>角色的随笔</span></button>
+        <p className="sarc-library-lead">{t('auto_9d06618b')}</p>
+        <div className="sarc-archive__switch" role="tablist" aria-label={t('auto_a9008b53')}>
+            <button type="button" role="tab" aria-selected={shelf === 'mine'} onClick={() => onShelfChange('mine')}><BookOpen size={16}/><span>{t('auto_7d143331')}</span></button>
+            <button type="button" role="tab" aria-selected={shelf === 'characters'} onClick={() => onShelfChange('characters')}><Eye size={16}/><span>{t('auto_92470b2b')}</span></button>
         </div>
         <SARCharacterPicker characters={characters} groups={characterGroups} selectedId={selectedCharId} onSelect={onSelectChar} counts={counts}/>
         {selectedChar && <header className="sarc-library-owner">
-            <CharacterPortrait char={selectedChar}/><div><h2>{selectedChar.name}</h2><p>{shelf === 'mine' ? selectedCards.length + ' 张异格 · 每一张都能继续启程' : 'TA 自由活动时留下的异界随笔'}</p></div>
+            <CharacterPortrait char={selectedChar}/><div><h2>{selectedChar.name}</h2><p>{shelf === 'mine' ? selectedCards.length + ' 张异格 · 每一张都能继续启程' : t('auto_52cbf127')}</p></div>
             <BookOpen size={23} weight="light"/>
         </header>}
         {shelf === 'mine' ? (selectedCards.length ? <div className="sarc-library-books">{selectedCards.slice(page * 6, (page + 1) * 6).map(card => {
@@ -175,18 +180,19 @@ const CabinetRecordsView: React.FC<{
                 <span className="sarc-library-book-text"><small>{worldline.worldName}</small><strong>{card.profile.title}</strong><em>{card.profile.logline || card.profile.steelSeal}</em><i>{status}{cardRuns.length > 0 && ' · ' + cardRuns.length + ' 卷'}</i></span>
                 <span aria-hidden="true">↗</span>
             </button>;
-        })}</div> : <div className="sarc-library-empty"><BookOpen size={32} weight="light"/><h3>故事还没翻开</h3><p>点右上角「铸造」，为{selectedChar?.name || '角色'}选好两枚芯片，写下第一个开场。</p></div>)
-        : notesLoading ? <div className="sarc-library-empty" role="status"><CircleNotch className="animate-spin" size={24}/><p>正在打开这位角色的随笔…</p></div>
-        : notesError ? <div className="sarc-library-empty" role="alert"><h3>随笔暂时没能打开</h3><p>{notesError}</p><button type="button" className="sarc-library-retry" onClick={onRetryNotes}>重新读取随笔</button></div>
+        })}</div> : <div className="sarc-library-empty"><BookOpen size={32} weight="light"/><h3>{t('auto_45f013be')}</h3><p>点右上角「铸造」，为{selectedChar?.name || t('auto_6b26695e')}选好两枚芯片，写下第一个开场。</p></div>)
+        : notesLoading ? <div className="sarc-library-empty" role="status"><CircleNotch className="animate-spin" size={24}/><p>{t('auto_326dcdd9')}</p></div>
+        : notesError ? <div className="sarc-library-empty" role="alert"><h3>{t('auto_f8f72705')}</h3><p>{notesError}</p><button type="button" className="sarc-library-retry" onClick={onRetryNotes}>{t('auto_92b5321b')}</button></div>
         : selectedNotes.length ? <div className="sarc-character-notes">{selectedNotes.slice(page * 6, (page + 1) * 6).map(note => <button type="button" key={note.id} onClick={() => onOpenNote(note)}>
             <header><span>{shortDate(note.createdAt)} · 给 {note.targetName}</span></header><h3>{note.title}</h3><p>{note.variantTitle} × {note.storyTitle}</p><blockquote>“{note.highlight}”</blockquote>
-        </button>)}</div> : <div className="sarc-library-empty"><Eye size={32} weight="light"/><h3>还没留下随笔</h3><p>{selectedChar?.name || '角色'}在自由活动中玩过芯片后，记录会收在这里。</p></div>}
-        <SARPageNav page={page} pages={pages} onChange={setRecordPage} label="史册"/>
+        </button>)}</div> : <div className="sarc-library-empty"><Eye size={32} weight="light"/><h3>{t('auto_86f046d2')}</h3><p>{selectedChar?.name || t('auto_6b26695e')}在自由活动中玩过芯片后，记录会收在这里。</p></div>}
+        <SARPageNav page={page} pages={pages} onChange={setRecordPage} label={t('auto_1700ecb2')}/>
     </main>;
 };
 
 const CharacterNoteView: React.FC<{ note: CharacterCabinetNoteRecord; actor?: CharacterProfile; api: APIConfig; user: UserProfile;
     onChanged: (note: CharacterCabinetNoteRecord) => void; onDeleted: () => void }> = ({ note, actor, api, user, onChanged, onDeleted }) => {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const request = React.useRef<AbortController | null>(null);
     const [busy, setBusy] = useState(false);
@@ -224,7 +230,7 @@ const CharacterNoteView: React.FC<{ note: CharacterCabinetNoteRecord; actor?: Ch
                 if (!controller.signal.aborted) onChanged({ ...note, notes });
             }
         } catch (cause) {
-            if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : '操作失败，请重试。');
+            if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : t('auto_ff5acbda'));
         } finally { request.current = null; if (!controller.signal.aborted) setBusy(false); }
     };
     return (
@@ -234,13 +240,13 @@ const CharacterNoteView: React.FC<{ note: CharacterCabinetNoteRecord; actor?: Ch
                 <CharacterPortrait char={actor || { name: note.actorName, avatar: '' }} large />
                 <div><small>{shortDate(note.createdAt)} · CHARACTER CABINET NOTE</small><h2>{note.title}</h2><p>{note.actorName} 给 {note.targetName} 装上的一次临时异界事故</p></div>
             </header>
-            <div className="sarc-note-view__chips"><span><small>异界异格</small><b>{note.variantTitle}</b></span><i>×</i><span><small>异界坐标</small><b>{note.storyTitle}</b></span></div>
+            <div className="sarc-note-view__chips"><span><small>{t('auto_a4be82a9')}</small><b>{note.variantTitle}</b></span><i>×</i><span><small>{t('auto_a94f376d')}</small><b>{note.storyTitle}</b></span></div>
             <blockquote>{note.highlight}</blockquote>
-            <section><small>WHAT HAPPENED</small><h3>事情怎么变成这样的</h3><p>{note.story}</p></section>
+            <section><small>WHAT HAPPENED</small><h3>{t('auto_7413994c')}</h3><p>{note.story}</p></section>
             <section className="is-handwritten"><small>PRIVATE MARGIN NOTES</small><h3>{note.actorName} 留在柜子里的随笔</h3><p>{note.notes}</p></section>
             <div className="flex items-center gap-4 flex-wrap">
-                <button type="button" className="sarc-library-retry" disabled={busy || !actor} onClick={() => void edit(false)}>{busy ? '处理中…' : '重新生成随笔'}</button>
-                <button type="button" className="px-2 py-2 text-sm" disabled={busy} onClick={() => void edit(true)}>删除随笔</button>
+                <button type="button" className="sarc-library-retry" disabled={busy || !actor} onClick={() => void edit(false)}>{busy ? t('auto_1cac8ac7') : t('auto_dc23a448')}</button>
+                <button type="button" className="px-2 py-2 text-sm" disabled={busy} onClick={() => void edit(true)}>{t('auto_6c3a113e')}</button>
             </div>
             {error && <p role="alert">{error}</p>}
             <footer>这篇记录来自 {note.actorName} 自己的彼方自由活动，不属于与你的五十轮推演史册。</footer>
@@ -259,6 +265,7 @@ export const SARAssemblyCabinetOverlay: React.FC<{
     groups: GroupProfile[];
     realtimeConfig?: RealtimeConfig;
 }> = ({ onClose, characters, characterGroups = [], apiConfig, userProfile, groups, realtimeConfig }) => {
+  const { t } = useLanguage();
     const [view, setView] = useState<CabinetView>('cards');
     const [shelf, setShelf] = useState<CabinetShelf>('mine');
     const [selectedCharId, setSelectedCharId] = useState(characters[0]?.id || '');
@@ -368,7 +375,7 @@ export const SARAssemblyCabinetOverlay: React.FC<{
             setSimulationState(readSARSimulationState());
             setView('session');
         } catch (cause: any) {
-            setError(cause?.message || '人格实例启动失败');
+            setError(cause?.message || t('auto_47f42788'));
         }
     };
 
@@ -400,13 +407,13 @@ export const SARAssemblyCabinetOverlay: React.FC<{
     const paperSurface = view !== 'assemble' && !(view === 'session' && sessionTheme === 'dark');
 
     return (
-        <div className={`sarc-root ${view === 'cards' ? 'is-archive-home' : ''} ${paperSurface ? 'is-paper-surface' : 'is-machine-surface'} ${view==='card'||view==='session'?'is-reading-surface':''}`} role="dialog" aria-modal="true" aria-label="SAR 异格陈列柜">
+        <div className={`sarc-root ${view === 'cards' ? 'is-archive-home' : ''} ${paperSurface ? 'is-paper-surface' : 'is-machine-surface'} ${view==='card'||view==='session'?'is-reading-surface':''}`} role="dialog" aria-modal="true" aria-label={t('auto_cf994f84')}>
             <SARCabinetStyle />
             <div className="sarc-grid-bg" />
             {view !== 'session' && <header className="sarc-header sar-facility-header" data-statusbar-tone={paperSurface ? undefined : 'light'}>
-                <button type="button" onClick={handleBack} aria-label={view === 'cards' ? '离开异格陈列柜' : '返回异界史册'}>{view === 'cards' ? <X size={18} /> : <CaretLeft size={19} />}</button>
+                <button type="button" onClick={handleBack} aria-label={view === 'cards' ? t('auto_8a129a87') : t('auto_78a8f0fe')}>{view === 'cards' ? <X size={18} /> : <CaretLeft size={19} />}</button>
                 <div><small>SAR ACTIVITY SPACE · CABINET</small><h1>{headerTitle}</h1></div>
-                <button type="button" className="sarc-header__records" onClick={() => view === 'cards' ? openAssembly() : setView('cards')} disabled={loading}><span>{view === 'cards' ? '＋' : simulationState.cards.length}</span><i>{view === 'cards' ? '铸造' : '史册'}</i></button>
+                <button type="button" className="sarc-header__records" onClick={() => view === 'cards' ? openAssembly() : setView('cards')} disabled={loading}><span>{view === 'cards' ? '＋' : simulationState.cards.length}</span><i>{view === 'cards' ? t('auto_bfc6bb38') : t('auto_1700ecb2')}</i></button>
                 <SARFacilityGuide facility="cabinet"/>
             </header>}
 
@@ -427,16 +434,16 @@ export const SARAssemblyCabinetOverlay: React.FC<{
             /> : (
                 <main className="sarc-main">
                     <section className="sarc-character-section">
-                        <div className="sarc-section-label"><span>01</span><div><small>SELECT SUBJECT</small><h2>选择角色母体</h2></div></div>
+                        <div className="sarc-section-label"><span>01</span><div><small>SELECT SUBJECT</small><h2>{t('auto_35aa6c3d')}</h2></div></div>
                         <SARCharacterPicker characters={characters} groups={characterGroups} selectedId={selectedCharId} onSelect={setSelectedCharId}/>
                     </section>
 
                     <section className="sarc-assembly">
-                        <div className="sarc-section-label"><span>02</span><div><small>COMPILE ISEKAI</small><h2>装入异界异格与异界坐标</h2></div></div>
+                        <div className="sarc-section-label"><span>02</span><div><small>COMPILE ISEKAI</small><h2>{t('auto_347e2215')}</h2></div></div>
                         <div className="sarc-assembly__core">
                             <div className="sarc-assembly__subject">
                                 {selectedChar ? <CharacterPortrait char={selectedChar} large /> : <div className="sarc-subject-empty">?</div>}
-                                <strong>{selectedChar?.name || '未选择角色'}</strong><small>IDENTITY SOURCE</small>
+                                <strong>{selectedChar?.name || t('auto_d7b90d07')}</strong><small>IDENTITY SOURCE</small>
                             </div>
                             <div className="sarc-assembly__line sarc-assembly__line--left" /><div className="sarc-assembly__line sarc-assembly__line--right" />
                             <div className="sarc-assembly__slots"><ModuleSocket pool="variant" module={variant} onClick={() => setPicker('variant')} /><ModuleSocket pool="story" module={story} onClick={() => setPicker('story')} /></div>
@@ -444,19 +451,19 @@ export const SARAssemblyCabinetOverlay: React.FC<{
                     </section>
 
                     <section className="sarc-start">
-                        <div className="sarc-start__summary"><span>{selectedChar ? <><Check size={11} />角色已确认</> : '尚未选择角色'}</span><span>{variant && story ? <><Check size={11} />双槽已锁定</> : `${Number(!!variant) + Number(!!story)} / 2 槽位`}</span></div>
+                        <div className="sarc-start__summary"><span>{selectedChar ? <><Check size={11} />{t('auto_719ceef3')}</> : t('auto_1cae174e')}</span><span>{variant && story ? <><Check size={11} />{t('auto_049d3f92')}</> : t('auto_b03acf75').split('{p}').join(String(Number(!!variant) + Number(!!story)))}</span></div>
                         <button type="button" className={loading ? 'is-loading' : ''} disabled={!selectedChar || !variant || !story || loading} onClick={forge}>
-                            {loading ? <><CircleNotch size={17} className="animate-spin" /> 正在编译异世界</> : <><Fingerprint size={17} /> 铸造异世界异格</>}
-                            <small>{loading ? '正在写下开场' : '永久收藏 · 开始一段共同经历'}</small>
+                            {loading ? <><CircleNotch size={17} className="animate-spin" />{' '}{t('auto_d3bd92a7')}</> : <><Fingerprint size={17} />{' '}{t('auto_ce76cd39')}</>}
+                            <small>{loading ? t('auto_046765dc') : t('auto_e37cac66')}</small>
                         </button>
                         {error && <p className="sarc-error">{error}</p>}
-                        <p>模块不会被消耗。一次生成角色身份、你的异界身份与故事开场。</p>
+                        <p>{t('auto_666a9e30')}</p>
                     </section>
                 </main>
             )}
 
             {picker && <ModulePicker pool={picker} collection={gachaState.collection} onClose={() => setPicker(null)} onChoose={module => { picker === 'variant' ? setVariant(module) : setStory(module); setPicker(null); }} />}
-            {loading && <div className="sarc-processing" aria-live="polite"><div className="sarc-processing__rings"><i /><i /><i /></div><span>正在编译异世界坐标</span><div className="sarc-processing__steps"><b>铸造双身份</b><b>写下开场</b><b>写入钢印</b></div><small>PLEASE KEEP THE CABINET OPEN</small></div>}
+            {loading && <div className="sarc-processing" aria-live="polite"><div className="sarc-processing__rings"><i /><i /><i /></div><span>{t('auto_8d7e8196')}</span><div className="sarc-processing__steps"><b>{t('auto_dc9b9749')}</b><b>{t('auto_4f90fce2')}</b><b>{t('auto_a688407d')}</b></div><small>PLEASE KEEP THE CABINET OPEN</small></div>}
         </div>
     );
 };

@@ -18,6 +18,7 @@ import { autoFixProposalCodesByName } from '../../utils/mcdToolBridge';
 import { mcdItemEmoji } from '../../utils/mcdEmoji';
 import type { McdCartItem } from '../chat/McdCard';
 import TokenImg from '../os/TokenImg';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface McdMiniAppProps {
     open: boolean;
@@ -82,22 +83,27 @@ const Spinner: React.FC<{ label?: string }> = ({ label }) => (
     </div>
 );
 
-const ErrorBox: React.FC<{ msg: string; onRetry?: () => void }> = ({ msg, onRetry }) => (
+const ErrorBox: React.FC<{ msg: string; onRetry?: () => void }> = ({ msg, onRetry }) => {
+  const { t } = useLanguage();
+  return (
     <div className="m-3 p-3 rounded-xl bg-red-50 border border-red-200 text-[12px] text-red-700 leading-relaxed">
-        <div className="font-bold mb-1">😣 出错了</div>
+        <div className="font-bold mb-1">{t('auto_dde4c706')}</div>
         <div className="mb-2 whitespace-pre-wrap break-all">{msg}</div>
         {onRetry && (
-            <button onClick={onRetry} className="px-3 py-1 bg-red-500 text-white rounded-lg text-[11px] font-bold active:scale-95">重试</button>
+            <button onClick={onRetry} className="px-3 py-1 bg-red-500 text-white rounded-lg text-[11px] font-bold active:scale-95">{t('auto_e2d53a6d')}</button>
         )}
     </div>
 );
+};
 
 // ========== Step 1: 选模式 ==========
 
-const ModeStep: React.FC<{ onPick: (t: 1 | 2) => void }> = ({ onPick }) => (
+const ModeStep: React.FC<{ onPick: (t: 1 | 2) => void }> = ({ onPick }) => {
+  const { t } = useLanguage();
+  return (
     <div className="px-4 py-6 space-y-3">
-        <div className="text-[20px] font-bold text-yellow-900 text-center mb-1">🍟 想怎么吃？</div>
-        <div className="text-[12px] text-yellow-800/70 text-center mb-4">麦当劳官方 MCP · 点完会让 ta 给点意见</div>
+        <div className="text-[20px] font-bold text-yellow-900 text-center mb-1">{t('auto_fb120ca7')}</div>
+        <div className="text-[12px] text-yellow-800/70 text-center mb-4">{t('auto_9f344e7a')}</div>
         <button
             onClick={() => onPick(2)}
             className="w-full p-4 rounded-2xl bg-gradient-to-br from-yellow-300 to-amber-300 border-2 border-yellow-400 active:scale-[0.98] transition-transform text-left"
@@ -105,8 +111,8 @@ const ModeStep: React.FC<{ onPick: (t: 1 | 2) => void }> = ({ onPick }) => (
             <div className="flex items-center gap-3">
                 <span className="text-3xl">🛵</span>
                 <div className="flex-1">
-                    <div className="text-[15px] font-bold text-yellow-900">麦乐送外卖</div>
-                    <div className="text-[11px] text-yellow-800/70 mt-0.5">从已存的收货地址里选一个</div>
+                    <div className="text-[15px] font-bold text-yellow-900">{t('auto_ecf95506')}</div>
+                    <div className="text-[11px] text-yellow-800/70 mt-0.5">{t('auto_43d2094e')}</div>
                 </div>
                 <span className="text-yellow-700 text-xl">›</span>
             </div>
@@ -118,14 +124,15 @@ const ModeStep: React.FC<{ onPick: (t: 1 | 2) => void }> = ({ onPick }) => (
             <div className="flex items-center gap-3">
                 <span className="text-3xl">🏪</span>
                 <div className="flex-1">
-                    <div className="text-[15px] font-bold text-yellow-900">到店取餐 / 堂食</div>
-                    <div className="text-[11px] text-yellow-800/70 mt-0.5">从收藏门店里选, 或附近搜索</div>
+                    <div className="text-[15px] font-bold text-yellow-900">{t('auto_4ef8b8b3')}</div>
+                    <div className="text-[11px] text-yellow-800/70 mt-0.5">{t('auto_70668d6a')}</div>
                 </div>
                 <span className="text-yellow-700 text-xl">›</span>
             </div>
         </button>
     </div>
 );
+};
 
 // ========== Step 2: 选地址 / 门店 ==========
 
@@ -133,6 +140,7 @@ interface AddressItem { addressId: string; storeCode?: string; beCode?: string; 
 interface StoreItem { storeCode: string; beCode?: string; storeName: string; address?: string; distance?: any; }
 
 const AddressStep: React.FC<{ orderType: 1 | 2; onPick: (ctx: OrderContext) => void; onBack: () => void }> = ({ orderType, onPick, onBack }) => {
+  const { t } = useLanguage();
     const [loading, setLoading] = useState(true);
     const [err, setErr] = useState<string | null>(null);
     const [addresses, setAddresses] = useState<AddressItem[]>([]);
@@ -200,7 +208,7 @@ const AddressStep: React.FC<{ orderType: 1 | 2; onPick: (ctx: OrderContext) => v
 
     useEffect(() => { reload(); /* eslint-disable-next-line */ }, [orderType]);
 
-    if (loading) return <Spinner label={orderType === 2 ? '正在拉取你的收货地址...' : '正在拉取收藏门店...'} />;
+    if (loading) return <Spinner label={orderType === 2 ? t('auto_d458dc79') : t('auto_6c5ff68c')} />;
     if (err) return <ErrorBox msg={err} onRetry={reload} />;
 
     // 外送二级页: 已选地址 → 展示该地址可配送门店列表
@@ -208,17 +216,15 @@ const AddressStep: React.FC<{ orderType: 1 | 2; onPick: (ctx: OrderContext) => v
         return (
             <div className="px-3 py-3 space-y-2">
                 <div className="flex items-center justify-between mb-1">
-                    <button onClick={() => { setPickedAddr(null); setDeliveryStores([]); setDsErr(null); }} className="text-[12px] text-yellow-700 active:scale-95">‹ 换地址</button>
-                    <div className="text-[13px] font-bold text-yellow-900">选配送门店</div>
+                    <button onClick={() => { setPickedAddr(null); setDeliveryStores([]); setDsErr(null); }} className="text-[12px] text-yellow-700 active:scale-95">{t('auto_6034cacf')}</button>
+                    <div className="text-[13px] font-bold text-yellow-900">{t('auto_e286da61')}</div>
                     <div className="w-12" />
                 </div>
                 <div className="text-[11px] text-slate-500 px-1 line-clamp-2">📍 {pickedAddr.fullAddress}</div>
-                {dsLoading ? <Spinner label="正在查可配送门店..." />
+                {dsLoading ? <Spinner label={t('auto_60552134')} />
                 : dsErr ? <ErrorBox msg={dsErr} onRetry={() => loadDeliveryStores(pickedAddr)} />
                 : deliveryStores.length === 0 ? (
-                    <div className="text-center py-8 text-[12px] text-slate-500 leading-relaxed">
-                        这个地址附近暂时没有可配送的门店。<br />换个地址试试。
-                    </div>
+                    <div className="text-center py-8 text-[12px] text-slate-500 leading-relaxed">{t('auto_d5467e50')}<br />{t('auto_74d6f2fe')}</div>
                 ) : deliveryStores.map((s: StoreItem) => (
                     <button
                         key={s.storeCode}
@@ -241,15 +247,13 @@ const AddressStep: React.FC<{ orderType: 1 | 2; onPick: (ctx: OrderContext) => v
     return (
         <div className="px-3 py-3 space-y-2">
             <div className="flex items-center justify-between mb-1">
-                <button onClick={onBack} className="text-[12px] text-yellow-700 active:scale-95">‹ 换模式</button>
-                <div className="text-[13px] font-bold text-yellow-900">{orderType === 2 ? '选收货地址' : '选门店'}</div>
+                <button onClick={onBack} className="text-[12px] text-yellow-700 active:scale-95">{t('auto_5710dd08')}</button>
+                <div className="text-[13px] font-bold text-yellow-900">{orderType === 2 ? t('auto_77649957') : t('auto_c73fe35f')}</div>
                 <div className="w-12" />
             </div>
             {orderType === 2 ? (
                 addresses.length === 0 ? (
-                    <div className="text-center py-8 text-[12px] text-slate-500">
-                        还没有收货地址。请先在麦当劳 App 里添加。
-                    </div>
+                    <div className="text-center py-8 text-[12px] text-slate-500">{t('auto_52704fb1')}</div>
                 ) : addresses.map((a: AddressItem) => (
                     <button
                         key={a.addressId}
@@ -260,7 +264,7 @@ const AddressStep: React.FC<{ orderType: 1 | 2; onPick: (ctx: OrderContext) => v
                             <span className="text-xl shrink-0 mt-0.5">📍</span>
                             <div className="flex-1 min-w-0">
                                 <div className="font-bold text-[13px] text-slate-800 truncate">
-                                    {a.contactName || '收货人'}
+                                    {a.contactName || t('auto_86960613')}
                                     {a.phone && <span className="text-[10px] text-slate-500 font-normal ml-1.5">{a.phone}</span>}
                                 </div>
                                 <div className="text-[11px] text-slate-600 line-clamp-2 leading-snug mt-0.5">{a.fullAddress}</div>
@@ -271,9 +275,7 @@ const AddressStep: React.FC<{ orderType: 1 | 2; onPick: (ctx: OrderContext) => v
                 ))
             ) : (
                 stores.length === 0 ? (
-                    <div className="text-center py-8 text-[12px] text-slate-500 leading-relaxed">
-                        没找到收藏门店。<br />请先在麦当劳 App 里收藏一家。
-                    </div>
+                    <div className="text-center py-8 text-[12px] text-slate-500 leading-relaxed">{t('auto_8b8e431b')}<br />{t('auto_5643cbcf')}</div>
                 ) : stores.map((s: StoreItem) => (
                     <button
                         key={s.storeCode}
@@ -323,6 +325,7 @@ const MenuStep: React.FC<{
     onBack: () => void;
     onReview: () => void;
 }> = ({ ctx, cart, onCart, onMenuLoaded, onBack, onReview }) => {
+  const { t } = useLanguage();
     const [loading, setLoading] = useState(true);
     const [err, setErr] = useState<string | null>(null);
     const [data, setData] = useState<MealsData | null>(null);
@@ -359,16 +362,16 @@ const MenuStep: React.FC<{
         return s + (isFinite(p) ? p * l.qty : 0);
     }, 0);
 
-    if (loading) return <Spinner label="正在拉取菜单..." />;
+    if (loading) return <Spinner label={t('auto_e438f495')} />;
     if (err) return <ErrorBox msg={err} onRetry={reload} />;
 
     return (
         <div className="flex flex-col h-full">
             <div className="flex items-center justify-between px-3 py-2 border-b border-yellow-200/60 bg-yellow-50/60">
-                <button onClick={onBack} className="text-[12px] text-yellow-700 active:scale-95">‹ 换{ctx.orderType === 2 ? '地址' : '门店'}</button>
+                <button onClick={onBack} className="text-[12px] text-yellow-700 active:scale-95">‹ 换{ctx.orderType === 2 ? t('auto_67d2d797') : t('auto_52d6e908')}</button>
                 <div className="text-[12px] font-bold text-yellow-900 truncate mx-2">
                     {ctx.storeName || ctx.storeCode}
-                    <span className="text-[10px] text-yellow-700/60 font-normal ml-1.5">{ctx.orderType === 2 ? '外送' : '到店'}</span>
+                    <span className="text-[10px] text-yellow-700/60 font-normal ml-1.5">{ctx.orderType === 2 ? t('auto_092eb399') : t('auto_dc262202')}</span>
                 </div>
                 <div className="w-14" />
             </div>
@@ -392,7 +395,7 @@ const MenuStep: React.FC<{
                 {/* 右侧商品网格 */}
                 <div className="flex-1 overflow-y-auto mcd-scroll p-2 space-y-2">
                     {items.length === 0
-                        ? <div className="text-center py-8 text-[11px] text-slate-400">这个分类下没找到可售商品</div>
+                        ? <div className="text-center py-8 text-[11px] text-slate-400">{t('auto_b715f130')}</div>
                         : items.map((it: any) => {
                             const inCart = cart.get(it.code);
                             const q = inCart?.qty || 0;
@@ -447,7 +450,7 @@ const MenuStep: React.FC<{
                     <button
                         onClick={onReview}
                         className="px-4 py-2 bg-yellow-600 text-white text-[12px] font-bold rounded-xl shadow active:scale-95"
-                    >去结算 →</button>
+                    >{t('auto_1c216755')}</button>
                 </div>
             )}
         </div>
@@ -474,6 +477,7 @@ const CouponPicker: React.FC<{
     onToggle: (c: CouponEntry) => void;
     onClose: () => void;
 }> = ({ storeCode, beCode, orderType, beType, selected, onToggle, onClose }) => {
+  const { t } = useLanguage();
     const [loading, setLoading] = useState(true);
     const [err, setErr] = useState<string | null>(null);
     const [coupons, setCoupons] = useState<CouponEntry[]>([]);
@@ -532,14 +536,14 @@ const CouponPicker: React.FC<{
             >
                 <div className="flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-yellow-400 to-amber-400 rounded-t-2xl shrink-0">
                     <div className="min-w-0">
-                        <div className="text-[13px] font-bold text-yellow-900">🎟️ 选优惠券</div>
+                        <div className="text-[13px] font-bold text-yellow-900">{t('auto_aa967f59')}</div>
                         <div className="text-[10px] text-yellow-900/70">{coupons.length} 张可用 · 已选 {selected.size}</div>
                     </div>
                     <button
                         onClick={handleAutoBind}
                         disabled={autoBinding}
                         className="shrink-0 px-2.5 py-1.5 bg-white/80 rounded-full text-[10px] font-bold text-yellow-800 active:scale-95 disabled:opacity-50"
-                    >{autoBinding ? '🎁 领中...' : '🎁 一键领麦麦省券'}</button>
+                    >{autoBinding ? t('auto_463d809f') : t('auto_c485007b')}</button>
                     <button onClick={onClose} className="shrink-0 w-8 h-8 rounded-full bg-white/40 flex items-center justify-center text-yellow-900 active:scale-90">✕</button>
                 </div>
                 {autoBindMsg && (
@@ -548,10 +552,10 @@ const CouponPicker: React.FC<{
                     </div>
                 )}
                 <div className="flex-1 overflow-y-auto mcd-scroll p-3 space-y-2 min-h-0">
-                    {loading ? <Spinner label="拉取门店可用券..." />
+                    {loading ? <Spinner label={t('auto_0cda0c8b')} />
                     : err ? <ErrorBox msg={err} onRetry={reload} />
                     : coupons.length === 0 ? (
-                        <div className="text-center py-8 text-[12px] text-slate-500">这个门店当前没有可用的优惠券</div>
+                        <div className="text-center py-8 text-[12px] text-slate-500">{t('auto_9c1705c3')}</div>
                     ) : coupons.map((c: CouponEntry, i: number) => {
                         const isOn = selected.has(c.couponId);
                         const products = c.products || [];
@@ -564,7 +568,7 @@ const CouponPicker: React.FC<{
                                 <div className="flex items-start gap-2">
                                     <span className="text-2xl shrink-0">🎟️</span>
                                     <div className="flex-1 min-w-0">
-                                        <div className="font-bold text-[12px] text-slate-800 line-clamp-2">{c.title || '优惠券'}</div>
+                                        <div className="font-bold text-[12px] text-slate-800 line-clamp-2">{c.title || t('auto_30f810e7')}</div>
                                         {products.length > 0 && (
                                             <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">
                                                 适用: {products.map((p: CouponProduct) => p.productName).slice(0, 3).join('、')}
@@ -581,7 +585,7 @@ const CouponPicker: React.FC<{
                     })}
                 </div>
                 <div className="border-t border-yellow-300 bg-gradient-to-r from-yellow-100 to-amber-100 px-3 py-2.5">
-                    <button onClick={onClose} className="w-full px-3 py-2 bg-yellow-600 text-white text-[12px] font-bold rounded-xl active:scale-95">完成</button>
+                    <button onClick={onClose} className="w-full px-3 py-2 bg-yellow-600 text-white text-[12px] font-bold rounded-xl active:scale-95">{t('auto_33246f6a')}</button>
                 </div>
             </div>
         </div>
@@ -608,6 +612,7 @@ const ReviewStep: React.FC<{
     onBack: () => void;
     onOrderPlaced: (orderResult: any) => void;
 }> = ({ ctx, cart, onCart, onBack, onOrderPlaced }) => {
+  const { t } = useLanguage();
     const lines = (Array.from(cart.values()) as CartLine[]);
     const localTotal = lines.reduce((s: number, l: CartLine) => {
         const p = typeof l.price === 'string' ? parseFloat(l.price) : (typeof l.price === 'number' ? l.price : 0);
@@ -698,18 +703,18 @@ const ReviewStep: React.FC<{
     return (
         <div className="flex flex-col h-full">
             <div className="flex items-center justify-between px-3 py-2 border-b border-yellow-200/60 bg-yellow-50/60">
-                <button onClick={onBack} className="text-[12px] text-yellow-700 active:scale-95">‹ 继续选</button>
-                <div className="text-[13px] font-bold text-yellow-900">确认订单</div>
+                <button onClick={onBack} className="text-[12px] text-yellow-700 active:scale-95">{t('auto_80f809c0')}</button>
+                <div className="text-[13px] font-bold text-yellow-900">{t('auto_6ed44cb2')}</div>
                 <div className="w-12" />
             </div>
             <div className="flex-1 overflow-y-auto mcd-scroll p-3 space-y-2">
-                <div className="text-[10px] text-yellow-700/70 font-bold uppercase">送达 / 取餐</div>
+                <div className="text-[10px] text-yellow-700/70 font-bold uppercase">{t('auto_3fa0b756')}</div>
                 <div className="bg-white rounded-xl border border-yellow-100 p-2.5 text-[12px] text-slate-700">
                     {ctx.orderType === 2
-                        ? <>📍 <span className="text-slate-500">{ctx.storeName || '配送门店'} → </span>{ctx.addressLabel || ctx.addressId}</>
+                        ? <>📍 <span className="text-slate-500">{ctx.storeName || t('auto_8011ac52')} → </span>{ctx.addressLabel || ctx.addressId}</>
                         : <>🏪 {ctx.storeName || ctx.storeCode} (到店取餐)</>}
                 </div>
-                <div className="text-[10px] text-yellow-700/70 font-bold uppercase mt-2">商品</div>
+                <div className="text-[10px] text-yellow-700/70 font-bold uppercase mt-2">{t('auto_00492206')}</div>
                 <div className="bg-white rounded-xl border border-yellow-100 overflow-hidden">
                     {lines.map((l: CartLine) => (
                         <div key={l.code} className="flex items-center gap-2 p-2 border-b border-yellow-50 last:border-b-0">
@@ -728,7 +733,7 @@ const ReviewStep: React.FC<{
                 </div>
 
                 {/* 优惠券 */}
-                <div className="text-[10px] text-yellow-700/70 font-bold uppercase mt-2">优惠券</div>
+                <div className="text-[10px] text-yellow-700/70 font-bold uppercase mt-2">{t('auto_30f810e7')}</div>
                 <button
                     onClick={() => setCouponPickerOpen(true)}
                     className="w-full bg-white rounded-xl border border-yellow-200 p-2.5 flex items-center gap-2 active:scale-[0.99] active:bg-yellow-50"
@@ -736,7 +741,7 @@ const ReviewStep: React.FC<{
                     <span className="text-xl">🎟️</span>
                     <div className="flex-1 min-w-0 text-left">
                         {selectedCoupons.size === 0
-                            ? <div className="text-[12px] text-slate-600">看看有什么券可以用</div>
+                            ? <div className="text-[12px] text-slate-600">{t('auto_30e53f32')}</div>
                             : (
                                 <div className="text-[11px] text-yellow-800 font-bold truncate">
                                     已选 {selectedCoupons.size} 张: {(Array.from(selectedCoupons.values()) as CouponEntry[]).map((c: CouponEntry) => c.title || '券').join(' / ')}
@@ -747,45 +752,45 @@ const ReviewStep: React.FC<{
                 </button>
 
                 {/* 费用细分 (来自 calculate-price 真实结果) */}
-                <div className="text-[10px] text-yellow-700/70 font-bold uppercase mt-2">费用</div>
+                <div className="text-[10px] text-yellow-700/70 font-bold uppercase mt-2">{t('auto_9836a95e')}</div>
                 <div className="bg-white rounded-xl border border-yellow-100 p-3 text-[12px] text-slate-700 space-y-1.5">
                     {priceLoading ? (
                         <div className="flex items-center gap-2 py-1 text-slate-500">
                             <div className="w-3 h-3 border-2 border-yellow-300 border-t-yellow-600 rounded-full animate-spin" />
-                            <span className="text-[11px]">算价中...</span>
+                            <span className="text-[11px]">{t('auto_272eadbd')}</span>
                         </div>
                     ) : priceErr ? (
                         <div className="text-[11px] text-red-600 leading-relaxed whitespace-pre-wrap break-all">{priceErr}</div>
                     ) : priceData ? (
                         <>
                             {productPrice != null && (
-                                <div className="flex justify-between"><span className="text-slate-500">商品小计</span><span>{fmtFen(productPrice)}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">{t('auto_30c4b139')}</span><span>{fmtFen(productPrice)}</span></div>
                             )}
                             {deliveryPrice != null && Number(deliveryPrice) > 0 && (
-                                <div className="flex justify-between"><span className="text-slate-500">配送费</span><span>{fmtFen(deliveryPrice)}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">{t('auto_485cf254')}</span><span>{fmtFen(deliveryPrice)}</span></div>
                             )}
                             {showDiscount && (
-                                <div className="flex justify-between text-emerald-600"><span>优惠</span><span>-{fmtFen(discount)}</span></div>
+                                <div className="flex justify-between text-emerald-600"><span>{t('auto_7a6d1e1b')}</span><span>-{fmtFen(discount)}</span></div>
                             )}
                             {originalPrice != null && finalPrice != null && Number(originalPrice) !== Number(finalPrice) && (
-                                <div className="flex justify-between text-[10px] text-slate-400"><span>原价</span><span className="line-through">{fmtFen(originalPrice)}</span></div>
+                                <div className="flex justify-between text-[10px] text-slate-400"><span>{t('auto_2b85c472')}</span><span className="line-through">{fmtFen(originalPrice)}</span></div>
                             )}
                         </>
                     ) : (
-                        <div className="text-[11px] text-slate-500">购物车为空</div>
+                        <div className="text-[11px] text-slate-500">{t('auto_f0081e54')}</div>
                     )}
                 </div>
 
                 {orderErr && (
                     <div className="rounded-xl bg-red-50 border border-red-200 p-2.5 text-[11px] text-red-700 leading-relaxed whitespace-pre-wrap break-all">
-                        <div className="font-bold mb-0.5">下单失败</div>
+                        <div className="font-bold mb-0.5">{t('auto_c9aacbda')}</div>
                         {orderErr}
                     </div>
                 )}
             </div>
             <div className="border-t border-yellow-300 bg-gradient-to-r from-yellow-100 to-amber-100 px-3 py-2.5 flex items-center gap-3">
                 <div className="flex-1 min-w-0">
-                    <div className="text-[10px] text-yellow-800/70">合计</div>
+                    <div className="text-[10px] text-yellow-800/70">{t('auto_92bcbf71')}</div>
                     <div className="text-[17px] font-bold text-yellow-800">
                         {priceLoading ? '...' : (finalPrice != null ? fmtFen(finalPrice) : (localTotal > 0 ? fmtMoney(localTotal) : '—'))}
                     </div>
@@ -794,7 +799,7 @@ const ReviewStep: React.FC<{
                     onClick={handleOrder}
                     disabled={lines.length === 0 || priceLoading || !!priceErr || orderLoading}
                     className="px-5 py-2.5 bg-yellow-600 text-white text-[13px] font-bold rounded-xl shadow active:scale-95 disabled:opacity-40 disabled:active:scale-100"
-                >{orderLoading ? '下单中...' : '敲定 →'}</button>
+                >{orderLoading ? t('auto_e07b02a1') : t('auto_34862820')}</button>
             </div>
             {couponPickerOpen && (
                 <CouponPicker
@@ -824,6 +829,7 @@ const SuccessStep: React.FC<{
     orderResult: any;
     onClose: () => void;
 }> = ({ orderResult, onClose }) => {
+  const { t } = useLanguage();
     const orderId: string | undefined = orderResult?.orderId;
     const payH5Url: string | undefined = orderResult?.payH5Url;
     const detail: any = orderResult?.orderDetail || {};
@@ -832,31 +838,31 @@ const SuccessStep: React.FC<{
             <div className="flex-1 overflow-y-auto mcd-scroll p-4 space-y-3">
                 <div className="text-center py-3">
                     <div className="text-5xl mb-2">🎉</div>
-                    <div className="text-[16px] font-bold text-yellow-900">下单成功！</div>
-                    <div className="text-[11px] text-yellow-700/70 mt-1">订单已创建, 等待支付</div>
+                    <div className="text-[16px] font-bold text-yellow-900">{t('auto_2bb723eb')}</div>
+                    <div className="text-[11px] text-yellow-700/70 mt-1">{t('auto_80a3c1dd')}</div>
                 </div>
                 <div className="bg-white rounded-xl border border-yellow-100 p-3 space-y-2 text-[12px] text-slate-700">
                     {orderId && (
                         <div>
-                            <div className="text-[10px] text-slate-400">订单号</div>
+                            <div className="text-[10px] text-slate-400">{t('auto_459868e5')}</div>
                             <div className="font-mono text-[11px] break-all">{orderId}</div>
                         </div>
                     )}
                     {detail.storeName && (
                         <div>
-                            <div className="text-[10px] text-slate-400">门店</div>
+                            <div className="text-[10px] text-slate-400">{t('auto_52d6e908')}</div>
                             <div>{detail.storeName}</div>
                         </div>
                     )}
                     {detail.realTotalAmount != null && (
                         <div>
-                            <div className="text-[10px] text-slate-400">实付</div>
+                            <div className="text-[10px] text-slate-400">{t('auto_ec0a93fd')}</div>
                             <div className="font-bold text-yellow-700">{fmtMoney(detail.realTotalAmount)}</div>
                         </div>
                     )}
                     {Array.isArray(detail.orderProductList) && detail.orderProductList.length > 0 && (
                         <div>
-                            <div className="text-[10px] text-slate-400 mb-1">商品</div>
+                            <div className="text-[10px] text-slate-400 mb-1">{t('auto_00492206')}</div>
                             {detail.orderProductList.map((p: any, i: number) => (
                                 <div key={i} className="flex items-center gap-1.5 text-[11px]">
                                     <span>{mcdItemEmoji(p.productName)}</span>
@@ -872,12 +878,12 @@ const SuccessStep: React.FC<{
                 {payH5Url && (
                     <a href={payH5Url} target="_blank" rel="noreferrer"
                         className="flex-1 text-center px-3 py-2.5 bg-yellow-600 text-white text-[12px] font-bold rounded-xl shadow active:scale-95"
-                    >去支付 →</a>
+                    >{t('auto_16ab6f4e')}</a>
                 )}
                 <button
                     onClick={onClose}
                     className={`${payH5Url ? 'shrink-0' : 'flex-1'} px-3 py-2.5 bg-white border border-yellow-300 text-yellow-800 text-[12px] font-bold rounded-xl active:scale-95`}
-                >完成</button>
+                >{t('auto_33246f6a')}</button>
             </div>
         </div>
     );
@@ -908,6 +914,7 @@ const ProposalCard: React.FC<{
     onAddItem: (it: McdProposalItem) => void;
     onAddAll: (items: McdProposalItem[]) => void;
 }> = ({ payload, onAddItem, onAddAll }) => {
+  const { t } = useLanguage();
     const [added, setAdded] = useState<Set<string>>(new Set());
     const handle = (it: McdProposalItem) => {
         onAddItem(it);
@@ -920,8 +927,8 @@ const ProposalCard: React.FC<{
     return (
         <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border border-yellow-300 rounded-2xl overflow-hidden">
             <div className="px-2.5 py-1.5 bg-yellow-200/60 border-b border-yellow-300/60 flex items-center justify-between">
-                <span className="text-[10px] font-bold text-yellow-900">📋 这些怎么样？</span>
-                <button onClick={handleAll} className="text-[10px] px-2 py-0.5 bg-yellow-500 text-white rounded-full font-bold active:scale-95">全部加</button>
+                <span className="text-[10px] font-bold text-yellow-900">{t('auto_e1e3d60b')}</span>
+                <button onClick={handleAll} className="text-[10px] px-2 py-0.5 bg-yellow-500 text-white rounded-full font-bold active:scale-95">{t('auto_af9ce4d6')}</button>
             </div>
             {payload.overall_note && (
                 <div className="px-2.5 py-1.5 text-[11px] text-slate-600 italic border-b border-yellow-200/60">{payload.overall_note}</div>
@@ -943,7 +950,7 @@ const ProposalCard: React.FC<{
                                 onClick={() => handle(it)}
                                 disabled={isAdded}
                                 className={`shrink-0 px-2 py-1 rounded-md text-[10px] font-bold active:scale-95 ${isAdded ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-yellow-400 text-yellow-700'}`}
-                            >{isAdded ? '✓ 已加' : '+ 加'}</button>
+                            >{isAdded ? t('auto_0643e541') : t('auto_cd99ca5b')}</button>
                         </div>
                     );
                 })}
@@ -960,6 +967,7 @@ const InAppChat: React.FC<{
     onAddCartFromProposal?: (it: McdProposalItem) => void;
     onAddAllFromProposal?: (items: McdProposalItem[]) => void;
 }> = ({ char, visibleMessages, isTyping, onSendMessage, onAddCartFromProposal, onAddAllFromProposal }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const [input, setInput] = useState('');
     const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -996,7 +1004,7 @@ const InAppChat: React.FC<{
                 <div className="flex-1 min-w-0 text-left">
                     {!expanded && lastChar
                         ? <div className="text-[11px] text-slate-700 truncate"><span className="text-yellow-700 font-bold">{charName}: </span>{lastChar.content}</div>
-                        : <div className="text-[11px] font-bold text-yellow-900">跟 {charName} 一起选 · {expanded ? '点这里收起' : '点这里展开聊'}</div>}
+                        : <div className="text-[11px] font-bold text-yellow-900">跟 {charName} 一起选 · {expanded ? t('auto_2478d7c4') : t('auto_3a43ee30')}</div>}
                 </div>
                 <span className="text-yellow-700 text-xs shrink-0">{expanded ? '▼' : '▲'}</span>
             </button>
@@ -1007,9 +1015,9 @@ const InAppChat: React.FC<{
                         {visibleMessages.length === 0 && (
                             <div className="text-center py-4 text-[11px] text-slate-500 leading-relaxed">
                                 可以这样问 {charName}:<br />
-                                <span className="text-yellow-700">"帮我挑个 800 大卡以内的"</span><br />
-                                <span className="text-yellow-700">"我已经选了这些, 你看怎么样"</span><br />
-                                <span className="text-yellow-700">"今天想吃辣的"</span>
+                                <span className="text-yellow-700">{t('auto_c89fccc7')}</span><br />
+                                <span className="text-yellow-700">{t('auto_f5d4a372')}</span><br />
+                                <span className="text-yellow-700">{t('auto_2f396ae1')}</span>
                             </div>
                         )}
                         {visibleMessages.map((m: McdChatViewMsg, i: number) => (
@@ -1029,7 +1037,7 @@ const InAppChat: React.FC<{
                                     ) : m.type === 'emoji' ? (
                                         <TokenImg
                                             value={m.content}
-                                            alt="表情"
+                                            alt={t('auto_fecd6640')}
                                             className="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-lg bg-white/40 p-1"
                                             loading="lazy"
                                             referrerPolicy="no-referrer"
@@ -1072,7 +1080,7 @@ const InAppChat: React.FC<{
                                     send();
                                 }
                             }}
-                            placeholder={`问问 ${charName}...`}
+                            placeholder={t('auto_2e3e57b4').split('{charName}').join(String(charName))}
                             rows={1}
                             className="flex-1 resize-none bg-yellow-50/60 border border-yellow-200 rounded-xl px-3 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-yellow-400 max-h-20"
                         />
@@ -1080,7 +1088,7 @@ const InAppChat: React.FC<{
                             onClick={send}
                             disabled={!input.trim() || isTyping}
                             className="px-3 py-1.5 bg-yellow-500 text-white text-[12px] font-bold rounded-xl shadow active:scale-95 disabled:opacity-40 shrink-0"
-                        >发送</button>
+                        >{t('auto_1214d633')}</button>
                     </div>
                 </>
             )}
@@ -1091,6 +1099,7 @@ const InAppChat: React.FC<{
 // ========== 主组件 ==========
 
 const McdMiniApp: React.FC<McdMiniAppProps> = ({ open, onClose, char, userProfile, messages, isTyping, onSendMessage, onStateChange, onConfirmOrder }) => {
+  const { t } = useLanguage();
     const [step, setStep] = useState<Step>('mode');
     const [orderType, setOrderType] = useState<1 | 2 | null>(null);
     const [ctx, setCtx] = useState<OrderContext | null>(null);
@@ -1288,9 +1297,9 @@ const McdMiniApp: React.FC<McdMiniAppProps> = ({ open, onClose, char, userProfil
             <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" data-statusbar-tone="light" onClick={onClose}>
                 <div className="bg-white text-slate-800 rounded-2xl p-6 max-w-sm w-full text-center" onClick={(e: any) => e.stopPropagation()}>
                     <div className="text-3xl mb-2">🍔</div>
-                    <div className="font-bold text-slate-800 mb-2">麦当劳还没开启</div>
-                    <div className="text-[12px] text-slate-500 mb-4 leading-relaxed">请到设置 → 麦当劳填入 MCP token 并开启功能</div>
-                    <button onClick={onClose} className="px-4 py-2 bg-yellow-500 text-white rounded-lg text-[12px] font-bold">知道了</button>
+                    <div className="font-bold text-slate-800 mb-2">{t('auto_7ec9b123')}</div>
+                    <div className="text-[12px] text-slate-500 mb-4 leading-relaxed">{t('auto_9b2bae66')}</div>
+                    <button onClick={onClose} className="px-4 py-2 bg-yellow-500 text-white rounded-lg text-[12px] font-bold">{t('auto_cb63c62e')}</button>
                 </div>
             </div>
         );
@@ -1315,8 +1324,8 @@ const McdMiniApp: React.FC<McdMiniAppProps> = ({ open, onClose, char, userProfil
                     <div className="flex items-center gap-2">
                         <span className="text-2xl">🍟</span>
                         <div>
-                            <div className="text-[13px] font-bold text-yellow-900">麦当劳</div>
-                            <div className="text-[9px] text-yellow-900/70">官方 MCP · 直连下单</div>
+                            <div className="text-[13px] font-bold text-yellow-900">{t('auto_60f121a8')}</div>
+                            <div className="text-[9px] text-yellow-900/70">{t('auto_679d2231')}</div>
                         </div>
                     </div>
                     <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/40 flex items-center justify-center text-yellow-900 active:scale-90">✕</button>

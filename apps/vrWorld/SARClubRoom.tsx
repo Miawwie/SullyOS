@@ -13,6 +13,7 @@ import {sarRoomView,type SARRoomView} from '../../utils/vrWorld/sarClub';
 import {isSARActivityOccupant} from '../../utils/vrWorld/participation';
 import {acknowledgeSARUpdateNotice,hasReadSARUpdateNotice,type SARUpdateNotice} from '../../utils/vrWorld/sarUpdateNotices';
 import {SARUpdateDialogue} from './SARUpdateDialogue';
+import { useLanguage } from '../../context/LanguageContext';
 const FacilityIcons={board:ClipboardText,modules:Cpu,cabinet:Stack,gacha:Gift,water:Fish,garden:PawPrint};
 
 interface Props {
@@ -24,6 +25,7 @@ interface Props {
     onTalkToCaian?:()=>void;onTalkToAiven?:()=>void;onSelectCharacter?:(char:CharacterProfile)=>void;
 }
 export default function SARClubRoom({onOpenGacha,onOpenCabinet,onOpenModuleShop,onOpenFishingMarket,occupants:providedOccupants=[],npcEnabled=false,caianMet=false,labelsHidden=false,roomView,onTalkToCaian,onTalkToAiven,onSelectCharacter}:Props){
+  const { t } = useLanguage();
     const occupants=useMemo(()=>providedOccupants.filter(char=>char.id==='user'||isSARActivityOccupant(char)),[providedOccupants]);
     const viewport=useRef<HTMLDivElement>(null),[size,setSize]=useState({width:0,height:0}),[roster,setRoster]=useState(false);
     const [updateNotice,setUpdateNotice]=useState<SARUpdateNotice|null>(null),pendingNotice=useRef<SARUpdateNotice|null>(null);
@@ -65,14 +67,14 @@ export default function SARClubRoom({onOpenGacha,onOpenCabinet,onOpenModuleShop,
         {updateNotice&&npcEnabled&&<SARUpdateDialogue key={updateNotice} notice={updateNotice} onComplete={()=>finishNotice(true)}/>}
         <div className="sar-room-viewport" ref={viewport}>
             <div className="sar-room-canvas" style={{width:size.width,height:size.height}} data-art-width={SAR_ROOM_SIZE.width} data-art-height={SAR_ROOM_SIZE.height}>
-                <img className="sar-room-background" src={roomArt} alt="SAR 活动室" draggable={false}/>
+                <img className="sar-room-background" src={roomArt} alt={t('auto_e0ae48e1')} draggable={false}/>
                 <HalloweenPumpkins/>
                 {size.width>0&&placed.map(actor=>{
                     const npc=actor.id==='sar-npc-caian'?'caian':actor.id==='sar-npc-aiven'?'aiven':null;
                     const char=npc?undefined:occupants.find(c=>c.id===actor.id),chibi=char?getChibi(char):null;
                     const name=npc==='caian'?'凯恩':npc==='aiven'?'艾文':char?.name||'';
                     return <button key={actor.id} type="button" className={`sar-room-person ${npc?'is-npc':''}`}
-                        aria-label={npc?`与${name}交谈`:`查看 ${name}`} data-actor-id={actor.id} data-zone={actor.zone} data-foot-x={actor.x} data-foot-y={actor.y}
+                        aria-label={npc?t('auto_5660348d').split('{name}').join(String(name)):t('auto_19492005').split('{name}').join(String(name))} data-actor-id={actor.id} data-zone={actor.zone} data-foot-x={actor.x} data-foot-y={actor.y}
                         style={{left:`${actor.x/SAR_ROOM_SIZE.width*100}%`,top:`${actor.y/SAR_ROOM_SIZE.height*100}%`,zIndex:20+Math.round(actor.y/SAR_ROOM_SIZE.height*30)}}
                         onClick={()=>{if(npc==='caian')onTalkToCaian?.();else if(npc==='aiven')onTalkToAiven?.();else if(char&&char.id!=='user')onSelectCharacter?.(char);else setRoster(r=>!r);}}>
                         <span className="sar-room-person__shadow"/>
@@ -86,7 +88,7 @@ export default function SARClubRoom({onOpenGacha,onOpenCabinet,onOpenModuleShop,
                         {npc==='caian'&&!caianMet&&<span className="sar-room-person__quest" aria-hidden="true">!</span>}
                     </button>;
                 })}
-                <nav className="sar-room-hotspots" aria-label="活动室设施">
+                <nav className="sar-room-hotspots" aria-label={t('auto_a03067f3')}>
                     {SAR_ROOM_HOTSPOTS.map(point=>{const Icon=FacilityIcons[point.id];return <button type="button" key={point.id} className={`sar-room-hotspot align-${point.align}`} data-facility={point.id}
                         style={{left:`${point.x/SAR_ROOM_SIZE.width*100}%`,top:`${point.y/SAR_ROOM_SIZE.height*100}%`}}
                         aria-label={point.ariaLabel} onClick={()=>open(point.id)}><i aria-hidden="true"/><span><Icon size={12} weight="duotone"/>{point.label}</span></button>;})}
@@ -94,9 +96,9 @@ export default function SARClubRoom({onOpenGacha,onOpenCabinet,onOpenModuleShop,
             </div>
         </div>
         {occupants.length>0&&<div className="sar-room-roster">
-            <button type="button" aria-expanded={roster} onClick={()=>setRoster(r=>!r)}>在场 {occupants.length} 人{overflow.length>0?` · ${overflow.length} 人候位`:''}</button>
+            <button type="button" aria-expanded={roster} onClick={()=>setRoster(r=>!r)}>在场 {occupants.length} 人{overflow.length>0?t('auto_207c8356').split('{length}').join(String(overflow.length)):''}</button>
             {roster&&<div className="sar-room-roster__list">{occupants.map(char=><button key={char.id} type="button" onClick={()=>{if(char.id!=='user')onSelectCharacter?.(char);}}>
-                <span>{char.name}</span><small>{char.vrState?.sarActivity==='fishing'?'钓鱼区':'活动室'}{overflow.includes(char.id)?' · 候位':''}</small>
+                <span>{char.name}</span><small>{char.vrState?.sarActivity==='fishing'?t('auto_617b72a2'):t('auto_dd55de78')}{overflow.includes(char.id)?t('auto_c7382e28'):''}</small>
             </button>)}</div>}
         </div>}
     </div>;

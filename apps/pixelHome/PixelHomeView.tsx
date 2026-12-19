@@ -25,6 +25,7 @@ import { DB } from '../../utils/db';
 import { trackEvent } from '../../utils/analytics';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import BackButton from '../../components/os/BackButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 // 内置角色的默认像素形象（用户未自定义时使用）
 const PIXEL_CHAR_BASE = ((import.meta as any).env?.BASE_URL ?? '/') + 'pixel-char/';
@@ -42,6 +43,7 @@ interface Props {
 }
 
 const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName, onBack, navigation }) => {
+  const { t } = useLanguage();
   const { addToast, apiConfig, characters, userProfile, remoteVectorConfig } = useOS();
   const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
   const char = characters.find(c => c.id === charId);
@@ -104,7 +106,7 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
         }
       } catch (err) {
         console.error('❌ [PixelHome] Failed to load:', err);
-        addToast?.('加载像素家园失败', 'error');
+        addToast?.(t('auto_cf3e9d42'), 'error');
       } finally { if (!cancelled) setLoading(false); }
     })();
     return () => { cancelled = true; };
@@ -117,17 +119,17 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
         await DB.saveAsset(`pixel_char_user`, JSON.stringify(cfg));
         setPixelUserConfig(cfg);
         setPixelUserSprite(imageUri);
-        addToast?.('你的像素形象已保存', 'success');
+        addToast?.(t('auto_4a402ad3'), 'success');
       } else {
         await DB.saveAsset(`pixel_char_${charId}`, JSON.stringify(cfg));
         setPixelCharConfig(cfg);
         setPixelCharSprite(imageUri);
-        addToast?.(`${charName}的像素形象已保存`, 'success');
+        addToast?.(t('auto_a8a1704b').split('{charName}').join(String(charName)), 'success');
       }
     } catch (err) {
       // 写库失败（多为存储配额不足）如实报错，别让用户以为存上了、下次进来形象又没了
       console.error('❌ [PixelHome] 像素形象保存失败:', err);
-      addToast?.('像素形象保存失败，可能是存储空间不足', 'error');
+      addToast?.(t('auto_512392be'), 'error');
       return;
     }
     setViewMode('map');
@@ -141,13 +143,13 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
    */
   const handleEnterDive = useCallback(() => {
     if (!pixelUserConfig) {
-      addToast?.('先捏一下你自己的像素形象，再一起潜入TA的内心', 'info');
+      addToast?.(t('auto_94cf9e52'), 'info');
       setEditorTarget('user');
       setViewMode('charEditor');
       return;
     }
     if (!pixelCharConfig) {
-      addToast?.(`再给${charName}也捏一个像素形象吧，不然TA会以默认形象出现`, 'info');
+      addToast?.(t('auto_78e25801').split('{charName}').join(String(charName)), 'info');
       setEditorTarget('char');
       setViewMode('charEditor');
       return;
@@ -163,7 +165,7 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
       setLastDiveResult(result);
       const primaryBuff = result.buffs[0];
       if (primaryBuff) {
-        addToast?.(`记忆潜行结束！获得「${primaryBuff.label}」+${primaryBuff.value}`, 'success');
+        addToast?.(t('auto_4dcfd53e').split('{label}').join(String(primaryBuff.label)).split('{value}').join(String(primaryBuff.value)), 'success');
       }
     }
   }, [addToast]);
@@ -183,7 +185,7 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
     const name = charName + '的家';
     const result = await downloadPreset(homeState, assets, name, userName);
     if (result === 'cancelled') return;
-    addToast?.('预设已导出', 'success');
+    addToast?.(t('auto_3270203f'), 'success');
     trackEvent('导出像素家园预设');
   }, [homeState, assets, charName, userName, addToast]);
 
@@ -195,11 +197,11 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
       try {
         parsed = JSON.parse(json);
       } catch {
-        addToast?.('导入失败: 无效的预设文件格式', 'error');
+        addToast?.(t('auto_5eea62ea'), 'error');
         return;
       }
       if (!parsed?.version || !Array.isArray(parsed?.rooms)) {
-        addToast?.('无效的预设文件格式', 'error');
+        addToast?.(t('auto_ffc530ae'), 'error');
         return;
       }
       const presetTitle = typeof parsed.name === 'string' && parsed.name.trim() ? `「${parsed.name.trim()}」` : '';
@@ -215,10 +217,10 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
         await handleRoomUpdate();
         const allAssets = await PixelAssetDB.getAll();
         setAssets(allAssets);
-        addToast?.(`导入成功！${result.roomsImported}个房间，${result.assetsImported}个新资产`, 'success');
+        addToast?.(t('auto_d0d356a4').split('{roomsImported}').join(String(result.roomsImported)).split('{assetsImported}').join(String(result.assetsImported)), 'success');
         trackEvent('导入像素家园预设');
       } else {
-        addToast?.(result.error || '导入失败', 'error');
+        addToast?.(result.error || t('auto_a01a8d53'), 'error');
       }
     } catch (err: any) {
       addToast?.('导入失败: ' + err.message, 'error');
@@ -257,7 +259,7 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
       };
       await PixelLayoutDB.save(updated);
       await handleRoomUpdate();
-      addToast?.('家具已放置', 'success');
+      addToast?.(t('auto_3c1dc7d8'), 'success');
       trackEvent('摆放一件像素家具', { action: 'add' });
     } else if (slotId) {
       // 替换已有家具的素材
@@ -269,7 +271,7 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
         lastUpdatedAt: Date.now(), lastDecoratedBy: 'user' as const,
       });
       await handleRoomUpdate();
-      addToast?.('家具已替换', 'success');
+      addToast?.(t('auto_fc83f664'), 'success');
       trackEvent('摆放一件像素家具', { action: 'replace' });
     }
 
@@ -312,14 +314,14 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
             pendingSlotRef.current = null;
             setViewMode('map');
           }}
-          aria-label={viewMode === 'map' ? '返回角色房间' : '返回像素地图'}
+          aria-label={viewMode === 'map' ? t('auto_9599c797') : t('auto_97fb2979')}
           className="text-slate-500" />
         <span className="font-bold text-slate-800 text-[15px] tracking-wide truncate px-2">
-          {viewMode === 'map' && `${charName} 的记忆宫殿`}
+          {viewMode === 'map' && t('auto_7fdd35ec').split('{charName}').join(String(charName))}
           {viewMode === 'room' && getRoomDisplayName(selectedRoom)}
-          {viewMode === 'generator' && '像素工坊'}
-          {viewMode === 'library' && (pendingSlotRef.current === '__add__' ? '选择要放置的家具' : pendingSlotRef.current ? '选择替换素材' : '仓库 / 工坊')}
-          {viewMode === 'charEditor' && (editorTarget === 'user' ? '捏我自己' : `捏${charName}`)}
+          {viewMode === 'generator' && t('auto_35f6a1c2')}
+          {viewMode === 'library' && (pendingSlotRef.current === '__add__' ? t('auto_99809f46') : pendingSlotRef.current ? t('auto_b169db7b') : t('auto_0857fc65'))}
+          {viewMode === 'charEditor' && (editorTarget === 'user' ? t('auto_0cc6c0f5') : t('auto_75d853b9').split('{charName}').join(String(charName)))}
         </span>
         <div className="w-8" />
       </div>}
@@ -378,13 +380,13 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
       {viewMode === 'map' && (
         <div className="shrink-0 bg-slate-800/90 backdrop-blur-sm border-t border-slate-700/50" style={{ paddingBottom: 'var(--safe-bottom, 0px)' }}>
           <div className="flex items-center justify-around px-4 py-2">
-            <BottomTab label="家园" active onClick={() => setViewMode('map')} />
-            <BottomTab label="🌀潜行" onClick={handleEnterDive} />
-            <BottomTab label="仓库/工坊" onClick={() => { pendingSlotRef.current = null; setViewMode('library'); trackEvent('打开像素资产仓库'); }} />
-            <BottomTab label="导出" onClick={handleExport} />
-            <BottomTab label="捏TA" onClick={() => { setEditorTarget('char'); setViewMode('charEditor'); trackEvent('打开像素捏人器', { target: 'char' }); }} />
-            <BottomTab label="捏我" onClick={() => { setEditorTarget('user'); setViewMode('charEditor'); trackEvent('打开像素捏人器', { target: 'user' }); }} />
-            <BottomTab label="导入" onClick={() => importInputRef.current?.click()} />
+            <BottomTab label={t('auto_dbe00e50')} active onClick={() => setViewMode('map')} />
+            <BottomTab label={t('auto_073a1297')} onClick={handleEnterDive} />
+            <BottomTab label={t('auto_b9153e4c')} onClick={() => { pendingSlotRef.current = null; setViewMode('library'); trackEvent('打开像素资产仓库'); }} />
+            <BottomTab label={t('auto_18889679')} onClick={handleExport} />
+            <BottomTab label={t('auto_7a07824c')} onClick={() => { setEditorTarget('char'); setViewMode('charEditor'); trackEvent('打开像素捏人器', { target: 'char' }); }} />
+            <BottomTab label={t('auto_09a9d0da')} onClick={() => { setEditorTarget('user'); setViewMode('charEditor'); trackEvent('打开像素捏人器', { target: 'user' }); }} />
+            <BottomTab label={t('auto_60e2bcad')} onClick={() => importInputRef.current?.click()} />
           </div>
           <input ref={importInputRef} type="file" accept=".json,.png,application/json,image/png" className="hidden"
             onChange={e => { if (e.target.files?.[0]) { void handleImportFile(e.target.files[0]); e.target.value = ''; } }} />

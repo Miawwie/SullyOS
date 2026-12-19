@@ -29,8 +29,10 @@ import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import Switch from '../components/os/Switch';
 import './worldbookLibrary.css';
 import BackButton from '../components/os/BackButton';
+import { useLanguage } from '../context/LanguageContext';
 
 const WorldbookApp: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp, worldbooks, addWorldbook, updateWorldbook, updateWorldbooks, deleteWorldbook, deleteWorldbooks, addToast } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
 
@@ -67,7 +69,7 @@ const WorldbookApp: React.FC = () => {
                 });
             }
         }
-        if (intent.resourceId && !target) addToast('这条世界书已不存在，请重新设置槽位', 'error');
+        if (intent.resourceId && !target) addToast(t('auto_46dedf73'), 'error');
     });
 
     const [categoryPages, setCategoryPages] = useState<Record<string, number>>({});
@@ -196,7 +198,7 @@ const WorldbookApp: React.FC = () => {
 
     const handleSave = async () => {
         if (!tempTitle.trim()) {
-            addToast('请输入标题', 'error');
+            addToast(t('auto_901722e5'), 'error');
             return;
         }
 
@@ -204,7 +206,7 @@ const WorldbookApp: React.FC = () => {
         const primaryKeywords = splitWorldbookKeywords(tempKeywords);
         const secondaryKeywords = splitWorldbookKeywords(tempSecondaryKeywords);
         if (!tempConstant && primaryKeywords.length === 0) {
-            addToast('关键词触发模式至少需要一个主要关键词', 'error');
+            addToast(t('auto_d485e010'), 'error');
             return;
         }
         const entryConfig = {
@@ -236,7 +238,7 @@ const WorldbookApp: React.FC = () => {
                 ...entryConfig,
                 ...(movedBook ? { group: targetMeta.group, bookDisabled: targetMeta.bookDisabled ?? false } : {}),
             });
-            addToast('已保存 (同步至相关角色)', 'success');
+            addToast(t('auto_abc78c2e'), 'success');
         } else {
             const newBook: Worldbook = {
                 id: `wb-${Date.now()}`,
@@ -258,7 +260,7 @@ const WorldbookApp: React.FC = () => {
                     draft.saving = false;
                     trackEvent('世界书文档导入', { 格式: draft.format, 结果: '失败', 原因: '写入失败' });
                 }
-                addToast('词条保存失败，正文仍在编辑页，可以重试', 'error');
+                addToast(t('auto_8f8268d8'), 'error');
                 return;
             } finally {
                 setSavingEntry(false);
@@ -268,7 +270,7 @@ const WorldbookApp: React.FC = () => {
                 trackEvent('导入世界书文件');
                 if (draft === importingDocument.current) importingDocument.current = null;
             }
-            addToast('新词条已创建', 'success');
+            addToast(t('auto_93b15c8a'), 'success');
         }
         setIsEditing(false);
     };
@@ -291,7 +293,7 @@ const WorldbookApp: React.FC = () => {
                 if (!content.trim()) {
                     importingDocument.current = null;
                     trackEvent('世界书文档导入', { 格式: format, 结果: '失败', 原因: '无正文' });
-                    addToast('这个文件没有可导入的文字', 'error');
+                    addToast(t('auto_f90f8066'), 'error');
                     return;
                 }
                 handleCreate(content);
@@ -299,7 +301,7 @@ const WorldbookApp: React.FC = () => {
                 if (importingDocument.current !== attempt) return;
                 importingDocument.current = null;
                 trackEvent('世界书文档导入', { 格式: format, 结果: '失败', 原因: '读取失败' });
-                addToast(`无法读取 ${format} 文件，请检查文件是否损坏或加密`, 'error');
+                addToast(t('auto_e8d0e1ed').split('{format}').join(String(format)), 'error');
             }
             return;
         }
@@ -311,10 +313,10 @@ const WorldbookApp: React.FC = () => {
             const imported = parseStandardWorldbook(text, category).map(book => ({ ...book, ...targetMeta }));
             for (const book of imported) await addWorldbook(book);
             trackEvent('导入世界书文件');
-            addToast(`已导入 ${imported.length} 条世界书词条`, 'success');
+            addToast(t('auto_4bc89fa2').split('{length}').join(String(imported.length)), 'success');
             setExpandedCategory(category);
         } catch (error: any) {
-            addToast(error?.message || '世界书导入失败', 'error');
+            addToast(error?.message || t('auto_ab7774ba'), 'error');
         }
     };
 
@@ -339,7 +341,7 @@ const WorldbookApp: React.FC = () => {
         });
         if (result === 'cancelled') return;
         const verb = result === 'shared' ? '已调起分享' : '已导出';
-        addToast(`${verb}「${category}」共 ${books.length} 条`, 'success');
+        addToast(t('auto_d55f1ae3').split('{verb}').join(String(verb)).split('{category}').join(String(category)).split('{length}').join(String(books.length)), 'success');
         trackEvent('导出分组为标准世界书', { 格式: '糯米机 v1' });
     };
 
@@ -392,24 +394,24 @@ const WorldbookApp: React.FC = () => {
         try {
             await deleteWorldbooks(ids);
         } catch (error: any) {
-            addToast(error?.message || '删除失败，未更改世界书', 'error');
+            addToast(error?.message || t('auto_944d8d3a'), 'error');
             return;
         } finally { setDeletingBooks(false); }
         leaveSelectionMode();
-        addToast(`已删除 ${ids.length} 条世界书词条`, 'success');
+        addToast(t('auto_bec58cbd').split('{length}').join(String(ids.length)), 'success');
     };
 
     const saveGroup = async () => {
         if (!groupEditor || savingGroup) return;
         const name = groupEditor.name.trim();
-        if (!name) { addToast('请填写世界书名称', 'error'); return; }
+        if (!name) { addToast(t('auto_3f5ccba8'), 'error'); return; }
         if (name !== groupEditor.category && categoryNames.includes(name)) {
-            addToast('已有同名世界书，请换一个名称，避免意外合并', 'error'); return;
+            addToast(t('auto_0df3cd62'), 'error'); return;
         }
         const pkg = catalog.packages.find(item => item.category === groupEditor.category);
         const books = pkg?.books || [];
         if (groupEditor.mode === 'keyword' && books.some(book => !book.key?.length)) {
-            addToast('有词条尚未设置主要关键词，请先补齐；本次未修改', 'error'); return;
+            addToast(t('auto_f28359b7'), 'error'); return;
         }
         const nextOuterGroup = normalizeWorldbookGroup(groupEditor.outerGroup);
         setSavingGroup(true);
@@ -422,8 +424,8 @@ const WorldbookApp: React.FC = () => {
             });
             setExpandedCategory(name);
             setGroupEditor(null);
-            addToast('整本世界书已保存，原有角色挂载保持不变', 'success');
-        } catch (error: any) { addToast(error?.message || '保存失败', 'error'); }
+            addToast(t('auto_a98e2a14'), 'success');
+        } catch (error: any) { addToast(error?.message || t('auto_40525a73'), 'error'); }
         finally { setSavingGroup(false); }
     };
 
@@ -461,15 +463,15 @@ const WorldbookApp: React.FC = () => {
         if (!folderEditor || savingFolder) return;
         const name = folderEditor.name.trim();
         if (!name) {
-            addToast('请填写分组名称', 'error');
+            addToast(t('auto_79c1d3a7'), 'error');
             return;
         }
         if ((folderEditor.mode === 'create' || name !== folderEditor.previousName) && outerGroupNames.includes(name)) {
-            addToast('已有同名分组，请换一个名称', 'error');
+            addToast(t('auto_d786ffb9'), 'error');
             return;
         }
         if (folderEditor.selectedCategories.size === 0) {
-            addToast('请至少勾选一本世界书归入该分组', 'error');
+            addToast(t('auto_9ff11d65'), 'error');
             return;
         }
         const changes = computeWorldbookGroupMembershipChanges(
@@ -485,9 +487,9 @@ const WorldbookApp: React.FC = () => {
             }
             trackEvent('保存世界书分组', { 动作: folderEditor.mode === 'create' ? '新建' : '编辑' });
             setFolderEditor(null);
-            addToast(`已保存分组「${name}」`, 'success');
+            addToast(t('auto_80dd502a').split('{name}').join(String(name)), 'success');
         } catch (error: any) {
-            addToast(error?.message || '分组保存失败', 'error');
+            addToast(error?.message || t('auto_34cbbfd5'), 'error');
         } finally {
             setSavingFolder(false);
         }
@@ -510,9 +512,9 @@ const WorldbookApp: React.FC = () => {
             }
             if (folderEditor?.previousName === groupName) setFolderEditor(null);
             trackEvent('保存世界书分组', { 动作: '解散' });
-            addToast(`已解散分组「${groupName}」`, 'success');
+            addToast(t('auto_5069d055').split('{groupName}').join(String(groupName)), 'success');
         } catch (error: any) {
-            addToast(error?.message || '解散分组失败', 'error');
+            addToast(error?.message || t('auto_abff233f'), 'error');
         } finally {
             setSavingFolder(false);
         }
@@ -533,7 +535,7 @@ const WorldbookApp: React.FC = () => {
             await updateWorldbooks(ids, { bookDisabled: nextBookDisabled });
             trackEvent('切换世界书启用状态', { 范围: '分组', 状态: nextBookDisabled ? '关' : '开' });
         } catch (error: any) {
-            addToast(error?.message || '切换分组状态失败', 'error');
+            addToast(error?.message || t('auto_ca1ac6d1'), 'error');
         } finally {
             setTogglingBusy(false);
         }
@@ -550,7 +552,7 @@ const WorldbookApp: React.FC = () => {
             await updateWorldbooks(ids, { bookDisabled: nextBookDisabled });
             trackEvent('切换世界书启用状态', { 范围: '整本', 状态: nextBookDisabled ? '关' : '开' });
         } catch (error: any) {
-            addToast(error?.message || '切换世界书状态失败', 'error');
+            addToast(error?.message || t('auto_fd687083'), 'error');
         } finally {
             setTogglingBusy(false);
         }
@@ -565,7 +567,7 @@ const WorldbookApp: React.FC = () => {
             await updateWorldbook(book.id, { disable: nextDisable });
             trackEvent('切换世界书启用状态', { 范围: '单条', 状态: nextDisable ? '关' : '开' });
         } catch (error: any) {
-            addToast(error?.message || '切换词条状态失败', 'error');
+            addToast(error?.message || t('auto_d473141f'), 'error');
         } finally {
             setTogglingBusy(false);
         }
@@ -606,7 +608,7 @@ const WorldbookApp: React.FC = () => {
                         <BookOpen size={22} weight="duotone" aria-hidden="true" />
                         <span>
                             <b>{category}</b>
-                            <small>{books.length} 条词条{bookDisabled && ' · 已停用'}</small>
+                            <small>{books.length} 条词条{bookDisabled && t('auto_6e22179a')}</small>
                         </span>
                         <CaretRight size={15} className={isExpanded ? 'rotate-90' : ''} aria-hidden="true" />
                     </button>
@@ -614,7 +616,7 @@ const WorldbookApp: React.FC = () => {
                         type="button"
                         onClick={(event) => handleExportGroup(event, category, books)}
                         className="wb-export"
-                        title="导出该本世界书"
+                        title={t('auto_2fdb6d22')}
                     >
                         <DownloadSimple size={15} weight="bold" />
                     </button>
@@ -623,7 +625,7 @@ const WorldbookApp: React.FC = () => {
                             size="sm"
                             checked={!bookDisabled}
                             disabled={togglingBusy}
-                            aria-label={`启用世界书 ${category}`}
+                            aria-label={t('auto_140b2ac9').split('{category}').join(String(category))}
                             onChange={(_next, event) => void handleTogglePackage(event, pkg)}
                         />
                     )}
@@ -642,16 +644,12 @@ const WorldbookApp: React.FC = () => {
                                 scenesMode: 'keep',
                                 scenes: undefined,
                             })}
-                        >
-                            编辑整本
-                        </button>
+                        >{t('auto_3ffe2fdf')}</button>
                         <button
                             type="button"
                             className="wb-book-command"
                             onClick={() => void requestBulkDelete(books.map(book => book.id), category)}
-                        >
-                            删除整本
-                        </button>
+                        >{t('auto_6d4ec7db')}</button>
                     </div>
                 )}
 
@@ -678,7 +676,7 @@ const WorldbookApp: React.FC = () => {
                                     </div>
                                     <div className="flex flex-wrap gap-1.5 mt-2 pl-3.5">
                                         <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold ${book.disable ? 'bg-slate-200 text-slate-500' : bookDisabled ? 'bg-amber-50 text-amber-600' : 'bg-primary/10 text-primary'}`}>
-                                            {book.disable ? '词条停用' : bookDisabled ? '整本已停用' : (book.constant ?? !(book.key && book.key.length > 0)) ? '常驻' : '关键词'}
+                                            {book.disable ? t('auto_83277c7e') : bookDisabled ? t('auto_a3589e2a') : (book.constant ?? !(book.key && book.key.length > 0)) ? t('auto_08a4dc38') : t('auto_cc1b21e8')}
                                         </span>
                                         <span className="text-[9px] px-2 py-0.5 rounded-full bg-slate-100/80 text-slate-400">
                                             {WORLDBOOK_POSITION_LABELS[book.position ?? 1]}
@@ -687,8 +685,8 @@ const WorldbookApp: React.FC = () => {
                                             const sceneKind = summarizeWorldbookScenes(book.scenes).kind;
                                             if (sceneKind === 'all') return null;
                                             return sceneKind === 'none'
-                                                ? <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-amber-50 text-amber-600">未启用场景</span>
-                                                : <span className="text-[9px] px-2 py-0.5 rounded-full bg-slate-100/80 text-slate-400">限定场景</span>;
+                                                ? <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-amber-50 text-amber-600">{t('auto_6752bf83')}</span>
+                                                : <span className="text-[9px] px-2 py-0.5 rounded-full bg-slate-100/80 text-slate-400">{t('auto_995911b0')}</span>;
                                         })()}
                                     </div>
                                 </div>
@@ -699,7 +697,7 @@ const WorldbookApp: React.FC = () => {
                                             type="button"
                                             onClick={(e) => { e.stopPropagation(); handleEdit(book); }}
                                             className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-primary transition-colors"
-                                            title="编辑"
+                                            title={t('auto_a7f814c0')}
                                         >
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" /></svg>
                                         </button>
@@ -707,7 +705,7 @@ const WorldbookApp: React.FC = () => {
                                             type="button"
                                             onClick={(e) => requestDelete(e, book)}
                                             className="p-1.5 rounded-full hover:bg-red-50 text-slate-300 hover:text-red-500 transition-colors"
-                                            title="删除"
+                                            title={t('auto_3755f56f')}
                                         >
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
                                         </button>
@@ -715,7 +713,7 @@ const WorldbookApp: React.FC = () => {
                                             size="sm"
                                             checked={!book.disable}
                                             disabled={togglingBusy}
-                                            aria-label={`启用词条 ${book.title}`}
+                                            aria-label={t('auto_1c4c88ac').split('{title}').join(String(book.title))}
                                             onChange={(_next, e) => void handleToggleEntry(e, book)}
                                         />
                                     </div>
@@ -726,7 +724,7 @@ const WorldbookApp: React.FC = () => {
                                 <div className="px-4 pb-4 pt-0 animate-fade-in">
                                     <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-200 to-transparent mb-3" />
                                     <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap font-light select-text">
-                                        {book.content || <span className="italic text-slate-400">暂无内容...</span>}
+                                        {book.content || <span className="italic text-slate-400">{t('auto_41dc0b19')}</span>}
                                     </p>
                                 </div>
                             )}
@@ -740,18 +738,14 @@ const WorldbookApp: React.FC = () => {
                                 onClick={() => setCategoryPage(category, currentPage - 1)}
                                 disabled={currentPage <= 1}
                                 className="px-3 py-1.5 rounded-full text-xs font-bold bg-white/80 border border-slate-200/70 text-slate-500 shadow-sm active:scale-95 transition-transform disabled:opacity-40 disabled:active:scale-100"
-                            >
-                                上一页
-                            </button>
+                            >{t('auto_b41561d8')}</button>
                             <span className="text-[11px] font-mono text-slate-400 min-w-[3rem] text-center">{currentPage} / {totalPages}</span>
                             <button
                                 type="button"
                                 onClick={() => setCategoryPage(category, currentPage + 1)}
                                 disabled={currentPage >= totalPages}
                                 className="px-3 py-1.5 rounded-full text-xs font-bold bg-white/80 border border-slate-200/70 text-slate-500 shadow-sm active:scale-95 transition-transform disabled:opacity-40 disabled:active:scale-100"
-                            >
-                                下一页
-                            </button>
+                            >{t('auto_67a246a3')}</button>
                         </div>
                     )}
                 </div>
@@ -765,12 +759,12 @@ const WorldbookApp: React.FC = () => {
             <div className="h-full w-full bg-[#f5f6fa] flex flex-col font-sans animate-fade-in">
                 <div className="bg-white/90 backdrop-blur-xl border-b border-slate-200/70 shrink-0 z-20" style={{ paddingTop: 'var(--chrome-top)' }}>
                     <div className="h-16 max-w-2xl mx-auto w-full flex items-center justify-between px-5">
-                        <button disabled={savingEntry} onClick={() => { abandonDocument(); setIsEditing(false); }} className="px-3 py-2 -ml-3 rounded-xl text-slate-500 font-semibold text-sm hover:bg-slate-100 active:scale-95 transition-all">取消</button>
+                        <button disabled={savingEntry} onClick={() => { abandonDocument(); setIsEditing(false); }} className="px-3 py-2 -ml-3 rounded-xl text-slate-500 font-semibold text-sm hover:bg-slate-100 active:scale-95 transition-all">{t('cancel')}</button>
                         <div className="text-center">
                             <div className="text-[10px] font-bold tracking-[0.16em] text-primary/70 uppercase">Worldbook</div>
-                            <div className="text-sm font-bold text-slate-800 mt-0.5">{editingBook ? '编辑词条' : '新建词条'}</div>
+                            <div className="text-sm font-bold text-slate-800 mt-0.5">{editingBook ? t('auto_0d55bad7') : t('auto_d4dfcf7c')}</div>
                         </div>
-                        <button disabled={savingEntry} onClick={handleSave} className="px-4 py-2 -mr-1 bg-primary text-white rounded-xl text-xs font-bold shadow-sm shadow-primary/20 active:scale-95 transition-all hover:bg-primary/90">{savingEntry ? '保存中…' : '保存'}</button>
+                        <button disabled={savingEntry} onClick={handleSave} className="px-4 py-2 -mr-1 bg-primary text-white rounded-xl text-xs font-bold shadow-sm shadow-primary/20 active:scale-95 transition-all hover:bg-primary/90">{savingEntry ? t('auto_6644f061') : t('save')}</button>
                     </div>
                 </div>
 
@@ -778,24 +772,24 @@ const WorldbookApp: React.FC = () => {
                     <div className="w-full max-w-2xl mx-auto px-5 py-5 pb-10 space-y-4">
                         <div className="bg-white rounded-[1.5rem] border border-slate-200/70 p-5 shadow-sm shadow-slate-200/40 space-y-4">
                             <div>
-                                <div className="text-[11px] font-bold tracking-[0.14em] text-primary uppercase">基础信息</div>
-                                <p className="text-[10px] text-slate-400 mt-1">用于识别、整理和挂载这条世界书词条。</p>
+                                <div className="text-[11px] font-bold tracking-[0.14em] text-primary uppercase">{t('auto_41654e02')}</div>
+                                <p className="text-[10px] text-slate-400 mt-1">{t('auto_0b163c7f')}</p>
                             </div>
                             <div>
-                                <label className="text-xs font-bold text-slate-500 mb-2 block">标题</label>
+                                <label className="text-xs font-bold text-slate-500 mb-2 block">{t('auto_748d7dc7')}</label>
                                 <input
                                     value={tempTitle}
                                     onChange={e => setTempTitle(e.target.value)}
-                                    placeholder="例如: 魔法体系、公司背景..."
+                                    placeholder={t('auto_ee5d3f8b')}
                                     className="w-full text-base font-bold text-slate-800 bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:bg-white focus:border-primary/60 focus:ring-4 focus:ring-primary/10 transition-all"
                                 />
                             </div>
                             <div>
-                                <label className="text-xs font-bold text-slate-500 mb-2 block">所属世界书</label>
+                                <label className="text-xs font-bold text-slate-500 mb-2 block">{t('auto_206d3dbd')}</label>
                                 <input
                                     value={tempCategory}
                                     onChange={e => setTempCategory(e.target.value)}
-                                    placeholder="例如: 赛博世界观、人物设定..."
+                                    placeholder={t('auto_8fa55bca')}
                                     className="w-full text-sm text-slate-700 bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:bg-white focus:border-primary/60 focus:ring-4 focus:ring-primary/10 transition-all"
                                 />
                                 {categoryNames.length > 0 && (
@@ -830,17 +824,17 @@ const WorldbookApp: React.FC = () => {
                                         )}
                                     </div>
                                 )}
-                                <p className="text-[10px] text-slate-400 mt-1.5 px-1">填相同书名的词条会归进同一本世界书；输入文字可过滤上方候选。</p>
+                                <p className="text-[10px] text-slate-400 mt-1.5 px-1">{t('auto_fa48d27b')}</p>
                             </div>
                         </div>
 
                         <div className="bg-white rounded-[1.5rem] border border-slate-200/70 p-5 shadow-sm shadow-slate-200/40 space-y-5">
                             <div className="flex items-center justify-between gap-4">
                                 <div>
-                                    <div className="text-xs font-bold text-slate-700">启用词条</div>
-                                    <p className="text-[10px] text-slate-400 mt-1">关闭后保留内容，但不会注入提示词。</p>
+                                    <div className="text-xs font-bold text-slate-700">{t('auto_9aff7a25')}</div>
+                                    <p className="text-[10px] text-slate-400 mt-1">{t('auto_5040b10a')}</p>
                                 </div>
-                                <Switch checked={tempEnabled} onChange={setTempEnabled} aria-label="启用词条" />
+                                <Switch checked={tempEnabled} onChange={setTempEnabled} aria-label={t('auto_9aff7a25')} />
                             </div>
 
                             <div className="border-t border-slate-100 pt-4">
@@ -848,68 +842,64 @@ const WorldbookApp: React.FC = () => {
                             </div>
 
                             <div className="border-t border-slate-100 pt-4">
-                                <label className="text-[11px] font-bold text-slate-400 uppercase mb-2 block tracking-[0.12em]">触发方式</label>
+                                <label className="text-[11px] font-bold text-slate-400 uppercase mb-2 block tracking-[0.12em]">{t('auto_f67f1852')}</label>
                                 <div className="flex items-center justify-between gap-4 py-2">
                                     <div>
-                                        <div className="text-sm font-semibold text-slate-700">启用关键词触发</div>
-                                        <p className="mt-1 text-[10px] text-slate-400">关闭后改为常驻，已填关键词会保留。</p>
+                                        <div className="text-sm font-semibold text-slate-700">{t('auto_2e1181cb')}</div>
+                                        <p className="mt-1 text-[10px] text-slate-400">{t('auto_018a4577')}</p>
                                     </div>
-                                    <Switch checked={!tempConstant} onChange={next => setTempConstant(!next)} aria-label="启用关键词触发" />
+                                    <Switch checked={!tempConstant} onChange={next => setTempConstant(!next)} aria-label={t('auto_2e1181cb')} />
                                 </div>
                                 <p className={`text-[10px] leading-relaxed mt-1 ${tempConstant ? 'text-slate-400' : 'text-primary'}`}>
                                     {tempConstant
-                                        ? '已关闭：不检查关键词，这条词条会始终生效。'
-                                        : '已打开：只有主要关键词命中时才生效；未填写关键词将无法保存。'}
+                                        ? t('auto_48e64709')
+                                        : t('auto_6a40ff6f')}
                                 </p>
                             </div>
 
                             {!tempConstant && (
                                 <div className="space-y-4 animate-fade-in">
                                     <div>
-                                        <label className="text-xs font-bold text-slate-400 mb-2 block">主要关键词</label>
+                                        <label className="text-xs font-bold text-slate-400 mb-2 block">{t('auto_8ad64c89')}</label>
                                         <input
                                             value={tempKeywords}
                                             onChange={e => setTempKeywords(e.target.value)}
-                                            placeholder="多个关键词用逗号或换行分隔"
+                                            placeholder={t('auto_d19233bc')}
                                             className="w-full text-sm text-slate-700 bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:bg-white focus:border-primary/60 focus:ring-4 focus:ring-primary/10 transition-all"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-slate-400 mb-2 block">辅助关键词（可选）</label>
+                                        <label className="text-xs font-bold text-slate-400 mb-2 block">{t('auto_d5965445')}</label>
                                         <input
                                             value={tempSecondaryKeywords}
                                             onChange={e => setTempSecondaryKeywords(e.target.value)}
-                                            placeholder="用于进一步限制触发条件"
+                                            placeholder={t('auto_0a290bab')}
                                             className="w-full text-sm text-slate-700 bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:bg-white focus:border-primary/60 focus:ring-4 focus:ring-primary/10 transition-all"
                                         />
                                     </div>
                                     {splitWorldbookKeywords(tempSecondaryKeywords).length > 0 && (
                                         <div>
-                                            <label className="text-xs font-bold text-slate-400 mb-2 block">辅助关键词条件</label>
+                                            <label className="text-xs font-bold text-slate-400 mb-2 block">{t('auto_9b0703bf')}</label>
                                             <select
                                                 value={tempSelectiveLogic}
                                                 onChange={e => setTempSelectiveLogic(Number(e.target.value) as WorldbookSelectiveLogic)}
                                                 className="w-full text-sm text-slate-700 bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:bg-white focus:border-primary/60 focus:ring-4 focus:ring-primary/10 transition-all"
                                             >
-                                                <option value={0}>至少匹配一个</option>
-                                                <option value={3}>全部匹配</option>
-                                                <option value={2}>全部不能匹配</option>
-                                                <option value={1}>不能全部匹配</option>
+                                                <option value={0}>{t('auto_9cc1604b')}</option>
+                                                <option value={3}>{t('auto_b44217b3')}</option>
+                                                <option value={2}>{t('auto_fa96cb88')}</option>
+                                                <option value={1}>{t('auto_dbb83a38')}</option>
                                             </select>
                                         </div>
                                     )}
                                     <div className="grid grid-cols-2 gap-3">
-                                        <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
-                                            区分大小写
-                                            <Switch size="sm" checked={tempCaseSensitive} onChange={setTempCaseSensitive} aria-label="区分大小写" />
+                                        <div className="flex items-center justify-between gap-2 text-xs text-slate-600">{t('auto_e6f5345b')}<Switch size="sm" checked={tempCaseSensitive} onChange={setTempCaseSensitive} aria-label={t('auto_e6f5345b')} />
                                         </div>
-                                        <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
-                                            完整词匹配
-                                            <Switch size="sm" checked={tempWholeWords} onChange={setTempWholeWords} aria-label="完整词匹配" />
+                                        <div className="flex items-center justify-between gap-2 text-xs text-slate-600">{t('auto_240d02c1')}<Switch size="sm" checked={tempWholeWords} onChange={setTempWholeWords} aria-label={t('auto_240d02c1')} />
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-slate-400 mb-2 block">扫描最近消息数</label>
+                                        <label className="text-xs font-bold text-slate-400 mb-2 block">{t('auto_d22014b3')}</label>
                                         <input
                                             type="number"
                                             min={0}
@@ -924,11 +914,11 @@ const WorldbookApp: React.FC = () => {
 
                         <div className="bg-white rounded-[1.5rem] border border-slate-200/70 p-5 shadow-sm shadow-slate-200/40 space-y-4">
                             <div>
-                                <div className="text-[11px] font-bold tracking-[0.14em] text-primary uppercase">注入设置</div>
-                                <p className="text-[10px] text-slate-400 mt-1">控制词条在提示词中的位置和优先级。</p>
+                                <div className="text-[11px] font-bold tracking-[0.14em] text-primary uppercase">{t('auto_90928264')}</div>
+                                <p className="text-[10px] text-slate-400 mt-1">{t('auto_1874fbc9')}</p>
                             </div>
                             <div>
-                                <label className="text-xs font-bold text-slate-500 mb-2 block">注入位置</label>
+                                <label className="text-xs font-bold text-slate-500 mb-2 block">{t('auto_7649917f')}</label>
                                 <select
                                     value={tempPosition}
                                     onChange={e => {
@@ -940,7 +930,7 @@ const WorldbookApp: React.FC = () => {
                                 >
                                     {(Object.entries(WORLDBOOK_POSITION_LABELS) as [string, string][]).map(([value, label]) => (
                                         <option key={value} value={value}>
-                                            {label}{value === '1' ? '（默认 · 旧版位置）' : ''}
+                                            {label}{value === '1' ? t('auto_be45aad6') : ''}
                                         </option>
                                     ))}
                                 </select>
@@ -952,7 +942,7 @@ const WorldbookApp: React.FC = () => {
                             {tempPosition === 4 && (
                                 <div className="grid grid-cols-2 gap-3 animate-fade-in">
                                     <div>
-                                        <label className="text-xs font-bold text-slate-400 mb-2 block">消息深度</label>
+                                        <label className="text-xs font-bold text-slate-400 mb-2 block">{t('auto_adb89a99')}</label>
                                         <input
                                             type="number"
                                             min={0}
@@ -960,10 +950,10 @@ const WorldbookApp: React.FC = () => {
                                             onChange={e => setTempDepth(Number(e.target.value))}
                                             className="w-full text-sm text-slate-700 bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:bg-white focus:border-primary/60 focus:ring-4 focus:ring-primary/10 transition-all"
                                         />
-                                        <p className="text-[10px] text-slate-400 mt-1 px-1">0 最靠近最新消息，数字越大越往前。</p>
+                                        <p className="text-[10px] text-slate-400 mt-1 px-1">{t('auto_450f6afc')}</p>
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-slate-400 mb-2 block">消息角色</label>
+                                        <label className="text-xs font-bold text-slate-400 mb-2 block">{t('auto_669e74ed')}</label>
                                         <select
                                             value={tempRole}
                                             onChange={e => setTempRole(Number(e.target.value) as WorldbookDepthRole)}
@@ -979,7 +969,7 @@ const WorldbookApp: React.FC = () => {
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="text-xs font-bold text-slate-400 mb-2 block">插入顺序</label>
+                                    <label className="text-xs font-bold text-slate-400 mb-2 block">{t('auto_116f2e34')}</label>
                                     <input
                                         type="number"
                                         value={tempOrder}
@@ -988,9 +978,7 @@ const WorldbookApp: React.FC = () => {
                                     />
                                 </div>
                                 <div>
-                                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-400 mb-2">
-                                        启用随机概率
-                                        <Switch size="sm" checked={tempUseProbability} onChange={setTempUseProbability} aria-label="启用随机概率" />
+                                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-400 mb-2">{t('auto_a0b99ad9')}<Switch size="sm" checked={tempUseProbability} onChange={setTempUseProbability} aria-label={t('auto_a0b99ad9')} />
                                     </div>
                                     <input
                                         type="number"
@@ -1004,18 +992,16 @@ const WorldbookApp: React.FC = () => {
                                 </div>
                             </div>
                             <div className="rounded-xl border border-primary/20 bg-primary/10 px-4 py-3 text-[10px] leading-relaxed text-primary">
-                                <span className="font-bold">「启用随机概率」关闭不代表词条没有激活。</span>
-                                关闭时会跳过随机判定：只要词条与所属世界书已启用且满足常驻／关键词条件，就会按 100% 通过；打开后，才会在条件满足时按上方百分比再次随机判断。
-                            </div>
+                                <span className="font-bold">{t('auto_eb54731d')}</span>{t('auto_baaec82f')}</div>
                         </div>
 
                         <div className="bg-white rounded-[1.5rem] border border-slate-200/70 p-5 shadow-sm shadow-slate-200/40">
-                            <div className="text-[11px] font-bold tracking-[0.14em] text-primary uppercase">设定内容</div>
-                            <p className="text-[10px] text-slate-400 mt-1 mb-3">支持 Markdown；这里只填写实际需要注入模型的内容。</p>
+                            <div className="text-[11px] font-bold tracking-[0.14em] text-primary uppercase">{t('auto_962c7335')}</div>
+                            <p className="text-[10px] text-slate-400 mt-1 mb-3">{t('auto_5fb798cd')}</p>
                             <textarea
                                 value={tempContent}
                                 onChange={e => setTempContent(e.target.value)}
-                                placeholder="在此输入详细的设定内容，支持 Markdown 格式..."
+                                placeholder={t('auto_6451e8a3')}
                                 className="w-full h-80 bg-slate-50/80 border border-slate-200 rounded-2xl p-4 text-sm text-slate-700 leading-relaxed resize-none outline-none focus:bg-white focus:border-primary/60 focus:ring-4 focus:ring-primary/10 transition-all font-mono"
                             />
                         </div>
@@ -1029,13 +1015,11 @@ const WorldbookApp: React.FC = () => {
     const hasBooks = catalog.packages.length > 0;
     const libraryActions = (
         <div className="wb-actions">
-            <button type="button" className="wb-action wb-primary" title="新建词条" onClick={() => { abandonDocument(); handleCreate(); }}>
-                <Plus size={18} weight="bold" /> 新建词条
-            </button>
-            <button type="button" className="wb-action wb-secondary" title="导入世界书或文档正文"
+            <button type="button" className="wb-action wb-primary" title={t('auto_d4dfcf7c')} onClick={() => { abandonDocument(); handleCreate(); }}>
+                <Plus size={18} weight="bold" />{' '}{t('auto_d4dfcf7c')}</button>
+            <button type="button" className="wb-action wb-secondary" title={t('auto_a964324c')}
                 onClick={() => { setShowImportConfirm(true); trackEvent('打开导入世界书弹窗'); }}>
-                <UploadSimple size={18} /> 导入世界书
-            </button>
+                <UploadSimple size={18} />{' '}{t('auto_0270837c')}</button>
         </div>
     );
     return (
@@ -1045,7 +1029,7 @@ const WorldbookApp: React.FC = () => {
             <header className="wb-nav" style={{ paddingTop: 'var(--chrome-top)' }}>
                 <div className="wb-width wb-nav-inner">
                     <BackButton onClick={closeApp} className="wb-back" />
-                    <h1>世界书</h1>
+                    <h1>{t('auto_fb67f57f')}</h1>
                 </div>
             </header>
 
@@ -1059,7 +1043,7 @@ const WorldbookApp: React.FC = () => {
                         <span className={`w-5 h-5 rounded-md border flex items-center justify-center ${selectedBookIds.size === worldbooks.length ? 'bg-primary border-primary text-white' : 'bg-white border-slate-300 text-transparent'}`}>
                             <Check size={13} weight="bold" />
                         </span>
-                        {selectedBookIds.size === worldbooks.length ? '取消全选' : '全选'}
+                        {selectedBookIds.size === worldbooks.length ? t('auto_78fe5b03') : t('auto_3e44b2a9')}
                     </button>
                     <span className="text-[11px] text-slate-400">已选 {selectedBookIds.size} / {worldbooks.length}</span>
                     <button
@@ -1068,8 +1052,7 @@ const WorldbookApp: React.FC = () => {
                         disabled={selectedBookIds.size === 0}
                         className="ml-auto px-3 py-1.5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-red-200 active:scale-95 transition-all disabled:opacity-40 disabled:shadow-none"
                     >
-                        <Trash size={14} weight="bold" /> 删除
-                    </button>
+                        <Trash size={14} weight="bold" />{' '}{t('auto_3755f56f')}</button>
                 </div>
             )}
 
@@ -1077,39 +1060,38 @@ const WorldbookApp: React.FC = () => {
               <div className="wb-width wb-content">
                 {hasBooks ? (
                     <div className="wb-intro">
-                        <h2 className="wb-title">我的书库</h2>
+                        <h2 className="wb-title">{t('auto_b273b302')}</h2>
                         <p className="wb-count">{catalog.packages.length} 本世界书 · {worldbooks.length} 条词条</p>
                         {libraryActions}
                     </div>
                 ) : (
                     <section className="wb-empty">
                         <Books size={72} weight="duotone" aria-hidden="true" />
-                        <h2 className="wb-title">还没有世界书</h2>
-                        <p>把地点、人物关系或世界规则写成词条，挂载到角色后，TA 就能在对话中用上这些设定。</p>
+                        <h2 className="wb-title">{t('auto_c44ecf0e')}</h2>
+                        <p>{t('auto_2ce25f2e')}</p>
                         {libraryActions}
                     </section>
                 )}
                 <details className="wb-help">
-                    <summary><Info size={18} aria-hidden="true" />使用说明<CaretRight size={16} aria-hidden="true" /></summary>
+                    <summary><Info size={18} aria-hidden="true" />{t('auto_15683f6c')}<CaretRight size={16} aria-hidden="true" /></summary>
                     <div>
-                        <p><strong>挂载到角色</strong>在「神经链接」的角色编辑页打开「扩展设定」，挂载整本书或单条词条。世界书按条件提供补充设定，与角色记忆独立。</p>
-                        <p><strong>按组管理</strong>有书后可用「分组」归类，一次启停整组，也可以单独开关一本书。</p>
-                        <p><strong>随机概率</strong>关闭「启用随机概率」时，满足其他条件的词条会按 100% 通过。</p>
+                        <p><strong>{t('auto_1328ed36')}</strong>{t('auto_9c40ac36')}</p>
+                        <p><strong>{t('auto_fff6601e')}</strong>{t('auto_4eb73e3c')}</p>
+                        <p><strong>{t('auto_22c78125')}</strong>{t('auto_861cde78')}</p>
                     </div>
                 </details>
                 {hasBooks && (
                     <div className="wb-list-heading">
-                        <h3>书目</h3>
+                        <h3>{t('auto_ed264e63')}</h3>
                         <div className="wb-tools">
                             {!isSelecting && (
                                 <button
                                     type="button"
                                     onClick={openCreateFolderModal}
                                     className="wb-tool"
-                                    title="新建分组归类多本世界书"
+                                    title={t('auto_2cc953e6')}
                                 >
-                                    <FolderSimplePlus size={17} /> 分组
-                                </button>
+                                    <FolderSimplePlus size={17} />{' '}{t('auto_97d8a6c0')}</button>
                             )}
                             <button
                                 type="button"
@@ -1121,10 +1103,10 @@ const WorldbookApp: React.FC = () => {
                                 }}
                                 className="wb-tool"
                                 aria-pressed={isSelecting}
-                                title={isSelecting ? '退出批量管理' : '批量管理世界书'}
+                                title={isSelecting ? t('auto_48c40e47') : t('auto_df279da7')}
                             >
                                 {isSelecting ? <X size={15} weight="bold" /> : <ListChecks size={17} />}
-                                {isSelecting ? '取消' : '管理'}
+                                {isSelecting ? t('cancel') : t('auto_4989b5cf')}
                             </button>
                         </div>
                     </div>
@@ -1157,21 +1139,17 @@ const WorldbookApp: React.FC = () => {
                                                     type="button"
                                                     onClick={() => openEditFolderModal(section.name)}
                                                     className="wb-book-command"
-                                                >
-                                                    编辑分组
-                                                </button>
+                                                >{t('auto_24e6cf22')}</button>
                                                 <button
                                                     type="button"
                                                     data-dissolve-group={section.name}
                                                     onClick={(e) => void handleDissolveGroup(e, section.name, section.packages.length)}
                                                     className="wb-book-command"
-                                                >
-                                                    解散
-                                                </button>
+                                                >{t('auto_e00568e8')}</button>
                                                 <Switch
                                                     checked={section.anyEnabled}
                                                     disabled={togglingBusy}
-                                                    aria-label={`启用分组 ${section.name}`}
+                                                    aria-label={t('auto_0f7e7c41').split('{name}').join(String(section.name))}
                                                     onChange={(_next, e) => void handleToggleOuterGroup(e, section.packages, section.anyEnabled)}
                                                 />
                                             </div>
@@ -1194,7 +1172,7 @@ const WorldbookApp: React.FC = () => {
             {/* Import Notice Modal */}
             <Modal
                 isOpen={showImportConfirm}
-                title="导入世界书"
+                title={t('auto_0270837c')}
                 onClose={() => setShowImportConfirm(false)}
                 footer={
                     <div className="flex gap-3 w-full">
@@ -1202,16 +1180,12 @@ const WorldbookApp: React.FC = () => {
                             type="button"
                             onClick={() => setShowImportConfirm(false)}
                             className="flex-1 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl active:scale-95 transition-transform"
-                        >
-                            取消
-                        </button>
+                        >{t('cancel')}</button>
                         <button
                             type="button"
                             onClick={confirmImport}
                             className="flex-1 py-3 bg-primary text-white font-bold rounded-2xl shadow-lg shadow-primary/20 active:scale-95 transition-transform hover:bg-primary/90"
-                        >
-                            选择文件
-                        </button>
+                        >{t('auto_21a6f5a8')}</button>
                     </div>
                 }
             >
@@ -1219,18 +1193,16 @@ const WorldbookApp: React.FC = () => {
                     <div className="w-14 h-14 bg-amber-50 rounded-full flex items-center justify-center text-amber-500 ring-8 ring-amber-50/50">
                         <WarningCircle size={28} weight="fill" />
                     </div>
-                    <p className="text-center leading-6">
-                        请注意，如果导入的不是您的作品，请确定该世界书的作者允许该世界书用于免费小手机。
-                    </p>
-                    <p className="text-xs leading-5">糯米机或酒馆的世界书 JSON、糯米机世界书分享图会按原文件导入词条。</p>
-                    <p className="text-xs leading-5">TXT、DOCX 每个文件读入一条正文。请在编辑页填写标题，设置所属世界书和触发规则后保存。</p>
+                    <p className="text-center leading-6">{t('auto_2b74a8ac')}</p>
+                    <p className="text-xs leading-5">{t('auto_84670d0a')}</p>
+                    <p className="text-xs leading-5">{t('auto_ee297fdb')}</p>
                 </div>
             </Modal>
 
             {/* 新建 / 编辑外层分组 Modal */}
             <Modal
                 isOpen={!!folderEditor}
-                title={folderEditor?.mode === 'edit' ? '编辑世界书分组' : '新建世界书分组'}
+                title={folderEditor?.mode === 'edit' ? t('auto_40eb60ac') : t('auto_9c21e4c4')}
                 onClose={() => { if (!savingFolder) setFolderEditor(null); }}
                 footer={
                     <div className="flex gap-3 w-full">
@@ -1239,16 +1211,14 @@ const WorldbookApp: React.FC = () => {
                             disabled={savingFolder}
                             onClick={() => setFolderEditor(null)}
                             className="flex-1 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl active:scale-95 transition-transform disabled:opacity-50"
-                        >
-                            取消
-                        </button>
+                        >{t('cancel')}</button>
                         <button
                             type="button"
                             disabled={savingFolder}
                             onClick={() => void saveFolder()}
                             className="flex-1 py-3 rounded-2xl bg-primary text-white font-bold shadow-lg shadow-primary/20 active:scale-95 transition-transform disabled:opacity-50"
                         >
-                            {savingFolder ? '保存中…' : '保存分组'}
+                            {savingFolder ? t('auto_6644f061') : t('auto_93a23c52')}
                         </button>
                     </div>
                 }
@@ -1256,18 +1226,18 @@ const WorldbookApp: React.FC = () => {
                 {folderEditor && (
                     <div className="space-y-4 text-sm text-slate-600">
                         <label className="block">
-                            <span className="text-xs font-bold text-slate-500">分组名称</span>
+                            <span className="text-xs font-bold text-slate-500">{t('auto_65731c12')}</span>
                             <input
-                                aria-label="外层分组名称"
+                                aria-label={t('auto_6eb8cb68')}
                                 value={folderEditor.name}
                                 onChange={event => setFolderEditor({ ...folderEditor, name: event.target.value })}
-                                placeholder="例如：现代日常、奇幻跑团…"
+                                placeholder={t('auto_73b2f7f0')}
                                 className="mt-2 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-primary/60"
                             />
                         </label>
                         <div>
                             <div className="flex items-center justify-between mb-2">
-                                <span className="text-xs font-bold text-slate-500">勾选归入本组的世界书</span>
+                                <span className="text-xs font-bold text-slate-500">{t('auto_b44526c7')}</span>
                                 <span className="text-[11px] text-slate-400">已选 {folderEditor.selectedCategories.size} 本</span>
                             </div>
                             <div className="max-h-60 overflow-y-auto rounded-2xl border border-slate-200/80 divide-y divide-slate-100 bg-slate-50/50">
@@ -1288,7 +1258,7 @@ const WorldbookApp: React.FC = () => {
                                             <span className="min-w-0 flex-1">
                                                 <span className="block text-xs font-bold text-slate-700 truncate">{pkg.category}</span>
                                                 <span className="block text-[10px] text-slate-400">
-                                                    {pkg.books.length} 条词条{inOtherGroup ? ` · 当前在「${pkg.group}」` : ''}
+                                                    {pkg.books.length} 条词条{inOtherGroup ? t('auto_3ab761ab').split('{group}').join(String(pkg.group)) : ''}
                                                 </span>
                                             </span>
                                         </button>
@@ -1296,9 +1266,7 @@ const WorldbookApp: React.FC = () => {
                                 })}
                             </div>
                         </div>
-                        <p className="text-xs leading-relaxed text-slate-400">
-                            分组用于把多本世界书归在一起一键全开或全关，组内也可以单独调整某一本世界书。取消勾选或解散分组只会退回「未分组」，不会删除任何内容。
-                        </p>
+                        <p className="text-xs leading-relaxed text-slate-400">{t('auto_8e1d8317')}</p>
                     </div>
                 )}
             </Modal>
@@ -1306,7 +1274,7 @@ const WorldbookApp: React.FC = () => {
             {/* 编辑整本世界书 Modal */}
             <Modal
                 isOpen={!!groupEditor}
-                title="编辑整本世界书"
+                title={t('auto_0e8e9a65')}
                 onClose={() => { if (!savingGroup) setGroupEditor(null); }}
                 footer={
                     <button
@@ -1315,29 +1283,25 @@ const WorldbookApp: React.FC = () => {
                         onClick={() => void saveGroup()}
                         className="w-full py-3 rounded-2xl bg-primary text-white font-bold disabled:opacity-50"
                     >
-                        {savingGroup ? '保存中…' : '保存整本'}
+                        {savingGroup ? t('auto_6644f061') : t('auto_cbdf3e45')}
                     </button>
                 }
             >
                 {groupEditor && (
                     <div className="space-y-4 text-sm text-slate-600">
-                        <label className="block">
-                            世界书名称
-                            <input
-                                aria-label="世界书名称"
+                        <label className="block">{t('auto_37087321')}<input
+                                aria-label={t('auto_37087321')}
                                 value={groupEditor.name}
                                 onChange={event => setGroupEditor({ ...groupEditor, name: event.target.value })}
                                 className="mt-2 w-full rounded-xl border border-slate-200 p-3"
                             />
                         </label>
                         <div>
-                            <label className="block">
-                                所属分组（可选）
-                                <input
-                                    aria-label="所属分组"
+                            <label className="block">{t('auto_c8f8c30c')}<input
+                                    aria-label={t('auto_7dbb06c2')}
                                     value={groupEditor.outerGroup}
                                     onChange={event => setGroupEditor({ ...groupEditor, outerGroup: event.target.value })}
-                                    placeholder="留空则归入未分组"
+                                    placeholder={t('auto_abeb9eae')}
                                     className="mt-2 w-full rounded-xl border border-slate-200 p-3"
                                 />
                             </label>
@@ -1358,40 +1322,34 @@ const WorldbookApp: React.FC = () => {
                                             type="button"
                                             onClick={() => setGroupEditor({ ...groupEditor, outerGroup: '' })}
                                             className="text-[11px] px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-400 hover:text-slate-600"
-                                        >
-                                            移出分组
-                                        </button>
+                                        >{t('auto_b915aa06')}</button>
                                     )}
                                 </div>
                             )}
                         </div>
-                        <label className="block">
-                            整本触发方式
-                            <select
-                                aria-label="整本触发方式"
+                        <label className="block">{t('auto_2072ff83')}<select
+                                aria-label={t('auto_2072ff83')}
                                 value={groupEditor.mode}
                                 onChange={event => setGroupEditor({ ...groupEditor, mode: event.target.value as 'keep' | 'constant' | 'keyword' })}
                                 className="mt-2 w-full rounded-xl border border-slate-200 p-3"
                             >
-                                <option value="keep">保持各词条原设置</option>
-                                <option value="constant">全部常驻</option>
-                                <option value="keyword">全部关键词触发</option>
+                                <option value="keep">{t('auto_9ce5bb0c')}</option>
+                                <option value="constant">{t('auto_864a8571')}</option>
+                                <option value="keyword">{t('auto_6a34883f')}</option>
                             </select>
                         </label>
-                        <label className="block">
-                            整本启用场景
-                            <select
-                                aria-label="整本启用场景"
+                        <label className="block">{t('auto_dc5ca86c')}<select
+                                aria-label={t('auto_dc5ca86c')}
                                 value={groupEditor.scenesMode}
                                 onChange={event => setGroupEditor({ ...groupEditor, scenesMode: event.target.value as 'keep' | 'set' })}
                                 className="mt-2 w-full rounded-xl border border-slate-200 p-3"
                             >
-                                <option value="keep">保持各条原设置</option>
-                                <option value="set">统一设为…</option>
+                                <option value="keep">{t('auto_64c0a2a3')}</option>
+                                <option value="set">{t('auto_146a4aab')}</option>
                             </select>
                         </label>
                         {groupEditor.scenesMode === 'set' && (
-                            <WorldbookSceneEditor label="统一设为" value={groupEditor.scenes} onChange={scenes => setGroupEditor({ ...groupEditor, scenes })} />
+                            <WorldbookSceneEditor label={t('auto_c09d9c5e')} value={groupEditor.scenes} onChange={scenes => setGroupEditor({ ...groupEditor, scenes })} />
                         )}
                         <p className="text-xs leading-relaxed text-slate-400">
                             修改本书全部 {catalog.packages.find(item => item.category === groupEditor.category)?.books.length || 0} 条词条，并同步到已经挂载它们的角色。保留原有词条、关键词和挂载关系；不会给其他角色新增挂载。停用的词条仍保持停用。

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { callLuckinTool } from '../../utils/luckinMcpClient';
 import { luckinItemEmoji } from '../../utils/luckinEmoji';
 import PayQr from '../luckin/PayQr';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 瑞幸结账卡 (聊天点单模式的终点)
@@ -61,6 +62,7 @@ const LuckinCheckoutCard: React.FC<{
     preview: any;         // previewOrder 返回
     loc?: { longitude?: number; latitude?: number };
 }> = ({ deptId, args, preview: initialPreview, loc }) => {
+  const { t } = useLanguage();
     const [lines, setLines] = useState<Line[]>(() => buildLines(args, initialPreview));
     const [preview, setPreview] = useState<any>(initialPreview);
     const [calcing, setCalcing] = useState(false);
@@ -126,8 +128,8 @@ const LuckinCheckoutCard: React.FC<{
             <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-[#0B1F3A] to-[#1E4D8C]">
                 <span className="text-lg">🦌</span>
                 <div className="flex-1 min-w-0">
-                    <div className="text-[11px] font-bold text-white">瑞幸 · 结账</div>
-                    <div className="text-[9px] text-white/70">{order ? '已下单, 扫码支付' : '确认下单内容, 可改数量'}</div>
+                    <div className="text-[11px] font-bold text-white">{t('auto_c80c46f6')}</div>
+                    <div className="text-[9px] text-white/70">{order ? t('auto_feb8e50a') : t('auto_d592c3dc')}</div>
                 </div>
             </div>
 
@@ -141,7 +143,7 @@ const LuckinCheckoutCard: React.FC<{
                         <div className="bg-white/80 rounded-lg border border-[#EFE9DC] p-2 flex items-start gap-1.5">
                             <span className="text-[13px] shrink-0">🏪</span>
                             <div className="min-w-0">
-                                <div className="text-[12px] font-bold text-[#0B1F3A] truncate">{shopName} <span className="text-[9px] font-normal text-slate-400">到店自提</span></div>
+                                <div className="text-[12px] font-bold text-[#0B1F3A] truncate">{shopName} <span className="text-[9px] font-normal text-slate-400">{t('auto_e4ef9c8a')}</span></div>
                                 {shop?.address && <div className="text-[10px] text-slate-500 line-clamp-2 leading-snug">{shop.address}</div>}
                             </div>
                         </div>
@@ -175,11 +177,11 @@ const LuckinCheckoutCard: React.FC<{
 
                 {/* 费用 */}
                 <div className="space-y-1 text-[12px] text-slate-700">
-                    {original != null && <div className="flex justify-between text-[10px] text-slate-400"><span>商品总价（面价）</span><span>{fmtMoney(original)}</span></div>}
-                    {privilege != null && Number(privilege) > 0 && <div className="flex justify-between text-emerald-600"><span>已优惠</span><span>-{fmtMoney(privilege)}</span></div>}
-                    {Array.isArray(preview?.couponCodeList) && preview.couponCodeList.length > 0 && <div className="flex justify-between text-[11px] text-[#16386F]"><span>已自动用券</span><span>{preview.couponCodeList.length} 张</span></div>}
+                    {original != null && <div className="flex justify-between text-[10px] text-slate-400"><span>{t('auto_da6fc1a6')}</span><span>{fmtMoney(original)}</span></div>}
+                    {privilege != null && Number(privilege) > 0 && <div className="flex justify-between text-emerald-600"><span>{t('auto_fa6621cf')}</span><span>-{fmtMoney(privilege)}</span></div>}
+                    {Array.isArray(preview?.couponCodeList) && preview.couponCodeList.length > 0 && <div className="flex justify-between text-[11px] text-[#16386F]"><span>{t('auto_cd0c366c')}</span><span>{preview.couponCodeList.length} 张</span></div>}
                     <div className="flex justify-between border-t border-[#EFE9DC] pt-1">
-                        <span className="text-slate-500">{calcing ? '算价中…' : '实付'}</span>
+                        <span className="text-slate-500">{calcing ? t('auto_4fd1664f') : t('auto_ec0a93fd')}</span>
                         <span className="font-bold text-[15px] text-[#0B1F3A]">{calcing ? '…' : fmtMoney(finalPrice != null ? finalPrice : localTotal)}</span>
                     </div>
                 </div>
@@ -189,7 +191,7 @@ const LuckinCheckoutCard: React.FC<{
                 {/* 支付 / 二维码 */}
                 {order ? (
                     <div className="flex flex-col items-center gap-1.5 pt-1">
-                        {(payUrl || qrUrl) ? <PayQr payUrl={payUrl} qrImageUrl={qrUrl} size={150} /> : <div className="text-[12px] text-emerald-600 font-bold">下单成功 🎉</div>}
+                        {(payUrl || qrUrl) ? <PayQr payUrl={payUrl} qrImageUrl={qrUrl} size={150} /> : <div className="text-[12px] text-emerald-600 font-bold">{t('auto_e37443cd')}</div>}
                         {orderId && <div className="text-[9px] text-slate-400 font-mono">#{orderId}</div>}
                     </div>
                 ) : (
@@ -197,7 +199,7 @@ const LuckinCheckoutCard: React.FC<{
                         onClick={pay}
                         disabled={paying || calcing || !productList().length}
                         className="w-full px-3 py-2.5 bg-[#0B1F3A] text-white text-[13px] font-bold rounded-xl active:scale-95 disabled:opacity-50">
-                        {paying ? '下单中…' : '下单并支付 →'}
+                        {paying ? t('auto_47addfca') : t('auto_4d10ccb3')}
                     </button>
                 )}
             </div>

@@ -4,13 +4,15 @@ import { X, DownloadSimple, MagnifyingGlassPlus, MagnifyingGlassMinus } from '@p
 import TokenImg from '../os/TokenImg';
 import { useBlobRefUrl } from '../../utils/blobRef';
 import './ChatImage.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function ImageViewer({ value, fallback, name, onClose }: { value: string; fallback: string; name?: string; onClose: () => void }) {
+  const { t } = useLanguage();
     const [failed, setFailed] = useState(false), [zoom, setZoom] = useState(false);
     const src = useBlobRefUrl(failed ? fallback : value);
     const close = useRef<HTMLButtonElement>(null);
     useEffect(() => { const previous = document.activeElement as HTMLElement; close.current?.focus(); return () => previous?.focus(); }, []);
-    return createPortal(<div className="chat-image-viewer" role="dialog" aria-modal="true" aria-label="图片预览"
+    return createPortal(<div className="chat-image-viewer" role="dialog" aria-modal="true" aria-label={t('auto_feabb054')}
         onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onPointerMove={e => e.stopPropagation()}
         onTouchStart={e => e.stopPropagation()} onTouchEnd={e => e.stopPropagation()} onContextMenu={e => e.stopPropagation()}
         onClick={e => e.stopPropagation()} onKeyDown={e => {
@@ -23,19 +25,20 @@ export function ImageViewer({ value, fallback, name, onClose }: { value: string;
                 if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
             }
         }}>
-        <header><button ref={close} onClick={onClose} aria-label="关闭图片预览" title="关闭"><X size={24} /></button><div>
-            <button onClick={() => setZoom(v => !v)} aria-label={zoom ? '缩小图片' : '放大图片'} title={zoom ? '缩小' : '放大'}>{zoom ? <MagnifyingGlassMinus size={24} /> : <MagnifyingGlassPlus size={24} />}</button>
-            {src && <a href={src} download={name || 'photo'} aria-label="保存图片" title="保存图片"><DownloadSimple size={24} /></a>}
+        <header><button ref={close} onClick={onClose} aria-label={t('auto_4325bd4d')} title={t('auto_6c14bd7f')}><X size={24} /></button><div>
+            <button onClick={() => setZoom(v => !v)} aria-label={zoom ? t('auto_96c9ece4') : t('auto_44253e6a')} title={zoom ? t('auto_11f8516f') : t('auto_d7f48a05')}>{zoom ? <MagnifyingGlassMinus size={24} /> : <MagnifyingGlassPlus size={24} />}</button>
+            {src && <a href={src} download={name || 'photo'} aria-label={t('auto_a927c749')} title={t('auto_a927c749')}><DownloadSimple size={24} /></a>}
         </div></header>
         <div className={`chat-image-stage ${zoom ? 'is-zoomed' : ''}`} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-            {src ? <img src={src} alt="聊天图片预览" onError={() => setFailed(true)} /> : <span role="status">正在读取图片…</span>}
+            {src ? <img src={src} alt={t('auto_28c7db47')} onError={() => setFailed(true)} /> : <span role="status">{t('auto_74b7a72f')}</span>}
         </div>
     </div>, document.body);
 }
 
 export default function ChatImage({ value, original, name, selectionMode, eager, onLoad }: { value: string; original?: string; name?: string; selectionMode: boolean; eager?: boolean; onLoad?: () => void }) {
+  const { t } = useLanguage();
     const [open, setOpen] = useState(false);
-    return <><button className="chat-image-thumbnail" type="button" aria-label="查看大图" onClick={e => { if (selectionMode) return; e.stopPropagation(); setOpen(true); }}>
-        <TokenImg value={value} className="max-w-[200px] max-h-[300px] rounded-2xl" alt="聊天图片" loading={eager ? 'eager' : 'lazy'} decoding="async" onLoad={onLoad} />
+    return <><button className="chat-image-thumbnail" type="button" aria-label={t('auto_c09b5207')} onClick={e => { if (selectionMode) return; e.stopPropagation(); setOpen(true); }}>
+        <TokenImg value={value} className="max-w-[200px] max-h-[300px] rounded-2xl" alt={t('auto_41671f6c')} loading={eager ? 'eager' : 'lazy'} decoding="async" onLoad={onLoad} />
     </button>{open && <ImageViewer value={original || value} fallback={value} name={name} onClose={() => setOpen(false)} />}</>;
 }

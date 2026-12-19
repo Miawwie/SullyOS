@@ -17,6 +17,7 @@ import {
     OrnateSectionTitle,
     OrnateTicketPlaque,
 } from './OrnatePrimitives';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface WorkoutRoutineStudioProps {
     routines: WorkoutRoutine[];
@@ -49,6 +50,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
     onStartRoutine,
     addToast,
 }) => {
+  const { t } = useLanguage();
     const [showComposer, setShowComposer] = useState(false);
     const [editingRoutine, setEditingRoutine] = useState<WorkoutRoutine | null>(null);
     const [draftTitle, setDraftTitle] = useState('');
@@ -112,7 +114,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
         const curCount = draftMoves[idx]?.thumbRefs.length || 0;
         const remain = MAX_MOVE_THUMBS - curCount;
         if (remain <= 0) {
-            addToast(`每组动作最多配 ${MAX_MOVE_THUMBS} 张图哦`, 'info');
+            addToast(t('auto_a0ae6acb').split('{MAX_MOVE_THUMBS}').join(String(MAX_MOVE_THUMBS)), 'info');
             return;
         }
 
@@ -128,9 +130,9 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                     i === idx ? { ...m, thumbRefs: [...m.thumbRefs, ...addedRefs].slice(0, MAX_MOVE_THUMBS) } : m,
                 ),
             );
-            addToast(`已添加 ${addedRefs.length} 张动作参考图`, 'success');
+            addToast(t('auto_1b1fdc1f').split('{length}').join(String(addedRefs.length)), 'success');
         } catch (err: any) {
-            addToast(err?.message || '动作配图处理失败', 'error');
+            addToast(err?.message || t('auto_25cb794b'), 'error');
         }
     };
 
@@ -160,7 +162,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
         const existing = getMoveThumbs(move);
         const remain = MAX_MOVE_THUMBS - existing.length;
         if (remain <= 0) {
-            addToast(`每组动作最多配 ${MAX_MOVE_THUMBS} 张图哦`, 'info');
+            addToast(t('auto_a0ae6acb').split('{MAX_MOVE_THUMBS}').join(String(MAX_MOVE_THUMBS)), 'info');
             return;
         }
 
@@ -182,9 +184,9 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                 ),
             };
             await onSaveRoutine(updated);
-            addToast(`已为「${move.name}」添加配图（${nextThumbs.length}/${MAX_MOVE_THUMBS}）`, 'success');
+            addToast(t('auto_8013b482').split('{name}').join(String(move.name)).split('{length}').join(String(nextThumbs.length)).split('{MAX_MOVE_THUMBS}').join(String(MAX_MOVE_THUMBS)), 'success');
         } catch (err: any) {
-            addToast(err?.message || '配图保存失败', 'error');
+            addToast(err?.message || t('auto_b60484cf'), 'error');
         }
     };
 
@@ -241,7 +243,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
             .filter(m => m.name);
 
         if (!draftTitle.trim() || valid.length === 0) {
-            addToast('请填写动作单标题，并至少保留一组动作', 'error');
+            addToast(t('auto_5928267f'), 'error');
             return;
         }
 
@@ -269,12 +271,12 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
         setShowComposer(false);
         setEditingRoutine(null);
         setExpandedId(saved.id);
-        addToast(editingRoutine ? `已更新「${saved.title}」` : `已保存动作单「${saved.title}」`, 'success');
+        addToast(editingRoutine ? t('auto_2c38b18c').split('{title}').join(String(saved.title)) : t('auto_f18e918b').split('{title}').join(String(saved.title)), 'success');
     };
 
     const handleAiTextToDraft = async () => {
         if (!rawText.trim()) {
-            addToast('请先粘贴动作清单或训练笔记', 'error');
+            addToast(t('auto_ab268ca2'), 'error');
             return;
         }
         setBusyStage('正在将文字整理进编排草稿…');
@@ -297,9 +299,9 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
             );
             setRawText('');
             setShowAiHelper(false);
-            addToast(`已生成 ${parsed.moves.length} 组动作草稿，可为任意动作配 0～4 张图后保存`, 'success');
+            addToast(t('auto_dc12c2df').split('{length}').join(String(parsed.moves.length)), 'success');
         } catch (err: any) {
-            addToast(err?.message || 'AI 整理未成功，可直接手动填写', 'error');
+            addToast(err?.message || t('auto_dbb5890f'), 'error');
         } finally {
             setBusyStage(null);
         }
@@ -330,9 +332,9 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                 })),
             );
             setShowAiHelper(false);
-            addToast(`已填入 ${parsed.moves.length} 组动作草稿，可继续补充配图后保存`, 'success');
+            addToast(t('auto_dd60613f').split('{length}').join(String(parsed.moves.length)), 'success');
         } catch (err: any) {
-            addToast(err?.message || '视频拆解未成功，建议直接图文编排或粘贴简介文字', 'error');
+            addToast(err?.message || t('auto_87be9349'), 'error');
         } finally {
             setBusyStage(null);
         }
@@ -341,15 +343,15 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
     return (
         <OrnateTicketPlaque withTape className="space-y-3">
             <OrnateSectionTitle
-                title="图文跟练动作本"
-                subtitle="每组动作可附 0～4 张步骤图（如起始位、发力位、还原位），开练时同步展示方便记忆。"
+                title={t('auto_d4be2cad')}
+                subtitle={t('auto_0b8df695')}
                 rightSlot={
                     <button
                         type="button"
                         onClick={() => (showComposer ? setShowComposer(false) : openNewComposer())}
                         className="px-3.5 py-1.5 text-xs font-bold lf-btn-primary"
                     >
-                        {showComposer ? '收起编排' : '+ 新建动作单'}
+                        {showComposer ? t('auto_11131790') : t('auto_d4483691')}
                     </button>
                 }
             />
@@ -364,14 +366,14 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                 <OrnateFanCard alt className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold" style={{ color: 'var(--lf-crimson)' }}>
-                            ✦ {editingRoutine ? `编辑动作单：${editingRoutine.title}` : '新建图文跟练动作单'}
+                            ✦ {editingRoutine ? t('auto_8617c363').split('{title}').join(String(editingRoutine.title)) : t('auto_5eebb30d')}
                         </span>
                         <button
                             type="button"
                             onClick={() => setShowAiHelper(v => !v)}
                             className="px-2.5 py-1 text-[10.5px] font-bold lf-btn-brass bg-white"
                         >
-                            {showAiHelper ? '收起 AI 辅助 ▴' : '✦ AI 从文字/视频填草稿 ▾'}
+                            {showAiHelper ? t('auto_3baac742') : t('auto_7b388a0d')}
                         </button>
                     </div>
 
@@ -382,23 +384,19 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                     type="button"
                                     onClick={() => setAiHelperMode('text')}
                                     className={`flex-1 py-1 text-[11px] font-bold ${aiHelperMode === 'text' ? 'lf-btn-primary' : 'lf-btn-brass'}`}
-                                >
-                                    粘贴动作文字生成草稿
-                                </button>
+                                >{t('auto_e5bd583f')}</button>
                                 <button
                                     type="button"
                                     onClick={() => setAiHelperMode('video')}
                                     className={`flex-1 py-1 text-[11px] font-bold ${aiHelperMode === 'video' ? 'lf-btn-primary' : 'lf-btn-brass'}`}
-                                >
-                                    本地视频抽帧草稿
-                                </button>
+                                >{t('auto_bca07b99')}</button>
                             </div>
                             {aiHelperMode === 'text' ? (
                                 <div className="space-y-1.5">
                                     <textarea
                                         value={rawText}
                                         onChange={e => setRawText(e.target.value)}
-                                        placeholder="粘贴训练清单（如：天鹅臂45秒、扩胸40秒、休息15秒…），自动拆入下方列表后再自由配图"
+                                        placeholder={t('auto_143e46ea')}
                                         className="w-full h-16 p-2.5 rounded-xl text-xs outline-none resize-none"
                                         style={{ background: 'var(--lf-card-alt)', color: 'var(--lf-ink)', border: '1px solid var(--lf-rule)' }}
                                     />
@@ -408,7 +406,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                         onClick={handleAiTextToDraft}
                                         className="w-full py-1.5 text-xs font-bold lf-btn-primary disabled:opacity-50"
                                     >
-                                        {busyStage || '整理进下方动作列表'}
+                                        {busyStage || t('auto_ee6bbd0f')}
                                     </button>
                                 </div>
                             ) : (
@@ -419,7 +417,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                             checked={saveVideoThumbs}
                                             onChange={e => setSaveVideoThumbs(e.target.checked)}
                                         />
-                                        <span>自动截取初始姿势图（原视频不落库，生成后可继续补满 4 张步骤图）</span>
+                                        <span>{t('auto_8215d635')}</span>
                                     </label>
                                     <button
                                         type="button"
@@ -427,7 +425,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                         onClick={() => videoInputRef.current?.click()}
                                         className="w-full py-1.5 text-xs font-bold lf-btn-primary disabled:opacity-50"
                                     >
-                                        {busyStage || '选择本地短跟练视频提取草稿'}
+                                        {busyStage || t('auto_89646e65')}
                                     </button>
                                 </div>
                             )}
@@ -437,7 +435,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                     <input
                         value={draftTitle}
                         onChange={e => setDraftTitle(e.target.value)}
-                        placeholder="动作单名称（如：睡前 8 分钟体态拉伸 / 臀腿弹力带）"
+                        placeholder={t('auto_31727cb9')}
                         className="lf-ruled-input w-full font-bold"
                     />
 
@@ -456,7 +454,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                     <input
                                         value={mv.name}
                                         onChange={e => setDraftMoves(list => list.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))}
-                                        placeholder={`动作 ${idx + 1} 名称`}
+                                        placeholder={t('auto_eff8ea62').split('{p}').join(String(idx + 1))}
                                         className="lf-ruled-input flex-1 min-w-0 font-bold !py-0.5"
                                     />
                                     <label className="flex items-baseline gap-0.5 text-[11px] shrink-0" style={{ color: 'var(--lf-muted)' }}>
@@ -468,14 +466,14 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                             onChange={e => setDraftMoves(list => list.map((x, i) => (i === idx ? { ...x, sec: e.target.value } : x)))}
                                             className="lf-ruled-input w-11 text-center font-bold tabular-nums !py-0.5"
                                         />
-                                        <span>秒</span>
+                                        <span>{t('auto_eb6aaba1')}</span>
                                     </label>
                                 </div>
 
                                 <input
                                     value={mv.cue}
                                     onChange={e => setDraftMoves(list => list.map((x, i) => (i === idx ? { ...x, cue: e.target.value } : x)))}
-                                    placeholder="发力要领或呼吸提示（可选）"
+                                    placeholder={t('auto_8e5ee907')}
                                     className="w-full bg-transparent text-[11px] outline-none"
                                     style={{ color: 'var(--lf-muted)' }}
                                 />
@@ -497,7 +495,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                             </span>
                                             <button
                                                 type="button"
-                                                aria-label={`移除图 ${ti + 1}`}
+                                                aria-label={t('auto_9cceb1bd').split('{p}').join(String(ti + 1))}
                                                 onClick={() => removeDraftMoveThumb(idx, ti)}
                                                 className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-black/65 text-white text-[9px] flex items-center justify-center"
                                             >
@@ -529,7 +527,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                         onClick={() => setDraftMoves(list => list.map((x, i) => (i === idx ? { ...x, isRest: !x.isRest } : x)))}
                                         className={`px-2.5 py-0.5 text-[10px] ${mv.isRest ? 'lf-btn-primary' : 'lf-btn-brass'}`}
                                     >
-                                        {mv.isRest ? '✓ 休息间隙' : '设为休息组'}
+                                        {mv.isRest ? t('auto_8600cc58') : t('auto_c98a4b1b')}
                                     </button>
                                     <div className="flex items-center gap-1.5" style={{ color: 'var(--lf-muted)' }}>
                                         <button type="button" disabled={idx === 0} onClick={() => moveRowStep(idx, -1)} className="px-1 disabled:opacity-30">↑</button>
@@ -552,23 +550,17 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                             type="button"
                             onClick={() => setDraftMoves(list => [...list, { id: `dm-${Date.now()}`, name: '', sec: '45', cue: '', isRest: false, thumbRefs: [] }])}
                             className="py-2 text-xs font-bold lf-btn-brass bg-white"
-                        >
-                            + 加动作
-                        </button>
+                        >{t('auto_345bf2f0')}</button>
                         <button
                             type="button"
                             onClick={() => setDraftMoves(list => [...list, { id: `dm-${Date.now()}-r`, name: '组间休息', sec: '15', cue: '深呼吸放松', isRest: true, thumbRefs: [] }])}
                             className="py-2 text-xs font-bold lf-btn-brass bg-white"
-                        >
-                            + 插休息15s
-                        </button>
+                        >{t('auto_71842c98')}</button>
                         <button
                             type="button"
                             onClick={handleSaveDraft}
                             className="py-2 text-xs font-bold lf-btn-primary"
-                        >
-                            ✦ 保存动作单
-                        </button>
+                        >{t('auto_f6832787')}</button>
                     </div>
                 </OrnateFanCard>
             )}
@@ -576,9 +568,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
             {/* ─── 已保存动作单列表 ─── */}
             {routines.length === 0 ? (
                 <div className="py-5 px-3 text-center rounded-2xl" style={{ background: 'var(--lf-card-alt)', border: '1px dashed var(--lf-rule-strong)' }}>
-                    <p className="text-xs" style={{ color: 'var(--lf-muted)' }}>
-                        还没有跟练动作单，点右上角「+ 新建动作单」，每组动作可配 0～4 张步骤图。
-                    </p>
+                    <p className="text-xs" style={{ color: 'var(--lf-muted)' }}>{t('auto_72923ef2')}</p>
                 </div>
             ) : (
                 <div className="space-y-2">
@@ -599,16 +589,14 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                         </div>
                                         <div className="text-[11px] mt-0.5 tabular-nums" style={{ color: 'var(--lf-muted)' }}>
                                             共 {r.moves.length} 组 · {formatSecondsClock(r.totalDurationSec)}
-                                            {totalThumbs > 0 ? ` · ${totalThumbs} 张参考图` : ''}
+                                            {totalThumbs > 0 ? t('auto_126a5ec7').split('{totalThumbs}').join(String(totalThumbs)) : ''}
                                         </div>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => onStartRoutine(r)}
                                         className="shrink-0 px-3.5 py-1.5 text-xs font-bold lf-btn-primary"
-                                    >
-                                        原地开练 ›
-                                    </button>
+                                    >{t('auto_760726b5')}</button>
                                 </div>
 
                                 {isOpen && (
@@ -645,7 +633,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                                             <div key={`${ref}-${ti}`} className="relative">
                                                                 <TokenImg
                                                                     value={ref}
-                                                                    alt={`${mv.name} 图${ti + 1}`}
+                                                                    alt={t('auto_87ececeb').split('{name}').join(String(mv.name)).split('{p}').join(String(ti + 1))}
                                                                     className="w-16 h-12 rounded-lg object-cover"
                                                                     style={{ border: '1px solid var(--lf-rule-strong)' }}
                                                                 />
@@ -685,17 +673,13 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                                 type="button"
                                                 onClick={() => openEditComposer(r)}
                                                 className="px-3 py-1 text-[11px] font-bold lf-btn-brass bg-white"
-                                            >
-                                                编辑编排与配图
-                                            </button>
+                                            >{t('auto_2ea06b73')}</button>
                                             <button
                                                 type="button"
                                                 onClick={() => onDeleteRoutine(r)}
                                                 className="text-[11px] px-2 py-1"
                                                 style={{ color: 'var(--lf-faint)' }}
-                                            >
-                                                删除动作单
-                                            </button>
+                                            >{t('auto_ff4d9f1f')}</button>
                                         </div>
                                     </div>
                                 )}

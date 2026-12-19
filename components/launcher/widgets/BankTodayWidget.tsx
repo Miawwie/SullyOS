@@ -11,6 +11,7 @@ import { WidgetMeter } from '../WidgetMeter';
 import { useBankToday } from '../widgetData/life';
 import { formatMoney } from '../../../utils/format';
 import { goalRatio } from '../../../utils/launcherWidgetData/life';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'bankToday';
 const DIVIDER = 'color-mix(in srgb, currentColor 14%, transparent)';
@@ -26,6 +27,7 @@ const Ring = ({ ratio, accent, track, staticPreview, className, children }: {
 );
 
 const BankTodayWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const { color } = useWidgetLook();
     const accent = useWidgetAccent(AppID.Bank) || color;
@@ -44,11 +46,11 @@ const BankTodayWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticP
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex items-center gap-2.5 px-3.5">
                 {budget > 0 && <Ring ratio={ratio} accent={accent} track={color} staticPreview={staticPreview} className="w-11 h-11" />}
                 <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                    <WidgetAppHeader app={AppID.Bank} title="今日预算" />
+                    <WidgetAppHeader app={AppID.Bank} title={t('auto_277e0e08')} />
                     <span className="sully-widget-value block truncate text-[17px] font-bold leading-tight tabular-nums" style={{ opacity: valueOpacity }}>{money(spent)}</span>
                     {budget > 0
                         ? <span className="sully-widget-meta block truncate text-[10.5px] font-semibold opacity-65 tabular-nums" style={{ opacity: valueOpacity }}>{remainingLabel} {money(Math.abs(remaining))}</span>
-                        : today && <WidgetPlaceholder className="!text-[10.5px] truncate">还没设日预算</WidgetPlaceholder>}
+                        : today && <WidgetPlaceholder className="!text-[10.5px] truncate">{t('auto_3f5a43ec')}</WidgetPlaceholder>}
                 </span>
             </WidgetCard>
         );
@@ -57,18 +59,18 @@ const BankTodayWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticP
     if (budget <= 0) {
         return (
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col p-3.5">
-                <WidgetAppHeader app={AppID.Bank} title="今日预算" />
+                <WidgetAppHeader app={AppID.Bank} title={t('auto_277e0e08')} />
                 <span className="flex-1" />
-                <span className="sully-widget-label block text-[11px] font-semibold opacity-65">今天花了</span>
+                <span className="sully-widget-label block text-[11px] font-semibold opacity-65">{t('auto_82504b61')}</span>
                 <span className="sully-widget-value block mt-0.5 text-[26px] font-bold leading-tight tabular-nums truncate" style={{ opacity: valueOpacity }}>{money(spent)}</span>
-                {today && <WidgetPlaceholder className="mt-1">还没设日预算，去存钱罐设一个</WidgetPlaceholder>}
+                {today && <WidgetPlaceholder className="mt-1">{t('auto_f779cfc7')}</WidgetPlaceholder>}
             </WidgetCard>
         );
     }
 
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col p-3.5 gap-1.5">
-            <WidgetAppHeader app={AppID.Bank} title="今日预算" />
+            <WidgetAppHeader app={AppID.Bank} title={t('auto_277e0e08')} />
             <span className="flex-1 min-h-0 flex items-center justify-center">
                 <Ring ratio={ratio} accent={accent} track={color} staticPreview={staticPreview} className="h-full aspect-square max-h-[5.5rem]">
                     <span className="flex flex-col items-center leading-none" style={{ opacity: valueOpacity }}>
@@ -78,7 +80,7 @@ const BankTodayWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticP
                 </Ring>
             </span>
             <span className="sully-widget-row flex items-baseline gap-2 min-w-0 pt-1 border-t" style={{ borderColor: DIVIDER }}>
-                <span className="sully-widget-label shrink-0 text-[10.5px] font-semibold opacity-65">已花</span>
+                <span className="sully-widget-label shrink-0 text-[10.5px] font-semibold opacity-65">{t('auto_1cc05877')}</span>
                 <span className="sully-widget-value flex-1 min-w-0 truncate text-right text-[12px] font-semibold tabular-nums" style={{ opacity: valueOpacity }}>{money(spent)} / {money(budget)}</span>
             </span>
         </WidgetCard>

@@ -5,6 +5,7 @@ import { AppID } from '../../types';
 import { appLockTargetLabel, findAppLock, useAppLocks, type AppLock } from '../../utils/appLock';
 import { isImageValue, useBlobRefUrl } from '../../utils/blobRef';
 import { trackAppLockScreenShown, trackAppLockVisitLocker } from '../../utils/appLockAnalytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 const formatRemaining = (ms: number) => {
     const total = Math.max(0, Math.ceil(ms / 1000));
@@ -19,6 +20,7 @@ const formatRemaining = (ms: number) => {
  * 显式浅底深字：它可能出现在聊天装扮根节点之外，不能继承外层主题（docs/chat-decoration.md）。
  */
 export default function AppLockScreen({ lock, onBack, compact }: { lock: AppLock; onBack?: () => void; compact?: boolean }) {
+  const { t } = useLanguage();
     const { characters, setActiveCharacterId, openApp, closeApp } = useOS();
     const locks = useAppLocks();
     const [now, setNow] = useState(Date.now);
@@ -51,8 +53,8 @@ export default function AppLockScreen({ lock, onBack, compact }: { lock: AppLock
                     去找 {locker.name}
                 </button>
             )}
-            <button onClick={onBack ?? closeApp} className="px-4 py-2 text-slate-500 text-xs">{onBack ? '返回' : '返回桌面'}</button>
-            <div className="text-[10px] text-slate-400">可在「设置 › 应用锁」里解除</div>
+            <button onClick={onBack ?? closeApp} className="px-4 py-2 text-slate-500 text-xs">{onBack ? t('back') : t('auto_ad79e5c2')}</button>
+            <div className="text-[10px] text-slate-400">{t('auto_45c77e6d')}</div>
         </div>
     );
 }

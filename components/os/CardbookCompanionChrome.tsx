@@ -4,6 +4,7 @@ import { Icons } from '../../constants';
 import { AppID, type CharacterProfile, type ScheduleSlot } from '../../types';
 import './CardbookCompanionChrome.css';
 import type { FrameShortcut } from './CompanionHome';
+import { useLanguage } from '../../context/LanguageContext';
 
 type CardbookCompanionChromeProps = {
   shortcut: FrameShortcut;
@@ -28,6 +29,7 @@ const CardbookCompanionChrome: React.FC<CardbookCompanionChromeProps> = ({
   openTouchSettings,
   openAllApps,
 }) => {
+  const { t } = useLanguage();
   const date = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit' })
     .format(new Date())
     .replace('/', ' · ');
@@ -51,17 +53,17 @@ const CardbookCompanionChrome: React.FC<CardbookCompanionChromeProps> = ({
         <button type="button" onClick={() => openApp(AppID.Character)}>
           <small>COLLECTOR · {date}</small>
           <strong>{character.name}</strong>
-          <span>星愿收藏册</span>
+          <span>{t('auto_60e6de40')}</span>
         </button>
       </header>
 
-      <div className="cardbook-progress" aria-label={`今天的事件已流逝 ${dayProgress}%`}>
+      <div className="cardbook-progress" aria-label={t('auto_e99f49c7').split('{dayProgress}').join(String(dayProgress))}>
         <span>DAY TRACE</span>
         <i><b style={{ width: `${dayProgress}%` }} /></i>
         <strong>{dayProgress}%</strong>
       </div>
 
-      <aside className="cardbook-tools pointer-events-auto" aria-label="收藏册工具">
+      <aside className="cardbook-tools pointer-events-auto" aria-label={t('auto_e78a5afd')}>
         {tools.map(({ id, label, en, Icon, action, testId }, index) => {
           const item = shortcut('rail', action, label, <Icon weight="bold" />, en);
           return <button key={id} {...item.props} data-testid={testId} data-companion-wardrobe-trigger={id === 'wardrobe' ? 'true' : undefined}>
@@ -78,16 +80,16 @@ const CardbookCompanionChrome: React.FC<CardbookCompanionChromeProps> = ({
       </div>
 
       <button type="button" className="cardbook-route pointer-events-auto" onClick={openCharacterSchedule}>
-        <span>今日卡面 · CURRENT ROUTE</span>
-        <strong>{currentScheduleSlot?.activity || '尚未安排行程'}</strong>
-        <small>{currentScheduleSlot ? `${currentScheduleSlot.startTime}${currentScheduleSlot.location ? ` · ${currentScheduleSlot.location}` : ''}` : '翻开角色今天的事件流'}</small>
+        <span>{t('auto_97be37ae')}</span>
+        <strong>{currentScheduleSlot?.activity || t('auto_e0cb3747')}</strong>
+        <small>{currentScheduleSlot ? `${currentScheduleSlot.startTime}${currentScheduleSlot.location ? ` · ${currentScheduleSlot.location}` : ''}` : t('auto_aa690d8b')}</small>
         <Sparkle weight="fill" />
       </button>
 
-      <nav data-pet-ledge="" className="cardbook-dock pointer-events-auto" aria-label="星愿卡册导航">
+      <nav data-pet-ledge="" className="cardbook-dock pointer-events-auto" aria-label={t('auto_0bda70d7')}>
         {nav.map(({ id, label, Icon, primary }) => {
           const item = shortcut('dock', id === 'all' ? openAllApps : id, label, <Icon weight={primary ? 'fill' : 'regular'} />);
-          return <button key={id} {...item.props} className={primary ? 'is-primary' : ''} aria-label={primary ? '打开全部功能' : item.label}>
+          return <button key={id} {...item.props} className={primary ? 'is-primary' : ''} aria-label={primary ? t('auto_d6df79a7') : item.label}>
             <span>{item.icon}</span>
             <small>{item.label}</small>
           </button>;

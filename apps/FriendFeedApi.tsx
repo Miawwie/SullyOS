@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import type { DialogueApiConfig } from '../types';
 import ApiSlotEditor from '../components/settings/ApiSlotEditor';
 import { readFriendFeedApi, saveFriendFeedApi } from '../utils/friendFeedApi';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function FriendFeedApi(_props: { onSaved?: () => void; onBack?: () => void }) {
+  const { t } = useLanguage();
   const [savedSlot, setSavedSlot] = useState<DialogueApiConfig | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
@@ -20,7 +22,7 @@ export default function FriendFeedApi(_props: { onSaved?: () => void; onBack?: (
         })
         .catch((e) => {
           if (alive) {
-            setError(e instanceof Error ? e.message : '读取失败');
+            setError(e instanceof Error ? e.message : t('auto_d9f607a2'));
             setLoaded(true);
           }
         });
@@ -34,10 +36,10 @@ export default function FriendFeedApi(_props: { onSaved?: () => void; onBack?: (
   }, []);
 
   return (
-    <div className="friend-feed-form ff-settings-page pb-8" aria-label="哔哔 API 配置">
+    <div className="friend-feed-form ff-settings-page pb-8" aria-label={t('auto_45bfaeaa')}>
       <header className="ff-settings-intro">
-        <h2>哔哔用哪个 API？</h2>
-        <p>用于首页刷新、刷新评论区和用户评论后的即时接话。</p>
+        <h2>{t('auto_c0539043')}</h2>
+        <p>{t('auto_986bcdf5')}</p>
       </header>
       {loaded && (
         // ff-system-ui：让好友圈的按钮/输入框重置跳过这块，统一 API 组件保持全站样式（friendFeed.css）
@@ -51,18 +53,16 @@ export default function FriendFeedApi(_props: { onSaved?: () => void; onBack?: (
               try {
                 await saveFriendFeedApi(next ?? null);
               } catch (e) {
-                setError(e instanceof Error ? e.message : '保存失败');
+                setError(e instanceof Error ? e.message : t('auto_40525a73'));
               }
             }}
             followButtonLabel="恢复跟随角色与全局设置"
-            helperText="开启独立 API 时优先使用此处配置；恢复跟随则按『本次互动角色独立 API → 全局主对话 API』自动选择。"
+            helperText={t('auto_6e819116')}
             meta={{ appId: 'friend_feed', appName: '哔哔' }}
           />
         </div>
       )}
-      <p className="friend-feed-settings-hint">
-        主回复里顺带互动仍用本次主 API；20% 自主浏览仍搭情绪副 API 的便车。在自发图帖下接话、刷新评论区以及分享配图，均沿用聊天的识图配置。
-      </p>
+      <p className="friend-feed-settings-hint">{t('auto_64935482')}</p>
       {error && (
         <p role="alert" className="friend-feed-error">
           {error}

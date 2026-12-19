@@ -10,6 +10,7 @@ import { WidgetAppHeader, WidgetCard, WidgetPlaceholder, useWidgetAccent, useWid
 import { useStudyProgress } from '../widgetData/archive';
 import type { StudyProgressView } from '../../../utils/launcherWidgetData/archive';
 import { WidgetMeter } from '../WidgetMeter';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'studyProgress';
 
@@ -17,6 +18,7 @@ const chapterText = (view: StudyProgressView) =>
     view.chapterCount ? `第 ${view.chapterNumber}/${view.chapterCount} 章${view.chapterTitle ? ` · ${view.chapterTitle}` : ''}` : '';
 
 const StudyProgressWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const view = useStudyProgress(staticPreview);
     const { color } = useWidgetLook();
@@ -26,10 +28,10 @@ const StudyProgressWidget: React.FC<LauncherWidgetProps> = ({ size, editing, sta
 
     if (!view) {
         return (
-            <WidgetCard kind={KIND} size={size} label="学习进度" editing={editing} onClick={open}
+            <WidgetCard kind={KIND} size={size} label={t('auto_0b736cb9')} editing={editing} onClick={open}
                 className={`flex flex-col ${compact ? 'justify-center gap-1 px-3.5' : 'gap-2 p-3.5'}`}>
                 <WidgetAppHeader app={AppID.Study} />
-                {view === null && <WidgetPlaceholder>还没有课程{compact ? '' : '，去自习室导入一本书'}</WidgetPlaceholder>}
+                {view === null && <WidgetPlaceholder>还没有课程{compact ? '' : t('auto_b356a0ab')}</WidgetPlaceholder>}
             </WidgetCard>
         );
     }

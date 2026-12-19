@@ -14,6 +14,7 @@ import { WidgetAppHeader, WidgetCard, WidgetPlaceholder, useWidgetAccent } from 
 import { useSparkHot, useSparkRefresher } from '../widgetData/online';
 import { formatSparkLikes, parseSparkRefresh, type SparkHotPost } from '../../../utils/launcherWidgetData/online';
 import { codepointToEmoji } from '../../../utils/sparkRefresh';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'sparkHot';
 const TILE = 'color-mix(in srgb, currentColor 10%, transparent)';
@@ -28,6 +29,7 @@ function Likes({ post, accent, className = '' }: { post: SparkHotPost; accent?: 
 }
 
 const SparkHotWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const accent = useWidgetAccent(AppID.Social);
     const wide = size.w >= 4;
@@ -38,12 +40,12 @@ const SparkHotWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
 
     const status = running
         ? <CircleNotch className="w-3.5 h-3.5 shrink-0 animate-spin" aria-hidden="true" />
-        : failed ? <span className="sully-widget-time shrink-0 text-[10px] font-semibold opacity-65">刷新失败</span> : null;
+        : failed ? <span className="sully-widget-time shrink-0 text-[10px] font-semibold opacity-65">{t('auto_be6ff1fb')}</span> : null;
     const posts = hot?.posts || [];
 
     const card = (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={() => openApp(AppID.Social)} className="flex flex-col p-3.5">
-            <WidgetAppHeader app={AppID.Social} title="Spark 热帖" right={status} className={showButton ? 'pr-6' : ''} />
+            <WidgetAppHeader app={AppID.Social} title={t('auto_7dc53495')} right={status} className={showButton ? 'pr-6' : ''} />
             {!hot ? (
                 <span className="sully-widget-value block mt-1 text-[24px] font-bold" style={{ opacity: 0.35 }}>-</span>
             ) : !posts.length ? (
@@ -75,7 +77,7 @@ const SparkHotWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
             {card}
             <button
                 type="button"
-                aria-label="刷新 Spark 热帖"
+                aria-label={t('auto_872e3aef')}
                 disabled={running}
                 onClick={event => { event.stopPropagation(); refresh(); }}
                 onPointerDown={event => event.stopPropagation()}

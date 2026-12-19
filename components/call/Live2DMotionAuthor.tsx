@@ -5,6 +5,7 @@ import type { Live2DParameterInfo } from './Live2DAvatarCanvas';
 import { inferLive2DActionTags, type Live2DAction } from '../../utils/live2dModelStore';
 import { generateLive2DMotion, Live2DMotionClarification } from '../../utils/live2dMotionAuthoring';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface MotionDraft {
   id: string;
@@ -132,48 +133,49 @@ export function Live2DMotionAuthorPanel({ author, ready, loading, canPlay, back,
   author: ReturnType<typeof useLive2DMotionAuthor>; ready: boolean; loading: boolean; canPlay: boolean; back: () => void; save: () => void;
   tune: () => void; tuningError: string; tuningButtonRef: React.Ref<HTMLButtonElement>;
 }) {
+  const { t } = useLanguage();
   const { draft, busy, saving, problem } = author;
   const fieldLabel = useId();
   if (!draft) return null;
   const hasVersion = Boolean(draft.action);
   const duration = draft.action && authoredMotionDuration(draft.action);
-  return <section className="live2d-author" aria-label="AI 动作编辑器">
+  return <section className="live2d-author" aria-label={t('auto_a9130cb7')}>
     <div className="live2d-author__heading">
-      <button type="button" onClick={back} disabled={saving} aria-label="返回动作库"><ArrowLeft size={17} aria-hidden /></button>
-      <h3>AI 做动作</h3>
+      <button type="button" onClick={back} disabled={saving} aria-label={t('auto_561b15dc')}><ArrowLeft size={17} aria-hidden /></button>
+      <h3>{t('auto_095614f4')}</h3>
     </div>
     <div className="live2d-author__body">
       {draft.action && <div className="live2d-author__version">
         <div><strong>{draft.action.name}</strong>
-          {duration && <small>{duration}{draft.action.authoredMotion?.Meta?.Loop ? ' · 循环动作' : ''}</small>}
+          {duration && <small>{duration}{draft.action.authoredMotion?.Meta?.Loop ? t('auto_78170fc1') : ''}</small>}
         </div>
         <div className="live2d-author__version-tools">
-          <button type="button" onClick={author.replay} disabled={!canPlay || saving} aria-label="重新试播"><Play size={13} weight="fill" aria-hidden />重播</button>
-          <button type="button" onClick={tune} disabled={!ready || saving || busy} ref={tuningButtonRef}><SlidersHorizontal size={14} aria-hidden />高级微调</button>
+          <button type="button" onClick={author.replay} disabled={!canPlay || saving} aria-label={t('auto_43662c88')}><Play size={13} weight="fill" aria-hidden />{t('auto_67597dbc')}</button>
+          <button type="button" onClick={tune} disabled={!ready || saving || busy} ref={tuningButtonRef}><SlidersHorizontal size={14} aria-hidden />{t('auto_c6e75dc7')}</button>
         </div>
       </div>}
       {draft.clarification && <div className="live2d-author__question">
         <p role="status">{draft.clarification.question}</p>
-        <details><summary>原始要求</summary><p>{draft.clarification.original}</p></details>
+        <details><summary>{t('auto_59abf8ea')}</summary><p>{draft.clarification.original}</p></details>
       </div>}
       <label className="live2d-author__field">
-        <span id={fieldLabel}>{draft.clarification ? '补充说明' : hasVersion ? '修改要求' : '动作描述'}</span>
+        <span id={fieldLabel}>{draft.clarification ? t('auto_ee71941a') : hasVersion ? t('auto_25a0ef13') : t('auto_549c390d')}</span>
         <textarea aria-labelledby={fieldLabel} value={draft.text} rows={2} disabled={busy || saving}
-          placeholder={draft.clarification ? '直接回答上面的问题' : hasVersion ? '例如：点头再轻一点，最后停半拍' : '例如：先看向我，再慢慢点一下头'}
+          placeholder={draft.clarification ? t('auto_68d73299') : hasVersion ? t('auto_bfaf929e') : t('auto_41aef72d')}
           onChange={event => author.changeText(event.target.value)} />
       </label>
       {(problem || tuningError) && <p role="alert">{problem || tuningError}</p>}
-      {!ready && <p role="status">{loading ? '正在等模型准备好…' : '这个模型没有提供可编排的参数。'}</p>}
-      {busy && <p role="status">{hasVersion ? '正在修改动作…' : '正在生成动作…'}</p>}
+      {!ready && <p role="status">{loading ? t('auto_d9cdd985') : t('auto_13561c52')}</p>}
+      {busy && <p role="status">{hasVersion ? t('auto_2c3b7f84') : t('auto_a52a0812')}</p>}
       <div className="live2d-author__actions">
-        {busy ? <button type="button" onClick={author.cancel}>取消生成</button> :
+        {busy ? <button type="button" onClick={author.cancel}>{t('auto_4268b9f8')}</button> :
           <button type="button" className="live2d-author__generate" onClick={() => void author.generate()}
-            disabled={saving || !ready || !draft.text.trim()}><Robot size={15} aria-hidden />{draft.clarification ? '补充并试播' : hasVersion ? '修改并试播' : '生成并试播'}</button>}
+            disabled={saving || !ready || !draft.text.trim()}><Robot size={15} aria-hidden />{draft.clarification ? t('auto_632fa36f') : hasVersion ? t('auto_6b50cf2a') : t('auto_85b9ffdb')}</button>}
         {hasVersion && <button type="button" className="live2d-author__save" disabled={!draft.changed || busy || saving} onClick={save}>
-          {saving ? '正在保存…' : '保存到动作库'}
+          {saving ? t('auto_9ca32f98') : t('auto_633b3a7a')}
         </button>}
       </div>
-      {draft.previousVersion && <button type="button" className="live2d-author__restore" disabled={busy || saving} onClick={author.restore}>还原上一版</button>}
+      {draft.previousVersion && <button type="button" className="live2d-author__restore" disabled={busy || saving} onClick={author.restore}>{t('auto_414a8d5c')}</button>}
     </div>
   </section>;
 }

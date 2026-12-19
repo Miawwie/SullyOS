@@ -4,6 +4,7 @@ import type {CharacterProfile, ChatTheme} from '../../types';
 import type {DecorationOrigin} from '../../utils/decorationLibrary';
 import type {DecorationPreset} from '../../utils/chatDecoration';
 import {useLocalBackHandler} from '../../hooks/useLocalBackHandler';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface ChatDecorationTrial {
   characterId: string;
@@ -33,6 +34,7 @@ export function useWardrobeDetailDialog() {
 export function ChatTrialControls({onReturn, onUse, onScroll}: {
   onReturn: () => void; onUse: () => Promise<void>; onScroll: (pixels: number) => void;
 }) {
+  const { t } = useLanguage();
   const [root, setRoot] = useState<ShadowRoot | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -57,7 +59,7 @@ export function ChatTrialControls({onReturn, onUse, onScroll}: {
     if (locked.current) return;
     locked.current = true; setSaving(true); setError('');
     try { await onUse(); }
-    catch (e) { setError(e instanceof Error ? e.message : '应用失败，请重试'); }
+    catch (e) { setError(e instanceof Error ? e.message : t('auto_dde6aea7')); }
     finally { locked.current = false; setSaving(false); }
   };
   return root && createPortal(<>
@@ -71,13 +73,13 @@ export function ChatTrialControls({onReturn, onUse, onScroll}: {
       button + button { margin-left:8px; background:#272727; color:white; }
       p { margin:6px 0; overflow-wrap:anywhere; color:#942d28; }
     `}</style>
-    <dialog ref={dialog} aria-label="聊天装扮试用" onCancel={e=>{e.preventDefault();cancel();}}
+    <dialog ref={dialog} aria-label={t('auto_82aac649')} onCancel={e=>{e.preventDefault();cancel();}}
       onWheel={e=>onScroll(e.deltaY)} onTouchStart={e=>{touchY.current=e.touches[0].clientY;}}
       onTouchMove={e=>{const y=e.touches[0].clientY;onScroll(touchY.current-y);touchY.current=y;}}>
-      <strong role="status">试用中…</strong>
+      <strong role="status">{t('auto_ba9b2aa0')}</strong>
       {error && <p role="alert">{error}</p>}
-      <button type="button" disabled={saving} onClick={cancel}>返回</button>
-      <button type="button" disabled={saving} onClick={()=>void use()}>{saving?'应用中…':'使用'}</button>
+      <button type="button" disabled={saving} onClick={cancel}>{t('back')}</button>
+      <button type="button" disabled={saving} onClick={()=>void use()}>{saving?t('auto_d443ceb5'):t('auto_0e2d3a3c')}</button>
     </dialog>
   </>, root);
 }

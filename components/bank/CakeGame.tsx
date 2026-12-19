@@ -9,6 +9,7 @@ import {
 } from '../../utils/bankPatisseriePsd';
 import { partLocked, ingredientPackPrices } from '../../utils/bank/cafeRecipeEngine';
 import { PatisseriePartImage } from './PatisseriePartImage';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Layers = Record<string, string | null>;
 
@@ -81,6 +82,7 @@ export function AtelierPartStrip({
     colors?: CakeColors;
     onChoose: (slot: PatisserieSlotSpec, id: string | null) => void;
 }) {
+  const { t } = useLanguage();
     return (
         <div key={slot.key} className="atelier-parts" data-slot={slot.key}>
             {!slot.required && (
@@ -91,7 +93,7 @@ export function AtelierPartStrip({
                     onClick={() => onChoose(slot, null)}
                 >
                     <X size={18} />
-                    <span className="atelier-part-name">不加</span>
+                    <span className="atelier-part-name">{t('auto_c719fe84')}</span>
                 </button>
             )}
             {slot.items.map((part) => {

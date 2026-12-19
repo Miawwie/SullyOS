@@ -46,6 +46,7 @@ import { PatisseriePartImage } from './PatisseriePartImage';
 import { StaffPortrait, staffOwnerLabel } from './CafePosterTheme';
 import { CakePartColors } from './CakePartColors';
 import './cakeGame.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface BankPatisserieStudioProps {
     shopState: BankShopState;
@@ -106,6 +107,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
     onToast,
     onTrackEvent,
 }) => {
+  const { t } = useLanguage();
     const [manifest, setManifest] = useState<PatisserieManifest | null>(() => getCachedPatisserieManifest());
     const [loadError, setLoadError] = useState<string | null>(null);
     const [activeCategory, setActiveCategory] = useState<PatisserieCategoryKey>(initialCategory);
@@ -539,7 +541,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
     if (loadError) {
         return (
             <div className="atelier-root items-center justify-center p-6 text-center">
-                <p className="text-sm font-bold mb-1">料理台素材读取失败</p>
+                <p className="text-sm font-bold mb-1">{t('auto_86caea4b')}</p>
                 <p className="text-xs opacity-75">{loadError}</p>
             </div>
         );
@@ -547,9 +549,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
 
     if (!manifest || !currentCatSpec) {
         return (
-            <div className="atelier-root items-center justify-center text-sm opacity-75">
-                正在准备料理台…
-            </div>
+            <div className="atelier-root items-center justify-center text-sm opacity-75">{t('auto_d1dcea2c')}</div>
         );
     }
 
@@ -576,7 +576,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
         <div className="atelier-workbench" data-finishing={finishing || undefined}>
             {/* 1. Minimalist Top Strip */}
             <div className="atelier-topbar">
-                <div className="atelier-cats" role="tablist" aria-label="料理品类">
+                <div className="atelier-cats" role="tablist" aria-label={t('auto_a2e879dd')}>
                     {CATEGORY_META.map(({ key, title, Icon }) => {
                         const active = activeCategory === key;
                         return (
@@ -597,8 +597,8 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                     <button
                         type="button"
                         className="atelier-menu-btn"
-                        aria-label="我的餐牌与邮票"
-                        title="招牌餐牌与邮票册"
+                        aria-label={t('auto_3c98bd21')}
+                        title={t('auto_71b5c829')}
                         onClick={() => setDrawer(drawer === 'menu' ? null : 'menu')}
                     >
                         <BookBookmark size={16} weight="regular" />
@@ -619,7 +619,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                 {completed ? <div className="atelier-pedestal" aria-label={completed.dish.name}>
                     {renderLayeredPreview(completed.dish.category, completed.dish.layers, 'atelier-hero-art', savedMix(completed.dish), null, completed.dish.cakeColors, completed.dish.drinkCraft)}
                 </div> : activeCategory === 'cake' ? (
-                    <div className="atelier-pedestal" role="img" aria-label="当前蛋糕">
+                    <div className="atelier-pedestal" role="img" aria-label={t('auto_4973dcef')}>
                         {renderLayeredPreview(
                             'cake',
                             currentSelection,
@@ -652,8 +652,8 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                         <button
                             type="button"
                             className="atelier-dice-btn"
-                            aria-label="随机搭配"
-                            title="随机灵感"
+                            aria-label={t('auto_ee0aa61a')}
+                            title={t('auto_168c8c42')}
                             onClick={handleRandomize}
                         >
                             <Shuffle size={17} weight="regular" />
@@ -663,9 +663,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                             type="button"
                             className="atelier-done-btn"
                             onClick={() => setFinishing(true)}
-                        >
-                            做好了
-                        </button>
+                        >{t('auto_e0e6bb99')}</button>
                     </div>
                 )}
             </div>
@@ -676,17 +674,17 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                     <button
                         type="button"
                         className="atelier-mochi-peek"
-                        aria-label="选择陪伴店员"
-                        title={`陪伴团子：${companionName}（选择在职店员）`}
+                        aria-label={t('auto_44ff9c30')}
+                        title={t('auto_04884000').split('{companionName}').join(String(companionName))}
                         onClick={() => setDrawer(drawer === 'pet' ? null : 'pet')}
                     >
-                        {companion ? <StaffPortrait staff={companion} /> : <span>选店员</span>}
+                        {companion ? <StaffPortrait staff={companion} /> : <span>{t('auto_dd569856')}</span>}
                     </button>
                 )}
                 <div className="atelier-sheet-handle" aria-hidden="true" />
                 {completed ? (
                     <div className="atelier-completed" role="status">
-                        <span className="atelier-completed-kicker">✦ 新品已收入本店餐牌 ✦</span>
+                        <span className="atelier-completed-kicker">{t('auto_15beb7ba')}</span>
                         <h2>{completed.dish.name}</h2>
                         <p className="atelier-completed-meta">
                             定价 {currencySymbol}
@@ -703,24 +701,18 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                                 type="button"
                                 className="atelier-done-btn"
                                 onClick={() => onOpenLounge(completed.dish)}
-                            >
-                                端去茶席招待客人 →
-                            </button>
+                            >{t('auto_311d0e13')}</button>
                             <div className="atelier-completed-sub">
                                 <button
                                     type="button"
                                     className="atelier-ghost-btn"
                                     onClick={() => setDrawer('menu')}
-                                >
-                                    查看本店餐牌
-                                </button>
+                                >{t('auto_66f8d2f3')}</button>
                                 <button
                                     type="button"
                                     className="atelier-ghost-btn"
                                     onClick={startNextDish}
-                                >
-                                    再做一款
-                                </button>
+                                >{t('auto_6a482fdd')}</button>
                             </div>
                         </div>
                     </div>
@@ -740,13 +732,13 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                         <div className="atelier-finish-fields">
                             <input
                                 maxLength={18}
-                                aria-label="作品名称"
+                                aria-label={t('auto_e368c0cf')}
                                 placeholder={suggestedName}
                                 value={recipeName}
                                 onChange={(e) => setRecipeName(e.target.value)}
                             />
                             <input
-                                aria-label="菜单售价"
+                                aria-label={t('auto_6b2dfa4a')}
                                 inputMode="decimal"
                                 placeholder={`${currencySymbol}${defaultPrice}`}
                                 value={price}
@@ -759,21 +751,17 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                                 className="atelier-ghost-btn"
                                 disabled={saving}
                                 onClick={() => setFinishing(false)}
-                            >
-                                继续微调
-                            </button>
-                            <button type="submit" className="atelier-done-btn" disabled={saving}>
-                                上架到餐牌
-                            </button>
+                            >{t('auto_396a8f5d')}</button>
+                            <button type="submit" className="atelier-done-btn" disabled={saving}>{t('auto_2ab22406')}</button>
                         </div>
                     </form>
                 ) : (
                     <>
                         <div className="atelier-tabs-row">
-                            <div className="atelier-tabs" role="tablist" aria-label="部件分类">
+                            <div className="atelier-tabs" role="tablist" aria-label={t('auto_6a843e3a')}>
                                 {['presets', ...Object.keys(groups), ...(activeCategory === 'cake' ? [] : ['口味微调'])].map(key =>
                                     <button key={key} type="button" aria-pressed={key === activeTabKey} onClick={() => { setActiveTabKey(key); setSubSlot(''); }}>
-                                        {key === 'presets' ? activeCategory === 'cake' ? '推荐搭配' : '招牌搭配' : key}
+                                        {key === 'presets' ? activeCategory === 'cake' ? t('auto_5c048c0c') : t('auto_56caecf6') : key}
                                     </button>)}
                             </div>
 
@@ -905,9 +893,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                                                 setDrinkCrafts((prev) => ({ ...prev, [activeCategory]: {} }));
                                                 setMixAmounts((prev) => ({ ...prev, [activeCategory]: 0 }));
                                             }}
-                                        >
-                                            还原原色
-                                        </button>
+                                        >{t('auto_b3eb267a')}</button>
                                     )}
                                 </div>
 
@@ -1041,13 +1027,13 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                         <div className="flex items-center justify-between">
                             <strong className="text-sm">
                                 {drawer === 'menu'
-                                    ? `招牌餐牌（${savedCreations.length}/${rank.capacity}）`
-                                    : '选择陪伴店员'}
+                                    ? t('auto_fd6cf22b').split('{length}').join(String(savedCreations.length)).split('{capacity}').join(String(rank.capacity))
+                                    : t('auto_44ff9c30')}
                             </strong>
                             <button
                                 type="button"
                                 className="atelier-icon-btn"
-                                aria-label="关闭面板"
+                                aria-label={t('auto_735da956')}
                                 onClick={() => setDrawer(null)}
                             >
                                 <X size={15} />
@@ -1057,9 +1043,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                         {drawer === 'menu' && (
                             <>
                                 {savedCreations.length === 0 ? (
-                                    <p className="text-xs opacity-70 py-4 text-center">
-                                        还没有上架作品，做好第一份甜品后点「做好了」即可收入餐牌。
-                                    </p>
+                                    <p className="text-xs opacity-70 py-4 text-center">{t('auto_da9e1a41')}</p>
                                 ) : (
                                     <div className="grid grid-cols-3 gap-2">
                                         {savedCreations.map((item) => (
@@ -1073,7 +1057,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => void handleDeleteCreation(item)}
-                                                    title="移除这款作品"
+                                                    title={t('auto_36b3db1f')}
                                                     className="absolute top-1.5 right-1.5 p-1 rounded-full opacity-60 hover:opacity-100"
                                                 >
                                                     <Trash size={12} />
@@ -1132,7 +1116,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
 
                         {drawer === 'pet' && (
                             <div className="cafe-companion-grid">
-                                {!shopState.staff.length && <p>还没有在职店员。可到店务的团子休息室招募。</p>}
+                                {!shopState.staff.length && <p>{t('auto_0c96d361')}</p>}
                                 {shopState.staff.map(staff => <button key={staff.id} aria-pressed={companion?.id === staff.id}
                                     onClick={async () => {
                                         await onUpdateShop(prev => !prev.staff.some(s => s.id === staff.id) ? prev : ({

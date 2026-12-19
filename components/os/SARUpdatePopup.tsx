@@ -4,6 +4,7 @@ import roomArt from '../../assets/sar-club-room.png';
 import { trackEvent } from '../../utils/analytics';
 import { SAR_CHANGELOG, SAR_UPDATE_KEY } from '../../utils/sarUpdate';
 import './sar-update.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const PAGES = ['在彼方相遇', '顺手地聊天', '一张图分享'] as const;
 
@@ -11,6 +12,7 @@ const PAGES = ['在彼方相遇', '顺手地聊天', '一张图分享'] as const
 export function SARUpdatePopup({ onDone, onVisit, onGuide }: {
     onDone: () => void; onVisit: () => void; onGuide: () => void;
 }) {
+  const { t } = useLanguage();
     const [page, setPage] = useState(0);
     const root = useRef<HTMLElement>(null);
     const dismiss = useRef(() => {});
@@ -34,67 +36,67 @@ export function SARUpdatePopup({ onDone, onVisit, onGuide }: {
     const turn = (index: number) => { setPage(index); root.current?.querySelector('.sar-release-scroll')?.scrollTo(0, 0); };
     return <div className="sar-release-overlay">
         <section ref={root} className="sar-release" role="dialog" aria-modal="true" aria-labelledby="sar-release-title" tabIndex={-1}>
-            <header className="sar-release-header"><span>SullyOS·糯米机 <i>✦</i> VOL. 3.10</span><span>彼方来信 / 2026.09</span>
-                <button aria-label="关闭更新公告" onClick={() => dismiss.current()}><X size={19}/></button>
+            <header className="sar-release-header"><span>{t('auto_9d2e99ca')}{' '}<i>✦</i> VOL. 3.10</span><span>{t('auto_74e537f1')}</span>
+                <button aria-label={t('auto_6cdbf2ea')} onClick={() => dismiss.current()}><X size={19}/></button>
             </header>
             <div className="sar-release-scroll">
                 <div key={page} className="sar-release-page">
                     {page === 0 ? <>
                         <div className="sar-release-art">
-                            <img className="sar-release-room" src={roomArt} alt="SAR 活动室原画" draggable={false}/>
+                            <img className="sar-release-room" src={roomArt} alt={t('auto_f1d69673')} draggable={false}/>
                             <div className="sar-release-orbit" aria-hidden="true"/>
                             <span className="sar-release-room-mark" aria-hidden="true">SAR</span>
-                            <img className="sar-release-caian" src={`${import.meta.env.BASE_URL}sar-portraits/Caian/normal.webp`} alt="凯恩" draggable={false}/>
-                            <img className="sar-release-aiven" src={`${import.meta.env.BASE_URL}sar-portraits/Aiven/normal.webp`} alt="艾文" draggable={false}/>
+                            <img className="sar-release-caian" src={`${import.meta.env.BASE_URL}sar-portraits/Caian/normal.webp`} alt={t('auto_21fd71db')} draggable={false}/>
+                            <img className="sar-release-aiven" src={`${import.meta.env.BASE_URL}sar-portraits/Aiven/normal.webp`} alt={t('auto_dae12098')} draggable={false}/>
                             <span className="sar-release-seal">ACTIVITY<br/>ROOM<br/><b>✦</b></span>
                         </div>
                         <div className="sar-release-copy">
-                            <p className="sar-release-kicker">01 / 一扇新门，为你留着</p>
-                            <h2 id="sar-release-title">去彼方，<br/>一起虚度时光。</h2>
-                            <p>凯恩与艾文，正在 SAR 活动室等你。<br/>从一句日常问候开始，把陌生聊成熟悉。</p>
-                            <div className="sar-release-features"><span>交谈 · 星级故事</span><span>钓鱼 · 恐龙花园</span><span>芯片 · 推演 · 模块</span></div>
-                            <p className="sar-release-note">慢慢收集，慢慢相熟。走过的故事和收下的纪念，都留在收藏册里。</p>
+                            <p className="sar-release-kicker">{t('auto_6432ec2e')}</p>
+                            <h2 id="sar-release-title">{t('auto_c7921f47')}<br/>{t('auto_588779a7')}</h2>
+                            <p>{t('auto_703a9fb8')}<br/>{t('auto_b095b77c')}</p>
+                            <div className="sar-release-features"><span>{t('auto_0ae95d1b')}</span><span>{t('auto_ce08f5a2')}</span><span>{t('auto_e3208d17')}</span></div>
+                            <p className="sar-release-note">{t('auto_1b41a576')}</p>
                         </div>
                     </> : page === 1 ? <>
                         <div className="sar-release-copy sar-release-copy-top">
-                            <p className="sar-release-kicker">02 / 回复，就在手边</p>
-                            <h2 id="sar-release-title">不用再够<br/>右上角的闪电。</h2>
-                            <p>任意私聊 → 输入框旁「＋」→「设置」<br/>在顶部「输入与发送」里调整，点「保存设置」。<br/>一次设置，所有私聊一起生效。</p>
+                            <p className="sar-release-kicker">{t('auto_cc2784cd')}</p>
+                            <h2 id="sar-release-title">{t('auto_48e87c27')}<br/>{t('auto_a130e75b')}</h2>
+                            <p>{t('auto_5d4b0da2')}<br/>{t('auto_bec61999')}<br/>{t('auto_09b75cbb')}</p>
                         </div>
                         <div className="sar-release-chat-art" aria-hidden="true">
-                            <div className="sar-release-demo-bubble">还有一张表情包，等我一下。</div>
-                            <div className="sar-release-demo-input"><span>正在输入…</span><PaperPlaneTilt size={22}/></div>
-                            <span className="sar-release-demo-arrow">点一下聊天空白处 <ArrowRight size={16}/></span>
-                            <div className="sar-release-demo-input"><span>准备好，叫 TA 回复</span><Lightning size={22} weight="fill"/></div>
+                            <div className="sar-release-demo-bubble">{t('auto_1d5883a5')}</div>
+                            <div className="sar-release-demo-input"><span>{t('auto_bd19ae9e')}</span><PaperPlaneTilt size={22}/></div>
+                            <span className="sar-release-demo-arrow">{t('auto_21cb3ece')}{' '}<ArrowRight size={16}/></span>
+                            <div className="sar-release-demo-input"><span>{t('auto_e4ee0e77')}</span><Lightning size={22} weight="fill"/></div>
                         </div>
                         <div className="sar-release-options">
-                            <p><span>○</span><strong>发送按钮代替生成按钮</strong><small>默认关闭 · 输入时发文字，点聊天空白处后变成闪电</small></p>
-                            <p><span>✓</span><strong>回车发送文字</strong><small>默认开启 · 键盘上的回车键直接发文字；关闭后用来换行</small></p>
-                            <p><span>○</span><strong>发完后自动生成回复</strong><small>默认关闭 · 发完后点聊天空白处，草稿为空、加号面板收起，再等 2 秒让 TA 回复</small></p>
+                            <p><span>○</span><strong>{t('auto_bbae18c3')}</strong><small>{t('auto_d8f3fb71')}</small></p>
+                            <p><span>✓</span><strong>{t('auto_6f140040')}</strong><small>{t('auto_767d5bd0')}</small></p>
+                            <p><span>○</span><strong>{t('auto_f03147fe')}</strong><small>{t('auto_0e2c863a')}</small></p>
                         </div>
                     </> : <>
                         <div className="sar-release-copy sar-release-copy-top">
-                            <p className="sar-release-kicker">03 / 喜欢的东西，带走一份</p>
-                            <h2 id="sar-release-title">一张图，<br/>装下你的分享。</h2>
-                            <p>角色卡、世界书、气泡主题与外观预设……<br/>可以做成 PNG 分享卡，连内容一起装进去。</p>
+                            <p className="sar-release-kicker">{t('auto_3cecd36b')}</p>
+                            <h2 id="sar-release-title">{t('auto_e64bb9d0')}<br/>{t('auto_0ce8117d')}</h2>
+                            <p>{t('auto_027d3d37')}<br/>{t('auto_039adf01')}</p>
                         </div>
                         <div className="sar-release-share-art" aria-hidden="true">
                             <div className="sar-release-share-shadow"/>
-                            <div className="sar-release-share-card"><span>SullyOS·糯米机 / SHARE COLLECTION</span><img src={roomArt} alt=""/><strong>把喜欢的世界<br/>送到你手里。</strong><small>一张图片 · 一份完整心意</small><b>PNG ↗</b></div>
+                            <div className="sar-release-share-card"><span>{t('auto_31918cf9')}</span><img src={roomArt} alt=""/><strong>{t('auto_f24fa4b9')}<br/>{t('auto_e474b6e5')}</strong><small>{t('auto_41c1ba8e')}</small><b>PNG ↗</b></div>
                         </div>
-                        <p className="sar-release-share-note">发送 <strong>PNG 原文件</strong>，对方在对应入口导入。<br/>截图、压缩或转成其他格式，会丢掉里面的内容。<br/><span>原格式导出也保留着，照旧可用。</span></p>
+                        <p className="sar-release-share-note">{t('auto_1214d633')}{' '}<strong>{t('auto_0d3f25f7')}</strong>{t('auto_4860b3f8')}<br/>{t('auto_6355519c')}<br/><span>{t('auto_d0461b73')}</span></p>
                     </>}
                 </div>
             </div>
             <footer className="sar-release-footer">
-                <nav aria-label="公告章节">{PAGES.map((name, index) => <button key={name} onClick={() => turn(index)} aria-label={name} aria-current={page === index ? 'step' : undefined}><span>0{index + 1}</span><i/></button>)}</nav>
+                <nav aria-label={t('auto_e08e9b1a')}>{PAGES.map((name, index) => <button key={name} onClick={() => turn(index)} aria-label={name} aria-current={page === index ? 'step' : undefined}><span>0{index + 1}</span><i/></button>)}</nav>
                 <div className="sar-release-actions">
-                    {page > 0 ? <button className="sar-release-back" onClick={() => turn(page - 1)} aria-label="上一页"><ArrowLeft size={18}/></button> : null}
-                    <button className="sar-release-guide" onClick={() => { seen(); trackEvent('查看更新说明', { 版本: SAR_CHANGELOG }); onGuide(); }}>完整更新说明</button>
+                    {page > 0 ? <button className="sar-release-back" onClick={() => turn(page - 1)} aria-label={t('auto_b41561d8')}><ArrowLeft size={18}/></button> : null}
+                    <button className="sar-release-guide" onClick={() => { seen(); trackEvent('查看更新说明', { 版本: SAR_CHANGELOG }); onGuide(); }}>{t('auto_b778140f')}</button>
                     <button className="sar-release-next" onClick={() => {
                         if (page < 2) turn(page + 1);
                         else { seen(); trackEvent('点立刻体验', { 版本: SAR_CHANGELOG }); onVisit(); }
-                    }}>{page < 2 ? '下一页' : '去彼方看看'}<ArrowRight size={18}/></button>
+                    }}>{page < 2 ? t('auto_67a246a3') : t('auto_d77bc2eb')}<ArrowRight size={18}/></button>
                 </div>
             </footer>
         </section>

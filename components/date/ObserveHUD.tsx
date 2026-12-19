@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DateObservation, DateObserveConfig, DateObserveStyleId } from '../../types';
 import { resolveObserveFields } from '../../utils/datePrompts';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 「观测协议 OBSERVE」观测面板。把 char 此刻的 时间 / 地点 / 状态 / 细节 摊开给用户看。
@@ -246,7 +247,9 @@ const ObserveRow: React.FC<{ theme: Theme; glyph: string; en: string; cn: string
     </div>
 );
 
-const PanelHeader: React.FC<{ theme: Theme; charName?: string; right?: React.ReactNode }> = ({ theme, charName, right }) => (
+const PanelHeader: React.FC<{ theme: Theme; charName?: string; right?: React.ReactNode }> = ({ theme, charName, right }) => {
+  const { t } = useLanguage();
+  return (
     <div className={`flex items-center justify-between px-3 pt-2.5 pb-1.5 border-b ${theme.headerBorderClass}`}>
         <div className="flex items-center gap-2 min-w-0">
             <span className="relative flex h-1.5 w-1.5 shrink-0">
@@ -255,14 +258,16 @@ const PanelHeader: React.FC<{ theme: Theme; charName?: string; right?: React.Rea
             </span>
             <span className={`text-[10px] font-bold tracking-[0.34em] shrink-0 ${theme.headerLabelClass}`}>{theme.headerLabel}</span>
             {/* 窄屏只截角色名，「观测协议」四个字保持完整 */}
-            <span className={`text-[9px] tracking-[0.2em] shrink-0 ${theme.headerSubClass}`}>观测协议</span>
+            <span className={`text-[9px] tracking-[0.2em] shrink-0 ${theme.headerSubClass}`}>{t('auto_a764f8ba')}</span>
             {charName && <span className={`text-[9px] tracking-[0.2em] truncate min-w-0 ${theme.headerSubClass}`}>· {charName}</span>}
         </div>
         {right}
     </div>
 );
+};
 
 const ObserveHUD: React.FC<ObserveHUDProps> = ({ observation, variant = 'hud', charName, config, lightSurface = false }) => {
+  const { t } = useLanguage();
     // Hooks 必须无条件、且在任何 early-return 之前调用（React Rules of Hooks）。
     const [collapsed, setCollapsed] = useState(false);
     const [expanded, setExpanded] = useState(false); // 独立全屏查看
@@ -312,14 +317,14 @@ const ObserveHUD: React.FC<ObserveHUDProps> = ({ observation, variant = 'hud', c
                         <div className="flex items-center gap-1 shrink-0">
                             <button
                                 onClick={() => setExpanded(true)}
-                                aria-label="放大查看"
+                                aria-label={t('auto_c5d7f819')}
                                 className={`w-5 h-5 rounded-md flex items-center justify-center transition-colors active:scale-90 ${theme.btnClass}`}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M20.25 20.25v-4.5m0 4.5h-4.5m4.5 0L15 15M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75v4.5m0-4.5h-4.5m4.5 0L15 9" /></svg>
                             </button>
                             <button
                                 onClick={() => setCollapsed(c => !c)}
-                                aria-label={collapsed ? '展开' : '折叠'}
+                                aria-label={collapsed ? t('auto_b0e24833') : t('auto_e9132e60')}
                                 className={`w-5 h-5 rounded-md flex items-center justify-center transition-colors active:scale-90 ${theme.btnClass}`}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className={`w-3 h-3 transition-transform ${collapsed ? '' : 'rotate-180'}`}><path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
@@ -351,7 +356,7 @@ const ObserveHUD: React.FC<ObserveHUDProps> = ({ observation, variant = 'hud', c
                             right={
                                 <button
                                     onClick={() => setExpanded(false)}
-                                    aria-label="关闭"
+                                    aria-label={t('auto_6c14bd7f')}
                                     className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors active:scale-90 ${theme.btnClass}`}
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>

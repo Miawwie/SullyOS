@@ -8,8 +8,10 @@ import { DB } from '../../utils/db';
 import { takeCustomAppRunning, type RunningCustomApp } from '../../utils/customApps/running';
 import { setCustomAppDisabled } from '../../utils/customApps/installed';
 import { trackCustomAppCrashNoticeShown } from '../../utils/customAppAnalytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 const CustomAppCrashNotice: React.FC<{ blocked: boolean }> = ({ blocked }) => {
+  const { t } = useLanguage();
   const { addToast } = useOS();
   const { requestConfirm, confirmDialog } = useConfirmDialog();
   const [crashed, setCrashed] = useState<(RunningCustomApp & { installed: boolean }) | null>(null);
@@ -45,9 +47,9 @@ const CustomAppCrashNotice: React.FC<{ blocked: boolean }> = ({ blocked }) => {
       try {
         // 走共享列表，桌面图标当场消失
         await setCustomAppDisabled(id, true);
-        addToast(`已停用「${name}」`, 'success');
+        addToast(t('auto_1185aeda').split('{name}').join(String(name)), 'success');
       } catch {
-        addToast('停用失败，请稍后再试', 'error');
+        addToast(t('auto_b34ce9eb'), 'error');
       }
     });
   }, [blocked, crashed, requestConfirm, addToast]);

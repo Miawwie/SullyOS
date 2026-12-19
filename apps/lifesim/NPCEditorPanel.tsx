@@ -3,6 +3,7 @@ import { SimGender, SimNPC } from '../../types';
 import { CheckCircle, X } from '@phosphor-icons/react';
 import { NPCAvatar } from '../../utils/styledIcons';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 const PERSONALITY_OPTIONS = [
     '社牛', '社恐', '卷王', '摸鱼', '文青', '话题女王', '职场精英', '暖男/暖女',
@@ -21,6 +22,7 @@ const NPCEditorPanel: React.FC<{
     onSave: (updates: Partial<SimNPC>) => void;
     onClose: () => void;
 }> = ({ npc, onSave, onClose }) => {
+  const { t } = useLanguage();
     const [name, setName] = useState(npc.name);
     const [gender, setGender] = useState<SimGender>(npc.gender || 'nonbinary');
     const [personality, setPersonality] = useState<string[]>(npc.personality || []);
@@ -82,13 +84,11 @@ const NPCEditorPanel: React.FC<{
                         <NPCAvatar name={name || npc.name} size={42} className="rounded-lg" />
                         <div>
                             <div style={{ fontSize: 12, fontWeight: 700, color: '#544f63' }}>{name || npc.name}</div>
-                            <div style={{ fontSize: 9, color: '#8d859d', marginTop: 2 }}>
-                                长按居民卡可改设定
-                            </div>
+                            <div style={{ fontSize: 9, color: '#8d859d', marginTop: 2 }}>{t('auto_92059345')}</div>
                         </div>
                     </div>
 
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', marginBottom: 4 }}>名字</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', marginBottom: 4 }}>{t('auto_364bd1bf')}</div>
                     <input
                         value={name}
                         onChange={event => setName(event.target.value)}
@@ -105,7 +105,7 @@ const NPCEditorPanel: React.FC<{
                         }}
                     />
 
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', margin: '10px 0 4px' }}>性别</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', margin: '10px 0 4px' }}>{t('auto_fe8aa4ef')}</div>
                     <div className="flex gap-1.5 flex-wrap">
                         {GENDER_OPTIONS.map(option => (
                             <button
@@ -127,7 +127,7 @@ const NPCEditorPanel: React.FC<{
                         ))}
                     </div>
 
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', margin: '10px 0 4px' }}>性格</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', margin: '10px 0 4px' }}>{t('auto_492e0da9')}</div>
                     <div className="flex flex-wrap gap-1">
                         {PERSONALITY_OPTIONS.map(item => {
                             const active = personality.includes(item);
@@ -152,7 +152,7 @@ const NPCEditorPanel: React.FC<{
                         })}
                     </div>
 
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', margin: '10px 0 4px' }}>简介</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', margin: '10px 0 4px' }}>{t('auto_5ea2e0cd')}</div>
                     <textarea
                         value={bio}
                         onChange={event => setBio(event.target.value)}
@@ -171,7 +171,7 @@ const NPCEditorPanel: React.FC<{
                         }}
                     />
 
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', margin: '10px 0 4px' }}>背景</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#666', margin: '10px 0 4px' }}>{t('auto_b13d33a5')}</div>
                     <textarea
                         value={backstory}
                         onChange={event => setBackstory(event.target.value)}
@@ -197,8 +197,7 @@ const NPCEditorPanel: React.FC<{
                         className="retro-btn retro-btn-primary w-full flex items-center justify-center gap-1"
                         style={{ padding: '7px 12px' }}
                     >
-                        <CheckCircle size={12} weight="bold" /> 保存设定
-                    </button>
+                        <CheckCircle size={12} weight="bold" />{' '}{t('auto_392c3093')}</button>
                 </div>
             </div>
         </div>

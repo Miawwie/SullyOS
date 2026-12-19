@@ -13,6 +13,7 @@ import TokenImg from './TokenImg';
 import { AppID, type CharacterProfile, type ScheduleSlot } from '../../types';
 import './IdolCompanionChrome.css';
 import type { FrameShortcut } from './CompanionHome';
+import { useLanguage } from '../../context/LanguageContext';
 
 type IdolCompanionChromeProps = {
   shortcut: FrameShortcut;
@@ -41,6 +42,7 @@ const IdolCompanionChrome: React.FC<IdolCompanionChromeProps> = ({
   openTouchSettings,
   openAllApps,
 }) => {
+  const { t } = useLanguage();
   const time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   const stageTools = [
     { id: 'touch', label: '互动', eyebrow: 'TOUCH', Icon: HandTap, action: openTouchSettings },
@@ -62,7 +64,7 @@ const IdolCompanionChrome: React.FC<IdolCompanionChromeProps> = ({
           <span className="idol-live-avatar"><TokenImg value={character.avatar} alt="" /></span>
           <span className="idol-live-copy"><small>NOW ON STAGE</small><strong>{character.name}</strong></span>
         </button>
-        <div className="idol-live-status" aria-label="正在直播">
+        <div className="idol-live-status" aria-label={t('auto_6d5d190d')}>
           <i aria-hidden /><strong>LIVE</strong><span>{time}</span>
         </div>
       </header>
@@ -73,7 +75,7 @@ const IdolCompanionChrome: React.FC<IdolCompanionChromeProps> = ({
         <small>STAGE · 08</small>
       </div>
 
-      <aside className="idol-stage-tools pointer-events-auto" aria-label="直播舞台工具">
+      <aside className="idol-stage-tools pointer-events-auto" aria-label={t('auto_d0193d62')}>
         {stageTools.map(({ id, label, eyebrow, Icon, action, testId }, index) => {
           const item = shortcut('rail', action, label, <Icon weight="bold" />, eyebrow);
           return <button key={id} {...item.props} data-testid={testId} data-companion-wardrobe-trigger={id === 'wardrobe' ? 'true' : undefined}>
@@ -85,17 +87,17 @@ const IdolCompanionChrome: React.FC<IdolCompanionChromeProps> = ({
 
       <button type="button" className="idol-live-route pointer-events-auto" onClick={openCharacterSchedule}>
         <span><i aria-hidden /> CURRENT SET</span>
-        <strong>{currentScheduleSlot?.activity || '自由互动时间'}</strong>
-        <small>{currentScheduleSlot ? `${currentScheduleSlot.startTime}${currentScheduleSlot.location ? ` · ${currentScheduleSlot.location}` : ''}` : '打开今天的舞台行程'}</small>
+        <strong>{currentScheduleSlot?.activity || t('auto_c69263bd')}</strong>
+        <small>{currentScheduleSlot ? `${currentScheduleSlot.startTime}${currentScheduleSlot.location ? ` · ${currentScheduleSlot.location}` : ''}` : t('auto_3ab1b771')}</small>
         <em>{dayProgress}%</em>
       </button>
 
-      <div className="idol-live-caption" aria-hidden><span>YOUR FRONT ROW</span><i /><small>映像与心跳同频</small></div>
+      <div className="idol-live-caption" aria-hidden><span>YOUR FRONT ROW</span><i /><small>{t('auto_ea554074')}</small></div>
 
-      <nav data-pet-ledge="" className="idol-live-dock pointer-events-auto" aria-label="偶像直播导航">
+      <nav data-pet-ledge="" className="idol-live-dock pointer-events-auto" aria-label={t('auto_987e2b49')}>
         {dock.map(({ id, label, Icon, primary }) => {
           const item = shortcut('dock', id === 'live' ? openAllApps : id, label, <Icon weight={primary ? 'fill' : 'regular'} />);
-          return <button key={id} {...item.props} className={primary ? 'is-live' : ''} aria-label={primary ? '打开全部功能' : item.label}>
+          return <button key={id} {...item.props} className={primary ? 'is-live' : ''} aria-label={primary ? t('auto_d6df79a7') : item.label}>
             <span>{item.icon}</span><small>{item.label}</small>
           </button>;
         })}

@@ -64,6 +64,7 @@ import GameOverOverlay from './lifesim/GameOverOverlay';
 import LifeSimSettingsPanel from './lifesim/LifeSimSettingsPanel';
 import NPCEditorPanel from './lifesim/NPCEditorPanel';
 import ResetCityDialog from './lifesim/ResetCityDialog';
+import { useLanguage } from '../context/LanguageContext';
 
 // ── 常量 ────────────────────────────────────────────────────────
 
@@ -121,6 +122,7 @@ async function callCharAI(
 // ── 主组件 ──────────────────────────────────────────────────────
 
 const LifeSimApp: React.FC = () => {
+  const { t } = useLanguage();
     const { apiConfig, apiPresets, characters, userProfile, closeApp } = useOS();
 
     const [gameState, setGameState] = useState<LifeSimState | null>(null);
@@ -856,7 +858,7 @@ const LifeSimApp: React.FC = () => {
                         <div className="retro-titlebar"><span>loading...</span><span className="retro-dots">···</span></div>
                         <div className="p-4 text-center">
                             <Buildings size={36} weight="duotone" className="mb-2 mx-auto" style={{ color: '#6b5b95' }} />
-                            <p style={{ color: '#6b5b95', fontSize: 11, fontWeight: 700 }}>城市加载中…</p>
+                            <p style={{ color: '#6b5b95', fontSize: 11, fontWeight: 700 }}>{t('auto_34e51bd7')}</p>
                         </div>
                     </div>
                 </div>
@@ -987,8 +989,7 @@ const LifeSimApp: React.FC = () => {
                             touchAction: 'manipulation',
                             WebkitTapHighlightColor: 'transparent',
                         }}>
-                        <Buildings size={16} weight="fill" /> 返回
-                    </button>
+                        <Buildings size={16} weight="fill" />{' '}{t('back')}</button>
 
                     <div className="flex-1" />
 
@@ -1100,9 +1101,9 @@ const LifeSimApp: React.FC = () => {
                     border: `1px solid ${gameState.isProcessingCharTurn ? 'rgba(139,107,184,0.2)' : 'rgba(91,139,107,0.2)'}`,
                 }}>
                     {gameState.isProcessingCharTurn ? (
-                        <><Gear size={12} weight="bold" className="animate-spin" /> {processingMsg || '角色们在思考…'}</>
+                        <><Gear size={12} weight="bold" className="animate-spin" /> {processingMsg || t('auto_c6d28cc4')}</>
                     ) : (
-                        <><Star size={12} weight="fill" /> 你的回合</>
+                        <><Star size={12} weight="fill" />{' '}{t('auto_be79f174')}</>
                     )}
                 </div>
             )}
@@ -1125,7 +1126,7 @@ const LifeSimApp: React.FC = () => {
                                 flexShrink: 0,
                             }}>
                                 <span style={{ fontSize: 14 }}>🎬</span>
-                                <span>主线编剧室</span>
+                                <span>{t('auto_929c95bd')}</span>
                             </div>
                         )}
 
@@ -1223,18 +1224,15 @@ const LifeSimApp: React.FC = () => {
                     <button onClick={() => setActionPanel('stir')}
                         className="flex-1 retro-btn retro-btn-primary flex items-center justify-center gap-1"
                         style={{ padding: '7px 8px' }}>
-                        <MaskHappy size={13} weight="bold" /> 搅局
-                    </button>
+                        <MaskHappy size={13} weight="bold" />{' '}{t('auto_e6f228ee')}</button>
                     <button onClick={() => setActionPanel('add')}
                         className="flex-1 retro-btn retro-btn-primary flex items-center justify-center gap-1"
                         style={{ padding: '7px 8px', background: `linear-gradient(180deg, #7badc4, #5b8fa8)` }}>
-                        <UserPlus size={13} weight="bold" /> 拉人
-                    </button>
+                        <UserPlus size={13} weight="bold" />{' '}{t('auto_f425f706')}</button>
                     <button onClick={handleWatch}
                         className="flex-1 retro-btn flex items-center justify-center gap-1"
                         style={{ padding: '7px 8px' }}>
-                        <Eye size={13} weight="bold" /> 吃瓜
-                    </button>
+                        <Eye size={13} weight="bold" />{' '}{t('auto_7257b625')}</button>
                 </div>
             )}
 

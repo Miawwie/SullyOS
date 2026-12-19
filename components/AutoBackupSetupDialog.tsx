@@ -6,8 +6,10 @@ import React, { useState } from 'react';
 import AutoBackupOptions, { AUTO_BACKUP_LOCATION_TEXT } from './settings/AutoBackupOptions';
 import { useModalOpenMarker } from '../utils/modalOpenMarker';
 import { readAutoBackupState, type AutoBackupSettings } from '../utils/autoBackupState';
+import { useLanguage } from '../context/LanguageContext';
 
 const AutoBackupSetupDialog: React.FC<{ onConfirm: (settings: AutoBackupSettings) => void }> = ({ onConfirm }) => {
+  const { t } = useLanguage();
     useModalOpenMarker(true);
     const [settings, setSettings] = useState<AutoBackupSettings>(() => {
         const { enabled, intervalDays, keep } = readAutoBackupState();
@@ -18,7 +20,7 @@ const AutoBackupSetupDialog: React.FC<{ onConfirm: (settings: AutoBackupSettings
             <div className="absolute inset-0 bg-black/40" />
             <div className="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden animate-slide-up">
                 <div className="px-6 pt-6 pb-2 text-center">
-                    <h2 id="auto-backup-setup-title" className="text-lg font-bold text-slate-800">自动备份</h2>
+                    <h2 id="auto-backup-setup-title" className="text-lg font-bold text-slate-800">{t('auto_64c37620')}</h2>
                     <p className="text-[11px] text-slate-400 mt-1">{AUTO_BACKUP_LOCATION_TEXT}</p>
                 </div>
                 <div className="px-6 py-4">
@@ -26,9 +28,7 @@ const AutoBackupSetupDialog: React.FC<{ onConfirm: (settings: AutoBackupSettings
                 </div>
                 <div className="px-6 pb-6 pt-1">
                     <button type="button" onClick={() => onConfirm(settings)}
-                        className="w-full py-3 bg-primary text-white font-bold rounded-2xl active:scale-95 transition-transform text-sm">
-                        完成
-                    </button>
+                        className="w-full py-3 bg-primary text-white font-bold rounded-2xl active:scale-95 transition-transform text-sm">{t('auto_33246f6a')}</button>
                 </div>
             </div>
         </div>

@@ -4,6 +4,7 @@ import type { ApiPreset } from '../../types';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import './apiPresets.css';
 import SettingsSelect from './SettingsSelect';
+import { useLanguage } from '../../context/LanguageContext';
 
 const groupOf = (preset: ApiPreset) => preset.group?.trim() || '未分组';
 
@@ -17,6 +18,7 @@ export default function ApiPresetPicker({ presets, activePresetId, children, onD
   onDismiss?: () => void;
   children: (preset: ApiPreset, close: () => void) => React.ReactNode;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(!!onDismiss);
   // Mount the input only after a search request so credential autofill cannot filter the initial list.
   const [query, setQuery] = useState<string | null>(null);
@@ -64,26 +66,26 @@ export default function ApiPresetPicker({ presets, activePresetId, children, onD
       <div className="api-preset-sheet" onPointerDown={event => {
         if (document.activeElement === search.current && event.target !== search.current) search.current?.blur();
       }}>
-        <header><h3 id="api-preset-title">选择预设 <span>{presets.length}</span></h3><button type="button" onClick={close}>关闭</button></header>
+        <header><h3 id="api-preset-title">{t('auto_87d1a91b')}{' '}<span>{presets.length}</span></h3><button type="button" onClick={close}>{t('auto_6c14bd7f')}</button></header>
         <p id="api-preset-help" className="api-preset-help">{helpText}</p>
         <div className="api-preset-tools">
           <div className="api-preset-search">
             {query === null ? (
-              <button type="button" onClick={() => setQuery('')}>搜索预设名称</button>
+              <button type="button" onClick={() => setQuery('')}>{t('auto_35d4af71')}</button>
             ) : (
               <ApiInput ref={search} type="search" autoFocus name="preset-name-search"
-                aria-label="搜索全部预设" value={query} placeholder="搜索预设名称"
+                aria-label={t('auto_e61b851b')} value={query} placeholder={t('auto_35d4af71')}
                 onChange={event => { setQuery(event.target.value); setGroup(''); }}
                 onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { search.current?.blur(); dialog.current?.focus(); } }} />
             )}
           </div>
           <div className="api-preset-filter">
-            <SettingsSelect label="分组" value={group} onChange={next => { setQuery(null); setGroup(next); }} options={[{ value: '', label: '全部分组' }, ...groups.map(name => ({ value: name, label: name }))]} />
+            <SettingsSelect label={t('auto_97d8a6c0')} value={group} onChange={next => { setQuery(null); setGroup(next); }} options={[{ value: '', label: '全部分组' }, ...groups.map(name => ({ value: name, label: name }))]} />
           </div>
         </div>
         <div className="api-preset-results" key={`${query ?? ''}:${group}`}>
           {filtered.map(preset => <div key={preset.id} className="api-preset-row">{children(preset, close)}</div>)}
-          {!filtered.length && <p className="api-preset-empty" role="status">没有匹配的预设</p>}
+          {!filtered.length && <p className="api-preset-empty" role="status">{t('auto_c09fa7bc')}</p>}
         </div>
       </div>
     </dialog>}

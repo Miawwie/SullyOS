@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 瑞幸支付二维码
@@ -13,6 +14,7 @@ import QRCode from 'qrcode';
  * 兜底: 本地生成失败时退回瑞幸官方托管二维码图; 移动端额外给一个"点我用微信打开"。
  */
 const PayQr: React.FC<{ payUrl?: string; qrImageUrl?: string; size?: number }> = ({ payUrl, qrImageUrl, size = 168 }) => {
+  const { t } = useLanguage();
     const [dataUrl, setDataUrl] = useState<string>('');
     const [genFailed, setGenFailed] = useState(false);
 
@@ -32,9 +34,7 @@ const PayQr: React.FC<{ payUrl?: string; qrImageUrl?: string; size?: number }> =
         if (payUrl || qrImageUrl) {
             return (
                 <a href={payUrl || qrImageUrl} target="_blank" rel="noreferrer"
-                    className="block text-center px-3 py-2 bg-[#0B1F3A] text-white text-[12px] font-bold rounded-xl active:scale-95">
-                    去微信支付 →
-                </a>
+                    className="block text-center px-3 py-2 bg-[#0B1F3A] text-white text-[12px] font-bold rounded-xl active:scale-95">{t('auto_10fab9ee')}</a>
             );
         }
         return null;
@@ -43,12 +43,12 @@ const PayQr: React.FC<{ payUrl?: string; qrImageUrl?: string; size?: number }> =
     return (
         <div className="flex flex-col items-center gap-1.5">
             <div className="sully-chat-qr-surface bg-white p-2 rounded-xl border border-[#E6DFCF]" style={{ width: size + 16, height: size + 16 }}>
-                <img src={imgSrc} alt="支付二维码" className="w-full h-full object-contain" referrerPolicy="no-referrer"
+                <img src={imgSrc} alt={t('auto_5b84acc4')} className="w-full h-full object-contain" referrerPolicy="no-referrer"
                     onError={() => { if (dataUrl && imgSrc !== dataUrl) { /* already on fallback */ } else if (qrImageUrl) setGenFailed(true); }} />
             </div>
-            <div className="text-[11px] text-[#0B1F3A]/70 font-bold">微信扫码支付</div>
+            <div className="text-[11px] text-[#0B1F3A]/70 font-bold">{t('auto_c8715f38')}</div>
             {payUrl && (
-                <a href={payUrl} target="_blank" rel="noreferrer" className="text-[10px] text-[#16386F] underline">手机上点这里直接用微信打开</a>
+                <a href={payUrl} target="_blank" rel="noreferrer" className="text-[10px] text-[#16386F] underline">{t('auto_736364bc')}</a>
             )}
         </div>
     );

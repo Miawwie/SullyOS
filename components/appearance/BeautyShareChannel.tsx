@@ -61,6 +61,7 @@ import {combineDecorationOrigins,writeDecorationOrigin as writeOrigin} from '../
 import './BeautyCatalog.css';
 import {packageHas} from '../../utils/iosPackage';
 import OverflowRow from '../os/OverflowRow';
+import { useLanguage } from '../../context/LanguageContext';
 const BeautyCatalog=lazy(()=>import('./BeautyCatalog'));
 const BubbleMaker=lazy(()=>import('../chat/BubbleMaker'));
 
@@ -84,6 +85,7 @@ interface Props {
   initialMaker?: DecorationWorkshop; initialCategory?: BeautyCategory;
 }
 export default function BeautyShareChannel({ presets, onExport, onImport, onBusyChange, onBack, targetCharacterId, onCustomize, onApplied, onCollaborationApplied, createDraft, onOpenWorkshop, initialMaker, initialCategory, onTrial, trialActive }: Props) {
+  const { t } = useLanguage();
   const { characters, activeCharacterId, theme, updateTheme, customIcons, setCustomIcon, deleteAppearancePreset, removeCustomTheme, replaceAppearancePreset, customThemes=[], applyAppearancePreset, addCustomTheme, updateCharacter, setActiveCharacterId, openApp, closeApp } = useOS();
   const libraryContext=targetCharacterId||initialCategory==='date'||initialCategory==='story'||initialCategory==='collaboration'?'chat':'appearance';
   const updateHints=useBeautyUpdateHints();
@@ -127,7 +129,7 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
   useEffect(()=>{clearBeautyReceiveRequest();if(!targetCharacterId)clearBeautyLibraryRequest();}, []);
   const [saved, setSaved] = useState<LibraryDecoration[]>([]);
   const [legacyCss,setLegacyCss]=useState<DecorationPreset[]>([]);
-  useEffect(()=>{let alive=true;migrateLegacyWhiteboxPresets(DB).then(list=>{if(alive&&Array.isArray(list))setLegacyCss(list.filter(item=>typeof item.code==='string').map(item=>validateDecoration({format:'sullyos-chat-decoration',version:1,name:item.name||'白框预设',parts:{css:item.code}})));}).catch(()=>setError('旧版白框预设读取失败'));return()=>{alive=false;};},[]);
+  useEffect(()=>{let alive=true;migrateLegacyWhiteboxPresets(DB).then(list=>{if(alive&&Array.isArray(list))setLegacyCss(list.filter(item=>typeof item.code==='string').map(item=>validateDecoration({format:'sullyos-chat-decoration',version:1,name:item.name||'白框预设',parts:{css:item.code}})));}).catch(()=>setError(t('auto_ed2f4477')));return()=>{alive=false;};},[]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice,setNotice]=useState('');
@@ -177,8 +179,8 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
           await DB.saveAsset('decoration_applied_' + targetCharacter.id, '');
         }
       }
-      setNotice(category === 'avatar' ? '已摘下当前角色的头像框' : '已恢复本分类默认样式');
-    } catch(error) { setError(error instanceof Error ? error.message : '恢复装扮失败'); }
+      setNotice(category === 'avatar' ? t('auto_25f9c163') : t('auto_81d88aed'));
+    } catch(error) { setError(error instanceof Error ? error.message : t('auto_acb2dc80')); }
     finally { setBusy(false); onBusyChange(false); }
   };
   const [restoreConfirm,setRestoreConfirm]=useState(false);
@@ -191,7 +193,7 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
   const editEntry=async(entry:WardrobeEntry)=>{
     setBusy(true);onBusyChange(true);setError('');
     try{const key=await entry.attributionKey();const origin=await readDecorationOrigin(key);if(!canEditDecoration(origin))throw Error('作者禁止二改，这份作品已锁定编辑');if(entry.kind==='appearance'){setDesktopEdit({entry,name:entry.name,origin,useCurrent:false});return;}const preset=validateDecoration(await (entry.readLocal || entry.read)());const categories=decorationCategories(preset).filter(item=>item!=='chat');const maker=(categories.length===1?categories[0]:'whitebox') as DecorationWorkshop;setDraft({preset:projectWorkshopPreset(preset,maker),origin,originalKey:entry.id.startsWith('local-chat-')?key:undefined,originalEntryId:entry.id,maker});}
-    catch(e){setError(e instanceof Error?e.message:'无法打开编辑');}finally{setBusy(false);onBusyChange(false);}
+    catch(e){setError(e instanceof Error?e.message:t('auto_fa22fb30'));}finally{setBusy(false);onBusyChange(false);}
   };
   const customize=async()=>{setBusy(true);setError('');try{
     if(!targetCharacter)throw Error('请先选择角色');
@@ -207,7 +209,7 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
     const bubbleId=targetCharacter.bubbleStyle||theme.chatDefaultBubbleStyle||'default';
     const preset=await snapshotDecoration(`${targetCharacter.name}的搭配`,theme,targetCharacter,customThemes.find(item=>item.id===bubbleId)||PRESET_THEMES[bubbleId]||PRESET_THEMES.default);
     setDraft({preset,origin,initialOrigins:slotOrigins});if(guideStep!==null)setGuideStep(2);
-  }catch(e){setError(e instanceof Error?e.message:'无法创建草稿');}finally{setBusy(false);}};
+  }catch(e){setError(e instanceof Error?e.message:t('auto_500bc19a'));}finally{setBusy(false);}};
   const importFile=async(file:File)=>{setBusy(true);onBusyChange(true);setError('');setApplyAll(false);setApplyError('');try{
     if(file.size>40*1024*1024)throw Error('文件超过 40 MB，请精简素材后重试');
     const bytes=new Uint8Array(await file.arrayBuffer());
@@ -223,7 +225,7 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
     const preset=item.kind==='preset'?item.preset:{format:'sullyos-chat-decoration' as const,version:1 as const,name:item.name,parts:{background:{image:item.image,style:'plain' as const}}};
     let origin:DecorationOrigin={kind:'imported'};if(pngPackage||/\.json$/i.test(file.name)){try{origin=importedOrigin(JSON.parse(pngPackage?new TextDecoder().decode(pngPackage.payload):await file.text()));}catch{/* Legacy CSS share images have no structured permissions. */}}
     await saveLibraryDecoration(preset,origin);await refreshSaved();setReceived({kind:'chat-decoration',preset,name:preset.name});trackBeauty('import',pngPackage?'image':'file');
-  }catch(e){setError(e instanceof Error?e.message:'导入失败');}finally{setBusy(false);onBusyChange(false);}};
+  }catch(e){setError(e instanceof Error?e.message:t('auto_a01a8d53'));}finally{setBusy(false);onBusyChange(false);}};
   const exportEntry=async(entry:WardrobeEntry,image=false,cssOnly=false,selection:BeautyShareSelection={})=>{setBusy(true);onBusyChange(true);setError('');try{
     const origin=await readDecorationOrigin(await entry.attributionKey());
     if(origin.allowRedistribute===false)throw Error('作者禁止二次传播，这份作品不能导出分享');
@@ -233,16 +235,16 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
     if(cssOnly){const preset=validateDecoration(await entry.read());const category=(entry.categories?.filter(c=>c!=='chat')[0]||'whitebox') as DecorationWorkshop;
       const css=workshopCss(preset,category);
       if(!css?.trim())throw Error('这份装扮没有可单独复制的 CSS，请使用文件或图片分享');
-      await navigator.clipboard.writeText(stampBeautyCss(css,{...publicOrigin,name:entry.name,category,...(category==='date'||category==='story'?{readingPreset:preset.parts[category]?.preset}:{})}));setNotice('已复制带署名的 CSS（仅样式，完整素材请用文件分享）');trackBeauty('share','css');return;
+      await navigator.clipboard.writeText(stampBeautyCss(css,{...publicOrigin,name:entry.name,category,...(category==='date'||category==='story'?{readingPreset:preset.parts[category]?.preset}:{})}));setNotice(t('auto_f72e8f61'));trackBeauty('share','css');return;
     }
     if(entry.kind==='appearance'){const {default:JSZip}=await import('jszip');const zip=await JSZip.loadAsync(await onExport(entry.id));const presetFile=zip.file('preset.json');if(!presetFile)throw Error('主题文件缺少预设信息');const data=selectBeautyShareContents(JSON.parse(await presetFile.async('string')),selection);zip.file('preset.json',JSON.stringify({...data,beautyOrigin:publicOrigin}));content=await zip.generateAsync({type:'blob'});extension='.zip';trackEvent('按内容导出外观预设',presetSelectionAnalytics(presetPack(entry.id),selection,'share'));}
     else content=JSON.stringify({...await portableDecoration(validateDecoration(selectBeautyShareContents(await entry.read(),selection))),beautyOrigin:publicOrigin},null,2);
     trackBeauty('share',image?'image':'file');
     await shareOrDownloadBlob({blob:typeof content==='string'?new Blob([content],{type:'application/json'}):content,fileName:safeShareFileName(entry.name)+extension,...(image?{card:{kind:entry.kind==='appearance'?'appearance' as const:'chat-decoration' as const,title:entry.name,author:credit,restrictions:origin.allowRemix===false?'禁止二改':undefined}}:{})});
-  }catch(e){setError(e instanceof Error?e.message:'导出失败');}finally{setBusy(false);onBusyChange(false);}};
+  }catch(e){setError(e instanceof Error?e.message:t('auto_67533812'));}finally{setBusy(false);onBusyChange(false);}};
   useEffect(() => {
     let alive = true;
-    readLibraryDecorations().then(list=>{if(alive)setSaved(list);}).catch(() => { if (alive) setError('美化预设读取失败，请重新打开此页。'); });
+    readLibraryDecorations().then(list=>{if(alive)setSaved(list);}).catch(() => { if (alive) setError(t('auto_06898671')); });
     return () => { alive = false; };
   }, []);
   const saveReceivedShare = async (data: unknown, share: BeautyShare) => {
@@ -393,19 +395,19 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
       } else if(received.preset.parts.collaboration){
         await applyCollaboration(received.preset.parts.collaboration);
         const key=await decorationSourceKey(received.preset);await DB.saveAsset('decoration_global_collaboration',key);await startBeautyUsage(key,'collaboration');
-        setNotice('已应用到协同工作，所有协同窗口共用此外观');
+        setNotice(t('auto_7f50c50e'));
       } else if(received.preset.parts.story){
         await updateTheme({storyAppearance:{...received.preset.parts.story,name:received.name}});
-        setNotice('已应用剧情界面美化');
+        setNotice(t('auto_47427656'));
       } else if(isAppDecoration(received.preset)){
         const p=validateDecoration(received.preset).parts;await updateTheme({...p.schedule?{scheduleCardAppearance:p.schedule}:{},...p.journal?{journalAppearance:p.journal}:{}});
-        const key=await decorationSourceKey(received.preset);for(const part of ['schedule','journal'] as const)if(p[part]){await DB.saveAsset('decoration_global_'+part,key);await startBeautyUsage(key,'appearance:'+part);}setNotice('已同步全局 App 样式，内容保持不变');
+        const key=await decorationSourceKey(received.preset);for(const part of ['schedule','journal'] as const)if(p[part]){await DB.saveAsset('decoration_global_'+part,key);await startBeautyUsage(key,'appearance:'+part);}setNotice(t('auto_8bdf3169'));
       } else {
         const targets=applyAll?characters:characters.filter(item=>item.id===target);
         if (!targets.length) throw Error('请选择要应用的角色');
         const origin=await readDecorationOrigin(await decorationSourceKey(received.preset));
         await applyToCharacters(received.preset,targets,origin,avatarTarget);
-        setNotice(applyAll?`已应用到全部 ${targets.length} 个角色`:`已应用给 ${targets[0].name}`);
+        setNotice(applyAll?t('auto_ab1373e5').split('{length}').join(String(targets.length)):t('auto_12ecda99').split('{name}').join(String(targets[0].name)));
       }
       if (received.kind === 'chat-decoration' && received.builtinSilverHalo) trackEvent('应用内置银晕白框');
       trackBeauty('apply',received.kind==='appearance'?'appearance':received.preset.parts.collaboration?'collaboration':isAppDecoration(received.preset)?(received.preset.parts.schedule?'schedule':'journal'):'chat');
@@ -450,7 +452,7 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
         setApplyError('');setApplyAll(false);
         setReceived({ kind: 'chat-decoration', preset, name: preset.name, builtinSilverHalo: builtinWhitebox.includes(entry) && entry.id === 'builtin-silver-halo' });
       }
-    } catch (e) { setError(e instanceof Error ? e.message : '应用失败，请重试'); }
+    } catch (e) { setError(e instanceof Error ? e.message : t('auto_dde6aea7')); }
     finally { setBusy(false); onBusyChange(false); }
   };
   const checkUpdate=async(entry:WardrobeEntry)=>{setBusy(true);onBusyChange(true);setError('');setNotice('');try{
@@ -458,9 +460,9 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
     if(origin.kind!=='imported'||!origin.share)throw Error('只有码导入的原件可以检查更新');
     if(!entry.kind)throw Error('更新来源不匹配');
     const share=await updateHints.check(origin.share.code,entry.kind,true);
-    if(share.revision===origin.share.revision){setNotice('已经是最新审核通过的版本。');return;}
+    if(share.revision===origin.share.revision){setNotice(t('auto_ead9d4c2'));return;}
     setUpdateEntry({entry,share,previous:origin.share.revision});
-  }catch(e){setError(e instanceof Error?e.message:'检查更新失败');}finally{setBusy(false);onBusyChange(false);}};
+  }catch(e){setError(e instanceof Error?e.message:t('auto_c76c74e8'));}finally{setBusy(false);onBusyChange(false);}};
   const removeEntry=async(entry:WardrobeEntry)=>{
     if(entry.kind==='appearance')await deleteAppearancePreset(entry.id);
     else if(saved.some(item=>item._libraryId===entry.id)){await deleteLibraryDecoration(entry.id);await refreshSaved();}
@@ -472,7 +474,7 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
       if(!old||old.code!==validateDecoration(await entry.read()).parts.css)throw Error('预设列表已变化，请重新打开后删除');
       const next=list.filter((item:any)=>item!==old);await DB.saveAssetRaw('chrome_css_presets',next);localStorage.setItem('sully_chrome_css_presets_v1',JSON.stringify(next));setLegacyCss(items=>items.filter((_,i)=>i!==index));
     } else throw Error('找不到这份本机收藏，请重新打开装扮列表');
-    setNotice('已从本机收藏删除。');
+    setNotice(t('auto_25b4daca'));
   };
   const goBack = () => {
     if (busy || applying) return;
@@ -488,68 +490,68 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
     (onBack || closeApp)();
   };
   useLocalBackHandler(() => { goBack(); return true; }, 20);
-  if(page==='catalog')return <DecorationTrialContext.Provider value={trialContext}><Suspense fallback={<p role="status" className="text-slate-700 p-4">正在打开装扮库…</p>}><BeautyCatalog initialCategory={category} onBack={()=>setPage('library')} onReceive={collectFromCatalog}/></Suspense></DecorationTrialContext.Provider>;
+  if(page==='catalog')return <DecorationTrialContext.Provider value={trialContext}><Suspense fallback={<p role="status" className="text-slate-700 p-4">{t('auto_cefe40f5')}</p>}><BeautyCatalog initialCategory={category} onBack={()=>setPage('library')} onReceive={collectFromCatalog}/></Suspense></DecorationTrialContext.Provider>;
   return <DecorationTrialContext.Provider value={trialContext}><div className="beauty-wardrobe">
     <div className="wardrobe-navigation">
       <header className="wardrobe-topline">
-        <button className="wardrobe-back" disabled={busy || applying} aria-label={page === 'library' ? initialCategory==='collaboration' ? '返回协同设置' : targetCharacterId ? '返回聊天' : '返回外观设置' : '返回我的装扮'} onClick={goBack}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
-        <h2>{page === 'library' ? (initialCategory==='collaboration'?'协同工作装扮':libraryContext==='chat'?'聊天装扮':'外观装扮') : page==='receive'?'导入装扮':'分享装扮'}</h2>
-        <div className="wardrobe-header-actions">{page==='library'&&<><button disabled={busy} aria-label="搜索本机装扮" onClick={() => { setPage('library'); setSearchOpen(v => !v); }}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>{targetCharacterId&&<button disabled={busy||!targetCharacter} data-dress-guide="mine" aria-label="我 · 当前搭配" onClick={()=>void customize()}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2z"/></svg></button>}</>}</div>
+        <button className="wardrobe-back" disabled={busy || applying} aria-label={page === 'library' ? initialCategory==='collaboration' ? t('auto_1cce130c') : targetCharacterId ? t('auto_e93bcd18') : t('auto_27118e3a') : t('auto_07109ca0')} onClick={goBack}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
+        <h2>{page === 'library' ? (initialCategory==='collaboration'?t('auto_cceeb07a'):libraryContext==='chat'?t('auto_5b137b97'):t('auto_2a006089')) : page==='receive'?t('auto_a6a2b8fb'):t('auto_b90e58b2')}</h2>
+        <div className="wardrobe-header-actions">{page==='library'&&<><button disabled={busy} aria-label={t('auto_a0705b7b')} onClick={() => { setPage('library'); setSearchOpen(v => !v); }}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>{targetCharacterId&&<button disabled={busy||!targetCharacter} data-dress-guide="mine" aria-label={t('auto_76c501be')} onClick={()=>void customize()}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2z"/></svg></button>}</>}</div>
       </header>
-      {page === 'library' && <OverflowRow className="wardrobe-categories" aria-label="按用途浏览本机装扮">
+      {page === 'library' && <OverflowRow className="wardrobe-categories" aria-label={t('auto_917a95f4')}>
         {BEAUTY_CATEGORIES.filter(([value]) => value==='all'||(value!=='chat'&&belongsInBeautyLibrary([value],libraryContext))).map(([value, label]) => <button key={value} disabled={busy} aria-pressed={category === value} onClick={e => { setCategory(value); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }}>{label}</button>)}
       </OverflowRow>}
     </div>
     <div className="wardrobe-content">
-    {page==='library'&&targetCharacterId&&<div className="wardrobe-character-context"><label>当前角色：<select aria-label="当前角色" disabled={busy||applying} value={target} onChange={e=>{setTarget(e.target.value);setNotice('');}}>{!characters.length&&<option value="">暂无角色</option>}{characters.map(character=><option key={character.id} value={character.id}>{character.name}</option>)}</select></label></div>}
-    {page==='library'&&libraryContext==='chat'&&<button className="wardrobe-catalog-entry" disabled={busy} onClick={()=>{setGuideStep(null);setPage('catalog');}}><span>装扮库 <small>测试版</small></span><span aria-hidden="true">↗</span></button>}
+    {page==='library'&&targetCharacterId&&<div className="wardrobe-character-context"><label>{t('auto_022febaf')}<select aria-label={t('auto_9723b382')} disabled={busy||applying} value={target} onChange={e=>{setTarget(e.target.value);setNotice('');}}>{!characters.length&&<option value="">{t('auto_61033763')}</option>}{characters.map(character=><option key={character.id} value={character.id}>{character.name}</option>)}</select></label></div>}
+    {page==='library'&&libraryContext==='chat'&&<button className="wardrobe-catalog-entry" disabled={busy} onClick={()=>{setGuideStep(null);setPage('catalog');}}><span>{t('auto_144747b4')}{' '}<small>{t('auto_6bb1fe4c')}</small></span><span aria-hidden="true">↗</span></button>}
     {page === 'library' && <div className="wardrobe-entrypoints">
-      <button data-dress-guide="import" disabled={busy} onClick={() => {setPage('receive');if(guideStep!==null)setGuideStep(5);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M8 8h8v8H8z"/></svg><span>导入装扮</span><small>›</small></button>
-      <button data-dress-guide="share" disabled={busy} onClick={() => {setPage('mine');if(guideStep!==null)setGuideStep(7);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 14v6h14v-6"/></svg><span>分享装扮</span><small>›</small></button>
+      <button data-dress-guide="import" disabled={busy} onClick={() => {setPage('receive');if(guideStep!==null)setGuideStep(5);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M8 8h8v8H8z"/></svg><span>{t('auto_a6a2b8fb')}</span><small>›</small></button>
+      <button data-dress-guide="share" disabled={busy} onClick={() => {setPage('mine');if(guideStep!==null)setGuideStep(7);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 14v6h14v-6"/></svg><span>{t('auto_b90e58b2')}</span><small>›</small></button>
     </div>}
-    {page==='library'&&<div className="wardrobe-file-actions">{category==='collaboration'&&<button disabled={busy} onClick={async()=>{setBusy(true);try{const preset=createDraft?await createDraft():{format:'sullyos-chat-decoration' as const,version:1 as const,name:'我的协同工作',parts:{collaboration:validateCollaborationAppearance(await CollaborationStore.loadSettings())}};setSaveCurrent({preset,key:'decoration_global_collaboration'});}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>保存当前样式</button>}{category==='avatar' ? <WardrobeConfirmAction key={target} label="摘下头像框" confirm="确认摘下" disabled={busy||applying||!targetCharacter} onConfirm={restoreCategory}>
+    {page==='library'&&<div className="wardrobe-file-actions">{category==='collaboration'&&<button disabled={busy} onClick={async()=>{setBusy(true);try{const preset=createDraft?await createDraft():{format:'sullyos-chat-decoration' as const,version:1 as const,name:'我的协同工作',parts:{collaboration:validateCollaborationAppearance(await CollaborationStore.loadSettings())}};setSaveCurrent({preset,key:'decoration_global_collaboration'});}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>{t('auto_a32b2775')}</button>}{category==='avatar' ? <WardrobeConfirmAction key={target} label={t('auto_8e25596c')} confirm="确认摘下" disabled={busy||applying||!targetCharacter} onConfirm={restoreCategory}>
       摘下与{targetCharacter?.name}聊天时双方的头像框？其他聊天装扮和收藏会保留。
-    </WardrobeConfirmAction> : category!=='all'&&category!=='chat'&&<button disabled={busy||applying|| (!!targetCharacterId&&!targetCharacter)} onClick={()=>setRestoreConfirm(true)}>恢复默认</button>}{!targetCharacterId&&(category==='schedule'||category==='journal')&&<button disabled={busy} onClick={()=>setSaveCurrent({preset:makeAppPreset(category,'我的'+(category==='schedule'?'日程表':'交换日记'),category==='schedule'?theme.scheduleCardAppearance:theme.journalAppearance),key:'decoration_global_'+category})}>保存当前样式</button>}{DECORATION_WORKSHOPS.filter(([id])=>id===category&&belongsInBeautyLibrary([id],libraryContext)).map(([id,label])=><button key={id} disabled={busy} onClick={()=>openMaker(id)}>{label}制作器 ＋</button>)}</div>}
+    </WardrobeConfirmAction> : category!=='all'&&category!=='chat'&&<button disabled={busy||applying|| (!!targetCharacterId&&!targetCharacter)} onClick={()=>setRestoreConfirm(true)}>{t('auto_a191935b')}</button>}{!targetCharacterId&&(category==='schedule'||category==='journal')&&<button disabled={busy} onClick={()=>setSaveCurrent({preset:makeAppPreset(category,'我的'+(category==='schedule'?'日程表':'交换日记'),category==='schedule'?theme.scheduleCardAppearance:theme.journalAppearance),key:'decoration_global_'+category})}>{t('auto_a32b2775')}</button>}{DECORATION_WORKSHOPS.filter(([id])=>id===category&&belongsInBeautyLibrary([id],libraryContext)).map(([id,label])=><button key={id} disabled={busy} onClick={()=>openMaker(id)}>{label}制作器 ＋</button>)}</div>}
     {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
     {notice&&<p role="status">{notice}</p>}
-    {page === 'library' && <fieldset data-dress-guide="collection" disabled={busy} className="border-0 p-0 m-0 min-w-0">{!(['bubbles','psyche','profile','schedule','journal','date','story'].includes(category) && visibleEntries.length===0) && <BeautyWardrobe getUsage={getUsage} key={category} searchOpen={searchOpen} title={category === 'all' ? '我的收藏' : BEAUTY_CATEGORIES.find(([value]) => value === category)?.[1]} entries={visibleEntries} updateHints={libraryContext==='chat'?updateHints:undefined} onEdit={editEntry} onDelete={setDeleteEntry} onUpdate={checkUpdate} onShare={entry=>{setShareSource(entry.id);setPage('mine');}} onExport={entry=>{if(entry.kind==='appearance')setExportPick(entry);else void exportEntry(entry);}} onApply={entry => { void applyLocal(entry); }}/>}</fieldset>}
-    {page==='receive'&&<div data-dress-guide="import-page"><BeautyImportHub key={cssDraft?.text} initialCss={cssDraft} initialCategory={category==='profile'||category==='collaboration'||category==='date'||category==='story'?category:undefined} busy={busy} onFile={file=>{void importFile(file);}} onCssBatch={async items=>{await saveLibraryDecorationBatch(items);trackBeauty('import','css');await refreshSaved();setNotice(`已导入 ${items.length} 份白框，请到收藏中选择应用`);}} onCss={async(preset,origin)=>{await saveLibraryDecoration(preset,origin);trackBeauty('import','css');await refreshSaved();setReceived({kind:'chat-decoration',preset,name:preset.name});setApplyAll(false);}} codePanel={<BeautySharePanel key="receiver" surface="receive" kind="appearance" unified embedded defaultOpen initialTab="receive" sources={[]} onBusyChange={value=>{setBusy(value);onBusyChange(value);}} onReceive={receive} receivedMessage="已保存到本机预设，可选择立即应用。"/>}/></div>}
+    {page === 'library' && <fieldset data-dress-guide="collection" disabled={busy} className="border-0 p-0 m-0 min-w-0">{!(['bubbles','psyche','profile','schedule','journal','date','story'].includes(category) && visibleEntries.length===0) && <BeautyWardrobe getUsage={getUsage} key={category} searchOpen={searchOpen} title={category === 'all' ? t('auto_93a41f50') : BEAUTY_CATEGORIES.find(([value]) => value === category)?.[1]} entries={visibleEntries} updateHints={libraryContext==='chat'?updateHints:undefined} onEdit={editEntry} onDelete={setDeleteEntry} onUpdate={checkUpdate} onShare={entry=>{setShareSource(entry.id);setPage('mine');}} onExport={entry=>{if(entry.kind==='appearance')setExportPick(entry);else void exportEntry(entry);}} onApply={entry => { void applyLocal(entry); }}/>}</fieldset>}
+    {page==='receive'&&<div data-dress-guide="import-page"><BeautyImportHub key={cssDraft?.text} initialCss={cssDraft} initialCategory={category==='profile'||category==='collaboration'||category==='date'||category==='story'?category:undefined} busy={busy} onFile={file=>{void importFile(file);}} onCssBatch={async items=>{await saveLibraryDecorationBatch(items);trackBeauty('import','css');await refreshSaved();setNotice(t('auto_56799a7f').split('{length}').join(String(items.length)));}} onCss={async(preset,origin)=>{await saveLibraryDecoration(preset,origin);trackBeauty('import','css');await refreshSaved();setReceived({kind:'chat-decoration',preset,name:preset.name});setApplyAll(false);}} codePanel={<BeautySharePanel key="receiver" surface="receive" kind="appearance" unified embedded defaultOpen initialTab="receive" sources={[]} onBusyChange={value=>{setBusy(value);onBusyChange(value);}} onReceive={receive} receivedMessage="已保存到本机预设，可选择立即应用。"/>}/></div>}
     {(page==='mine'||page==='submit')&&<section data-dress-guide="share-page" className="wardrobe-share-hub">
-      <nav className="wardrobe-share-methods" aria-label="分享方式">{([['file','文件分享'],['image','图片分享'],['code','码分享']] as const).filter(([id])=>id!=='code'||CAN_SUBMIT_BEAUTY).map(([id,label])=><button key={id} disabled={busy} aria-pressed={shareMethod===id} onClick={()=>setShareMethod(id)}>{label}</button>)}</nav>
+      <nav className="wardrobe-share-methods" aria-label={t('auto_357fa907')}>{([['file','文件分享'],['image','图片分享'],['code','码分享']] as const).filter(([id])=>id!=='code'||CAN_SUBMIT_BEAUTY).map(([id,label])=><button key={id} disabled={busy} aria-pressed={shareMethod===id} onClick={()=>setShareMethod(id)}>{label}</button>)}</nav>
       {shareMethod==='code'?<BeautySharePanel key="author" surface="author" kind="appearance" unified embedded defaultOpen initialTab="submit" initialSource={shareSource||undefined} onBusyChange={value=>{setBusy(value);onBusyChange(value);}} sources={libraryEntries.map(entry=>({...entry,beforeSubmit:async()=>{const origin=await readDecorationOrigin(await entry.attributionKey());if(origin.allowRedistribute===false)throw Error('作者禁止二次传播，这份作品不能投稿分享');}}))} onReceive={receive}/>:<fieldset disabled={busy} className="beauty-share-panel">
-        <p>{shareMethod==='image'?'制作可导入的分享图片，沿用原来的分享卡形式。':'导出预设原文件，接收方可直接导入。'}</p>
+        <p>{shareMethod==='image'?t('auto_dce923e1'):t('auto_9efc7754')}</p>
         <BeautyPresetPicker allowFile={false} sources={libraryEntries} source={shareSource} file={null} kind={shareEntry?.kind||'chat-decoration'} onSource={setShareSource} onFile={()=>{}} onPreview={pack=>{setSharePack(pack);setShareSelection({});}}/>
         {!!sharePack&&<BeautyShareContents pack={sharePack} selection={shareSelection} onChange={setShareSelection}/>}
-        <label>分享署名<input maxLength={60} value={shareCredit} placeholder="填写你的作者署名；已有作者署名的作品会保留原署名" onChange={e=>setShareCredit(e.target.value)}/></label>
-        {shareEntry?.kind==='chat-decoration'&&<button disabled={busy} onClick={()=>void exportEntry(shareEntry,false,true)}>复制带署名的 CSS</button>}
-        <button disabled={!shareEntry||busy} onClick={()=>{if(shareEntry)void exportEntry(shareEntry,shareMethod==='image',false,shareSelection);}}>{busy?'正在准备…':shareMethod==='image'?'制作分享图片':'分享预设文件'}</button>
+        <label>{t('auto_01be9661')}<input maxLength={60} value={shareCredit} placeholder={t('auto_fd737b15')} onChange={e=>setShareCredit(e.target.value)}/></label>
+        {shareEntry?.kind==='chat-decoration'&&<button disabled={busy} onClick={()=>void exportEntry(shareEntry,false,true)}>{t('auto_f4c5d9b8')}</button>}
+        <button disabled={!shareEntry||busy} onClick={()=>{if(shareEntry)void exportEntry(shareEntry,shareMethod==='image',false,shareSelection);}}>{busy?t('auto_572335f8'):shareMethod==='image'?t('auto_c1bcb711'):t('auto_354bbf28')}</button>
       </fieldset>}
     </section>}
-    {page==='library'&&category==='collaboration'&&<BeautyWardrobe getUsage={getUsage} entries={builtinCollaborations} title="内置协同主题" onEdit={editEntry} onApply={entry=>void applyLocal(entry)}/>}
-    {page==='library'&&(category==='date'||category==='story')&&<BeautyWardrobe getUsage={getUsage} entries={builtinMeetings.filter(item=>item.categories?.includes(category))} title={category==='date'?'内置见面美化':'内置剧情美化'} onApply={entry=>{void applyLocal(entry);}}/>}
-    {page==='library'&&!targetCharacterId&&(category==='schedule'||category==='journal')&&<BeautyWardrobe getUsage={getUsage} entries={builtinApps.filter(item=>item.categories?.includes(category))} title={category==='schedule'?'内置日程表':'内置日记主题'} onApply={entry=>{void applyLocal(entry);}}/>}
-    {saveCurrent&&<BeautyConfirmDialog title="保存当前样式" confirm="保存到装扮收藏" onClose={()=>setSaveCurrent(null)} onConfirm={async()=>{if(!saveCurrent.preset.name.trim())throw Error('请填写名称');const key=await DB.getAsset(saveCurrent.key);const origin=key?await readDecorationOrigin(key):{kind:saveCurrent.preset.parts.collaboration?'self' as const:'legacy' as const};await saveLibraryDecoration(saveCurrent.preset,origin);await refreshSaved();setNotice('已保存到装扮收藏');}}><label>美化名称<input value={saveCurrent.preset.name} maxLength={60} onChange={e=>setSaveCurrent({...saveCurrent,preset:{...saveCurrent.preset,name:e.target.value}})}/></label><p>只保存样式，不包含协同任务、文件、API、日程、日记内容或角色资料。</p></BeautyConfirmDialog>}
-    {page === 'library' && libraryContext==='chat' && (category === 'all' || category === 'chat' || category === 'whitebox') && <BeautyWardrobe getUsage={getUsage} entries={builtinWhitebox} title="内置白框" onEdit={editEntry} onApply={entry=>{void applyLocal(entry);}}/>}
-    {page === 'library' && libraryContext==='appearance' && (category === 'all' || category === 'appearance') && <BeautyWardrobe getUsage={getUsage} entries={builtinAppearance} title="内置桌面主题" onApply={entry=>{void applyLocal(entry);}}/>}
-    {page === 'library' && libraryContext==='chat' && (category === 'all' || category === 'bubbles') && <BeautyWardrobe getUsage={getUsage} entries={builtinBubbles} title="内置气泡" onApply={entry=>{void applyLocal(entry);}} onEdit={editEntry}/>}
-    {page==='library'&&libraryContext==='chat'&&(category==='all'||category==='sound')&&<BeautyWardrobe getUsage={getUsage} entries={builtinSounds} title="内置提示音" onApply={entry=>void applyLocal(entry)}/>}
-    {page==='library' && libraryContext==='chat' && (category==='profile'||category==='all') && <BeautyWardrobe getUsage={getUsage} entries={builtinProfiles} title="内置角色名片" onApply={entry=>{void applyLocal(entry);}}/>}
-    {page === 'library' && libraryContext==='chat' && category === 'psyche' && <BeautyWardrobe getUsage={getUsage} entries={builtinPsyche} title="内置心象" onApply={entry=>{void applyLocal(entry);}}/>}
-    {page === 'library' && <><BeautyRepoLibrary/>{targetCharacterId&&<button className="dress-guide-replay" onClick={()=>setGuideStep(0)}>再看一次使用引导</button>}</>}
-    {draft?.maker==='bubbles'?createPortal(<div className="decoration-bubble-maker" role="dialog" aria-modal="true" aria-label="气泡制作器"><Suspense fallback={<p>正在打开气泡制作器…</p>}><BubbleMaker embedded initialTheme={draft.preset.parts.bubbles} onClose={()=>setDraft(null)} onSaveTheme={async bubbles=>{const preset=await portableDecoration({format:'sullyos-chat-decoration',version:1,name:bubbles.name,parts:{bubbles}});if(draft.originalEntryId?.startsWith('bubble-')&&canUpdateDecorationOriginal(draft.origin)){await addCustomTheme({...bubbles,id:draft.originalEntryId.slice(7)});await writeDecorationOrigin(draft.originalEntryId,remixOrigin(draft.origin));}else await saveLibraryDecoration(preset,remixOrigin(draft.origin),draft.originalKey&&canUpdateDecorationOriginal(draft.origin)?draft.originalKey:undefined);trackBeauty('save','bubbles');await refreshSaved();setDraft(null);setReceived({kind:'chat-decoration',preset,name:preset.name});setApplyAll(false);}}/></Suspense></div>,document.body):draft&&<DecorationDraftEditor onPersonalAvatarChange={targetCharacter&&!draft.maker?choice=>updateCharacter(targetCharacter.id,current=>personalAvatarPatch(current,choice)):undefined} getUsage={getUsage} {...draft} outfits={outfitEntries} onOutfitsChange={refreshSaved} characterName={targetCharacter?.name} theme={theme} sources={[...entries.filter(entry=>entry.kind==='chat-decoration'&&!outfitIds.has(entry.id)),...builtinWhitebox,...builtinBubbles,...builtinSounds,...builtinPsyche,...builtinProfiles,...builtinApps,...builtinMeetings]} onOpenWorkshop={()=>openMaker('bubbles')} onClose={()=>{setDraft(null);if(guideStep===2||guideStep===3)setGuideStep(4);}} onApply={async(preset,origin)=>{await writeOrigin(await decorationSourceKey(preset),origin);setDraft(null);if(guideStep===2||guideStep===3)setGuideStep(4);setApplyAll(false);setReceived({kind:'chat-decoration',preset,name:preset.name});}} onShareSaved={CAN_SUBMIT_BEAUTY?async id=>{await refreshSaved();setReceived(null);setShareSource(id);setShareMethod('code');setPage('mine');setDraft(null);}:undefined} onSaved={(preset,list)=>{setDraft(null);setSaved(list);setReceived({kind:'chat-decoration',preset,name:preset.name});setApplyAll(false);}}/>}
+    {page==='library'&&category==='collaboration'&&<BeautyWardrobe getUsage={getUsage} entries={builtinCollaborations} title={t('auto_b116e2ea')} onEdit={editEntry} onApply={entry=>void applyLocal(entry)}/>}
+    {page==='library'&&(category==='date'||category==='story')&&<BeautyWardrobe getUsage={getUsage} entries={builtinMeetings.filter(item=>item.categories?.includes(category))} title={category==='date'?t('auto_17e2a87e'):t('auto_e8dfdecc')} onApply={entry=>{void applyLocal(entry);}}/>}
+    {page==='library'&&!targetCharacterId&&(category==='schedule'||category==='journal')&&<BeautyWardrobe getUsage={getUsage} entries={builtinApps.filter(item=>item.categories?.includes(category))} title={category==='schedule'?t('auto_f694e93a'):t('auto_28292007')} onApply={entry=>{void applyLocal(entry);}}/>}
+    {saveCurrent&&<BeautyConfirmDialog title={t('auto_a32b2775')} confirm="保存到装扮收藏" onClose={()=>setSaveCurrent(null)} onConfirm={async()=>{if(!saveCurrent.preset.name.trim())throw Error('请填写名称');const key=await DB.getAsset(saveCurrent.key);const origin=key?await readDecorationOrigin(key):{kind:saveCurrent.preset.parts.collaboration?'self' as const:'legacy' as const};await saveLibraryDecoration(saveCurrent.preset,origin);await refreshSaved();setNotice(t('auto_fa075b11'));}}><label>{t('auto_853b8380')}<input value={saveCurrent.preset.name} maxLength={60} onChange={e=>setSaveCurrent({...saveCurrent,preset:{...saveCurrent.preset,name:e.target.value}})}/></label><p>{t('auto_58ee864b')}</p></BeautyConfirmDialog>}
+    {page === 'library' && libraryContext==='chat' && (category === 'all' || category === 'chat' || category === 'whitebox') && <BeautyWardrobe getUsage={getUsage} entries={builtinWhitebox} title={t('auto_274e7776')} onEdit={editEntry} onApply={entry=>{void applyLocal(entry);}}/>}
+    {page === 'library' && libraryContext==='appearance' && (category === 'all' || category === 'appearance') && <BeautyWardrobe getUsage={getUsage} entries={builtinAppearance} title={t('auto_9304fe41')} onApply={entry=>{void applyLocal(entry);}}/>}
+    {page === 'library' && libraryContext==='chat' && (category === 'all' || category === 'bubbles') && <BeautyWardrobe getUsage={getUsage} entries={builtinBubbles} title={t('auto_3273140f')} onApply={entry=>{void applyLocal(entry);}} onEdit={editEntry}/>}
+    {page==='library'&&libraryContext==='chat'&&(category==='all'||category==='sound')&&<BeautyWardrobe getUsage={getUsage} entries={builtinSounds} title={t('auto_07f6b241')} onApply={entry=>void applyLocal(entry)}/>}
+    {page==='library' && libraryContext==='chat' && (category==='profile'||category==='all') && <BeautyWardrobe getUsage={getUsage} entries={builtinProfiles} title={t('auto_19be1489')} onApply={entry=>{void applyLocal(entry);}}/>}
+    {page === 'library' && libraryContext==='chat' && category === 'psyche' && <BeautyWardrobe getUsage={getUsage} entries={builtinPsyche} title={t('auto_ed337183')} onApply={entry=>{void applyLocal(entry);}}/>}
+    {page === 'library' && <><BeautyRepoLibrary/>{targetCharacterId&&<button className="dress-guide-replay" onClick={()=>setGuideStep(0)}>{t('auto_aa5d2e70')}</button>}</>}
+    {draft?.maker==='bubbles'?createPortal(<div className="decoration-bubble-maker" role="dialog" aria-modal="true" aria-label={t('auto_01f4a7e7')}><Suspense fallback={<p>{t('auto_f3919771')}</p>}><BubbleMaker embedded initialTheme={draft.preset.parts.bubbles} onClose={()=>setDraft(null)} onSaveTheme={async bubbles=>{const preset=await portableDecoration({format:'sullyos-chat-decoration',version:1,name:bubbles.name,parts:{bubbles}});if(draft.originalEntryId?.startsWith('bubble-')&&canUpdateDecorationOriginal(draft.origin)){await addCustomTheme({...bubbles,id:draft.originalEntryId.slice(7)});await writeDecorationOrigin(draft.originalEntryId,remixOrigin(draft.origin));}else await saveLibraryDecoration(preset,remixOrigin(draft.origin),draft.originalKey&&canUpdateDecorationOriginal(draft.origin)?draft.originalKey:undefined);trackBeauty('save','bubbles');await refreshSaved();setDraft(null);setReceived({kind:'chat-decoration',preset,name:preset.name});setApplyAll(false);}}/></Suspense></div>,document.body):draft&&<DecorationDraftEditor onPersonalAvatarChange={targetCharacter&&!draft.maker?choice=>updateCharacter(targetCharacter.id,current=>personalAvatarPatch(current,choice)):undefined} getUsage={getUsage} {...draft} outfits={outfitEntries} onOutfitsChange={refreshSaved} characterName={targetCharacter?.name} theme={theme} sources={[...entries.filter(entry=>entry.kind==='chat-decoration'&&!outfitIds.has(entry.id)),...builtinWhitebox,...builtinBubbles,...builtinSounds,...builtinPsyche,...builtinProfiles,...builtinApps,...builtinMeetings]} onOpenWorkshop={()=>openMaker('bubbles')} onClose={()=>{setDraft(null);if(guideStep===2||guideStep===3)setGuideStep(4);}} onApply={async(preset,origin)=>{await writeOrigin(await decorationSourceKey(preset),origin);setDraft(null);if(guideStep===2||guideStep===3)setGuideStep(4);setApplyAll(false);setReceived({kind:'chat-decoration',preset,name:preset.name});}} onShareSaved={CAN_SUBMIT_BEAUTY?async id=>{await refreshSaved();setReceived(null);setShareSource(id);setShareMethod('code');setPage('mine');setDraft(null);}:undefined} onSaved={(preset,list)=>{setDraft(null);setSaved(list);setReceived({kind:'chat-decoration',preset,name:preset.name});setApplyAll(false);}}/>}
     </div>
     {guideStep!==null&&!firstGuideActive&&!draft?.maker&&<DecorationGuide step={guideStep} onSkip={endGuide} onNext={()=>{if(guideStep===7)endGuide();else if(guideStep===5){setPage('library');setGuideStep(6);}else setGuideStep(guideStep+1);}}/>}
-    {deleteEntry&&<BeautyConfirmDialog title="删除这份装扮？" confirm="删除" danger onClose={()=>setDeleteEntry(null)} onConfirm={()=>removeEntry(deleteEntry)}><p>「{deleteEntry.name}」将从本机收藏移除。</p><p>{deleteEntry.id.startsWith('bubble-')?'仍在使用这份气泡的角色将回到默认气泡。':'已应用的装扮会保留。'}不会撤下已发布的分享码。</p></BeautyConfirmDialog>}
-    {updateEntry&&<BeautyConfirmDialog title="发现新版装扮" confirm="同意规范并更新" onClose={()=>setUpdateEntry(null)} onConfirm={async()=>{
+    {deleteEntry&&<BeautyConfirmDialog title={t('auto_7317483c')} confirm="删除" danger onClose={()=>setDeleteEntry(null)} onConfirm={()=>removeEntry(deleteEntry)}><p>「{deleteEntry.name}」将从本机收藏移除。</p><p>{deleteEntry.id.startsWith('bubble-')?t('auto_4a01f459'):t('auto_c42aed22')}不会撤下已发布的分享码。</p></BeautyConfirmDialog>}
+    {updateEntry&&<BeautyConfirmDialog title={t('auto_e8154590')} confirm="同意规范并更新" onClose={()=>setUpdateEntry(null)} onConfirm={async()=>{
       const {entry,share,previous}=updateEntry;
       const pack=await downloadBeauty(share,share.kind);
       if(entry.kind==='appearance'){
         const origin=await readDecorationOrigin(entry.id);if(origin.share?.code!==share.code||origin.share?.revision!==previous)throw Error('本机版本已变化，请重新检查');
         await replaceAppearancePreset(entry.id,pack,{kind:'imported',share});
       }else{await replaceReceivedDecoration(entry.id,validateDecoration(pack),share,previous);await refreshSaved();}
-      trackBeauty('update',entry.kind==='appearance'?'appearance':'chat');setNotice('本机收藏已更新。当前角色的搭配保持原样，需要时可重新应用。');
-    }}><p>{updateEntry.share.metadata.name} · {updateEntry.share.metadata.credit}</p><p>{updateEntry.share.metadata.message||'作者未填写更新说明。'}</p><p>{updateEntry.share.metadata.allowRemix?'允许二改':'禁止二改'} · {updateEntry.share.metadata.allowRedistribute?'允许二次传播':'禁止二次传播'}</p><p>导出版本：{updateEntry.share.metadata.exportVersion}</p><p>将替换本机这份收藏，不会自动改变角色的装扮。</p></BeautyConfirmDialog>}
-    {desktopEdit&&<BeautyConfirmDialog title="编辑桌面主题" confirm="保存预设" onClose={()=>setDesktopEdit(null)} onConfirm={async()=>{
+      trackBeauty('update',entry.kind==='appearance'?'appearance':'chat');setNotice(t('auto_899ae474'));
+    }}><p>{updateEntry.share.metadata.name} · {updateEntry.share.metadata.credit}</p><p>{updateEntry.share.metadata.message||t('auto_6de73873')}</p><p>{updateEntry.share.metadata.allowRemix?t('auto_3e01c2ea'):t('auto_29cb321c')} · {updateEntry.share.metadata.allowRedistribute?t('auto_c8851d2a'):t('auto_83d9d7c7')}</p><p>导出版本：{updateEntry.share.metadata.exportVersion}</p><p>{t('auto_ab555477')}</p></BeautyConfirmDialog>}
+    {desktopEdit&&<BeautyConfirmDialog title={t('auto_10e34038')} confirm="保存预设" onClose={()=>setDesktopEdit(null)} onConfirm={async()=>{
       if(!desktopEdit.name.trim())throw Error('请填写名称');
       const original=await desktopEdit.entry.read() as any;
       const currentTheme={...theme};if(currentTheme.wallpaper?.startsWith('blob:'))currentTheme.wallpaper=await DB.getAsset('wallpaper')||'';if(currentTheme.lockWallpaper?.startsWith('blob:'))currentTheme.lockWallpaper=await DB.getAsset('lock_wallpaper')||undefined;
@@ -558,26 +560,26 @@ export default function BeautyShareChannel({ presets, onExport, onImport, onBusy
       const own={keepAppWidgets:desktopEdit.useCurrent};
       if(canUpdateDecorationOriginal(desktopEdit.origin)){await replaceAppearancePreset(desktopEdit.entry.id,pack,remixOrigin(desktopEdit.origin),own);}
       else{const id=await onImport(new File([JSON.stringify(pack)],'preset.json'),own);await writeDecorationOrigin(id,remixOrigin(desktopEdit.origin));}
-      setNotice('桌面主题已保存。');
-    }}><label>预设名称<input value={desktopEdit.name} maxLength={60} onChange={e=>setDesktopEdit({...desktopEdit,name:e.target.value})}/></label><label><Checkbox className={BEAUTY_CHECKBOX_CLASS} checked={desktopEdit.useCurrent} onChange={next=>setDesktopEdit({...desktopEdit,useCurrent:next})}/>用当前桌面外观替换主题设置</label><p>{canUpdateDecorationOriginal(desktopEdit.origin)?'保存会更新原预设，保留投稿关联。':'保存为二改副本，保留原作者的使用规范。'}</p></BeautyConfirmDialog>}
-    {restoreConfirm&&<BeautyConfirmDialog title={category==='appearance'?'恢复全部默认桌面外观？':`恢复「${BEAUTY_CATEGORIES.find(([value])=>value===category)?.[1]||'本分类'}」默认样式？`} confirm="确认恢复" danger onClose={()=>setRestoreConfirm(false)} onConfirm={restoreCategory}>{category==='appearance'?<><p>将把主题色、壁纸、字体与桌面风格还原为初始默认状态，清空全部桌面小组件与装饰贴纸，并删除所有自定义 App 图标。</p><p>已保存的外观预设与收藏不会被删除。</p></>:category==='background'?<p>移除单独设置的聊天背景，恢复当前白框自带的背景。</p>:<p>将清除「{BEAUTY_CATEGORIES.find(([value])=>value===category)?.[1]||'当前分类'}」的自定义样式与覆盖设置{targetCharacter&&category!=='collaboration'&&category!=='story'&&category!=='schedule'&&category!=='journal'?`（仅对 ${targetCharacter.name} 生效）`:''}，不会删除已收藏的装扮预设。</p>}</BeautyConfirmDialog>}
-    {exportPick&&<BeautyContentsDialog mode="share" title={`导出「${exportPick.name}」`} confirm="导出" pack={presetPack(exportPick.id)} onClose={()=>setExportPick(null)} onConfirm={selection=>exportEntry(exportPick,false,false,selection)}/>}
+      setNotice(t('auto_4ee4b0b2'));
+    }}><label>{t('auto_a32b088c')}<input value={desktopEdit.name} maxLength={60} onChange={e=>setDesktopEdit({...desktopEdit,name:e.target.value})}/></label><label><Checkbox className={BEAUTY_CHECKBOX_CLASS} checked={desktopEdit.useCurrent} onChange={next=>setDesktopEdit({...desktopEdit,useCurrent:next})}/>{t('auto_40a5d3de')}</label><p>{canUpdateDecorationOriginal(desktopEdit.origin)?t('auto_8c1dda22'):t('auto_b3060001')}</p></BeautyConfirmDialog>}
+    {restoreConfirm&&<BeautyConfirmDialog title={category==='appearance'?t('auto_0de5c7cd'):`恢复「${BEAUTY_CATEGORIES.find(([value])=>value===category)?.[1]||'本分类'}」默认样式？`} confirm="确认恢复" danger onClose={()=>setRestoreConfirm(false)} onConfirm={restoreCategory}>{category==='appearance'?<><p>{t('auto_16a525f4')}</p><p>{t('auto_287a5f52')}</p></>:category==='background'?<p>{t('auto_1ce92094')}</p>:<p>将清除「{BEAUTY_CATEGORIES.find(([value])=>value===category)?.[1]||t('auto_162b9c0d')}」的自定义样式与覆盖设置{targetCharacter&&category!=='collaboration'&&category!=='story'&&category!=='schedule'&&category!=='journal'?t('auto_8d691ac3').split('{name}').join(String(targetCharacter.name)):''}，不会删除已收藏的装扮预设。</p>}</BeautyConfirmDialog>}
+    {exportPick&&<BeautyContentsDialog mode="share" title={t('auto_2a4436b3').split('{name}').join(String(exportPick.name))} confirm="导出" pack={presetPack(exportPick.id)} onClose={()=>setExportPick(null)} onConfirm={selection=>exportEntry(exportPick,false,false,selection)}/>}
     {received && <div role="dialog" aria-modal="true" aria-labelledby="beauty-apply-title" className="fixed inset-0 z-[100] bg-black/30 flex items-center justify-center p-5">
       <div className="bg-white rounded-2xl p-5 w-full max-w-sm max-h-[85dvh] overflow-y-auto shadow-xl text-slate-700">
-        <h3 id="beauty-apply-title" className="text-lg font-medium">是否立即应用？</h3>
+        <h3 id="beauty-apply-title" className="text-lg font-medium">{t('auto_ebc574e0')}</h3>
         <p className="text-sm mt-3 break-words">应用「{received.name}」</p>
-        {received.kind === 'appearance' ? <><p className="text-xs text-slate-500 mt-2">应用后返回桌面，查看新的主题效果。</p><div className="mt-3 text-sm [&_label]:flex [&_label]:items-start [&_label]:gap-2 [&_label]:my-2 [&_small]:block [&_small]:text-xs [&_small]:text-slate-500"><BeautyShareContents mode="apply" pack={presetPack(received.id)} selection={applySelection} onChange={setApplySelection}/></div></> : received.preset.parts.collaboration?<p className="text-xs text-slate-500 mt-2">应用到所有协同窗口，只替换主题、头像样式和 CSS，任务记录与 API 配置保持不变。</p>:received.preset.parts.story?<p className="text-xs text-slate-500 mt-2">应用到剧情放映厅，不修改剧情内容或提示词。</p>:isAppDecoration(received.preset)?<p className="text-xs text-slate-500 mt-2">{received.preset.parts.schedule?'同步桌面组件及聊天内日程表的外观，不修改日程安排。':'同步交换日记 App 的外观，不修改日记内容。'}已收纳到外观 App。</p>:<>
-          <label className="block text-sm mt-4">选择应用角色<select disabled={applying||applyAll} value={target} onChange={e => setTarget(e.target.value)} className="block w-full mt-2 p-3 border rounded-xl">
-            <option value="">请选择角色</option>{characters.map(character => <option key={character.id} value={character.id}>{character.name}</option>)}
+        {received.kind === 'appearance' ? <><p className="text-xs text-slate-500 mt-2">{t('auto_2cbd1f85')}</p><div className="mt-3 text-sm [&_label]:flex [&_label]:items-start [&_label]:gap-2 [&_label]:my-2 [&_small]:block [&_small]:text-xs [&_small]:text-slate-500"><BeautyShareContents mode="apply" pack={presetPack(received.id)} selection={applySelection} onChange={setApplySelection}/></div></> : received.preset.parts.collaboration?<p className="text-xs text-slate-500 mt-2">{t('auto_87f6a7fd')}</p>:received.preset.parts.story?<p className="text-xs text-slate-500 mt-2">{t('auto_f992cea3')}</p>:isAppDecoration(received.preset)?<p className="text-xs text-slate-500 mt-2">{received.preset.parts.schedule?t('auto_15392882'):t('auto_98654f0e')}已收纳到外观 App。</p>:<>
+          <label className="block text-sm mt-4">{t('auto_f9b602af')}<select disabled={applying||applyAll} value={target} onChange={e => setTarget(e.target.value)} className="block w-full mt-2 p-3 border rounded-xl">
+            <option value="">{t('auto_30741f3c')}</option>{characters.map(character => <option key={character.id} value={character.id}>{character.name}</option>)}
           </select></label>
-          {hasAvatarFrameCss(received.preset)&&!hasSplitAvatarFrames(received.preset)&&<label className="block text-sm mt-4">头像框给谁用<select aria-label="头像框给谁用" disabled={applying} value={avatarTarget} onChange={e=>setAvatarTarget(e.target.value as AvatarFrameTarget)} className="block w-full mt-2 p-3 border rounded-xl">{AVATAR_FRAME_TARGETS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>}
+          {hasAvatarFrameCss(received.preset)&&!hasSplitAvatarFrames(received.preset)&&<label className="block text-sm mt-4">{t('auto_fe4cd4dc')}<select aria-label={t('auto_fe4cd4dc')} disabled={applying} value={avatarTarget} onChange={e=>setAvatarTarget(e.target.value as AvatarFrameTarget)} className="block w-full mt-2 p-3 border rounded-xl">{AVATAR_FRAME_TARGETS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>}
           <label className="beauty-share-check"><Checkbox className={BEAUTY_CHECKBOX_CLASS} disabled={applying} checked={applyAll} onChange={next=>setApplyAll(next)}/>应用到所有角色（{characters.length}）</label>
-          <p className="text-xs text-slate-500 mt-2">{applyAll?'将替换全部现有角色的对应装扮。':'只替换所选角色的对应装扮。'}{!characters.length && '暂无角色，可稍后创建角色再应用。'}</p>
+          <p className="text-xs text-slate-500 mt-2">{applyAll?t('auto_c5d632cd'):t('auto_e3803534')}{!characters.length && t('auto_773f7a3c')}</p>
         </>}
         {applyError && <p role="alert" className="text-sm text-red-600 mt-3">{applyError}</p>}
         <div className="flex justify-end gap-3 mt-5">
-          <button disabled={applying} onClick={() => setReceived(null)} className="px-3 py-2 text-sm">暂不应用</button>
-          <button disabled={applying || (received.kind === 'chat-decoration' && !isAppDecoration(received.preset) && !received.preset.parts.story && !received.preset.parts.collaboration && !target)} onClick={applyReceived} className="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm disabled:opacity-40">{applying ? '正在应用…' : received.kind === 'appearance' ? '应用并查看桌面' : '立即应用'}</button>
+          <button disabled={applying} onClick={() => setReceived(null)} className="px-3 py-2 text-sm">{t('auto_772f2ad1')}</button>
+          <button disabled={applying || (received.kind === 'chat-decoration' && !isAppDecoration(received.preset) && !received.preset.parts.story && !received.preset.parts.collaboration && !target)} onClick={applyReceived} className="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm disabled:opacity-40">{applying ? t('auto_2e519503') : received.kind === 'appearance' ? t('auto_3a643bea') : t('auto_d4c9d863')}</button>
         </div>
       </div>
     </div>}

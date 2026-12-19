@@ -64,6 +64,7 @@ function AlbumCover({ char, count }: { char: CharacterProfile; count: number }) 
 }
 
 const Gallery: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp, characters, apiConfig, addToast } = useOS();
     const [view, setView] = useState<'albums' | 'grid' | 'detail'>('albums');
     const [activeCharId, setActiveCharId] = useState<string | null>(null);
@@ -140,17 +141,17 @@ const Gallery: React.FC = () => {
             if (imageFavorited) {
                 await removeContentFavoriteById(favoriteId);
                 setImageFavorited(false);
-                addToast('已取消收藏图片', 'info');
+                addToast(t('auto_665bd968'), 'info');
                 return;
             }
             const charName = characters.find(character => character.id === selectedImage.charId)?.name || '未知角色';
             await saveGalleryImageContentFavorite(selectedImage, charName);
             setImageFavorited(true);
-            addToast('已收藏图片（仅保存引用）', 'success');
+            addToast(t('auto_c7ba1955'), 'success');
             trackEvent('收藏相册图片');
         } catch (error) {
             console.warn('[Gallery] favorite image failed', error);
-            addToast('收藏失败，请稍后重试', 'error');
+            addToast(t('auto_c4fd8f08'), 'error');
         }
     };
 
@@ -176,7 +177,7 @@ const Gallery: React.FC = () => {
                         await DB.deleteGalleryImage(img.id);
                     }
                     setAlbumCounts(prev => ({ ...prev, [charId]: 0 }));
-                    addToast('相册已清空', 'success');
+                    addToast(t('auto_dec695cd'), 'success');
                     trackEvent('清空一个角色的相册');
                     setConfirmDialog(null);
                 }
@@ -205,7 +206,7 @@ const Gallery: React.FC = () => {
                 setImages(prev => prev.filter(img => img.id !== selectedImage.id));
                 setView('grid');
                 setSelectedImage(null);
-                addToast('照片已删除', 'success');
+                addToast(t('auto_fb04bd56'), 'success');
                 trackEvent('删除一张照片');
                 setConfirmDialog(null);
             }
@@ -214,7 +215,7 @@ const Gallery: React.FC = () => {
 
     const handleReview = async () => {
         if (!selectedImage || !activeCharId || !apiConfig.apiKey) {
-            addToast('缺少配置或图片信息', 'error');
+            addToast(t('auto_0bbf4d67'), 'error');
             return;
         }
 
@@ -306,11 +307,11 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
             setSelectedImage(updatedImage);
             setImages(prev => prev.map(img => img.id === selectedImage.id ? updatedImage : img));
 
-            addToast('点评生成成功', 'success');
+            addToast(t('auto_7192a487'), 'success');
 
         } catch (e: any) {
             console.error('Review Error:', e);
-            addToast(`点评失败: ${e.message}`, 'error');
+            addToast(t('auto_c61df0ef').split('{message}').join(String(e.message)), 'error');
         } finally {
             setIsReviewing(false);
         }
@@ -338,7 +339,7 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
                     </button>
                 );
             })}
-            {characters.length === 0 && <div className="col-span-2 text-center text-slate-400 py-16 text-xs">暂无角色相册</div>}
+            {characters.length === 0 && <div className="col-span-2 text-center text-slate-400 py-16 text-xs">{t('auto_6f5343b8')}</div>}
         </div>
     );
 
@@ -347,7 +348,7 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
             {images.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-slate-300 gap-3 py-20">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor" className="w-14 h-14 opacity-40"><path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
-                    <span className="text-sm">还没有照片</span>
+                    <span className="text-sm">{t('auto_b1298d53')}</span>
                 </div>
             ) : (
                 <div className="grid grid-cols-3 gap-1">
@@ -371,7 +372,7 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
             <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-start z-50 pointer-events-none" data-statusbar-tone="light" style={{ paddingTop: 'max(1rem, var(--chrome-top))' }}>
                 <BackButton onClick={() => setView('grid')} variant="solid" className="pointer-events-auto" />
                 <div className="flex items-center gap-2 pointer-events-auto">
-                    <button onClick={() => void handleToggleImageFavorite()} className={`text-white backdrop-blur-md p-2 rounded-full active:scale-95 transition-transform border border-white/10 ${imageFavorited ? 'bg-amber-500/80' : 'bg-black/40 hover:bg-black/60'}`} aria-label={imageFavorited ? '取消收藏图片' : '收藏图片'}>
+                    <button onClick={() => void handleToggleImageFavorite()} className={`text-white backdrop-blur-md p-2 rounded-full active:scale-95 transition-transform border border-white/10 ${imageFavorited ? 'bg-amber-500/80' : 'bg-black/40 hover:bg-black/60'}`} aria-label={imageFavorited ? t('auto_1dd81481') : t('auto_002925d5')}>
                         <Star size={20} weight={imageFavorited ? 'fill' : 'regular'} />
                     </button>
                     <button onClick={handleDeleteImage} className="text-white bg-black/40 backdrop-blur-md p-2 rounded-full active:scale-95 transition-transform hover:bg-red-600/60 border border-white/10">
@@ -400,7 +401,7 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
             <div className="flex flex-col shrink-0 min-h-0 max-h-[60%] w-full bg-[#161616] border-t border-white/10 z-40 pb-safe">
                 {selectedImage.review ? (
                     <div className="flex flex-col min-h-0 p-4 animate-slide-up">
-                        <div role="region" aria-label="照片点评" tabIndex={0} className="flex items-start gap-3 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">
+                        <div role="region" aria-label={t('auto_6fe1859a')} tabIndex={0} className="flex items-start gap-3 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">
                             <TokenImg value={characters.find(c => c.id === activeCharId)?.avatar} className="w-9 h-9 rounded-full border border-white/20 object-cover shadow-sm" />
                             <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
                                 <div className="text-xs font-bold text-white/50 mb-1.5 uppercase tracking-wide">{characters.find(c => c.id === activeCharId)?.name} 的点评</div>
@@ -411,7 +412,7 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
                             {selectedImage.chatContext && selectedImage.chatContext.length > 0 && (
                                 <button onClick={() => setShowChatContext(!showChatContext)} className="text-[10px] text-white/30 hover:text-white/60 transition-colors flex items-center gap-1 px-2 py-1">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" /></svg>
-                                    {showChatContext ? '收起对话' : '当时的对话'}
+                                    {showChatContext ? t('auto_843559c0') : t('auto_004eab6e')}
                                 </button>
                             )}
                             <button
@@ -436,13 +437,13 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
                                 className="min-h-10 text-xs text-white/70 hover:text-primary transition-colors flex items-center gap-1 px-2 py-1 ml-auto"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
-                                {isReviewing ? 'Thinking...' : '重新生成'}
+                                {isReviewing ? 'Thinking...' : t('auto_2e190570')}
                             </button>
                         </div>
                         {/* Chat context expandable */}
                         {showChatContext && selectedImage.chatContext && (
                             <div className="mt-2 shrink-0 bg-white/5 rounded-xl p-3 space-y-1.5 max-h-[min(7rem,15dvh)] overflow-y-auto overscroll-contain [overflow-wrap:anywhere]">
-                                <div className="text-[9px] text-white/30 uppercase tracking-wider mb-2 font-bold">拍照时的对话记录</div>
+                                <div className="text-[9px] text-white/30 uppercase tracking-wider mb-2 font-bold">{t('auto_7e9443d4')}</div>
                                 {selectedImage.chatContext.map((line, i) => (
                                     <div key={i} className="text-[11px] text-white/50 leading-relaxed">{line}</div>
                                 ))}
@@ -457,19 +458,19 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
                             className="bg-white text-black px-6 py-3 rounded-full text-sm font-bold shadow-[0_0_20px_rgba(255,255,255,0.15)] active:scale-95 transition-transform flex items-center gap-2 hover:bg-slate-200"
                         >
                             {isReviewing ? (
-                                <><div className="w-4 h-4 border-2 border-slate-300 border-t-black rounded-full animate-spin"></div> 正在思考...</>
+                                <><div className="w-4 h-4 border-2 border-slate-300 border-t-black rounded-full animate-spin"></div>{' '}{t('auto_15b51f2f')}</>
                             ) : (
-                                <>让 TA 点评照片</>
+                                <>{t('auto_8df9b7aa')}</>
                             )}
                         </button>
                         {selectedImage.chatContext && selectedImage.chatContext.length > 0 && (
                             <button onClick={() => setShowChatContext(!showChatContext)} className="text-[10px] text-white/30 hover:text-white/50 transition-colors">
-                                {showChatContext ? '收起对话记录' : '查看当时的对话'}
+                                {showChatContext ? t('auto_3e490c39') : t('auto_2133bb3e')}
                             </button>
                         )}
                         {showChatContext && selectedImage.chatContext && (
                             <div className="w-full bg-white/5 rounded-xl p-3 space-y-1.5 max-h-40 overflow-y-auto">
-                                <div className="text-[9px] text-white/30 uppercase tracking-wider mb-2 font-bold">拍照时的对话记录</div>
+                                <div className="text-[9px] text-white/30 uppercase tracking-wider mb-2 font-bold">{t('auto_7e9443d4')}</div>
                                 {selectedImage.chatContext.map((line, i) => (
                                     <div key={i} className="text-[11px] text-white/50 leading-relaxed">{line}</div>
                                 ))}
@@ -491,7 +492,7 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
                     <div className="h-16 flex items-center px-4">
                         <BackButton onClick={handleBack} className="text-slate-600" />
                         <h1 className="text-lg font-semibold text-slate-800 ml-2 tracking-tight">
-                            {view === 'albums' ? '相册' : characters.find(c => c.id === activeCharId)?.name || '相册'}
+                            {view === 'albums' ? t('auto_c657c81e') : characters.find(c => c.id === activeCharId)?.name || t('auto_c657c81e')}
                         </h1>
                         {view === 'grid' && <span className="text-xs text-slate-400 ml-2 font-mono">{images.length}</span>}
                     </div>
@@ -508,3 +509,4 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
 export default Gallery;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
+import { useLanguage } from '../context/LanguageContext';

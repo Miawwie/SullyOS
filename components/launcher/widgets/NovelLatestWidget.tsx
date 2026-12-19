@@ -8,6 +8,7 @@ import { useOS } from '../../../context/OSContext';
 import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useLatestNovel, type WidgetNovel } from '../widgetData/extra';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'novelLatest';
 
@@ -24,17 +25,18 @@ function Collaborators({ list }: { list: WidgetNovel['collaborators'] }) {
 }
 
 const NovelLatestWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const accent = useWidgetAccent(AppID.Novel);
     const book = useLatestNovel(staticPreview);
     const open = () => openApp(AppID.Novel);
-    const header = <WidgetAppHeader app={AppID.Novel} title="正在写的书" />;
+    const header = <WidgetAppHeader app={AppID.Novel} title={t('auto_692adf40')} />;
 
     if (!book) {
         return (
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col gap-2 p-3.5">
                 {header}
-                <WidgetPlaceholder className="!text-[12px]">还没有在写的书，点这里开一本</WidgetPlaceholder>
+                <WidgetPlaceholder className="!text-[12px]">{t('auto_7d7beb53')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }

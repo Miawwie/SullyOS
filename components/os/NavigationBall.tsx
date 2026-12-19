@@ -14,6 +14,7 @@ import { describeNavigationShortcut, type SettingsShortcutId, type NavigationSho
 import { launchNavigationShortcut } from '../../utils/navigationShortcutLaunch';
 import { clampBubblePos, resolveSafeTopInset } from '../../utils/floatingBallBounds';
 import { isIOSStandaloneWebApp, readSafeAreaInsets } from '../../utils/iosStandalone';
+import { useLanguage } from '../../context/LanguageContext';
 
 const POSITION_KEY = NAVIGATION_BALL_POSITION_KEY;
 const SIZE = 44;
@@ -41,6 +42,7 @@ type NavigationActions = {
   characters?: readonly ShortcutCharacter[];
 };
 export function DraggableNavigationBall({ onBack, onHome, onApi, onShortcut, onConfigure, characters = [] }: NavigationActions) {
+  const { t } = useLanguage();
   const slots = useNavigationBallSlots();
   const appearance = useNavigationBallAppearance();
   const root = useRef<HTMLDivElement>(null);
@@ -101,15 +103,15 @@ export function DraggableNavigationBall({ onBack, onHome, onApi, onShortcut, onC
     const app = NAVIGATION_SLOT_APPS.find(item => item.id === shortcut?.appId);
     const label = describeNavigationShortcut(shortcut, characters);
     const Icon = app ? Icons[app.icon] || GearSix : Plus;
-    return <button type="button" key={index} aria-label={app ? `打开${label.detail}` : `设置 App 槽位 ${index + 1}`} title={label.detail}
+    return <button type="button" key={index} aria-label={app ? t('auto_c19c4922').split('{detail}').join(String(label.detail)) : t('auto_d05e0a45').split('{p}').join(String(index + 1))} title={label.detail}
       onClick={() => run(() => shortcut ? onShortcut(shortcut) : onConfigure())}>
-      <Icon className="navigation-ball-action-icon" /><span>{app ? label.name : `槽位 ${index + 1}`}
+      <Icon className="navigation-ball-action-icon" /><span>{app ? label.name : t('auto_b6aa0ecb').split('{p}').join(String(index + 1))}
         {(shortcut?.characterId || shortcut?.worldId) && <small className="navigation-ball-target-kind">{label.detail.split(' › ').slice(0, -1).pop()}</small>}
       </span>
     </button>;
   };
   return <div ref={root} className="navigation-ball" style={position ? { left: position.x, top: position.y } : { right: 12, bottom: 96 }}>
-    <button type="button" className="navigation-ball-toggle" aria-label="快捷导航悬浮球" aria-expanded={open}
+    <button type="button" className="navigation-ball-toggle" aria-label={t('auto_ce4d8c59')} aria-expanded={open}
       onPointerDown={event => {
         if (event.button !== 0 || !root.current?.parentElement || !latest.current) return;
         const { bounds } = measure(root.current.parentElement);
@@ -129,17 +131,17 @@ export function DraggableNavigationBall({ onBack, onHome, onApi, onShortcut, onC
       onClick={event => { if (event.detail !== 0 && suppressClick.current) { suppressClick.current = false; return; } setOpen(value => !value); }}>
       <NavigationBallFace {...appearance} />
     </button>
-    {open && <div className="navigation-ball-panel" role="group" aria-label="快捷导航"
+    {open && <div className="navigation-ball-panel" role="group" aria-label={t('auto_84fd7b24')}
       style={{ left: panelLeft, top: panelTop, width: panelWidth, maxHeight: availableHeight, overflowY: 'auto' }}>
       {slotButton(0)}
-      <button type="button" onClick={() => run(onApi)}><PlugsConnected className="navigation-ball-action-icon" /><span>API 配置</span></button>
-      <button type="button" aria-label="返回上一级" onClick={() => run(onBack)}><ArrowUUpLeft className="navigation-ball-action-icon" /><span>上一级</span></button>
+      <button type="button" onClick={() => run(onApi)}><PlugsConnected className="navigation-ball-action-icon" /><span>{t('auto_64f968b0')}</span></button>
+      <button type="button" aria-label={t('auto_f3ba9caa')} onClick={() => run(onBack)}><ArrowUUpLeft className="navigation-ball-action-icon" /><span>{t('auto_53addb32')}</span></button>
       {slotButton(1)}
-      <button type="button" aria-label="回到桌面" onClick={() => run(onHome)}><House className="navigation-ball-action-icon" /><span>桌面</span></button>
+      <button type="button" aria-label={t('auto_533bc817')} onClick={() => run(onHome)}><House className="navigation-ball-action-icon" /><span>{t('auto_65fdeb92')}</span></button>
       {slotButton(2)}
       {slotButton(3)}
-      <button type="button" onClick={() => run(onConfigure)}><SlidersHorizontal className="navigation-ball-action-icon" /><span>自定义</span></button>
-      <button type="button" onClick={() => setOpen(false)}><X className="navigation-ball-action-icon" /><span>收起</span></button>
+      <button type="button" onClick={() => run(onConfigure)}><SlidersHorizontal className="navigation-ball-action-icon" /><span>{t('auto_c493338e')}</span></button>
+      <button type="button" onClick={() => setOpen(false)}><X className="navigation-ball-action-icon" /><span>{t('auto_5d581564')}</span></button>
     </div>}
   </div>;
 }
@@ -149,6 +151,7 @@ export default function NavigationBall() {
 }
 
 function UnlockedNavigationBall() {
+  const { t } = useLanguage();
   const enabled = useNavigationBallEnabled();
   const pickerOpen = useNavigationPickerOpen();
   const { handleBack, closeApp, openApp, characters = [], setActiveCharacterId, addToast, apiPresets } = useOS();
@@ -157,7 +160,7 @@ function UnlockedNavigationBall() {
     if (id === 'chat-presets') {
       trackQuickPreset('点击入口');
       if (!apiPresets.length) {
-        trackQuickPreset('无预设'); addToast('请先新建聊天 API 预设', 'info'); id = 'api';
+        trackQuickPreset('无预设'); addToast(t('auto_bd5c19be'), 'info'); id = 'api';
       }
     }
     trackSettingsPanel(id, '点击入口');
@@ -168,7 +171,7 @@ function UnlockedNavigationBall() {
   return <>{enabled && !pickerOpen && !panel && <DraggableNavigationBall onBack={handleBack} onHome={closeApp}
     onApi={() => openSettingsPanel('api')} characters={characters}
     onShortcut={shortcut => launchNavigationShortcut(shortcut, { characters, openApp, setActiveCharacterId, openSettingsPanel,
-      onMissingTarget: () => { addToast('这个角色已不存在，请重新设置槽位', 'error'); openSettingsPanel('navigation'); } })}
+      onMissingTarget: () => { addToast(t('auto_2900a805'), 'error'); openSettingsPanel('navigation'); } })}
     onConfigure={() => openSettingsPanel('navigation')} />}
     {panel && <LocalBackLayerOffset.Provider value={1000}>
       <FloatingSettingsPanel entry={panel} close={close} open={openSettingsPanel} />

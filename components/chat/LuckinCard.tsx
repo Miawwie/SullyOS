@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { luckinItemEmoji } from '../../utils/luckinEmoji';
 import PayQr from '../luckin/PayQr';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 瑞幸 MCP 工具结果卡片 (与 McdCard 同构, 瑞幸蓝主题)
@@ -117,6 +118,7 @@ interface MenuItemRowProps {
 }
 
 const MenuItemRow: React.FC<MenuItemRowProps> = ({ item, qty, onAdd, onSub, onCandidate }) => {
+  const { t } = useLanguage();
     const name = pickFirst<string>(item, ['name', 'productName', 'title', 'goodsName', 'commodityName', 'displayName']) || '瑞幸商品';
     const desc = pickFirst<string>(item, ['additionDesc', 'description', 'desc', 'subtitle', 'shortDesc', 'remark']);
     const price = pickFirst<any>(item, ['estimatePrice', 'estimateTotalPrice', 'currentPrice', 'price', 'salePrice', 'memberPrice', 'realPrice', 'sellPrice', 'initPrice', 'initialPrice']);
@@ -152,9 +154,9 @@ const MenuItemRow: React.FC<MenuItemRowProps> = ({ item, qty, onAdd, onSub, onCa
                             <button
                                 type="button"
                                 onClick={onCandidate}
-                                title="问问角色这个怎么样"
+                                title={t('auto_fbad81f2')}
                                 className="px-1.5 py-0.5 rounded-md bg-white border border-[#DDD3BC] text-[#16386F] text-[10px] font-bold active:scale-95 transition-transform"
-                            >💭 问 ta</button>
+                            >{t('auto_74ba88a6')}</button>
                         )}
                         {showStepper && (
                             <div className="flex items-center bg-white border border-[#DDD3BC] rounded-md overflow-hidden">
@@ -182,6 +184,7 @@ const MenuItemRow: React.FC<MenuItemRowProps> = ({ item, qty, onAdd, onSub, onCa
 // ========== 子卡片: 订单 ==========
 
 const OrderSummary: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const orderId = pickFirst<string>(data, ['orderIdStr', 'orderId', 'orderNo', 'id', 'orderSn', 'tradeNo', 'orderCode']);
     const total = pickFirst<any>(data, ['discountPrice', 'orderPayAmount', 'totalAmount', 'total', 'amount', 'payAmount', 'realPayAmount']);
     const status = pickFirst<string>(data, ['orderStatusName', 'status', 'statusText', 'state']);
@@ -193,7 +196,7 @@ const OrderSummary: React.FC<{ data: any }> = ({ data }) => {
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between">
-                <span className="text-[10px] text-[#16386F]/70 font-bold uppercase">订单</span>
+                <span className="text-[10px] text-[#16386F]/70 font-bold uppercase">{t('auto_81b3798b')}</span>
                 {status && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#F2ECDD] text-[#16386F] font-bold">{status}</span>}
             </div>
             {orderId && <div className="text-[11px] text-slate-500 font-mono">#{orderId}</div>}
@@ -206,13 +209,13 @@ const OrderSummary: React.FC<{ data: any }> = ({ data }) => {
             )}
             {total != null && (
                 <div className="flex items-center justify-between border-t border-[#ECE6D8]/70 pt-1.5">
-                    <span className="text-[11px] text-slate-600">合计</span>
+                    <span className="text-[11px] text-slate-600">{t('auto_92bcbf71')}</span>
                     <span className="text-[14px] font-bold text-[#16386F]">{fmtMoney(total)}</span>
                 </div>
             )}
             {takeCode && takeCode !== '生成中' && (
                 <div className="flex items-center justify-between bg-[#FAF7F0] rounded-lg px-2 py-1.5 border border-[#EFE9DC]">
-                    <span className="text-[11px] text-slate-600">取餐码</span>
+                    <span className="text-[11px] text-slate-600">{t('auto_e0ccb7ad')}</span>
                     <span className="text-[15px] font-black tracking-widest text-[#B8860B]">{takeCode}</span>
                 </div>
             )}
@@ -228,11 +231,12 @@ const OrderSummary: React.FC<{ data: any }> = ({ data }) => {
 // ========== 子卡片: 门店 ==========
 
 const StoreList: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const stores = extractItems(data, ['stores', 'shops', 'restaurants', 'storeList', 'shopList', 'list', 'data', 'items']) || [];
     if (!stores.length) return null;
     return (
         <div className="space-y-1.5">
-            <div className="text-[10px] text-[#16386F]/70 font-bold uppercase">附近门店</div>
+            <div className="text-[10px] text-[#16386F]/70 font-bold uppercase">{t('auto_253b6026')}</div>
             {stores.slice(0, 5).map((s, i) => {
                 const name = pickFirst<string>(s, ['deptName', 'name', 'storeName', 'shopName']) || '瑞幸门店';
                 const addr = pickFirst<string>(s, ['address', 'storeAddress', 'shopAddress']);
@@ -268,6 +272,7 @@ const itemToCart = (item: any): LuckinCartItem => ({
 });
 
 const MenuList: React.FC<{ items: any[]; pageSize?: number; onSendCart?: (items: LuckinCartItem[]) => void; onCandidate?: (item: LuckinCartItem) => void }> = ({ items, pageSize = 6, onSendCart, onCandidate }) => {
+  const { t } = useLanguage();
     const [page, setPage] = useState(0);
     const [selected, setSelected] = useState<Record<string, number>>({});
 
@@ -356,12 +361,12 @@ const MenuList: React.FC<{ items: any[]; pageSize?: number; onSendCart?: (items:
                         type="button"
                         onClick={() => { setSelected({}); trackEvent('清空瑞幸购物车'); }}
                         className="text-[10px] text-[#16386F] px-2 py-1.5 active:scale-95"
-                    >清空</button>
+                    >{t('auto_84fcd70d')}</button>
                     <button
                         type="button"
                         onClick={handleSend}
                         className="px-3 py-1.5 bg-[#0B1F3A] text-white text-[11px] font-bold rounded-lg shadow active:scale-95 transition-transform"
-                    >发送给角色 →</button>
+                    >{t('auto_1b492810')}</button>
                 </div>
             )}
         </div>
@@ -371,6 +376,7 @@ const MenuList: React.FC<{ items: any[]; pageSize?: number; onSendCart?: (items:
 // ========== 子卡片: 用户购物车 ==========
 
 const CartCard: React.FC<{ items: LuckinCartItem[] }> = ({ items }) => {
+  const { t } = useLanguage();
     const total = items.reduce((sum, c) => {
         const p = typeof c.price === 'string' ? parseFloat(c.price) : (typeof c.price === 'number' ? c.price : 0);
         return sum + (isFinite(p) ? p * c.qty : 0);
@@ -378,7 +384,7 @@ const CartCard: React.FC<{ items: LuckinCartItem[] }> = ({ items }) => {
     const totalCount = items.reduce((s, c) => s + c.qty, 0);
     return (
         <div className="space-y-2">
-            <div className="text-[10px] text-[#16386F]/80 font-bold uppercase">🛒 想要下单的内容</div>
+            <div className="text-[10px] text-[#16386F]/80 font-bold uppercase">{t('auto_a411a3e2')}</div>
             <div className="bg-white/80 rounded-lg overflow-hidden border border-[#E6DFCF]">
                 {items.map((it, i) => (
                     <div key={i} className="flex items-center gap-2 p-2 border-b border-[#F4EFE4] last:border-b-0">
@@ -408,6 +414,7 @@ const isSingleProduct = (d: any): boolean =>
     !!d && typeof d === 'object' && !Array.isArray(d) && !!d.skuCode && !!(d.productName || d.name);
 
 const SingleProductCard: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const name = pickFirst<string>(data, ['productName', 'name']) || '瑞幸商品';
     const price = pickFirst<any>(data, ['estimatePrice', 'currentPrice', 'price']);
     const initPrice = pickFirst<any>(data, ['initialPrice', 'initPrice']);
@@ -421,7 +428,7 @@ const SingleProductCard: React.FC<{ data: any }> = ({ data }) => {
     }
     return (
         <div className="space-y-2">
-            <div className="text-[10px] text-[#16386F]/70 font-bold uppercase">已选规格</div>
+            <div className="text-[10px] text-[#16386F]/70 font-bold uppercase">{t('auto_e7f31ef2')}</div>
             <div className="flex gap-2 bg-white/80 rounded-lg p-2 border border-[#EFE9DC]">
                 <div className="w-12 h-12 rounded-md bg-[#FAF7F0] overflow-hidden shrink-0 flex items-center justify-center">
                     {image ? <img src={image} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" onError={(e: any) => { e.target.style.display = 'none'; }} /> : <span className="text-xl">{luckinItemEmoji(name)}</span>}
@@ -453,11 +460,12 @@ const SingleProductCard: React.FC<{ data: any }> = ({ data }) => {
 // ========== 子卡片: 收货地址 ==========
 
 const AddressList: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const list = extractItems(data, ['addresses', 'addressList', 'list', 'data', 'items']) || [];
     if (!list.length) return null;
     return (
         <div className="space-y-1.5">
-            <div className="text-[10px] text-[#16386F]/70 font-bold uppercase">📍 收货地址</div>
+            <div className="text-[10px] text-[#16386F]/70 font-bold uppercase">{t('auto_43e233ea')}</div>
             {list.slice(0, 5).map((a, i) => {
                 const name = pickFirst<string>(a, ['contactName', 'name', 'consignee', 'consigneeName']) || '收货人';
                 const phone = pickFirst<string>(a, ['phone', 'mobile', 'tel', 'contactPhone', 'consigneePhone']);
@@ -483,11 +491,12 @@ const AddressList: React.FC<{ data: any }> = ({ data }) => {
 // ========== 子卡片: 优惠券/咖啡券 ==========
 
 const CouponList: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const coupons = extractItems(data, ['coupons', 'vouchers', 'myCoupons', 'couponList', 'tickets', 'list', 'data', 'items']) || [];
     if (!coupons.length) return null;
     return (
         <div className="space-y-1.5">
-            <div className="text-[10px] text-[#16386F]/70 font-bold uppercase">券</div>
+            <div className="text-[10px] text-[#16386F]/70 font-bold uppercase">{t('auto_9caa20ce')}</div>
             {coupons.slice(0, 6).map((c, i) => {
                 const title = pickFirst<string>(c, ['title', 'name', 'couponName', 'goodsName']) || '瑞幸券';
                 const value = pickFirst<any>(c, ['value', 'amount', 'discountAmount', 'price', 'points']);
@@ -509,6 +518,7 @@ const CouponList: React.FC<{ data: any }> = ({ data }) => {
 // ========== 文本/长内容 ==========
 
 const TextResultCard: React.FC<{ text: string; toolName: string }> = ({ text, toolName }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const preview = text.length > 240 ? text.slice(0, 240) + '…' : text;
     const isLong = text.length > 240;
@@ -521,7 +531,7 @@ const TextResultCard: React.FC<{ text: string; toolName: string }> = ({ text, to
             <pre className={`text-[10px] text-slate-700 leading-snug font-mono whitespace-pre-wrap break-all ${expanded ? '' : 'max-h-40 overflow-hidden'}`}>{expanded ? text : preview}</pre>
             {isLong && (
                 <button onClick={() => setExpanded(v => !v)} className="mt-1 text-[10px] text-[#16386F] active:scale-95">
-                    {expanded ? '▲ 收起' : '▼ 展开全部'}
+                    {expanded ? t('auto_bf03e410') : t('auto_57f66ed3')}
                 </button>
             )}
         </div>
@@ -538,6 +548,7 @@ const isLuckinEnvelope = (v: any): boolean => {
 };
 
 const EnvelopeNotice: React.FC<{ data: any }> = ({ data }) => {
+  const { t } = useLanguage();
     const ok = data?.success === true || data?.code === 200 || data?.code === '200' || data?.code === 0;
     const msg = data?.message || data?.msg || data?.errMsg || (ok ? '请求成功，但没有返回数据' : '请求失败');
     const code = data?.code ?? data?.errorCode;
@@ -549,9 +560,7 @@ const EnvelopeNotice: React.FC<{ data: any }> = ({ data }) => {
                 <div className="flex-1 min-w-0">
                     <div className={`font-bold text-[12px] ${ok ? 'text-[#16386F]' : 'text-red-600'}`}>{msg}</div>
                     {ok && (
-                        <div className="text-[10px] text-[#16386F]/80 mt-1 leading-relaxed">
-                            瑞幸没返回内容。常见原因: 该门店此时段不营业 / 不支持当前模式 / 参数不对 / 服务临时抖动。可以换个门店或让角色重试。
-                        </div>
+                        <div className="text-[10px] text-[#16386F]/80 mt-1 leading-relaxed">{t('auto_d581cc29')}</div>
                     )}
                     {code != null && <div className="text-[9px] text-slate-400 font-mono mt-1">code: {String(code)}{traceId && ` · trace: ${String(traceId).slice(0, 8)}…`}</div>}
                 </div>
@@ -560,16 +569,20 @@ const EnvelopeNotice: React.FC<{ data: any }> = ({ data }) => {
     );
 };
 
-const EmptyResultNotice: React.FC<{ toolName: string }> = ({ toolName }) => (
+const EmptyResultNotice: React.FC<{ toolName: string }> = ({ toolName }) => {
+  const { t } = useLanguage();
+  return (
     <div className="rounded-lg border p-3 bg-slate-50/70 border-slate-200">
-        <div className="text-[12px] font-bold text-slate-600">这个工具这次没返回可展示的数据</div>
+        <div className="text-[12px] font-bold text-slate-600">{t('auto_440f784f')}</div>
         <div className="text-[10px] text-slate-500 mt-1 leading-relaxed">
             {toolName} 返回了空列表。常见原因：门店/时段不支持、参数组合不匹配、或服务端临时无可用结果。可以换门店或调整参数重试。
         </div>
     </div>
 );
+};
 
 const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string }> = ({ data, rawText, toolName }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const [copyState, setCopyState] = useState<'idle' | 'ok' | 'err'>('idle');
     const diag = useMemo(() => {
@@ -623,7 +636,7 @@ const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string
     return (
         <div className="bg-white/70 rounded-lg border-2 border-dashed border-[#DDD3BC]">
             <div className="px-2 pt-2 pb-1.5 flex items-center gap-1.5">
-                <span className="text-[9px] px-1.5 py-0.5 bg-[#F2ECDD] text-[#16386F] rounded-full font-bold">⚠️ 未识别结构</span>
+                <span className="text-[9px] px-1.5 py-0.5 bg-[#F2ECDD] text-[#16386F] rounded-full font-bold">{t('auto_df7caf76')}</span>
                 <span className="text-[10px] text-slate-400 font-mono truncate">{toolName}</span>
             </div>
             <div className="px-2 pb-1.5 space-y-0.5 text-[10px] text-slate-600 font-mono leading-snug">
@@ -634,7 +647,7 @@ const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string
             {fullJson && (
                 <div className="flex items-center border-t border-[#ECE6D8]/70">
                     <button onClick={() => setExpanded(v => !v)} className="flex-1 text-left px-2 py-1 text-[10px] text-[#16386F] active:scale-[0.99]">
-                        {expanded ? '▼ 收起原始' : '▶ 展开原始 JSON'}
+                        {expanded ? t('auto_257ffd61') : t('auto_3cb8d318')}
                     </button>
                     <button
                         onClick={handleCopy}
@@ -642,7 +655,7 @@ const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string
                             copyState === 'ok' ? 'text-emerald-600' : copyState === 'err' ? 'text-red-500' : 'text-[#16386F]'
                         }`}
                     >
-                        {copyState === 'ok' ? '✓ 已复制' : copyState === 'err' ? '× 失败' : '📋 复制'}
+                        {copyState === 'ok' ? t('auto_2d402f36') : copyState === 'err' ? t('auto_42dbca89') : t('auto_19bcaf91')}
                     </button>
                 </div>
             )}
@@ -656,14 +669,15 @@ const UnrecognizedDiag: React.FC<{ data: any; rawText?: string; toolName: string
 // ========== 主入口 ==========
 
 const LuckinCard: React.FC<LuckinCardProps> = ({ toolName, args, result, error, rawText, kind = 'generic', onSendCart, onCandidate, cartItems, candidateItem }) => {
+  const { t } = useLanguage();
     if (kind === 'cart' && cartItems && cartItems.length) {
         return (
             <div className="sully-chat-card-face w-72 rounded-2xl overflow-hidden border border-[#E6DFCF] shadow-sm bg-gradient-to-br from-[#FAF7F0] to-[#F2EEE3]">
                 <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-[#0B1F3A] to-[#1E4D8C]">
                     <span className="text-lg">🛒</span>
                     <div className="flex-1 min-w-0">
-                        <div className="text-[11px] font-bold text-white">瑞幸咖啡</div>
-                        <div className="text-[9px] text-white/70">想要下单</div>
+                        <div className="text-[11px] font-bold text-white">{t('auto_2fd6224f')}</div>
+                        <div className="text-[9px] text-white/70">{t('auto_fe92baf3')}</div>
                     </div>
                 </div>
                 <div className="p-3"><CartCard items={cartItems} /></div>
@@ -676,8 +690,8 @@ const LuckinCard: React.FC<LuckinCardProps> = ({ toolName, args, result, error, 
                 <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-[#0B1F3A] to-[#1E4D8C]">
                     <span className="text-lg">💭</span>
                     <div className="flex-1 min-w-0">
-                        <div className="text-[11px] font-bold text-white">瑞幸咖啡</div>
-                        <div className="text-[9px] text-white/70">想问问你的意见</div>
+                        <div className="text-[11px] font-bold text-white">{t('auto_2fd6224f')}</div>
+                        <div className="text-[9px] text-white/70">{t('auto_720d8cba')}</div>
                     </div>
                 </div>
                 <div className="p-3 flex items-center gap-2">
@@ -728,13 +742,13 @@ const LuckinCard: React.FC<LuckinCardProps> = ({ toolName, args, result, error, 
             <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-[#0B1F3A] to-[#1E4D8C]">
                 <span className="text-lg">🦌</span>
                 <div className="flex-1 min-w-0">
-                    <div className="text-[11px] font-bold text-white">瑞幸咖啡</div>
+                    <div className="text-[11px] font-bold text-white">{t('auto_2fd6224f')}</div>
                     <div className="text-[9px] text-white/70 font-mono truncate">{toolName}</div>
                 </div>
                 {isError ? (
-                    <span className="text-[9px] px-1.5 py-0.5 bg-red-100 text-red-600 rounded-full font-bold">失败</span>
+                    <span className="text-[9px] px-1.5 py-0.5 bg-red-100 text-red-600 rounded-full font-bold">{t('auto_3e3c8068')}</span>
                 ) : (
-                    <span className="text-[9px] px-1.5 py-0.5 bg-white/80 text-[#0B1F3A] rounded-full font-bold">已返回</span>
+                    <span className="text-[9px] px-1.5 py-0.5 bg-white/80 text-[#0B1F3A] rounded-full font-bold">{t('auto_6db09446')}</span>
                 )}
             </div>
 
@@ -744,7 +758,7 @@ const LuckinCard: React.FC<LuckinCardProps> = ({ toolName, args, result, error, 
                         <div className="text-[11px] text-red-600 leading-relaxed whitespace-pre-wrap">{error}</div>
                         {args && Object.keys(args).length > 0 && (
                             <details className="bg-red-50/60 border border-red-200 rounded-lg">
-                                <summary className="text-[10px] text-red-700 px-2 py-1 cursor-pointer font-bold">▶ 模型这次传的参数</summary>
+                                <summary className="text-[10px] text-red-700 px-2 py-1 cursor-pointer font-bold">{t('auto_bd7a9701')}</summary>
                                 <pre className="text-[10px] text-slate-700 px-2 pb-2 overflow-auto max-h-48 leading-tight whitespace-pre-wrap break-all font-mono">{(() => { try { return JSON.stringify(args, null, 2); } catch { return String(args); } })()}</pre>
                             </details>
                         )}

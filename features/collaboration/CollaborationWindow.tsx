@@ -97,6 +97,7 @@ import {
   DEFAULT_COLLABORATION_SETTINGS,
   collaborationId,
 } from './types';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface CollaborationWindowProps {
   open: boolean;
@@ -284,6 +285,7 @@ const CollaborationActionDialog: React.FC<{
   dialog: CollaborationDialogState | null;
   onResolve: (result: CollaborationDialogResult) => void;
 }> = ({ dialog, onResolve }) => {
+  const { t } = useLanguage();
   useEffect(() => {
     if (!dialog) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -297,7 +299,7 @@ const CollaborationActionDialog: React.FC<{
   const warning = dialog.tone === 'warning';
   return (
     <div className="absolute inset-0 z-[140] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="collaboration-dialog-title">
-      <button type="button" aria-label="关闭确认弹窗" onClick={() => onResolve('cancel')} className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px] animate-[collabFade_.16s_ease-out]" />
+      <button type="button" aria-label={t('auto_0f5acafb')} onClick={() => onResolve('cancel')} className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px] animate-[collabFade_.16s_ease-out]" />
       <section className="collab-action-dialog relative mx-3 mb-[max(.75rem,env(safe-area-inset-bottom))] w-[calc(100%-1.5rem)] max-w-[430px] overflow-hidden rounded-[26px] border border-white/65 bg-white/96 shadow-[0_28px_90px_rgba(15,23,42,.28)] backdrop-blur-2xl animate-[collabSheetIn_.22s_cubic-bezier(.2,.8,.2,1)] sm:mb-0">
         <div className="px-6 pb-5 pt-6 text-left">
           <span className={`grid h-11 w-11 place-items-center rounded-[15px] ${danger ? 'bg-rose-50 text-rose-600' : warning ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-700'}`}>
@@ -324,7 +326,7 @@ const CollaborationActionDialog: React.FC<{
             </button>
           )}
           <button type="button" onClick={() => onResolve('cancel')} className="mt-0.5 w-full rounded-[16px] bg-slate-50 px-4 py-3 text-[12px] font-semibold text-slate-700 active:bg-slate-100">
-            {dialog.cancelLabel || '取消'}
+            {dialog.cancelLabel || t('cancel')}
           </button>
         </div>
       </section>
@@ -340,15 +342,16 @@ const CollaborationMessageEditor: React.FC<{
   onCancel: () => void;
   onSave: () => void;
 }> = ({ message, value, saving, onChange, onCancel, onSave }) => {
+  const { t } = useLanguage();
   if (!message) return null;
   const regenerates = message.role === 'user';
   return (
     <div className="absolute inset-0 z-[140] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="collaboration-message-editor-title">
-      <button type="button" aria-label="关闭消息编辑" onClick={onCancel} className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px]" />
+      <button type="button" aria-label={t('auto_b7969d6b')} onClick={onCancel} className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px]" />
       <section className="relative mx-3 mb-[max(.75rem,env(safe-area-inset-bottom))] w-[calc(100%-1.5rem)] max-w-[520px] rounded-[26px] border border-white/70 bg-white p-5 shadow-[0_28px_90px_rgba(15,23,42,.28)] sm:mb-0">
-        <h2 id="collaboration-message-editor-title" className="text-[17px] font-semibold text-slate-900">编辑{regenerates ? '自己的消息' : '这条回复'}</h2>
+        <h2 id="collaboration-message-editor-title" className="text-[17px] font-semibold text-slate-900">编辑{regenerates ? t('auto_e858594d') : t('auto_8928182b')}</h2>
         <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
-          {regenerates ? '保存后会从这里重新生成，后面的旧回复与后续分支会移除。' : '只修改显示内容，不会重新调用模型。'}
+          {regenerates ? t('auto_4582f566') : t('auto_47303691')}
         </p>
         <textarea
           autoFocus
@@ -357,9 +360,9 @@ const CollaborationMessageEditor: React.FC<{
           className="mt-4 min-h-40 w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-800 outline-none focus:border-slate-400"
         />
         <div className="mt-4 flex gap-2.5">
-          <button type="button" onClick={onCancel} disabled={saving} className="flex-1 rounded-2xl bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-700 disabled:opacity-45">取消</button>
+          <button type="button" onClick={onCancel} disabled={saving} className="flex-1 rounded-2xl bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-700 disabled:opacity-45">{t('cancel')}</button>
           <button type="button" onClick={onSave} disabled={saving || !value.trim()} className="flex-[1.5] rounded-2xl bg-slate-900 px-4 py-3 text-xs font-semibold text-white disabled:opacity-45">
-            {saving ? '保存中…' : regenerates ? '保存并重新生成' : '保存修改'}
+            {saving ? t('auto_6644f061') : regenerates ? t('auto_72194203') : t('auto_60b4ae90')}
           </button>
         </div>
       </section>
@@ -373,6 +376,7 @@ const CollaborationEntryChooser: React.FC<{
   onNew: () => void;
   onHistory: () => void;
 }> = ({ character, sessions, onNew, onHistory }) => {
+  const { t } = useLanguage();
   const activeCount = sessions.filter(session => !session.archivedAt).length;
   const archivedCount = sessions.length - activeCount;
   return (
@@ -382,8 +386,8 @@ const CollaborationEntryChooser: React.FC<{
           <TokenImg value={character.avatar} alt={character.name} className="collab-mode-avatar h-16 w-16 rounded-[22px] object-cover shadow-sm ring-1 ring-black/5" />
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">Collaboration</p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-800">这次要做什么？</h2>
-            <p className="mt-1 text-sm text-slate-500">新任务不会继承旧窗口的上下文。</p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-800">{t('auto_f2e6257a')}</h2>
+            <p className="mt-1 text-sm text-slate-500">{t('auto_a7be4e9c')}</p>
           </div>
         </div>
 
@@ -391,21 +395,21 @@ const CollaborationEntryChooser: React.FC<{
           <button type="button" onClick={onNew} className="group flex w-full items-center gap-4 border-b border-slate-200/80 py-6 text-left transition-colors hover:bg-white/55 active:bg-white/80">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-600 text-white shadow-[0_10px_28px_rgba(79,70,229,.22)]"><Plus size={22} weight="bold" /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[17px] font-semibold text-slate-800">新建协同</span>
-              <span className="mt-1 block text-sm text-slate-500">从空白窗口开始，再选择沉浸式或中度协同。</span>
+              <span className="block text-[17px] font-semibold text-slate-800">{t('auto_04d66d37')}</span>
+              <span className="mt-1 block text-sm text-slate-500">{t('auto_b3c27614')}</span>
             </span>
             <span className="text-xl text-slate-300 transition-transform group-hover:translate-x-1">→</span>
           </button>
           <button type="button" onClick={onHistory} className="group flex w-full items-center gap-4 py-6 text-left transition-colors hover:bg-white/55 active:bg-white/80">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-200 text-slate-600"><List size={22} weight="bold" /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[17px] font-semibold text-slate-800">选择旧记录</span>
-              <span className="mt-1 block text-sm text-slate-500">{activeCount} 个进行中{archivedCount > 0 ? ` · ${archivedCount} 个已归档` : ''}</span>
+              <span className="block text-[17px] font-semibold text-slate-800">{t('auto_9a92c4bb')}</span>
+              <span className="mt-1 block text-sm text-slate-500">{activeCount} 个进行中{archivedCount > 0 ? t('auto_2c2696e6').split('{archivedCount}').join(String(archivedCount)) : ''}</span>
             </span>
             <span className="text-xl text-slate-300 transition-transform group-hover:translate-x-1">→</span>
           </button>
         </div>
-        <p className="mt-6 text-xs leading-relaxed text-slate-400">只有你亲自选择旧记录后，才会重新进入那个窗口。</p>
+        <p className="mt-6 text-xs leading-relaxed text-slate-400">{t('auto_6b701403')}</p>
       </div>
     </div>
   );
@@ -415,26 +419,28 @@ const ModePicker: React.FC<{
   character: CharacterProfile;
   onChoose: (mode: CollaborationMode) => void;
   onBack?: () => void;
-}> = ({ character, onChoose, onBack }) => (
+}> = ({ character, onChoose, onBack }) => {
+  const { t } = useLanguage();
+  return (
     <div className="collab-mode-picker flex flex-1 flex-col overflow-y-auto px-6 pb-8 pt-10 sm:px-10">
     <div className="mx-auto w-full max-w-xl">
-       {onBack && <button type="button" onClick={onBack} className="mb-6 flex items-center gap-1 text-[11px] font-semibold text-slate-400 active:text-slate-700"><CaretLeft size={14} />返回新建 / 旧记录</button>}
+       {onBack && <button type="button" onClick={onBack} className="mb-6 flex items-center gap-1 text-[11px] font-semibold text-slate-400 active:text-slate-700"><CaretLeft size={14} />{t('auto_ec3772f5')}</button>}
        <div className="collab-mode-hero flex items-center gap-4">
         <TokenImg value={character.avatar} alt={character.name} className="collab-mode-avatar h-16 w-16 rounded-[22px] object-cover shadow-sm ring-1 ring-black/5" />
         <div className="min-w-0">
           <p className="collab-mode-kicker text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">Collaboration</p>
           <h2 className="collab-mode-role-title mt-1 text-2xl font-semibold tracking-tight text-slate-800">和 {character.name} 一起做</h2>
-          <p className="collab-mode-subtitle mt-1 text-sm text-slate-500">选择这个窗口携带多少陪伴上下文。</p>
+          <p className="collab-mode-subtitle mt-1 text-sm text-slate-500">{t('auto_bea65c3b')}</p>
         </div>
        </div>
 
        <section className="collab-mode-explanation mt-8 border-l-2 border-indigo-200 pl-4 text-left">
-         <p className="text-[13px] font-medium leading-6 text-slate-700">“你好。这里是我和你单独办正事的地方，先把规则说直白一点。”</p>
+         <p className="text-[13px] font-medium leading-6 text-slate-700">{t('auto_626128e4')}</p>
          <dl className="mt-4 space-y-3 text-[11px] leading-5 text-slate-500">
-           <div><dt className="font-semibold text-slate-700">这是什么？</dt><dd>独立在 ChatApp 外围的工作窗口。我仍然是 {character.name}，但会把更多注意力放在拆解、制作、检查和交付上。</dd></div>
-           <div><dt className="font-semibold text-slate-700">两个模式差在哪？</dt><dd><b>沉浸式</b>会带日常聊天同款完整上下文和最近聊天，最像刚从聊天里一起过来；<b>中度</b>只记得我们是谁和最多 5 条相关记忆，更轻、更专心办事。</dd></div>
-           <div><dt className="font-semibold text-slate-700">会进入角色记忆吗？</dt><dd>默认不会。你可以手动把内容发回聊天，让它走日常聊天自己的记忆流程；也可以在归档窗口时选择只写入一条总结。</dd></div>
-           <div><dt className="font-semibold text-slate-700">“让角色在日常聊天中知道协同功能”有什么用？</dt><dd>开启后，{character.name} 会知道你们另有一个独立工作区，也能读取并发送文件柜里已有的文件。普通聊天不会变成工作模式，不能在那里新建、修改或整理文件；真正干活仍要进入这里。</dd></div>
+           <div><dt className="font-semibold text-slate-700">{t('auto_7f626d50')}</dt><dd>独立在 ChatApp 外围的工作窗口。我仍然是 {character.name}，但会把更多注意力放在拆解、制作、检查和交付上。</dd></div>
+           <div><dt className="font-semibold text-slate-700">{t('auto_c11a7649')}</dt><dd><b>{t('auto_4482d00a')}</b>{t('auto_93b7edca')}<b>{t('auto_3b2e3b88')}</b>{t('auto_53a0040e')}</dd></div>
+           <div><dt className="font-semibold text-slate-700">{t('auto_fe8578c7')}</dt><dd>{t('auto_bc5d2e31')}</dd></div>
+           <div><dt className="font-semibold text-slate-700">{t('auto_a026efa9')}</dt><dd>开启后，{character.name} 会知道你们另有一个独立工作区，也能读取并发送文件柜里已有的文件。普通聊天不会变成工作模式，不能在那里新建、修改或整理文件；真正干活仍要进入这里。</dd></div>
          </dl>
        </section>
 
@@ -458,12 +464,11 @@ const ModePicker: React.FC<{
         ))}
       </div>
 
-      <p className="collab-mode-footnote mt-6 text-xs leading-relaxed text-slate-400">
-        每个窗口都有独立上下文，不会读取其它协同窗口，也不会自动写回日常聊天。
-      </p>
+      <p className="collab-mode-footnote mt-6 text-xs leading-relaxed text-slate-400">{t('auto_76f175da')}</p>
     </div>
   </div>
 );
+};
 
 const useOptionalOS = () => {
   try {
@@ -542,6 +547,7 @@ const ApiSettingsPanel: React.FC<{
   onSave,
   onClose,
 }) => {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState<CollaborationSettings>(() => ({
     ...settings,
     immersive: { ...settings.immersive },
@@ -665,7 +671,7 @@ const ApiSettingsPanel: React.FC<{
       }),
       `已复制到${MODE_LABELS[peerMode]}`,
     );
-    notify(`已将当前连接配置复制到${MODE_LABELS[peerMode]}`, 'success');
+    notify(t('auto_594cf432').split('{p}').join(String(MODE_LABELS[peerMode])), 'success');
   };
 
   return (
@@ -683,15 +689,15 @@ const ApiSettingsPanel: React.FC<{
         />
       )}
       <header className="collab-safe-header flex h-16 shrink-0 items-center border-b border-slate-200/80 bg-white/90 px-3 backdrop-blur-xl">
-        <button type="button" onClick={handleClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100" aria-label="返回">
+        <button type="button" onClick={handleClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100" aria-label={t('back')}>
           <ArrowLeft size={22} />
         </button>
         <div className="min-w-0 flex-1 px-2">
-          <h2 className="text-[15px] font-semibold text-slate-800">协同设置</h2>
-          <p className="text-[10px] text-slate-400">界面与聊天感知全局生效；API 按协同模式独立配置 · 自动保存</p>
+          <h2 className="text-[15px] font-semibold text-slate-800">{t('auto_997a8846')}</h2>
+          <p className="text-[10px] text-slate-400">{t('auto_89bf1a93')}</p>
         </div>
         <span className="rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-medium text-slate-500">
-          {autoSaveNote || '自动保存'}
+          {autoSaveNote || t('auto_48eafb29')}
         </span>
       </header>
 
@@ -716,10 +722,10 @@ const ApiSettingsPanel: React.FC<{
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-semibold text-slate-700">{MODE_LABELS[mode]} · API 连接</h3>
-                <p className="mt-0.5 text-[10px] text-slate-400">每个模式只保存自己的选择，不会修改 ChatApp、见面或通用 API 预设</p>
+                <p className="mt-0.5 text-[10px] text-slate-400">{t('auto_3d89301e')}</p>
               </div>
               <span className="max-w-[45%] truncate text-[10px] font-medium text-indigo-500">
-                {profile.source === 'chat' ? '跟随当前聊天 API' : (profile.sourceName || '协同专用配置')}
+                {profile.source === 'chat' ? t('auto_80b5c75b') : (profile.sourceName || t('auto_23e46173'))}
               </span>
             </div>
 
@@ -737,7 +743,7 @@ const ApiSettingsPanel: React.FC<{
                 onCommit={(nextSlot) => handleCommitSlot(mode, nextSlot)}
                 followButtonLabel="跟随当前聊天 API"
                 followSummary={describeDialogueApi(chatApi, apiPresets)}
-                helperText={`${MODE_LABELS[mode]}独立记录连接选择；未单独设置时自动跟随当前 ChatApp 使用的对话 API。`}
+                helperText={t('auto_14753de0').split('{p}').join(String(MODE_LABELS[mode]))}
                 meta={{
                   appId: 'collaboration',
                   appName: '协同工作',
@@ -750,7 +756,7 @@ const ApiSettingsPanel: React.FC<{
             <div className="border-t border-slate-100 pt-4 space-y-3">
               <div className="grid grid-cols-2 gap-4">
                 <label className="block">
-                  <span className="mb-2 block text-xs font-semibold text-slate-500">协同回复温度</span>
+                  <span className="mb-2 block text-xs font-semibold text-slate-500">{t('auto_4ef93167')}</span>
                   <input
                     type="number"
                     min="0"
@@ -771,9 +777,7 @@ const ApiSettingsPanel: React.FC<{
                     type="button"
                     onClick={() => patchProfileImmediate({ stream: !profile.stream })}
                     className="flex h-[46px] w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-600"
-                  >
-                    流式输出
-                    <span className={`grid h-5 w-5 place-items-center rounded-md ${profile.stream ? 'bg-slate-900 text-white' : 'bg-slate-100 text-transparent'}`}>
+                  >{t('auto_5b6aae8c')}<span className={`grid h-5 w-5 place-items-center rounded-md ${profile.stream ? 'bg-slate-900 text-white' : 'bg-slate-100 text-transparent'}`}>
                       <Check size={13} weight="bold" />
                     </span>
                   </button>
@@ -784,15 +788,15 @@ const ApiSettingsPanel: React.FC<{
                 onClick={copyModeToPeer}
                 className="text-xs font-medium text-indigo-600 active:opacity-75"
               >
-                将此配置复制到{mode === 'immersive' ? '中度协同' : '沉浸式协同'}
+                将此配置复制到{mode === 'immersive' ? t('auto_3d09dcae') : t('auto_a2ae3e97')}
               </button>
             </div>
           </section>
 
           <section>
             <div className="mb-3">
-              <h3 className="text-xs font-semibold text-slate-600">协同界面</h3>
-              <p className="mt-0.5 text-[10px] text-slate-400">只改变这个工作窗口，不影响 ChatApp 和角色数据</p>
+              <h3 className="text-xs font-semibold text-slate-600">{t('auto_d78407ab')}</h3>
+              <p className="mt-0.5 text-[10px] text-slate-400">{t('auto_992c2f8f')}</p>
             </div>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {COLLABORATION_UI_THEMES.map(item => {
@@ -828,8 +832,8 @@ const ApiSettingsPanel: React.FC<{
           <section>
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-xs font-semibold text-slate-600">自定义 CSS</h3>
-                <p className="mt-0.5 text-[10px] leading-5 text-slate-400">叠加在所选风格之上，合法后自动保存应用。设置页保留官方样式，方便修改和恢复。</p>
+                <h3 className="text-xs font-semibold text-slate-600">{t('auto_e2574efd')}</h3>
+                <p className="mt-0.5 text-[10px] leading-5 text-slate-400">{t('auto_f2375ef9')}</p>
               </div>
               <button
                 type="button"
@@ -843,13 +847,11 @@ const ApiSettingsPanel: React.FC<{
                   commitDraftChange(previous => ({ ...previous, customCss: '' }));
                 }}
                 className="shrink-0 text-xs text-slate-500 disabled:opacity-35"
-              >
-                清空 CSS
-              </button>
+              >{t('auto_904cdcd5')}</button>
             </div>
-            <button type="button" onClick={() => setBeautyOpen(true)} className="mb-3 w-full rounded-2xl border border-slate-200 bg-white p-3 text-left text-sm text-slate-700">装扮收藏与分享 <span className="float-right">›</span><small className="mt-1 block text-slate-400">{packageHas('beautySubmission') ? '保存多套样式、切换、投稿或用分享码领取' : '保存多套样式、切换或用分享码领取'}</small></button>
+            <button type="button" onClick={() => setBeautyOpen(true)} className="mb-3 w-full rounded-2xl border border-slate-200 bg-white p-3 text-left text-sm text-slate-700">{t('auto_9d44e687')}{' '}<span className="float-right">›</span><small className="mt-1 block text-slate-400">{packageHas('beautySubmission') ? t('auto_b79333e5') : t('auto_e13802f1')}</small></button>
             <CssCodeEditor
-              aria-label="协同自定义 CSS"
+              aria-label={t('auto_fe9dc571')}
               aria-invalid={!cssValidation.isValid}
               aria-describedby="collab-css-help"
               spellCheck={false}
@@ -858,19 +860,19 @@ const ApiSettingsPanel: React.FC<{
               placeholder={COLLABORATION_CSS_EXAMPLE}
               className="collab-css-editor min-h-48 w-full resize-y rounded-2xl border border-slate-200 bg-white p-3 font-mono text-xs leading-6 text-slate-700 outline-none"
             />
-            <p id="collab-css-help" className="mt-2 text-[10px] leading-5 text-slate-400">选择器以 .collab-ui-root 开头，只修改协同窗口。可覆盖 --collab-bg、--collab-ink、--collab-accent 等颜色变量。</p>
+            <p id="collab-css-help" className="mt-2 text-[10px] leading-5 text-slate-400">{t('auto_7e1bc36f')}</p>
             {!cssValidation.isValid && <p role="alert" className="mt-2 text-[11px] leading-5 text-rose-600">{cssValidation.errors.join('；')}</p>}
             <details className="mt-2 text-[10px] leading-5 text-slate-500">
-              <summary className="cursor-pointer">查看示例和常用选择器</summary>
+              <summary className="cursor-pointer">{t('auto_e39033a0')}</summary>
               <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-xl bg-slate-100 p-3">{COLLABORATION_CSS_EXAMPLE}</pre>
-              <p className="mt-2">顶栏 .collab-ui-header · 输入区 .collab-ui-composer · 用户气泡 .collab-message-bubble-user · 角色气泡 .collab-message-bubble-assistant</p>
+              <p className="mt-2">{t('auto_1f52fe55')}</p>
             </details>
           </section>
 
           <section>
             <div className="mb-3">
-              <h3 className="text-xs font-semibold text-slate-600">头像显示</h3>
-              <p className="mt-0.5 text-[10px] text-slate-400">独立于界面风格；可以保留角色感，也可以排成纯 AI 对话</p>
+              <h3 className="text-xs font-semibold text-slate-600">{t('auto_32e3ec43')}</h3>
+              <p className="mt-0.5 text-[10px] text-slate-400">{t('auto_11c934dc')}</p>
             </div>
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="grid grid-cols-5 border-b border-slate-100">
@@ -918,13 +920,13 @@ const ApiSettingsPanel: React.FC<{
                 })}
               </div>
             </div>
-            <p className="mt-2 text-[9px] leading-4 text-slate-400">“跟随风格”只决定默认显示谁；头像形状仍由你选择。界面内不会显示第三方品牌 Logo。</p>
+            <p className="mt-2 text-[9px] leading-4 text-slate-400">{t('auto_abe77a81')}</p>
           </section>
 
           <section>
             <div className="mb-3">
-              <h3 className="text-xs font-semibold text-slate-700">ChatApp 最近聊天</h3>
-              <p className="mt-0.5 text-[10px] leading-relaxed text-slate-600">每次生成前重新读取当前角色的最新私聊，不会冻结在刚进入协同工作时。只读取你选择的数量，避免无关闲聊长期占用上下文。</p>
+              <h3 className="text-xs font-semibold text-slate-700">{t('auto_d115ae51')}</h3>
+              <p className="mt-0.5 text-[10px] leading-relaxed text-slate-600">{t('auto_cdd4678b')}</p>
             </div>
             <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2">
               {CHAT_CONTEXT_OPTIONS.map(option => {
@@ -942,13 +944,13 @@ const ApiSettingsPanel: React.FC<{
                 );
               })}
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-slate-600">“用户设定范围”会直接读取 ChatApp 当前实际使用的上下文范围（含自适应范围和手动断点）。最近 10／20 条也只在这个范围内选取，不会越过手动断点或记忆水位。沉浸式会沿用 ChatApp 的完整角色上下文；中度协同只附加这些最新对话。修改后会从下一次生成开始生效，包括已有窗口。</p>
+            <p className="mt-2 text-[10px] leading-relaxed text-slate-600">{t('auto_500fdd5d')}</p>
           </section>
 
           <section>
             <div className="mb-3">
-              <h3 className="text-xs font-semibold text-slate-600">日常聊天感知</h3>
-              <p className="mt-0.5 text-[10px] text-slate-400">决定角色在普通聊天里是否知道协同入口和文件柜</p>
+              <h3 className="text-xs font-semibold text-slate-600">{t('auto_44ce7bd7')}</h3>
+              <p className="mt-0.5 text-[10px] text-slate-400">{t('auto_92f7eb72')}</p>
             </div>
             <button
               type="button"
@@ -956,8 +958,8 @@ const ApiSettingsPanel: React.FC<{
               className="flex w-full items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 text-left active:bg-slate-50"
             >
               <span>
-                <span className="block text-sm font-semibold text-slate-700">让角色知道自己有协同功能</span>
-                <span className="mt-1 block text-[10px] leading-relaxed text-slate-500">开启后，角色会知道可以引导你从 ChatApp 加号页进入协同工作，也能读取、发送文件柜里已有的文件。不会向普通聊天注入制作规则，也不能在那里干活。</span>
+                <span className="block text-sm font-semibold text-slate-700">{t('auto_1e72134c')}</span>
+                <span className="mt-1 block text-[10px] leading-relaxed text-slate-500">{t('auto_7fac7b81')}</span>
               </span>
               <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${chatCollaborationEnabled ? 'bg-indigo-600' : 'bg-slate-200'}`}>
                 <span className={`collab-switch-thumb absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${chatCollaborationEnabled ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
@@ -994,30 +996,33 @@ const MakerStudio: React.FC<{
   activeKind?: CollaborationMakerKind;
   onChoose: (kind?: CollaborationMakerKind) => void;
   onClose: () => void;
-}> = ({ activeKind, onChoose, onClose }) => (
+}> = ({ activeKind, onChoose, onClose }) => {
+  const { t } = useLanguage();
+  return (
   <div className="absolute inset-0 z-[70] flex flex-col bg-[#f7f8fb] animate-[collabFade_.18s_ease-out]">
     <header className="collab-safe-header flex h-16 shrink-0 items-center border-b border-slate-200/80 bg-white/90 px-3 backdrop-blur-xl">
-      <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100" aria-label="返回"><ArrowLeft size={22} /></button>
-      <div className="min-w-0 flex-1 px-2"><h2 className="text-[15px] font-semibold text-slate-800">和角色一起制作</h2><p className="text-[10px] text-slate-400">选择后只给当前协同窗口注入对应制作规范</p></div>
+      <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100" aria-label={t('back')}><ArrowLeft size={22} /></button>
+      <div className="min-w-0 flex-1 px-2"><h2 className="text-[15px] font-semibold text-slate-800">{t('auto_c1de5e77')}</h2><p className="text-[10px] text-slate-400">{t('auto_1ee659a3')}</p></div>
     </header>
     <div className="flex-1 overflow-y-auto px-5 pb-10 pt-7">
       <div className="mx-auto max-w-xl">
         <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-slate-400">Beautification & Assets</p>
-        {activeKind && <button type="button" onClick={() => onChoose(undefined)} className="mt-3 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs text-slate-600"><X size={14} />取消制作，回到普通协同</button>}
+        {activeKind && <button type="button" onClick={() => onChoose(undefined)} className="mt-3 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs text-slate-600"><X size={14} />{t('auto_eb2c71a7')}</button>}
         <div className="mt-4 border-y border-slate-200/80">
           {COLLABORATION_MAKERS.map((maker, index) => (
             <button key={maker.kind} type="button" aria-pressed={activeKind === maker.kind} onClick={() => onChoose(maker.kind)} className={`group flex w-full items-center gap-4 py-4 text-left transition-colors active:bg-white ${index < COLLABORATION_MAKERS.length - 1 ? 'border-b border-slate-200/70' : ''}`}>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-sm font-bold text-white shadow-sm" style={{ background: maker.accent }}>{maker.shortLabel.slice(0, 1)}</span>
-              <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-sm font-semibold text-slate-800">{maker.label}{activeKind === maker.kind && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] text-indigo-600">当前</span>}</span><span className="mt-1 block text-[11px] leading-relaxed text-slate-400">{maker.description}</span></span>
+              <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-sm font-semibold text-slate-800">{maker.label}{activeKind === maker.kind && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] text-indigo-600">{t('auto_25e74dce')}</span>}</span><span className="mt-1 block text-[11px] leading-relaxed text-slate-400">{maker.description}</span></span>
               <span className="text-slate-300 transition-transform group-hover:translate-x-1">→</span>
             </button>
           ))}
         </div>
-        <p className="mt-5 text-[10px] leading-relaxed text-slate-400">作品会先留在协同窗口里。只有你点「预览」并确认「使用该作品」后，才会写入角色或对应的原生预设。</p>
+        <p className="mt-5 text-[10px] leading-relaxed text-slate-400">{t('auto_f26fddd0')}</p>
       </div>
     </div>
   </div>
 );
+};
 
 const CHARACTER_PICKER_PAGE_SIZE = 5;
 
@@ -1029,6 +1034,7 @@ const CharacterTargetPicker: React.FC<{
   onChoose: (id: string) => void;
   onClose: () => void;
 }> = ({ open, characters, selectedId, allowEmpty, onChoose, onClose }) => {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const filteredCharacters = useMemo(() => {
@@ -1059,23 +1065,23 @@ const CharacterTargetPicker: React.FC<{
 
   if (!open) return null;
   return (
-    <div className="absolute inset-0 z-[100] flex items-end justify-center bg-slate-950/55 px-3 pt-10 backdrop-blur-[2px] animate-[collabFade_.16s_ease-out]" role="dialog" aria-modal="true" aria-label="选择角色">
-      <button type="button" className="absolute inset-0" onClick={onClose} aria-label="关闭角色选择" />
+    <div className="absolute inset-0 z-[100] flex items-end justify-center bg-slate-950/55 px-3 pt-10 backdrop-blur-[2px] animate-[collabFade_.16s_ease-out]" role="dialog" aria-modal="true" aria-label={t('auto_2150939f')}>
+      <button type="button" className="absolute inset-0" onClick={onClose} aria-label={t('auto_6acc6b30')} />
       <section className="relative z-10 flex max-h-[88%] w-full max-w-[520px] flex-col overflow-hidden rounded-t-[28px] bg-[#f8f9fc] text-slate-800 shadow-2xl animate-[collabEnter_.2s_ease-out]">
         <header className="flex shrink-0 items-center gap-3 border-b border-slate-200/80 px-4 py-3.5">
-          <div className="min-w-0 flex-1"><h3 className="text-[16px] font-semibold">选择角色</h3><p className="mt-0.5 text-[10px] text-slate-400">每页显示 5 位，可按名字或简介搜索</p></div>
-          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full text-slate-400 active:bg-slate-200/70" aria-label="关闭"><X size={19} /></button>
+          <div className="min-w-0 flex-1"><h3 className="text-[16px] font-semibold">{t('auto_2150939f')}</h3><p className="mt-0.5 text-[10px] text-slate-400">{t('auto_57b4f59b')}</p></div>
+          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full text-slate-400 active:bg-slate-200/70" aria-label={t('auto_6c14bd7f')}><X size={19} /></button>
         </header>
 
         <div className="shrink-0 px-4 pb-2 pt-3">
           <label className="flex h-11 items-center gap-2 rounded-2xl bg-slate-100 px-3 ring-1 ring-transparent focus-within:bg-white focus-within:ring-slate-300">
             <MagnifyingGlass size={17} className="shrink-0 text-slate-400" />
-            <input value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="搜索角色" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
-            {query && <button type="button" onClick={() => { setQuery(''); setPage(0); }} className="grid h-7 w-7 place-items-center rounded-full text-slate-400 active:bg-slate-200" aria-label="清空搜索"><X size={14} /></button>}
+            <input value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder={t('auto_b0f674ff')} className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
+            {query && <button type="button" onClick={() => { setQuery(''); setPage(0); }} className="grid h-7 w-7 place-items-center rounded-full text-slate-400 active:bg-slate-200" aria-label={t('auto_2a73ffdf')}><X size={14} /></button>}
           </label>
           {allowEmpty && (
             <button type="button" onClick={() => onChoose('')} className={`mt-2 flex h-10 w-full items-center justify-between rounded-xl px-3 text-left text-xs transition-colors ${!selectedId ? 'bg-emerald-50 font-semibold text-emerald-700' : 'text-slate-500 active:bg-slate-100'}`}>
-              <span>只保存到作品库，不挂载角色</span>{!selectedId && <Check size={16} weight="bold" />}
+              <span>{t('auto_c5ba6cc4')}</span>{!selectedId && <Check size={16} weight="bold" />}
             </button>
           )}
         </div>
@@ -1086,19 +1092,19 @@ const CharacterTargetPicker: React.FC<{
             return (
               <button key={item.id} type="button" onClick={() => onChoose(item.id)} className={`flex h-[62px] w-full items-center gap-3 rounded-2xl px-3 text-left transition-colors ${selected ? 'bg-white shadow-sm ring-1 ring-slate-200/80' : 'active:bg-slate-100'}`} aria-current={selected ? 'true' : undefined}>
                 <TokenImg value={item.avatar} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-black/5" />
-                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-slate-700">{item.name}</span><span className="mt-0.5 block truncate text-[10px] text-slate-400">{item.description || '暂无角色简介'}</span></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-slate-700">{item.name}</span><span className="mt-0.5 block truncate text-[10px] text-slate-400">{item.description || t('auto_bf7f18a3')}</span></span>
                 <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${selected ? 'bg-slate-900 text-white' : 'border border-slate-200 text-transparent'}`}><Check size={13} weight="bold" /></span>
               </button>
             );
           })}
-          {shownCharacters.length === 0 && <div className="grid h-[180px] place-items-center text-xs text-slate-400">没有找到匹配的角色</div>}
+          {shownCharacters.length === 0 && <div className="grid h-[180px] place-items-center text-xs text-slate-400">{t('auto_b8562f22')}</div>}
         </div>
 
         <footer className="flex shrink-0 items-center justify-between border-t border-slate-200/80 bg-white/80 px-4 pb-[max(.9rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl">
           <span className="text-[10px] tabular-nums text-slate-400">{filteredCharacters.length} 位角色 · 第 {safePage + 1}/{pageCount} 页</span>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setPage(value => Math.max(0, value - 1))} disabled={safePage === 0} className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 disabled:opacity-30" aria-label="上一页"><CaretLeft size={17} /></button>
-            <button type="button" onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))} disabled={safePage >= pageCount - 1} className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-white disabled:opacity-30" aria-label="下一页"><CaretRight size={17} /></button>
+            <button type="button" onClick={() => setPage(value => Math.max(0, value - 1))} disabled={safePage === 0} className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 disabled:opacity-30" aria-label={t('auto_b41561d8')}><CaretLeft size={17} /></button>
+            <button type="button" onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))} disabled={safePage >= pageCount - 1} className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-white disabled:opacity-30" aria-label={t('auto_67a246a3')}><CaretRight size={17} /></button>
           </div>
         </footer>
       </section>
@@ -1113,6 +1119,7 @@ const InstallablePreview: React.FC<{
   onInstall: (targetCharacterId?: string) => Promise<void>;
   onClose: () => void;
 }> = ({ artifact, characters, currentCharacterId, onInstall, onClose }) => {
+  const { t } = useLanguage();
   const definition = COLLABORATION_MAKER_MAP[artifact.kind];
   const chatPreview = useMemo(()=> {
     if(!['whitebox-css','bubble-theme','psyche-css'].includes(artifact.kind))return null;
@@ -1153,27 +1160,27 @@ const InstallablePreview: React.FC<{
   return (
     <div className="absolute inset-0 z-[80] flex flex-col bg-[#11131a] text-white animate-[collabFade_.18s_ease-out]">
       <header className="collab-safe-header flex h-16 shrink-0 items-center border-b border-white/10 px-3">
-        <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-white/75 active:bg-white/10" aria-label="关闭预览"><X size={21} /></button>
+        <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-white/75 active:bg-white/10" aria-label={t('auto_bf763087')}><X size={21} /></button>
         <div className="min-w-0 flex-1 px-2"><p className="text-[9px] uppercase tracking-[.18em] text-white/40">{definition.label} · Preview</p><h2 className="truncate text-sm font-semibold">{artifact.title}</h2></div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto bg-[#1a1d26] p-3 sm:p-5">
         {artifact.kind === 'launcher-widget'
           ? (launcherWidget ? <div className="mx-auto max-w-sm"><CustomWidgetPreview widget={launcherWidget} cell={64} /></div> : null)
-          : chatPreview ? <div className="mx-auto max-w-sm rounded-2xl bg-white p-3 text-slate-700"><BeautyPresetPreview data={chatPreview}/></div> : <iframe title={`${artifact.title}预览`} sandbox="" srcDoc={buildInstallablePreviewDocument(artifact)} className="h-full w-full rounded-[24px] border-0 bg-white shadow-2xl" />}
+          : chatPreview ? <div className="mx-auto max-w-sm rounded-2xl bg-white p-3 text-slate-700"><BeautyPresetPreview data={chatPreview}/></div> : <iframe title={t('auto_e9e34907').split('{title}').join(String(artifact.title))} sandbox="" srcDoc={buildInstallablePreviewDocument(artifact)} className="h-full w-full rounded-[24px] border-0 bg-white shadow-2xl" />}
       </div>
       <div className="shrink-0 border-t border-white/10 bg-[#11131a] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
         {errors.length > 0 ? <div className="mb-3 rounded-xl bg-rose-500/12 px-3 py-2 text-[11px] leading-relaxed text-rose-200">{errors[0]}</div> : null}
         {(definition.target === 'character' || definition.target === 'optional-character') && (
           <div className="mb-3">
-            <span className="mb-1.5 block text-[10px] text-white/45">{definition.target === 'optional-character' ? '挂载给角色（可选）' : '使用这件作品的角色'}</span>
+            <span className="mb-1.5 block text-[10px] text-white/45">{definition.target === 'optional-character' ? t('auto_7ab61478') : t('auto_d7454a29')}</span>
             <button type="button" onClick={() => setTargetPickerOpen(true)} className="flex h-12 w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/8 px-3 text-left transition-colors active:bg-white/12">
               {selectedCharacter ? <TokenImg value={selectedCharacter.avatar} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-white/15" /> : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/8 text-xs text-white/35">＋</span>}
-              <span className={`min-w-0 flex-1 truncate text-sm ${selectedCharacter ? 'text-white' : 'text-white/50'}`}>{selectedCharacter?.name || (definition.target === 'optional-character' ? '点击选择角色，或只保存到作品库' : '点击选择角色')}</span>
+              <span className={`min-w-0 flex-1 truncate text-sm ${selectedCharacter ? 'text-white' : 'text-white/50'}`}>{selectedCharacter?.name || (definition.target === 'optional-character' ? t('auto_c9fe56d2') : t('auto_32317f6e'))}</span>
               <CaretRight size={16} className="shrink-0 text-white/35" />
             </button>
           </div>
         )}
-        <button type="button" onClick={() => { if (replaceNotice) setConfirmReplace(true); else void install(); }} disabled={errors.length > 0 || installing || (definition.target === 'character' && !targetId)} className="flex h-12 w-full items-center justify-center rounded-2xl bg-white text-sm font-semibold text-slate-950 disabled:opacity-35 active:scale-[.99]">{installing ? '正在保存…' : definition.target === 'new-character' ? '创建这个角色' : '使用该作品'}</button>
+        <button type="button" onClick={() => { if (replaceNotice) setConfirmReplace(true); else void install(); }} disabled={errors.length > 0 || installing || (definition.target === 'character' && !targetId)} className="flex h-12 w-full items-center justify-center rounded-2xl bg-white text-sm font-semibold text-slate-950 disabled:opacity-35 active:scale-[.99]">{installing ? t('auto_9ca32f98') : definition.target === 'new-character' ? t('auto_58a1bf75') : t('auto_0c9fe314')}</button>
       </div>
       <CharacterTargetPicker
         open={targetPickerOpen}
@@ -1184,7 +1191,7 @@ const InstallablePreview: React.FC<{
         onClose={closeTargetPicker}
       />
       {confirmReplace && (
-        <BeautyConfirmDialog title="替换现有内容？" confirm="替换" onClose={() => setConfirmReplace(false)} onConfirm={() => onInstall(targetId || undefined)}>
+        <BeautyConfirmDialog title={t('auto_41590475')} confirm="替换" onClose={() => setConfirmReplace(false)} onConfirm={() => onInstall(targetId || undefined)}>
           <p>{replaceNotice}</p>
         </BeautyConfirmDialog>
       )}
@@ -1246,6 +1253,7 @@ const CollaborationMarkdownView: React.FC<{ content: string }> = ({ content }) =
 );
 
 const CollaborationThinkingBlock: React.FC<{ chain: string }> = ({ chain }) => {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const text = chain.trim();
   if (!text) return null;
@@ -1255,7 +1263,7 @@ const CollaborationThinkingBlock: React.FC<{ chain: string }> = ({ chain }) => {
       <button type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} className="flex w-full items-center gap-2 px-3 py-2.5 text-left active:bg-slate-100/80">
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white text-[12px] shadow-sm">💭</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[10px] font-semibold tracking-[.08em] text-slate-500">思考过程</span>
+          <span className="block text-[10px] font-semibold tracking-[.08em] text-slate-500">{t('auto_bcc347f5')}</span>
           {!expanded && <span className="mt-0.5 block truncate text-[10px] text-slate-400">{preview}{text.length > 44 ? '…' : ''}</span>}
         </span>
         <CaretDown size={14} className={`shrink-0 text-slate-400 transition-transform ${expanded ? 'rotate-180' : ''}`} />
@@ -1277,19 +1285,20 @@ const CollaborationVoiceBar: React.FC<{
   state?: CollaborationVoiceUiState;
   onPlay: () => void;
 }> = ({ speech, subtitle, state, onPlay }) => {
+  const { t } = useLanguage();
   const [showText, setShowText] = useState(false);
   return (
     <div className="collab-voice mt-2.5 max-w-[280px] overflow-hidden rounded-[17px] border border-black/5 bg-black/[.035]">
       <div className="flex w-full items-center gap-2 px-2.5 py-2">
-        <button type="button" onClick={onPlay} disabled={state?.loading} aria-label={state?.playing ? '暂停语音' : '播放语音'} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/85 text-[12px] text-slate-600 shadow-sm active:scale-95 disabled:opacity-70">
+        <button type="button" onClick={onPlay} disabled={state?.loading} aria-label={state?.playing ? t('auto_447b1822') : t('auto_ed7ef4d3')} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/85 text-[12px] text-slate-600 shadow-sm active:scale-95 disabled:opacity-70">
           {state?.loading ? <SpinnerGap size={15} className="animate-spin" /> : state?.playing ? 'Ⅱ' : '▶'}
         </button>
-        <button type="button" onClick={onPlay} disabled={state?.loading} aria-label={state?.playing ? '暂停语音' : '播放语音'} className="flex h-8 min-w-0 flex-1 items-center gap-[3px] disabled:opacity-70">
+        <button type="button" onClick={onPlay} disabled={state?.loading} aria-label={state?.playing ? t('auto_447b1822') : t('auto_ed7ef4d3')} className="flex h-8 min-w-0 flex-1 items-center gap-[3px] disabled:opacity-70">
           {[5, 11, 7, 16, 9, 13, 6, 15, 8, 12, 5, 10, 7, 14, 6, 9].map((height, index) => (
             <span key={index} className={`w-[2.5px] rounded-full bg-current opacity-35 ${state?.playing ? 'animate-pulse' : ''}`} style={{ height, animationDelay: `${index * 55}ms` }} />
           ))}
         </button>
-        <button type="button" onClick={() => setShowText(value => !value)} className="shrink-0 rounded-lg bg-black/[.045] px-2 py-1 text-[9px] font-medium text-slate-500">{showText ? '收起' : '转文字'}</button>
+        <button type="button" onClick={() => setShowText(value => !value)} className="shrink-0 rounded-lg bg-black/[.045] px-2 py-1 text-[9px] font-medium text-slate-500">{showText ? t('auto_5d581564') : t('auto_5d67c098')}</button>
       </div>
       {showText && (
         <div className="border-t border-black/5 px-3.5 py-3 text-[11px] leading-relaxed text-slate-600">
@@ -1425,6 +1434,7 @@ const CollaborationLibraryRow: React.FC<{
   onOpen: () => void;
   onLongPress: () => void;
 }> = ({ file, onOpen, onLongPress }) => {
+  const { t } = useLanguage();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressedRef = useRef(false);
   const clearTimer = () => {
@@ -1463,7 +1473,7 @@ const CollaborationLibraryRow: React.FC<{
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-semibold text-slate-700">{file.name}</span>
-        <span className="mt-1 block truncate text-[10px] text-slate-400">{file.kind === 'installable' && file.installableKind ? COLLABORATION_MAKER_MAP[file.installableKind]?.label || '可安装作品' : file.sessionTitle} · {collaborationFileSize(file.size)} · {new Date(file.createdAt).toLocaleDateString()}</span>
+        <span className="mt-1 block truncate text-[10px] text-slate-400">{file.kind === 'installable' && file.installableKind ? COLLABORATION_MAKER_MAP[file.installableKind]?.label || t('auto_1ca00e65') : file.sessionTitle} · {collaborationFileSize(file.size)} · {new Date(file.createdAt).toLocaleDateString()}</span>
       </span>
       {file.kind === 'installable' ? <Eye size={18} className="shrink-0 text-slate-300" /> : <DownloadSimple size={18} className="shrink-0 text-slate-300" />}
     </button>
@@ -1478,6 +1488,7 @@ const CollaborationFileLibrary: React.FC<{
   onOpen: (file: CollaborationLibraryFile) => void;
   onDelete: (file: CollaborationLibraryFile) => void;
 }> = ({ open, files, loading, onClose, onOpen, onDelete }) => {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [actionFile, setActionFile] = useState<CollaborationLibraryFile | null>(null);
   useEffect(() => {
@@ -1497,9 +1508,9 @@ const CollaborationFileLibrary: React.FC<{
   return (
     <div className="collab-file-library absolute inset-0 z-[70] flex flex-col bg-[#f8f9fc]">
       <header className="collab-safe-header flex h-16 shrink-0 items-center gap-2 border-b border-slate-200/80 bg-white/92 px-3 backdrop-blur-xl">
-        <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100" aria-label="关闭文件库"><ArrowLeft size={21} /></button>
+        <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100" aria-label={t('auto_b70f0a55')}><ArrowLeft size={21} /></button>
         <div className="min-w-0 flex-1">
-          <h2 className="text-[16px] font-semibold text-slate-800">协同文件与作品</h2>
+          <h2 className="text-[16px] font-semibold text-slate-800">{t('auto_d0d23133')}</h2>
           <p className="text-[10px] text-slate-400">{files.length} 份 · 来自全部协同窗口</p>
         </div>
       </header>
@@ -1507,14 +1518,14 @@ const CollaborationFileLibrary: React.FC<{
       <div className="border-b border-slate-200/70 bg-white px-4 py-3">
         <label className="flex items-center gap-2 rounded-[14px] bg-slate-100 px-3 py-2.5">
           <MagnifyingGlass size={16} className="text-slate-400" />
-          <input value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索文件名或协同窗口" className="min-w-0 flex-1 bg-transparent text-[13px] text-slate-700 outline-none placeholder:text-slate-400" />
-          {query && <button type="button" onClick={() => setQuery('')} className="text-slate-400" aria-label="清空搜索"><X size={15} /></button>}
+          <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('auto_239802c5')} className="min-w-0 flex-1 bg-transparent text-[13px] text-slate-700 outline-none placeholder:text-slate-400" />
+          {query && <button type="button" onClick={() => setQuery('')} className="text-slate-400" aria-label={t('auto_2a73ffdf')}><X size={15} /></button>}
         </label>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 px-6 py-20 text-xs text-slate-400"><SpinnerGap size={17} className="animate-spin" />正在读取文件库</div>
+          <div className="flex items-center justify-center gap-2 px-6 py-20 text-xs text-slate-400"><SpinnerGap size={17} className="animate-spin" />{t('auto_ed5f22b2')}</div>
         ) : shown.length > 0 ? (
           <div>
             {grouped.map(section => (
@@ -1529,23 +1540,23 @@ const CollaborationFileLibrary: React.FC<{
         ) : (
           <div className="px-8 py-20 text-center">
             <Folder size={38} weight="duotone" className="mx-auto text-slate-300" />
-            <p className="mt-4 text-sm font-semibold text-slate-500">{query ? '没有找到对应内容' : '还没有协同文件或作品'}</p>
-            <p className="mt-1 text-[11px] leading-5 text-slate-400">制作或上传并发送后的文档、美化和角色资料会收在这里。</p>
+            <p className="mt-4 text-sm font-semibold text-slate-500">{query ? t('auto_e150698d') : t('auto_a6151a95')}</p>
+            <p className="mt-1 text-[11px] leading-5 text-slate-400">{t('auto_07d7bad5')}</p>
           </div>
         )}
-        {!loading && files.length > 0 && <p className="px-5 py-4 text-center text-[10px] text-slate-400">点击预览 / 分享 / 导出 · 长按管理文件或作品</p>}
+        {!loading && files.length > 0 && <p className="px-5 py-4 text-center text-[10px] text-slate-400">{t('auto_672dc4f1')}</p>}
       </div>
 
       {actionFile && (
         <>
-          <button type="button" aria-label="关闭文件操作" onClick={() => setActionFile(null)} className="absolute inset-0 z-10 bg-slate-950/25" />
+          <button type="button" aria-label={t('auto_f87293e8')} onClick={() => setActionFile(null)} className="absolute inset-0 z-10 bg-slate-950/25" />
           <div className="absolute inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-20 overflow-hidden rounded-[22px] bg-white shadow-[0_20px_60px_rgba(15,23,42,.22)]">
             <div className="border-b border-slate-100 px-5 py-4">
               <p className="truncate text-[12px] font-semibold text-slate-700">{actionFile.name}</p>
-              <p className="mt-1 text-[10px] text-slate-400">删除后，聊天里已经发出的同一文件或作品也将无法再次打开。</p>
+              <p className="mt-1 text-[10px] text-slate-400">{t('auto_7d4f09b3')}</p>
             </div>
-            <button type="button" onClick={() => { const file = actionFile; setActionFile(null); onDelete(file); }} className="flex w-full items-center justify-center gap-2 px-4 py-4 text-[13px] font-semibold text-rose-600 active:bg-rose-50"><Trash size={17} />删除这项内容</button>
-            <button type="button" onClick={() => setActionFile(null)} className="w-full border-t border-slate-100 px-4 py-3.5 text-[12px] font-semibold text-slate-500 active:bg-slate-50">取消</button>
+            <button type="button" onClick={() => { const file = actionFile; setActionFile(null); onDelete(file); }} className="flex w-full items-center justify-center gap-2 px-4 py-4 text-[13px] font-semibold text-rose-600 active:bg-rose-50"><Trash size={17} />{t('auto_8eb7cc66')}</button>
+            <button type="button" onClick={() => setActionFile(null)} className="w-full border-t border-slate-100 px-4 py-3.5 text-[12px] font-semibold text-slate-500 active:bg-slate-50">{t('cancel')}</button>
           </div>
         </>
       )}
@@ -1575,6 +1586,7 @@ const SessionDrawer: React.FC<{
   onFilter, onCategoryFilter, onChoose, onNew, onClose, onArchive, onDelete,
   onMove, onCreateCategory, onDeleteCategory,
 }) => {
+  const { t } = useLanguage();
   const [categoryName, setCategoryName] = useState('');
   const shown = sessions.filter(session => {
     if (filter === 'active' && session.archivedAt) return false;
@@ -1583,26 +1595,26 @@ const SessionDrawer: React.FC<{
   });
   return (
     <>
-      <button type="button" aria-label="关闭会话列表" onClick={onClose} className={`absolute inset-0 z-40 bg-slate-950/25 transition-opacity ${open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`} />
+      <button type="button" aria-label={t('auto_f81aa3e2')} onClick={onClose} className={`absolute inset-0 z-40 bg-slate-950/25 transition-opacity ${open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`} />
       <aside className={`absolute inset-y-0 left-0 z-50 flex w-[88%] max-w-[340px] flex-col bg-[#f8f9fc] transition-transform duration-300 ease-out ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <header className="collab-safe-header flex h-16 shrink-0 items-center border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-xl">
           <div className="min-w-0 flex-1">
-            <h2 className="text-[16px] font-semibold text-slate-800">协同窗口</h2>
-            <p className="text-[10px] text-slate-400">每个窗口的上下文彼此独立</p>
+            <h2 className="text-[16px] font-semibold text-slate-800">{t('auto_756c21a4')}</h2>
+            <p className="text-[10px] text-slate-400">{t('auto_72aad41e')}</p>
           </div>
-          <button type="button" onClick={onNew} className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-white active:scale-95" aria-label="新建窗口"><Plus size={18} weight="bold" /></button>
+          <button type="button" onClick={onNew} className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-white active:scale-95" aria-label={t('auto_7dd1b16c')}><Plus size={18} weight="bold" /></button>
         </header>
 
         <div className="flex gap-5 border-b border-slate-200/70 bg-white px-4 pt-3">
           {(['active', 'archived'] as SessionFilter[]).map(value => (
             <button key={value} type="button" onClick={() => onFilter(value)} className={`border-b-2 pb-2.5 text-xs font-semibold ${filter === value ? 'border-slate-900 text-slate-800' : 'border-transparent text-slate-400'}`}>
-              {value === 'active' ? '进行中' : '已归档'}
+              {value === 'active' ? t('auto_6f1972e4') : t('auto_5cfbea2b')}
             </button>
           ))}
         </div>
 
         <div className="flex gap-2 overflow-x-auto border-b border-slate-200/60 px-4 py-3 no-scrollbar">
-          <button type="button" onClick={() => onCategoryFilter('all')} className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] ${categoryFilter === 'all' ? 'bg-slate-900 text-white' : 'bg-white text-slate-500'}`}>全部</button>
+          <button type="button" onClick={() => onCategoryFilter('all')} className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] ${categoryFilter === 'all' ? 'bg-slate-900 text-white' : 'bg-white text-slate-500'}`}>{t('auto_778fc8f9')}</button>
           {categories.map(category => (
             <button key={category.id} type="button" onClick={() => onCategoryFilter(category.id)} onContextMenu={event => { event.preventDefault(); onDeleteCategory(category); }} className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] ${categoryFilter === category.id ? 'bg-slate-900 text-white' : 'bg-white text-slate-500'}`}>{category.name}</button>
           ))}
@@ -1621,21 +1633,21 @@ const SessionDrawer: React.FC<{
               </button>
               <div className="mt-2 flex items-center gap-2 pl-4">
                 <select value={session.categoryId || ''} onChange={event => onMove(session, event.target.value || undefined)} className="max-w-[120px] bg-transparent text-[10px] text-slate-400 outline-none">
-                  <option value="">未分类</option>
+                  <option value="">{t('auto_b28f13ea')}</option>
                   {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                 </select>
                 <span className="flex-1" />
-                <button type="button" onClick={() => onArchive(session, !session.archivedAt)} className="text-[10px] text-slate-400 hover:text-slate-700">{session.archivedAt ? '撤销归档' : '归档'}</button>
-                <button type="button" onClick={() => onDelete(session)} className="text-[10px] text-rose-400 hover:text-rose-600">删除</button>
+                <button type="button" onClick={() => onArchive(session, !session.archivedAt)} className="text-[10px] text-slate-400 hover:text-slate-700">{session.archivedAt ? t('auto_a87022c0') : t('auto_ddfde75b')}</button>
+                <button type="button" onClick={() => onDelete(session)} className="text-[10px] text-rose-400 hover:text-rose-600">{t('auto_3755f56f')}</button>
               </div>
             </div>
           ))}
-          {shown.length === 0 && <div className="px-6 py-16 text-center text-xs text-slate-400">这里还没有窗口</div>}
+          {shown.length === 0 && <div className="px-6 py-16 text-center text-xs text-slate-400">{t('auto_554bbc36')}</div>}
         </div>
 
         <form onSubmit={event => { event.preventDefault(); const value = categoryName.trim(); if (!value) return; onCreateCategory(value); setCategoryName(''); }} className="flex shrink-0 gap-2 border-t border-slate-200 bg-white p-3">
-          <input value={categoryName} onChange={event => setCategoryName(event.target.value)} placeholder="新分类" className="min-w-0 flex-1 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 outline-none" />
-          <button type="submit" className="rounded-xl px-3 text-xs font-semibold text-slate-600">添加</button>
+          <input value={categoryName} onChange={event => setCategoryName(event.target.value)} placeholder={t('auto_198d42d3')} className="min-w-0 flex-1 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 outline-none" />
+          <button type="submit" className="rounded-xl px-3 text-xs font-semibold text-slate-600">{t('auto_94191ce2')}</button>
         </form>
       </aside>
     </>
@@ -1667,6 +1679,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
   onToggleChatCollaboration,
   notify,
 }) => {
+  const { t } = useLanguage();
   const [sessions, setSessions] = useState<CollaborationSession[]>([]);
   const [categories, setCategories] = useState<CollaborationCategory[]>([]);
   const [savedSettings, setSettings] = useState<CollaborationSettings>(() => cloneDefaultSettings());
@@ -1847,13 +1860,13 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
         await audio.play();
         setPlayingVoiceId(message.id);
       } catch {
-        notify('语音播放被浏览器拦截，请再点一次', 'info');
+        notify(t('auto_6a7cc9df'), 'info');
       }
       return;
     }
     if (voiceLoadingIds.has(message.id)) return;
     if (!canSynthesizeSpeech(character, chatApi)) {
-      notify('这个角色还没有配好当前语音服务的音色或 API Key，可点“转文字”查看台词', 'info');
+      notify(t('auto_de73fa2c'), 'info');
       return;
     }
     setVoiceLoadingIds(previous => new Set(previous).add(message.id));
@@ -2013,7 +2026,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
         if (archiveChoice === 'cancel') return;
         const shouldRemember = archiveChoice === 'confirm';
         if (shouldRemember) {
-          notify('正在把这次协作整理成一条记忆…', 'info');
+          notify(t('auto_0a7509dc'), 'info');
           try {
             const rawSummary = await summarizeCollaborationForMemory({
               profile: settings[session.mode],
@@ -2046,7 +2059,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
       setShowModePicker(false);
       setShowEntryChooser(true);
     }
-    notify(archived ? '窗口已归档' : '已撤销归档', 'success');
+    notify(archived ? t('auto_b673a8ce') : t('auto_5d86d640'), 'success');
   };
 
   const deleteSession = async (session: CollaborationSession) => {
@@ -2069,7 +2082,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
       setShowEntryChooser(next.length > 0);
       setShowModePicker(next.length === 0);
     }
-    notify('协同窗口已删除', 'success');
+    notify(t('auto_37b1afe1'), 'success');
   };
 
   const moveSession = async (session: CollaborationSession, categoryId?: string) => {
@@ -2117,7 +2130,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     }
     setSettings(next);
     if (!options?.silent) {
-      notify('协同设置已保存', 'success');
+      notify(t('auto_bd0d8059'), 'success');
     }
   };
 
@@ -2126,7 +2139,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     let acceptedCount = 0;
     for (const file of Array.from(files)) {
       if (file.size > 30 * 1024 * 1024) {
-        notify(`${file.name} 超过 30MB，暂时无法读取`, 'error');
+        notify(t('auto_1187de8e').split('{name}').join(String(file.name)), 'error');
         continue;
       }
       try {
@@ -2192,7 +2205,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
   const openAttachment = async (attachment: CollaborationAttachment) => {
     const blob = await CollaborationStore.getAsset(attachment.assetId);
     if (!blob) {
-      notify('文件已经不存在', 'error');
+      notify(t('auto_0572a74a'), 'error');
       return;
     }
     if (attachment.kind === 'installable') {
@@ -2212,11 +2225,11 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
         fileName: attachment.name,
         shareTitle: attachment.name,
       });
-      if (result === 'shared') notify('已打开系统分享面板', 'success');
-      else if (result === 'downloaded') notify('文件已下载', 'success');
+      if (result === 'shared') notify(t('auto_ea5cb08e'), 'success');
+      else if (result === 'downloaded') notify(t('auto_a52cd27f'), 'success');
       if (result !== 'cancelled') trackEvent('打开协同文件', { 方式: result === 'shared' ? '分享' : '下载' });
     } catch (error: any) {
-      notify(error?.message || '无法分享或导出这个文件', 'error');
+      notify(error?.message || t('auto_228ad53f'), 'error');
     }
   };
 
@@ -2238,9 +2251,9 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
         attachments: message.attachments?.filter(attachment => attachment.assetId !== file.assetId),
       })));
       trackEvent('删除协同文件');
-      notify('文件已删除', 'success');
+      notify(t('auto_f87519fe'), 'success');
     } catch (error: any) {
-      notify(error?.message || '文件删除失败', 'error');
+      notify(error?.message || t('auto_f3b10799'), 'error');
     }
   };
 
@@ -2254,9 +2267,9 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
       await updateSession({ ...activeSession, makerKind: next.makerKind, updatedAt: Date.now() });
       setDraft(next.draft);
       if (next.makerKind) trackEvent('选择协同制作类型', { 类型: analyticsMakerKind(next.makerKind) });
-      else notify('已取消制作，后续不再附加制作要求', 'info');
+      else notify(t('auto_c6578eb1'), 'info');
     } catch {
-      notify('制作类型保存失败，请重试', 'error');
+      notify(t('auto_f3559881'), 'error');
     } finally {
       makerSavingRef.current = false;
       setMakerSaving(false);
@@ -2303,7 +2316,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     const profile = settings[sessionAtStart.mode];
     if (!isCollaborationApiConfigured(profile)) {
       setSettingsOpen(true);
-      notify(`请先配置${MODE_LABELS[sessionAtStart.mode]}使用的 API`, 'info');
+      notify(t('auto_2cb47b01').split('{p}').join(String(MODE_LABELS[sessionAtStart.mode])), 'info');
       return;
     }
 
@@ -2460,7 +2473,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
         updatedAt: systemMessage.createdAt,
         lastMessagePreview: collaborationMessagePreview(systemMessage),
       });
-      if (!stopped) notify(error?.message || '协同请求失败', 'error');
+      if (!stopped) notify(error?.message || t('auto_a4f5ebc9'), 'error');
     } finally {
       if (abortRef.current === abortController) abortRef.current = null;
       setIsGenerating(false);
@@ -2476,7 +2489,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     const profile = settings[activeSession.mode];
     if (!isCollaborationApiConfigured(profile)) {
       setSettingsOpen(true);
-      notify(`请先配置${MODE_LABELS[activeSession.mode]}使用的 API`, 'info');
+      notify(t('auto_2cb47b01').split('{p}').join(String(MODE_LABELS[activeSession.mode])), 'info');
       return;
     }
 
@@ -2511,13 +2524,13 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
       }
     }
     if (lastUserIndex < 0) {
-      notify('还没有可以重新生成的用户消息', 'info');
+      notify(t('auto_43abe101'), 'info');
       return;
     }
     const profile = settings[activeSession.mode];
     if (!isCollaborationApiConfigured(profile)) {
       setSettingsOpen(true);
-      notify(`请先配置${MODE_LABELS[activeSession.mode]}使用的 API`, 'info');
+      notify(t('auto_2cb47b01').split('{p}').join(String(MODE_LABELS[activeSession.mode])), 'info');
       return;
     }
     const requestMessages = messages.slice(0, lastUserIndex + 1);
@@ -2551,12 +2564,12 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
   const copyMessage = async (message: CollaborationMessage) => {
     const copied = await copyCollaborationText(message.content);
     trackEvent('复制协同消息', { 结果: copied ? '成功' : '失败', 角色: message.role });
-    notify(copied ? '内容已复制' : '复制失败，请稍后重试', copied ? 'success' : 'error');
+    notify(copied ? t('auto_adacab81') : t('auto_7af9bf7a'), copied ? 'success' : 'error');
   };
 
   const beginMessageEdit = (message: CollaborationMessage) => {
     if (message.role === 'system' || !message.content.trim()) {
-      notify('这条内容不支持编辑', 'info');
+      notify(t('auto_34391a1c'), 'info');
       return;
     }
     setEditingMessage(message);
@@ -2571,7 +2584,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     if (messageIndex < 0) {
       setEditingMessage(null);
       setEditDraft('');
-      notify('这条消息已经不存在了', 'error');
+      notify(t('auto_2901d056'), 'error');
       return;
     }
     const droppedMessages = editingMessage.role === 'user' ? messages.slice(messageIndex + 1) : [];
@@ -2606,7 +2619,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
         setEditDraft('');
         if (libraryOpen) void refreshLibrary();
         trackEvent('编辑协同消息', { 角色: 'user', 后续移除: bucketFewCount(droppedMessages.length) });
-        notify('消息已修改，正在重新生成', 'success');
+        notify(t('auto_468f02a6'), 'success');
         await generateCollaborationReply(updatedSession, requestMessages, updatedMessage);
         return;
       }
@@ -2622,9 +2635,9 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
       setEditingMessage(null);
       setEditDraft('');
       trackEvent('编辑协同消息', { 角色: updatedMessage.role });
-      notify('内容已修改', 'success');
+      notify(t('auto_f654dfb9'), 'success');
     } catch (error: any) {
-      notify(error?.message || '消息修改失败', 'error');
+      notify(error?.message || t('auto_4b2431cc'), 'error');
     } finally {
       setEditSaving(false);
     }
@@ -2632,7 +2645,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
 
   const deleteMessage = async (message: CollaborationMessage) => {
     if (!activeSession || isGenerating) {
-      if (isGenerating) notify('请先停止这次生成，再删除消息', 'info');
+      if (isGenerating) notify(t('auto_368854cf'), 'info');
       return;
     }
     const messageIndex = messages.findIndex(item => item.id === message.id);
@@ -2667,12 +2680,12 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     });
     if (libraryOpen) void refreshLibrary();
     trackEvent('删除协同消息', { 范围: message.role === 'user' ? '整轮' : '单条' });
-    notify(message.role === 'user' ? '这一轮协同已删除' : '这条内容已删除', 'success');
+    notify(message.role === 'user' ? t('auto_50aea826') : t('auto_4f9c97da'), 'success');
   };
 
   const openMessageActions = async (message: CollaborationMessage) => {
     if (isGenerating) {
-      notify('请先停止这次生成，再处理消息', 'info');
+      notify(t('auto_45226473'), 'info');
       return;
     }
     const canEdit = message.role !== 'system' && !!message.content.trim();
@@ -2705,7 +2718,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     if (transferring) return;
     const transferable = selectCollaborationTransfer(messages, activeSession.id, transferIds);
     if (transferable.length === 0) {
-      notify('这个窗口还没有可以发送的上下文', 'info');
+      notify(t('auto_36bdcb50'), 'info');
       return;
     }
     setTransferring(true);
@@ -2714,7 +2727,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
       setTransferOpen(false);
       setTransferIds(new Set());
     } catch (error: any) {
-      notify(error?.message || '发送失败，请重试', 'error');
+      notify(error?.message || t('auto_df64576e'), 'error');
       return;
     } finally { setTransferring(false); }
     trackEvent('发送协同上下文到聊天', {
@@ -2769,22 +2782,22 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
       {!settingsOpen && appearance.customCss && <BlobRefStyle css={appearance.customCss} />}
 
       <header className="collab-safe-header collab-ui-header relative z-20 flex h-16 shrink-0 items-center border-b border-white/60 bg-white/78 px-2 shadow-[0_1px_0_rgba(15,23,42,.04)] backdrop-blur-xl">
-        <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100/80" aria-label="返回 ChatApp"><ArrowLeft size={22} /></button>
-        <button type="button" onClick={() => setDrawerOpen(true)} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100/80" aria-label="协同窗口列表"><List size={21} /></button>
+        <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100/80" aria-label={t('auto_26d556a9')}><ArrowLeft size={22} /></button>
+        <button type="button" onClick={() => setDrawerOpen(true)} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100/80" aria-label={t('auto_ad96d165')}><List size={21} /></button>
         <div className="collab-header-identity flex min-w-0 flex-1 items-center justify-center gap-2 px-2">
           <TokenImg value={character.avatar} alt={character.name} className="collab-header-avatar h-9 w-9 rounded-full object-cover shadow-sm ring-1 ring-black/5" />
           <div className="collab-header-copy min-w-0 text-left">
             <div className="flex items-center gap-1.5">
-              <span className="collab-session-title truncate text-[13px] font-semibold text-slate-800">{activeSession?.title || (showEntryChooser ? '协同工作' : '新的协同')}</span>
+              <span className="collab-session-title truncate text-[13px] font-semibold text-slate-800">{activeSession?.title || (showEntryChooser ? t('auto_a51e7d8d') : t('auto_2c76f2bd'))}</span>
               {activeSession && <span className={`collab-session-dot h-1.5 w-1.5 shrink-0 rounded-full ${activeSession.mode === 'immersive' ? 'bg-indigo-500' : 'bg-slate-400'}`} />}
             </div>
-            <p className="collab-header-meta truncate text-[9px] text-slate-500">{activeSession ? `${character.name} · ${MODE_LABELS[activeSession.mode]} · ${chatContextLabel}${chatReadReceipt?.sessionId === activeSession.id ? ` · 本次读取 ${chatReadReceipt.count} 条` : ''}${activeSession.makerKind ? ` · ${COLLABORATION_MAKER_MAP[activeSession.makerKind].shortLabel}` : ''}` : showEntryChooser ? '新建或继续一项协同' : '选择协同模式'}</p>
+            <p className="collab-header-meta truncate text-[9px] text-slate-500">{activeSession ? `${character.name} · ${MODE_LABELS[activeSession.mode]} · ${chatContextLabel}${chatReadReceipt?.sessionId === activeSession.id ? ` · 本次读取 ${chatReadReceipt.count} 条` : ''}${activeSession.makerKind ? ` · ${COLLABORATION_MAKER_MAP[activeSession.makerKind].shortLabel}` : ''}` : showEntryChooser ? t('auto_52555084') : t('auto_4280f3e1')}</p>
           </div>
         </div>
-        <button type="button" onClick={() => void rerollLatestReply()} disabled={!activeSession || isGenerating || !messages.some(message => message.role === 'user')} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 disabled:opacity-25 active:bg-slate-100/80" aria-label="重新生成上一条回复" title="重新生成上一条回复"><ArrowCounterClockwise size={20} /></button>
-        <button type="button" onClick={() => { setTransferIds(new Set()); setTransferOpen(true); }} disabled={!activeSession || messages.length === 0} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 disabled:opacity-25 active:bg-slate-100/80" aria-label="选择消息发送到 ChatApp" title="选择消息发送到 ChatApp"><PaperPlaneRight size={20} /></button>
-        <button type="button" onClick={() => { setLibraryOpen(true); trackEvent('打开协同文件库'); }} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100/80" aria-label="协同文件库"><Folder size={20} /></button>
-        <button type="button" onClick={() => setSettingsOpen(true)} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100/80" aria-label="协同设置"><GearSix size={20} /></button>
+        <button type="button" onClick={() => void rerollLatestReply()} disabled={!activeSession || isGenerating || !messages.some(message => message.role === 'user')} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 disabled:opacity-25 active:bg-slate-100/80" aria-label={t('auto_c7964769')} title={t('auto_c7964769')}><ArrowCounterClockwise size={20} /></button>
+        <button type="button" onClick={() => { setTransferIds(new Set()); setTransferOpen(true); }} disabled={!activeSession || messages.length === 0} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 disabled:opacity-25 active:bg-slate-100/80" aria-label={t('auto_23c9ced5')} title={t('auto_23c9ced5')}><PaperPlaneRight size={20} /></button>
+        <button type="button" onClick={() => { setLibraryOpen(true); trackEvent('打开协同文件库'); }} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100/80" aria-label={t('auto_a2a359e3')}><Folder size={20} /></button>
+        <button type="button" onClick={() => setSettingsOpen(true)} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100/80" aria-label={t('auto_997a8846')}><GearSix size={20} /></button>
       </header>
 
       {showEntryChooser ? (
@@ -2814,7 +2827,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
                   {['帮我整理这份文件', '制作一份 PDF'].map(starter => (
                     <button key={starter} type="button" onClick={() => setDraft(starter)} className="collab-empty-starter rounded-full border border-white/80 bg-white/70 px-3.5 py-2 text-[11px] text-slate-600 shadow-sm backdrop-blur-sm active:scale-95">{starter}</button>
                   ))}
-                  <button type="button" onClick={() => setMakerOpen(true)} className="collab-empty-starter collab-accent-chip rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-2 text-[11px] font-semibold text-indigo-600 shadow-sm active:scale-95">制作可安装作品</button>
+                  <button type="button" onClick={() => setMakerOpen(true)} className="collab-empty-starter collab-accent-chip rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-2 text-[11px] font-semibold text-indigo-600 shadow-sm active:scale-95">{t('auto_f8def5f2')}</button>
                 </div>
               </div>
             )}
@@ -2846,7 +2859,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
                     ? streamingRichOutput.text
                       ? <CollaborationMarkdownView content={streamingRichOutput.text} />
                       : <span className="flex items-center gap-2 text-sm text-slate-400"><SpinnerGap size={16} className="animate-spin" />{streamingRichLabel}</span>
-                    : <span className="flex items-center gap-2 text-sm text-slate-400"><SpinnerGap size={16} className="animate-spin" />{toolStatus || `${character.name} 正在处理`}</span>}
+                    : <span className="flex items-center gap-2 text-sm text-slate-400"><SpinnerGap size={16} className="animate-spin" />{toolStatus || t('auto_535fa981').split('{name}').join(String(character.name))}</span>}
                 </div>
               </div>
             )}
@@ -2855,22 +2868,22 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
           <div className="collab-ui-composer relative z-20 shrink-0 border-t border-white/70 bg-white/82 px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl">
             {/* collab-composer-tools 放在外壳上：主题 CSS 给它限宽居中，箭头要贴着限宽后的边 */}
             <OverflowRow wrapperClassName="collab-composer-tools mb-2" className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-              <button type="button" onClick={() => setMakerOpen(true)} disabled={isGenerating} className="collab-primary-action flex shrink-0 items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-[10px] font-semibold text-white disabled:opacity-40"><Plus size={12} weight="bold" />制作</button>
+              <button type="button" onClick={() => setMakerOpen(true)} disabled={isGenerating} className="collab-primary-action flex shrink-0 items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-[10px] font-semibold text-white disabled:opacity-40"><Plus size={12} weight="bold" />{t('auto_7d394484')}</button>
               <select
                 value={requestedOutputFormat || ''}
                 onChange={event => setRequestedOutputFormat((event.target.value || null) as CollaborationArtifactFormat | null)}
                 disabled={isGenerating}
-                aria-label="选择文件交付格式"
-                title="支持 Word、PDF、Markdown、纯文本、HTML 和 JSON"
+                aria-label={t('auto_dbc30a30')}
+                title={t('auto_e682c309')}
                 className="h-7 shrink-0 rounded-full border-0 bg-slate-100 px-3 text-[10px] font-medium text-slate-600 outline-none disabled:opacity-40"
               >
                 {OUTPUT_FORMAT_OPTIONS.map(option => <option key={option.value || 'auto'} value={option.value}>{option.label}</option>)}
               </select>
               {COLLABORATION_MAKERS.slice(0, 5).map(maker => (
-                <button key={maker.kind} type="button" aria-pressed={activeSession.makerKind === maker.kind} title={activeSession.makerKind === maker.kind ? '再次点击取消制作' : maker.label} onClick={() => void chooseMaker(maker.kind)} disabled={isGenerating || makerSaving} className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-medium transition-colors disabled:opacity-40 ${activeSession.makerKind === maker.kind ? 'collab-accent-chip bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500'}`}>{maker.shortLabel}{activeSession.makerKind === maker.kind && <X size={12} />}</button>
+                <button key={maker.kind} type="button" aria-pressed={activeSession.makerKind === maker.kind} title={activeSession.makerKind === maker.kind ? t('auto_96070914') : maker.label} onClick={() => void chooseMaker(maker.kind)} disabled={isGenerating || makerSaving} className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-medium transition-colors disabled:opacity-40 ${activeSession.makerKind === maker.kind ? 'collab-accent-chip bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500'}`}>{maker.shortLabel}{activeSession.makerKind === maker.kind && <X size={12} />}</button>
               ))}
             </OverflowRow>
-            {activeSession.makerKind && <div className="mb-2 flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500"><span>正在制作：{COLLABORATION_MAKER_MAP[activeSession.makerKind].shortLabel}</span><button type="button" disabled={isGenerating || makerSaving} onClick={() => void chooseMaker()} className="flex min-h-8 items-center gap-1 rounded-full px-3 text-slate-600 disabled:opacity-40"><X size={13} />取消制作</button></div>}
+            {activeSession.makerKind && <div className="mb-2 flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500"><span>正在制作：{COLLABORATION_MAKER_MAP[activeSession.makerKind].shortLabel}</span><button type="button" disabled={isGenerating || makerSaving} onClick={() => void chooseMaker()} className="flex min-h-8 items-center gap-1 rounded-full px-3 text-slate-600 disabled:opacity-40"><X size={13} />{t('auto_15835379')}</button></div>}
             {(pendingAttachments.length > 0 || uploadStatus) && (
               <div className="mb-2 flex gap-2 overflow-x-auto no-scrollbar">
                 {pendingAttachments.map(item => (
@@ -2884,7 +2897,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
               </div>
             )}
             <div className="collab-composer-field flex items-end gap-2 rounded-[24px] border border-slate-200/90 bg-white px-2 py-2 shadow-[0_8px_30px_rgba(15,23,42,.08)]">
-              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isGenerating || !!uploadStatus} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 active:bg-slate-100 disabled:opacity-40" aria-label="上传文件或参考图片" title="支持图片、PDF、Word 与文本资料"><FileArrowUp size={21} /></button>
+              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isGenerating || !!uploadStatus} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 active:bg-slate-100 disabled:opacity-40" aria-label={t('auto_fca4b99e')} title={t('auto_7ce1cfc9')}><FileArrowUp size={21} /></button>
               <input ref={fileInputRef} type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,.pdf,.docx,.doc,.txt,.md,.markdown,.json,.csv,.tsv,.html,.htm,.xml,.yaml,.yml" className="hidden" onChange={event => void handleFiles(event.target.files)} />
               <textarea
                 value={draft}
@@ -2896,34 +2909,34 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
                     void send();
                   }
                 }}
-                placeholder={`告诉 ${character.name} 要完成什么…`}
+                placeholder={t('auto_a9095e65').split('{name}').join(String(character.name))}
                 rows={1}
                 className="max-h-32 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-1 py-2 text-[15px] leading-5 text-slate-800 outline-none placeholder:text-slate-400"
               />
               {isGenerating ? (
-                <button type="button" onClick={() => abortCollaborationRequest(abortRef.current, '用户已停止生成')} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-900 text-white active:scale-95" aria-label="停止生成"><Stop size={15} weight="fill" /></button>
+                <button type="button" onClick={() => abortCollaborationRequest(abortRef.current, '用户已停止生成')} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-900 text-white active:scale-95" aria-label={t('auto_76349aa6')}><Stop size={15} weight="fill" /></button>
               ) : (
-                <button type="button" onClick={() => void send()} disabled={makerSaving || (!draft.trim() && pendingAttachments.length === 0) || !!uploadStatus} className="collab-primary-action grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-900 text-white disabled:bg-slate-200 disabled:text-slate-400 active:scale-95" aria-label="发送"><PaperPlaneRight size={18} weight="fill" /></button>
+                <button type="button" onClick={() => void send()} disabled={makerSaving || (!draft.trim() && pendingAttachments.length === 0) || !!uploadStatus} className="collab-primary-action grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-900 text-white disabled:bg-slate-200 disabled:text-slate-400 active:scale-95" aria-label={t('auto_1214d633')}><PaperPlaneRight size={18} weight="fill" /></button>
               )}
             </div>
           </div>
         </>
       )}
 
-      {transferOpen && activeSession && <div className="absolute inset-0 z-[180] flex flex-col bg-slate-50 text-slate-800" role="dialog" aria-modal="true" aria-label="选择发送到 ChatApp 的消息" style={{ paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}>
+      {transferOpen && activeSession && <div className="absolute inset-0 z-[180] flex flex-col bg-slate-50 text-slate-800" role="dialog" aria-modal="true" aria-label={t('auto_74418b5d')} style={{ paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}>
         <header className="flex items-center justify-between gap-2 border-b border-slate-200 p-4">
-          <button disabled={transferring} onClick={() => setTransferOpen(false)} className="text-sm text-slate-500">取消</button>
-          <h2 className="text-sm font-semibold">选择消息</h2>
-          <button onClick={() => setTransferIds(new Set(messages.filter(message => message.sessionId === activeSession.id && (message.role === 'user' || message.role === 'assistant')).map(message => message.id)))} className="text-sm text-indigo-500">全选</button>
+          <button disabled={transferring} onClick={() => setTransferOpen(false)} className="text-sm text-slate-500">{t('cancel')}</button>
+          <h2 className="text-sm font-semibold">{t('auto_2b0443e2')}</h2>
+          <button onClick={() => setTransferIds(new Set(messages.filter(message => message.sessionId === activeSession.id && (message.role === 'user' || message.role === 'assistant')).map(message => message.id)))} className="text-sm text-indigo-500">{t('auto_3e44b2a9')}</button>
         </header>
-        <p className="px-4 py-3 text-xs text-slate-500">只发送勾选的正文和附件文字，不包含思考过程。</p>
+        <p className="px-4 py-3 text-xs text-slate-500">{t('auto_550c55fd')}</p>
         <div className="min-h-0 flex-1 overflow-y-auto px-4">
           {messages.filter(message => message.sessionId === activeSession.id && (message.role === 'user' || message.role === 'assistant')).map(message => <label key={message.id} className="mb-3 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3">
             <input type="checkbox" className="mt-1" checked={transferIds.has(message.id)} onChange={() => setTransferIds(prev => { const next = new Set(prev); if (next.has(message.id)) next.delete(message.id); else next.add(message.id); return next; })}/>
-            <span className="min-w-0 flex-1"><span className="block text-[10px] font-semibold text-slate-400">{message.role === 'user' ? user.name : character.name}</span><span className="mt-1 block whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-700">{message.content || '附件消息'}</span>{message.attachments?.map(attachment => <span key={attachment.id} className="mt-2 block break-all text-[10px] text-indigo-500">文件：{attachment.name}</span>)}</span>
+            <span className="min-w-0 flex-1"><span className="block text-[10px] font-semibold text-slate-400">{message.role === 'user' ? user.name : character.name}</span><span className="mt-1 block whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-700">{message.content || t('auto_1fb19236')}</span>{message.attachments?.map(attachment => <span key={attachment.id} className="mt-2 block break-all text-[10px] text-indigo-500">文件：{attachment.name}</span>)}</span>
           </label>)}
         </div>
-        <footer className="flex items-center gap-3 border-t border-slate-200 p-4"><button onClick={() => setTransferIds(new Set())} className="text-xs text-slate-400">清空选择</button><button onClick={() => void transferToChat()} disabled={!transferIds.size || transferring} className="flex-1 rounded-xl bg-slate-900 py-3 text-sm text-white disabled:opacity-40">{transferring ? '发送中…' : '发送 ' + transferIds.size + ' 条到 ChatApp'}</button></footer>
+        <footer className="flex items-center gap-3 border-t border-slate-200 p-4"><button onClick={() => setTransferIds(new Set())} className="text-xs text-slate-400">{t('auto_a6d3de0e')}</button><button onClick={() => void transferToChat()} disabled={!transferIds.size || transferring} className="flex-1 rounded-xl bg-slate-900 py-3 text-sm text-white disabled:opacity-40">{transferring ? t('auto_c1b89448') : '发送 ' + transferIds.size + ' 条到 ChatApp'}</button></footer>
       </div>}
 
       <SessionDrawer

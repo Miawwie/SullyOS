@@ -46,6 +46,7 @@ import {
   type Live2DTouchCatalog, type Live2DTouchProbe,
 } from '../../utils/live2dTouchGeometry';
 import { clientToStagePoint, live2DLocalPoint, live2DTouchProjection, paintLive2DTouchOverlay } from '../../utils/live2dTouchProjection';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface Live2DActionTrigger {
   id: string;
@@ -341,6 +342,7 @@ const Live2DAvatarCanvas: React.FC<Live2DAvatarCanvasProps> = ({
   parameterPreview,
   onParametersDiscovered,
 }) => {
+  const { t } = useLanguage();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const placement = React.useContext(ModelPlacement);
   const modelRef = useRef<(Live2DModelLike & any) | null>(null);
@@ -1820,7 +1822,7 @@ const Live2DAvatarCanvas: React.FC<Live2DAvatarCanvasProps> = ({
   const displayedTouchRegions = [...(touchRegions ?? config.touchRegions ?? []), ...(drawingTouchRegion ? [drawingTouchRegion] : [])];
 
   return (
-    <div ref={hostRef} className="absolute inset-0 overflow-hidden" aria-label="Live2D 角色舞台">
+    <div ref={hostRef} className="absolute inset-0 overflow-hidden" aria-label={t('auto_e50ebd24')}>
       {(showTouchOverlay || touchRegionEditingZone) && <canvas ref={touchOverlayRef} className="pointer-events-none absolute inset-0 z-[8] h-full w-full" aria-hidden />}
       {(touchRegionEditingZone || showTouchOverlay || onTouchProbe) && (
         <svg ref={stageCoordinatesRef} className="pointer-events-none absolute inset-0 z-[9] h-full w-full" aria-hidden>
@@ -1843,9 +1845,9 @@ const Live2DAvatarCanvas: React.FC<Live2DAvatarCanvasProps> = ({
         onPointerDown={handleTouchRegionPointerDown} onPointerMove={handleTouchRegionPointerMove}
         onPointerUp={event => finishTouchRegion(event, true)} onPointerCancel={event => finishTouchRegion(event, false)}
         data-testid="live2d-touch-region-editor" data-placement-editor
-        aria-label={`正在圈选${LIVE2D_TOUCH_ZONE_LABELS[touchRegionEditingZone]}触摸区域`} /> :
+        aria-label={t('auto_04813adc').split('{p}').join(String(LIVE2D_TOUCH_ZONE_LABELS[touchRegionEditingZone]))} /> :
         onTouchProbe && <div className="absolute inset-0 z-10 touch-none cursor-crosshair" data-placement-editor
-          data-testid="live2d-touch-probe" aria-label="试点模型部位"
+          data-testid="live2d-touch-probe" aria-label={t('auto_cd811fd6')}
           onPointerDown={event => {
             event.stopPropagation();
             if (!event.isPrimary || event.button !== 0) return;

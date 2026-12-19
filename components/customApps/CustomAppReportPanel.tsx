@@ -29,6 +29,7 @@ import {
 } from '../../utils/customAppAnalytics';
 import Checkbox from '../os/Checkbox';
 import CustomAppIcon from './CustomAppIcon';
+import { useLanguage } from '../../context/LanguageContext';
 
 const button = 'flex-1 py-2.5 rounded-xl text-sm font-bold active:scale-95 transition-transform disabled:opacity-40';
 const secondary = `${button} bg-slate-100 text-slate-600`;
@@ -51,6 +52,7 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
 );
 
 const CustomAppReportPanel: React.FC<{ appId: string; write?: RejectedCustomAppWrite; onClose: () => void }> = ({ appId, write, onClose: close }) => {
+  const { t } = useLanguage();
   const { addToast } = useOS();
   // 带着被拒的写入进来的只有「已拒绝 · 举报」胶囊这一条路
   const entry = write ? 'pill' : 'manager';
@@ -80,7 +82,7 @@ const CustomAppReportPanel: React.FC<{ appId: string; write?: RejectedCustomAppW
       setAttachPackage(app.source === 'file');
     })().catch(() => {
       if (!alive) return;
-      addToast('读取失败，请稍后再试', 'error');
+      addToast(t('auto_2d2edc71'), 'error');
       // 没读出来不是用户取消的
       close();
     });
@@ -108,8 +110,8 @@ const CustomAppReportPanel: React.FC<{ appId: string; write?: RejectedCustomAppW
     trackCustomAppReportFallback('copy');
     // 非安全上下文里没有 clipboard，按失败处理
     (navigator.clipboard?.writeText(`${customAppReportText(loaded.prepared, choices)}\n联系邮箱：${CUSTOM_APP_REPORT_EMAIL}`) ?? Promise.reject()).then(
-      () => addToast('已复制', 'success'),
-      () => addToast('复制失败，可以长按文字手动选取', 'error'),
+      () => addToast(t('auto_e381a576'), 'success'),
+      () => addToast(t('auto_b2f0d42c'), 'error'),
     );
   };
 
@@ -117,28 +119,28 @@ const CustomAppReportPanel: React.FC<{ appId: string; write?: RejectedCustomAppW
   let actions: React.ReactNode;
   if (!loaded) {
     body = <div className="flex justify-center py-8"><CircleNotch size={24} className="text-slate-300 animate-spin" /></div>;
-    actions = <button onClick={onClose} className={secondary}>取消</button>;
+    actions = <button onClick={onClose} className={secondary}>{t('cancel')}</button>;
   } else if (phase === 'sent') {
-    body = <p className="text-base font-bold text-slate-800">已发送</p>;
-    actions = <button onClick={onClose} className={primary}>关闭</button>;
+    body = <p className="text-base font-bold text-slate-800">{t('auto_afb62932')}</p>;
+    actions = <button onClick={onClose} className={primary}>{t('auto_6c14bd7f')}</button>;
   } else if (phase === 'failed' || phase === 'rate-limited') {
     body = (
       <>
-        <p className="text-base font-bold text-slate-800">{phase === 'rate-limited' ? '发送太频繁' : '没发出去'}</p>
+        <p className="text-base font-bold text-slate-800">{phase === 'rate-limited' ? t('auto_93e446ce') : t('auto_f227c8b6')}</p>
         <p className="mt-1 text-xs text-slate-500 select-text">联系邮箱：{CUSTOM_APP_REPORT_EMAIL}</p>
         <pre className="mt-3 max-h-[30vh] overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 font-sans text-xs text-slate-700 select-text">
           {customAppReportText(loaded.prepared, choices)}
         </pre>
         <div className="mt-2 flex justify-end gap-2">
-          <button onClick={copy} className={smallButton}>复制</button>
-          <a href={customAppReportMailto(loaded.prepared, choices)} onClick={() => trackCustomAppReportFallback('mail')} className={smallButton}>发邮件</a>
+          <button onClick={copy} className={smallButton}>{t('auto_4edd1d00')}</button>
+          <a href={customAppReportMailto(loaded.prepared, choices)} onClick={() => trackCustomAppReportFallback('mail')} className={smallButton}>{t('auto_29558466')}</a>
         </div>
       </>
     );
     actions = (
       <>
-        <button onClick={onClose} className={secondary}>关闭</button>
-        <button onClick={() => void send()} className={primary}>重试</button>
+        <button onClick={onClose} className={secondary}>{t('auto_6c14bd7f')}</button>
+        <button onClick={() => void send()} className={primary}>{t('auto_e2d53a6d')}</button>
       </>
     );
   } else {
@@ -148,15 +150,15 @@ const CustomAppReportPanel: React.FC<{ appId: string; write?: RejectedCustomAppW
     const packageFits = reportAttachmentFits(code);
     body = (
       <>
-        <p className="text-base font-bold text-slate-800">举报</p>
-        <p className="mt-3 text-xs font-bold text-slate-500">发给维护者的内容</p>
+        <p className="text-base font-bold text-slate-800">{t('auto_3eeaade9')}</p>
+        <p className="mt-3 text-xs font-bold text-slate-500">{t('auto_c160e6cc')}</p>
         <dl className="mt-1.5 space-y-1 rounded-xl bg-slate-50 p-3 text-xs">
-          <Row label="标识"><span className="font-mono">{meta.app.id}</span></Row>
-          <Row label="版本">{meta.app.version}</Row>
-          <Row label="来源">{meta.app.source === 'file' ? '未经审核' : '已审核'}</Row>
-          <Row label="指纹"><span className="font-mono break-all">{meta.app.codeSha256}</span></Row>
-          {meta.write && <Row label="被拒的写入">{meta.write.label} · {REPORT_TARGET_TEXT[meta.write.target]}</Row>}
-          <Row label="应用版本">{meta.client.version}</Row>
+          <Row label={t('auto_3537d5ef')}><span className="font-mono">{meta.app.id}</span></Row>
+          <Row label={t('auto_989d1aff')}>{meta.app.version}</Row>
+          <Row label={t('auto_c63f79e6')}>{meta.app.source === 'file' ? t('auto_a9321dfa') : t('auto_3f3d8682')}</Row>
+          <Row label={t('auto_3852a0ca')}><span className="font-mono break-all">{meta.app.codeSha256}</span></Row>
+          {meta.write && <Row label={t('auto_b1bbfb0f')}>{meta.write.label} · {REPORT_TARGET_TEXT[meta.write.target]}</Row>}
+          <Row label={t('auto_e8427b83')}>{meta.client.version}</Row>
         </dl>
         <textarea
           value={reason}
@@ -164,7 +166,7 @@ const CustomAppReportPanel: React.FC<{ appId: string; write?: RejectedCustomAppW
           maxLength={REPORT_REASON_MAX_LENGTH}
           disabled={sending}
           rows={3}
-          placeholder="原因（选填）"
+          placeholder={t('auto_e5075dbd')}
           className="mt-3 w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 outline-none focus:border-primary"
         />
         <div className="mt-2 space-y-2">
@@ -173,7 +175,7 @@ const CustomAppReportPanel: React.FC<{ appId: string; write?: RejectedCustomAppW
               checked={attachContent && contentFits}
               onChange={setAttachContent}
               disabled={sending || !contentFits}
-              label={<span className="text-xs text-slate-600">{contentFits ? '附上这次被拒绝的内容' : '被拒绝的内容过大，无法附上'}</span>}
+              label={<span className="text-xs text-slate-600">{contentFits ? t('auto_270fb633') : t('auto_70fc1015')}</span>}
             />
           )}
           {/* 安装包是代码和 manifest 两个文件；代码超过附件上限时只带 manifest，代码只发指纹 */}
@@ -181,22 +183,22 @@ const CustomAppReportPanel: React.FC<{ appId: string; write?: RejectedCustomAppW
             checked={attachPackage}
             onChange={setAttachPackage}
             disabled={sending}
-            label={<span className="text-xs text-slate-600">{packageFits ? '附上安装包（app.js 和 manifest.json）' : '附上 manifest.json（app.js 过大，只发送指纹）'}</span>}
+            label={<span className="text-xs text-slate-600">{packageFits ? t('auto_1af2539b') : t('auto_be7ec491')}</span>}
           />
         </div>
       </>
     );
     actions = (
       <>
-        <button onClick={onClose} disabled={sending} className={secondary}>取消</button>
-        <button onClick={() => void send()} disabled={sending} className={primary}>{sending ? '发送中…' : '发送'}</button>
+        <button onClick={onClose} disabled={sending} className={secondary}>{t('cancel')}</button>
+        <button onClick={() => void send()} disabled={sending} className={primary}>{sending ? t('auto_c1b89448') : t('auto_1214d633')}</button>
       </>
     );
   }
 
   return (
     <div className="absolute inset-0 z-[25] flex items-center justify-center p-6 bg-black/40">
-      <div role="dialog" aria-modal="true" aria-label="举报" className="w-full max-w-xs max-h-full overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label={t('auto_3eeaade9')} className="w-full max-w-xs max-h-full overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
         {loaded && (
           <div className="mb-3 flex items-center gap-2">
             <CustomAppIcon name={loaded.name} icon={loaded.icon} className="w-7 h-7 rounded-lg text-sm" />

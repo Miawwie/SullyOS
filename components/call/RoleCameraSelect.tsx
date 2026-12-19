@@ -4,6 +4,7 @@ import { hasDatePortraits } from '../../utils/companionAvatar';
 import { roleCameraView, roleChibi, type RoleCameraChoice } from '../../utils/roleCamera';
 import { trackEvent } from '../../utils/analytics';
 import { CallChoice } from './CallChoice';
+import { useLanguage } from '../../context/LanguageContext';
 
 const sourceNames = { configured: '跟随角色', date: '见面立绘', chibi: 'Chibi', model: '动态模型' } as const;
 
@@ -28,6 +29,7 @@ export function useRoleCamera(char?: CharacterProfile | null, saveVideoChoice?: 
 }
 
 export function RoleCameraSelect({ char, camera }: { char?: CharacterProfile | null; camera: ReturnType<typeof useRoleCamera> }) {
+  const { t } = useLanguage();
   const configured = roleCameraView(char, 'configured', true);
   const options: {value: RoleCameraChoice; label: string; disabled?: boolean}[] = [
     { value: 'date', label: '见面立绘', disabled: !hasDatePortraits(char) },
@@ -36,5 +38,5 @@ export function RoleCameraSelect({ char, camera }: { char?: CharacterProfile | n
   ];
   options.unshift({ value: 'configured', label: camera.followsVideo ? '跟随视频通话设置'
     : configured === 'upload' ? '已上传的立绘' : configured === 'avatar' ? '角色头像' : '使用已配置的形象' });
-  return <CallChoice label="角色镜头形象" value={camera.choice} options={options} onChange={camera.select}/>;
+  return <CallChoice label={t('auto_6ab29783')} value={camera.choice} options={options} onChange={camera.select}/>;
 }

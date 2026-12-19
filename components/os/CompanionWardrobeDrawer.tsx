@@ -4,6 +4,7 @@ import type { Live2DAction } from '../../utils/live2dModelStore';
 import type { CompanionFrameStyleId } from './companionFrameStyles';
 import { useBlobRefUrl } from '../../utils/blobRef';
 import './CompanionWardrobeDrawer.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 type StaticOutfit = {
   id: string;
@@ -134,6 +135,7 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
   importBusy = false,
   onClose,
 }) => {
+  const { t } = useLanguage();
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   useEffect(() => {
@@ -157,26 +159,26 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
   };
   return (
     <div className="companion-wardrobe-layer absolute inset-0 z-[70]" data-wardrobe-style={styleId} data-testid="companion-real-wardrobe">
-      <button type="button" className="companion-wardrobe-scrim absolute inset-0" onClick={onClose} aria-label="关闭衣橱" />
+      <button type="button" className="companion-wardrobe-scrim absolute inset-0" onClick={onClose} aria-label={t('auto_6af72a2f')} />
       <section className="companion-wardrobe-drawer absolute inset-y-0 right-0 flex w-[78%] max-w-[31rem] flex-col">
         <header className="companion-wardrobe-header">
           <div><small>MANUAL WARDROBE</small><h2><TShirt weight="fill" /> {characterName} 的衣橱</h2></div>
-          <button type="button" onClick={onClose} aria-label="关闭"><X weight="bold" /></button>
+          <button type="button" onClick={onClose} aria-label={t('auto_6c14bd7f')}><X weight="bold" /></button>
         </header>
 
         <div className="companion-wardrobe-tabs">
-          <span className="is-active"><TShirt weight="fill" /> 服装</span>
-          <button type="button" onClick={onOpenComposition}><Crop weight="bold" /> 场景与构图</button>
+          <span className="is-active"><TShirt weight="fill" />{' '}{t('auto_931a5af2')}</span>
+          <button type="button" onClick={onOpenComposition}><Crop weight="bold" />{' '}{t('auto_c36187b4')}</button>
         </div>
 
         {discoveryHint && (
           <div className="companion-wardrobe-discovery" data-testid="companion-wardrobe-discovery-tip">
             <Sparkle weight="fill" />
-            <p><strong>以后想换场景或衣服，就从这里进。</strong><span>点「场景与构图」可以更换桌面风格、背景和角色位置。</span></p>
+            <p><strong>{t('auto_45cf6653')}</strong><span>{t('auto_29ee27b7')}</span></p>
           </div>
         )}
 
-        <p className="companion-wardrobe-note">{staticSource === 'date' ? '衣服来自见面模式立绘。桌面拥有独立选择，AI 只负责按台词情绪切换同一套衣服里的表情。' : staticSource === 'upload' ? '可以继续导入 PNG / GIF；衣橱只接收相同类型，选中的图片会在首页与视频通话中共用。' : '可收纳同模型的换装按键，也可导入更多同类型整模。当前选择由你锁定，AI 和点击反馈都不能替换。'}</p>
+        <p className="companion-wardrobe-note">{staticSource === 'date' ? t('auto_091a9e37') : staticSource === 'upload' ? t('auto_b0f60a7c') : t('auto_368d2078')}</p>
 
         <div className="companion-wardrobe-list">
           {staticMode && staticOutfits.map(outfit => {
@@ -193,7 +195,7 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
                 data-static-outfit={outfit.id}
               >
                 <span className="companion-wardrobe-thumb"><StaticOutfitPreview value={outfit.preview} /></span>
-                <span className="companion-wardrobe-copy"><strong>{outfit.name}</strong><small>{staticSource === 'upload' ? '静态图片' : `${outfit.expressionCount}/5 个基础表情`}</small></span>
+                <span className="companion-wardrobe-copy"><strong>{outfit.name}</strong><small>{staticSource === 'upload' ? t('auto_6314178b') : t('auto_433bc51d').split('{expressionCount}').join(String(outfit.expressionCount))}</small></span>
                 <span className="companion-wardrobe-play">{active ? <Check weight="bold" /> : <Play weight="fill" />}</span>
               </WardrobeItemButton>
             );
@@ -213,7 +215,7 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
                 data-model-outfit={model.assetId}
               >
                 <span className="companion-wardrobe-index">M{String(index + 1).padStart(2, '0')}</span>
-                <span className="companion-wardrobe-copy"><strong>{model.fileName}</strong><small>{model.format === 'live2d' ? 'Live2D 整模' : 'VRM 整模'}</small></span>
+                <span className="companion-wardrobe-copy"><strong>{model.fileName}</strong><small>{model.format === 'live2d' ? t('auto_ade6bd4d') : t('auto_47e496b1')}</small></span>
                 <span className="companion-wardrobe-play">{active ? <Check weight="bold" /> : <Play weight="fill" />}</span>
               </WardrobeItemButton>
             );
@@ -233,7 +235,7 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
                 data-wardrobe-action={action.id}
               >
                 <span className="companion-wardrobe-index">{String(index + 1).padStart(2, '0')}</span>
-                <span className="companion-wardrobe-copy"><strong>{action.name}</strong><small>{action.hotkey ? `原按键 ${action.hotkey}` : action.kind === 'motion' ? '服装动作' : action.kind === 'params' ? '服装参数组' : '服装表情'}</small></span>
+                <span className="companion-wardrobe-copy"><strong>{action.name}</strong><small>{action.hotkey ? t('auto_448c21c7').split('{hotkey}').join(String(action.hotkey)) : action.kind === 'motion' ? t('auto_750b2234') : action.kind === 'params' ? t('auto_7c300f3a') : t('auto_0c10b94c')}</small></span>
                 <span className="companion-wardrobe-play">{active ? <Check weight="bold" /> : <Play weight="fill" />}</span>
               </WardrobeItemButton>
             );
@@ -241,31 +243,31 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
           {((staticMode && staticOutfits.length === 0) || (!staticMode && modelOutfits.length === 0 && wardrobeActions.length === 0)) && (
             <div className="companion-wardrobe-empty">
               <TShirt weight="duotone" />
-              <strong>{staticSource === 'date' ? '还没有见面衣服' : staticMode ? '单张图片没有额外衣服' : '还没有标记服装动作'}</strong>
-              <span>{staticSource === 'date' ? '去见面模式添加默认立绘或新皮肤，每套衣服可以准备五种基础表情。' : staticMode ? '你可以继续使用当前图片，或进入场景与构图调整桌面。' : '去动作库预览模型按键，把会换装的动作加入衣橱。'}</span>
+              <strong>{staticSource === 'date' ? t('auto_822b23cd') : staticMode ? t('auto_b5cc4156') : t('auto_29baefb9')}</strong>
+              <span>{staticSource === 'date' ? t('auto_84b88683') : staticMode ? t('auto_b525def2') : t('auto_6a5896af')}</span>
             </div>
           )}
         </div>
 
         <footer className="companion-wardrobe-footer">
           {staticSource !== 'date' && onImportOutfit && (
-            <button type="button" onClick={onImportOutfit} disabled={importBusy}><UploadSimple weight="bold" /> {importBusy ? '正在导入…' : `导入更多${staticSource === 'upload' ? '图片' : modelOutfits[0]?.format === 'vrm' ? ' VRM' : ' Live2D'}`}</button>
+            <button type="button" onClick={onImportOutfit} disabled={importBusy}><UploadSimple weight="bold" /> {importBusy ? t('auto_cd74f096') : `导入更多${staticSource === 'upload' ? '图片' : modelOutfits[0]?.format === 'vrm' ? ' VRM' : ' Live2D'}`}</button>
           )}
-          <button type="button" onClick={onManageActions}><Gear weight="bold" /> {staticSource === 'date' ? '管理见面立绘' : staticMode ? '更换静态图片' : '管理服装动作'}</button>
-          <small>{staticSource === 'date' ? 'DATE SPRITES · 5 EXPRESSIONS' : staticMode ? 'STATIC IMAGE · PNG / GIF · 长按删除' : 'WARDROBE ACTIONS · USER ONLY · 长按删除'}</small>
+          <button type="button" onClick={onManageActions}><Gear weight="bold" /> {staticSource === 'date' ? t('auto_a0f845e1') : staticMode ? t('auto_22f1f74f') : t('auto_d1520ef6')}</button>
+          <small>{staticSource === 'date' ? 'DATE SPRITES · 5 EXPRESSIONS' : staticMode ? t('auto_61a9a2ba') : t('auto_6928d0a3')}</small>
         </footer>
       </section>
 
       {pendingDelete && (
         <div className="companion-wardrobe-confirm absolute inset-0 z-20 flex items-end justify-center p-4" data-testid="companion-wardrobe-delete-confirm">
-          <button type="button" className="absolute inset-0 bg-black/55" onClick={() => { if (!deleteBusy) setPendingDelete(null); }} aria-label="取消删除" />
+          <button type="button" className="absolute inset-0 bg-black/55" onClick={() => { if (!deleteBusy) setPendingDelete(null); }} aria-label={t('auto_3aa69add')} />
           <div className="relative w-full max-w-[22rem] border p-4 shadow-2xl">
-            <div className="flex items-center gap-2 text-[12px] font-semibold"><Trash size={16} weight="bold" /> 从衣橱删除？</div>
+            <div className="flex items-center gap-2 text-[12px] font-semibold"><Trash size={16} weight="bold" />{' '}{t('auto_90b68391')}</div>
             <div className="mt-2 break-all text-[13px] font-medium">{pendingDelete.name}</div>
             <div className="mt-1 text-[9px] leading-relaxed opacity-60">{pendingDelete.detail}</div>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <button type="button" disabled={deleteBusy} onClick={() => setPendingDelete(null)} className="border px-3 py-2 text-[10px]">取消</button>
-              <button type="button" disabled={deleteBusy} onClick={() => { void confirmDelete(); }} className="border border-rose-300/45 bg-rose-500/18 px-3 py-2 text-[10px] text-rose-100">{deleteBusy ? '正在删除…' : '确认删除'}</button>
+              <button type="button" disabled={deleteBusy} onClick={() => setPendingDelete(null)} className="border px-3 py-2 text-[10px]">{t('cancel')}</button>
+              <button type="button" disabled={deleteBusy} onClick={() => { void confirmDelete(); }} className="border border-rose-300/45 bg-rose-500/18 px-3 py-2 text-[10px] text-rose-100">{deleteBusy ? t('auto_91647936') : t('auto_3c06abe1')}</button>
             </div>
           </div>
         </div>

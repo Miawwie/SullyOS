@@ -142,6 +142,7 @@ import {
 } from '../../utils/companionPresets';
 import { deleteCompanionVoiceBlob } from '../../utils/companionVoiceAssets';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { useLanguage } from '../../context/LanguageContext';
 
 // ── 时段氛围：陪伴桌面按虚拟时间换天色（晨曦 / 白日 / 黄昏 / 夜晚）──
 interface DayPeriod {
@@ -354,6 +355,7 @@ const CompanionDialogueContent = ({ text, translation, uiTint, onNext, pending }
   onNext?: () => void;
   pending: boolean;
 }) => {
+  const { t } = useLanguage();
   const typed = useTypewriter(text);
   return (
     <>
@@ -379,8 +381,7 @@ const CompanionDialogueContent = ({ text, translation, uiTint, onNext, pending }
           style={{ color: uiTint, visibility: typed.done ? 'visible' : 'hidden' }}
           data-testid="companion-next-cached-reaction"
         >
-          <ArrowClockwise size={11} /> 换一句 · 本地轮播
-        </button>
+          <ArrowClockwise size={11} />{' '}{t('auto_24690090')}</button>
       )}
     </>
   );
@@ -447,6 +448,7 @@ export type FrameShortcut = (
 ) => { props: React.ButtonHTMLAttributes<HTMLButtonElement>; label: string; icon: React.ReactNode; detail?: string };
 
 const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
+  const { t } = useLanguage();
   const {
     characters,
     activeCharacterId,
@@ -995,7 +997,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     updateCharacter(character.id, {
       videoAvatar: { ...character.videoAvatar, activeWardrobeActionId: action.id },
     });
-    addToast(`已手动切换：${action.name}`, 'success');
+    addToast(t('auto_caaa4b05').split('{name}').join(String(action.name)), 'success');
   };
 
   const selectStaticOutfit = (outfitId: string) => {
@@ -1004,7 +1006,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       const companionAvatar = selectUploadedCompanionOutfit(character.companionAvatar, outfitId);
       if (!companionAvatar) return;
       updateCharacter(character.id, { companionAvatar });
-      addToast('静态衣服已切换', 'success');
+      addToast(t('auto_84b0f5c9'), 'success');
       return;
     }
     if (activeCompanionSource !== 'date') return;
@@ -1017,7 +1019,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       },
     });
     trackEvent('切换桌面见面立绘衣服');
-    addToast('桌面衣服已切换', 'success');
+    addToast(t('auto_055b4356'), 'success');
   };
 
   const selectModelOutfit = (assetId: string) => {
@@ -1094,7 +1096,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       ? { id: videoAvatar.activeWardrobeActionId, nonce: Date.now() + Math.random() }
       : null);
     updateCharacter(character.id, { videoAvatar });
-    addToast(`${action.name} 已从衣橱移除；动作库仍保留`, 'success');
+    addToast(t('auto_cc7fd1ed').split('{name}').join(String(action.name)), 'success');
   };
 
   const importWardrobeOutfit = () => {
@@ -1132,7 +1134,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               importedAt: Date.now(),
             }),
           });
-          addToast(`${file.name} 已加入图片衣橱`, 'success');
+          addToast(t('auto_8b06d9b0').split('{name}').join(String(file.name)), 'success');
           return;
         }
 
@@ -1149,7 +1151,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
           });
           closeWardrobe();
           setWardrobeLive2DSettings(model);
-          addToast(`${file.name} 已加入 Live2D 衣橱，请设置它的换装按键`, 'success');
+          addToast(t('auto_112e7df1').split('{name}').join(String(file.name)), 'success');
           return;
         }
 
@@ -1162,9 +1164,9 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
           companionAvatar: { version: 1, ...character.companionAvatar, source: 'model' },
         });
         closeWardrobe();
-        addToast(`${file.name} 已加入 VRM 衣橱`, 'success');
+        addToast(t('auto_bf098ed9').split('{name}').join(String(file.name)), 'success');
       } catch (error: any) {
-        addToast(error?.message || '衣橱导入失败', 'error');
+        addToast(error?.message || t('auto_2cd522c9'), 'error');
       } finally {
         setWardrobeImportBusy(false);
         removeInput();
@@ -1253,7 +1255,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       }));
       setEditing(false);
       setCompositionEditorCollapsed(false);
-      addToast('当前形象模式的位置已保存', 'success');
+      addToast(t('auto_3a7909ba'), 'success');
       return;
     }
     updateCharacter(character.id, prev => (
@@ -1272,15 +1274,15 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     setEditing(false);
     addToast(
       touchRegionsDraft.length
-        ? `角色构图与 ${touchRegionsDraft.length} 个触摸圈已保存`
-        : faceAnchorDraftEnabled ? '角色构图与面部特写锚点已保存' : '角色构图已保存',
+        ? t('auto_07a25a48').split('{length}').join(String(touchRegionsDraft.length))
+        : faceAnchorDraftEnabled ? t('auto_7402672b') : t('auto_2234a5bb'),
       'success',
     );
   };
   const chooseBuiltinSullyQuality = (quality: BuiltinSullyLive2DQuality) => {
     if (!character || !builtinSullyAvatar || builtinSullyAvatar.builtinQuality === quality) return;
     updateCharacter(character.id, { videoAvatar: setBuiltinSullyLive2DQuality(builtinSullyAvatar, quality) });
-    addToast(quality === 'hd' ? 'Sully 已切到高清 4K；低端设备建议使用 2K' : 'Sully 已切回轻量 2K', quality === 'hd' ? 'info' : 'success');
+    addToast(quality === 'hd' ? t('auto_f531ab77') : t('auto_2668d794'), quality === 'hd' ? 'info' : 'success');
   };
   const chooseImportedLive2DTextureQuality = (quality: 'balanced' | 'hd') => {
     if (!character?.videoAvatar || character.videoAvatar.format !== 'live2d' || character.videoAvatar.builtIn) return;
@@ -1295,8 +1297,8 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     setStageCurtainPhase('covered');
     addToast(
       quality === 'hd'
-        ? '模型已切到高清 4K；首次切换会建立独立运行缓存'
-        : '模型已切回默认轻量 2K；更省内存、更不易闪退',
+        ? t('auto_44ec9df5')
+        : t('auto_096bd312'),
       quality === 'hd' ? 'info' : 'success',
     );
   };
@@ -1334,13 +1336,13 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       if (!file) return removeInput();
       try {
         if (file.size > 20 * 1024 * 1024) {
-          addToast('图片超过 20 MB，请压缩后再用作背景', 'error');
+          addToast(t('auto_93bdc487'), 'error');
           return;
         }
         await applyCompanionBackground(await putImageBlob(file), true);
-        addToast('桌面背景已更新', 'success');
+        addToast(t('auto_5d689036'), 'success');
       } catch (error: any) {
-        addToast(error?.message || '背景导入失败', 'error');
+        addToast(error?.message || t('auto_3f5b85b3'), 'error');
       } finally {
         removeInput();
       }
@@ -1443,7 +1445,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     loadStartupDraft(preset.startup);
     setSelectedStartupPresetId(preset.id);
     setStartupPresetName(preset.name);
-    addToast(`已切换开场预设「${preset.name}」`, 'success');
+    addToast(t('auto_c45d8a15').split('{name}').join(String(preset.name)), 'success');
   };
 
   const selectTouchPreset = (presetId: string) => {
@@ -1465,7 +1467,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     setSelectedTouchPresetId(preset.id);
     setTouchPresetName(preset.name);
     touchCursorRef.current = {};
-    addToast(`已切换触摸预设「${preset.name}」`, 'success');
+    addToast(t('auto_a53ca055').split('{name}').join(String(preset.name)), 'success');
   };
 
   const deleteStartupPreset = async () => {
@@ -1485,7 +1487,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     cleanupUnreferencedCompanionVoices(before, after);
     setSelectedStartupPresetId('');
     setStartupPresetName('');
-    addToast('开场预设已删除；当前草稿仍保留', 'success');
+    addToast(t('auto_2fb1fffe'), 'success');
   };
 
   const deleteTouchPreset = async () => {
@@ -1505,7 +1507,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     cleanupUnreferencedCompanionVoices(before, after);
     setSelectedTouchPresetId('');
     setTouchPresetName('');
-    addToast('触摸预设已删除；当前反馈仍保留', 'success');
+    addToast(t('auto_6d41ba5c'), 'success');
   };
 
   const patchStartupPerformance = (patch: Partial<AvatarPerformanceDirection>) => {
@@ -1609,11 +1611,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     if (!character || settingsGenerating) return;
     const startup = makeStartupSettings();
     if (startup.enabled && !startup.line) {
-      addToast('开启开场演出前，请先填写中文原文', 'error');
+      addToast(t('auto_eeb367ff'), 'error');
       return;
     }
     if (startup.enabled && startup.voiceLanguage && !startup.translation) {
-      addToast(`已选择 ${voiceLanguageLabel(startup.voiceLanguage)}，请填写对应的语音译文`, 'error');
+      addToast(t('auto_d1a063d2').split('{p}').join(String(voiceLanguageLabel(startup.voiceLanguage))), 'error');
       return;
     }
     const saved = saveCompanionStartupPreset(
@@ -1627,7 +1629,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     setStartupPerformance(normalizeCompanionStartupPerformance(startup.performance));
     setSelectedStartupPresetId(saved.preset.id);
     setStartupPresetName(saved.preset.name);
-    addToast(`已保存新的开场预设「${saved.preset.name}」`, 'success');
+    addToast(t('auto_a51d132a').split('{name}').join(String(saved.preset.name)), 'success');
   };
 
   const previewStartup = () => {
@@ -1636,11 +1638,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     const translation = normalizeCompanionDialogue(startupTranslation, character.name);
     const spokenText = translation || text;
     if (!text) {
-      addToast('请先填写中文原文', 'error');
+      addToast(t('auto_3a549d54'), 'error');
       return;
     }
     if (startupVoiceLanguage && !translation) {
-      addToast(`请填写 ${voiceLanguageLabel(startupVoiceLanguage)} 语音译文`, 'error');
+      addToast(t('auto_b592e78a').split('{p}').join(String(voiceLanguageLabel(startupVoiceLanguage))), 'error');
       return;
     }
     setTouchSettingsOpen(false);
@@ -1672,11 +1674,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     const originalText = normalizeCompanionDialogue(startupLine, character.name);
     const translation = normalizeCompanionDialogue(startupTranslation, character.name);
     if (!originalText) {
-      addToast('请先填写开场中文原文', 'error');
+      addToast(t('auto_47535ae7'), 'error');
       return;
     }
     if (startupVoiceLanguage && !translation) {
-      addToast(`请填写 ${voiceLanguageLabel(startupVoiceLanguage)} 语音译文`, 'error');
+      addToast(t('auto_b592e78a').split('{p}').join(String(voiceLanguageLabel(startupVoiceLanguage))), 'error');
       return;
     }
     const requestToken = ++requestTokenRef.current;
@@ -1705,11 +1707,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       setStartupPerformanceCuePhase('start');
       setStartupPerformance(cues[0].direction);
       setSelectedStartupPresetId('');
-      addToast(`已按台词编排 ${cues.length} 个动作拍点；点击“保存为新预设”后永久复用`, 'success');
+      addToast(t('auto_4484aeb6').split('{length}').join(String(cues.length)), 'success');
     } catch (error: any) {
       if (!mountedRef.current || requestToken !== requestTokenRef.current) return;
       console.warn('[companion] startup performance direction failed:', error);
-      addToast(error?.message || '开场动作编排失败；未保存，也不会重试', 'error');
+      addToast(error?.message || t('auto_05283029'), 'error');
     } finally {
       if (requestToken === requestTokenRef.current) {
         busyRef.current = false;
@@ -1723,16 +1725,16 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     const originalText = normalizeCompanionDialogue(startupLine, character.name);
     const translation = normalizeCompanionDialogue(startupTranslation, character.name);
     if (!originalText) {
-      addToast('先填写开场中文原文，再生成语音包', 'error');
+      addToast(t('auto_e6571a79'), 'error');
       return;
     }
     if (startupVoiceLanguage && !translation) {
-      addToast(`请填写 ${voiceLanguageLabel(startupVoiceLanguage)} 语音译文`, 'error');
+      addToast(t('auto_b592e78a').split('{p}').join(String(voiceLanguageLabel(startupVoiceLanguage))), 'error');
       return;
     }
     const spokenText = translation || originalText;
     if (!characterHasVoice(character, apiConfig)) {
-      addToast('这个角色还没有配置可用音色，请先去语音设置配置', 'error');
+      addToast(t('auto_fcc19c20'), 'error');
       return;
     }
     const requestToken = ++requestTokenRef.current;
@@ -1777,11 +1779,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       setStartupLine(originalText);
       setStartupTranslation(translation);
       setSelectedStartupPresetId('');
-      addToast('开场语音包已生成并永久保存在本地；保存为预设后可随时切换', 'success');
+      addToast(t('auto_83b765f4'), 'success');
     } catch (error: any) {
       if (!mountedRef.current || requestToken !== requestTokenRef.current) return;
       console.warn('[companion] startup voice pack generation failed:', error);
-      addToast(error?.message || '开场语音包生成失败', 'error');
+      addToast(error?.message || t('auto_c9b124b0'), 'error');
     } finally {
       if (requestToken === requestTokenRef.current) {
         busyRef.current = false;
@@ -1793,11 +1795,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
   const generateTouchReactionPack = async () => {
     if (!character || settingsGenerating) return;
     if (!touchDraftZones.length) {
-      addToast('请至少选择一个可触摸部位', 'error');
+      addToast(t('auto_676592f6'), 'error');
       return;
     }
     if (touchGenerateVoice && !characterHasVoice(character, apiConfig)) {
-      addToast('这个角色还没有配置可用音色，先关闭语音勾选或去语音设置配置', 'error');
+      addToast(t('auto_b5be9d49'), 'error');
       return;
     }
     const requestToken = ++requestTokenRef.current;
@@ -1865,14 +1867,14 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
         语音: touchGenerateVoice,
       });
       const voiceSummary = touchGenerateVoice ? ` · 本地语音 ${voiceGenerated}/${voiceTotal}` : '';
-      addToast(`已保存新的触摸预设「${saved.preset.name}」${voiceSummary}`, 'success');
+      addToast(t('auto_0c686e3b').split('{name}').join(String(saved.preset.name)).split('{voiceSummary}').join(String(voiceSummary)), 'success');
       if (voiceFailures) {
-        addToast(`${voiceFailures} 条语音未能保存，触摸时只演动作与台词，不会临时调用 TTS`, 'info');
+        addToast(t('auto_5329273f').split('{voiceFailures}').join(String(voiceFailures)), 'info');
       }
     } catch (error: any) {
       if (!mountedRef.current || requestToken !== requestTokenRef.current) return;
       console.warn('[companion] touch reaction pack failed:', error);
-      addToast(error?.message || '触摸反馈包生成失败', 'error');
+      addToast(error?.message || t('auto_56a1e255'), 'error');
     } finally {
       if (requestToken === requestTokenRef.current) {
         busyRef.current = false;
@@ -1984,7 +1986,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     if (!enabled || !reactions.length) {
       setLine(null);
       settleAfter(18);
-      addToast(`“${avatarTouchZoneLabel(hit.zone)}”还没有本地反馈，点右侧触摸设置生成一次即可`, 'info');
+      addToast(t('auto_3483d130').split('{p}').join(String(avatarTouchZoneLabel(hit.zone))), 'info');
       return;
     }
 
@@ -1997,7 +1999,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     if (!text) {
       setLine(null);
       settleAfter(18);
-      addToast('这条缓存台词为空，请在触摸设置中补生成反馈包', 'error');
+      addToast(t('auto_5cbaae9f'), 'error');
       return;
     }
 
@@ -2034,8 +2036,8 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       <div className="flex h-full w-full items-center justify-center px-8 text-center text-white/70">
         <div>
           <Sparkle size={28} className="mx-auto mb-3" />
-          <div className="text-sm">先创建并选择一个角色，再来使用触感陪伴桌面。</div>
-          <button onClick={() => openApp(AppID.Character)} className="mt-4 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs">去选择角色</button>
+          <div className="text-sm">{t('auto_d87472e5')}</div>
+          <button onClick={() => openApp(AppID.Character)} className="mt-4 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs">{t('auto_4b3b6879')}</button>
         </div>
       </div>
     );
@@ -2094,7 +2096,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
   };
   const appearance = shortcut('companion-rail-appearance', AppID.Appearance);
   const shortcutBadge = (item: HomeShortcut) => item.id === AppID.Chat && hasUnread &&
-    <i className="absolute right-1 top-1 z-20 h-1.5 w-1.5 rounded-full bg-[#ff5d9e] ring-2 ring-[#1a1028]" aria-label="有未读消息" />;
+    <i className="absolute right-1 top-1 z-20 h-1.5 w-1.5 rounded-full bg-[#ff5d9e] ring-2 ring-[#1a1028]" aria-label={t('auto_f719bf87')} />;
   // Each frame has its own set of app buttons alongside fixed stage controls.
   const frameShortcut: FrameShortcut = (area, action, label, icon, detail) => {
     if (typeof action === 'function') return {props: {type: 'button', onClick: action}, label, icon, detail};
@@ -2438,9 +2440,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
 
       {wardrobeDiscoveryActive && !editing && !touchSettingsOpen && !appStarOpen && !wardrobeOpen && (
         <div className="pointer-events-none absolute inset-x-0 bottom-[6.9rem] z-[47] flex justify-center px-5" data-testid="companion-wardrobe-discovery-nudge">
-          <div className="rounded-full border border-white/20 bg-black/60 px-4 py-2 text-[10px] font-medium text-white/90 shadow-[0_10px_34px_rgba(0,0,0,.35)] backdrop-blur-xl">
-            想换场景？衣橱入口正在发光 ✦
-          </div>
+          <div className="rounded-full border border-white/20 bg-black/60 px-4 py-2 text-[10px] font-medium text-white/90 shadow-[0_10px_34px_rgba(0,0,0,.35)] backdrop-blur-xl">{t('auto_6a38a032')}</div>
         </div>
       )}
 
@@ -2597,7 +2597,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
           openWardrobe={openWardrobe}
           openTouchSettings={openTouchSettings}
           openAllApps={() => setAppStarOpen(open => !open)}
-          onHome={() => addToast('已经在月庭主页了', 'info')}
+          onHome={() => addToast(t('auto_fdae8f96'), 'info')}
         />
       )}
 
@@ -2612,7 +2612,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
           openWardrobe={openWardrobe}
           openTouchSettings={openTouchSettings}
           openAllApps={() => setAppStarOpen(open => !open)}
-          onHome={() => addToast('已经在夜巡主页了', 'info')}
+          onHome={() => addToast(t('auto_ce4b3049'), 'info')}
         />
       )}
 
@@ -2707,7 +2707,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               )),
             }));
             setWardrobeLive2DSettings(null);
-            addToast('Live2D 衣橱模型已保存', 'success');
+            addToast(t('auto_ff702693'), 'success');
           }}
         />
       )}
@@ -2742,29 +2742,29 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-[13px] font-semibold tracking-wide sm:text-[15px]">{character.name}</span>
-                  <span className="block text-[8px] tracking-[0.14em] text-white/50 sm:text-[9px]">{period.label} · {activeCompanionSource === 'upload' ? '图片 / GIF' : activeCompanionSource === 'date' ? '见面表情同步' : character.videoAvatar ? '动作同步中' : '等待形象'}</span>
+                  <span className="block text-[8px] tracking-[0.14em] text-white/50 sm:text-[9px]">{period.label} · {activeCompanionSource === 'upload' ? t('auto_100cdf86') : activeCompanionSource === 'date' ? t('auto_c8ed3c8f') : character.videoAvatar ? t('auto_7dca96cf') : t('auto_398de73c')}</span>
                 </span>
               </button>
               <div className="flex shrink-0 items-center gap-2">
                 <span className="text-[11px] tabular-nums tracking-[0.14em] text-white/75 sm:text-[13px]">{hh}:{mm}</span>
-                <button onClick={() => openApp(AppID.Appearance)} className="companion-hud-gear flex h-9 w-9 items-center justify-center border bg-black/20 text-white/80 active:scale-[.96] sm:h-11 sm:w-11" style={{ borderColor: `${uiTint}70` }} aria-label="外观设置">
+                <button onClick={() => openApp(AppID.Appearance)} className="companion-hud-gear flex h-9 w-9 items-center justify-center border bg-black/20 text-white/80 active:scale-[.96] sm:h-11 sm:w-11" style={{ borderColor: `${uiTint}70` }} aria-label={t('auto_24d0f5a1')}>
                   <Gear size={18} />
                 </button>
               </div>
             </header>
             <div className="companion-hud-grid grid grid-cols-3 border-t border-white/10">
               <button onClick={() => openApp(AppID.CheckPhone)} className="min-w-0 border-r border-white/10 px-3 py-2 text-left active:bg-white/5 sm:px-4 sm:py-2.5" data-testid="companion-hud-thought">
-                <span className="flex items-center gap-1 text-[8px] font-semibold tracking-[0.14em] sm:text-[9px]" style={{ color: uiTint }}><Sparkle size={11} weight="fill" />当前心声</span>
-                <span className="mt-1 block h-8 overflow-hidden text-[9px] leading-4 text-white/80 sm:h-9 sm:text-[11px]" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{hudContent.thought || '尚未记录心声'}</span>
+                <span className="flex items-center gap-1 text-[8px] font-semibold tracking-[0.14em] sm:text-[9px]" style={{ color: uiTint }}><Sparkle size={11} weight="fill" />{t('auto_fa444828')}</span>
+                <span className="mt-1 block h-8 overflow-hidden text-[9px] leading-4 text-white/80 sm:h-9 sm:text-[11px]" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{hudContent.thought || t('auto_f74f5d0a')}</span>
               </button>
               <button onClick={() => openApp(AppID.Chat)} className="min-w-0 border-r border-white/10 px-3 py-2 text-left active:bg-white/5 sm:px-4 sm:py-2.5" data-testid="companion-hud-chat">
-                <span className="flex items-center gap-1 text-[8px] font-semibold tracking-[0.14em] sm:text-[9px]" style={{ color: uiTint }}><Icons.Chat className="h-[11px] w-[11px] sm:h-[13px] sm:w-[13px]" />最近聊天</span>
-                <span className="mt-1 block h-8 overflow-hidden text-[9px] leading-4 text-white/80 sm:h-9 sm:text-[11px]" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{hudContent.recentChat || '还没有聊天记录'}</span>
+                <span className="flex items-center gap-1 text-[8px] font-semibold tracking-[0.14em] sm:text-[9px]" style={{ color: uiTint }}><Icons.Chat className="h-[11px] w-[11px] sm:h-[13px] sm:w-[13px]" />{t('auto_61f0dc67')}</span>
+                <span className="mt-1 block h-8 overflow-hidden text-[9px] leading-4 text-white/80 sm:h-9 sm:text-[11px]" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{hudContent.recentChat || t('auto_dbd27980')}</span>
               </button>
               <button onClick={() => openApp(AppID.Schedule)} className="min-w-0 px-3 py-2 text-left active:bg-white/5 sm:px-4 sm:py-2.5" data-testid="companion-hud-schedule">
-                <span className="flex items-center gap-1 text-[8px] font-semibold tracking-[0.14em] sm:text-[9px]" style={{ color: uiTint }}><Icons.Schedule className="h-[11px] w-[11px] sm:h-[13px] sm:w-[13px]" />此刻日程</span>
+                <span className="flex items-center gap-1 text-[8px] font-semibold tracking-[0.14em] sm:text-[9px]" style={{ color: uiTint }}><Icons.Schedule className="h-[11px] w-[11px] sm:h-[13px] sm:w-[13px]" />{t('auto_1ca1141b')}</span>
                 <span className="mt-1 block h-8 overflow-hidden text-[9px] leading-4 text-white/80 sm:h-9 sm:text-[11px]" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-                  {currentScheduleSlot ? `${currentScheduleSlot.emoji || '◌'} ${currentScheduleSlot.startTime} ${currentScheduleSlot.activity}` : '今天还没有日程'}
+                  {currentScheduleSlot ? `${currentScheduleSlot.emoji || '◌'} ${currentScheduleSlot.startTime} ${currentScheduleSlot.activity}` : t('auto_3abef6d7')}
                 </span>
               </button>
             </div>
@@ -2776,7 +2776,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       {!editing && !independentChrome && !touchSettingsOpen && !appStarOpen && (
         <aside
           className="companion-side-rail absolute right-1 top-[28%] z-30 flex w-16 flex-col items-center gap-1.5 pb-3 pt-3 text-white sm:w-20"
-          aria-label="角色快捷轨道"
+          aria-label={t('auto_72694621')}
           data-testid="companion-ornate-action-rail"
           data-visual-style="ornate-flat"
           data-ui-scale="medium"
@@ -2791,12 +2791,12 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
           <span className="pointer-events-none absolute right-1 top-0 text-[8px] leading-none" style={{ color: uiTint }} aria-hidden>✦</span>
 
           <button onClick={openTouchSettings} className="companion-rail-button group relative z-10 flex flex-col items-center gap-1 active:scale-[.97]" data-testid="companion-touch-settings-button">
-            {!preparedReactionCount && <span className="absolute right-0 top-0 z-20 h-1.5 w-1.5 rounded-full bg-[#ff5d9e] ring-2 ring-[#1a1028]" aria-label="尚未生成触摸反馈" />}
+            {!preparedReactionCount && <span className="absolute right-0 top-0 z-20 h-1.5 w-1.5 rounded-full bg-[#ff5d9e] ring-2 ring-[#1a1028]" aria-label={t('auto_9dce3b08')} />}
             <span className="companion-rail-shape relative flex h-10 w-10 rotate-45 items-center justify-center rounded-[0.72rem] border sm:h-12 sm:w-12" style={{ background: `${uiTint}50`, borderColor: `${uiTint}ec` }}>
               <span className="companion-rail-shape-inner absolute inset-[3px] rounded-[0.55rem] border" style={{ borderColor: `${uiTint}78` }} />
               <HandTap className="companion-rail-icon relative h-[18px] w-[18px] -rotate-45 text-white sm:h-[21px] sm:w-[21px]" weight="bold" />
             </span>
-            <span className="text-[8px] tracking-[0.08em] text-white/95 sm:text-[9px]">触摸</span>
+            <span className="text-[8px] tracking-[0.08em] text-white/95 sm:text-[9px]">{t('auto_f542877c')}</span>
           </button>
 
           <button
@@ -2812,7 +2812,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               <span className="companion-rail-shape-inner absolute inset-[3px] rounded-[0.55rem] border" style={{ borderColor: `${uiTint}2f` }} />
               <TShirt className="companion-rail-icon relative h-[17px] w-[17px] -rotate-45 text-white/95 sm:h-5 sm:w-5" weight="bold" />
             </span>
-            <span className="text-[8px] tracking-[0.08em] text-white/90 sm:text-[9px]">衣橱</span>
+            <span className="text-[8px] tracking-[0.08em] text-white/90 sm:text-[9px]">{t('auto_b5d0a646')}</span>
           </button>
 
           {[
@@ -2846,17 +2846,15 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               <div>
                 <div className="flex items-center gap-2">
                   <HandTap size={20} weight="bold" style={{ color: uiTint }} />
-                  <h2 className="text-[15px] font-semibold tracking-wide text-white">触摸设置</h2>
+                  <h2 className="text-[15px] font-semibold tracking-wide text-white">{t('auto_5002fcdf')}</h2>
                 </div>
-                <p className="mt-1 max-w-[24rem] text-[10px] leading-relaxed text-white/50">
-                  先选可触摸部位，再一次生成整包反馈。以后每次戳戳只轮播本地台词和动作，不会逐次调用 API。
-                </p>
+                <p className="mt-1 max-w-[24rem] text-[10px] leading-relaxed text-white/50">{t('auto_906ad8d1')}</p>
               </div>
               <button
                 onClick={() => setTouchSettingsOpen(false)}
                 disabled={settingsGenerating}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white/70 disabled:opacity-30"
-                aria-label="关闭触摸设置"
+                aria-label={t('auto_2992a2eb')}
               ><Check size={15} /></button>
             </div>
 
@@ -2876,11 +2874,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 >
                   <div className="flex items-center gap-2">
                     <Sparkle size={14} weight="fill" style={{ color: uiTint }} />
-                    <h3 className="text-[12px] font-semibold tracking-wide text-white">开场演出</h3>
+                    <h3 className="text-[12px] font-semibold tracking-wide text-white">{t('auto_b94cd807')}</h3>
                     <span className="border border-white/12 px-1.5 py-0.5 text-[7px] tracking-[0.16em] text-white/45">HOME INTRO</span>
                   </div>
                   <div className="mt-1 flex items-center gap-1.5 text-[9px] text-white/48">
-                    <span>{startupEnabled ? '已开启' : '未开启'} · {startupLine.trim() ? '已填写开场演出' : '点击展开设置'}</span>
+                    <span>{startupEnabled ? t('auto_d78cde07') : t('auto_b9004e6f')} · {startupLine.trim() ? t('auto_7aeed444') : t('auto_9e8e4c16')}</span>
                     <CaretDown
                       size={11}
                       className={`shrink-0 transition-transform ${startupSettingsExpanded ? 'rotate-180' : ''}`}
@@ -2919,10 +2917,10 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                   disabled={settingsGenerating || !startupPresets.length}
                   onChange={event => selectStartupPreset(event.target.value)}
                   data-testid="companion-startup-preset-select"
-                  aria-label="选择开场预设"
+                  aria-label={t('auto_0692a0a6')}
                   className="min-w-0 border border-white/12 bg-[#151021] px-3 py-2 text-[10px] text-white/82 [color-scheme:dark] [&>option]:bg-[#151021] [&>option]:text-white outline-none disabled:opacity-45"
                 >
-                  <option value="">{startupPresets.length ? `选择已保存预设（${startupPresets.length}）` : '还没有开场预设'}</option>
+                  <option value="">{startupPresets.length ? t('auto_7a446c5a').split('{length}').join(String(startupPresets.length)) : t('auto_ac69fe91')}</option>
                   {startupPresets.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}
                 </select>
                 <button
@@ -2930,16 +2928,12 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                   disabled={settingsGenerating || !selectedStartupPresetId}
                   onClick={deleteStartupPreset}
                   data-testid="companion-delete-startup-preset"
-                  aria-label="删除所选开场预设"
+                  aria-label={t('auto_38b69875')}
                   className="flex h-9 w-9 items-center justify-center border border-white/12 text-white/58 disabled:opacity-30"
                 ><Trash size={14} /></button>
               </div>
-              <p className="mt-3 text-[9px] leading-relaxed text-white/48">
-                中文原文、语音译文和动作都由你手动填写。每次刷新或重启后演一次；从 App 返回桌面不会重复播放。演出期间暂停随机转头。
-              </p>
-              <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-startup-line">
-                中文原文（界面显示）
-              </label>
+              <p className="mt-3 text-[9px] leading-relaxed text-white/48">{t('auto_fca1f5da')}</p>
+              <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-startup-line">{t('auto_422ffa7d')}</label>
               <textarea
                 id="companion-startup-line"
                 data-testid="companion-startup-line"
@@ -2950,12 +2944,10 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                   setSelectedStartupPresetId('');
                   setStartupLine(event.target.value);
                 }}
-                placeholder="手动填写一句只有这个角色会说的话。"
+                placeholder={t('auto_de0edd6c')}
                 className="mt-1 min-h-[72px] w-full resize-y border border-white/12 bg-black/15 px-3 py-2 text-[11px] leading-relaxed text-white outline-none placeholder:text-white/24 focus:border-white/30 disabled:opacity-45"
               />
-              <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-startup-voice-language">
-                语音语言
-              </label>
+              <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-startup-voice-language">{t('auto_48cd0efa')}</label>
               <select
                 id="companion-startup-voice-language"
                 data-testid="companion-startup-voice-language"
@@ -2969,13 +2961,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 className="mt-1 w-full border border-white/12 bg-[#151021] px-3 py-2 text-[10px] text-white/82 [color-scheme:dark] [&>option]:bg-[#151021] [&>option]:text-white outline-none disabled:opacity-45"
               >
                 {VOICE_LANGUAGE_OPTIONS.map(option => (
-                  <option key={option.value} value={option.value}>{option.value ? option.label : '中文原文（不翻译）'}</option>
+                  <option key={option.value} value={option.value}>{option.value ? option.label : t('auto_03436787')}</option>
                 ))}
               </select>
 
-              <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-startup-translation">
-                语音译文（实际朗读）
-              </label>
+              <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-startup-translation">{t('auto_fe81072a')}</label>
               <textarea
                 id="companion-startup-translation"
                 data-testid="companion-startup-translation"
@@ -2986,7 +2976,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                   setSelectedStartupPresetId('');
                   setStartupTranslation(event.target.value);
                 }}
-                placeholder={startupVoiceLanguage ? `手动填写 ${voiceLanguageLabel(startupVoiceLanguage)} 译文。` : '默认中文时可留空，将直接朗读上面的中文原文。'}
+                placeholder={startupVoiceLanguage ? t('auto_a491edc2').split('{p}').join(String(voiceLanguageLabel(startupVoiceLanguage))) : t('auto_6626991e')}
                 className="mt-1 min-h-[64px] w-full resize-y border border-white/12 bg-black/15 px-3 py-2 text-[11px] leading-relaxed text-white outline-none placeholder:text-white/24 focus:border-white/30 disabled:opacity-45"
               />
 
@@ -2996,9 +2986,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 disabled={settingsGenerating || !startupLine.trim() || Boolean(startupVoiceLanguage && !startupTranslation.trim())}
                 onClick={previewStartup}
                 className="mt-2 w-full border border-white/14 bg-white/[0.025] py-2 text-[9px] font-medium text-white/76 transition active:scale-[.98] disabled:opacity-35"
-              >
-                预演一次
-              </button>
+              >{t('auto_8403626d')}</button>
 
               <button
                 type="button"
@@ -3009,18 +2997,16 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               >
                 <Sparkle size={12} style={{ color: uiTint }} />
                 {startupActionGenerating
-                  ? '动作导演正在编排（只请求一次）…'
+                  ? t('auto_f7896df2')
                   : startupCuesMatchDraft
-                    ? `重新编排动作 · 当前 ${startupPerformanceCues.length} 拍`
-                    : '让动作导演按台词编排'}
+                    ? t('auto_2c06cb61').split('{length}').join(String(startupPerformanceCues.length))
+                    : t('auto_7896f80e')}
               </button>
-              <div className="mt-1 text-center text-[7px] leading-relaxed text-white/30">
-                一次 LLM 回复严格为每句话生成一个动作；失败不重试、不兜底。锁头只禁止头部转动，表情、手臂、身体与专属动作照常演出。
-              </div>
+              <div className="mt-1 text-center text-[7px] leading-relaxed text-white/30">{t('auto_e355fd75')}</div>
 
               {startupCuesMatchDraft && (
                 <div className="mt-3" data-testid="companion-startup-cue-editor">
-                  <div className="mb-1.5 text-[8px] tracking-[0.1em] text-white/46">逐句动作</div>
+                  <div className="mb-1.5 text-[8px] tracking-[0.1em] text-white/46">{t('auto_4c6a4fc3')}</div>
                   <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                     {startupPerformanceCues.map((cue, index) => {
                       const selected = index === selectedStartupCueIndex;
@@ -3042,7 +3028,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                         >
                           <span className="block text-[8px] font-semibold">第 {index + 1} 句 · {Math.round(cue.at * 100)}%</span>
                           <span className="mt-0.5 block truncate text-[7px] opacity-70">{sentence}</span>
-                          <span className="mt-1 block text-[7px] opacity-55">起始 → {cue.holdMs || 900}ms → {cue.endDirection ? '收尾' : '未设收尾'}</span>
+                          <span className="mt-1 block text-[7px] opacity-55">起始 → {cue.holdMs || 900}ms → {cue.endDirection ? t('auto_7c151dbd') : t('auto_84ea8de3')}</span>
                         </button>
                       );
                     })}
@@ -3054,17 +3040,17 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                       onClick={() => setStartupPerformanceCuePhase('start')}
                       className="border px-2 py-1.5 text-[8px]"
                       style={{ borderColor: startupPerformanceCuePhase === 'start' ? `${uiTint}aa` : 'rgba(255,255,255,.12)', color: startupPerformanceCuePhase === 'start' ? uiTint : 'rgba(255,255,255,.5)' }}
-                    >1 · 起始动作</button>
+                    >{t('auto_4fab7de5')}</button>
                     <button
                       type="button"
                       aria-pressed={startupPerformanceCuePhase === 'end'}
                       onClick={() => setStartupPerformanceCuePhase('end')}
                       className="border px-2 py-1.5 text-[8px]"
                       style={{ borderColor: startupPerformanceCuePhase === 'end' ? `${uiTint}aa` : 'rgba(255,255,255,.12)', color: startupPerformanceCuePhase === 'end' ? uiTint : 'rgba(255,255,255,.5)' }}
-                    >2 · 收尾动作</button>
+                    >{t('auto_4106c104')}</button>
                   </div>
                   <label className="mt-2 block text-[8px] text-white/46">
-                    <span className="flex justify-between"><span>中段保持时长</span><span className="font-mono">{selectedStartupCue?.holdMs || 900}ms</span></span>
+                    <span className="flex justify-between"><span>{t('auto_ecbd1a27')}</span><span className="font-mono">{selectedStartupCue?.holdMs || 900}ms</span></span>
                     <input
                       type="range"
                       min={120}
@@ -3084,9 +3070,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 </div>
               )}
 
-              <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-startup-preset-name">
-                新预设名称
-              </label>
+              <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-startup-preset-name">{t('auto_3d914bed')}</label>
               <input
                 id="companion-startup-preset-name"
                 data-testid="companion-startup-preset-name"
@@ -3094,12 +3078,10 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 maxLength={40}
                 disabled={settingsGenerating}
                 onChange={event => setStartupPresetName(event.target.value)}
-                placeholder={`开场演出 ${startupPresets.length + 1}`}
+                placeholder={t('auto_904ca8b9').split('{p}').join(String(startupPresets.length + 1))}
                 className="mt-1 w-full border border-white/12 bg-black/15 px-3 py-2 text-[10px] text-white outline-none placeholder:text-white/24 disabled:opacity-45"
               />
-              <div className="mt-1 text-[7px] leading-relaxed text-white/30">
-                保存始终新建一套，不会覆盖下拉菜单里的旧预设；已生成语音也随各自预设独立保留。
-              </div>
+              <div className="mt-1 text-[7px] leading-relaxed text-white/30">{t('auto_8fd37c19')}</div>
 
               <button
                 type="button"
@@ -3110,27 +3092,25 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               >
                 <SpeakerHigh size={12} style={{ color: uiTint }} />
                 {startupVoiceGenerating
-                  ? '正在生成并永久保存语音包…'
-                  : startupVoiceMatchesDraft ? '重新生成开场语音包' : '生成并永久保存开场语音包'}
+                  ? t('auto_11fb6aa3')
+                  : startupVoiceMatchesDraft ? t('auto_757a2f0c') : t('auto_3205491c')}
               </button>
               <div className="mt-1 text-center text-[7px] leading-relaxed text-white/30">
                 {!touchVoiceAvailable
-                  ? '角色尚未配置可用音色'
+                  ? t('auto_38a70ed0')
                   : startupVoiceMatchesDraft
                     ? `已保存${savedStartup?.voiceGeneratedAt ? ` · ${new Date(savedStartup.voiceGeneratedAt).toLocaleString()}` : ''}，以后开场直接复用`
                     : savedStartup?.voiceAssetId
-                      ? '当前台词已变化；旧语音仍保存在本地，重新生成后才会播放'
-                      : '生成一次后写入本地语音资产，刷新或重启不会重新调用 TTS'}
+                      ? t('auto_87cf3eea')
+                      : t('auto_d85b704b')}
               </div>
 
               <details className="mt-3 border-t border-white/10 pt-2" data-testid="companion-startup-precision">
                 <summary className="cursor-pointer select-none text-[9px] font-medium tracking-wide text-white/62">
-                  {startupCuesMatchDraft ? `精调第 ${selectedStartupCueIndex + 1} 句` : '精调默认动作'} · 眼 / 身体 / 过冲回正
+                  {startupCuesMatchDraft ? t('auto_81906077').split('{p}').join(String(selectedStartupCueIndex + 1)) : t('auto_47355994')} · 眼 / 身体 / 过冲回正
                 </summary>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <label className="text-[8px] text-white/46">
-                    情绪
-                    <select
+                  <label className="text-[8px] text-white/46">{t('auto_6e8e0c3e')}<select
                       value={startupEditorPerformance.emotion}
                       disabled={settingsGenerating}
                       onChange={event => patchStartupPerformance({ emotion: event.target.value as AvatarPerformanceDirection['emotion'] })}
@@ -3139,9 +3119,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                       {AVATAR_EMOTIONS.map(emotion => <option key={emotion} value={emotion}>{STARTUP_EMOTION_LABELS[emotion]}</option>)}
                     </select>
                   </label>
-                  <label className="text-[8px] text-white/46">
-                    主动作
-                    <select
+                  <label className="text-[8px] text-white/46">{t('auto_ff98aec3')}<select
                       value={startupEditorPerformance.gesture}
                       disabled={settingsGenerating}
                       onChange={event => patchStartupPerformance({ gesture: event.target.value as AvatarPerformanceDirection['gesture'] })}
@@ -3153,7 +3131,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 </div>
 
                 <div className="mt-3">
-                  <div className="text-[8px] text-white/46">微表情（最多 4 个）</div>
+                  <div className="text-[8px] text-white/46">{t('auto_b00919f1')}</div>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {AVATAR_FACES.map(face => {
                       const selected = startupEditorPerformance.faces?.includes(face) || false;
@@ -3183,9 +3161,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 </div>
 
                 {modelActions.length > 0 && (
-                  <label className="mt-3 block text-[8px] text-white/46">
-                    模型专属动作（可选）
-                    <select
+                  <label className="mt-3 block text-[8px] text-white/46">{t('auto_bb6551a0')}<select
                       value={startupEditorPerformance.modelAction || ''}
                       disabled={settingsGenerating}
                       onChange={event => patchStartupPerformance({
@@ -3194,7 +3170,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                       })}
                       className="mt-1 w-full border border-white/12 bg-[#151021] px-2 py-2 text-[9px] text-white/82 [color-scheme:dark] [&>option]:bg-[#151021] [&>option]:text-white outline-none"
                     >
-                      <option value="">不指定</option>
+                      <option value="">{t('auto_1aad39c6')}</option>
                       {modelActions.map(action => <option key={action.id} value={action.id}>{action.name}</option>)}
                     </select>
                   </label>
@@ -3229,7 +3205,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
 
                 <div className="mt-3 grid grid-cols-2 gap-4">
                   <label className="text-[8px] text-white/46">
-                    <span className="flex justify-between"><span>轻微过冲</span><span className="font-mono">{Math.round((startupEditorPerformance.precision?.overshoot || 0) * 100)}%</span></span>
+                    <span className="flex justify-between"><span>{t('auto_2cc5e4fb')}</span><span className="font-mono">{Math.round((startupEditorPerformance.precision?.overshoot || 0) * 100)}%</span></span>
                     <input
                       type="range"
                       min={0}
@@ -3243,7 +3219,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                     />
                   </label>
                   <label className="text-[8px] text-white/46">
-                    <span className="flex justify-between"><span>回正时长</span><span className="font-mono">{startupEditorPerformance.precision?.settleMs || 920}ms</span></span>
+                    <span className="flex justify-between"><span>{t('auto_e2095990')}</span><span className="font-mono">{startupEditorPerformance.precision?.settleMs || 920}ms</span></span>
                     <input
                       type="range"
                       min={320}
@@ -3257,9 +3233,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                     />
                   </label>
                 </div>
-                <div className="mt-2 text-[7px] leading-relaxed text-white/30">
-                  精调只修改当前这一句，不会清空动作编排。开场台词播放完之前头部固定正中；身体、手臂、表情和模型专属动作保持独立。
-                </div>
+                <div className="mt-2 text-[7px] leading-relaxed text-white/30">{t('auto_97cf4b0d')}</div>
               </details>
 
               <button
@@ -3269,17 +3243,13 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 onClick={saveStartupSettings}
                 className="mt-3 w-full border py-2.5 text-[10px] font-semibold tracking-wide transition active:scale-[.99] disabled:opacity-45"
                 style={{ borderColor: `${uiTint}9c`, background: `${uiTint}18`, color: uiTint }}
-              >
-                保存为新预设
-              </button>
+              >{t('auto_0051c11e')}</button>
               </div>
               )}
             </div>
 
             <div className="mb-2 mt-5 flex items-center gap-2 text-[8px] tracking-[0.16em] text-white/42">
-              <span className="h-px flex-1 bg-white/10" />
-              触摸反馈包
-              <span className="h-px flex-1 bg-white/10" />
+              <span className="h-px flex-1 bg-white/10" />{t('auto_d70aff83')}<span className="h-px flex-1 bg-white/10" />
             </div>
             <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
               <select
@@ -3287,10 +3257,10 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 disabled={settingsGenerating || !touchPresets.length}
                 onChange={event => selectTouchPreset(event.target.value)}
                 data-testid="companion-touch-preset-select"
-                aria-label="选择触摸预设"
+                aria-label={t('auto_f544214e')}
                 className="min-w-0 border border-white/12 bg-[#151021] px-3 py-2 text-[10px] text-white/82 [color-scheme:dark] [&>option]:bg-[#151021] [&>option]:text-white outline-none disabled:opacity-45"
               >
-                <option value="">{touchPresets.length ? `选择已保存预设（${touchPresets.length}）` : '还没有触摸预设'}</option>
+                <option value="">{touchPresets.length ? t('auto_7a446c5a').split('{length}').join(String(touchPresets.length)) : t('auto_c704615a')}</option>
                 {touchPresets.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}
               </select>
               <button
@@ -3298,7 +3268,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 disabled={settingsGenerating || !selectedTouchPresetId}
                 onClick={deleteTouchPreset}
                 data-testid="companion-delete-touch-preset"
-                aria-label="删除所选触摸预设"
+                aria-label={t('auto_44a85848')}
                 className="flex h-9 w-9 items-center justify-center border border-white/12 text-white/58 disabled:opacity-30"
               ><Trash size={14} /></button>
             </div>
@@ -3321,7 +3291,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                   >
                     <span>
                       <span className="block text-[11px] font-medium text-white/90">{avatarTouchZoneLabel(zone)}</span>
-                      <span className="mt-0.5 block text-[8px] text-white/40">{count ? `已有 ${count} 条` : '尚未生成'}</span>
+                      <span className="mt-0.5 block text-[8px] text-white/40">{count ? t('auto_ea6a7248').split('{count}').join(String(count)) : t('auto_6da8b19d')}</span>
                     </span>
                     <span
                       className="flex h-5 w-5 items-center justify-center rounded-full border text-[10px]"
@@ -3332,9 +3302,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               })}
             </div>
 
-            <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-touch-voice-language">
-              触摸语音语言
-            </label>
+            <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-touch-voice-language">{t('auto_051e1340')}</label>
             <select
               id="companion-touch-voice-language"
               data-testid="companion-touch-voice-language"
@@ -3348,11 +3316,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               className="mt-1 w-full border border-white/12 bg-[#151021] px-3 py-2 text-[10px] text-white/82 [color-scheme:dark] [&>option]:bg-[#151021] [&>option]:text-white outline-none disabled:opacity-45"
             >
               {VOICE_LANGUAGE_OPTIONS.map(option => (
-                <option key={option.value} value={option.value}>{option.value ? option.label : '中文原文（不翻译）'}</option>
+                <option key={option.value} value={option.value}>{option.value ? option.label : t('auto_03436787')}</option>
               ))}
             </select>
             <div className="mt-1 text-[7px] leading-relaxed text-white/30">
-              反馈包会把中文原文与{touchVoiceLanguage ? ` ${voiceLanguageLabel(touchVoiceLanguage)} ` : '中文'}语音文本分开保存；界面显示原文，语音只朗读译文。
+              反馈包会把中文原文与{touchVoiceLanguage ? ` ${voiceLanguageLabel(touchVoiceLanguage)} ` : t('chinese')}语音文本分开保存；界面显示原文，语音只朗读译文。
             </div>
 
             <button
@@ -3374,11 +3342,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
             >
               <SpeakerHigh size={17} style={{ color: touchGenerateVoice ? uiTint : 'rgba(255,255,255,.55)' }} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[11px] font-medium text-white/90">同时生成语音</span>
+                <span className="block text-[11px] font-medium text-white/90">{t('auto_840af811')}</span>
                 <span className="mt-0.5 block text-[8px] leading-relaxed text-white/42">
                   {touchVoiceAvailable
-                    ? '勾选后预先合成并保存在本地；触摸时不会临时调用 TTS'
-                    : `角色尚未配置可用音色，当前只生成${touchPackContentLabel}`}
+                    ? t('auto_ee65043f')
+                    : t('auto_f194e046').split('{touchPackContentLabel}').join(String(touchPackContentLabel))}
                 </span>
               </span>
               <span
@@ -3393,9 +3361,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               </span>
             </button>
 
-            <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-touch-preset-name">
-              新预设名称
-            </label>
+            <label className="mt-3 block text-[8px] tracking-[0.12em] text-white/48" htmlFor="companion-touch-preset-name">{t('auto_3d914bed')}</label>
             <input
               id="companion-touch-preset-name"
               data-testid="companion-touch-preset-name"
@@ -3403,12 +3369,10 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               maxLength={40}
               disabled={settingsGenerating}
               onChange={event => setTouchPresetName(event.target.value)}
-              placeholder={`触摸反馈 ${touchPresets.length + 1}`}
+              placeholder={t('auto_c0a545df').split('{p}').join(String(touchPresets.length + 1))}
               className="mt-1 w-full border border-white/12 bg-black/15 px-3 py-2 text-[10px] text-white outline-none placeholder:text-white/24 disabled:opacity-45"
             />
-            <div className="mt-1 text-[7px] leading-relaxed text-white/30">
-              每次生成都会保存为新预设；旧反馈包和它引用的本地语音不会被覆盖。
-            </div>
+            <div className="mt-1 text-[7px] leading-relaxed text-white/30">{t('auto_0717c71a')}</div>
 
             <button
               onClick={() => { void generateTouchReactionPack(); }}
@@ -3420,14 +3384,14 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               <Sparkle size={15} weight="fill" />
               {touchGenerating
                 ? touchVoiceProgress
-                  ? `正在合成本地语音 ${touchVoiceProgress.completed}/${touchVoiceProgress.total}…`
-                  : `正在生成${touchPackContentLabel}…`
-                : '生成并保存新预设'}
+                  ? t('auto_a5b22d95').split('{completed}').join(String(touchVoiceProgress.completed)).split('{total}').join(String(touchVoiceProgress.total))
+                  : t('auto_3245e8fd').split('{touchPackContentLabel}').join(String(touchPackContentLabel))
+                : t('auto_e13555c0')}
             </button>
             <div className="mt-2 text-center text-[8px] tracking-wide text-white/30">
               {savedTouchSettings?.generatedAt
                 ? `上次生成 ${new Date(savedTouchSettings.generatedAt).toLocaleString()} · 台词 ${preparedReactionCount} 条 · 语音 ${preparedVoiceCount} 条`
-                : `${touchPackContentLabel}正常只请求一次；语音仅在勾选时批量预生成`}
+                : t('auto_3a4b1967').split('{touchPackContentLabel}').join(String(touchPackContentLabel))}
             </div>
           </section>
         </div>
@@ -3495,7 +3459,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
           <button
             className="absolute inset-0 z-[35] bg-black/25 backdrop-blur-[1px]"
             onClick={() => setAppStarOpen(false)}
-            aria-label="关闭功能星盘"
+            aria-label={t('auto_84ddd0ae')}
           />
           <section
             className="absolute inset-x-3 z-40 max-h-[52vh] overflow-hidden border border-white/20 shadow-2xl backdrop-blur-2xl"
@@ -3511,9 +3475,8 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
               <div>
                 <div className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.16em] text-white">
-                  <Sparkle size={15} weight="fill" style={{ color: uiTint }} /> 功能星盘
-                </div>
-                <div className="mt-0.5 text-[8px] tracking-[0.18em] text-white/35">SullyOS·糯米机 · 全部真实功能</div>
+                  <Sparkle size={15} weight="fill" style={{ color: uiTint }} />{' '}{t('auto_7efd2bff')}</div>
+                <div className="mt-0.5 text-[8px] tracking-[0.18em] text-white/35">{t('auto_9d06226d')}</div>
               </div>
               <button onClick={() => setAppStarOpen(false)} className="h-7 w-7 border border-white/15 text-[12px] text-white/60 active:scale-90">×</button>
             </div>
@@ -3539,7 +3502,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 })}
                 <button onClick={openTouchSettings} className="flex min-w-0 flex-col items-center gap-1.5 text-white/70 active:scale-90">
                   <span className="flex h-10 w-10 items-center justify-center border border-white/15 bg-white/[0.055]" style={{ color: uiTint }}><HandTap size={19} weight="bold" /></span>
-                  <span className="text-[9px] tracking-wide">触摸设置</span>
+                  <span className="text-[9px] tracking-wide">{t('auto_5002fcdf')}</span>
                 </button>
               </div>
             </div>
@@ -3552,7 +3515,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
           data-pet-ledge=""
           className="companion-bottom-dock absolute inset-x-3 z-40 h-[5.65rem] overflow-visible"
           style={{ bottom: 'max(0.5rem, calc(var(--safe-bottom, 0px) + 0.35rem))' }}
-          aria-label="陪伴桌面导航"
+          aria-label={t('auto_1a99408b')}
           data-testid="companion-ornate-dock"
           data-visual-style="ornate-flat"
         >
@@ -3577,7 +3540,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               onClick={() => setAppStarOpen(open => !open)}
               className="companion-dock-primary group relative flex h-full flex-col items-center justify-center gap-0.5 text-white"
               aria-expanded={appStarOpen}
-              aria-label="打开全部功能"
+              aria-label={t('auto_d6df79a7')}
               data-testid="companion-app-star-button"
             >
               <span className="companion-dock-primary-frame relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border sm:h-[4.25rem] sm:w-[4.25rem]" style={{ borderColor: `${uiTint}c4`, background: `${palette.panelBottom}f5` }}>
@@ -3587,7 +3550,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                   <span className="companion-dock-primary-mark absolute right-0.5 top-0.5 text-[6px] text-white/90">✦</span>
                 </span>
               </span>
-              <span className="companion-dock-primary-label text-[9px] font-semibold tracking-[0.18em] sm:text-[10px]" style={{ color: uiTint }}>功能</span>
+              <span className="companion-dock-primary-label text-[9px] font-semibold tracking-[0.18em] sm:text-[10px]" style={{ color: uiTint }}>{t('auto_4e1ff3eb')}</span>
             </button>
             {[
               { id: AppID.VRWorld, icon: Icons.VRWorld, label: '彼方' },
@@ -3604,7 +3567,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               className="pointer-events-none absolute left-4 z-40 border-l px-3 py-2 text-left backdrop-blur-md"
               style={{ top: 'max(2.4rem, calc(var(--safe-top, 0px) + .8rem))', right: compositionEditorCollapsed ? '3rem' : 'min(84vw, 22rem)', borderColor: `${uiTint}90`, background: `${palette.panelBottom}a8`, transition: 'right 200ms ease' }}
             >
-              <span className="text-[9px] leading-relaxed text-white/78">拖动角色 · 双指缩放 · 虚线框为可视区</span>
+              <span className="text-[9px] leading-relaxed text-white/78">{t('auto_3bb9c46f')}</span>
             </div>
           )}
           <div
@@ -3619,7 +3582,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
             >
               <header className="flex items-center justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.12em]"><Crop size={14} weight="bold" style={{ color: uiTint }} />角色构图</div>
+                  <div className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.12em]"><Crop size={14} weight="bold" style={{ color: uiTint }} />{t('auto_80ea9c11')}</div>
                   <div className="mt-0.5 text-[8px] tracking-[0.13em] text-white/36">CHARACTER INSPECTOR</div>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -3627,19 +3590,18 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                     type="button"
                     onClick={() => setCompositionEditorCollapsed(true)}
                     className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 text-white/55 transition active:scale-90"
-                    aria-label="暂时折叠角色构图面板"
-                    title="暂时折叠"
+                    aria-label={t('auto_6be350ee')}
+                    title={t('auto_4c11a57b')}
                     data-testid="companion-collapse-composition"
                   ><CaretRight size={12} weight="bold" /></button>
-                  <button onClick={cancelCompositionEditor} className="rounded-full border border-white/15 px-3 py-1.5 text-[10px] text-white/60 active:scale-95">取消</button>
+                  <button onClick={cancelCompositionEditor} className="rounded-full border border-white/15 px-3 py-1.5 text-[10px] text-white/60 active:scale-95">{t('cancel')}</button>
                   <button
                     onClick={saveCompositionEditor}
                     className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[10px] font-semibold text-[#171126] shadow active:scale-95"
                     style={{ background: `linear-gradient(120deg, ${uiTint}, #fff)` }}
                     data-testid="companion-save-composition"
                   >
-                    <Check size={12} weight="bold" /> 保存
-                  </button>
+                    <Check size={12} weight="bold" />{' '}{t('save')}</button>
                 </div>
               </header>
 
@@ -3661,18 +3623,18 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 <div className="mt-3" data-testid="companion-character-crop-editor">
                   {staticCompanionActive ? (
                     <div className="space-y-4 rounded-2xl border border-white/15 p-4" data-testid="companion-portrait-composition">
-                      <p className="text-xs text-white/70">{activeCompanionSource === 'upload' ? '图片 / GIF' : '见面立绘'}的位置独立保存，不影响其他模式。</p>
+                      <p className="text-xs text-white/70">{activeCompanionSource === 'upload' ? t('auto_100cdf86') : t('auto_8fb9dec8')}的位置独立保存，不影响其他模式。</p>
                       {([['scale', '大小', .25, 3, .01], ['x', '左右位置', -100, 100, 1], ['y', '上下位置', -100, 100, 1]] as const).map(([key, label, min, max, step]) => (
                         <label key={key} className="block text-xs text-white/70">{label} · {portraitConfigDraft[key].toFixed(key === 'scale' ? 2 : 0)}
                           <input aria-label={label} className="mt-2 block w-full" type="range" min={min} max={max} step={step} value={portraitConfigDraft[key]} onChange={event => setPortraitConfigDraft(current => ({ ...current, [key]: Number(event.target.value) }))} />
                         </label>
                       ))}
-                      <button className="rounded-xl border border-white/20 px-3 py-2 text-xs" onClick={() => setPortraitConfigDraft({ scale: 1, x: 0, y: 0 })}>重置当前模式位置</button>
+                      <button className="rounded-xl border border-white/20 px-3 py-2 text-xs" onClick={() => setPortraitConfigDraft({ scale: 1, x: 0, y: 0 })}>{t('auto_029ce565')}</button>
                     </div>
                   ) : !character.videoAvatar ? (
                     <div className="rounded-2xl border border-dashed border-white/15 px-4 py-5 text-center">
-                      <div className="text-[11px] text-white/70">还没有可裁剪的视频角色</div>
-                      <button onClick={() => openApp(AppID.Call)} className="mt-2 rounded-full border border-white/15 px-3 py-1.5 text-[10px] text-white/55">去导入 VRM / Live2D</button>
+                      <div className="text-[11px] text-white/70">{t('auto_4b41bf5e')}</div>
+                      <button onClick={() => openApp(AppID.Call)} className="mt-2 rounded-full border border-white/15 px-3 py-1.5 text-[10px] text-white/55">{t('auto_c83d4d45')}</button>
                     </div>
                   ) : (
                     <>
@@ -3680,8 +3642,8 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                         <div className="mb-3 rounded-2xl border border-white/10 bg-black/15 p-2.5" data-testid="companion-builtin-quality-picker">
                           <div className="flex items-center justify-between">
                             <div>
-                              <div className="text-[9px] font-semibold tracking-[0.16em] text-white/48">内置模型画质</div>
-                              <div className="mt-0.5 text-[8px] text-white/32">2K 默认更稳；4K 仅在高性能设备使用</div>
+                              <div className="text-[9px] font-semibold tracking-[0.16em] text-white/48">{t('auto_bc80b9a6')}</div>
+                              <div className="mt-0.5 text-[8px] text-white/32">{t('auto_1121e343')}</div>
                             </div>
                             <span className="text-[8px] text-white/35">{builtinSullyAvatar.builtinQuality === 'hd' ? '≈85 MB' : '≈21 MB'}</span>
                           </div>
@@ -3706,8 +3668,8 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                       {character.videoAvatar.format === 'live2d' && !builtinSullyAvatar && (
                         <div className="mb-3 rounded-2xl border border-white/10 bg-black/15 p-2.5" data-testid="companion-live2d-texture-quality-picker">
                           <div>
-                            <div className="text-[9px] font-semibold tracking-[0.16em] text-white/48">运行纹理画质</div>
-                            <div className="mt-0.5 text-[8px] leading-relaxed text-white/32">默认 2K 更稳；4K 会占用更多内存，并单独建立运行缓存</div>
+                            <div className="text-[9px] font-semibold tracking-[0.16em] text-white/48">{t('auto_5c7de0df')}</div>
+                            <div className="mt-0.5 text-[8px] leading-relaxed text-white/32">{t('auto_00d5fb46')}</div>
                           </div>
                           <div className="mt-2 grid grid-cols-2 gap-1.5">
                             {([
@@ -3737,7 +3699,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                           onClick={() => setCompositionFramingMode('base')}
                           className={`border px-2 py-2 text-[9px] transition ${compositionFramingMode === 'base' ? 'bg-white/12 text-white' : 'border-white/10 text-white/42'}`}
                           style={compositionFramingMode === 'base' ? { borderColor: `${uiTint}88` } : undefined}
-                        >日常构图</button>
+                        >{t('auto_8109eefd')}</button>
                         <button
                           type="button"
                           aria-pressed={compositionFramingMode === 'face'}
@@ -3748,7 +3710,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                           }}
                           className={`border px-2 py-2 text-[9px] transition ${compositionFramingMode === 'face' ? 'bg-white/12 text-white' : 'border-white/10 text-white/42'}`}
                           style={compositionFramingMode === 'face' ? { borderColor: `${uiTint}88` } : undefined}
-                        >面部特写锚点{faceAnchorDraftEnabled ? ' · 已设' : ''}</button>
+                        >面部特写锚点{faceAnchorDraftEnabled ? t('auto_13881b8d') : ''}</button>
                         {character.videoAvatar.format === 'live2d' && (
                           <button
                             type="button"
@@ -3761,15 +3723,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                         )}
                       </div>
                       {compositionFramingMode === 'face' && (
-                        <div className="mb-3 border-l px-2.5 py-2 text-[8px] leading-relaxed text-white/48" style={{ borderColor: `${uiTint}88`, background: `${uiTint}0f` }}>
-                          把脸拖到画面中心并调整到理想大小。保存后，摸脸或 AI 使用「拉近」镜头只会落到这个位置，不再按全身比例猜。
-                        </div>
+                        <div className="mb-3 border-l px-2.5 py-2 text-[8px] leading-relaxed text-white/48" style={{ borderColor: `${uiTint}88`, background: `${uiTint}0f` }}>{t('auto_766ac14b')}</div>
                       )}
                       {compositionFramingMode === 'touch' && character.videoAvatar.format === 'live2d' && (
                         <div className="mb-3 rounded-2xl border border-white/10 bg-black/15 p-2.5" data-testid="companion-touch-region-editor-panel">
-                          <div className="text-[8px] leading-relaxed text-white/55">
-                            先选部位，再在左侧模型上按住拖动，圈出椭圆区域。同一部位可画多个圈；圈会跟随这个模型，不受半身、全身或构图缩放影响。
-                          </div>
+                          <div className="text-[8px] leading-relaxed text-white/55">{t('auto_d31fc840')}</div>
                           <div className="mt-2 grid grid-cols-5 gap-1">
                             {([
                               { zone: 'head', label: '头', color: '#f5c86a' },
@@ -3796,26 +3754,26 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                             })}
                           </div>
                           <div className="mt-2 flex items-center justify-between border-t border-white/8 pt-2">
-                            <span className="text-[8px] text-white/35">重叠时优先较小的圈</span>
+                            <span className="text-[8px] text-white/35">{t('auto_d9713792')}</span>
                             <span className="flex gap-1">
                               <button
                                 type="button"
                                 disabled={!touchRegionsDraft.some(region => region.zone === touchRegionEditingZone)}
                                 onClick={() => setTouchRegionsDraft(current => current.filter(region => region.zone !== touchRegionEditingZone))}
                                 className="rounded-full px-2 py-1 text-[8px] text-rose-200/65 disabled:opacity-25"
-                              >清除此部位</button>
+                              >{t('auto_064c5125')}</button>
                               <button
                                 type="button"
                                 disabled={!touchRegionsDraft.length}
                                 onClick={() => setTouchRegionsDraft([])}
                                 className="rounded-full px-2 py-1 text-[8px] text-rose-200/65 disabled:opacity-25"
-                              >全部清除</button>
+                              >{t('auto_1d12b9c6')}</button>
                             </span>
                           </div>
                         </div>
                       )}
                       <div className="flex items-center justify-between">
-                        <div className="text-[9px] font-semibold tracking-[0.16em] text-white/48">{compositionFramingMode === 'face' ? '面部锚点大小与位置' : compositionFramingMode === 'touch' ? '圈选时的模型位置' : '大小与位置'}</div>
+                        <div className="text-[9px] font-semibold tracking-[0.16em] text-white/48">{compositionFramingMode === 'face' ? t('auto_d24881ed') : compositionFramingMode === 'touch' ? t('auto_73ee4c7e') : t('auto_f1319adf')}</div>
                         <button
                           onClick={() => {
                             if (compositionFramingMode === 'face') setFaceFramingDraft(makeFaceFramingSeed());
@@ -3823,12 +3781,12 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                           }}
                           className="inline-flex items-center gap-1 rounded-full border border-white/12 px-2 py-1 text-[9px] text-white/50 active:scale-95"
                         >
-                          <ArrowClockwise size={10} weight="bold" /> {compositionFramingMode === 'face' ? '重置锚点' : compositionFramingMode === 'touch' ? '重置构图' : '全部重置'}
+                          <ArrowClockwise size={10} weight="bold" /> {compositionFramingMode === 'face' ? t('auto_fc7a4273') : compositionFramingMode === 'touch' ? t('auto_9dee6894') : t('auto_7c899c7c')}
                         </button>
                       </div>
 
                       <label className="mt-2.5 block">
-                        <span className="flex items-center justify-between text-[9px] text-white/58"><span>{compositionFramingMode === 'face' ? '特写大小' : '角色大小'}</span><b className="font-mono text-white/82">{compositionFramingDraft.scale.toFixed(2)}×</b></span>
+                        <span className="flex items-center justify-between text-[9px] text-white/58"><span>{compositionFramingMode === 'face' ? t('auto_7c8d817b') : t('auto_a7594e1a')}</span><b className="font-mono text-white/82">{compositionFramingDraft.scale.toFixed(2)}×</b></span>
                         <span className="mt-1.5 flex items-center gap-2">
                           <button onClick={() => setCompositionFramingDraft(current => ({ ...current, scale: Math.max(framingScaleMin, current.scale - .1) }))} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/[.04] active:scale-90"><Minus size={11} /></button>
                           <input type="range" min={framingScaleMin} max={framingScaleMax} step="0.01" value={compositionFramingDraft.scale} onChange={event => setCompositionFramingDraft(current => ({ ...current, scale: Number(event.target.value) }))} className="h-1.5 min-w-0 flex-1 cursor-pointer accent-fuchsia-300" data-testid={compositionFramingMode === 'face' ? 'companion-face-framing-scale' : 'companion-framing-scale'} />
@@ -3846,21 +3804,21 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                         </label>
                       ))}
                       <div className="mt-2 flex gap-2">
-                        <button onClick={() => setCompositionFramingDraft(current => ({ ...current, offsetX: 0, offsetY: 0 }))} className="flex-1 rounded-xl border border-white/12 bg-white/[.045] py-2 text-[9px] text-white/58 active:scale-[.98]"><ArrowsOutCardinal className="mr-1 inline" size={11} />角色居中</button>
+                        <button onClick={() => setCompositionFramingDraft(current => ({ ...current, offsetX: 0, offsetY: 0 }))} className="flex-1 rounded-xl border border-white/12 bg-white/[.045] py-2 text-[9px] text-white/58 active:scale-[.98]"><ArrowsOutCardinal className="mr-1 inline" size={11} />{t('auto_40d6ee76')}</button>
                         {compositionFramingMode === 'face' ? (
-                          <button onClick={() => { setFaceAnchorDraftEnabled(false); setCompositionFramingMode('base'); }} className="flex-1 rounded-xl border border-rose-300/20 bg-rose-950/20 py-2 text-[9px] text-rose-200/65 active:scale-[.98]">清除锚点</button>
+                          <button onClick={() => { setFaceAnchorDraftEnabled(false); setCompositionFramingMode('base'); }} className="flex-1 rounded-xl border border-rose-300/20 bg-rose-950/20 py-2 text-[9px] text-rose-200/65 active:scale-[.98]">{t('auto_82379520')}</button>
                         ) : (
-                          <button onClick={() => setFramingDraft(defaultCompanionFraming)} className="flex-1 rounded-xl border border-white/12 bg-white/[.045] py-2 text-[9px] text-white/58 active:scale-[.98]">适配舞台</button>
+                          <button onClick={() => setFramingDraft(defaultCompanionFraming)} className="flex-1 rounded-xl border border-white/12 bg-white/[.045] py-2 text-[9px] text-white/58 active:scale-[.98]">{t('auto_32372da3')}</button>
                         )}
                       </div>
 
                       {compositionFramingMode === 'base' && <div className="mt-3 border-t border-white/10 pt-3">
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="text-[9px] font-semibold tracking-[0.16em] text-white/48">自定义裁剪</div>
-                            <div className="mt-0.5 text-[8px] text-white/32">收紧虚线框，隐藏角色画布的多余边缘</div>
+                            <div className="text-[9px] font-semibold tracking-[0.16em] text-white/48">{t('auto_9d31e313')}</div>
+                            <div className="mt-0.5 text-[8px] text-white/32">{t('auto_5e66be3d')}</div>
                           </div>
-                          {cropAdjusted && <button onClick={() => setCropDraft(DEFAULT_STAGE_CROP)} className="rounded-full px-2 py-1 text-[9px] text-white/45 active:scale-95">清空裁剪</button>}
+                          {cropAdjusted && <button onClick={() => setCropDraft(DEFAULT_STAGE_CROP)} className="rounded-full px-2 py-1 text-[9px] text-white/45 active:scale-95">{t('auto_6902dd5b')}</button>}
                         </div>
                         <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
                           {([
@@ -3880,11 +3838,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
 
               {editingPanel === 'stage' && (
                 <div className="mt-3">
-                  <div className="text-[9px] tracking-[0.2em] text-white/40">舞台背景</div>
+                  <div className="text-[9px] tracking-[0.2em] text-white/40">{t('auto_6cc402f8')}</div>
                   <div className="mt-2 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
                     <button onClick={() => { void applyCompanionBackground(undefined); }} className={`flex shrink-0 flex-col items-center gap-1 active:scale-95 ${!background ? '' : 'opacity-70'}`}>
                       <span className="h-14 w-[4.5rem] rounded-xl border" style={{ borderColor: !background ? uiTint : 'rgba(255,255,255,.14)', borderWidth: !background ? 2 : 1, background: `radial-gradient(120% 70% at 50% -12%, ${period.skyGlow}, transparent 70%), linear-gradient(180deg, ${palette.baseTop}, ${palette.baseBottom})` }} />
-                      <span className="text-[9px] text-white/60">时段天光</span>
+                      <span className="text-[9px] text-white/60">{t('auto_99a739c4')}</span>
                     </button>
                     {COMPANION_BG_PRESETS.map(preset => {
                       const active = background === `preset:${preset.id}`;
@@ -3899,30 +3857,28 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                       <span className="flex h-14 w-[4.5rem] items-center justify-center rounded-xl border bg-white/[0.06] text-white/60" style={{ borderColor: backgroundImageUrl ? uiTint : 'rgba(255,255,255,.14)', borderWidth: backgroundImageUrl ? 2 : 1, ...(backgroundImageUrl ? { backgroundImage: `url(${backgroundImageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) }}>
                         {!backgroundImageUrl && <UploadSimple size={16} weight="bold" />}
                       </span>
-                      <span className="text-[9px] text-white/60">{backgroundImageUrl ? '换一张' : '自定义'}</span>
+                      <span className="text-[9px] text-white/60">{backgroundImageUrl ? t('auto_e656beb0') : t('auto_c493338e')}</span>
                     </button>
                     {backgroundImageUrl && (
                       <button onClick={() => { void applyCompanionBackground(undefined); }} className="flex shrink-0 flex-col items-center gap-1 active:scale-95">
                         <span className="flex h-14 w-[4.5rem] items-center justify-center rounded-xl border border-rose-300/30 bg-rose-950/40 text-rose-200/80"><Trash size={15} weight="bold" /></span>
-                        <span className="text-[9px] text-rose-200/60">移除</span>
+                        <span className="text-[9px] text-rose-200/60">{t('auto_2f752c00')}</span>
                       </button>
                     )}
                   </div>
                   <div className="mt-4 border-t border-white/10 pt-3">
-                    <label className="flex items-center justify-between gap-3 text-xs text-white/80">
-                      自定义主题色
-                      <input type="color" aria-label="自定义主题色" value={uiTint} disabled={!character}
+                    <label className="flex items-center justify-between gap-3 text-xs text-white/80">{t('auto_0016d830')}<input type="color" aria-label={t('auto_0016d830')} value={uiTint} disabled={!character}
                         onChange={event => { if (character) updateCharacter(character.id, { companionThemeColor: event.target.value }); }}
                         className="h-9 w-12 cursor-pointer rounded border border-white/20 bg-transparent" />
                     </label>
                     <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-white/50">
-                      <span>{character?.companionThemeColor ? '已使用自选颜色 · 仅对当前角色生效' : '自动取色 · 跟随角色与场景'}</span>
+                      <span>{character?.companionThemeColor ? t('auto_b3a42c60') : t('auto_280b0127')}</span>
                       {character?.companionThemeColor && <button type="button" className="shrink-0 rounded-lg border border-white/20 px-2 py-1.5 text-white/80"
-                        onClick={() => updateCharacter(character.id, { companionThemeColor: undefined })}>恢复自动</button>}
+                        onClick={() => updateCharacter(character.id, { companionThemeColor: undefined })}>{t('auto_8d4e1e38')}</button>}
                     </div>
                   </div>
                   <div className="mt-4 border-t border-white/10 pt-3" data-testid="companion-frame-style-picker">
-                    <div className="text-[9px] tracking-[0.2em] text-white/40">舞台视觉语言</div>
+                    <div className="text-[9px] tracking-[0.2em] text-white/40">{t('auto_684046bd')}</div>
                     <div className="mt-2 divide-y divide-white/8 border-y border-white/8">
                       {COMPANION_FRAME_STYLES.map(style => {
                         const active = frameStyle === style.id;
@@ -3943,7 +3899,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                               <span className="mt-0.5 block text-[8px] leading-relaxed text-white/38">{style.description}</span>
                             </span>
                             <span className="flex h-5 w-5 shrink-0 items-center justify-center border border-white/10 text-white/18" style={active ? { borderColor: `${uiTint}88`, color: uiTint, background: `${uiTint}12` } : undefined}>
-                              {active && <Check size={12} weight="bold" aria-label="当前框架" />}
+                              {active && <Check size={12} weight="bold" aria-label={t('auto_5a3856b7')} />}
                             </span>
                           </button>
                         );
@@ -3960,11 +3916,11 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
               onClick={() => setCompositionEditorCollapsed(false)}
               className="absolute right-0 z-[51] flex items-center gap-1 rounded-l-2xl border border-r-0 border-white/20 px-2 py-3 text-[9px] font-medium tracking-[0.08em] text-white/75 shadow-2xl backdrop-blur-xl transition active:translate-x-0.5"
               style={{ top: 'max(4.5rem, calc(var(--safe-top, 0px) + 3rem))', background: `linear-gradient(165deg, ${palette.panelTop}ee, ${palette.panelBottom}f8)`, boxShadow: `-12px 0 32px ${palette.shadow}a8` }}
-              aria-label="展开角色构图面板"
+              aria-label={t('auto_4aca4908')}
               data-testid="companion-expand-composition"
             >
               <CaretLeft size={12} weight="bold" style={{ color: uiTint }} />
-              <span className="[writing-mode:vertical-rl]">展开构图</span>
+              <span className="[writing-mode:vertical-rl]">{t('auto_e55a200e')}</span>
             </button>
           )}
         </>

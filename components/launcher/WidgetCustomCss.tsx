@@ -9,6 +9,7 @@ import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { trackEvent } from '../../utils/analytics';
 import { runCssRenderabilityCheck } from '../../utils/scopedCss';
 import { LAUNCHER_WIDGET_CSS_SELECTOR_GROUPS, LAUNCHER_WIDGET_CSS_SCOPE_HINT, validateLauncherWidgetCss } from '../../utils/launcherWidgetCss';
+import { useLanguage } from '../../context/LanguageContext';
 
 const storedCss = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -22,6 +23,7 @@ export function LauncherWidgetCssStyle(): JSX.Element | null {
 
 /** 组件库面板里的「组件样式」编辑器：保存前校验并做一次浏览器渲染检查，清空已保存的内容要确认。 */
 export function LauncherWidgetCssEditor() {
+  const { t } = useLanguage();
     const { theme, updateTheme, addToast } = useOS();
     const saved = storedCss(theme.launcherWidgetCss);
     const [draft, setDraft] = useState(saved);
@@ -39,7 +41,7 @@ export function LauncherWidgetCssEditor() {
         }
         await updateTheme({ launcherWidgetCss: draft.trim() ? draft : undefined });
         trackEvent('保存桌面组件样式', { 结果: '保存' });
-        addToast('组件样式已保存', 'success');
+        addToast(t('auto_1edff153'), 'success');
     };
 
     const clear = async () => {
@@ -52,7 +54,7 @@ export function LauncherWidgetCssEditor() {
         if (saved) {
             await updateTheme({ launcherWidgetCss: undefined });
             trackEvent('保存桌面组件样式', { 结果: '清空' });
-            addToast('组件样式已清空', 'success');
+            addToast(t('auto_bf884fa0'), 'success');
         }
     };
 
@@ -68,7 +70,7 @@ export function LauncherWidgetCssEditor() {
                 onChange={event => setDraft(event.target.value)}
                 rows={8}
                 spellCheck={false}
-                aria-label="组件样式 CSS"
+                aria-label={t('auto_7421e4d2')}
                 className="w-full resize-y rounded-2xl border border-[#e3dbcf] bg-[#17141d] p-3 font-mono text-[11px] leading-5 text-violet-100 outline-none focus:border-[#8a7a66]"
                 placeholder={'.sully-widget-card {\n  border-radius: 16px !important;\n}'}
             />
@@ -78,9 +80,7 @@ export function LauncherWidgetCssEditor() {
             {/* 自己画的折叠行，不用原生 details 的小三角；选择器拆成一个个小块，换行时不会挤成一团 */}
             <div className="rounded-2xl bg-[#f6f2ec] text-[11px] text-[#6b5d4d]">
                 <button type="button" aria-expanded={selectorsOpen} onClick={() => setSelectorsOpen(open => !open)}
-                    className="flex min-h-[44px] w-full items-center justify-between px-3 font-bold">
-                    可用选择器
-                    <CaretDown weight="bold" className={`h-3.5 w-3.5 transition-transform ${selectorsOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    className="flex min-h-[44px] w-full items-center justify-between px-3 font-bold">{t('auto_3d54fcc5')}<CaretDown weight="bold" className={`h-3.5 w-3.5 transition-transform ${selectorsOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
                 {selectorsOpen && (
                     <div className="space-y-3 px-3 pb-3">
@@ -98,15 +98,13 @@ export function LauncherWidgetCssEditor() {
                 )}
             </div>
             <div className="flex gap-2">
-                <button type="button" onClick={() => void clear()} className="min-h-[44px] px-4 rounded-2xl bg-[#f6f2ec] text-xs font-bold text-[#8a7a66]">清空</button>
+                <button type="button" onClick={() => void clear()} className="min-h-[44px] px-4 rounded-2xl bg-[#f6f2ec] text-xs font-bold text-[#8a7a66]">{t('auto_84fcd70d')}</button>
                 <button
                     type="button"
                     disabled={!validation.isValid || draft === saved}
                     onClick={() => void save()}
                     className="min-h-[44px] flex-1 rounded-2xl bg-[#4b4136] text-sm font-bold text-white disabled:opacity-40"
-                >
-                    保存
-                </button>
+                >{t('save')}</button>
             </div>
             {confirmDialog}
         </div>

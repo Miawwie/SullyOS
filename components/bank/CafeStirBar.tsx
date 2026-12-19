@@ -9,6 +9,7 @@ import {
 } from '../../utils/bank/cafeDrinkMix';
 import type { PatisserieCategorySpec } from '../../utils/bankPatisseriePsd';
 import { CafeDrinkGlass } from './CafeDrinkGlass';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     category: DrinkCategory;
@@ -29,6 +30,7 @@ export function CafeStirBar({
     craft,
     onChangeMix,
 }: Props) {
+  const { t } = useLanguage();
     const [showNote, setShowNote] = useState(false);
     const [shaking, setShaking] = useState(false);
     const [spoonPos, setSpoonPos] = useState<{ x: number; y: number } | null>(null);
@@ -125,7 +127,7 @@ export function CafeStirBar({
                 <div
                     className="atelier-drink-touch"
                     role="img"
-                    aria-label="当前特调（可直接在杯面滑动搅拌）"
+                    aria-label={t('auto_926cf365')}
                     data-shaking={shaking ? 'true' : 'false'}
                     onContextMenu={(e) => e.preventDefault()}
                     onPointerDown={handlePointerDown}
@@ -150,20 +152,14 @@ export function CafeStirBar({
                 </div>
             </div>
 
-            <div className="atelier-stir-bar" role="group" aria-label="吧台手法">
-                <button type="button" onClick={handleQuickRibbon}>
-                    挑云纹
-                </button>
-                <button type="button" onClick={handleShake}>
-                    雪克摇
-                </button>
+            <div className="atelier-stir-bar" role="group" aria-label={t('auto_76002072')}>
+                <button type="button" onClick={handleQuickRibbon}>{t('auto_9b4686dd')}</button>
+                <button type="button" onClick={handleShake}>{t('auto_8123788b')}</button>
                 {amount > 0 && (
-                    <button type="button" onClick={handleResetStrata}>
-                        重分层
-                    </button>
+                    <button type="button" onClick={handleResetStrata}>{t('auto_d3d1743f')}</button>
                 )}
                 <button type="button" onClick={() => setShowNote((v) => !v)}>
-                    {showNote ? '收起品鉴' : '试饮笺'}
+                    {showNote ? t('auto_1abb60f2') : t('auto_c2406369')}
                 </button>
             </div>
 

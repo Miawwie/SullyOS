@@ -14,6 +14,7 @@ import {
     type WorldbookSceneCategoryId,
     type WorldbookScenes,
 } from '../../utils/worldbookScenes';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface WorldbookSceneEditorProps {
     value: WorldbookScenes;
@@ -23,17 +24,21 @@ interface WorldbookSceneEditorProps {
 
 const pillClass = 'px-2 py-1 rounded-full text-[11px] font-bold border active:scale-95 transition-all';
 
-const OnOffButtons: React.FC<{ onAll: () => void; onNone: () => void; scope: string }> = ({ onAll, onNone, scope }) => (
+const OnOffButtons: React.FC<{ onAll: () => void; onNone: () => void; scope: string }> = ({ onAll, onNone, scope }) => {
+  const { t } = useLanguage();
+  return (
     <div className="flex shrink-0 gap-1">
-        <button type="button" aria-label={`${scope}全选开`} onClick={onAll} className={`${pillClass} bg-primary-light text-primary border-primary/20`}>全选开</button>
-        <button type="button" aria-label={`${scope}全选关`} onClick={onNone} className={`${pillClass} bg-white text-slate-500 border-slate-200`}>全选关</button>
+        <button type="button" aria-label={t('auto_e638a52e').split('{scope}').join(String(scope))} onClick={onAll} className={`${pillClass} bg-primary-light text-primary border-primary/20`}>{t('auto_2387bda5')}</button>
+        <button type="button" aria-label={t('auto_e391187b').split('{scope}').join(String(scope))} onClick={onNone} className={`${pillClass} bg-white text-slate-500 border-slate-200`}>{t('auto_aec7cb80')}</button>
     </div>
 );
+};
 
 const CategoryIndicator: React.FC<{ state: 'all' | 'some' | 'none' }> = ({ state }) => {
-    if (state === 'all') return <CheckCircle size={16} weight="fill" className="shrink-0 text-primary" aria-label="全部开启" />;
-    if (state === 'some') return <MinusCircle size={16} weight="fill" className="shrink-0 text-primary/50" aria-label="部分开启" />;
-    return <Circle size={16} className="shrink-0 text-slate-300" aria-label="全部关闭" />;
+  const { t } = useLanguage();
+    if (state === 'all') return <CheckCircle size={16} weight="fill" className="shrink-0 text-primary" aria-label={t('auto_3f0acb4b')} />;
+    if (state === 'some') return <MinusCircle size={16} weight="fill" className="shrink-0 text-primary/50" aria-label={t('auto_fc6ad0e1')} />;
+    return <Circle size={16} className="shrink-0 text-slate-300" aria-label={t('auto_6fe9dcf2')} />;
 };
 
 /** 世界书条目的「启用场景」开关面板；单条编辑和「编辑整组」共用。 */

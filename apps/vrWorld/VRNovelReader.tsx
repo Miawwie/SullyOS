@@ -8,6 +8,7 @@ import { stripLeakedAttrs } from '../../utils/vrWorld/prompts';
 import { VR_ANNOTATIONS_UPDATED } from '../../utils/vrWorld/libraryAnnotations';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
+import { useLanguage } from '../../context/LanguageContext';
 
 const VR_TOP = 'var(--chrome-top)';
 const VR_SAFE_BOTTOM = 'var(--safe-bottom)';
@@ -53,6 +54,7 @@ const AnnotationCard: React.FC<{
     fontSize: number;
     onMenu: (ann: VRNovelAnnotation) => void;
 }> = ({ ann, authorLabel, theme, fontSize, onMenu }) => {
+  const { t } = useLanguage();
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const pressOrigin = useRef({ x: 0, y: 0 });
     const [pressing, setPressing] = useState(false);
@@ -105,13 +107,13 @@ const AnnotationCard: React.FC<{
         >
             <div className="min-w-0 flex-1 whitespace-pre-wrap break-words leading-relaxed">
                 <span className="font-bold" style={{ color: theme.accent, fontSize: fontSize - 3 }}>{authorLabel}</span>
-                {ann.targetAnnotationId && <span style={{ color: theme.sub, fontSize: fontSize - 3 }}> 回应</span>}
+                {ann.targetAnnotationId && <span style={{ color: theme.sub, fontSize: fontSize - 3 }}>{' '}{t('auto_85510a99')}</span>}
                 <span style={{ color: theme.text, fontSize: fontSize - 3 }}>：{displayText}</span>
             </div>
             <button
                 type="button"
-                aria-label={`管理 ${authorLabel} 的批注`}
-                title="编辑或删除批注"
+                aria-label={t('auto_be53a2ec').split('{authorLabel}').join(String(authorLabel))}
+                title={t('auto_fd982573')}
                 onPointerDown={e => e.stopPropagation()}
                 onClick={e => {
                     e.stopPropagation();
@@ -167,6 +169,7 @@ export const VRNovelReader: React.FC<{
     peek?: boolean;
     addToast?: (msg: string, type?: any) => void;
 }> = ({ novel, characters, onClose, initialSeg, peek, addToast }) => {
+  const { t } = useLanguage();
     const PAGE_SIZE = 8;
     const total = novel.segments.length;
     const initialBm = useMemo(() => {
@@ -294,9 +297,9 @@ export const VRNovelReader: React.FC<{
             await DB.editVRAnnotation(editingAnnotation.id, nextText);
             await reloadAnnotations();
             setEditingAnnotation(null);
-            addToast?.('批注已更新', 'success');
+            addToast?.(t('auto_6cc1cd75'), 'success');
         } catch (err) {
-            addToast?.(err instanceof Error ? err.message : '批注保存失败，请重试', 'error');
+            addToast?.(err instanceof Error ? err.message : t('auto_fc31e067'), 'error');
         } finally {
             setSaving(false);
         }
@@ -317,9 +320,9 @@ export const VRNovelReader: React.FC<{
         try {
             await DB.editVRAnnotation(target.id, null);
             await reloadAnnotations();
-            addToast?.('批注已删除', 'success');
+            addToast?.(t('auto_7641abe2'), 'success');
         } catch (err) {
-            addToast?.(err instanceof Error ? err.message : '批注删除失败，请重试', 'error');
+            addToast?.(err instanceof Error ? err.message : t('auto_d2247d6d'), 'error');
         } finally {
             setSaving(false);
         }
@@ -346,25 +349,19 @@ export const VRNovelReader: React.FC<{
                                     setMenuAnnotation(null);
                                 }}
                                 className="w-full py-3 text-[13.5px] text-white/90 active:bg-white/5"
-                            >
-                                编辑批注
-                            </button>
+                            >{t('auto_515a070e')}</button>
                             <button
                                 type="button"
                                 onClick={() => { void handleRequestDelete(menuAnnotation); }}
                                 className="w-full py-3 text-[13.5px] text-rose-400 font-semibold border-t border-white/10 active:bg-white/5"
-                            >
-                                删除批注
-                            </button>
+                            >{t('auto_f4e34b7c')}</button>
                         </div>
                         <button
                             type="button"
                             onClick={() => setMenuAnnotation(null)}
                             className="w-full mt-2 rounded-2xl py-3 text-[13.5px] text-white/80 font-medium"
                             style={{ background: 'rgba(40,36,60,.9)', border: '1px solid rgba(255,255,255,.1)' }}
-                        >
-                            取消
-                        </button>
+                        >{t('cancel')}</button>
                     </div>
                 </div>
             )}
@@ -373,7 +370,7 @@ export const VRNovelReader: React.FC<{
                     className="fixed inset-0 z-[330] flex items-center justify-center bg-black/60 p-5 backdrop-blur-sm"
                     role="dialog"
                     aria-modal="true"
-                    aria-label="编辑批注"
+                    aria-label={t('auto_515a070e')}
                     onClick={() => { if (!saving) setEditingAnnotation(null); }}
                     onKeyDown={e => { if (e.key === 'Escape' && !saving) { e.stopPropagation(); setEditingAnnotation(null); } }}
                 >
@@ -385,10 +382,10 @@ export const VRNovelReader: React.FC<{
                         <div className="text-[14px] font-semibold text-white">
                             编辑 {nameOf(editingAnnotation.authorId) || editingAnnotation.authorName} 的批注
                         </div>
-                        <p className="mt-1 text-[11px] text-white/50">保存后会同步更新对应动态卡片上的摘要。</p>
+                        <p className="mt-1 text-[11px] text-white/50">{t('auto_4dccd6f2')}</p>
                         <textarea
                             autoFocus
-                            aria-label="批注内容"
+                            aria-label={t('auto_38d2a398')}
                             value={draft}
                             onChange={e => setDraft(e.target.value)}
                             rows={5}
@@ -400,16 +397,14 @@ export const VRNovelReader: React.FC<{
                                 disabled={saving}
                                 onClick={() => setEditingAnnotation(null)}
                                 className="rounded-xl border border-white/15 px-4 py-2 text-[12.5px] text-white/75 active:bg-white/5 disabled:opacity-40"
-                            >
-                                取消
-                            </button>
+                            >{t('cancel')}</button>
                             <button
                                 type="button"
                                 disabled={saving || !draft.trim()}
                                 onClick={() => { void handleSaveEdit(); }}
                                 className="rounded-xl bg-indigo-500 px-4 py-2 text-[12.5px] font-semibold text-white active:bg-indigo-600 disabled:opacity-40"
                             >
-                                {saving ? '保存中…' : '保存'}
+                                {saving ? t('auto_6644f061') : t('save')}
                             </button>
                         </div>
                     </div>
@@ -423,22 +418,20 @@ export const VRNovelReader: React.FC<{
         <div className="fixed inset-0 z-50 flex flex-col" style={{ background: theme.bg }}>
             {/* 浅色阅读主题要显式写 dark，才压得过彼方主顶栏上一直挂着的 light */}
             <div className="flex items-center gap-2 px-4 pb-2 shrink-0" data-statusbar-tone={theme.id === 'night' || theme.id === 'ink' ? 'light' : 'dark'} style={{ borderBottom: `1px solid ${theme.accent}22`, paddingTop: VR_TOP }}>
-                <button onClick={onClose} aria-label="关闭阅读器" className="p-1.5 -ml-1.5 rounded-full active:bg-black/5" style={{ color: theme.text }}><X size={20} weight="bold" /></button>
+                <button onClick={onClose} aria-label={t('auto_9485bc6f')} className="p-1.5 -ml-1.5 rounded-full active:bg-black/5" style={{ color: theme.text }}><X size={20} weight="bold" /></button>
                 <div className="min-w-0 flex-1">
                     <div className="text-[14px] font-bold truncate" style={{ color: theme.text }}>{novel.title}</div>
                     <div className="text-[10px]" style={{ color: theme.sub }}>
                         {mode === 'page'
-                            ? `第 ${page * PAGE_SIZE + 1}~${Math.min((page + 1) * PAGE_SIZE, total)} 段 / 共 ${total} 段`
-                            : `读到第 ${topSeg + 1} 段 / 共 ${total} 段 · ${Math.round((topSeg / Math.max(1, total)) * 100)}%`}
+                            ? t('auto_76112722').split('{p}').join(String(page * PAGE_SIZE + 1)).split('{p2}').join(String(Math.min((page + 1) * PAGE_SIZE, total))).split('{total}').join(String(total))
+                            : t('auto_0a3e7569').split('{p}').join(String(topSeg + 1)).split('{total}').join(String(total)).split('{p2}').join(String(Math.round((topSeg / Math.max(1, total)) * 100)))}
                     </div>
                 </div>
-                <button onClick={() => setShowCtl(s => !s)} aria-label="阅读外观设置" className="p-1.5 rounded-full active:bg-black/5" style={{ color: theme.accent }}><Palette size={18} weight="bold" /></button>
+                <button onClick={() => setShowCtl(s => !s)} aria-label={t('auto_9b36913a')} className="p-1.5 rounded-full active:bg-black/5" style={{ color: theme.accent }}><Palette size={18} weight="bold" /></button>
             </div>
 
             {peek && (
-                <div className="px-4 py-1.5 shrink-0 text-[11px] text-center" style={{ background: `${theme.accent}1a`, color: theme.accent }}>
-                    正在查看批注位置 · 不会改动你的书签
-                </div>
+                <div className="px-4 py-1.5 shrink-0 text-[11px] text-center" style={{ background: `${theme.accent}1a`, color: theme.accent }}>{t('auto_8bf68273')}</div>
             )}
 
             {showCtl && (
@@ -471,19 +464,19 @@ export const VRNovelReader: React.FC<{
                                 <button key={m} onClick={() => switchMode(m)}
                                     className="px-2.5 h-7 rounded-lg text-[11px] font-bold transition-all"
                                     style={{ background: mode === m ? theme.accent : 'transparent', color: mode === m ? theme.paper : theme.sub, border: `1px solid ${theme.accent}44` }}>
-                                    {m === 'page' ? '翻页' : '滚动'}
+                                    {m === 'page' ? t('auto_cfd0fb44') : t('auto_220e687c')}
                                 </button>
                             ))}
                         </div>
                     </div>
-                    <div className="text-[10px] leading-snug pt-0.5" style={{ color: theme.sub }}>书里的批注由角色阅读时留下；长按或点批注右侧「···」可编辑或删除（暂时还不能亲自新建批注）。</div>
+                    <div className="text-[10px] leading-snug pt-0.5" style={{ color: theme.sub }}>{t('auto_d8dbdf3a')}</div>
                 </div>
             )}
 
             <div ref={scrollRef} onScroll={mode === 'scroll' ? onScroll : undefined}
                 className="flex-1 overflow-y-auto vr-reader-scroll px-5 py-4" style={{ background: theme.bg, fontFamily: `'Noto Serif SC','Songti SC','Noto Serif','Georgia',serif` }}>
                 {mode === 'scroll' && winStart > 0 && (
-                    <div className="text-center text-[10px] mb-3" style={{ color: theme.sub }}>—— 上滑加载更早内容 ——</div>
+                    <div className="text-center text-[10px] mb-3" style={{ color: theme.sub }}>{t('auto_33e50c79')}</div>
                 )}
                 {renderSegs.map(seg => (
                     <SegBlock
@@ -501,15 +494,15 @@ export const VRNovelReader: React.FC<{
 
             {mode === 'page' ? (
                 <div className="flex items-center justify-between px-5 py-2.5 shrink-0" style={{ background: theme.paper, borderTop: `1px solid ${theme.accent}22`, paddingBottom: vrBottomPad('0.625rem') }}>
-                    <button disabled={page === 0} onClick={() => setPage(p => Math.max(0, p - 1))} className="text-[12px] disabled:opacity-30 font-semibold" style={{ color: theme.accent }}>‹ 上一页</button>
+                    <button disabled={page === 0} onClick={() => setPage(p => Math.max(0, p - 1))} className="text-[12px] disabled:opacity-30 font-semibold" style={{ color: theme.accent }}>{t('auto_5bb9934b')}</button>
                     <span className="text-[11px]" style={{ color: theme.sub }}>{page + 1} / {totalPages}</span>
-                    <button disabled={page >= totalPages - 1} onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} className="text-[12px] disabled:opacity-30 font-semibold" style={{ color: theme.accent }}>下一页 ›</button>
+                    <button disabled={page >= totalPages - 1} onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} className="text-[12px] disabled:opacity-30 font-semibold" style={{ color: theme.accent }}>{t('auto_d0ace162')}</button>
                 </div>
             ) : (
                 <div className="flex items-center justify-center gap-4 px-5 py-2 shrink-0" style={{ background: theme.paper, borderTop: `1px solid ${theme.accent}22`, paddingBottom: vrBottomPad('0.5rem') }}>
                     <button onClick={() => { setWinStart(0); setWinEnd(Math.min(total, 30)); setTopSeg(0); if (scrollRef.current) scrollRef.current.scrollTop = 0; }}
-                        className="text-[11px] font-semibold" style={{ color: theme.accent }}>↑ 从头</button>
-                    <span className="text-[10px]" style={{ color: theme.sub }}>滚动阅读 · 自动记录位置</span>
+                        className="text-[11px] font-semibold" style={{ color: theme.accent }}>{t('auto_dd0eb097')}</button>
+                    <span className="text-[10px]" style={{ color: theme.sub }}>{t('auto_0d93254e')}</span>
                 </div>
             )}
             {overlays}

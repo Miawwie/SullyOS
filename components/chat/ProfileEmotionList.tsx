@@ -5,8 +5,10 @@ import { editCharacterEmotion } from '../../utils/emotionEditing';
 import { trackEvent } from '../../utils/analytics';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function ProfileEmotionList({ character, preview }: { character: CharacterProfile; preview?: boolean }) {
+  const { t } = useLanguage();
     const [buffs, setBuffs] = useState(character.activeBuffs || []);
     const [original, setOriginal] = useState<CharacterBuff | null>(null);
     const [label, setLabel] = useState(''), [description, setDescription] = useState('');
@@ -41,13 +43,13 @@ export default function ProfileEmotionList({ character, preview }: { character: 
             const next = await editCharacterEmotion(character.id, original, remove ? null : { label, description, intensity });
             setBuffs(next.buffs); setOriginal(null);
             trackEvent(remove ? '删除角色情绪' : '编辑角色情绪');
-        } catch (error) { setError(error instanceof Error ? error.message : '情绪保存失败，请重试'); }
+        } catch (error) { setError(error instanceof Error ? error.message : t('auto_b19a1764')); }
         finally { writing.current = false; setBusy(false); }
     };
     return <>
         {confirmDialog}
-        {!preview && !!buffs.length && <p className="chat-profile-caption">长按情绪可编辑或删除</p>}
-        {!!buffs.length && <ul className="chat-profile-emotions" aria-label="当前情绪">
+        {!preview && !!buffs.length && <p className="chat-profile-caption">{t('auto_22fe9632')}</p>}
+        {!!buffs.length && <ul className="chat-profile-emotions" aria-label={t('auto_e6fe9317')}>
             {buffs.map(buff => {
                 const caption = <><i className="chat-profile-seal" aria-hidden="true">{buff.emoji || '✦'}</i>{buff.label || buff.name}</>;
                 return <li key={buff.id} tabIndex={preview ? undefined : 0} aria-label={`情绪：${buff.label || buff.name}`}
@@ -60,13 +62,13 @@ export default function ProfileEmotionList({ character, preview }: { character: 
                 </li>;
             })}
         </ul>}
-        {original && <section aria-label="编辑情绪" className="chat-profile-emotion-editor space-y-3 text-slate-800 bg-white rounded-xl p-3 [color-scheme:light]">
-            <label className="block text-xs">情绪名称<input aria-label="情绪名称" value={label} onChange={e => setLabel(e.target.value)} className="block mt-1 w-full border rounded-lg p-2 text-base" /></label>
-            <label className="block text-xs">情绪说明<textarea aria-label="情绪说明" value={description} onChange={e => setDescription(e.target.value)} className="block mt-1 w-full min-h-24 border rounded-lg p-2 text-base" /></label>
-            <label className="block text-xs">强度<select aria-label="情绪强度" value={intensity} onChange={e => setIntensity(Number(e.target.value) as 1 | 2 | 3)} className="ml-2 border rounded p-2 bg-white text-slate-800 text-base"><option value={1}>轻微</option><option value={2}>明显</option><option value={3}>强烈</option></select></label>
-            <p className="text-xs text-slate-500">保存后会同步更新给模型的情绪描述。</p>
+        {original && <section aria-label={t('auto_aa988306')} className="chat-profile-emotion-editor space-y-3 text-slate-800 bg-white rounded-xl p-3 [color-scheme:light]">
+            <label className="block text-xs">{t('auto_5a19795a')}<input aria-label={t('auto_5a19795a')} value={label} onChange={e => setLabel(e.target.value)} className="block mt-1 w-full border rounded-lg p-2 text-base" /></label>
+            <label className="block text-xs">{t('auto_17f5a1bb')}<textarea aria-label={t('auto_17f5a1bb')} value={description} onChange={e => setDescription(e.target.value)} className="block mt-1 w-full min-h-24 border rounded-lg p-2 text-base" /></label>
+            <label className="block text-xs">{t('auto_2fa4c751')}<select aria-label={t('auto_e30e359c')} value={intensity} onChange={e => setIntensity(Number(e.target.value) as 1 | 2 | 3)} className="ml-2 border rounded p-2 bg-white text-slate-800 text-base"><option value={1}>{t('auto_fcb9a22f')}</option><option value={2}>{t('auto_d13e81f6')}</option><option value={3}>{t('auto_ed9b465b')}</option></select></label>
+            <p className="text-xs text-slate-500">{t('auto_b3ea02ee')}</p>
             {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
-            <div className="flex gap-4"><button disabled={busy || !label.trim()} onClick={() => void save()} className="min-h-10 disabled:opacity-40">保存</button><button disabled={busy} onClick={() => setOriginal(null)} className="min-h-10">取消</button><button disabled={busy} onClick={() => void save(true)} className="min-h-10">删除</button></div>
+            <div className="flex gap-4"><button disabled={busy || !label.trim()} onClick={() => void save()} className="min-h-10 disabled:opacity-40">{t('save')}</button><button disabled={busy} onClick={() => setOriginal(null)} className="min-h-10">{t('cancel')}</button><button disabled={busy} onClick={() => void save(true)} className="min-h-10">{t('auto_3755f56f')}</button></div>
         </section>}
     </>;
 }

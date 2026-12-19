@@ -23,6 +23,7 @@ import { measureFileReads, runOpfsAppendStress, runOpfsProbe, urlProbeUploader, 
 import type { DevDebugCaptureCategory, DevDebugFlags, DevDebugFloatingPosition } from '../utils/devDebug';
 import { shareOrDownloadFile } from '../utils/shareExport';
 import { readSafeAreaInsets } from '../utils/iosStandalone';
+import { useLanguage } from '../context/LanguageContext';
 
 const FLOATING_BUTTON_SIZE = 44;
 const FLOATING_SAFE_MARGIN = 16;
@@ -164,6 +165,7 @@ const LogActionButton: React.FC<{
 );
 
 const DevDebugPanel: React.FC = () => {
+  const { t } = useLanguage();
     const [open, setOpen] = useState(false);
     const [available, setAvailable] = useState(() => isDevDebugAvailable());
     const [flags, setFlags] = useState<DevDebugFlags>(() => readDevDebugFlags());
@@ -484,7 +486,7 @@ const DevDebugPanel: React.FC = () => {
             {!open && (
                 <button
                     type="button"
-                    aria-label="打开调试面板"
+                    aria-label={t('auto_81638758')}
                     onClick={handleFloatingClick}
                     onPointerDown={handlePointerDown}
                     onPointerMove={handlePointerMove}
@@ -506,7 +508,7 @@ const DevDebugPanel: React.FC = () => {
                     ref={panelRef}
                     className="flex w-[min(342px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-white/12 bg-zinc-950/90 text-white shadow-2xl backdrop-blur-xl"
                     style={{ maxHeight: panelMaxHeight }}
-                    aria-label="开发调试面板"
+                    aria-label={t('auto_da7b8d22')}
                 >
                     {/* 标题栏即拖动把手：touch-none 让手机上按住拖动归面板，不被页面滚动抢走。 */}
                     <div
@@ -529,7 +531,7 @@ const DevDebugPanel: React.FC = () => {
                         </div>
                         <button
                             type="button"
-                            aria-label="关闭调试面板"
+                            aria-label={t('auto_5778cfd5')}
                             onClick={() => setOpen(false)}
                             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/70 active:scale-95"
                         >
@@ -541,40 +543,40 @@ const DevDebugPanel: React.FC = () => {
                     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
                         <HomeCompanionDebug />
                         <ToggleRow
-                            title="跳过 Prompt Build"
+                            title={t('auto_17f26290')}
                             detail="只发送聊天历史。"
                             checked={flags.skipPromptBuild}
                             onChange={(checked) => updateFlag('skipPromptBuild', checked)}
                         />
                         <div className="h-px bg-white/10" />
                         <ToggleRow
-                            title="暂停情绪副评估"
+                            title={t('auto_064b7fa3')}
                             detail="主回复仍照常发送，但不启动情绪副评估（本地和即时对话都不跑）。"
                             checked={flags.skipEmotionEval}
                             onChange={(checked) => updateFlag('skipEmotionEval', checked)}
                         />
                         <div className="h-px bg-white/10" />
                         <ToggleRow
-                            title="秘密必定命中"
+                            title={t('auto_773a01c6')}
                             detail="仍需开启情绪评估、有小屋及已完成的对话；同一段不重复生成。"
                             checked={flags.forceHomeSecretRoll}
                             onChange={(checked) => updateFlag('forceHomeSecretRoll', checked)}
                         />
                         <div className="h-px bg-white/10" />
                         <ToggleRow
-                            title="合并 system 为一条"
+                            title={t('auto_b0ea1bf6')}
                             detail="排查中转对多条 system 的计量/兼容问题；开着会让前缀缓存失效。"
                             checked={flags.mergeSystemMessages}
                             onChange={(checked) => updateFlag('mergeSystemMessages', checked)}
                         />
                         <div className="h-px bg-white/10" />
                         {import.meta.env.DEV && <>
-                            <ToggleRow title="SAR 剧情与表情校对" detail="临时开放名册回顾，不改变真实星级或奖励。" checked={flags.sarExpressionReview} onChange={checked => updateFlag('sarExpressionReview', checked)} />
+                            <ToggleRow title={t('auto_5cb86785')} detail="临时开放名册回顾，不改变真实星级或奖励。" checked={flags.sarExpressionReview} onChange={checked => updateFlag('sarExpressionReview', checked)} />
                             <div className="h-px bg-white/10" />
                         </>}
                         {/* 只是入口：打开后由 Amsg2DebugPanel 自己在页面上挂小窗，本面板不渲染它的内容。 */}
                         <ToggleRow
-                            title="主动消息观察窗"
+                            title={t('auto_538e0cea')}
                             detail="右上角常驻小窗：下一条主动消息的倒计时、通知通道状况，还能测试推送。"
                             checked={flags.amsg2Panel}
                             onChange={(checked) => updateFlag('amsg2Panel', checked)}
@@ -586,7 +588,7 @@ const DevDebugPanel: React.FC = () => {
                         {/* 记录日志：总开关；打开后才露出 类型 / 记录完整 / 复制 / 下载 一整套 —— 关掉时整段收起。
                             true→false 时清空日志这一步在 writeDevDebugFlags 数据层做，这里走通用 updateFlag。 */}
                         <ToggleRow
-                            title="记录日志"
+                            title={t('auto_a7d3aa95')}
                             checked={flags.captureEnabled}
                             onChange={(checked) => {
                                 updateFlag('captureEnabled', checked);
@@ -609,13 +611,13 @@ const DevDebugPanel: React.FC = () => {
                                         onClick={copyLog}
                                         disabled={logCount === 0}
                                         icon={<ClipboardText size={13} weight="bold" />}
-                                        label={copied ? '已复制' : logCount > 0 ? `复制 (${logCount})` : '暂无日志'}
+                                        label={copied ? t('auto_e381a576') : logCount > 0 ? t('auto_417725e8').split('{logCount}').join(String(logCount)) : t('auto_44060e77')}
                                     />
                                     <LogActionButton
                                         onClick={downloadLog}
                                         disabled={logCount === 0}
                                         icon={<DownloadSimple size={13} weight="bold" />}
-                                        label="下载"
+                                        label={t('auto_2b9d0131')}
                                     />
                                     {/* 「清空」只清日志，不动开关 / 勾选；区别于「重置」（连开关一起回默认）和关掉总开关（清完后类型 UI 也收起）。 */}
                                     <LogActionButton
@@ -624,12 +626,12 @@ const DevDebugPanel: React.FC = () => {
                                         }}
                                         disabled={logCount === 0}
                                         icon={<Trash size={13} weight="bold" />}
-                                        label="清空"
+                                        label={t('auto_84fcd70d')}
                                     />
                                 </div>
                                 <div className="h-px bg-white/10" />
                                 <ToggleRow
-                                    title="记录完整内容"
+                                    title={t('auto_00d7da7a')}
                                     detail="只对新条目生效"
                                     checked={flags.exposeLogDetail}
                                     onChange={(checked) => updateFlag('exposeLogDetail', checked)}
@@ -646,18 +648,18 @@ const DevDebugPanel: React.FC = () => {
                                     onClick={handleBlobGc}
                                     disabled={blobGcRunning}
                                     icon={<Broom size={13} weight="bold" />}
-                                    label={blobGcRunning ? '清理中…' : '清理孤儿图片'}
+                                    label={blobGcRunning ? t('auto_2dfd473d') : t('auto_0b3ef765')}
                                 />
                             </div>
                             {blobGcResult && (
                                 <div className="mt-2 text-[11px] leading-relaxed text-white/55">
                                     {blobGcResult.kind === 'error' ? (
-                                        `清理出错：${blobGcResult.message}`
+                                        t('auto_24bd8fb7').split('{message}').join(String(blobGcResult.message))
                                     ) : (
                                         <>
                                             已清理 {blobGcResult.deleted} · 保留 {blobGcResult.kept} · 边界豁免 {blobGcResult.keptBoundary}
                                             {blobGcResult.aborted && (
-                                                <><br />引用面枚举或 blob 表扫描出错，本轮已放弃、未删除任何东西。</>
+                                                <><br />{t('auto_db647dfe')}</>
                                             )}
                                             {/* keptBoundary 是唯一报警信号：deleted:0 和「真没垃圾」同形，
                                                 它接近保留数 = 某个引用面混进了杂散令牌前缀文本，GC 整轮空转。 */}
@@ -677,7 +679,7 @@ const DevDebugPanel: React.FC = () => {
                                 type="url"
                                 value={opfsProbeUrl}
                                 onChange={(event) => setOpfsProbeUrl(event.target.value)}
-                                placeholder="上传测试地址（留空不上传）"
+                                placeholder={t('auto_2cf243f0')}
                                 className="mb-2 h-8 w-full rounded-full border border-white/15 bg-white/5 px-3 text-[11px] text-white placeholder:text-white/30 select-text"
                             />
                             <div className="flex flex-wrap gap-2">
@@ -685,21 +687,21 @@ const DevDebugPanel: React.FC = () => {
                                     onClick={() => { void handleOpfsProbe(); }}
                                     disabled={opfsProbeRunning}
                                     icon={<HardDrives size={13} weight="bold" />}
-                                    label={opfsProbeRunning ? '探测中…' : 'OPFS 探针'}
+                                    label={opfsProbeRunning ? t('auto_d02f3646') : t('auto_4a16f60e')}
                                 />
                                 {readWebdavBackupConfig() && (
                                     <LogActionButton
                                         onClick={() => { void handleOpfsProbe(true); }}
                                         disabled={opfsProbeRunning}
                                         icon={<HardDrives size={13} weight="bold" />}
-                                        label="探针 + 传到已配置的 WebDAV"
+                                        label={t('auto_f1315691')}
                                     />
                                 )}
                                 <LogActionButton
                                     onClick={() => { void handleOpfsStress(); }}
                                     disabled={opfsProbeRunning}
                                     icon={<HardDrives size={13} weight="bold" />}
-                                    label="追加写压力测试（写 2GB 后删除）"
+                                    label={t('auto_ef5795b8')}
                                 />
                                 <input
                                     ref={fileReadInputRef}
@@ -714,31 +716,31 @@ const DevDebugPanel: React.FC = () => {
                                     onClick={() => fileReadInputRef.current?.click()}
                                     disabled={opfsProbeRunning}
                                     icon={<HardDrives size={13} weight="bold" />}
-                                    label="选文件测读取速度"
+                                    label={t('auto_ee3598aa')}
                                 />
                                 <LogActionButton
                                     onClick={() => { void handleSeedLinks(1000000); }}
                                     disabled={opfsProbeRunning}
                                     icon={<HardDrives size={13} weight="bold" />}
-                                    label="塞 100 万条测试关联"
+                                    label={t('auto_f4d7e545')}
                                 />
                                 <LogActionButton
                                     onClick={() => { void handleSeedLinks('clear'); }}
                                     disabled={opfsProbeRunning}
                                     icon={<HardDrives size={13} weight="bold" />}
-                                    label="清掉测试关联"
+                                    label={t('auto_03db2aed')}
                                 />
                                 <LogActionButton
                                     onClick={() => { void showLastSpaceBackup('export'); }}
                                     disabled={opfsProbeRunning}
                                     icon={<HardDrives size={13} weight="bold" />}
-                                    label="上次多用户导出的统计"
+                                    label={t('auto_ec9f780b')}
                                 />
                                 <LogActionButton
                                     onClick={() => { void showLastSpaceBackup('restore'); }}
                                     disabled={opfsProbeRunning}
                                     icon={<HardDrives size={13} weight="bold" />}
-                                    label="上次多用户恢复的统计"
+                                    label={t('auto_aff1503a')}
                                 />
                                 {opfsProbeText && !opfsProbeRunning && (
                                     <LogActionButton
@@ -771,17 +773,13 @@ const DevDebugPanel: React.FC = () => {
                             onClick={handleForceClose}
                             className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/10 px-3 text-[11px] font-bold text-white/70 active:scale-95"
                         >
-                            <Power size={13} weight="bold" />
-                            关闭
-                        </button>
+                            <Power size={13} weight="bold" />{t('auto_6c14bd7f')}</button>
                         <button
                             type="button"
                             onClick={resetFlags}
                             className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/10 px-3 text-[11px] font-bold text-white/70 active:scale-95"
                         >
-                            <ArrowsClockwise size={13} weight="bold" />
-                            重置
-                        </button>
+                            <ArrowsClockwise size={13} weight="bold" />{t('auto_3d813453')}</button>
                     </div>
                 </section>
             )}

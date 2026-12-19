@@ -17,6 +17,7 @@ import {
 } from '../../utils/emojiLibrary';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import Switch from '../os/Switch';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Draft = ImportSticker & { hash: string; size: number; compact?: { blob: Blob; hash: string }; error?: string; done?: boolean; savedName?: string; savedHash?: string };
 const createFolder = '__new_sticker_folder__';
@@ -31,6 +32,7 @@ type Props = {
 };
 
 function FilePreview({ item }: { item: Draft }) {
+  const { t } = useLanguage();
     const [src, setSrc] = useState('');
     useEffect(() => {
         let active = true,
@@ -49,7 +51,7 @@ function FilePreview({ item }: { item: Draft }) {
             if (url) URL.revokeObjectURL(url);
         };
     }, [item.read]);
-    if (item.url) return <span className="st-link-preview">链接</span>;
+    if (item.url) return <span className="st-link-preview">{t('auto_71502205')}</span>;
     return src ? <img src={src} alt="" /> : <span />;
 }
 
@@ -62,6 +64,7 @@ export default function StickerImportPanel({
     onLinksSaved,
     onNameImported,
 }: Props) {
+  const { t } = useLanguage();
     const pictures = useRef<HTMLInputElement>(null),
         zip = useRef<HTMLInputElement>(null);
     const source = useRef<StickerFiles>(),
@@ -318,8 +321,8 @@ export default function StickerImportPanel({
     return (
         <section className="st-work">
             <header className="st-heading">
-                <button onClick={back}>{busy ? '停止' : '返回'}</button>
-                <h2>{pasting ? '粘贴表情链接' : '导入表情'}</h2>
+                <button onClick={back}>{busy ? t('auto_a17f70a8') : t('back')}</button>
+                <h2>{pasting ? t('auto_0d74ae83') : t('auto_763852bf')}</h2>
             </header>
             <input
                 hidden
@@ -346,26 +349,18 @@ export default function StickerImportPanel({
                 }}
             />
             {!pasting && <div className="st-actions">
-                <button className="st-primary" disabled={busy} onClick={() => pictures.current?.click()}>
-                    本地选图
-                </button>
-                <button disabled={busy} onClick={() => zip.current?.click()}>
-                    打开 ZIP
-                </button>
-                <button disabled={busy || creating} onClick={() => { setPasting(true); setSummary(''); }}>
-                    粘贴链接
-                </button>
+                <button className="st-primary" disabled={busy} onClick={() => pictures.current?.click()}>{t('auto_be207758')}</button>
+                <button disabled={busy} onClick={() => zip.current?.click()}>{t('auto_e370e7dd')}</button>
+                <button disabled={busy || creating} onClick={() => { setPasting(true); setSummary(''); }}>{t('auto_0f0307ec')}</button>
             </div>}
-            <label className="st-field">
-                导入到
-                <select value={creating ? createFolder : destination} disabled={busy} onChange={(e) => {
+            <label className="st-field">{t('auto_3b8fa3c9')}<select value={creating ? createFolder : destination} disabled={busy} onChange={(e) => {
                     const value = e.target.value;
                     setCreating(value === createFolder);
                     if (value !== createFolder) setDestination(value);
                     setSummary('');
                 }}>
-                    <option value="">{pasting ? '默认分组' : '按文件夹分组 · 仅自己使用'}</option>
-                    <option value={createFolder}>＋ 新建文件夹…</option>
+                    <option value="">{pasting ? t('auto_ffd8eac6') : t('auto_93209aa2')}</option>
+                    <option value={createFolder}>{t('auto_51b3b748')}</option>
                     {groups.map((g) => (
                         <option key={g.id} value={g.id}>
                             {g.name}
@@ -374,33 +369,31 @@ export default function StickerImportPanel({
                 </select>
             </label>
             {creating && <div className="st-new-folder">
-                <label className="st-field">新文件夹名称
-                    <input autoFocus value={folderName} disabled={busy} onChange={e => setFolderName(e.target.value)}
+                <label className="st-field">{t('auto_eb7b2bdb')}<input autoFocus value={folderName} disabled={busy} onChange={e => setFolderName(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) { e.preventDefault(); void addFolder(); } }} />
                 </label>
-                <button type="button" disabled={busy || !folderName.trim()} onClick={() => void addFolder()}>创建并选用</button>
+                <button type="button" disabled={busy || !folderName.trim()} onClick={() => void addFolder()}>{t('auto_1a39794c')}</button>
             </div>}
             {pasting ? <>
-                <label className="st-field">表情名称和图片链接
-                    <textarea autoFocus rows={6} value={links} disabled={busy}
-                        placeholder={'开心--https://example.com/happy.gif\n抱抱--https://example.com/hug.png'}
+                <label className="st-field">{t('auto_c1e9b056')}<textarea autoFocus rows={6} value={links} disabled={busy}
+                        placeholder={t('auto_75f715da')}
                         onChange={e => setLinks(e.target.value)} />
                 </label>
-                <p>每行一个「名称--图片链接」。同名表情会被覆盖。</p>
+                <p>{t('auto_e6fdaae4')}</p>
                 <p role="status">{summary}</p>
                 <div className="st-actions">
-                    <button disabled={busy} onClick={back}>返回导入</button>
+                    <button disabled={busy} onClick={back}>{t('auto_e1fa5c72')}</button>
                     <button className="st-primary" disabled={busy || creating || !links.trim()}
-                        onClick={() => void saveLinks()}>导入链接</button>
+                        onClick={() => void saveLinks()}>{t('auto_74ee595a')}</button>
                 </div>
             </> : <>
             <label className="st-check">
-                <span>压缩较大的静态图片</span>
-                <Switch aria-label="压缩较大的静态图片" checked={compress} disabled={busy || rows.some(r => r.done)} onChange={setCompress} />
+                <span>{t('auto_cc025c50')}</span>
+                <Switch aria-label={t('auto_cc025c50')} checked={compress} disabled={busy || rows.some(r => r.done)} onChange={setCompress} />
             </label>
-            <p>省空间模式会缩小较大的静态照片和 PNG，保留透明背景。动图和从糯米机导出的 ZIP 会保留原文件。</p>
+            <p>{t('auto_7e2c72e5')}</p>
             {!rows.length && !busy && (
-                <p>可以一次选择多张。默认沿用文件名，导入后仍可改名或选择「看图起名」。</p>
+                <p>{t('auto_f6987fc0')}</p>
             )}
             <p role="status">{progress || summary}</p>
             {!!rows.length && (
@@ -431,10 +424,10 @@ export default function StickerImportPanel({
                                     />
                                     <small>
                                         {item.done
-                                            ? '已处理'
+                                            ? t('auto_219bde30')
                                             : item.error ||
                                               (plan.duplicate
-                                                  ? '同名同图 · 跳过'
+                                                  ? t('auto_9516ae14')
                                                   : plan.name !== item.name
                                                     ? '保存为 ' + plan.name
                                                     : destination
@@ -446,15 +439,11 @@ export default function StickerImportPanel({
                         );
                     })}
                     <div className="st-foot">
-                        <button disabled={!page} onClick={() => setPage(page - 1)}>
-                            上一页
-                        </button>
+                        <button disabled={!page} onClick={() => setPage(page - 1)}>{t('auto_b41561d8')}</button>
                         <span>
                             {page + 1} / {Math.ceil(rows.length / 24)}
                         </span>
-                        <button disabled={(page + 1) * 24 >= rows.length} onClick={() => setPage(page + 1)}>
-                            下一页
-                        </button>
+                        <button disabled={(page + 1) * 24 >= rows.length} onClick={() => setPage(page + 1)}>{t('auto_67a246a3')}</button>
                     </div>
                     <div className="st-commit">
                         {!busy && imported.length > 0 && (
@@ -468,10 +457,10 @@ export default function StickerImportPanel({
                             onClick={() => (rows.every((r) => r.done) ? onClose() : void save())}
                         >
                             {rows.every((r) => r.done)
-                                ? '完成'
+                                ? t('auto_33246f6a')
                                 : rows.some((r) => r.done)
-                                  ? '继续导入剩余图片'
-                                  : '确认导入'}
+                                  ? t('auto_2c9b157c')
+                                  : t('auto_de6433b7')}
                         </button>
                     </div>
                 </>

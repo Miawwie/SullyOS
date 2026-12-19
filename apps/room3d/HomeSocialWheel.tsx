@@ -8,6 +8,7 @@ import {selectedMotions} from './chibi/selectedMotions';
 import {socialWheelLayout} from './socialWheelLayout';
 import {isRomanticMotion} from './homeRomance';
 import './socialWheel.css';
+import { useLanguage } from '../../context/LanguageContext';
 const categories=[['greet','招呼',HandWaving],['talk','聊天',ChatCircle],['care','关心',Flower],['close','亲密',Heart],['play','玩闹',Smiley],['mischief','恶作剧',SmileyNervous],['self','小动作',Sparkle],['conflict','闹别扭',CloudLightning]] as const;
 function motionIcon(label:string,fallback:typeof Sparkle){
  if(/鼓掌|击掌/.test(label))return HandsClapping;
@@ -21,6 +22,7 @@ function motionIcon(label:string,fallback:typeof Sparkle){
  return fallback;
 }
 export function HomeSocialWheel({editor,actor,name,selfOnly=false,body,busy,status,available,onPlay,onClose,onSettings,onStop}:{editor:HomeEditor;body?:'blank'|'classic';selfOnly?:boolean;actor:string;name:string;busy:boolean;status:string;available:(motion:typeof selectedMotions[number])=>boolean;onPlay:(id:string)=>void;onClose:()=>void;onSettings:()=>void;onStop:()=>void}){
+  const { t } = useLanguage();
  const [category,setCategory]=useState<string|null>(null),[page,setPage]=useState(0),[anchor,setAnchor]=useState({x:195,y:380,width:390,height:844});
  const root=useRef<HTMLDivElement>(null);
  const [postures,setPostures]=useState(()=>[editor.getResidentPosture?.('user')||'standing',editor.getResidentPosture?.(actor)||'standing']);
@@ -38,16 +40,16 @@ export function HomeSocialWheel({editor,actor,name,selfOnly=false,body,busy,stat
  const perPage=anchor.height<560?3:4,pages=Math.max(1,Math.ceil(items.length/perPage)),currentPage=Math.min(page,pages-1),shown=items.slice(currentPage*perPage,currentPage*perPage+perPage),layout=socialWheelLayout(anchor.x,anchor.y,anchor.width,anchor.height,shown.length);
  const backLabel=currentPage>0?'上一组互动':category?'返回互动分类':'返回家园';
  const goBack=()=>{if(currentPage>0)setPage(currentPage-1);else if(category){setCategory(null);setPage(0);}else onClose();};
- return <div className="home-social-wheel" ref={root} role="dialog" aria-label={`${name}的互动`} aria-modal="true" onPointerDown={e=>{if(e.target===e.currentTarget)onClose();}} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();goBack();}if(e.key==='Tab'){const buttons=[...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0]?.focus();}}}}>
+ return <div className="home-social-wheel" ref={root} role="dialog" aria-label={t('auto_0541cf22').split('{name}').join(String(name))} aria-modal="true" onPointerDown={e=>{if(e.target===e.currentTarget)onClose();}} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();goBack();}if(e.key==='Tab'){const buttons=[...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0]?.focus();}}}}>
   <svg className="social-wheel-orbit" aria-hidden="true" width={anchor.width} height={anchor.height}>
    {shown.length>1&&(layout.edge?<path d={`M ${layout.points[0].x} ${layout.points[0].y} A ${Math.hypot(layout.points[0].x-layout.center.x,layout.points[0].y-layout.center.y)} ${Math.hypot(layout.points[0].x-layout.center.x,layout.points[0].y-layout.center.y)} 0 0 1 ${layout.points.at(-1)!.x} ${layout.points.at(-1)!.y}`}/>:<circle cx={layout.center.x} cy={layout.center.y} r={Math.hypot(layout.points[0].x-layout.center.x,layout.points[0].y-layout.center.y)}/>)}
   </svg>
-  {shown.map((item,i)=><button className="social-petal" data-affection={item.Icon===Heart} key={item.id} style={{left:layout.points[i].x,top:layout.points[i].y,'--petal-index':i} as React.CSSProperties} aria-label={item.label} aria-disabled={busy||item.disabled} title={item.disabled?'请在成员中邀请你的小人，并等待形象准备好':item.label} onClick={()=>{if(busy)return;if(item.disabled){onSettings();return;}item.run();}}><i className="social-petal-icon"><item.Icon size={28} weight="duotone"/></i><span>{item.label}</span></button>)}
+  {shown.map((item,i)=><button className="social-petal" data-affection={item.Icon===Heart} key={item.id} style={{left:layout.points[i].x,top:layout.points[i].y,'--petal-index':i} as React.CSSProperties} aria-label={item.label} aria-disabled={busy||item.disabled} title={item.disabled?t('auto_537aecf6'):item.label} onClick={()=>{if(busy)return;if(item.disabled){onSettings();return;}item.run();}}><i className="social-petal-icon"><item.Icon size={28} weight="duotone"/></i><span>{item.label}</span></button>)}
   <div className="social-wheel-near-pages social-wheel-navigation" style={{left:Math.max(76,Math.min(anchor.width-76,layout.center.x)),top:Math.min(anchor.height-100,(layout.points.length?Math.max(...layout.points.map(p=>p.y)):layout.center.y)+58)}}>
-   <Button type="text" aria-label={backLabel} onClick={goBack}><ArrowLeft size={18}/><span>返回</span></Button>
-   {pages>1&&<><span className="social-wheel-page-count" aria-live="polite">{currentPage+1}/{pages}</span><Button type="text" aria-label="下一组互动" onClick={()=>setPage((currentPage+1)%pages)}><ArrowRight size={18}/></Button></>}
+   <Button type="text" aria-label={backLabel} onClick={goBack}><ArrowLeft size={18}/><span>{t('back')}</span></Button>
+   {pages>1&&<><span className="social-wheel-page-count" aria-live="polite">{currentPage+1}/{pages}</span><Button type="text" aria-label={t('auto_b1aac4c2')} onClick={()=>setPage((currentPage+1)%pages)}><ArrowRight size={18}/></Button></>}
   </div>
-  <div className="social-wheel-footer"><p role="status" data-notice={!!status}>{status||(category?'选一个动作':selfOnly?'我要做什么？':`我要对 ${name}…`)}</p><div>{editor.controlResident&&<Button type="text" aria-label={selfOnly?'操控自己':'操控角色'} onClick={()=>{if(editor.controlResident?.(actor))onClose();}}><PersonSimpleRun/><span>{selfOnly?'操控自己':`操控 ${name}`}</span></Button>}<Button type="text" aria-label="成员与形象" onClick={onSettings}><Users/><span>成员</span></Button><Button type="text" disabled={busy} onClick={onStop}><Stop/><span>停止</span></Button><Button type="text" aria-label="关闭互动菜单" onClick={onClose}><X/><span>关闭</span></Button></div></div>
+  <div className="social-wheel-footer"><p role="status" data-notice={!!status}>{status||(category?t('auto_4bab6c8f'):selfOnly?t('auto_bf8f79b5'):t('auto_2adf1345').split('{name}').join(String(name)))}</p><div>{editor.controlResident&&<Button type="text" aria-label={selfOnly?t('auto_2980b0bf'):t('auto_7c7aed3b')} onClick={()=>{if(editor.controlResident?.(actor))onClose();}}><PersonSimpleRun/><span>{selfOnly?t('auto_2980b0bf'):t('auto_22b5a1c5').split('{name}').join(String(name))}</span></Button>}<Button type="text" aria-label={t('auto_3d277c48')} onClick={onSettings}><Users/><span>{t('auto_c1ee9f01')}</span></Button><Button type="text" disabled={busy} onClick={onStop}><Stop/><span>{t('auto_a17f70a8')}</span></Button><Button type="text" aria-label={t('auto_781473e7')} onClick={onClose}><X/><span>{t('auto_6c14bd7f')}</span></Button></div></div>
  </div>;
 }
 

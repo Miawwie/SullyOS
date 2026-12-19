@@ -17,6 +17,7 @@ import {
     Ribbon, ScatteredStickers,
 } from './stickers';
 import { Sparkle, Notebook, CaretRight } from '@phosphor-icons/react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface CoverProps {
     today: string;
@@ -65,6 +66,7 @@ const TapeStripe: React.FC<{
 const HandbookCover: React.FC<CoverProps> = ({
     today, todayEntry, entries, userName, generating, onGenerateToday, onOpenDate,
 }) => {
+  const { t } = useLanguage();
     const otherEntries = entries.filter(e => e.date !== today);
     const season = seasonOf(today);
     const sLab = seasonLabel(season);
@@ -281,8 +283,8 @@ const HandbookCover: React.FC<CoverProps> = ({
                                 style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
                             >
                                 {todayEntry
-                                    ? `今天已经记下 ${todayEntry.pages.length} 页 ♡`
-                                    : `今天还没翻开 · 想写就写`}
+                                    ? t('auto_a763ca05').split('{length}').join(String(todayEntry.pages.length))
+                                    : t('auto_6901a5cb')}
                             </div>
                             <div className="flex gap-2">
                                 <button
@@ -297,7 +299,7 @@ const HandbookCover: React.FC<CoverProps> = ({
                                     }}
                                 >
                                     <Sparkle weight="fill" className="w-3.5 h-3.5" />
-                                    {generating ? '正在落笔…' : 'AI 替我写一份'}
+                                    {generating ? t('auto_fe6dd521') : t('auto_14face61')}
                                 </button>
                                 <button
                                     onClick={() => onOpenDate(today)}
@@ -308,9 +310,7 @@ const HandbookCover: React.FC<CoverProps> = ({
                                         color: PAPER_TONES.ink,
                                         border: `1.5px solid ${PAPER_TONES.accentMint}`,
                                     }}
-                                >
-                                    翻开
-                                </button>
+                                >{t('auto_6b8647bc')}</button>
                             </div>
                         </div>
                     </div>
@@ -344,17 +344,13 @@ const HandbookCover: React.FC<CoverProps> = ({
                         letterSpacing: '0.3em',
                         color: PAPER_TONES.inkFaint,
                     }}
-                >
-                    PAST ENTRIES · 回 望
-                </div>
+                >{t('auto_2b80029d')}</div>
 
                 {otherEntries.length === 0 ? (
                     <div className="text-center py-10" style={{ color: PAPER_TONES.inkSoft }}>
                         <Notebook className="w-9 h-9 mx-auto mb-2 opacity-40" weight="thin" />
-                        <div className="text-[13px]" style={CUTE_STACK}>之前还没有记过</div>
-                        <div className="text-[11px] mt-1 opacity-70" style={CUTE_STACK}>
-                            没关系 · 想翻的时候再翻 ♡
-                        </div>
+                        <div className="text-[13px]" style={CUTE_STACK}>{t('auto_679189dd')}</div>
+                        <div className="text-[11px] mt-1 opacity-70" style={CUTE_STACK}>{t('auto_59fac1a7')}</div>
                     </div>
                 ) : (
                     <div className="space-y-3">

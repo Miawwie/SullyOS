@@ -2,10 +2,12 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowsOutSimple, Check } from '@phosphor-icons/react';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Props = React.TextareaHTMLAttributes<HTMLTextAreaElement> & { expandable: boolean; label: string };
 
 export default function ProfileTextField({ expandable, label, className, ...field }: Props) {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const inline = useRef<HTMLTextAreaElement>(null);
     const editor = useRef<HTMLTextAreaElement>(null);
@@ -34,10 +36,10 @@ export default function ProfileTextField({ expandable, label, className, ...fiel
             if (inline.current) selection.current = [inline.current.selectionStart, inline.current.selectionEnd];
             setExpanded(true);
             trackEvent('展开角色设定编辑');
-        }}><ArrowsOutSimple size={15} />展开</button>
+        }}><ArrowsOutSimple size={15} />{t('auto_b0e24833')}</button>
         {expanded && <dialog className="chat-profile-text-dialog" ref={dialog} aria-label={'全屏编辑' + label}
             onCancel={event => { event.preventDefault(); event.stopPropagation(); close(); }}>
-            <header><h2>{label}</h2><button type="button" onClick={close}><Check size={17} />完成</button></header>
+            <header><h2>{label}</h2><button type="button" onClick={close}><Check size={17} />{t('auto_33246f6a')}</button></header>
             <textarea ref={editor} aria-label={'编辑' + label} {...field} />
         </dialog>}
     </div>;

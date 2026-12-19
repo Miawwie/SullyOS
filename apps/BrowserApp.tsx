@@ -10,12 +10,14 @@ import Modal from '../components/os/Modal';
 import BackButton from '../components/os/BackButton';
 import Switch from '../components/os/Switch';
 import { Camera, ImageSquare, GlobeSimple, MagnifyingGlass, Lightning } from '@phosphor-icons/react';
+import { useLanguage } from '../context/LanguageContext';
 
 const TWEMOJI_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72';
 const twemojiUrl = (codepoint: string) => `${TWEMOJI_BASE}/${codepoint}.png`;
 
 // --- Simple Markdown Renderer for Web Content ---
 const WebRenderer: React.FC<{ content: string }> = ({ content }) => {
+  const { t } = useLanguage();
     // Basic cleaning and rendering logic
     const lines = content.split('\n');
     return (
@@ -101,7 +103,7 @@ const WebRenderer: React.FC<{ content: string }> = ({ content }) => {
                             {/* Placeholder for images since AI can't generate real URLs reliably without tool use */}
                             <div className="h-40 flex items-center justify-center bg-slate-200 text-slate-400 gap-2 flex-col">
                                 <ImageSquare size={28} />
-                                <span className="text-xs text-slate-500">{imgMatch[1] || '外部图片'}</span>
+                                <span className="text-xs text-slate-500">{imgMatch[1] || t('auto_dd1f63da')}</span>
                             </div>
                         </div>
                     );
@@ -117,6 +119,7 @@ const WebRenderer: React.FC<{ content: string }> = ({ content }) => {
 };
 
 const BrowserApp: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp, apiConfig, addToast } = useOS();
     
     // Browser State
@@ -159,7 +162,7 @@ const BrowserApp: React.FC = () => {
         localStorage.setItem('browser_brave_key', braveKey);
         localStorage.setItem('browser_use_real_search', String(useRealSearch));
         setShowSettings(false);
-        addToast('浏览器设置已保存', 'success');
+        addToast(t('auto_b70791d9'), 'success');
     };
 
     // --- Navigation Logic ---
@@ -231,7 +234,7 @@ const BrowserApp: React.FC = () => {
 
     const loadPageContent = async (url: string) => {
         if (!apiConfig.apiKey) {
-            addToast('请先在设置中配置 API Key', 'error');
+            addToast(t('auto_176f8836'), 'error');
             return;
         }
 
@@ -416,7 +419,7 @@ Generate realistic results linking to hypothetical URLs.`;
                     <input 
                         value={urlInput}
                         onChange={(e) => setUrlInput(e.target.value)}
-                        placeholder="搜索或输入网址"
+                        placeholder={t('auto_75326257')}
                         className="w-full bg-slate-100 border border-slate-200 rounded-full py-4 pl-12 pr-4 shadow-sm focus:shadow-md focus:bg-white focus:border-blue-300 outline-none transition-all text-slate-700"
                         autoFocus
                     />
@@ -451,9 +454,7 @@ Generate realistic results linking to hypothetical URLs.`;
                     onClick={() => setShowSettings(true)}
                     className="text-xs text-slate-400 flex items-center gap-1 hover:text-blue-500 transition-colors"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path fillRule="evenodd" d="M7.84 1.804A1 1 0 0 1 8.82 1h2.36a1 1 0 0 1 .98.804l.331 1.652a6.993 6.993 0 0 1 1.929 1.115l1.598-.54a1 1 0 0 1 1.186.447l1.18 2.044a1 1 0 0 1-.205 1.251l-1.267 1.113a7.047 7.047 0 0 1 0 2.228l1.267 1.113a1 1 0 0 1 .206 1.25l-1.18 2.045a1 1 0 0 1-1.187.447l-1.598-.54a6.993 6.993 0 0 1-1.929 1.115l-.33 1.652a1 1 0 0 1-.98.804H8.82a1 1 0 0 1-.98-.804l-.331-1.652a6.993 6.993 0 0 1-1.929-1.115l-1.598.54a1 1 0 0 1-1.186-.447l-1.18-2.044a1 1 0 0 1 .205-1.251l1.267-1.114a7.05 7.05 0 0 1 0-2.227L1.821 7.773a1 1 0 0 1-.206-1.25l1.18-2.045a1 1 0 0 1 1.187-.447l1.598.54A6.992 6.992 0 0 1 7.51 3.456l.33-1.652ZM10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clipRule="evenodd" /></svg>
-                    配置真实搜索引擎
-                </button>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path fillRule="evenodd" d="M7.84 1.804A1 1 0 0 1 8.82 1h2.36a1 1 0 0 1 .98.804l.331 1.652a6.993 6.993 0 0 1 1.929 1.115l1.598-.54a1 1 0 0 1 1.186.447l1.18 2.044a1 1 0 0 1-.205 1.251l-1.267 1.113a7.047 7.047 0 0 1 0 2.228l1.267 1.113a1 1 0 0 1 .206 1.25l-1.18 2.045a1 1 0 0 1-1.187.447l-1.598-.54a6.993 6.993 0 0 1-1.929 1.115l-.33 1.652a1 1 0 0 1-.98.804H8.82a1 1 0 0 1-.98-.804l-.331-1.652a6.993 6.993 0 0 1-1.929-1.115l-1.598.54a1 1 0 0 1-1.186-.447l-1.18-2.044a1 1 0 0 1 .205-1.251l1.267-1.114a7.05 7.05 0 0 1 0-2.227L1.821 7.773a1 1 0 0 1-.206-1.25l1.18-2.045a1 1 0 0 1 1.187-.447l1.598.54A6.992 6.992 0 0 1 7.51 3.456l.33-1.652ZM10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clipRule="evenodd" /></svg>{t('auto_be110428')}</button>
             </div>
         </div>
     );
@@ -499,7 +500,7 @@ Generate realistic results linking to hypothetical URLs.`;
                         value={urlInput}
                         onChange={(e) => setUrlInput(e.target.value)}
                         onFocus={() => { if(currentUrl === 'home://start') setUrlInput(''); }}
-                        placeholder="搜索或输入网址"
+                        placeholder={t('auto_75326257')}
                     />
                 </form>
               </div>
@@ -515,7 +516,7 @@ Generate realistic results linking to hypothetical URLs.`;
                 
                 {currentUrl === 'home://start' ? renderStartPage() : (
                     <div className="p-4 pb-24 min-h-full">
-                        {isRealNet && !searchResults && <div className="text-[10px] text-green-600 font-bold bg-green-50 p-2 rounded mb-4 flex items-center gap-2 border border-green-100"><Lightning size={12} weight="fill" /> 已连接 Brave Search 实时网络</div>}
+                        {isRealNet && !searchResults && <div className="text-[10px] text-green-600 font-bold bg-green-50 p-2 rounded mb-4 flex items-center gap-2 border border-green-100"><Lightning size={12} weight="fill" />{' '}{t('auto_2f111605')}</div>}
                         
                         {searchResults ? renderSearchResults() : (
                             <WebRenderer content={content} />
@@ -536,16 +537,16 @@ Generate realistic results linking to hypothetical URLs.`;
             {/* Settings Modal */}
             <Modal 
                 isOpen={showSettings} 
-                title="网络设置" 
+                title={t('auto_faec236c')} 
                 onClose={closeSettings}
                 footer={<>
-                    <button onClick={closeSettings} className="flex-1 py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl">取消</button>
-                    <button onClick={handleSaveSettings} className="flex-1 py-3 bg-primary hover:bg-primary-focus text-white font-bold rounded-2xl">保存配置</button>
+                    <button onClick={closeSettings} className="flex-1 py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl">{t('cancel')}</button>
+                    <button onClick={handleSaveSettings} className="flex-1 py-3 bg-primary hover:bg-primary-focus text-white font-bold rounded-2xl">{t('auto_817af187')}</button>
                 </>}
             >
                 <div className="space-y-4">
                     <div>
-                        <label className="text-xs font-bold text-slate-400 uppercase mb-2 block">Brave Search 密钥</label>
+                        <label className="text-xs font-bold text-slate-400 uppercase mb-2 block">{t('auto_03ea3b4e')}</label>
                         <ApiSecretInput
                             name="brave-search-api-key"
                             value={braveKey} 
@@ -554,16 +555,14 @@ Generate realistic results linking to hypothetical URLs.`;
                             className="w-full bg-slate-100 rounded-xl px-4 py-3 text-sm focus:outline-blue-500 font-mono" 
                         />
                         <p className="text-[10px] text-slate-400 mt-2 leading-relaxed bg-slate-50 p-2 rounded">
-                            <span className="font-bold">注意：</span> 配置 Key 后可搜索现实世界的内容（如B站{packageHas('xiaohongshu') ? '、小红书' : ''}）。<br/>
-                            但页面由 AI 重新排版呈现，可能和原网站不一样。
-                        </p>
+                            <span className="font-bold">{t('auto_4c956186')}</span> 配置 Key 后可搜索现实世界的内容（如B站{packageHas('xiaohongshu') ? t('auto_893adec8') : ''}）。<br/>{t('auto_35fa343c')}</p>
                     </div>
                     <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
                         <div className="flex-1">
-                            <span className="text-sm font-bold text-slate-700 block">启用真实搜索</span>
-                            <span className="text-[10px] text-slate-400 block">搜真实网络内容；搜不到时改由 AI 模拟生成。</span>
+                            <span className="text-sm font-bold text-slate-700 block">{t('auto_46a384d7')}</span>
+                            <span className="text-[10px] text-slate-400 block">{t('auto_eb98f3e4')}</span>
                         </div>
-                        <Switch checked={useRealSearch} onChange={setUseRealSearch} aria-label="启用真实搜索" />
+                        <Switch checked={useRealSearch} onChange={setUseRealSearch} aria-label={t('auto_46a384d7')} />
                     </div>
                 </div>
             </Modal>

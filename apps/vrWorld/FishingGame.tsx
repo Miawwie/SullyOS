@@ -3,11 +3,13 @@ import type { FishingCatch, FishingWeather } from '../../utils/vrWorld/fishingMa
 import { speciesById } from '../../utils/vrWorld/fishingMarket';
 import { createSimpleFishingGame, castSimpleFishingGame, simpleFishingShadow, createFishingGame, fishingArcWidth, stepFishingGame, type FishingPhase } from '../../utils/vrWorld/fishingGame';
 import { FishArt } from './FishArt';
+import { useLanguage } from '../../context/LanguageContext';
 
 const SIMPLE_MODE_KEY='vr_fishing_simple_mode';
 export const FishingGame: React.FC<{
     weather: FishingWeather; onCast: () => FishingCatch; onCaught: (caught: FishingCatch) => Promise<void>; onOpenCollection?:()=>void;
 }> = ({ weather, onCast, onCaught, onOpenCollection }) => {
+  const { t } = useLanguage();
     const canvas=useRef<HTMLCanvasElement>(null),frame=useRef(createFishingGame()),pending=useRef<FishingCatch|null>(null);
     const callback=useRef(onCaught);callback.current=onCaught;
     const notified=useRef(false),savingRef=useRef(false),manualClock=useRef(false);
@@ -20,7 +22,7 @@ export const FishingGame: React.FC<{
         if(!pending.current||notified.current||savingRef.current)return;
         notified.current=true;savingRef.current=true;setSaving(true);setError('');
         try{await callback.current(pending.current);}
-        catch(e){setError(e instanceof Error?e.message:'存档失败，请重试收鱼');}
+        catch(e){setError(e instanceof Error?e.message:t('auto_6e40dad4'));}
         finally{savingRef.current=false;setSaving(false);}
     },[]);
     const draw=useCallback(()=>{
@@ -109,7 +111,7 @@ export const FishingGame: React.FC<{
     const cast=(aim?:{x:number;y:number})=>{
         if(savingRef.current||frame.current.phase==='waiting'||frame.current.phase==='hooked'||(error&&pending.current))return;
         setError('');notified.current=false;
-        try{pending.current=onCast();}catch(e){pending.current=null;setError(e instanceof Error?e.message:'没能抛竿，请再试一次');return;}
+        try{pending.current=onCast();}catch(e){pending.current=null;setError(e instanceof Error?e.message:t('auto_5d5246d1'));return;}
         frame.current=simple?castSimpleFishingGame(frame.current,Math.random(),aim):{...createFishingGame(speciesById(pending.current.speciesId)?.difficulty),phase:'waiting'};
         setPhase(frame.current.phase);canvas.current?.focus();draw();
     };
@@ -118,25 +120,25 @@ export const FishingGame: React.FC<{
     const release=()=>{frame.current.held=false;};
     return <section className="fishing-game" data-simple={simple} onContextMenu={e=>e.preventDefault()} onDragStart={e=>e.preventDefault()}>
         <div className="fishing-game-toolbar">
-            <span className="fishing-weather" title={weather.detail}>{weather.label}<small>{weather.source==='real'?'真实':'模拟'}</small></span>
-            <div className="fishing-mode" role="group" aria-label="钓鱼方式">{[[false,'手动'],[true,'简单']].map(([value,label])=><button type="button" key={String(label)} disabled={active||saving||!!error} aria-pressed={simple===value} onClick={()=>switchMode(value as boolean)}>{label}</button>)}</div>
+            <span className="fishing-weather" title={weather.detail}>{weather.label}<small>{weather.source==='real'?t('auto_bf3d98c8'):t('auto_b63d8b5e')}</small></span>
+            <div className="fishing-mode" role="group" aria-label={t('auto_384001ff')}>{[[false,'手动'],[true,'简单']].map(([value,label])=><button type="button" key={String(label)} disabled={active||saving||!!error} aria-pressed={simple===value} onClick={()=>switchMode(value as boolean)}>{label}</button>)}</div>
         </div>
         <div className="fishing-water">
-            <canvas ref={canvas} tabIndex={0} aria-label={simple?'钓鱼水面，看到鱼影后点附近抛竿':'钓鱼水面，按住空格或水面控制光弧'}
+            <canvas ref={canvas} tabIndex={0} aria-label={simple?t('auto_3a9b1a68'):t('auto_0e0d8bdc')}
                 onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();e.currentTarget.focus();e.currentTarget.setPointerCapture(e.pointerId);if(!simple)frame.current.held=true;else{const rect=e.currentTarget.getBoundingClientRect();cast({x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height});}}}
                 onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}/>
             {phase==='caught'&&!saving&&!error&&pending.current&&<div className="fishing-catch fish-reveal" role="status">
                 <FishArt speciesId={pending.current.speciesId} halloweenHat={pending.current.halloweenHat} size={168} animated/>
                 <strong>{speciesById(pending.current.speciesId)?.name}</strong><span>{pending.current.sizeCm} cm · {'✦'.repeat(pending.current.quality)}</span>
-                {onOpenCollection&&<button type="button" onClick={onOpenCollection}>查看收藏 →</button>}
+                {onOpenCollection&&<button type="button" onClick={onOpenCollection}>{t('auto_38580fac')}</button>}
             </div>}
-            {phase==='idle'&&simple&&<div className="fishing-simple-hint">看到鱼影，点附近抛竿</div>}
-            {phase==='escaped'&&<div className="fishing-water-status" role="status">{simple?'空军了，鱼影溜走了':'鱼影游远了'}</div>}
-            {saving&&<div className="fishing-water-status" role="status">收进水箱…</div>}
+            {phase==='idle'&&simple&&<div className="fishing-simple-hint">{t('auto_9dee378b')}</div>}
+            {phase==='escaped'&&<div className="fishing-water-status" role="status">{simple?t('auto_09cffa6c'):t('auto_97ae208b')}</div>}
+            {saving&&<div className="fishing-water-status" role="status">{t('auto_8151461d')}</div>}
         </div>
-        {error&&<div className="fishing-error" role="alert">{error}{pending.current&&<button type="button" className="fish-action" disabled={saving} onClick={()=>{notified.current=false;void deliver();}}>重试收鱼</button>}</div>}
-        <div className="fishing-game-controls"><button type="button" className="fish-action primary" disabled={saving||active||!!(error&&pending.current)} onClick={()=>cast()}>{saving?'收进水箱…':active?(simple?(phase==='waiting'?'等鱼靠近…':'收线…'):'正在钓鱼'):phase==='idle'?'抛竿':'再钓一次'}</button>
-            {active&&<button type="button" className="fish-action" onClick={()=>{frame.current.phase='escaped';release();setPhase('escaped');draw();}}>收竿</button>}
+        {error&&<div className="fishing-error" role="alert">{error}{pending.current&&<button type="button" className="fish-action" disabled={saving} onClick={()=>{notified.current=false;void deliver();}}>{t('auto_a988fb8c')}</button>}</div>}
+        <div className="fishing-game-controls"><button type="button" className="fish-action primary" disabled={saving||active||!!(error&&pending.current)} onClick={()=>cast()}>{saving?t('auto_8151461d'):active?(simple?(phase==='waiting'?t('auto_c452e72c'):t('auto_e8b17549')):t('auto_fe7a8610')):phase==='idle'?t('auto_bfaaa2c3'):t('auto_e8676fbe')}</button>
+            {active&&<button type="button" className="fish-action" onClick={()=>{frame.current.phase='escaped';release();setPhase('escaped');draw();}}>{t('auto_3a59fc40')}</button>}
         </div>
     </section>;
 };

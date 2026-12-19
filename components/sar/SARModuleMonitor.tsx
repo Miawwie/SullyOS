@@ -4,9 +4,11 @@ import { useOS } from '../../context/OSContext';
 import { endSARModuleRuntime } from '../../utils/vrWorld/sarModuleRuntime';
 import { trackSARModuleEnd } from '../../utils/sarAnalytics';
 import './sar-module-monitor.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** 挂在手机外壳，切换聊天、见面或彼方都能看见同一份实时运行状态。 */
 export function SARModuleMonitor() {
+  const { t } = useLanguage();
     const { characters, userProfile, updateCharacter, updateUserProfile, addToast } = useOS();
     const entries = [
         ...(userProfile.vrState?.sarModule ? [{ id: 'user', name: `${userProfile.name || '我'}（我）`, runtime: userProfile.vrState.sarModule }] : []),
@@ -64,14 +66,14 @@ export function SARModuleMonitor() {
             }));
         }
         trackSARModuleEnd(runtime.target);
-        addToast('模块已提前结束，下次回复会收到解除提示', 'success');
+        addToast(t('auto_7da238e4'), 'success');
     };
 
     return <div ref={layerRef} className="sar-module-monitor-layer">
-        <section ref={panelRef} className="sar-module-monitor" aria-label="当前模块" data-expanded={expanded}
+        <section ref={panelRef} className="sar-module-monitor" aria-label={t('auto_276790f3')} data-expanded={expanded}
             style={position ? { left: position.x, top: position.y, right: 'auto' } : undefined}>
             <button type="button" className="sar-module-monitor-handle" aria-expanded={expanded}
-                aria-label={expanded ? '收起模块悬浮窗' : '展开模块悬浮窗'}
+                aria-label={expanded ? t('auto_35af729f') : t('auto_3f71b7ef')}
                 onPointerDown={event => {
                     if (event.button !== 0 || !panelRef.current || !layerRef.current) return;
                     const panel = panelRef.current, layer = layerRef.current;
@@ -97,7 +99,7 @@ export function SARModuleMonitor() {
                     if (ignoreClick.current) { ignoreClick.current = false; return; }
                     setExpanded(value => !value);
                 }}>
-                <Cpu size={17} /><strong>模块</strong><span className="sar-module-monitor-count">{entries.length}</span>
+                <Cpu size={17} /><strong>{t('auto_c1bebd4a')}</strong><span className="sar-module-monitor-count">{entries.length}</span>
                 <span className="sar-module-monitor-owners" title={entries.map(entry => entry.name).join('、')}>
                     {entries.length === 1 ? entries[0].name : entries[0].name + '等 ' + entries.length + ' 人'}
                 </span><DotsSix size={14} aria-hidden="true"/>
@@ -106,16 +108,16 @@ export function SARModuleMonitor() {
             {expanded && <div className="sar-module-monitor-body">
                 <ul>{entries.map(entry => <li key={entry.runtime.runId} data-sar-target={entry.runtime.target}>
                     <div className="sar-module-monitor-person"><strong>{entry.name}</strong>
-                        <span>{entry.runtime.phase === 'active' ? `剩 ${entry.runtime.remainingTurns} 轮` : '已解除'}</span></div>
+                        <span>{entry.runtime.phase === 'active' ? t('auto_9ad577a8').split('{remainingTurns}').join(String(entry.runtime.remainingTurns)) : t('auto_ac4a6cc8')}</span></div>
                     <div className="sar-module-monitor-source">装载者：{entry.runtime.source === 'user'
-                        ? (userProfile.name || '我')
-                        : (characters.find(char => char.id === entry.runtime.sourceCharacterId)?.name || entry.runtime.sourceCharacterName || '角色')}</div>
+                        ? (userProfile.name || t('auto_34f201bc'))
+                        : (characters.find(char => char.id === entry.runtime.sourceCharacterId)?.name || entry.runtime.sourceCharacterName || t('auto_6b26695e'))}</div>
                     <div className="sar-module-monitor-detail"><span>{entry.runtime.moduleTitle}</span>
                         {entry.runtime.phase === 'active'
-                            ? <button type="button" onClick={() => end(entry)} aria-label={`提前结束${entry.name}的模块`}>提前结束</button>
+                            ? <button type="button" onClick={() => end(entry)} aria-label={t('auto_fa8b4eaa').split('{name}').join(String(entry.name))}>{t('auto_20e50a92')}</button>
                             : <small>解除提醒剩 {entry.runtime.afterglowTurns} 轮</small>}</div>
                 </li>)}</ul>
-                <p>成功回复一次算一轮。提前结束后，下次回复就会收到解除提示；正在生成的这一条可能仍受影响。</p>
+                <p>{t('auto_36a8f4a3')}</p>
             </div>}
         </section>
     </div>;

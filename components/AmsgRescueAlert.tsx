@@ -15,6 +15,7 @@ import {
   subscribeRescueAlert,
   type StoredRescueRecord,
 } from '../utils/amsgRescueAlert';
+import { useLanguage } from '../context/LanguageContext';
 
 /**
  * 主动消息 2.0「救援模式」安全警告（全局只挂一处，见 App.tsx）。
@@ -99,6 +100,7 @@ const statusText = (record: StoredRescueRecord): string => {
 };
 
 const TraceList: React.FC<{ record: StoredRescueRecord }> = ({ record }) => {
+  const { t } = useLanguage();
   const episode = record.report.episode;
   const rows: Array<[string, string]> = [];
   if (episode) rows.push(['首次发现', formatLocalTime(episode.firstSeenAt)]);
@@ -113,8 +115,8 @@ const TraceList: React.FC<{ record: StoredRescueRecord }> = ({ record }) => {
   }
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 space-y-1.5">
-      <p className="text-xs font-bold text-slate-500">Worker 留下的记录</p>
-      {!episode && <p className="text-[13px] leading-relaxed text-slate-700">没有拿到具体记录，可能已被删除，也可能 Worker 暂时读不到。</p>}
+      <p className="text-xs font-bold text-slate-500">{t('auto_d248f19a')}</p>
+      {!episode && <p className="text-[13px] leading-relaxed text-slate-700">{t('auto_0a4178b5')}</p>}
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px] leading-relaxed">
         {rows.map(([label, value]) => (
           <React.Fragment key={label}>
@@ -124,15 +126,14 @@ const TraceList: React.FC<{ record: StoredRescueRecord }> = ({ record }) => {
         ))}
       </dl>
       {record.cloudRecordMismatch && (
-        <p className="text-[13px] leading-relaxed text-amber-700">
-          Worker 这次报回的记录比这台设备之前保存的少，可能被人删改过，也可能只是暂时读不到。上面显示的是这台设备保存过的最完整的一份。
-        </p>
+        <p className="text-[13px] leading-relaxed text-amber-700">{t('auto_1dbb2a67')}</p>
       )}
     </div>
   );
 };
 
 export default function AmsgRescueAlert() {
+  const { t } = useLanguage();
   const snapshot = useRescueAlertSnapshot();
   const record = snapshot.record;
   const open = Boolean(record) && (snapshot.shouldAlert || snapshot.detailsRequested);
@@ -218,32 +219,29 @@ export default function AmsgRescueAlert() {
     >
       <div className="relative flex max-h-full w-full max-w-md min-h-0 flex-col overflow-hidden rounded-3xl bg-white text-slate-800 shadow-2xl">
         <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pt-6 pb-4 space-y-4">
-          <h2 id={titleId} className="text-lg font-bold text-red-700">救援模式安全警告</h2>
+          <h2 id={titleId} className="text-lg font-bold text-red-700">{t('auto_d698e485')}</h2>
           <p className="text-[15px] font-bold leading-relaxed text-red-600">{RESCUE_ALERT_HEADLINE}</p>
           {record.report.active && (
-            <p className="text-[14px] leading-relaxed text-slate-800">
-              救援模式现在仍开着。如果是你本人在救数据，救完记得在 Cloudflare 面板删掉 <code className="rounded bg-slate-100 px-1 text-[13px]">AMSG_RESCUE_TOKEN</code>。
+            <p className="text-[14px] leading-relaxed text-slate-800">{t('auto_f1876514')}{' '}<code className="rounded bg-slate-100 px-1 text-[13px]">AMSG_RESCUE_TOKEN</code>。
             </p>
           )}
           <TraceList record={record} />
           <div className="space-y-2">
-            <p className="text-sm font-bold text-slate-800">要做什么</p>
+            <p className="text-sm font-bold text-slate-800">{t('auto_5ca5055a')}</p>
             <ol className="list-decimal space-y-1.5 pl-5 text-[13px] leading-relaxed text-slate-700">
-              <li>到各 AI 服务商后台，把 API Key 全部作废并重新生成。</li>
-              <li>工具凭据（Notion、飞书、小红书 Cookie 等）同样去对应服务作废重建。</li>
-              <li>修改 Cloudflare 密码，并开启两步验证。</li>
-              <li>作废所有不认识的 Cloudflare API Token。</li>
-              <li>到 Cloudflare 的审计日志（Audit Logs）查是谁、什么时候改了 Worker。审计日志不能被删除，是唯一可信的记录。</li>
-              <li>如果救援模式还开着、而且不是你开的，到 Worker 设置里删掉 <code className="rounded bg-slate-100 px-1 text-[12px]">AMSG_RESCUE_TOKEN</code>。</li>
+              <li>{t('auto_dfa90a22')}</li>
+              <li>{t('auto_f15c457d')}</li>
+              <li>{t('auto_1079eb68')}</li>
+              <li>{t('auto_b7287f0b')}</li>
+              <li>{t('auto_5d28d74e')}</li>
+              <li>{t('auto_853fbfcd')}{' '}<code className="rounded bg-slate-100 px-1 text-[12px]">AMSG_RESCUE_TOKEN</code>。</li>
             </ol>
             <a
               href={AUDIT_LOG_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block text-[13px] font-bold text-red-700 underline underline-offset-2"
-            >
-              打开 Cloudflare 审计日志
-            </a>
+            >{t('auto_7eb39eb3')}</a>
           </div>
         </div>
         <div className="shrink-0 border-t border-slate-100 px-5 py-4">
@@ -253,7 +251,7 @@ export default function AmsgRescueAlert() {
             onClick={() => { if (!locked) acknowledgeRescueAlert(); }}
             className="w-full rounded-2xl bg-red-600 py-3 font-bold text-white transition-transform active:scale-95 disabled:bg-slate-200 disabled:text-slate-500 disabled:active:scale-100"
           >
-            {locked ? `请阅读（${Math.max(remaining, 1)}）` : '我已阅读并知晓'}
+            {locked ? t('auto_d3e4bf66').split('{p}').join(String(Math.max(remaining, 1))) : t('auto_8a0aa8a0')}
           </button>
         </div>
       </div>
@@ -267,20 +265,17 @@ export default function AmsgRescueAlert() {
  * 上面的弹窗（同样要读满 10 秒）。
  */
 export const AmsgRescueSettingsBanner: React.FC = () => {
+  const { t } = useLanguage();
   const snapshot = useRescueAlertSnapshot();
   if (!snapshot.due || !snapshot.record) return null;
   return (
     <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 space-y-2 [color-scheme:light]">
-      <p className="text-[13px] font-bold leading-relaxed text-red-700">
-        这台 Worker 已开启、或近 7 天内开启过救援模式。若非本人操作，数据可能已泄露，请立刻修改重要凭据。
-      </p>
+      <p className="text-[13px] font-bold leading-relaxed text-red-700">{t('auto_8a194240')}</p>
       <button
         type="button"
         onClick={() => requestRescueAlertDetails()}
         className="rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white active:scale-95 transition-transform"
-      >
-        查看详情
-      </button>
+      >{t('auto_faea8c1d')}</button>
     </div>
   );
 };

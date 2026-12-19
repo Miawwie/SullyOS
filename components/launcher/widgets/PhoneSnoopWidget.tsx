@@ -11,10 +11,12 @@ import { useWidgetCharacter } from '../widgetData';
 import { useOpenWidgetShortcut } from '../widgetData/social';
 import { PREVIEW_PHONE_CONTACTS, PREVIEW_PHONE_RECORDS, latestPhoneRecords, phoneRecordTypeLabel } from '../../../utils/launcherWidgetData/social';
 import { formatWidgetMessageTime } from '../../../utils/launcherWidgetData';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'phoneSnoop';
 
 const PhoneSnoopWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openShortcut = useOpenWidgetShortcut();
@@ -22,10 +24,10 @@ const PhoneSnoopWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 <WidgetAvatar char={null} className="w-10 h-10 text-base" />
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -38,7 +40,7 @@ const PhoneSnoopWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
         <WidgetCard kind={KIND} size={size} editing={editing}
             onClick={() => openShortcut({ appId: AppID.CheckPhone, characterId: char.id })}
             className="flex flex-col gap-1.5 p-3.5">
-            <WidgetAppHeader app={AppID.CheckPhone} title={`${char.name} 的手机`}
+            <WidgetAppHeader app={AppID.CheckPhone} title={t('auto_850c1cdb').split('{name}').join(String(char.name))}
                 right={wide && contacts > 0 ? <span className="sully-widget-meta shrink-0 text-[10px] font-semibold opacity-60 tabular-nums">通讯录 {contacts} 人</span> : undefined} />
             {records.length ? (
                 <span className="flex-1 min-h-0 flex flex-col justify-center">
@@ -60,7 +62,7 @@ const PhoneSnoopWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
                 </span>
             ) : (
                 <span className="flex-1 flex items-center">
-                    <WidgetPlaceholder>还没有翻过 TA 的手机</WidgetPlaceholder>
+                    <WidgetPlaceholder>{t('auto_9e98dc92')}</WidgetPlaceholder>
                 </span>
             )}
         </WidgetCard>

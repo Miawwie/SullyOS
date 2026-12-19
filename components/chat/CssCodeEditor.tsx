@@ -15,6 +15,7 @@ import {
 } from '../../utils/cssCodeSearch';
 import { useModalOpenMarker } from '../../utils/modalOpenMarker';
 import './CssCodeEditor.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type CssCodeEditorTone = 'light' | 'dark';
 
@@ -118,6 +119,7 @@ export function CssCodeExpandModal({
     initialSelection = null,
     validationErrors,
 }: CssCodeExpandModalProps) {
+  const { t } = useLanguage();
     const compact = useMemo(() => compactCssImages(value), [value]);
     const dialogRef = useRef<HTMLDialogElement>(null);
     const editorRef = useRef<HTMLTextAreaElement>(null);
@@ -295,7 +297,7 @@ export function CssCodeExpandModal({
             className="css-code-dialog"
             data-tone={tone}
             tabIndex={-1}
-            aria-label={`放大编辑 ${title}`}
+            aria-label={t('auto_ca12ddbc').split('{title}').join(String(title))}
             onKeyDown={handleDialogKeyDown}
             onClick={event => {
                 if (event.target === dialogRef.current) {
@@ -312,15 +314,15 @@ export function CssCodeExpandModal({
                 <header className="css-code-dialog-header">
                     <div className="css-code-dialog-heading">
                         <h2>{title}</h2>
-                        <small>{lineCount > 0 ? `共 ${lineCount} 行 · ${compact.text.length} 字` : '暂无代码'}</small>
+                        <small>{lineCount > 0 ? t('auto_c94a1d26').split('{lineCount}').join(String(lineCount)).split('{length}').join(String(compact.text.length)) : t('auto_617ab561')}</small>
                     </div>
                     <button type="button" className="css-code-dialog-close" onClick={handleClose}>
                         <Check size={16} weight="bold" aria-hidden="true" />
-                        <span>收起</span>
+                        <span>{t('auto_5d581564')}</span>
                     </button>
                 </header>
 
-                <div className="css-code-search-bar" role="search" aria-label={`搜索${title}`}>
+                <div className="css-code-search-bar" role="search" aria-label={t('auto_dd91ed38').split('{title}').join(String(title))}>
                     <div className="css-code-search-field">
                         <MagnifyingGlass size={15} aria-hidden="true" />
                         <input
@@ -329,8 +331,8 @@ export function CssCodeExpandModal({
                             value={query}
                             onChange={event => handleQueryChange(event.target.value)}
                             onKeyDown={handleSearchKeyDown}
-                            placeholder="搜索选择器、属性或关键词…"
-                            aria-label="搜索 CSS 代码"
+                            placeholder={t('auto_aeb384a0')}
+                            aria-label={t('auto_e62407a6')}
                             spellCheck={false}
                             autoComplete="off"
                             autoCorrect="off"
@@ -340,7 +342,7 @@ export function CssCodeExpandModal({
                             <button
                                 type="button"
                                 className="css-code-search-clear"
-                                aria-label="清空搜索"
+                                aria-label={t('auto_2a73ffdf')}
                                 onClick={() => {
                                     handleQueryChange('');
                                     searchInputRef.current?.focus({ preventScroll: true });
@@ -353,7 +355,7 @@ export function CssCodeExpandModal({
 
                     {query && (
                         <span className="css-code-search-count" data-empty={matches.length === 0 ? 'true' : undefined} role="status">
-                            {matches.length > 0 ? `${safeActiveIndex + 1} / ${matches.length}${truncated ? '+' : ''}` : '无匹配'}
+                            {matches.length > 0 ? `${safeActiveIndex + 1} / ${matches.length}${truncated ? '+' : ''}` : t('auto_cd8c79d5')}
                         </span>
                     )}
 
@@ -361,8 +363,8 @@ export function CssCodeExpandModal({
                         type="button"
                         className="css-code-search-nav"
                         disabled={matches.length === 0}
-                        aria-label="上一处匹配"
-                        title="上一处 (Shift+Enter)"
+                        aria-label={t('auto_97957c22')}
+                        title={t('auto_d944594d')}
                         onClick={() => stepMatch(-1, true)}
                     >
                         <CaretUp size={16} aria-hidden="true" />
@@ -371,8 +373,8 @@ export function CssCodeExpandModal({
                         type="button"
                         className="css-code-search-nav"
                         disabled={matches.length === 0}
-                        aria-label="下一处匹配"
-                        title="下一处 (Enter)"
+                        aria-label={t('auto_eebc3a2a')}
+                        title={t('auto_cfd18c34')}
                         onClick={() => stepMatch(1, true)}
                     >
                         <CaretDown size={16} aria-hidden="true" />
@@ -384,7 +386,7 @@ export function CssCodeExpandModal({
                         type="button"
                         className="css-code-match-strip"
                         onClick={() => jumpToIndex(safeActiveIndex, true)}
-                        title="点击定位并选中代码中的这一处"
+                        title={t('auto_f2a1b3a9')}
                     >
                         <span className="css-code-match-line">第 {activeSnippet.line} 行</span>
                         <span className="css-code-match-snippet">
@@ -392,14 +394,14 @@ export function CssCodeExpandModal({
                             <mark>{activeSnippet.hit}</mark>
                             {activeSnippet.after}
                         </span>
-                        <span className="css-code-match-jump">定位</span>
+                        <span className="css-code-match-jump">{t('auto_84476c81')}</span>
                     </button>
                 )}
 
                 <textarea
                     ref={editorRef}
                     className="css-code-dialog-textarea"
-                    aria-label={`全屏编辑 ${title}`}
+                    aria-label={t('auto_f9c3fae4').split('{title}').join(String(title))}
                     value={compact.text}
                     placeholder={placeholder}
                     disabled={disabled}
@@ -426,7 +428,7 @@ export function CssCodeExpandModal({
 
                 {showImageFooter && (
                     <footer className="css-code-dialog-footer">
-                        <p>图片已折叠为短名称显示；复制完整 CSS 时会包含图片。</p>
+                        <p>{t('auto_ff025663')}</p>
                         <div className="flex items-center gap-2">
                             {notice && <span role="status">{notice}</span>}
                             <button
@@ -435,14 +437,12 @@ export function CssCodeExpandModal({
                                 onClick={async () => {
                                     try {
                                         await navigator.clipboard.writeText(await portableCssImages(value));
-                                        setNotice('已复制完整 CSS');
+                                        setNotice(t('auto_cae318ea'));
                                     } catch {
-                                        setNotice('复制失败，请重试');
+                                        setNotice(t('auto_3dc0a8d9'));
                                     }
                                 }}
-                            >
-                                复制完整 CSS（含图片）
-                            </button>
+                            >{t('auto_b92682f4')}</button>
                         </div>
                     </footer>
                 )}
@@ -468,6 +468,7 @@ export default function CssCodeEditor({
     validationErrors,
     ...props
 }: CssCodeEditorProps) {
+  const { t } = useLanguage();
     const compact = useMemo(() => compactCssImages(value), [value]);
     const lineCount = useMemo(() => countCssLines(compact.text), [compact.text]);
     const [notice, setNotice] = useState('');
@@ -501,21 +502,21 @@ export default function CssCodeEditor({
                         type="button"
                         className="css-code-toolbar-btn"
                         disabled={props.disabled}
-                        aria-label={`搜索${modalTitle}`}
+                        aria-label={t('auto_30a7573c').split('{modalTitle}').join(String(modalTitle))}
                         onClick={event => openExpanded(true, event.currentTarget)}
                     >
                         <MagnifyingGlass size={14} aria-hidden="true" />
-                        <span>搜索</span>
+                        <span>{t('auto_f0409080')}</span>
                     </button>
                     <button
                         type="button"
                         className="css-code-toolbar-btn"
                         disabled={props.disabled}
-                        aria-label={`放大编辑${modalTitle}`}
+                        aria-label={t('auto_dde745c7').split('{modalTitle}').join(String(modalTitle))}
                         onClick={event => openExpanded(false, event.currentTarget)}
                     >
                         <ArrowsOutSimple size={14} aria-hidden="true" />
-                        <span>放大</span>
+                        <span>{t('auto_d7f48a05')}</span>
                     </button>
                 </div>
             </div>
@@ -536,21 +537,19 @@ export default function CssCodeEditor({
 
             {(compact.count > 0 || value.includes('blobref:')) && (
                 <div className="css-code-image-bar">
-                    <p>图片使用短名称显示；复制完整 CSS 时会包含图片。</p>
+                    <p>{t('auto_5debac0f')}</p>
                     <button
                         type="button"
                         disabled={props.disabled}
                         onClick={async () => {
                             try {
                                 await navigator.clipboard.writeText(await portableCssImages(value));
-                                setNotice('已复制完整 CSS');
+                                setNotice(t('auto_cae318ea'));
                             } catch {
-                                setNotice('复制失败，请重试');
+                                setNotice(t('auto_3dc0a8d9'));
                             }
                         }}
-                    >
-                        复制完整 CSS（含图片）
-                    </button>
+                    >{t('auto_b92682f4')}</button>
                     {notice && <p role="status">{notice}</p>}
                 </div>
             )}

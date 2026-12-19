@@ -1,6 +1,7 @@
 import React from 'react';
 import type {Motion, Task} from '../../utils/desktopPet/state';
 import {TideSnackSvg} from './TideSnackSvg';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type EffectKind =
     | 'none'
@@ -50,6 +51,7 @@ export const PetEffectOverlay: React.FC<{
     snackIndex?: number | null;
     activeTask?: Task | null;
 }> = ({motion = 'idle', snackIndex = null, activeTask = null}) => {
+  const { t } = useLanguage();
     const effect = snackIndex !== null && snackIndex !== undefined ? 'hearts' : effectForMotion(motion);
     return (
         <span className="pet-fx-layer" aria-hidden="true">
@@ -141,7 +143,7 @@ export const PetEffectOverlay: React.FC<{
                 </span>
             )}
             {activeTask && (
-                <span className="pet-fx-task-badge" title="差事进行中">
+                <span className="pet-fx-task-badge" title={t('auto_fad9cecf')}>
                     {activeTask === 'work' && (
                         <svg viewBox="0 0 24 24" width="18" height="18">
                             <circle cx="12" cy="12" r="10" fill="#ffd966" stroke="#fff" strokeWidth="2"/>

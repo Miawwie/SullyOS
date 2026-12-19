@@ -5,8 +5,10 @@ import { SARDialogueCast } from './SARNpcArt';
 import { SARDialogueBackdrop } from './SARDialogueBackdrop';
 import { SARDialogueMeta } from './SARDialogueMeta';
 import './sar-familiarity-dialog.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function SARUpdateDialogue({ notice, onComplete }: { notice: SARUpdateNotice; onComplete: () => void }) {
+  const { t } = useLanguage();
     const [index, setIndex] = useState(0);
     const dialog = useRef<HTMLDialogElement>(null), complete = useRef(false);
     // Long author notes use consecutive pages with the same expression, like daily dialogue.
@@ -23,7 +25,7 @@ export function SARUpdateDialogue({ notice, onComplete }: { notice: SARUpdateNot
     };
     const offset = line.emphasis ? line.text.indexOf(line.emphasis) : -1;
     const text = offset < 0 ? line.text : <>{line.text.slice(0, offset)}<strong>{line.emphasis}</strong>{line.text.slice(offset + line.emphasis!.length)}</>;
-    return createPortal(<dialog ref={dialog} className="srf-dialog srf-caian" aria-label="凯恩的优化通知" data-sar-update={notice}
+    return createPortal(<dialog ref={dialog} className="srf-dialog srf-caian" aria-label={t('auto_9e3dc50c')} data-sar-update={notice}
         style={{ margin: 0, border: 0, width: '100%', maxWidth: 'none', height: '100%', maxHeight: 'none', boxSizing: 'border-box' }}
         onCancel={event => event.preventDefault()} onKeyDown={event => {
             if (event.key === 'ArrowRight') { event.preventDefault(); if (!event.repeat) next(); }
@@ -33,9 +35,9 @@ export function SARUpdateDialogue({ notice, onComplete }: { notice: SARUpdateNot
             <div className="srf-stage"><SARDialogueCast speaker="caian" expression={line.expression}/></div>
             <div className="srf-script">
                 <SARDialogueMeta npc="caian" speaker="凯恩"/>
-                <button autoFocus type="button" className="srf-bubble" aria-label="继续对话" onClick={next}>
+                <button autoFocus type="button" className="srf-bubble" aria-label={t('auto_88af8083')} onClick={next}>
                     <span className="srf-line">{line.quoted ? <em>{text}</em> : text}</span>
-                    <span className="srf-next">点击继续</span>
+                    <span className="srf-next">{t('auto_49ed92fc')}</span>
                 </button>
             </div>
         </div>

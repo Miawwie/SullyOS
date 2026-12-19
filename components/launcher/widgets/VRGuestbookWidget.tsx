@@ -7,11 +7,13 @@ import { useOS } from '../../../context/OSContext';
 import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useVRGuestbook } from '../widgetData/extra';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'vrGuestbook';
 const DIVIDER = { borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' };
 
 const VRGuestbookWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const accent = useWidgetAccent(AppID.VRWorld);
     const wide = size.w >= 4;
@@ -19,7 +21,7 @@ const VRGuestbookWidget: React.FC<LauncherWidgetProps> = ({ size, editing, stati
 
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={() => openApp(AppID.VRWorld)} className="flex flex-col gap-1 p-3.5">
-            <WidgetAppHeader app={AppID.VRWorld} title="留言簿" />
+            <WidgetAppHeader app={AppID.VRWorld} title={t('auto_ca5d6366')} />
             {entries?.length ? (
                 <span className="flex-1 min-h-0 flex flex-col">
                     {entries.map((entry, index) => (
@@ -41,7 +43,7 @@ const VRGuestbookWidget: React.FC<LauncherWidgetProps> = ({ size, editing, stati
                         </span>
                     ))}
                 </span>
-            ) : entries ? <WidgetPlaceholder className="!text-[12px]">留言簿还空着</WidgetPlaceholder> : null}
+            ) : entries ? <WidgetPlaceholder className="!text-[12px]">{t('auto_9abc6b0e')}</WidgetPlaceholder> : null}
         </WidgetCard>
     );
 };

@@ -11,6 +11,7 @@ import {
 } from '../../utils/cloudGen/hint';
 import { trackCloudGenHint } from '../../utils/cloudGen/analytics';
 import type { ActiveMsg2PushStatus } from '../../utils/activeMsgClient';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 这台设备此刻收得到通知没有：和 2.0 设置「通知设置」读的是同一份本机推送状态。
@@ -25,6 +26,7 @@ export const cloudGenSheetCopy = (willNotify: boolean): string =>
 
 // 「云端生成」小条点开后的说明页。PhoneShell 上只挂这一份，日程小条和人格模拟、梦境的胶囊都打开它。
 const CloudGenSheet: React.FC = () => {
+  const { t } = useLanguage();
     const [req, setReq] = useState<CloudGenSheetRequest | null>(getCloudGenSheet);
     // null = 还没查完：先按「回到应用就能看到」说，查明收得到再改口，免得许下送不到的通知。
     const [pushOk, setPushOk] = useState<boolean | null>(null);
@@ -49,27 +51,23 @@ const CloudGenSheet: React.FC = () => {
     return (
         <Modal
             isOpen
-            title={`云端生成 · ${feature}`}
+            title={t('auto_1372b5e5').split('{feature}').join(String(feature))}
             onClose={closeCloudGenSheet}
             footer={<>
                 <button
                     type="button"
                     onClick={() => { setCloudGenHintOff(req.purpose, true); trackCloudGenHint(req.purpose, 'mute'); closeCloudGenSheet(); }}
                     className="flex-1 py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl active:scale-95 transition-transform"
-                >
-                    本功能不再提醒
-                </button>
+                >{t('auto_e06728a1')}</button>
                 <button
                     type="button"
                     onClick={closeCloudGenSheet}
                     className="flex-1 py-3 bg-slate-800 text-white font-bold rounded-2xl active:scale-95 transition-transform"
-                >
-                    知道了
-                </button>
+                >{t('auto_cb63c62e')}</button>
             </>}
         >
             <p className="text-sm leading-relaxed text-slate-700">{cloudGenSheetCopy(req.notify && pushOk === true)}</p>
-            <p className="mt-3 text-xs leading-relaxed text-slate-400">不再提醒后，可以在「主动消息 2.0 → 功能总览 → 云端生成」里恢复。</p>
+            <p className="mt-3 text-xs leading-relaxed text-slate-400">{t('auto_22014a61')}</p>
         </Modal>
     );
 };

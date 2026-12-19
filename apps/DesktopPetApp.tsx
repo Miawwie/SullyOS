@@ -55,6 +55,7 @@ import {PetJournal} from '../components/desktopPet/PetJournal';
 import '../components/desktopPet/petTide.css';
 import '../components/desktopPet/tideChapters.css';
 import '../components/desktopPet/tideCare.css';
+import { useLanguage } from '../context/LanguageContext';
 
 const VoiceWorkshop=lazy(()=>import('../components/desktopPet/VoiceWorkshop'));
 const StickerWorkshop=lazy(()=>import('../components/character/StickerWorkshop'));
@@ -102,6 +103,7 @@ const STAGE_TRICKS: ReadonlyArray<{id: Motion; label: string}> = [
 const SIZES = [['sm','迷你'], ['md','标准'], ['lg','大号']] as const;
 
 function PetSizeControl({px, save}: {px:number; save:(value:number)=>void}) {
+  const { t } = useLanguage();
     // Drag feedback stays in this small control. Only the final value reaches storage.
     const [draft,setDraft]=useState<number>();
     const value=draft ?? px;
@@ -124,10 +126,10 @@ function PetSizeControl({px, save}: {px:number; save:(value:number)=>void}) {
         window.clearTimeout(timer.current);
         if(!drag.current)timer.current=window.setTimeout(commit,240);
     }
-    return <section className="pet-size-control" aria-label="桌宠大小">
-        <div>桌宠大小<output>{value} <small>px</small></output></div>
+    return <section className="pet-size-control" aria-label={t('auto_18868506')}>
+        <div>{t('auto_18868506')}<output>{value} <small>px</small></output></div>
         <input type="range" min={MIN_PET_SCALE} max={MAX_PET_SCALE} step={1} value={value}
-            aria-label="桌宠无级大小" aria-valuetext={value+' 像素'}
+            aria-label={t('auto_02e427f6')} aria-valuetext={value+' 像素'}
             style={{'--amount':(value-MIN_PET_SCALE)*100/(MAX_PET_SCALE-MIN_PET_SCALE)+'%'} as React.CSSProperties}
             onPointerDown={e=>{drag.current=true;e.currentTarget.setPointerCapture(e.pointerId);}}
             onChange={e=>preview(e.target.valueAsNumber)}
@@ -151,6 +153,7 @@ const THEMES: ReadonlyArray<{id: PetTheme; label: string}> = [
 ];
 
 export default function DesktopPetApp() {
+  const { t } = useLanguage();
     const os = useOS();
     const {state, error} = usePets();
     const [page, setPage] = useState<Page>('stage');
@@ -177,7 +180,7 @@ export default function DesktopPetApp() {
         if(id!==state?.primaryId)clearStageMotion();
         if(id!==state?.primaryId)void changePets(s=>{
             if(s.active.includes(id))s.primaryId=id;
-        }).catch(()=>os.addToast('未能切换主宠，请重试','error'));
+        }).catch(()=>os.addToast(t('auto_cf17f0e6'),'error'));
     }
     function navigate(next:Page){
         setStageMenu('');
@@ -190,7 +193,7 @@ export default function DesktopPetApp() {
     const [voiceId,setVoiceId]=useState('');
     const voiceChar=characters.find(c=>c.id===voiceId);
     const openVoice=(id:string)=>{setVoiceId(id);petEvent('语料工坊');};
-    const workshop=voiceChar && state && <Suspense fallback={<p>正在打开语料工坊…</p>}>
+    const workshop=voiceChar && state && <Suspense fallback={<p>{t('auto_9c162a71')}</p>}>
         <VoiceWorkshop key={voiceChar.id} state={state} char={voiceChar} close={()=>setVoiceId('')}/>
     </Suspense>;
     const [busy, setBusy] = useState(false);
@@ -287,13 +290,13 @@ export default function DesktopPetApp() {
         return (
             <main className="pet-home" data-pet-theme="sakura" data-tide="day">
                 <header className="pet-header">
-                    <button type="button" onClick={os.closeApp} aria-label="返回桌面">
+                    <button type="button" onClick={os.closeApp} aria-label={t('auto_ad79e5c2')}>
                         <ArrowLeft size={20}/>
                     </button>
-                    <h1>随行桌宠</h1>
+                    <h1>{t('auto_835bea54')}</h1>
                 </header>
                 <div className="pet-scroll">
-                    <p className="pet-empty-box">{error || '正在打开随行桌宠…'}</p>
+                    <p className="pet-empty-box">{error || t('auto_03355832')}</p>
                 </div>
             </main>
         );
@@ -328,7 +331,7 @@ export default function DesktopPetApp() {
             if(changed)petEvent(released?'收回桌宠':'启用');
         }catch(error){
             if(error!==stale)petEvent('阵容写入失败');
-            os.addToast(error===stale?changedRoster:'未能保存桌宠显示状态，请重试','error');
+            os.addToast(error===stale?changedRoster:t('auto_909ab56f'),'error');
         }
     }
     const onStage=(c:CharacterProfile)=>stagePet(performer?.chibiStudio?.vectorPet && performer.id===c.id ? performer : c,state);
@@ -343,7 +346,7 @@ export default function DesktopPetApp() {
             clearStageMotion();
         }catch{
             petEvent('形象切换写入失败');
-            os.addToast('未能保存桌宠形象选择，请重试','error');
+            os.addToast(t('auto_a1fe6500'),'error');
         }finally{setSwitchingLook(false);}
     }
     const readOnly=!!char&&!state.active.includes(char.id);
@@ -377,7 +380,7 @@ export default function DesktopPetApp() {
                 if(entry.lines[0].text!==text)entry.lines.push({charId:c.id,charName:c.name,text});
             });
         } catch {
-            os.addToast('这段见闻没能保存，原手记已保留', 'info');
+            os.addToast(t('auto_009e76e2'), 'info');
         } finally {
             setBusy(false);
         }
@@ -430,22 +433,22 @@ export default function DesktopPetApp() {
             petEvent('出勤');
         }catch(error){
             if(error!==stale)petEvent('阵容写入失败');
-            os.addToast(error===stale?changedRoster:'未能保存出勤阵容，请重试','error');
+            os.addToast(error===stale?changedRoster:t('auto_35c4f4fe'),'error');
         }
     }
 
     return (
         <>{workshop}<main className="pet-home" data-pet-theme={theme} data-tide={state.tide || 'day'} data-section={page}>
             <header className="pet-header">
-                <button type="button" onClick={os.closeApp} aria-label="返回桌面"><CaretLeft size={23} weight="bold"/></button>
+                <button type="button" onClick={os.closeApp} aria-label={t('auto_ad79e5c2')}><CaretLeft size={23} weight="bold"/></button>
                 <h1>{(page==='care'||page==='travel'||page==='journal')&&(page==='care'?cared:char)?
                     <PetCompanionPicker section={page} state={state} primary={primary} active={active}
                         resting={resting} pet={page==='care'?cared:char} all={page==='journal'&&allNotes}
-                        select={switchPartner}/>: '随行桌宠'}</h1>
-                <span className="pet-tide-coins" aria-label={`团子币 ${state.coins}`}>
+                        select={switchPartner}/>: t('auto_835bea54')}</h1>
+                <span className="pet-tide-coins" aria-label={t('auto_1cb47d62').split('{coins}').join(String(state.coins))}>
                     <DangoCoinSvg size={22}/>{state.coins}
                 </span>
-                <button type="button" aria-label="更多" aria-haspopup="dialog" aria-expanded={!!more}
+                <button type="button" aria-label={t('auto_9b0c6c78')} aria-haspopup="dialog" aria-expanded={!!more}
                     onClick={()=>{setStageMenu('');setMore('menu')}}><DotsThree size={30} weight="bold"/></button>
             </header>
 
@@ -453,7 +456,7 @@ export default function DesktopPetApp() {
                 {page !== 'stage' && <TideChapter section={page}/>}
                 {page === 'stage' && (
                     <>
-                        <section className="pet-tide-scene" aria-label="桌宠互动舞台">
+                        <section className="pet-tide-scene" aria-label={t('auto_80e11e7e')}>
                             <TideArt photo={photo} lights={state.glints!==false}/>
                             {showcaseList.length ? (
                                 <div className="pet-tide-actors" data-count={showcaseList.length} style={{'--stage-size':scalePx} as React.CSSProperties}>
@@ -469,7 +472,7 @@ export default function DesktopPetApp() {
                                                 className={'pet-tide-actor' + (focused ? ' is-focused' : '')}
                                                 aria-label={member.name+'的舞台动作'}
                                                 aria-expanded={focused && stageMenu===member.id}
-                                                title="轻触互动，长按选择舞台动作"
+                                                title={t('auto_6d42ada9')}
                                                 onContextMenu={e=>e.preventDefault()}
                                                 onClick={e=>{
                                                     if(e.detail===0){choose(member.id);setStageMenu(stageMenu===member.id?'':member.id);}
@@ -514,24 +517,24 @@ export default function DesktopPetApp() {
                                         );
                                     })}
                                 </div>
-                            ) : <p className="pet-tide-empty">点下方空位，邀请自己或伙伴出勤。</p>}
+                            ) : <p className="pet-tide-empty">{t('auto_599513f7')}</p>}
                             <TideWave/>
                         </section>
-                        <section className="pet-tide-panel" aria-label="出勤阵容">
+                        <section className="pet-tide-panel" aria-label={t('auto_65392b19')}>
                             {char ? <>
                                 <TideName name={isSelfPet(char.id)&&char.name!=='自己'?char.name+' · 自己':char.name} expanded={stageMenu===char.id}
                                     click={()=>setStageMenu(stageMenu===char.id?'':char.id)}/>
-                                {stageMenu===char.id && <div className="pet-tide-tricks" role="group" aria-label="舞台动作试玩">
+                                {stageMenu===char.id && <div className="pet-tide-tricks" role="group" aria-label={t('auto_7cecb83e')}>
                                     {STAGE_TRICKS.map(trick=><button key={trick.id} type="button"
-                                        onClick={()=>triggerStageMotion(char.id,trick.id)}>{isSelfPet(char.id)&&trick.id==='observe'?'张望':trick.label}</button>)}
+                                        onClick={()=>triggerStageMotion(char.id,trick.id)}>{isSelfPet(char.id)&&trick.id==='observe'?t('auto_c8671754'):trick.label}</button>)}
                                 </div>}
                                 <div className="pet-tide-tools">
-                                    <button type="button" onClick={()=>setOutfitOpen(true)}><TideIcon name="outfit"/>挑穿搭</button>
-                                    <button type="button" aria-label="造型室" onClick={()=>setStudio(char.id)}><TideIcon name="studio"/>造型室</button>
-                                    <button type="button" onClick={()=>setMore('stickers')} aria-haspopup="dialog"><TideIcon name="stickers"/>表情工坊</button>
-                                    <button type="button" disabled={!!voiceChar} onClick={()=>openVoice(char.id)}><TideIcon name="voice"/>语料工坊</button>
+                                    <button type="button" onClick={()=>setOutfitOpen(true)}><TideIcon name="outfit"/>{t('auto_b3928114')}</button>
+                                    <button type="button" aria-label={t('auto_a82bd5fd')} onClick={()=>setStudio(char.id)}><TideIcon name="studio"/>{t('auto_a82bd5fd')}</button>
+                                    <button type="button" onClick={()=>setMore('stickers')} aria-haspopup="dialog"><TideIcon name="stickers"/>{t('auto_2da3d428')}</button>
+                                    <button type="button" disabled={!!voiceChar} onClick={()=>openVoice(char.id)}><TideIcon name="voice"/>{t('auto_fa47aa09')}</button>
                                 </div>
-                            </> : <button className="pet-tide-create" type="button" onClick={()=>os.openApp(AppID.Character)}>前往神经链接</button>}
+                            </> : <button className="pet-tide-create" type="button" onClick={()=>os.openApp(AppID.Character)}>{t('auto_ad02c1f3')}</button>}
                             <div className="pet-tide-line"/>
                             <div className="pet-tide-lineup">
                                 <div className="pet-tide-slots">
@@ -601,7 +604,7 @@ export default function DesktopPetApp() {
 
                             <section className="tide-care-food">
                                 <fieldset>
-                                    <legend className="tide-care-title">点心铺 <small>点按投喂</small></legend>
+                                    <legend className="tide-care-title">{t('auto_386f94d8')}{' '}<small>{t('auto_518bde27')}</small></legend>
                                     <div className="pet-snacks">
                                         {snacks.map((s, i) => (
                                             <button
@@ -626,25 +629,25 @@ export default function DesktopPetApp() {
                                                     <TideSnackSvg index={i}/>
                                                 </span>
                                                 <b>{s.name}</b>
-                                                <small>{s.cost ? `${s.cost} 团子币` : '免费'}</small>
+                                                <small>{s.cost ? t('auto_e29f153c').split('{cost}').join(String(s.cost)) : t('auto_aa571eee')}</small>
                                             </button>
                                         ))}
                                     </div>
                                 </fieldset>
                             </section>
 
-                            <section className="tide-care-outing" ref={outing} tabIndex={-1} aria-label="出门做点事">
-                                <h2 className="tide-care-title">出门做点事</h2>
+                            <section className="tide-care-outing" ref={outing} tabIndex={-1} aria-label={t('auto_e402904d')}>
+                                <h2 className="tide-care-title">{t('auto_e402904d')}</h2>
                                 <PetRaising key={cared.id} section="outing" state={state} char={cared} chapter startWithTravel={openPacking} onSetSail={setDeparture}/>
                             </section>
-                            <section className="tide-care-growth"><h2 className="tide-care-title">成长</h2><PetRaising section="growth" state={state} char={cared}/></section>
+                            <section className="tide-care-growth"><h2 className="tide-care-title">{t('auto_44a2504b')}</h2><PetRaising section="growth" state={state} char={cared}/></section>
                         </>
                     ) : (
                         <TideBlank section="care" canInvite={!!characters.length} onGo={()=>openPickerForSlot(0)}/>
                     ))}
 
                 {page==='travel' && (char && state.pets[char.id] ? (
-                    <Suspense fallback={<p>正在翻开旅行册…</p>}>
+                    <Suspense fallback={<p>{t('auto_f3daee54')}</p>}>
                         <TravelAlbum key={char.id+welcome} initialCard={welcome} readOnly={readOnly} state={state} char={char}
                             onPack={!readOnly && char.id===cared?.id && (!pet?.outing || pet.outing.kind==='travel') && !pet?.task
                                 ? ()=>{setOpenPacking(true);navigate('care');}
@@ -661,7 +664,7 @@ export default function DesktopPetApp() {
                 {page === 'settings' && <PetSettings state={state} change={change}/>}
             </div>
 
-            <nav aria-label="随行桌宠分区">
+            <nav aria-label={t('auto_e2d4fd49')}>
                 {tabs.map(([id, label]) => (
                     <button
                         type="button"
@@ -675,59 +678,55 @@ export default function DesktopPetApp() {
                 ))}
             </nav>
 
-            {more==='stickers' && char && <TideSheet label="表情工坊" className="pet-sticker-sheet" close={closeMore}>
+            {more==='stickers' && char && <TideSheet label={t('auto_2da3d428')} className="pet-sticker-sheet" close={closeMore}>
                 <div className="pet-tide-sheet-head">
-                    <h2>表情工坊</h2>
-                    <button aria-label="关闭表情工坊" type="button" onClick={closeMore}><X size={19}/></button>
+                    <h2>{t('auto_2da3d428')}</h2>
+                    <button aria-label={t('auto_7a701006')} type="button" onClick={closeMore}><X size={19}/></button>
                 </div>
                 {char.chibiStudio?.vectorPet?.project
-                    ? <Suspense fallback={<p role="status">正在准备表情…</p>}>
+                    ? <Suspense fallback={<p role="status">{t('auto_2cba26ca')}</p>}>
                         <StickerWorkshop key={char.id} char={char} paper standalone openStudio={()=>{closeMore();setStudio(char.id);}}/>
                     </Suspense>
                     : <div className="pet-sticker-start">
                         <p>先为{char.name}保存造型就能导出透明立绘。制作动态表情请选择分片素体 01 或 02。</p>
-                        <button type="button" onClick={()=>{closeMore();setStudio(char.id);}}>去造型室</button>
+                        <button type="button" onClick={()=>{closeMore();setStudio(char.id);}}>{t('auto_6fa193db')}</button>
                     </div>}
             </TideSheet>}
             {more && more!=='stickers' && <TideSheet close={closeMore}>
                 {more==='background' ? <PetBackdropEditor initial={photo} save={savePetBackdrop} close={()=>setMore('menu')}/> : <>
                     <div className="pet-tide-sheet-head">
-                        <h2>桌宠与舞台</h2>
-                        <button aria-label="关闭更多" type="button" onClick={closeMore}><X size={19}/></button>
+                        <h2>{t('auto_36fb038f')}</h2>
+                        <button aria-label={t('auto_e703df69')} type="button" onClick={closeMore}><X size={19}/></button>
                     </div>
                     {char?.chibiStudio?.vectorPet?.project && <>
-                        <div className="pet-tide-row">桌宠形象<span><b>{char.name}</b></span></div>
-                        <div className="pet-tide-segments" role="group" aria-label="桌宠形象">
+                        <div className="pet-tide-row">{t('auto_922b706a')}<span><b>{char.name}</b></span></div>
+                        <div className="pet-tide-segments" role="group" aria-label={t('auto_922b706a')}>
                             <button type="button" data-on={still} aria-pressed={still} disabled={switchingLook}
-                                onClick={()=>void switchLook(char.id,true)}>{isSelfPet(char.id)?'我的头像':petImage(char)===char.avatar?'角色头像':'手办形象'}</button>
+                                onClick={()=>void switchLook(char.id,true)}>{isSelfPet(char.id)?t('auto_d923295e'):petImage(char)===char.avatar?t('auto_9b7423ef'):t('auto_f900df07')}</button>
                             <button type="button" data-on={!still} aria-pressed={!still} disabled={switchingLook}
-                                onClick={()=>void switchLook(char.id,false)}>动态造型</button>
+                                onClick={()=>void switchLook(char.id,false)}>{t('auto_a33ba4be')}</button>
                         </div>
-                        <p className="pet-look-hint">只切换桌宠显示。造型室和表情工坊仍使用动态造型。</p>
+                        <p className="pet-look-hint">{t('auto_40c6a0fc')}</p>
                     </>}
-                    <div className="pet-tide-segments" role="group" aria-label="星汐舞台">
+                    <div className="pet-tide-segments" role="group" aria-label={t('auto_4070480e')}>
                         {(['day','night'] as const).map(t=><button type="button" key={t} data-on={(state.tide||'day')===t}
                             aria-current={(state.tide||'day')===t?'true':undefined} onClick={()=>change(s=>{s.tide=t})}>
                             {t==='day'?<><Sun size={18} weight="fill"/>亮版</>:<><MoonStars size={18} weight="fill"/>暗版</>}
                         </button>)}
                     </div>
-                    <label className="pet-tide-row">光点<input type="checkbox" checked={state.glints!==false}
+                    <label className="pet-tide-row">{t('auto_41b17eac')}<input type="checkbox" checked={state.glints!==false}
                         className="pet-switch" onChange={()=>change(s=>{s.glints=s.glints===false})}/></label>
-                    <button className="pet-tide-row" type="button" onClick={()=>setMore('background')}>
-                        更换背景<span>{photo?'自定义':'默认'}<CaretRight/></span>
+                    <button className="pet-tide-row" type="button" onClick={()=>setMore('background')}>{t('auto_936c644b')}<span>{photo?t('auto_c493338e'):t('auto_c8d09cf9')}<CaretRight/></span>
                     </button>
-                    <div className="pet-tide-row">悬浮桌宠主题色
-                        <div className="pet-theme-dots" role="group" aria-label="悬浮桌宠主题色">
+                    <div className="pet-tide-row">{t('auto_f3db7777')}<div className="pet-theme-dots" role="group" aria-label={t('auto_f3db7777')}>
                             {THEMES.map(t=><button key={t.id} type="button" className={'pet-theme-dot '+t.id} aria-label={t.label}
                                 title={t.label} aria-pressed={theme===t.id} onClick={()=>change(s=>{s.theme=t.id})}/>)}
                         </div>
                     </div>
-                    <button className="pet-roster-btn pet-tide-row" type="button" onClick={()=>openPickerForSlot(null)}>
-                        选择伙伴<span>{active.length} / 3 <CaretRight/></span>
+                    <button className="pet-roster-btn pet-tide-row" type="button" onClick={()=>openPickerForSlot(null)}>{t('auto_8dba8cbb')}<span>{active.length} / 3 <CaretRight/></span>
                     </button>
                     {char && active.includes(char) && (
-                        <button className="pet-tide-row" type="button" onClick={()=>openPickerForSlot(active.indexOf(char))}>
-                            换伙伴或休息<span><b>{char.name}</b><CaretRight/></span>
+                        <button className="pet-tide-row" type="button" onClick={()=>openPickerForSlot(active.indexOf(char))}>{t('auto_34b952b6')}<span><b>{char.name}</b><CaretRight/></span>
                         </button>
                     )}
                     <PetSizeControl px={scalePx} save={value=>change(s=>setPetScalePx(s,value))}/>

@@ -8,6 +8,7 @@ import { OfflineRecapEvent } from '../../types';
 import { getElapsedDescription } from '../../utils/lifeSimOfflineSim';
 import { WarningCircle } from '@phosphor-icons/react';
 import { EventIcon, NPCAvatar } from '../../utils/styledIcons';
+import { useLanguage } from '../../context/LanguageContext';
 
 const OfflineRecapOverlay: React.FC<{
     recap: OfflineRecapEvent[];
@@ -15,6 +16,7 @@ const OfflineRecapOverlay: React.FC<{
     currentChaos: number;
     onDismiss: () => void;
 }> = ({ recap, elapsedMs, currentChaos, onDismiss }) => {
+  const { t } = useLanguage();
     const elapsedDesc = getElapsedDescription(elapsedMs);
 
     // 统计
@@ -27,15 +29,15 @@ const OfflineRecapOverlay: React.FC<{
             <div className="bg-gray-900 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl border border-white/10 max-h-[85vh] flex flex-col">
                 {/* 报头 */}
                 <div className="bg-gradient-to-b from-indigo-900 to-purple-950 px-5 pt-6 pb-4 text-center flex-shrink-0">
-                    <p className="text-purple-300/60 text-[10px] tracking-widest mb-1">都市快报 · 号外</p>
-                    <p className="text-purple-100 text-xl font-bold">你不在的时候...</p>
+                    <p className="text-purple-300/60 text-[10px] tracking-widest mb-1">{t('auto_05016e33')}</p>
+                    <p className="text-purple-100 text-xl font-bold">{t('auto_63d1a788')}</p>
                     <p className="text-purple-300/70 text-xs mt-1">{elapsedDesc}过去了</p>
                 </div>
 
                 {/* 事件列表 */}
                 <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
                     {recap.length === 0 ? (
-                        <p className="text-white/40 text-center text-sm py-6">风平浪静，什么都没发生。</p>
+                        <p className="text-white/40 text-center text-sm py-6">{t('auto_63950809')}</p>
                     ) : recap.slice(0, 20).map((ev, i) => {
                         return (
                             <div key={i} className="bg-white/5 rounded-xl p-3 border border-white/10">
@@ -67,30 +69,29 @@ const OfflineRecapOverlay: React.FC<{
                         {fightCount > 0 && (
                             <div>
                                 <p className="text-red-400 text-lg font-bold">{fightCount}</p>
-                                <p className="text-white/40 text-[9px]">场冲突</p>
+                                <p className="text-white/40 text-[9px]">{t('auto_33b8a5a1')}</p>
                             </div>
                         )}
                         {romanceCount > 0 && (
                             <div>
                                 <p className="text-pink-400 text-lg font-bold">{romanceCount}</p>
-                                <p className="text-white/40 text-[9px]">段恋情</p>
+                                <p className="text-white/40 text-[9px]">{t('auto_e79cb862')}</p>
                             </div>
                         )}
                         <div>
                             <p className={`text-lg font-bold ${totalChaosChange > 0 ? 'text-red-400' : 'text-green-400'}`}>
                                 {totalChaosChange > 0 ? '+' : ''}{totalChaosChange}
                             </p>
-                            <p className="text-white/40 text-[9px]">混乱度变化</p>
+                            <p className="text-white/40 text-[9px]">{t('auto_fd0575c3')}</p>
                         </div>
                         <div>
                             <p className="text-amber-400 text-lg font-bold">{currentChaos}</p>
-                            <p className="text-white/40 text-[9px]">当前混乱</p>
+                            <p className="text-white/40 text-[9px]">{t('auto_ba86b1cd')}</p>
                         </div>
                     </div>
                     <button onClick={onDismiss}
                         className="w-full py-3 rounded-2xl bg-purple-600 text-white font-bold text-sm active:bg-purple-700">
-                        <WarningCircle size={16} weight="bold" className="inline-block mr-1" /> 进入Drama现场
-                    </button>
+                        <WarningCircle size={16} weight="bold" className="inline-block mr-1" />{' '}{t('auto_130fb84d')}</button>
                 </div>
             </div>
         </div>

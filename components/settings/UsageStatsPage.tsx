@@ -11,6 +11,7 @@ import { readCachedUsageStats, readFeatureCounts, refreshUsageStats, summarizeUs
 import { buildUsageRanking } from '../../utils/usageRanking';
 import StorageUsagePanel from './StorageUsagePanel';
 import UsageLoading from './UsageLoading';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type UsageTab = 'stats' | 'storage';
 const PAGE_TABS: { id: UsageTab; label: string }[] = [{ id: 'stats', label: '统计' }, { id: 'storage', label: '存储用量' }];
@@ -31,13 +32,14 @@ const Card: React.FC<{ title?: string; children: React.ReactNode }> = ({ title, 
 );
 
 export default function UsageStatsPage({ initialTab, onManageFonts }: { initialTab: UsageTab; onManageFonts: () => void }) {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const [tab, setTab] = useState<UsageTab>(initialTab);
     // 统计要扫消息表，第一次切到「统计」才开始算；算过就留着，切回来时间范围不重置
     const [statsShown, setStatsShown] = useState(initialTab === 'stats');
     const selectTab = (id: UsageTab) => { setTab(id); if (id === 'stats') setStatsShown(true); };
     return <div className="space-y-5">
-        <div role="tablist" aria-label="使用情况" className="flex gap-1 rounded-2xl border border-slate-200 bg-slate-100/80 p-1">
+        <div role="tablist" aria-label={t('auto_1521ee3a')} className="flex gap-1 rounded-2xl border border-slate-200 bg-slate-100/80 p-1">
             {PAGE_TABS.map(item => <button key={item.id} type="button" role="tab" id={`usage-tab-${item.id}`} aria-controls={`usage-panel-${item.id}`}
                 aria-selected={tab === item.id} tabIndex={tab === item.id ? 0 : -1} onClick={() => selectTab(item.id)}
                 onKeyDown={event => {
@@ -54,9 +56,7 @@ export default function UsageStatsPage({ initialTab, onManageFonts }: { initialT
         {tab === 'storage' && <div role="tabpanel" id="usage-panel-storage" aria-labelledby="usage-tab-storage">
             <button type="button" onClick={() => openApp(AppID.SpaceManager)}
                 className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-700 active:bg-slate-50">
-                <SpaceManagerIcon className="h-7 w-7" />
-                空间管家
-                <svg aria-hidden="true" width="16" height="16" className="ml-auto text-slate-400" viewBox="0 0 16 16" fill="none">
+                <SpaceManagerIcon className="h-7 w-7" />{t('auto_44ecf88c')}<svg aria-hidden="true" width="16" height="16" className="ml-auto text-slate-400" viewBox="0 0 16 16" fill="none">
                     <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
             </button>
@@ -66,6 +66,7 @@ export default function UsageStatsPage({ initialTab, onManageFonts }: { initialT
 }
 
 function UsageStatsTab() {
+  const { t } = useLanguage();
     const { characters, groups } = useOS();
     const [range, setRange] = useState<Range>('all');
     const [stats, setStats] = useState<UsageStats | null>(null);
@@ -148,17 +149,17 @@ function UsageStatsTab() {
     ];
 
     return <div className="space-y-5">
-        <div role="radiogroup" aria-label="时间范围" className="-mx-1 flex gap-2 overflow-x-auto px-1 no-scrollbar">
+        <div role="radiogroup" aria-label={t('auto_2be90408')} className="-mx-1 flex gap-2 overflow-x-auto px-1 no-scrollbar">
             {(['all', ...years] as Range[]).map(item => <button key={item} type="button" role="radio" aria-checked={range === item} onClick={() => selectRange(item)}
                 className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${range === item ? 'border-primary bg-primary text-white' : 'border-slate-200 bg-white text-slate-600 active:bg-slate-50'}`}>
-                {item === 'all' ? '全部时间' : `${item} 年`}
+                {item === 'all' ? t('auto_2d258780') : t('auto_b684d40d').split('{item}').join(String(item))}
             </button>)}
         </div>
 
         {/* 还没有任何结果时，总览和排行合成一张卡，显示进度或失败 */}
         {!summary && <Card>
             {statsFailed
-                ? <p className="py-6 text-center text-xs leading-relaxed text-slate-500">聊天记录没能统计出来，可以点下方「重新统计」再试。</p>
+                ? <p className="py-6 text-center text-xs leading-relaxed text-slate-500">{t('auto_ed56ea85')}</p>
                 : <UsageLoading text="正在统计聊天记录">
                     {progress && <>
                         <p className="text-[11px] tabular-nums text-slate-400">{formatNumber(progress.read)} / {formatNumber(progress.total)} 条</p>
@@ -169,8 +170,8 @@ function UsageStatsTab() {
                 </UsageLoading>}
         </Card>}
 
-        {overview && <Card title="总览">
-            {statsFailed && <p className="mb-3 text-[11px] text-slate-500">这次没能更新，显示的是上次统计的结果。</p>}
+        {overview && <Card title={t('auto_c122e175')}>
+            {statsFailed && <p className="mb-3 text-[11px] text-slate-500">{t('auto_f85f679f')}</p>}
             <dl className="grid grid-cols-2 gap-2">
                 {overview.map(item => <div key={item.label} className="min-w-0 rounded-xl bg-slate-50 px-3 py-2.5 last:odd:col-span-2">
                     <dt className="text-[11px] text-slate-500">{item.label}</dt>
@@ -179,9 +180,9 @@ function UsageStatsTab() {
             </dl>
         </Card>}
 
-        {summary && <Card title="角色排行">
+        {summary && <Card title={t('auto_465469ff')}>
             {ranking.length === 0
-                ? <p className="text-xs text-slate-500">{range === 'all' ? '还没有聊天记录' : '这一年还没有聊天记录'}</p>
+                ? <p className="text-xs text-slate-500">{range === 'all' ? t('auto_dbd27980') : t('auto_9380f97a')}</p>
                 : <>
                     <ol className="space-y-3">
                         {visibleRanking.map((row, index) => {
@@ -205,29 +206,29 @@ function UsageStatsTab() {
                     </ol>
                     {ranking.length > RANKING_PREVIEW && <button type="button" onClick={() => setShowAllRanking(value => !value)}
                         className="mt-3 w-full rounded-xl bg-slate-100 py-2 text-xs font-bold text-slate-600">
-                        {showAllRanking ? '收起' : `查看全部 ${ranking.length} 个`}
+                        {showAllRanking ? t('auto_5d581564') : t('auto_4db98413').split('{length}').join(String(ranking.length))}
                     </button>}
                 </>}
         </Card>}
 
-        <Card title="各功能">
+        <Card title={t('auto_022244df')}>
             <dl className="divide-y divide-slate-100">
                 {featureRows.map(item => <div key={item.label} className="flex items-baseline justify-between gap-3 py-2">
                     <dt className="text-xs text-slate-600">{item.label}</dt>
                     <dd className="text-right text-xs font-bold tabular-nums text-slate-700">
                         {item.value === null ? <span className="font-normal text-slate-400">—</span> : countText(item.value, item.unit)}
-                        {item.allTime && item.value !== null && <span className="ml-1 font-normal text-slate-400">（全部时间）</span>}
+                        {item.allTime && item.value !== null && <span className="ml-1 font-normal text-slate-400">{t('auto_37a4cb7a')}</span>}
                     </dd>
                 </div>)}
             </dl>
-            {featuresFailed && <p className="mt-2 text-[11px] leading-relaxed text-slate-500">记忆宫殿、日记、相册、记账、写歌、好友圈这几项没能读出来。</p>}
+            {featuresFailed && <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{t('auto_6e31f9cc')}</p>}
         </Card>
 
         <button type="button" disabled={refreshing} onClick={() => { trackEvent('重新统计使用情况'); void refresh(true); }}
             className="w-full rounded-xl bg-slate-100 py-3 text-xs font-bold text-slate-600 disabled:opacity-50">
-            {refreshing ? `正在统计${percent !== null ? ` ${percent}%` : '…'}` : '重新统计'}
+            {refreshing ? `正在统计${percent !== null ? ` ${percent}%` : '…'}` : t('auto_25e15dda')}
         </button>
 
-        <p className="text-center text-[11px] text-slate-400">数的是这台设备上现有的记录。</p>
+        <p className="text-center text-[11px] text-slate-400">{t('auto_b15fad68')}</p>
     </div>;
 }

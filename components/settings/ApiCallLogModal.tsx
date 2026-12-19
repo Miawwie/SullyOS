@@ -26,6 +26,7 @@ import { trackEvent } from '../../utils/analytics';
 import { outputLimitTruncatedNote } from '../../utils/outputLimit';
 import { shareOrDownloadFile } from '../../utils/shareExport';
 import { IS_IOS_PACKAGE } from '../../utils/iosPackage';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ApiCallLogModalProps {
     isOpen: boolean;
@@ -55,6 +56,7 @@ function LogFrame({ embedded, children, footer, ...props }: React.ComponentProps
 }
 
 const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embedded = false }) => {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const [entries, setEntries] = useState<ApiCallLogEntry[]>([]);
     const [loading, setLoading] = useState(false);
@@ -143,36 +145,31 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
         <LogFrame
             embedded={embedded}
             isOpen={isOpen}
-            title="API 调用记录"
+            title={t('auto_16b4ae13')}
             onClose={onClose}
             footer={
                 <div className="flex gap-2 w-full">
                     {!embedded && <button
                         onClick={onClose}
                         className="flex-1 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl active:scale-95 transition-transform"
-                    >
-                        关闭
-                    </button>}
+                    >{t('auto_6c14bd7f')}</button>}
                     <button
                         onClick={handleClear}
                         disabled={entries.length === 0}
                         className="px-5 py-3 bg-rose-50 text-rose-500 font-bold rounded-2xl active:scale-95 transition-transform disabled:opacity-40"
-                    >
-                        清空
-                    </button>
+                    >{t('auto_84fcd70d')}</button>
                 </div>
             }
         >
             <div className="flex items-start justify-between gap-2 mb-3 px-1">
-                <p className="text-[11px] text-slate-400 leading-relaxed">
-                    只保留最近 <span className="font-semibold text-slate-500">5 天</span>的调用，超期自动丢弃。记录在{IS_IOS_PACKAGE ? '这台设备上' : '你本地浏览器'}，不上传。
+                <p className="text-[11px] text-slate-400 leading-relaxed">{t('auto_e7a8384b')}{' '}<span className="font-semibold text-slate-500">{t('auto_5cbabf17')}</span>的调用，超期自动丢弃。记录在{IS_IOS_PACKAGE ? t('auto_9292824e') : t('auto_2d414d9b')}，不上传。
                 </p>
                 <button
                     onClick={() => setShowHelp(v => !v)}
                     className={`shrink-0 w-5 h-5 rounded-full text-[11px] font-bold leading-none flex items-center justify-center transition-colors ${
                         showHelp ? 'bg-primary text-white' : 'bg-slate-200 text-slate-500'
                     }`}
-                    aria-label="字段说明"
+                    aria-label={t('auto_41f4206f')}
                 >
                     ?
                 </button>
@@ -180,42 +177,28 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
 
             {showHelp && (
                 <div className="mb-3 rounded-2xl bg-amber-50/70 border border-amber-200/60 px-4 py-3 text-[11px] text-slate-600 leading-relaxed space-y-2">
-                    <p className="font-bold text-amber-700">「实际后端」是什么——仅供参考，不是测谎仪</p>
+                    <p className="font-bold text-amber-700">{t('auto_bc8b35b5')}</p>
+                    <p>{t('auto_725ea818')}<span className="font-semibold">{t('auto_530f9856')}</span>{t('auto_98c53222')}</p>
+                    <p className="font-semibold">{t('auto_8c439b6e')}</p>
                     <p>
-                        它是<span className="font-semibold">对面在回复里自己报的模型名字</span>。注意：这个名字是对面自己填的，可以是真的，也可以是假的。
-                    </p>
-                    <p className="font-semibold">三种情况：</p>
+                        <span className="font-semibold text-amber-600">{t('auto_78dff35a')}</span>{t('auto_c0c1a698')}<span className="font-semibold">{t('auto_8a55d3c0')}</span>{t('auto_8ca0c965')}</p>
                     <p>
-                        <span className="font-semibold text-amber-600">🟡 琥珀色 + ⚠️</span>：报的名字和你要的对不上。
-                        <span className="font-semibold">有可能</span>被换了便宜模型，但也可能只是站子标签没写整齐——别只凭这一行去定罪。
-                    </p>
+                        <span className="font-semibold">{t('auto_ff62b916')}</span>{t('auto_b3c3acb4')}</p>
                     <p>
-                        <span className="font-semibold">⚪ 灰色</span>：名字基本一致，只是格式不同（比如少了 [渠道]、(按次)、gcli- 这类标签前缀）。正常。
+                        <span className="font-semibold">{t('auto_f6252865')}</span>{t('auto_859482eb')}<span className="font-semibold">{t('auto_74799bda')}</span>{t('auto_d4ffc747')}<span className="font-semibold">{t('auto_b20db56e')}</span>
                     </p>
-                    <p>
-                        <span className="font-semibold">🫥 没有这一行</span>：最常见的情况。要么对面把你请求的名字<span className="font-semibold">原样抄了回来</span>（等于什么都没说），要么干脆没报。
-                        <span className="font-semibold">不代表有问题，也不代表没问题——就是从这条线索看不出来。</span>
-                    </p>
-                    <p>
-                        想判断有没有被偷偷换模型，要几个信号<span className="font-semibold">一起看</span>：token 数是否突然对不上（比如平时 4 万这次 1.5 万）、速度是否突变、角色是否突然变笨/掉格式。只有一个信号异常时，先观望，多攒几轮再说。
-                    </p>
+                    <p>{t('auto_91092654')}<span className="font-semibold">{t('auto_db2a75d0')}</span>{t('auto_b895981d')}</p>
                     <div className="pt-2 border-t border-amber-200/60 space-y-2">
-                        <p className="font-bold text-sky-700">带「☁️ 云端」的那些是什么</p>
+                        <p className="font-bold text-sky-700">{t('auto_781738f2')}</p>
+                        <p>{t('auto_9ff1ff36')}<span className="font-semibold">{t('auto_edc3b3ad')}</span>{t('auto_2e4cf357')}</p>
                         <p>
-                            开了主动消息 2.0 之后，<span className="font-semibold">即时对话、云端情绪评估、定时主动消息（含模型判定不发但实际消耗了额度的轮次）、后台门牌整理与主动消息诊断测试</span>都由你自己那台 Worker 在云端发起——发完就能关页面，跑完后结果与用量一并带回这里。这类调用有几处跟本地直连不同：
-                        </p>
+                            <span className="font-semibold">{t('auto_b569827a')}</span>{t('auto_53eee8f4')}</p>
                         <p>
-                            <span className="font-semibold">「生成中」</span>：本地提交的任务云端已经收下，结果还没回来。收到结果才会变成成功。
-                        </p>
+                            <span className="font-semibold">{t('auto_e70e1993')}</span>{t('auto_a0aeba65')}</p>
                         <p>
-                            <span className="font-semibold">即时对话逐次记录</span>：聊天回复、查记忆后回复、主动消息排程后回复分别显示，每条只计算那次模型请求。缓存用量与实际后端按 API 返回显示；云端暂不提供单次耗时。
-                        </p>
+                            <span className="font-semibold text-amber-600">{t('auto_c3c7400a')}</span>{t('auto_d7a109b2')}</p>
                         <p>
-                            <span className="font-semibold text-amber-600">「用量不完整」</span>：部分请求没有返回用量，或旧版 Worker 只回传了末次请求，已知数字不能当作完整账单。旧记录没有逐次明细，不能事后拆分。
-                        </p>
-                        <p>
-                            <span className="font-semibold">「已顶替」</span>：这条还没等到回复你就又发了一句，云端把两句合成一次回。这一轮不再单独等回复了。
-                        </p>
+                            <span className="font-semibold">{t('auto_50ad0543')}</span>{t('auto_61c60409')}</p>
                     </div>
                 </div>
             )}
@@ -235,17 +218,17 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
                 return (
                     <div className="mb-3 rounded-2xl bg-primary/5 border border-primary/15 px-4 py-3 flex items-center justify-around text-center">
                         <div>
-                            <div className="text-[10px] text-slate-400">调用次数</div>
+                            <div className="text-[10px] text-slate-400">{t('auto_15a52faa')}</div>
                             <div className="text-sm font-bold text-slate-600">{entries.length}</div>
                         </div>
                         <div className="w-px h-7 bg-slate-200" />
                         <div>
-                            <div className="text-[10px] text-slate-400">总 Token</div>
+                            <div className="text-[10px] text-slate-400">{t('auto_2d5ae336')}</div>
                             <div className="text-sm font-bold text-primary">{fmt(totalTok)}</div>
                         </div>
                         <div className="w-px h-7 bg-slate-200" />
                         <div>
-                            <div className="text-[10px] text-slate-400">输入 / 输出</div>
+                            <div className="text-[10px] text-slate-400">{t('auto_337468db')}</div>
                             <div className="text-[11px] font-semibold text-slate-500">{fmt(promptTok)} / {fmt(compTok)}</div>
                         </div>
                     </div>
@@ -253,15 +236,14 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
             })()}
 
             {loading ? (
-                <div className="py-10 text-center text-sm text-slate-400">加载中…</div>
+                <div className="py-10 text-center text-sm text-slate-400">{t('auto_300ee3de')}</div>
             ) : entries.length === 0 ? (
-                <div className="py-10 text-center text-sm text-slate-400">
-                    暂无调用记录。<br />
-                    <span className="text-[11px]">{IS_IOS_PACKAGE ? '和角色聊几句，这里就会有数据了。' : '和角色聊几句、让它刷下小红书，这里就会有数据了。'}</span>
+                <div className="py-10 text-center text-sm text-slate-400">{t('auto_2f08b655')}<br />
+                    <span className="text-[11px]">{IS_IOS_PACKAGE ? t('auto_ba9dbe3f') : t('auto_e84747d1')}</span>
                 </div>
             ) : (
                 <>
-                <div className="api-log-page" key={currentPage} role="region" aria-label="本页调用记录" tabIndex={0}>
+                <div className="api-log-page" key={currentPage} role="region" aria-label={t('auto_89c536cb')} tabIndex={0}>
                     {pageEntries.map((e) => {
                         const { day, time } = formatTime(e.timestamp);
                         const hasBreakdown = !!e.promptBreakdown?.length;
@@ -283,9 +265,7 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
                                         {/* 这条不是浏览器自己发的，是云端那台 Worker 发的。不标出来的话，
                                             同一条记录里「没有耗时、没有实际后端、Token 偏小」全都没法解释 */}
                                         {e.route && (
-                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-600">
-                                                ☁️ 云端
-                                            </span>
+                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-600">{t('auto_009f9fc3')}</span>
                                         )}
                                         <span
                                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -294,23 +274,23 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
                                                         : ok ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'
                                             }`}
                                         >
-                                            {e.superseded ? '已顶替'
-                                                : e.pending ? '生成中'
-                                                    : ok ? '成功' : e.outputLimit ? '失败' : `失败${e.status ? ` ${e.status}` : ''}`}
+                                            {e.superseded ? t('auto_d5489a14')
+                                                : e.pending ? t('auto_57c08c73')
+                                                    : ok ? t('success') : e.outputLimit ? t('auto_3e3c8068') : `失败${e.status ? ` ${e.status}` : ''}`}
                                         </span>
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
                                     <Field label="API" value={e.presetName} accent />
                                     <Field label="App" value={e.appName} />
-                                    <Field label="角色" value={e.charName} />
-                                    <Field label="用途" value={e.purpose} />
+                                    <Field label={t('auto_6b26695e')} value={e.charName} />
+                                    <Field label={t('auto_7c49c8f2')} value={e.purpose} />
                                     {/* 自定义 App 写进来的数据连带引出的调用，比如角色接 App 发的哔哔动态 */}
-                                    {e.initiatedBy && <div className="col-span-2"><Field label="来源" value={`${e.initiatedBy.appName}（自定义 App）· ${e.initiatedBy.purposeLabel}`} /></div>}
+                                    {e.initiatedBy && <div className="col-span-2"><Field label={t('auto_c63f79e6')} value={`${e.initiatedBy.appName}（自定义 App）· ${e.initiatedBy.purposeLabel}`} /></div>}
                                     <div className="col-span-2">
                                         {/* 模型/实际后端两行不截断（break-all 换行）：截断会把「为什么黄了」的
                                             关键差异（后缀 -c、渠道标签）藏进省略号里，用户看着两行一样却标黄一头雾水 */}
-                                        <Field label="模型" value={e.model} mono wrap />
+                                        <Field label={t('auto_98fd0cbd')} value={e.model} mono wrap />
                                     </div>
                                     {/* 后端自报身份（response.model）：字符串不同就展示；琥珀判定见
                                         isSameCoreModel——渠道标签/前缀（[渠道]、(按次)、gcli-、models/）算同名
@@ -319,15 +299,15 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
                                         const swapped = !!e.backendModel && !isSameCoreModel(e.model, e.backendModel);
                                         return (
                                             <div className="col-span-2 flex items-baseline gap-1.5 min-w-0">
-                                                <span className={`text-[10px] shrink-0 ${swapped ? 'text-amber-500' : 'text-slate-400'}`}>后端自报</span>
+                                                <span className={`text-[10px] shrink-0 ${swapped ? 'text-amber-500' : 'text-slate-400'}`}>{t('auto_92ecfff8')}</span>
                                                 <span className={`break-all font-mono ${swapped ? 'font-semibold text-amber-600' : 'text-slate-500'}`}>
-                                                    {e.backendModel || '未返回'}{swapped ? ' ⚠️' : ''}
+                                                    {e.backendModel || t('auto_2db14a77')}{swapped ? ' ⚠️' : ''}
                                                 </span>
                                             </div>
                                         );
                                     })()}
                                     {e.durationMs != null && (
-                                        <Field label="耗时" value={e.durationMs >= 1000 ? `${(e.durationMs / 1000).toFixed(1)}s` : `${e.durationMs}ms`} />
+                                        <Field label={t('auto_a9704e19')} value={e.durationMs >= 1000 ? `${(e.durationMs / 1000).toFixed(1)}s` : `${e.durationMs}ms`} />
                                     )}
                                     {(e.totalTokens != null || e.promptTokens != null || e.completionTokens != null) && (
                                         <div className="col-span-2 flex items-baseline gap-1.5 min-w-0">
@@ -338,27 +318,27 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
                                                     {' '}（入 {e.promptTokens?.toLocaleString('en-US') ?? '—'} · 出 {e.completionTokens?.toLocaleString('en-US') ?? '—'}）
                                                 </span>
                                                 {/* 供应商缺报或旧版 Worker 只报末次，不能当作完整账单。 */}
-                                                {e.tokensPartial && <span className="text-amber-500"> · 用量不完整</span>}
+                                                {e.tokensPartial && <span className="text-amber-500">{' '}{t('auto_837e8e52')}</span>}
                                                 {(e.cacheReadTokens != null || e.cacheWriteTokens != null) && <span className="block text-emerald-600">缓存读取 {(e.cacheReadTokens ?? 0).toLocaleString('en-US')} · 缓存写入 {(e.cacheWriteTokens ?? 0).toLocaleString('en-US')}</span>}
                                             </span>
                                         </div>
                                     )}
                                 </div>
-                                {e.outputLimit && <p className="mt-1 text-[10px] leading-relaxed text-rose-600">达到输出上限（max_tokens），没有写出正文</p>}
+                                {e.outputLimit && <p className="mt-1 text-[10px] leading-relaxed text-rose-600">{t('auto_c3d491a1')}</p>}
                                 {e.outputTruncated && !e.outputLimit && <p className="mt-1 text-[10px] leading-relaxed text-amber-600">{outputLimitTruncatedNote()}</p>}
                                 {e.cloudCallIndex != null && <p className="mt-1 text-[10px] text-slate-400">本轮第 {e.cloudCallIndex} 次模型调用 · 用量仅计本次请求</p>}
-                                {e.cloudCallIndex != null && e.totalTokens == null && e.promptTokens == null && e.completionTokens == null && <p className="mt-1 text-[10px] text-slate-400">未收到本次请求的 Token 用量</p>}
-                                {e.cloudUsageAggregated && <p className="mt-1 text-[10px] leading-relaxed text-amber-600">旧版 Worker 未提供逐次用量，暂按整轮显示。更新 Worker 后，新对话会逐次显示。</p>}
+                                {e.cloudCallIndex != null && e.totalTokens == null && e.promptTokens == null && e.completionTokens == null && <p className="mt-1 text-[10px] text-slate-400">{t('auto_d83cf805')}</p>}
+                                {e.cloudUsageAggregated && <p className="mt-1 text-[10px] leading-relaxed text-amber-600">{t('auto_e19aefd3')}</p>}
                                 {hasBreakdown && <button type="button" className="api-log-detail-button"
-                                    onClick={() => setDetailEntry(e)}>查看输入构成</button>}
+                                    onClick={() => setDetailEntry(e)}>{t('auto_abe19e2a')}</button>}
                             </div>
                         );
                     })}
                 </div>
-                <nav className="api-log-pagination" aria-label="调用记录分页">
-                    <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>上一页</button>
+                <nav className="api-log-pagination" aria-label={t('auto_02c42c90')}>
+                    <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{t('auto_b41561d8')}</button>
                     <span role="status" aria-atomic="true">{currentPage + 1} / {pageCount} 页 · 共 {entries.length} 条</span>
-                    <button type="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>下一页</button>
+                    <button type="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>{t('auto_67a246a3')}</button>
                 </nav>
                 </>
             )}
@@ -370,6 +350,7 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
 };
 
 function InputBreakdownDialog({ entry, onClose }: { entry: ApiCallLogEntry; onClose: () => void }) {
+  const { t } = useLanguage();
     const ref = useRef<HTMLDialogElement>(null);
     useLocalBackHandler(() => { onClose(); return true; }, 60);
     useEffect(() => {
@@ -382,11 +363,11 @@ function InputBreakdownDialog({ entry, onClose }: { entry: ApiCallLogEntry; onCl
         onCancel={event => { event.preventDefault(); onClose(); }}
         onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
         <section className="api-log-breakdown-panel">
-            <header><h3 id="api-log-breakdown-title">输入构成</h3><button type="button" onClick={onClose}>关闭</button></header>
+            <header><h3 id="api-log-breakdown-title">{t('auto_a9c71563')}</h3><button type="button" onClick={onClose}>{t('auto_6c14bd7f')}</button></header>
             <div className="api-log-breakdown-body">
-                <p className="text-xs text-slate-500 break-words">{entry.presetName} · {entry.purpose || '模型调用'}</p>
-                <p className="text-xs text-slate-500 mt-2 break-all">请求模型：{entry.model}<br />后端自报：{entry.backendModel || '未返回'}</p>
-                {entry.route === 'cloud-instant-chat' && <p className="text-xs text-slate-500 mt-3 leading-relaxed">这里统计的是本地交给云端的内容；云端发送前可能补充当前时间、天气等信息，实际输入可能更多。</p>}
+                <p className="text-xs text-slate-500 break-words">{entry.presetName} · {entry.purpose || t('auto_bdcf7f46')}</p>
+                <p className="text-xs text-slate-500 mt-2 break-all">请求模型：{entry.model}<br />后端自报：{entry.backendModel || t('auto_2db14a77')}</p>
+                {entry.route === 'cloud-instant-chat' && <p className="text-xs text-slate-500 mt-3 leading-relaxed">{t('auto_aea6bada')}</p>}
                 <PromptBreakdownView blocks={entry.promptBreakdown || []} promptTokens={entry.promptTokens} />
             </div>
         </section>
@@ -454,6 +435,7 @@ const OneShotCapturePanel: React.FC<{
     onToggle: () => void;
     onClear: () => void;
 }> = ({ capture, armed, onToggle, onClear }) => {
+  const { t } = useLanguage();
     const [expandedSectionId, setExpandedSectionId] = useState<string | null>(null);
     const [showFixedSections, setShowFixedSections] = useState(false);
     const [copyNotice, setCopyNotice] = useState('');
@@ -550,7 +532,7 @@ const OneShotCapturePanel: React.FC<{
                             来自：{getApiRequestCaptureSectionSource(section)}
                         </span>
                         <span className="mt-0.5 block truncate font-mono text-[8px] text-slate-300" title={section.path || ''}>
-                            {section.path || (section.messageIndex != null ? `messages[${section.messageIndex}]` : '请求体')}
+                            {section.path || (section.messageIndex != null ? `messages[${section.messageIndex}]` : t('auto_a526db39'))}
                         </span>
                     </span>
                     <span className="mt-0.5 shrink-0 text-[9px] text-slate-300">{expanded ? '▲' : '▼'}</span>
@@ -571,18 +553,16 @@ const OneShotCapturePanel: React.FC<{
             <div className="flex items-start justify-between gap-4 px-1">
                 <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                        <h3 id="one-shot-capture-title" className="text-sm font-bold text-slate-700">本次发送统计</h3>
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-slate-400">一次后自动关闭</span>
+                        <h3 id="one-shot-capture-title" className="text-sm font-bold text-slate-700">{t('auto_a006cf2d')}</h3>
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-slate-400">{t('auto_b471ca3e')}</span>
                     </div>
-                    <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-                        开启后，完整记录下一次发给 LLM 的内容，用来查是哪段记忆、提示词或历史撑大了上下文。
-                    </p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{t('auto_6a4e8fa6')}</p>
                 </div>
                 <button
                     type="button"
                     role="switch"
                     aria-checked={armed}
-                    aria-label="本次发送统计"
+                    aria-label={t('auto_a006cf2d')}
                     onClick={onToggle}
                     className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${armed ? 'bg-primary' : 'bg-slate-200'}`}
                 >
@@ -596,31 +576,31 @@ const OneShotCapturePanel: React.FC<{
                 <div className="flex items-center gap-2 text-[11px] font-semibold">
                     <span className={`h-2 w-2 rounded-full ${armed ? 'animate-pulse bg-primary' : capture ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                     <span className={armed ? 'text-primary' : capture ? 'text-emerald-700' : 'text-slate-500'}>
-                        {armed ? '等待下一次 LLM 调用…' : capture ? '已抓取，开关已自动关闭' : '尚未开启抓取'}
+                        {armed ? t('auto_4b207491') : capture ? t('auto_d74b65e0') : t('auto_6fdcc23d')}
                     </span>
                 </div>
                 {armed && capture && (
-                    <p className="mt-1 pl-4 text-[10px] text-slate-400">下面是上一次结果；下一次调用会覆盖它。</p>
+                    <p className="mt-1 pl-4 text-[10px] text-slate-400">{t('auto_be94fd3c')}</p>
                 )}
 
                 {capture && (
                     <div className="mt-3">
                         <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[10px]">
-                            <Field label="时间" value={`${capturedTime?.day} ${capturedTime?.time}`} />
+                            <Field label={t('auto_89b4aa63')} value={`${capturedTime?.day} ${capturedTime?.time}`} />
                             <Field label="App" value={capture.meta.appName} />
-                            <Field label="用途" value={capture.meta.purpose} />
-                            <Field label="角色" value={capture.meta.charName} />
-                            <div className="col-span-2"><Field label="模型" value={capture.model} mono wrap /></div>
+                            <Field label={t('auto_7c49c8f2')} value={capture.meta.purpose} />
+                            <Field label={t('auto_6b26695e')} value={capture.meta.charName} />
+                            <div className="col-span-2"><Field label={t('auto_98fd0cbd')} value={capture.model} mono wrap /></div>
                         </div>
                         <div className="mt-3 border-y border-emerald-100/80 py-3">
                             <div className="flex items-end justify-between gap-4">
                                 <div>
-                                    <div className="text-[9px] font-semibold text-slate-400">本次输入 Token</div>
+                                    <div className="text-[9px] font-semibold text-slate-400">{t('auto_8c7f4cf5')}</div>
                                     <div className="mt-0.5 text-xl font-bold tracking-tight text-slate-700">{promptTokenValue}</div>
                                 </div>
                                 <div className="pb-0.5 text-right text-[9px] leading-relaxed text-slate-400">
-                                    <div>模型响应自报</div>
-                                    <div>不是字符换算</div>
+                                    <div>{t('auto_eeaca6c6')}</div>
+                                    <div>{t('auto_8b639789')}</div>
                                 </div>
                             </div>
                             <div className="mt-2 border-t border-emerald-100/70 pt-2 text-[9px] leading-relaxed text-slate-400">
@@ -636,20 +616,18 @@ const OneShotCapturePanel: React.FC<{
                                     duplicateSummary.groups === 0 ? 'text-emerald-700' : 'text-amber-700'
                                 }`}>
                                     {duplicateSummary.groups === 0
-                                        ? '✓ 客户端发出前未发现完全重复的大段内容'
-                                        : `! 客户端请求内发现 ${duplicateSummary.groups} 组重复大段`}
+                                        ? t('auto_35ecc151')
+                                        : t('auto_d09b2abc').split('{groups}').join(String(duplicateSummary.groups))}
                                 </div>
                                 <p className="mt-0.5 text-[9px] leading-relaxed text-slate-500">
                                     {duplicateSummary.groups === 0
-                                        ? '若服务商后台仍显示同一提示词出现两份，重复发生在请求离开客户端之后。'
-                                        : `重复内容额外占用 ${fmt(duplicateSummary.extraChars)} 字符；请在下方逐段核对来源。`}
+                                        ? t('auto_372b2168')
+                                        : t('auto_24c9298d').split('{p}').join(String(fmt(duplicateSummary.extraChars)))}
                                 </p>
                             </div>
                         )}
 
-                        <p className="mt-2 text-[10px] leading-relaxed text-amber-700/80">
-                            内容仅保存在本机，可能含聊天和记忆隐私。发给别人排查前请先检查。
-                            {capture.binaryPlaceholders > 0 && ` ${capture.binaryPlaceholders} 个图片/音频二进制只保留了类型和原始长度。`}
+                        <p className="mt-2 text-[10px] leading-relaxed text-amber-700/80">{t('auto_55da4a5f')}{capture.binaryPlaceholders > 0 && t('auto_3ffa74b6').split('{binaryPlaceholders}').join(String(capture.binaryPlaceholders))}
                         </p>
 
                         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -657,27 +635,21 @@ const OneShotCapturePanel: React.FC<{
                                 type="button"
                                 onClick={() => copy(txtReport, '完整 TXT 报告已复制')}
                                 className="rounded-xl bg-primary px-3 py-2.5 text-[10px] font-bold text-white active:scale-[0.98] transition-transform"
-                            >
-                                复制完整报告
-                            </button>
+                            >{t('auto_e17a7df6')}</button>
                             <button
                                 type="button"
                                 onClick={exportTxt}
                                 className="rounded-xl border border-primary/20 bg-white px-3 py-2.5 text-[10px] font-bold text-primary active:scale-[0.98] transition-transform"
-                            >
-                                导出 TXT
-                            </button>
+                            >{t('auto_78622e1e')}</button>
                         </div>
 
                         {sourceStats.length > 0 && (
                             <div className="mt-4 border-t border-slate-200/70 pt-3">
                                 <div className="flex items-baseline justify-between gap-2">
-                                    <h4 className="text-[11px] font-bold text-slate-600">可变化内容组成</h4>
-                                    <span className="text-[9px] text-slate-400">仅比较动态内容 · 非 Token</span>
+                                    <h4 className="text-[11px] font-bold text-slate-600">{t('auto_f8a34e03')}</h4>
+                                    <span className="text-[9px] text-slate-400">{t('auto_eb8931d8')}</span>
                                 </div>
-                                <p className="mt-1 text-[9px] leading-relaxed text-slate-400">
-                                    这里关注会随聊天变化的历史、记忆和场景；固定基础指令已单独收起，不参与占比。
-                                </p>
+                                <p className="mt-1 text-[9px] leading-relaxed text-slate-400">{t('auto_16fd10f4')}</p>
                                 <div className="mt-2.5 space-y-2.5">
                                     {sourceStats.map(item => (
                                         <div key={item.kind}>
@@ -714,15 +686,13 @@ const OneShotCapturePanel: React.FC<{
                                     <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-violet-300" />
                                     <span className="min-w-0 flex-1">
                                         <span className="flex items-center gap-2">
-                                            <span className="text-[11px] font-bold text-slate-600">基础固定指令</span>
-                                            <span className="rounded-full bg-violet-50 px-1.5 py-0.5 text-[8px] font-semibold text-violet-500">稳定基线</span>
+                                            <span className="text-[11px] font-bold text-slate-600">{t('auto_4ef138ff')}</span>
+                                            <span className="rounded-full bg-violet-50 px-1.5 py-0.5 text-[8px] font-semibold text-violet-500">{t('auto_6a3f9744')}</span>
                                         </span>
-                                        <span className="mt-0.5 block text-[9px] leading-relaxed text-slate-400">
-                                            应用和预设正常工作所需，通常不会随聊天轮数持续增长；已合并显示，不作为首要膨胀项。
-                                        </span>
+                                        <span className="mt-0.5 block text-[9px] leading-relaxed text-slate-400">{t('auto_267fe3e3')}</span>
                                     </span>
                                     <span className="shrink-0 pt-0.5 text-[9px] font-semibold text-violet-500">
-                                        {showFixedSections ? '收起' : '查看明细'}
+                                        {showFixedSections ? t('auto_5d581564') : t('auto_b8dd7e7b')}
                                     </span>
                                 </button>
                                 {showFixedSections && (
@@ -735,8 +705,8 @@ const OneShotCapturePanel: React.FC<{
 
                         <div className="mt-4 border-t border-slate-200/70 pt-3">
                             <div className="mb-2">
-                                <h4 className="text-[11px] font-bold text-slate-600">动态内容与请求配置</h4>
-                                <p className="mt-0.5 text-[9px] text-slate-400">按实际发送顺序列出；分区与来源按正文标题识别。世界书正文中的小标题保留在原分区内，核对实际发送内容可查看完整请求 JSON。</p>
+                                <h4 className="text-[11px] font-bold text-slate-600">{t('auto_8d3074c6')}</h4>
+                                <p className="mt-0.5 text-[9px] text-slate-400">{t('auto_e7a015aa')}</p>
                             </div>
                             <div className="space-y-1.5">
                             {detailSections.map(renderSection)}
@@ -747,8 +717,8 @@ const OneShotCapturePanel: React.FC<{
                                     onClick={() => setExpandedSectionId(expandedSectionId === rawId ? null : rawId)}
                                     className="flex w-full items-center gap-2 px-3 py-2 text-left"
                                 >
-                                    <span className="shrink-0 rounded-md bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-white">原始</span>
-                                    <span className="min-w-0 flex-1 truncate text-[10px] text-slate-600">完整请求 JSON（核对所有字段）</span>
+                                    <span className="shrink-0 rounded-md bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-white">{t('auto_a55afe4b')}</span>
+                                    <span className="min-w-0 flex-1 truncate text-[10px] text-slate-600">{t('auto_143014fa')}</span>
                                     <span className="shrink-0 text-[9px] text-slate-300">{expandedSectionId === rawId ? '▲' : '▼'}</span>
                                 </button>
                                 {expandedSectionId === rawId && (
@@ -764,7 +734,7 @@ const OneShotCapturePanel: React.FC<{
 
                         <div className="mt-3 flex items-center justify-between gap-3">
                             <span className="text-[10px] font-semibold text-primary">{copyNotice}</span>
-                            <button type="button" onClick={onClear} className="ml-auto text-[10px] font-semibold text-rose-500">清除本次详情</button>
+                            <button type="button" onClick={onClear} className="ml-auto text-[10px] font-semibold text-rose-500">{t('auto_e1d463c2')}</button>
                         </div>
                     </div>
                 )}
@@ -773,27 +743,29 @@ const OneShotCapturePanel: React.FC<{
     );
 };
 
-const CaptureSectionContent: React.FC<{ content: string; mono?: boolean; onCopy: (value: string) => void }> = ({ content, mono, onCopy }) => (
+const CaptureSectionContent: React.FC<{ content: string; mono?: boolean; onCopy: (value: string) => void }> = ({ content, mono, onCopy }) => {
+  const { t } = useLanguage();
+  return (
     <div className="border-t border-slate-100 bg-slate-50/70 p-2.5">
         <div className="mb-2 flex justify-end">
-            <button type="button" onClick={() => onCopy(content)} className="rounded-lg bg-white px-2 py-1 text-[9px] font-semibold text-primary shadow-sm">
-                复制本区
-            </button>
+            <button type="button" onClick={() => onCopy(content)} className="rounded-lg bg-white px-2 py-1 text-[9px] font-semibold text-primary shadow-sm">{t('auto_82dcd067')}</button>
         </div>
         <pre
             tabIndex={0}
             className={`max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-slate-200/70 bg-white p-3 text-[10px] leading-5 text-slate-700 select-text ${mono ? 'font-mono' : 'font-sans'}`}
         >
-            {content || '（空内容）'}
+            {content || t('auto_4772bc1f')}
         </pre>
     </div>
 );
+};
 
 /**
  * 输入构成面板：按字数降序列出每块（system 的 ### 段落 / 聚合的聊天历史），
  * 附占比条 + 按字符占比折算的 token 估算（分词器差异下只是量级参考，不是精确值）。
  */
 const PromptBreakdownView: React.FC<{ blocks: PromptBlockStat[]; promptTokens?: number }> = ({ blocks, promptTokens }) => {
+  const { t } = useLanguage();
     const totalChars = blocks.reduce((sum, b) => sum + b.chars, 0) || 1;
     // 写死的固定骨架块（行为规范/表达底线/钢印等）合并成一行——它们不随用户数据
     // 变化、也没有可优化空间，散成一堆小行只会淹没真正有信息量的数据块。
@@ -811,7 +783,7 @@ const PromptBreakdownView: React.FC<{ blocks: PromptBlockStat[]; promptTokens?: 
             <div className="flex items-baseline justify-between">
                 <span className="text-[10px] font-bold text-slate-400">输入构成 · 共 {fmt(totalChars)} 字符</span>
                 {promptTokens != null && (
-                    <span className="text-[9px] text-slate-300">token 列为按字符占比折算的估算</span>
+                    <span className="text-[9px] text-slate-300">{t('auto_a0b3fbbf')}</span>
                 )}
             </div>
             {rows.map((b, i) => {

@@ -12,6 +12,7 @@ import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidget
 import { useWidgetCharacter } from '../widgetData';
 import { useHourlyGalleryPhoto, useOpenCharacterApp } from '../widgetData/life';
 import { isBlobRef } from '../../../utils/blobRef';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'charGallery';
 
@@ -19,6 +20,7 @@ const KIND = 'charGallery';
 const isLocalImage = (url: string) => isBlobRef(url) || url.startsWith('data:');
 
 const CharGalleryWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openCharApp = useOpenCharacterApp();
@@ -28,10 +30,10 @@ const CharGalleryWidget: React.FC<LauncherWidgetProps> = ({ size, config, editin
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 <WidgetAvatar char={null} className="w-10 h-10 text-base" />
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -43,7 +45,7 @@ const CharGalleryWidget: React.FC<LauncherWidgetProps> = ({ size, config, editin
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col p-3.5">
                 <WidgetAppHeader app={AppID.Gallery} title={char.name} />
                 <span className="flex-1 flex items-center">
-                    <WidgetPlaceholder>TA 的相册还是空的</WidgetPlaceholder>
+                    <WidgetPlaceholder>{t('auto_dbd7fc1a')}</WidgetPlaceholder>
                 </span>
             </WidgetCard>
         );
@@ -51,7 +53,7 @@ const CharGalleryWidget: React.FC<LauncherWidgetProps> = ({ size, config, editin
 
     const image = photo && isLocalImage(photo.url) ? photo.url : '';
     return (
-        <WidgetCard kind={KIND} size={size} label={`${char.name} 的相册`} editing={editing} onClick={open} className="isolate">
+        <WidgetCard kind={KIND} size={size} label={t('auto_ece98ed3').split('{name}').join(String(char.name))} editing={editing} onClick={open} className="isolate">
             {image
                 ? <TokenImg value={image} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" draggable={false} />
                 : photo && (

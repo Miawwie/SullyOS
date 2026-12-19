@@ -31,8 +31,10 @@ import HomeQualityTip from './HomeQualityTip';
 import {useHomeCompanion} from './useHomeCompanion';
 import {useHomeSocialLife} from './useHomeSocialLife';
 import {HomeSpeechBubble} from './HomeSpeechBubble';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function Home3DView({value,onChange,onBack,character,user,api,conversationContext,onDefinition,onFigures,parts:previewParts,hair:inputHair,suspended=false,covered=false,residents=[],onEditor,presentation='home'}:{presentation?:'home'|'homely';value?:Home3DState;onChange:(value:Home3DState)=>void;onBack:()=>void;character?:CharacterProfile;user?:UserProfile;api?:APIConfig;conversationContext?:HomeConversationContext;onDefinition?:()=>void;onFigures?:()=>void;parts?:Parts;hair?:HairSettings;suspended?:boolean;covered?:boolean;residents?:HomeResidentOption[];onEditor?:(editor:HomeEditor)=>void}){
+  const { t } = useLanguage();
  const homely=presentation==='homely';
  const entryTracked=useRef(false);
  const hair=inputHair??character?.chibiStudio?.home3D?.hair;
@@ -91,9 +93,9 @@ export default function Home3DView({value,onChange,onBack,character,user,api,con
    {editor&&character&&!suspended&&<HomePhone onPhotoChange={setPhotoActive} editor={editor} characterId={character.id} onBusyChange={setPhoneBusy} onOpenChange={setPhoneOpen}/>}
    {character&&<HomeSecretsReveal key={character.id} charId={character.id} active={!suspended} ready={mainReady&&!phoneOpen}/>}
    {editor&&homely&&!suspended&&!phoneOpen&&<HomelyHud editor={editor} name={character?.name||'TA'} schedule={currentSchedule} ready={mainReady} panel={lifePanel} onPanel={openLifePanel} onFigures={openFigures} music={<HomelyMusic editor={editor} active={!photoActive&&!homeBusy&&!phoneBusy}/>}/>}
-   {editor&&!suspended&&(!homely||lifePanel!=='chat')&&(homeBusy||phoneBusy)&&<div className="home-life-hint" role="status">{character?.name||'角色'}正在回应…</div>}
+   {editor&&!suspended&&(!homely||lifePanel!=='chat')&&(homeBusy||phoneBusy)&&<div className="home-life-hint" role="status">{character?.name||t('auto_6b26695e')}正在回应…</div>}
    {savedState&&<CreatorRollBridge request={creatorReady&&extraItems?1:0} savedState={savedState} extraItems={extraItems} onReady={()=>setCreatorReady(true)} onResult={result=>{setResidentAssets(selectedHairAssets(result.state));decodeParts(result,residentHair).then(setParts).catch(e=>setResidentError(formatUnknownError(e,'部件解码失败')));}} onError={setResidentError}/>}
-   {(residentError||character&&!savedState)&&<p role="status" style={{position:'absolute',top:100,left:18,right:18,fontSize:12,pointerEvents:'none',color:'#665274'}}>{residentError||'先在手办柜捏好小小窝或彼方形象，小人就能住进来。'}</p>}
-   {error&&<div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#e8dde7] p-8 text-center text-sm text-purple-900"><p>{error}</p><button className="rounded-full bg-white px-5 py-3" onClick={onBack}>返回</button></div>}
+   {(residentError||character&&!savedState)&&<p role="status" style={{position:'absolute',top:100,left:18,right:18,fontSize:12,pointerEvents:'none',color:'#665274'}}>{residentError||t('auto_5fe69ef8')}</p>}
+   {error&&<div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#e8dde7] p-8 text-center text-sm text-purple-900"><p>{error}</p><button className="rounded-full bg-white px-5 py-3" onClick={onBack}>{t('back')}</button></div>}
  </div>;
 }

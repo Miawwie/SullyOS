@@ -18,6 +18,7 @@ import Switch from '../components/os/Switch';
 import { swallowLiftClick } from '../components/novel/useSegmentMenuGesture';
 import { displayGameLocation } from '../components/game/gameLocation';
 import { createOutputLimitError, isEmptyCompletionAtOutputLimit, MIN_FIXED_OUTPUT_TOKENS } from '../utils/outputLimit';
+import { useLanguage } from '../context/LanguageContext';
 
 // --- Themes Configuration (Enhanced) ---
 const GAME_THEMES: Record<GameTheme, { bg: string, text: string, accent: string, font: string, border: string, cardBg: string, gradient: string, optionNormal: string, optionChaotic: string, optionEvil: string }> = {
@@ -205,6 +206,7 @@ const GameMarkdown: React.FC<{ content: string, theme: any, customStyle?: { font
 };
 
 const GameApp: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp, characters, userProfile, apiConfig, addToast, updateCharacter, characterGroups } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog();
     const [view, setView] = useState<'lobby' | 'create' | 'play'>('lobby');
@@ -432,7 +434,7 @@ ${recentLog}
     // --- AI 世界观生成 (帮想不出剧本的用户起一个设定) ---
     const handleGenerateWorld = async () => {
         if (!apiConfig.apiKey) {
-            addToast('请先配置 API Key', 'error');
+            addToast(t('auto_0e46ed78'), 'error');
             return;
         }
         setIsGeneratingWorld(true);
@@ -458,10 +460,10 @@ ${worldIdea.trim() ? `**玩家的灵感/想法（请务必围绕它发挥）**: 
             const parsed = parseWorldGen(raw);
             if (parsed.worldSetting) setNewWorld(parsed.worldSetting);
             if (parsed.title && !newTitle.trim()) setNewTitle(parsed.title);
-            addToast('世界观已生成，可继续编辑', 'success');
+            addToast(t('auto_81f2d53f'), 'success');
         } catch (e: any) {
             console.error(e);
-            addToast(`生成失败: ${e.message}`, 'error');
+            addToast(t('auto_4faa3089').split('{message}').join(String(e.message)), 'error');
         } finally {
             setIsGeneratingWorld(false);
         }
@@ -471,12 +473,12 @@ ${worldIdea.trim() ? `**玩家的灵感/想法（请务必围绕它发挥）**: 
     const handleCreateGame = async () => {
 
         if (!newTitle.trim() || !newWorld.trim() || selectedPlayers.size === 0) {
-            addToast('请填写完整信息并选择至少一名角色', 'error');
+            addToast(t('auto_73f8be27'), 'error');
             return;
         }
         
         if (!apiConfig.apiKey) {
-            addToast('请先配置 API Key 以生成序章', 'error');
+            addToast(t('auto_564cb602'), 'error');
             return;
         }
 
@@ -606,7 +608,7 @@ ${playerContext}
 
         } catch (e: any) {
             console.error(e);
-            addToast(`创建失败: ${e.message}`, 'error');
+            addToast(t('auto_62a8258e').split('{message}').join(String(e.message)), 'error');
         } finally {
             setIsCreating(false);
         }
@@ -620,7 +622,7 @@ ${playerContext}
             const updated = { ...activeGame, sanityLocked: newVal };
             setActiveGame(updated);
             await DB.saveGame(updated);
-            addToast(newVal ? 'SAN 值已锁定' : 'SAN 值已解锁', 'info');
+            addToast(newVal ? t('auto_3d1ff25f') : t('auto_a763fa93'), 'info');
         }
         trackEvent('切换 SAN 值锁定', { state: newVal ? '锁定' : '解锁' });
     };
@@ -632,7 +634,7 @@ ${playerContext}
         const updated = { ...activeGame, diceDisabled: newDisabled };
         setActiveGame(updated);
         await DB.saveGame(updated);
-        addToast(newDisabled ? '已关闭骰子，行动不再骰点' : '已开启骰子', 'info');
+        addToast(newDisabled ? t('auto_6d27e64d') : t('auto_f9d7f0a4'), 'info');
         trackEvent('切换骰子判定', { state: newDisabled ? '关' : '开' });
     };
 
@@ -675,7 +677,7 @@ ${playerContext}
         setUserInput('');
         setIsTyping(true);
         setLastTokenUsage(null);
-        addToast('GM 正在推演...', 'info'); // Feedback for Sync
+        addToast(t('auto_05502663'), 'info'); // Feedback for Sync
 
         try {
             // 2. Build Context WITH RELATIONSHIP SYNC
@@ -856,7 +858,7 @@ ${rollInstruction}
 
         } catch (e: any) {
             console.error(e);
-            addToast(`GM 掉线了: ${e.message}`, 'error');
+            addToast(t('auto_8e3a6b98').split('{message}').join(String(e.message)), 'error');
         } finally {
             setIsTyping(false);
         }
@@ -941,9 +943,9 @@ ${logText}
                         content: `[TRPG 进度卡: 你正和${playerNames}玩《${game.title}》。${summaryText}]`
                     });
                 }
-                addToast('已自动总结并归档（已同步到角色聊天）', 'success');
+                addToast(t('auto_c4d3a8a5'), 'success');
             } else {
-                addToast('已自动总结并归档前文', 'success');
+                addToast(t('auto_5ef3a18d'), 'success');
             }
         } catch (e) {
             console.error('[GameApp] auto summary failed', e);
@@ -967,7 +969,7 @@ ${logText}
         }
 
         if (lastUserIndex === -1) {
-            addToast('没有可以重新推演的内容。', 'info');
+            addToast(t('auto_a129f522'), 'info');
             return;
         }
 
@@ -986,7 +988,7 @@ ${logText}
         setActiveGame(rolledBackGame);
         
         await handleAction("", true); // isReroll = true
-        addToast('正在重新推演命运...', 'info');
+        addToast(t('auto_de0cccff'), 'info');
         trackEvent('重新推演上一段剧情');
     };
 
@@ -1003,7 +1005,7 @@ ${logText}
         const updated = { ...activeGame, logs: newLogs };
         await DB.saveGame(updated);
         setActiveGame(updated);
-        addToast('时间回溯成功', 'success');
+        addToast(t('auto_4f78a69a'), 'success');
         trackEvent('回退剧情到某条记录');
     };
 
@@ -1044,7 +1046,7 @@ ${logText}
         setShowArchived(false);
         setExpandedSummaries(new Set());
         setShowSystemMenu(false);
-        addToast('游戏已重置', 'success');
+        addToast(t('auto_96040a26'), 'success');
         trackEvent('重置本局冒险');
     };
 
@@ -1101,11 +1103,11 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                     content: `[TRPG 归档提醒: 刚刚你们一起玩了《${activeGame.title}》。${summary}。]`
                 });
             }
-            addToast('记忆传递完成 (Chat & Memory)', 'success');
+            addToast(t('auto_60741721'), 'success');
             trackEvent('归档冒险并写进角色记忆');
         } catch (e) {
             console.error(e);
-            addToast('归档失败', 'error');
+            addToast(t('auto_29a3cfdc'), 'error');
         } finally {
             setIsArchiving(false);
             setView('lobby'); 
@@ -1168,11 +1170,11 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                     metadata: { trpg },
                 });
             }
-            addToast(`已转发到 ${players.length} 位角色的聊天`, 'success');
+            addToast(t('auto_e60de357').split('{length}').join(String(players.length)), 'success');
             trackEvent('转发剧情片段到聊天');
             exitSelectMode();
         } catch (e: any) {
-            addToast(`转发失败: ${e.message}`, 'error');
+            addToast(t('auto_b1a278c8').split('{message}').join(String(e.message)), 'error');
         } finally {
             setIsForwarding(false);
         }
@@ -1187,7 +1189,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
         })) return;
         await DB.deleteGame(id);
         setGames(prev => prev.filter(g => g.id !== id));
-        addToast('存档已删除', 'success');
+        addToast(t('auto_e1e50dc1'), 'success');
         trackEvent('删除跑团存档');
     };
 
@@ -1244,8 +1246,8 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                         <div className="flex flex-col items-center justify-center h-64 text-slate-500 gap-4">
                             <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center border border-white/5 animate-pulse"><Planet size={48} className="text-indigo-400" /></div>
                             <div className="text-center space-y-1.5">
-                                <p className="text-sm font-bold text-white/70 tracking-wider">还没有冒险</p>
-                                <p className="text-xs text-white/40">点右上角的 + 创建一个世界，邀请角色一起跑团</p>
+                                <p className="text-sm font-bold text-white/70 tracking-wider">{t('auto_c6642e28')}</p>
+                                <p className="text-xs text-white/40">{t('auto_dee63a14')}</p>
                             </div>
                         </div>
                     )}
@@ -1354,27 +1356,27 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                 <div className="shrink-0 z-10" data-statusbar-tone="light" style={{ paddingTop: 'var(--chrome-top)' }}>
                     <div className="flex items-center px-5 py-3">
                         <BackButton onClick={() => setView('lobby')} className="text-white/70" />
-                        <span className="font-black tracking-[0.15em] text-base ml-1 mb-1 text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-pink-500">创建新世界</span>
+                        <span className="font-black tracking-[0.15em] text-base ml-1 mb-1 text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-pink-500">{t('auto_0f2da38a')}</span>
                     </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto px-5 pb-6 space-y-5 z-10 no-scrollbar">
                     {/* 剧本标题 */}
                     <div>
-                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2">剧本标题</label>
-                        <input value={newTitle} onChange={e => setNewTitle(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/25 focus:border-purple-400/60 focus:bg-white/10 outline-none transition-all" placeholder="例如：勇者斗恶龙" />
+                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2">{t('auto_307dd414')}</label>
+                        <input value={newTitle} onChange={e => setNewTitle(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/25 focus:border-purple-400/60 focus:bg-white/10 outline-none transition-all" placeholder={t('auto_c76fcc36')} />
                     </div>
 
                     {/* 世界观设定 */}
                     <div>
-                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2">世界观设定 (Lore)</label>
-                        <textarea value={newWorld} onChange={e => setNewWorld(e.target.value)} className="w-full h-36 bg-white/5 border border-white/10 rounded-2xl px-4 py-3.5 text-sm leading-relaxed text-white placeholder-white/25 focus:border-purple-400/60 focus:bg-white/10 outline-none resize-none transition-all" placeholder="描述你的世界... 没思路的话，用下方 AI 帮你生成" />
+                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2">{t('auto_6387d98f')}</label>
+                        <textarea value={newWorld} onChange={e => setNewWorld(e.target.value)} className="w-full h-36 bg-white/5 border border-white/10 rounded-2xl px-4 py-3.5 text-sm leading-relaxed text-white placeholder-white/25 focus:border-purple-400/60 focus:bg-white/10 outline-none resize-none transition-all" placeholder={t('auto_778f26ba')} />
 
                         {/* AI 世界观生成面板 */}
                         <div className="mt-3 rounded-2xl p-4 bg-gradient-to-br from-purple-500/10 to-pink-500/5 border border-purple-400/20 backdrop-blur-sm">
                             <div className="flex items-center gap-2 mb-3">
                                 <span className="w-1 h-3.5 rounded-full bg-gradient-to-b from-purple-400 to-pink-400"></span>
-                                <span className="text-xs font-bold text-purple-200">没思路？让 AI 帮你写</span>
+                                <span className="text-xs font-bold text-purple-200">{t('auto_81feb954')}</span>
                             </div>
 
                             {/* 风格选择 */}
@@ -1393,7 +1395,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                                 value={worldIdea}
                                 onChange={e => setWorldIdea(e.target.value)}
                                 className="w-full bg-black/30 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-white/25 focus:border-purple-400/60 outline-none transition-all mb-3"
-                                placeholder="再补充点想法？(可选，如：主角是失忆的赏金猎人)"
+                                placeholder={t('auto_5543b994')}
                             />
 
                             <button
@@ -1401,14 +1403,14 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                                 disabled={isGeneratingWorld}
                                 className="w-full text-xs font-bold py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-60 shadow-lg shadow-purple-500/20"
                             >
-                                {isGeneratingWorld ? <><div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> 正在生成「{worldStyle}」世界...</> : <>生成世界观</>}
+                                {isGeneratingWorld ? <><div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> 正在生成「{worldStyle}」世界...</> : <>{t('auto_1a04a7f6')}</>}
                             </button>
                         </div>
                     </div>
 
                     {/* 画风主题 */}
                     <div>
-                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2">画风主题</label>
+                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2">{t('auto_e4535301')}</label>
                         <div className="grid grid-cols-4 gap-2">
                             {(['fantasy', 'cyber', 'horror', 'modern'] as GameTheme[]).map(t => {
                                 const meta = THEME_META[t];
@@ -1426,13 +1428,13 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
 
                     {/* 玩法设置 */}
                     <div>
-                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2">玩法设置</label>
+                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2">{t('auto_16fc024d')}</label>
                         <div className="rounded-2xl border border-white/10 bg-white/5 divide-y divide-white/10">
                             {/* 骰子开关 */}
                             <div className="flex items-center justify-between p-4">
                                 <div className="flex flex-col">
-                                    <span className="text-sm font-medium flex items-center gap-1.5"><DiceFive size={16} weight="fill" /> 骰子判定 (D20)</span>
-                                    <span className="text-[10px] text-white/40 mt-0.5">{newDiceDisabled ? '已关闭：行动默认直接成功' : '开启：每次行动自动骰点定成败'}</span>
+                                    <span className="text-sm font-medium flex items-center gap-1.5"><DiceFive size={16} weight="fill" />{' '}{t('auto_b5972454')}</span>
+                                    <span className="text-[10px] text-white/40 mt-0.5">{newDiceDisabled ? t('auto_b156ef84') : t('auto_6674a902')}</span>
                                 </div>
                                 <button
                                     onClick={() => setNewDiceDisabled(v => !v)}
@@ -1447,7 +1449,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                             {/* 归档模式 */}
                             <div className="p-4">
                                 <div className="flex items-center gap-1.5 mb-2.5">
-                                    <span className="text-sm font-medium">归档模式</span>
+                                    <span className="text-sm font-medium">{t('auto_94ff67da')}</span>
                                     <button onClick={() => setShowArchiveHelp(v => !v)} className="w-4 h-4 rounded-full border border-white/30 text-white/50 text-[10px] leading-none flex items-center justify-center hover:bg-white/10 transition-colors">?</button>
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
@@ -1455,22 +1457,22 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                                         onClick={() => setNewArchiveMode('auto')}
                                         className={`rounded-xl p-2.5 text-left border transition-all active:scale-95 ${newArchiveMode === 'auto' ? 'border-purple-400 bg-purple-500/15' : 'border-white/10 bg-white/5'}`}
                                     >
-                                        <div className="text-xs font-bold">自动归档</div>
-                                        <div className="text-[9px] text-white/40 mt-0.5 leading-snug">满20条总结，并同步进角色聊天</div>
+                                        <div className="text-xs font-bold">{t('auto_5ee357fe')}</div>
+                                        <div className="text-[9px] text-white/40 mt-0.5 leading-snug">{t('auto_7797e0c8')}</div>
                                     </button>
                                     <button
                                         onClick={() => setNewArchiveMode('manual')}
                                         className={`rounded-xl p-2.5 text-left border transition-all active:scale-95 ${newArchiveMode === 'manual' ? 'border-purple-400 bg-purple-500/15' : 'border-white/10 bg-white/5'}`}
                                     >
-                                        <div className="text-xs font-bold">手动归档</div>
-                                        <div className="text-[9px] text-white/40 mt-0.5 leading-snug">满20条总结，但不进角色聊天</div>
+                                        <div className="text-xs font-bold">{t('auto_efd0410e')}</div>
+                                        <div className="text-[9px] text-white/40 mt-0.5 leading-snug">{t('auto_aa2388d9')}</div>
                                     </button>
                                 </div>
                                 {showArchiveHelp && (
                                     <div className="mt-2.5 text-[10px] text-white/50 leading-relaxed bg-black/30 rounded-xl p-3 space-y-1.5 border border-white/10">
-                                        <p>两种模式都会<b className="text-white/70">每满 20 条剧情自动总结一次</b>，总结会一直保留在游戏的前情提要里，GM 也会一直记得。区别只在于：</p>
-                                        <p><b className="text-purple-300">自动归档</b>：每次总结会<b className="text-white/70">立即同步到参与角色的聊天 App</b>（角色会"记得"和你跑过团）。</p>
-                                        <p><b className="text-purple-300">手动归档</b>：自动总结<b className="text-white/70">不会</b>打扰角色的聊天，只有你在菜单里点「归档记忆并退出」时，才把整段经历送进角色聊天。</p>
+                                        <p>{t('auto_d70b236c')}<b className="text-white/70">{t('auto_7e675c33')}</b>{t('auto_1f338cf9')}</p>
+                                        <p><b className="text-purple-300">{t('auto_5ee357fe')}</b>{t('auto_0ce2b793')}<b className="text-white/70">{t('auto_856c9d36')}</b>{t('auto_d1e83ee2')}</p>
+                                        <p><b className="text-purple-300">{t('auto_efd0410e')}</b>{t('auto_67733d9b')}<b className="text-white/70">{t('auto_c70ef50a')}</b>{t('auto_5af47791')}</p>
                                     </div>
                                 )}
                             </div>
@@ -1480,17 +1482,17 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                     {/* 邀请玩家 */}
                     <div>
                         <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2 flex items-center justify-between">
-                            <span>邀请队友</span>
+                            <span>{t('auto_74f870e4')}</span>
                             {selectedPlayers.size > 0 && <span className="text-purple-300 normal-case font-mono">已选 {selectedPlayers.size} 人</span>}
                         </label>
                         {characters.length === 0 ? (
-                            <p className="text-xs text-white/30 py-4 text-center bg-white/5 rounded-xl border border-white/10">还没有角色，先去创建角色吧</p>
+                            <p className="text-xs text-white/30 py-4 text-center bg-white/5 rounded-xl border border-white/10">{t('auto_d21d2c58')}</p>
                         ) : (
                             <>
                             {/* 分组筛选（没建分组时不渲染）：只影响可选项的显示，不影响已勾选队友 */}
                             <CharacterGroupFilterBar characters={characters} groups={characterGroups} dark value={playerGroupId} onChange={setPlayerGroupId} className="mb-2.5" />
                             {playerChars.length === 0 ? (
-                                <p className="text-xs text-white/30 py-4 text-center bg-white/5 rounded-xl border border-white/10">该分组下没有角色</p>
+                                <p className="text-xs text-white/30 py-4 text-center bg-white/5 rounded-xl border border-white/10">{t('auto_7d5f5e8c')}</p>
                             ) : (
                             <div className="grid grid-cols-4 gap-3">
                                 {playerChars.map(c => {
@@ -1519,7 +1521,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                         disabled={isCreating || !canStart}
                         className={`w-full py-3.5 font-bold rounded-2xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 ${canStart ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-purple-500/30' : 'bg-white/10 text-white/30'}`}
                     >
-                        {isCreating ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> 生成序章...</> : <><RocketLaunch size={18} /> 开始冒险</>}
+                        {isCreating ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>{' '}{t('auto_08f1e210')}</> : <><RocketLaunch size={18} />{' '}{t('auto_129cd9ea')}</>}
                     </button>
                 </div>
             </div>
@@ -1573,7 +1575,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                     {/* User Avatar */}
                     <div className="relative group shrink-0">
                         <TokenImg value={userProfile.avatar} className={`w-10 h-10 rounded-full border-2 ${activeGame.theme === 'modern' ? 'border-slate-300' : 'border-white/20'} object-cover shadow-sm`} />
-                        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-black/60 text-white text-[8px] px-1.5 rounded-full backdrop-blur-sm whitespace-nowrap">我</div>
+                        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-black/60 text-white text-[8px] px-1.5 rounded-full backdrop-blur-sm whitespace-nowrap">{t('auto_34f201bc')}</div>
                     </div>
                     {/* Teammates */}
                     {activePlayers.map(p => (
@@ -1591,7 +1593,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
             <div className={`px-4 py-2 border-b ${theme.border} ${activeGame.theme === 'modern' ? 'bg-white/80' : 'bg-black/10'} backdrop-blur-sm z-10 shrink-0`}>
                 <div className="grid grid-cols-3 gap-2">
                     <div className={`flex flex-col items-center rounded p-1 border ${activeGame.theme === 'modern' ? 'bg-red-50 border-red-200' : 'bg-red-500/20 border-red-500/30'}`}>
-                        <span className={`text-[8px] font-bold uppercase ${activeGame.theme === 'modern' ? 'text-red-500' : 'text-red-300'}`}>HP (生命)</span>
+                        <span className={`text-[8px] font-bold uppercase ${activeGame.theme === 'modern' ? 'text-red-500' : 'text-red-300'}`}>{t('auto_b631b155')}</span>
                         <span className={`text-xs font-mono font-bold ${activeGame.theme === 'modern' ? 'text-red-700' : 'text-red-100'}`}>{activeGame.status.health || 100}</span>
                     </div>
                     <div
@@ -1604,7 +1606,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                         <span className={`text-xs font-mono font-bold ${activeGame.theme === 'modern' ? 'text-blue-700' : 'text-blue-100'}`}>{activeGame.status.sanity || 100}</span>
                     </div>
                     <div className={`flex flex-col items-center rounded p-1 border ${activeGame.theme === 'modern' ? 'bg-amber-50 border-amber-200' : 'bg-yellow-500/20 border-yellow-500/30'}`}>
-                        <span className={`text-[8px] font-bold uppercase ${activeGame.theme === 'modern' ? 'text-amber-600' : 'text-yellow-300'}`}>GOLD (金币)</span>
+                        <span className={`text-[8px] font-bold uppercase ${activeGame.theme === 'modern' ? 'text-amber-600' : 'text-yellow-300'}`}>{t('auto_a031cb1c')}</span>
                         <span className={`text-xs font-mono font-bold ${activeGame.theme === 'modern' ? 'text-amber-800' : 'text-yellow-100'}`}>{activeGame.status.gold || 0}</span>
                     </div>
                 </div>
@@ -1652,7 +1654,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                                 onClick={() => setShowArchived(v => !v)}
                                 className={`w-full text-[11px] py-2 px-3 rounded-lg border border-dashed ${theme.border} opacity-60 hover:opacity-100 transition-opacity flex items-center justify-center gap-2 font-mono`}
                             >
-                                已归档 {archivedLogs.length} 条剧情 · {summaries.length} 段前情提要 {showArchived ? '（点击折叠）' : '（点击展开）'}
+                                已归档 {archivedLogs.length} 条剧情 · {summaries.length} 段前情提要 {showArchived ? t('auto_f8f75ca9') : t('auto_e9370d23')}
                             </button>
                             {showArchived && (
                                 <div className="mt-3 space-y-4">
@@ -1666,7 +1668,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                                                     className={`w-full text-left text-[10px] font-mono opacity-50 hover:opacity-90 transition-opacity flex items-center gap-1.5`}
                                                 >
                                                     <span>{open ? '▾' : '▸'}</span>
-                                                    <span>第 {g.index + 1} 段 · 完整原文 {g.logs.length} 条 {open ? '' : '(点击展开)'}</span>
+                                                    <span>第 {g.index + 1} 段 · 完整原文 {g.logs.length} 条 {open ? '' : t('auto_2fefd6f5')}</span>
                                                 </button>
                                                 {open && <div>{renderLogs(g.logs)}</div>}
                                                 {/* 原文下面就是这段的总结 */}
@@ -1699,7 +1701,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                         inner = (
                             <div className="flex flex-col items-center my-4 animate-fade-in gap-1 group">
                                 <span className="text-[10px] opacity-50 border-b border-dashed border-current pb-0.5 font-mono">{log.content}</span>
-                                <button onClick={() => handleRollbackLog(i)} className="text-[9px] text-red-400 opacity-0 group-hover:opacity-100 transition-opacity hover:underline">回退到此处</button>
+                                <button onClick={() => handleRollbackLog(i)} className="text-[9px] text-red-400 opacity-0 group-hover:opacity-100 transition-opacity hover:underline">{t('auto_214e5183')}</button>
                             </div>
                         );
                     } else if (isGM) {
@@ -1721,7 +1723,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                                     <div className={`px-4 py-2 rounded-2xl rounded-tl-none text-sm ${theme.cardBg} border ${theme.border} shadow-sm relative`}>
                                         <GameMarkdown content={log.content} theme={theme} customStyle={uiSettings} />
                                     </div>
-                                    <button onClick={() => handleRollbackLog(i)} className="self-start mt-1 text-[9px] text-red-400 opacity-0 group-hover:opacity-100 transition-opacity hover:underline">回退</button>
+                                    <button onClick={() => handleRollbackLog(i)} className="self-start mt-1 text-[9px] text-red-400 opacity-0 group-hover:opacity-100 transition-opacity hover:underline">{t('auto_dedece75')}</button>
                                 </div>
                             </div>
                         );
@@ -1740,7 +1742,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                                 <div className={`px-4 py-2 rounded-2xl rounded-tr-none text-sm bg-orange-600 text-white shadow-md max-w-[85%]`}>
                                     {log.content}
                                 </div>
-                                <button onClick={() => handleRollbackLog(i)} className="mt-1 text-[9px] text-red-400 opacity-0 group-hover:opacity-100 transition-opacity hover:underline">回退</button>
+                                <button onClick={() => handleRollbackLog(i)} className="mt-1 text-[9px] text-red-400 opacity-0 group-hover:opacity-100 transition-opacity hover:underline">{t('auto_dedece75')}</button>
                             </div>
                         );
                     }
@@ -1768,7 +1770,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                         </div>
                     );
                 })}
-                {isTyping && <div className="text-xs opacity-50 animate-pulse pl-2 font-mono">GM 正在计算结果...</div>}
+                {isTyping && <div className="text-xs opacity-50 animate-pulse pl-2 font-mono">{t('auto_ee72edaf')}</div>}
                 
                 {/* [FIX] Removed logsEndRef usage */}
             </div>
@@ -1776,14 +1778,14 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
             {/* 多选转发操作栏 */}
             {selectMode && (
                 <div className={`p-4 pb-[calc(1rem+var(--safe-bottom,0px))] border-t ${theme.border} ${activeGame.theme === 'modern' ? 'bg-white/95' : 'bg-black/50'} backdrop-blur shrink-0 z-20 flex items-center gap-3 animate-slide-down`}>
-                    <button onClick={exitSelectMode} className={`px-4 h-11 rounded-xl border text-sm font-bold active:scale-95 transition-transform ${activeGame.theme === 'modern' ? 'border-slate-300 text-slate-600' : 'border-white/15 text-white/70'}`}>取消</button>
+                    <button onClick={exitSelectMode} className={`px-4 h-11 rounded-xl border text-sm font-bold active:scale-95 transition-transform ${activeGame.theme === 'modern' ? 'border-slate-300 text-slate-600' : 'border-white/15 text-white/70'}`}>{t('cancel')}</button>
                     <span className={`text-xs flex-1 text-center ${activeGame.theme === 'modern' ? 'text-slate-500' : 'text-white/50'}`}>已选 {selectedLogIds.size} 条 · 长按可多选剧情</span>
                     <button
                         onClick={handleForwardToChat}
                         disabled={selectedLogIds.size === 0 || isForwarding}
                         className="px-5 h-11 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-bold active:scale-95 transition-transform disabled:opacity-40 flex items-center gap-2 shadow-lg shadow-purple-500/20"
                     >
-                        {isForwarding ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> 转发中...</> : '转发到聊天'}
+                        {isForwarding ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>{' '}{t('auto_96610483')}</> : t('auto_cb4a15a5')}
                     </button>
                 </div>
             )}
@@ -1818,7 +1820,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                 {showTools && (
                     <div className="flex gap-2 mb-3 animate-fade-in items-center">
                         <span className={`text-[10px] opacity-50 flex items-center gap-1 shrink-0 ${activeGame.diceDisabled ? 'opacity-30 line-through' : theme.accent}`}>
-                            <DiceFive size={16} weight="fill" /> {activeGame.diceDisabled ? '骰子已关' : '自动骰点'}
+                            <DiceFive size={16} weight="fill" /> {activeGame.diceDisabled ? t('auto_2e4f50fa') : t('auto_3eb6ec0d')}
                             {!activeGame.diceDisabled && lastRoll !== null && <span className="font-mono font-bold no-underline">上次 {lastRoll}</span>}
                         </span>
                         {['调查', '攻击', '交涉', '潜行', '逃跑'].map(action => (
@@ -1841,7 +1843,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                         <button 
                             onClick={handleReroll}
                             className={`p-3 h-12 rounded-xl border ${theme.border} ${activeGame.theme === 'modern' ? 'hover:bg-slate-100' : 'hover:bg-white/10'} active:scale-95 transition-transform flex items-center justify-center`}
-                            title="重新生成上一轮"
+                            title={t('auto_ede024d3')}
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 opacity-70"><path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
                         </button>
@@ -1851,7 +1853,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                         value={userInput} 
                         onChange={e => setUserInput(e.target.value)} 
                         // Removed onKeyDown Enter submission
-                        placeholder="你打算做什么..." 
+                        placeholder={t('auto_e6952a20')} 
                         className={`flex-1 border ${theme.border} rounded-xl px-3 py-3 outline-none text-sm resize-none h-12 leading-tight transition-colors ${activeGame.theme === 'modern' ? 'bg-white text-slate-800 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-200' : 'bg-black/20 placeholder-opacity-30 placeholder-current focus:bg-black/40'}`}
                     />
                     <button onClick={() => handleAction(userInput)} className={`${theme.accent} font-bold text-sm px-4 h-12 rounded-xl active:scale-95 transition-all flex items-center justify-center ${activeGame.theme === 'modern' ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white/10 hover:bg-white/20'}`}>
@@ -1861,14 +1863,14 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
             </div>
 
             {/* System Menu Modal */}
-            <Modal isOpen={showSystemMenu} title="系统菜单" onClose={() => setShowSystemMenu(false)}>
+            <Modal isOpen={showSystemMenu} title={t('auto_16069f6a')} onClose={() => setShowSystemMenu(false)}>
                 {/* 菜单项多，按钮压成紧凑高度，让整块在常见屏高下一屏放得下，不必滚到底才看见最后一项 */}
                 <div className="space-y-3">
                     {/* UI Settings */}
                     <div className="bg-slate-100 p-3 rounded-xl space-y-3">
-                        <div className="text-xs text-slate-500 font-bold">阅读设置</div>
+                        <div className="text-xs text-slate-500 font-bold">{t('auto_bc083246')}</div>
                         <div className="flex items-center gap-3">
-                            <span className="text-xs text-slate-400 w-8">字号</span>
+                            <span className="text-xs text-slate-400 w-8">{t('auto_576ccdb1')}</span>
                             <input 
                                 type="range" 
                                 min="12" 
@@ -1881,42 +1883,39 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                             <span className="text-xs font-mono text-slate-600 w-6 text-right">{uiSettings.fontSize}</span>
                         </div>
                         <div className="flex items-center gap-3">
-                            <span className="text-xs text-slate-400 w-8">颜色</span>
+                            <span className="text-xs text-slate-400 w-8">{t('auto_8ef48860')}</span>
                             {/* 全站没有自定义取色器，这里沿用原生的；只露出一块色块，并钉住浅色 color-scheme，弹出的系统面板跟白底菜单一致 */}
                             <input 
                                 type="color" 
                                 value={uiSettings.color || '#e5e5e5'} 
                                 onChange={e => setUiSettings({...uiSettings, color: e.target.value})} 
-                                aria-label="文字颜色"
+                                aria-label={t('auto_07f568da')}
                                 className="w-9 h-7 shrink-0 rounded-lg cursor-pointer bg-white border border-slate-200 p-0.5 [color-scheme:light] [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch]:rounded-md [&::-moz-color-swatch]:border-none [&::-moz-color-swatch]:rounded-md" 
                             />
-                            <span className="flex-1 text-xs font-mono text-slate-500">{uiSettings.color ? uiSettings.color.toUpperCase() : '跟随主题'}</span>
-                            <button onClick={() => { setUiSettings({ fontSize: 14, color: '' }); trackEvent('恢复默认阅读外观'); }} className="px-3 py-1 bg-white border border-slate-200 text-slate-500 text-xs rounded-lg active:scale-95 transition-transform shrink-0">恢复默认</button>
+                            <span className="flex-1 text-xs font-mono text-slate-500">{uiSettings.color ? uiSettings.color.toUpperCase() : t('auto_cb7f4c58')}</span>
+                            <button onClick={() => { setUiSettings({ fontSize: 14, color: '' }); trackEvent('恢复默认阅读外观'); }} className="px-3 py-1 bg-white border border-slate-200 text-slate-500 text-xs rounded-lg active:scale-95 transition-transform shrink-0">{t('auto_a191935b')}</button>
                         </div>
                     </div>
 
                     {/* 玩法设置 */}
                     <div className="bg-slate-100 p-3 rounded-xl">
-                        <div className="text-xs text-slate-500 font-bold mb-2">玩法设置</div>
+                        <div className="text-xs text-slate-500 font-bold mb-2">{t('auto_16fc024d')}</div>
                         <div className="flex items-center justify-between gap-3">
                             <div className="flex flex-col">
-                                <span className="text-sm text-slate-700 font-medium flex items-center gap-1.5"><DiceFive size={16} weight="fill" /> 骰子判定 (D20)</span>
-                                <span className="text-[10px] text-slate-400 mt-0.5">{activeGame.diceDisabled ? '已关闭：行动默认直接成功' : '开启：每次行动自动骰点定成败'}</span>
+                                <span className="text-sm text-slate-700 font-medium flex items-center gap-1.5"><DiceFive size={16} weight="fill" />{' '}{t('auto_b5972454')}</span>
+                                <span className="text-[10px] text-slate-400 mt-0.5">{activeGame.diceDisabled ? t('auto_b156ef84') : t('auto_6674a902')}</span>
                             </div>
-                            <Switch checked={!activeGame.diceDisabled} onChange={toggleDice} aria-label="骰子判定" />
+                            <Switch checked={!activeGame.diceDisabled} onChange={toggleDice} aria-label={t('auto_6849e59d')} />
                         </div>
                     </div>
 
                     <button onClick={handleArchiveAndQuit} className="w-full py-2.5 bg-emerald-500 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform">
-                        <FloppyDisk size={16} /> 归档记忆并退出
-                    </button>
+                        <FloppyDisk size={16} />{' '}{t('auto_f096e96e')}</button>
                     <div className="flex gap-2">
                         <button onClick={handleLeave} className="flex-1 py-2.5 bg-slate-100 text-slate-600 text-sm font-bold rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
-                            <DoorOpen size={16} /> 暂时离开
-                        </button>
+                            <DoorOpen size={16} />{' '}{t('auto_3b199cb7')}</button>
                         <button onClick={handleRestart} className="flex-1 py-2.5 bg-red-50 text-red-500 text-sm font-bold rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
-                            <ArrowsClockwise size={16} /> 重置游戏
-                        </button>
+                            <ArrowsClockwise size={16} />{' '}{t('auto_f530564d')}</button>
                     </div>
                 </div>
             </Modal>
@@ -1925,7 +1924,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
             {isArchiving && (
                 <div className="absolute inset-0 bg-black/80 z-50 flex items-center justify-center text-white flex-col gap-4 animate-fade-in" data-statusbar-tone="light">
                     <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
-                    <span className="text-xs tracking-widest font-mono">正在传递记忆...</span>
+                    <span className="text-xs tracking-widest font-mono">{t('auto_ab2fbdcd')}</span>
                 </div>
             )}
 
@@ -1933,8 +1932,8 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
             {isSummarizing && (
                 <div className="absolute inset-0 bg-black/85 z-50 flex items-center justify-center text-white flex-col gap-5 animate-fade-in px-8 text-center" data-statusbar-tone="light">
                     <div className="w-10 h-10 border-4 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
-                    <span className="text-sm tracking-widest font-bold">正在总结前文内容…</span>
-                    <span className="text-[11px] opacity-50 font-mono leading-relaxed">归档剧情 · 提炼起因经过结果 · 记录人物关系变化</span>
+                    <span className="text-sm tracking-widest font-bold">{t('auto_66fd7cd0')}</span>
+                    <span className="text-[11px] opacity-50 font-mono leading-relaxed">{t('auto_867659c0')}</span>
                 </div>
             )}
             {confirmDialog}

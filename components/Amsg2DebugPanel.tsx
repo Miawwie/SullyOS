@@ -31,6 +31,7 @@ import {
     subscribeDevDebugFlags,
     writeDevDebugFlags,
 } from '../utils/devDebug';
+import { useLanguage } from '../context/LanguageContext';
 
 // 倒计时只显示到秒，1s 一跳就够——500ms 的话有一半重绘画出来的字是一样的。
 const REDRAW_MS = 1_000;
@@ -73,6 +74,7 @@ const Countdown: React.FC<{ text: string }> = ({ text }) => (
 
 /** 最近要发的那一条，占面板的主视觉。 */
 const NextUp: React.FC<{ view: Amsg2DebugTaskView; nowMs: number }> = ({ view, nowMs }) => {
+  const { t } = useLanguage();
     const { task, state, occurrenceMs, cronTickMs } = view;
     return (
         <div className="px-1 pt-1 pb-3">
@@ -82,7 +84,7 @@ const NextUp: React.FC<{ view: Amsg2DebugTaskView; nowMs: number }> = ({ view, n
             ) : state === 'firing' ? (
                 <div className="mt-1.5 flex items-center gap-2 text-primary">
                     <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                    <span className="text-2xl font-light">正在准备</span>
+                    <span className="text-2xl font-light">{t('auto_b1d5c9a2')}</span>
                 </div>
             ) : (
                 <div className="mt-1 text-primary"><Countdown text={formatCountdown(occurrenceMs - nowMs)} /></div>
@@ -91,7 +93,7 @@ const NextUp: React.FC<{ view: Amsg2DebugTaskView; nowMs: number }> = ({ view, n
             {occurrenceMs != null && (
                 <p className="mt-1.5 text-xs text-slate-500">
                     {state === 'firing'
-                        ? `原定 ${hhmm(occurrenceMs)}，写好就推送`
+                        ? t('auto_180313a8').split('{p}').join(String(hhmm(occurrenceMs)))
                         : `${whenLabel(cronTickMs ?? occurrenceMs, nowMs)} 开始写，写好就推送`}
                 </p>
             )}
@@ -100,27 +102,28 @@ const NextUp: React.FC<{ view: Amsg2DebugTaskView; nowMs: number }> = ({ view, n
                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">{describeExpirePolicy(task.expirePolicy)}</span>
                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 max-w-full truncate">{describeTaskMode(task)}</span>
             </div>
-            {!view.charEnabled && <p className="mt-2 text-xs text-amber-600">这个角色的主动消息关着，到点也不会发。</p>}
+            {!view.charEnabled && <p className="mt-2 text-xs text-amber-600">{t('auto_1e9d045e')}</p>}
             {task.lastError && <p className="mt-2 text-xs text-rose-500 break-all">上次出错：{task.lastError}</p>}
         </div>
     );
 };
 
 const TaskRow: React.FC<{ view: Amsg2DebugTaskView; nowMs: number }> = ({ view, nowMs }) => {
+  const { t } = useLanguage();
     const { task, state, occurrenceMs } = view;
     const dead = state === 'expired' || state === 'cancelled';
     return (
         <li className="py-2 flex items-baseline justify-between gap-3 text-[13px]">
             <span className={`min-w-0 truncate ${dead ? 'text-slate-400' : 'text-slate-700'}`}>
                 {view.charName}
-                {!view.charEnabled && <span className="ml-1.5 text-[11px] text-amber-600">已关</span>}
-                {task.lastError && <span className="ml-1.5 text-[11px] text-rose-500">出过错</span>}
+                {!view.charEnabled && <span className="ml-1.5 text-[11px] text-amber-600">{t('auto_4652743a')}</span>}
+                {task.lastError && <span className="ml-1.5 text-[11px] text-rose-500">{t('auto_058d6215')}</span>}
             </span>
             {/* 过点的只说「原定几点」，不说「没发」：这里纯本地推算、不查远端，发没发它并不知道。
                 要分辨发没发，看设置面板里那条任务的进度（它会拿远端底账对账）。 */}
             <span className="shrink-0 tabular-nums text-slate-400">
-                {occurrenceMs == null ? '时间有误'
-                    : state === 'firing' ? <span className="text-primary">正在准备</span>
+                {occurrenceMs == null ? t('auto_2b854d09')
+                    : state === 'firing' ? <span className="text-primary">{t('auto_b1d5c9a2')}</span>
                         : dead ? `${state === 'cancelled' ? '已取消' : '原定'} ${whenLabel(occurrenceMs, nowMs)}`
                             : whenLabel(occurrenceMs, nowMs)}
             </span>
@@ -181,6 +184,7 @@ const getViewportSize = () => ({
  * 定位、位置飘掉（同 apps/Chat.tsx 的剧场浮层）。
  */
 const Amsg2DebugPanel: React.FC = () => {
+  const { t } = useLanguage();
     const { characters, apiConfig, apiPresets } = useOS();
     const [showReproduction, setShowReproduction] = useState(false);
     const [available, setAvailable] = useState(() => isDevDebugAvailable());
@@ -337,8 +341,8 @@ const Amsg2DebugPanel: React.FC = () => {
 
     if (showReproduction) return createPortal(
         <div style={{ position: 'fixed', inset: 0, zIndex: 2147483645 }}>
-            <Modal isOpen title="测试推送" onClose={() => setShowReproduction(false)}>
-                <Suspense fallback={<div className="text-xs text-slate-400">正在打开…</div>}>
+            <Modal isOpen title={t('auto_11c2884d')} onClose={() => setShowReproduction(false)}>
+                <Suspense fallback={<div className="text-xs text-slate-400">{t('auto_e82601e5')}</div>}>
                     <AmsgReproductionPanel apiConfig={apiConfig} apiPresets={apiPresets} />
                 </Suspense>
             </Modal>
@@ -364,7 +368,7 @@ const Amsg2DebugPanel: React.FC = () => {
             }}
             className="flex flex-col font-sans text-slate-800 bg-white/90 backdrop-blur-xl rounded-[28px] ring-1 ring-slate-900/5 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.35)] p-3"
             role="dialog"
-            aria-label="主动消息观察窗"
+            aria-label={t('auto_538e0cea')}
         >
             {/* 标题栏固定，内容区自己滚——不然列表一长，切全屏 / 关闭的按钮就滚没了。
                 这一整条同时是拖动把手：touchAction none 让手机上按住横竖拖都归我们，不被页面滚动抢走。 */}
@@ -376,15 +380,13 @@ const Amsg2DebugPanel: React.FC = () => {
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
             >
-                <span className="text-[13px] font-bold">
-                    主动消息
-                    {liveViews.length > 0 && <span className="ml-1.5 font-normal text-slate-400">{liveViews.length} 条待发</span>}
+                <span className="text-[13px] font-bold">{t('auto_420d2c0d')}{liveViews.length > 0 && <span className="ml-1.5 font-normal text-slate-400">{liveViews.length} 条待发</span>}
                 </span>
                 <span className="flex items-center">
-                    <HeaderButton onClick={() => setFullscreen((v) => !v)} label={fullscreen ? '缩回小窗' : '铺满全屏'}>
+                    <HeaderButton onClick={() => setFullscreen((v) => !v)} label={fullscreen ? t('auto_9a4af85a') : t('auto_151d3892')}>
                         {fullscreen ? <CornersIn size={14} weight="bold" /> : <CornersOut size={14} weight="bold" />}
                     </HeaderButton>
-                    <HeaderButton onClick={close} label="关闭主动消息观察窗">
+                    <HeaderButton onClick={close} label={t('auto_5eada291')}>
                         <X size={14} weight="bold" />
                     </HeaderButton>
                 </span>
@@ -393,8 +395,8 @@ const Amsg2DebugPanel: React.FC = () => {
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar">
                 {next ? <NextUp view={next} nowMs={nowMs} /> : (
                     <div className="px-1 pt-2 pb-4">
-                        <p className="text-sm text-slate-600">现在没有排好的主动消息</p>
-                        <p className="mt-1 text-xs text-slate-400">角色排了消息后，倒计时会出现在这里。</p>
+                        <p className="text-sm text-slate-600">{t('auto_b2d46280')}</p>
+                        <p className="mt-1 text-xs text-slate-400">{t('auto_81b72792')}</p>
                     </div>
                 )}
 
@@ -427,9 +429,7 @@ const Amsg2DebugPanel: React.FC = () => {
                         type="button"
                         onClick={() => setShowReproduction(true)}
                         className="py-2.5 rounded-2xl bg-primary/15 text-primary text-xs font-bold active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                    >
-                        测试推送
-                    </button>
+                    >{t('auto_11c2884d')}</button>
                     {/* 屏幕上只放得下几行，缓冲里其实攒着几百条。远端排障要的是「一小时前
                         那会儿发生了什么」，全靠这个按钮把它们交出来；按钮上的数字就是交出去的全部条数。 */}
                     <button
@@ -438,15 +438,15 @@ const Amsg2DebugPanel: React.FC = () => {
                         disabled={traceTotal === 0}
                         className={`py-2.5 rounded-2xl bg-slate-100 text-xs font-bold active:scale-95 transition-transform disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${traceExport === 'failed' ? 'text-rose-500' : 'text-slate-600'}`}
                     >
-                        {traceExport === 'done' ? '已导出'
-                            : traceExport === 'failed' ? '导出失败'
-                                : traceTotal === 0 ? '暂无记录' : `导出记录 ${traceTotal}`}
+                        {traceExport === 'done' ? t('auto_35f67082')
+                            : traceExport === 'failed' ? t('auto_67533812')
+                                : traceTotal === 0 ? t('auto_4f9ba235') : t('auto_5f8bd68b').split('{traceTotal}').join(String(traceTotal))}
                     </button>
                 </div>
 
                 <details className="group mt-2 px-1">
                     <summary className="py-1.5 cursor-pointer list-none text-[11px] text-slate-400 flex justify-between">
-                        <span>技术记录</span>
+                        <span>{t('auto_b6b0d03e')}</span>
                         <span className="inline-block group-open:rotate-90 transition-transform">›</span>
                     </summary>
                     <div className="pb-1 font-mono text-[10.5px] leading-relaxed">
@@ -454,7 +454,7 @@ const Amsg2DebugPanel: React.FC = () => {
                         {health && health.flushByTrigger.length > 0 && (
                             <div className="text-slate-400">冲刷来源 {health.flushByTrigger.map((item) => `${item.trigger}×${item.count}`).join(' ')}</div>
                         )}
-                        {traces.length === 0 ? <div className="text-slate-400">暂无</div> : traces.map((entry, index) => (
+                        {traces.length === 0 ? <div className="text-slate-400">{t('auto_5dbd0154')}</div> : traces.map((entry, index) => (
                             <div key={`${entry.ts ?? 'no-ts'}-${index}`} className={`truncate ${traceTone(entry.event ?? '')}`}>
                                 {entry.ts ? hhmmss(new Date(entry.ts).getTime()) : '--:--:--'} {entry.event ?? '?'}
                             </div>

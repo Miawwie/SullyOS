@@ -10,6 +10,7 @@ import {
 import { isBlobRef, useBlobRefUrl } from '../../utils/blobRef';
 import TokenImg from '../../components/os/TokenImg';
 import BackButton from '../../components/os/BackButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 /* ══════════ 色板 — 水滴 × 星空 ══════════ */
 export const C = {
@@ -96,7 +97,9 @@ export const MizuHeader: React.FC<{
   onBack?: () => void;
   onClose?: () => void;
   right?: React.ReactNode;
-}> = ({ title, onBack, onClose, right }) => (
+}> = ({ title, onBack, onClose, right }) => {
+  const { t } = useLanguage();
+  return (
   <div className="flex items-center justify-between px-4 h-12 shrink-0 shizuku-glass-strong relative z-20"
     style={{ borderBottom: `1px solid rgba(255,255,255,0.3)`, paddingTop: 'var(--chrome-top)', boxSizing: 'content-box' }}>
     {onBack ? (
@@ -106,7 +109,7 @@ export const MizuHeader: React.FC<{
         className="w-8 h-8 flex items-center justify-center rounded-full transition-all"
         style={{ color: C.primary }}
         onClick={onClose}
-        aria-label="关闭"
+        aria-label={t('auto_6c14bd7f')}
       >
         <X size={16} weight="bold" />
       </button>
@@ -121,6 +124,7 @@ export const MizuHeader: React.FC<{
     <div className="w-8 flex justify-end">{right}</div>
   </div>
 );
+};
 
 /* ══════════ 搜索栏 — 水晶胶囊 ══════════ */
 export const SearchBar: React.FC<{
@@ -128,7 +132,9 @@ export const SearchBar: React.FC<{
   onChange: (v: string) => void;
   onSearch: () => void;
   searching: boolean;
-}> = ({ value, onChange, onSearch, searching }) => (
+}> = ({ value, onChange, onSearch, searching }) => {
+  const { t } = useLanguage();
+  return (
   <div className="flex gap-2 px-4 py-3 relative z-10">
     <div className="flex-1 flex items-center gap-2.5 rounded-2xl px-4 py-2 shizuku-glass transition-all"
       style={{
@@ -138,7 +144,7 @@ export const SearchBar: React.FC<{
       <input
         className="flex-1 bg-transparent outline-none text-sm placeholder:italic"
         style={{ color: C.text }}
-        placeholder="搜一首想听的歌..."
+        placeholder={t('auto_9d0892c6')}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') onSearch(); }}
@@ -154,7 +160,7 @@ export const SearchBar: React.FC<{
         boxShadow: `0 3px 15px ${C.primary}30`,
       }}
     >
-      <span className="relative z-10">{searching ? '...' : '搜索'}</span>
+      <span className="relative z-10">{searching ? '...' : t('auto_f0409080')}</span>
       {/* shimmer 扫光 */}
       <div className="absolute inset-0 pointer-events-none" style={{
         background: `linear-gradient(90deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%)`,
@@ -164,6 +170,7 @@ export const SearchBar: React.FC<{
     </button>
   </div>
 );
+};
 
 /* ══════════ 封面 — 没有封面时画音符占位 ══════════ */
 // 本地导入的曲目没有封面（albumPic 为空），网络封面也可能加载失败：
@@ -274,6 +281,7 @@ const TogetherHeader: React.FC<{
   companions: { id: string; name: string; avatar?: string }[];
   onKick?: (id: string) => void;
 }> = ({ userAvatar, userName = '你', companions, onKick }) => {
+  const { t } = useLanguage();
   // 目前最多和一个 char 一起听 —— 居中两头像是刚好的"小情侣"结构；
   // 万一哪天同时和多个 char 听，改成主头像 + 叠头像组还能自然兼容。
   const main = companions[0];
@@ -329,10 +337,10 @@ const TogetherHeader: React.FC<{
       {onKick && main && (
         <button
           onClick={(e) => { e.stopPropagation(); onKick(main.id); }}
-          aria-label={`结束和 ${main.name} 的一起听`}
+          aria-label={t('auto_63d7f8c5').split('{name}').join(String(main.name))}
           className="absolute top-1 right-1.5 p-0.5 rounded-full transition-colors"
           style={{ color: C.primary, background: 'rgba(255,255,255,0.5)' }}
-          title="结束一起听"
+          title={t('auto_cc259f8f')}
         >
           <X size={10} weight="bold" />
         </button>
@@ -360,6 +368,7 @@ export const MiniPlayer: React.FC<{
   charsWithSong?: { id: string; name: string; playlistTitle: string }[]; // 歌单里也有这首歌的 char
   regenStatus?: string;  // 当前歌正在重录时的状态文案，置则显示进度条
 }> = ({ name, artists, albumPic, playing, onTap, onPrev, onToggle, onNext, userAvatar, userName, companions, onKickCompanion, charsWithSong, regenStatus }) => {
+  const { t } = useLanguage();
   return (
   <div
     onClick={onTap}
@@ -395,7 +404,7 @@ export const MiniPlayer: React.FC<{
         <div className="text-xs font-normal truncate" style={{ color: C.text }}>{name}</div>
         {regenStatus ? (
           <div className="flex items-center gap-1 text-[10px] truncate" style={{ color: C.primary, fontFamily: 'monospace' }}>
-            <span>● 重录中 ·</span>
+            <span>{t('auto_68cb1ddd')}</span>
             <span className="truncate" style={{ color: C.muted }}>{regenStatus}</span>
           </div>
         ) : (
@@ -416,7 +425,7 @@ export const MiniPlayer: React.FC<{
     {(!companions || companions.length === 0) && charsWithSong && charsWithSong.length > 0 && (
       <div className="mt-1.5 text-[9px] italic truncate" style={{ color: C.muted }}>
         🎵 {charsWithSong[0].name} 的《{charsWithSong[0].playlistTitle}》里也有
-        {charsWithSong.length > 1 && ` · 还有 ${charsWithSong.length - 1} 位`}
+        {charsWithSong.length > 1 && t('auto_cdffc4a9').split('{p}').join(String(charsWithSong.length - 1))}
       </div>
     )}
   </div>
@@ -528,6 +537,7 @@ export const SubActions: React.FC<{
   onCyclePlayMode?: () => void;    // 循环模式切换
   onAdd?: () => void;
 }> = ({ onLike, liked, likeStatus = 'ready', onSync, showSync, onDownload, showDownload, playMode = 'loop', onCyclePlayMode, onAdd }) => {
+  const { t } = useLanguage();
   const Item = ({ icon, label, onClick, active }: { icon: React.ReactNode; label: string; onClick?: () => void; active?: boolean }) => (
     <button onClick={onClick} disabled={!onClick}
       className="flex flex-col items-center gap-1 transition-opacity active:scale-95"
@@ -591,11 +601,11 @@ export const SubActions: React.FC<{
   return (
     <div className="flex items-end justify-around gap-4 max-w-[280px] mx-auto">
       {onLike && <Item onClick={likeStatus === 'loading' ? undefined : onLike} active={liked}
-        label={likeStatus === 'loading' ? '读取中' : likeStatus === 'error' ? '重试' : '喜欢'} icon={heartSvg} />}
-      {showSync && onSync && <Item onClick={onSync} active label="对轴" icon={syncSvg} />}
-      {showDownload && onDownload && <Item onClick={onDownload} active label="保存" icon={downloadSvg} />}
+        label={likeStatus === 'loading' ? t('auto_b21b631c') : likeStatus === 'error' ? t('auto_e2d53a6d') : t('auto_28aa475a')} icon={heartSvg} />}
+      {showSync && onSync && <Item onClick={onSync} active label={t('auto_ecabe959')} icon={syncSvg} />}
+      {showDownload && onDownload && <Item onClick={onDownload} active label={t('save')} icon={downloadSvg} />}
       {onCyclePlayMode && <Item onClick={onCyclePlayMode} active={playMode !== 'loop'} label={playModeLabel[playMode]} icon={loopSvg} />}
-      {onAdd && <Item onClick={onAdd} label="添加" icon={addSvg} />}
+      {onAdd && <Item onClick={onAdd} label={t('auto_94191ce2')} icon={addSvg} />}
     </div>
   );
 };

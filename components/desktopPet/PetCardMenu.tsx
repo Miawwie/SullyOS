@@ -10,8 +10,10 @@ import {isSelfPet,withSelfPet} from '../../utils/desktopPet/self';
 import {changePets} from '../../utils/desktopPet/store';
 import {PetRaising} from './PetRaising';
 import './petRaising.css';
+import { useLanguage } from '../../context/LanguageContext';
 const Postcard=lazy(()=>import('./PostcardView'));
 export default function PetCardMenu({state,char,anchor,onClose,onRun,onHide,onChat,onEat,busy,children}:{state:PetState;char:CharacterProfile;anchor:Element|null;onClose:()=>void;onRun:(mode:"text"|"image")=>void;onHide:()=>void;onChat:()=>void;onEat:(i:number)=>void;busy:boolean;children:React.ReactNode}){
+  const { t } = useLanguage();
  const os=useOS(),menu=useRef<HTMLDivElement>(null),[tab,select]=useState(''),p=state.pets[char.id];
  const latest=state.cards?.filter(c=>c.c.includes(char.id)).at(-1);
  const self=isSelfPet(char.id);
@@ -41,24 +43,24 @@ export default function PetCardMenu({state,char,anchor,onClose,onRun,onHide,onCh
     if(k==='outing'&&tab!==k&&fresh){let marked=false;void changePets(s=>{const c=s.cards?.find(x=>cardKey(x)===cardKey(latest));if(c&&!c.read){dismissArrival(s,cardKey(c));c.read=true;marked=true;}}).then(()=>{if(marked)petEvent('收明信片');}).catch(()=>{});}
  }
  return <div ref={menu} className="pet-menu pet-c2" role="group" aria-label={char.name+'的快捷操作'}>
- <div className="c2-dossier"><div className="c2-left"><div className="c2-title-row"><strong>{char.name}</strong><small>{p.title||'初来乍到'}</small></div><small>团子币 {state.coins}</small><span className="c2-status">{p.outing?outingName(p.outing):p.task?errands[p.task.kind].name:fresh?'收到新明信片！':'闲逛中'}</span></div>
- <div className="c2-bars">{[['心情',p.mood,'#de9298'],['饱食',p.satiety,'#d6a667'],['元气',p.energy,'#88b7a2']].map(([name,val,color])=><div className="c2-bar-line" key={name}><span>{name}</span><div className="c2-track"><i style={{width:val+'%',background:String(color)}}/></div><span>{val}</span></div>)}</div><button className="pet-c2-close" aria-label="收起快捷操作" onClick={onClose}>×</button></div>
+ <div className="c2-dossier"><div className="c2-left"><div className="c2-title-row"><strong>{char.name}</strong><small>{p.title||t('auto_380ca459')}</small></div><small>团子币 {state.coins}</small><span className="c2-status">{p.outing?outingName(p.outing):p.task?errands[p.task.kind].name:fresh?t('auto_9ae1c58b'):t('auto_cba1e68a')}</span></div>
+ <div className="c2-bars">{[['心情',p.mood,'#de9298'],['饱食',p.satiety,'#d6a667'],['元气',p.energy,'#88b7a2']].map(([name,val,color])=><div className="c2-bar-line" key={name}><span>{name}</span><div className="c2-track"><i style={{width:val+'%',background:String(color)}}/></div><span>{val}</span></div>)}</div><button className="pet-c2-close" aria-label={t('auto_3277aeb1')} onClick={onClose}>×</button></div>
  <div className="c2-actions">
     <button className="pm-btn-hero" disabled={self||busy} onClick={()=>select(tab==='view'?'':'view')}>
-        {self?'自己的桌宠无法借眼':busy?'正在听…':'吐槽当前页'}
+        {self?t('auto_f844ab6e'):busy?t('auto_00452190'):t('auto_aa1d46f8')}
     </button>
-    {!self&&<button className="c2-sec-btn" onClick={onChat}>去私聊</button>}
-    <button className="c2-peek-btn" onClick={onHide}>{p.peek?'展开桌宠':'贴边藏好'}</button>
+    {!self&&<button className="c2-sec-btn" onClick={onChat}>{t('auto_2dee3c02')}</button>}
+    <button className="c2-peek-btn" onClick={onHide}>{p.peek?t('auto_f25bd146'):t('auto_303fa6f0')}</button>
  </div>
- {!self&&tab==='view'&&<div className="pet-paper-buttons"><p>让{char.name}看这一屏，短评会发到你们的私聊。</p><button onClick={()=>onRun('text')}>只看文字</button><button onClick={()=>onRun('image')}>看图</button></div>}
- <div className="c2-tabs">{['snacks','outing','journal','growth'].map((k,i)=><button className="c2-tab" aria-expanded={tab===k} key={k} onClick={()=>openTab(k)}>{['点心铺','出门','手记','成长'][i]}{k==='outing'&&(fresh||incident)&&<i aria-label="有新动态"/>}</button>)}</div>
+ {!self&&tab==='view'&&<div className="pet-paper-buttons"><p>让{char.name}看这一屏，短评会发到你们的私聊。</p><button onClick={()=>onRun('text')}>{t('auto_2cfa2501')}</button><button onClick={()=>onRun('image')}>{t('auto_9f634880')}</button></div>}
+ <div className="c2-tabs">{['snacks','outing','journal','growth'].map((k,i)=><button className="c2-tab" aria-expanded={tab===k} key={k} onClick={()=>openTab(k)}>{['点心铺','出门','手记','成长'][i]}{k==='outing'&&(fresh||incident)&&<i aria-label={t('auto_6f45ddd3')}/>}</button>)}</div>
  {tab&&<div className="pet-c2-drawer" key={tab}>
  {(tab==='snacks'||tab==='growth'||tab==='outing')&&<PetRaising state={state} char={char} section={tab} onEat={onEat}/>}
- {tab==='outing'&&latest&&<><Suspense fallback="正在拆信…"><Postcard card={latest} characters={travelers} notify={s=>os.addToast(s,'info')}/></Suspense><button onClick={()=>{if(latest.arrival&&!latest.pendingNote)void changePets(s=>dismissArrival(s,cardKey(latest))).then(()=>home('travel')).catch(()=>os.addToast('保存失败','error'));else home('travel');}}>本地群岛相册</button></>}
+ {tab==='outing'&&latest&&<><Suspense fallback="正在拆信…"><Postcard card={latest} characters={travelers} notify={s=>os.addToast(s,'info')}/></Suspense><button onClick={()=>{if(latest.arrival&&!latest.pendingNote)void changePets(s=>dismissArrival(s,cardKey(latest))).then(()=>home('travel')).catch(()=>os.addToast(t('auto_40525a73'),'error'));else home('travel');}}>{t('auto_466e8a80')}</button></>}
  {tab==='journal'&&state.journal.flatMap(e=>e.lines).filter(l=>l.charId===char.id).slice(-4).reverse().map((l,i)=>
     self?<div className="pet-paper-row" key={i}>{l.text}</div>
-        :<button className="pet-paper-row" key={i} onClick={()=>petChat(os,l)}>{l.borrowed||l.sentToChat?'本人借看 · ':''}{l.text} ↗</button>)}
- {tab==='journal'&&!state.journal.some(e=>e.lines.some(l=>l.charId===char.id))&&<small>还没有手记</small>}
- {tab==='growth'&&<>{children}<div className="pet-paper-buttons"><button onClick={()=>void changePets(s=>{s.auto=!s.auto;}).catch(()=>os.addToast('保存失败','error'))}>本地碎碎念 {state.auto?'开':'关'}</button><button onClick={()=>home('care')}>进入桌宠主页</button></div></>}
+        :<button className="pet-paper-row" key={i} onClick={()=>petChat(os,l)}>{l.borrowed||l.sentToChat?t('auto_9bd1ea60'):''}{l.text} ↗</button>)}
+ {tab==='journal'&&!state.journal.some(e=>e.lines.some(l=>l.charId===char.id))&&<small>{t('auto_cea8a64c')}</small>}
+ {tab==='growth'&&<>{children}<div className="pet-paper-buttons"><button onClick={()=>void changePets(s=>{s.auto=!s.auto;}).catch(()=>os.addToast(t('auto_40525a73'),'error'))}>本地碎碎念 {state.auto?t('auto_b4217093'):t('auto_a3332f1c')}</button><button onClick={()=>home('care')}>{t('auto_c4503594')}</button></div></>}
  </div>}</div>;
 }

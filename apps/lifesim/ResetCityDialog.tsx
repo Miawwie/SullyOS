@@ -1,6 +1,7 @@
 import React from 'react';
 import { WarningCircle, X } from '@phosphor-icons/react';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 const ResetCityDialog: React.FC<{
     participantCount: number;
@@ -10,6 +11,7 @@ const ResetCityDialog: React.FC<{
     onArchiveAndReset: () => void;
     onDirectReset: () => void;
 }> = ({ participantCount, mainPlotCount, processing, onCancel, onArchiveAndReset, onDirectReset }) => {
+  const { t } = useLanguage();
     return (
         <div
             className="absolute inset-0 z-50 flex items-center justify-center px-4"
@@ -48,17 +50,13 @@ const ResetCityDialog: React.FC<{
                 </div>
 
                 <div style={{ padding: 12 }}>
-                    <p style={{ fontSize: 12, fontWeight: 700, color: '#4d475c', lineHeight: 1.5 }}>
-                        是否结束这场游戏，并生成小结？
-                    </p>
+                    <p style={{ fontSize: 12, fontWeight: 700, color: '#4d475c', lineHeight: 1.5 }}>{t('auto_781efd3e')}</p>
                     <p style={{ fontSize: 10, color: '#7d778a', lineHeight: 1.6, marginTop: 6 }}>
                         当前参与角色 {participantCount} 个，已记录主线 {mainPlotCount} 条。
                     </p>
 
                     <div className="retro-inset" style={{ padding: '7px 9px', marginTop: 8 }}>
-                        <p style={{ fontSize: 9, color: '#7d746d', lineHeight: 1.6 }}>
-                            “确定” 会把这局《都市人生》浓缩成一张像素风结算小卡片，并发送到参与角色的聊天记录里。
-                        </p>
+                        <p style={{ fontSize: 9, color: '#7d746d', lineHeight: 1.6 }}>{t('auto_12792957')}</p>
                     </div>
                 </div>
 
@@ -68,16 +66,14 @@ const ResetCityDialog: React.FC<{
                         disabled={processing}
                         className="retro-btn w-full"
                         style={{ padding: '7px 12px', opacity: processing ? 0.6 : 1 }}
-                    >
-                        取消
-                    </button>
+                    >{t('cancel')}</button>
                     <button
                         onClick={() => { onArchiveAndReset(); trackEvent('重置城市', { mode: 'archive' }); }}
                         disabled={processing}
                         className="retro-btn retro-btn-primary w-full"
                         style={{ padding: '7px 12px', opacity: processing ? 0.6 : 1 }}
                     >
-                        {processing ? '正在生成小结...' : '确定'}
+                        {processing ? t('auto_b235b87d') : t('auto_f526c899')}
                     </button>
                     <button
                         onClick={() => { onDirectReset(); trackEvent('重置城市', { mode: 'direct' }); }}
@@ -90,9 +86,7 @@ const ResetCityDialog: React.FC<{
                             color: '#7b4a4a',
                             opacity: processing ? 0.6 : 1,
                         }}
-                    >
-                        直接结束游戏
-                    </button>
+                    >{t('auto_51351653')}</button>
                 </div>
             </div>
         </div>

@@ -9,6 +9,7 @@ import {assignHomeShortcut, homeShortcutApps, homeShortcutById, isShortcutSkin, 
 import {useModalOpenMarker} from '../../utils/modalOpenMarker';
 import TokenImg from './TokenImg';
 import './homeShortcuts.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface HomeShortcut {
   id: AppID;
@@ -147,6 +148,7 @@ const aliases: Partial<Record<AppID, string>> = {
 };
 
 function ShortcutPicker({selection, close}: {selection: Selection; close: () => void}) {
+  const { t } = useLanguage();
   const {theme, updateTheme, customIcons, addToast} = useOS();
   const {skin, slot, app, fallback, button} = selection;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -179,23 +181,23 @@ function ShortcutPicker({selection, close}: {selection: Selection; close: () => 
       close();
     } catch {
       trackHomeShortcut('保存失败', skin);
-      addToast('常用应用保存失败，请重试', 'error');
+      addToast(t('auto_d0c13fc6'), 'error');
       setSaving(false);
     }
   }
 
-  return <dialog ref={dialog} className="home-shortcut-sheet" role="dialog" aria-label="更换常用应用" aria-busy={saving}
+  return <dialog ref={dialog} className="home-shortcut-sheet" role="dialog" aria-label={t('auto_5c2860dd')} aria-busy={saving}
     onCancel={e => { e.preventDefault(); if (!saving) close(); }}
     onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); if (!saving) close(); } }}
     onPointerDown={e => { backdrop.current = e.target === e.currentTarget; }}
     onClick={e => { if (!saving && backdrop.current && e.target === e.currentTarget) close(); }}>
     <header>
-      <div><h2>更换常用应用</h2><p>当前位置 · {app.name}</p></div>
-      <button type="button" aria-label="关闭" disabled={saving} onClick={close}><X size={20}/></button>
+      <div><h2>{t('auto_5c2860dd')}</h2><p>当前位置 · {app.name}</p></div>
+      <button type="button" aria-label={t('auto_6c14bd7f')} disabled={saving} onClick={close}><X size={20}/></button>
     </header>
     <label>
       <MagnifyingGlass size={19}/>
-      <input type="search" placeholder="搜索应用" aria-label="搜索应用" value={query}
+      <input type="search" placeholder={t('auto_897fdfef')} aria-label={t('auto_897fdfef')} value={query}
         onChange={e => setQuery(e.target.value)}/>
     </label>
     <div className="home-shortcut-options" key={search}>
@@ -206,7 +208,7 @@ function ShortcutPicker({selection, close}: {selection: Selection; close: () => 
         </span>
         {item.name}
       </button>)}
-      {!items.length && <p role="status">没有找到这个应用</p>}
+      {!items.length && <p role="status">{t('auto_756e9d38')}</p>}
     </div>
     <footer><button type="button" disabled={saving || app.id === fallback.id} onClick={() => void choose(fallback.id)}>
       <ArrowCounterClockwise size={17}/>恢复默认 · {fallback.name}

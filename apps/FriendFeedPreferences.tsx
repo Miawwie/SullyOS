@@ -6,16 +6,18 @@ import {FriendFeedTikHubSettings} from './FriendFeedTikHub';
 import {defaultFriendFeedSettings, DEFAULT_FRIEND_FEED_PROMPT, DEFAULT_FRIEND_NPC_PROMPT, type FriendFeedSettings} from '../utils/friendFeedSettings';
 import type {PreferenceSection} from './FriendFeedSettingsMenu';
 import {IS_IOS_PACKAGE} from '../utils/iosPackage';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function FriendFeedPreferences({value, onChange, disabled, embedded = false, characters = [], groups = [], section}: {
     value: FriendFeedSettings; onChange: (next: FriendFeedSettings) => void; disabled: boolean; embedded?: boolean; characters?: CharacterProfile[]; groups?: CharacterGroup[]; section: PreferenceSection;
 }) {
+  const { t } = useLanguage();
     const [confirmingAction, setConfirmingAction] = useState<null | 'npcPrompt' | 'all'>(null);
     useEffect(() => { setConfirmingAction(null); }, [section]);
     const change = (patch: Partial<FriendFeedSettings>) => onChange({...value, ...patch});
     return <div className="ff-preferences">
-        {section === 'appearance' && <section className="ff-preferences-section" aria-label="外观与阅读">
-        {embedded ? <p className="friend-feed-home-theme">小屋手机使用森间手记。其他主题可在桌面哔哔中切换。</p> : <fieldset className="friend-feed-theme-options" disabled={disabled}><legend>界面主题</legend>
+        {section === 'appearance' && <section className="ff-preferences-section" aria-label={t('auto_4373b82f')}>
+        {embedded ? <p className="friend-feed-home-theme">{t('auto_038b2c73')}</p> : <fieldset className="friend-feed-theme-options" disabled={disabled}><legend>{t('auto_31472ea4')}</legend>
             <div>{([
                 ['island', '森间手记', '奶油纸与薄荷绿'],
                 ['moments', IS_IOS_PACKAGE ? '白底留言' : '微信朋友圈', '熟悉的头像与留言'],
@@ -29,7 +31,7 @@ export default function FriendFeedPreferences({value, onChange, disabled, embedd
                 <strong>{label}</strong><small>{hint}</small>
             </label>)}</div>
         </fieldset>}
-        <fieldset className="friend-feed-layout-options" disabled={disabled}><legend>动态排版</legend>
+        <fieldset className="friend-feed-layout-options" disabled={disabled}><legend>{t('auto_ac303ffa')}</legend>
             <div>{([
                 ['paper', '舒展', '保留主题原有排版'],
                 ['timeline', '时间线', '顺着时间往下看'],
@@ -40,58 +42,58 @@ export default function FriendFeedPreferences({value, onChange, disabled, embedd
                 <strong>{label}</strong><small>{hint}</small>
             </label>)}</div>
         </fieldset>
-        <fieldset className="friend-feed-font-options" disabled={disabled}><legend>正文字号</legend>
+        <fieldset className="friend-feed-font-options" disabled={disabled}><legend>{t('auto_76cbea4d')}</legend>
             <div>{([14, 16, 18] as const).map((fontSize, i) => <label key={fontSize}>
                 <input type="radio" name="feed-font-size" checked={value.fontSize === fontSize} onChange={() => change({fontSize})}/>
                 <span>{['标准', '舒展', '大字'][i]}</span>
             </label>)}</div>
         </fieldset>
-        <label className="ff-toggle-row"><span>显示首页封面<small>收起后直接阅读动态</small></span><input type="checkbox" checked={value.showCover} disabled={disabled}
+        <label className="ff-toggle-row"><span>{t('auto_78a654ab')}<small>{t('auto_25aa93e1')}</small></span><input type="checkbox" checked={value.showCover} disabled={disabled}
             onChange={e => change({showCover: e.target.checked})}/></label>
-        <div className="friend-feed-layout-preview" aria-label="排版预览"><small>排版预览</small>
-            <article className="friend-feed-post"><div className="friend-feed-post-heading"><span className="friend-feed-avatar">友</span><div><strong>一位朋友</strong><time>刚刚</time></div></div>
-                <p className="friend-feed-post-body">今天的咖啡，终于没有煮糊。<br/>谁要来尝第一口？</p>
-                <div className="friend-feed-comments"><p><strong>另一个朋友</strong>：杯子已经准备好了。</p></div>
+        <div className="friend-feed-layout-preview" aria-label={t('auto_9c006519')}><small>{t('auto_9c006519')}</small>
+            <article className="friend-feed-post"><div className="friend-feed-post-heading"><span className="friend-feed-avatar">{t('auto_6cca7a3e')}</span><div><strong>{t('auto_85b6a0bb')}</strong><time>{t('auto_9e636642')}</time></div></div>
+                <p className="friend-feed-post-body">{t('auto_e21656f1')}<br/>{t('auto_222f4de5')}</p>
+                <div className="friend-feed-comments"><p><strong>{t('auto_57f92d23')}</strong>{t('auto_ab60be8c')}</p></div>
             </article>
         </div>
         </section>}
-        {section === 'interaction' && <section className="ff-preferences-section" data-setup-section="interaction" tabIndex={-1} aria-label="互动与提示词">
-        <p className="friend-feed-settings-hint">用户评论保存后立即调用一次对话 API，由角色或路人接话；帖主私聊会收到评论记录。失败直接显示错误，不后台重试、不等主 API。每次评论会产生模型用量。</p>
-        <label className="ff-toggle-row"><span>让路人也来串场<small>世界书 NPC 或陌生网友；首页刷新目标 2～5 条新动态，评论可有 3～6 位路人接话</small></span><input type="checkbox" checked={value.npcEnabled} disabled={disabled}
+        {section === 'interaction' && <section className="ff-preferences-section" data-setup-section="interaction" tabIndex={-1} aria-label={t('auto_839f4f2d')}>
+        <p className="friend-feed-settings-hint">{t('auto_33cb5264')}</p>
+        <label className="ff-toggle-row"><span>{t('auto_53717d77')}<small>{t('auto_b3609b98')}</small></span><input type="checkbox" checked={value.npcEnabled} disabled={disabled}
             onChange={e => change({npcEnabled: e.target.checked})}/></label>
-        <label className="ff-setting-field">哔哔提示词<textarea value={value.interactionPrompt} disabled={disabled} rows={5} maxLength={3000}
+        <label className="ff-setting-field">{t('auto_7a22aad1')}<textarea value={value.interactionPrompt} disabled={disabled} rows={5} maxLength={3000}
             placeholder={DEFAULT_FRIEND_FEED_PROMPT} onChange={e => change({interactionPrompt: e.target.value})}/></label>
-        <p className="friend-feed-settings-hint">控制发动态和评论的语气、互动偏好。所有角色共用这份风格提示词，也可规定首页的话题与内容偏好。留空使用默认风格。保存后从下一次生成起生效。</p>
-        <details className="ff-disclosure ff-npc-prompt"><summary><span>路人提示词</span><CaretDown size={16} aria-hidden="true"/></summary>
+        <p className="friend-feed-settings-hint">{t('auto_89c63f75')}</p>
+        <details className="ff-disclosure ff-npc-prompt"><summary><span>{t('auto_86a2cc1b')}</span><CaretDown size={16} aria-hidden="true"/></summary>
             <div className="ff-disclosure-body">
-            <p className="friend-feed-settings-hint">专门控制网友的口吻、长短和参与方式。可以只发个表情，也可以认真聊几句。留空使用默认提示词。</p>
-            <label className="ff-setting-field">路人怎么说话<textarea value={value.npcPrompt} disabled={disabled} rows={9} maxLength={3000} placeholder={DEFAULT_FRIEND_NPC_PROMPT} onChange={e=>change({npcPrompt:e.target.value})}/></label>
+            <p className="friend-feed-settings-hint">{t('auto_b6e19179')}</p>
+            <label className="ff-setting-field">{t('auto_b9900c6a')}<textarea value={value.npcPrompt} disabled={disabled} rows={9} maxLength={3000} placeholder={DEFAULT_FRIEND_NPC_PROMPT} onChange={e=>change({npcPrompt:e.target.value})}/></label>
             {confirmingAction === 'npcPrompt' ? (
                 <div className="ff-setting-actions">
-                    <button type="button" className="ff-setting-button ff-setting-secondary" disabled={disabled} onClick={()=>{setConfirmingAction(null);change({npcPrompt:DEFAULT_FRIEND_NPC_PROMPT});}}>确认恢复默认口吻</button>
-                    <button type="button" className="ff-setting-link" disabled={disabled} onClick={()=>setConfirmingAction(null)}>取消</button>
+                    <button type="button" className="ff-setting-button ff-setting-secondary" disabled={disabled} onClick={()=>{setConfirmingAction(null);change({npcPrompt:DEFAULT_FRIEND_NPC_PROMPT});}}>{t('auto_56ec2b9e')}</button>
+                    <button type="button" className="ff-setting-link" disabled={disabled} onClick={()=>setConfirmingAction(null)}>{t('cancel')}</button>
                 </div>
             ) : (
-                <button type="button" className="ff-setting-link" disabled={disabled} onClick={()=>setConfirmingAction('npcPrompt')}>恢复默认路人口吻</button>
+                <button type="button" className="ff-setting-link" disabled={disabled} onClick={()=>setConfirmingAction('npcPrompt')}>{t('auto_d576dcae')}</button>
             )}
             </div>
         </details>
         </section>}
-        {section === 'content' && <section className="ff-preferences-section" aria-label="真实内容权限">
-            <label className="ff-toggle-row"><span>允许角色阅读真实微博<small>选中的正文、最多 10 条真实评论（楼中楼也计一条）与全部本地评论会发给你配置的 AI。隐藏仅影响界面，不会关闭此权限；所有接话只留在本地。</small></span><input type="checkbox" disabled={disabled} checked={value.realContentEnabled} onChange={e => change({realContentEnabled: e.target.checked})}/></label>
-            <label className="ff-toggle-row"><span>分享时让角色看配图<small>将配图交给对话模型或已配置的识图 API，需要支持图片。仅影响之后分享的帖子；关闭时卡片仍可展示图片。</small></span><input type="checkbox" disabled={disabled} checked={value.shareImagesEnabled} onChange={e=>change({shareImagesEnabled:e.target.checked})}/></label>
-            <label className="ff-toggle-row"><span>隐藏真实微博帖子<small>仅隐藏同步 / 导入的原帖；保留角色转发与本地动态。</small></span><input type="checkbox" disabled={disabled} checked={value.hideRealPosts} onChange={e => change({hideRealPosts: e.target.checked})}/></label>
+        {section === 'content' && <section className="ff-preferences-section" aria-label={t('auto_bed1dbd9')}>
+            <label className="ff-toggle-row"><span>{t('auto_78989220')}<small>{t('auto_c32c89f1')}</small></span><input type="checkbox" disabled={disabled} checked={value.realContentEnabled} onChange={e => change({realContentEnabled: e.target.checked})}/></label>
+            <label className="ff-toggle-row"><span>{t('auto_2ec6211d')}<small>{t('auto_65dfdfaf')}</small></span><input type="checkbox" disabled={disabled} checked={value.shareImagesEnabled} onChange={e=>change({shareImagesEnabled:e.target.checked})}/></label>
+            <label className="ff-toggle-row"><span>{t('auto_32d71620')}<small>{t('auto_f4c358f5')}</small></span><input type="checkbox" disabled={disabled} checked={value.hideRealPosts} onChange={e => change({hideRealPosts: e.target.checked})}/></label>
         </section>}
         {(section === 'profile' || section === 'weights' || section === 'accounts') && <FriendFeedAccounts section={section} value={value} onChange={onChange} characters={characters} groups={groups} disabled={disabled}/>}
         {section === 'advanced' && <><FriendFeedTikHubSettings/>
         {confirmingAction === 'all' ? (
             <div className="ff-setting-actions">
-                <button type="button" className="ff-setting-button ff-setting-secondary" disabled={disabled} onClick={() => { setConfirmingAction(null); onChange({...defaultFriendFeedSettings(),userNickname:value.userNickname,userBio:value.userBio,userAccounts:value.userAccounts,weiboProfile:value.weiboProfile,identities:value.identities,coverImages:value.coverImages, ...(embedded ? {theme: value.theme} : {})}); }}>确认恢复默认设置</button>
-                <button type="button" className="ff-setting-link" disabled={disabled} onClick={() => setConfirmingAction(null)}>取消</button>
+                <button type="button" className="ff-setting-button ff-setting-secondary" disabled={disabled} onClick={() => { setConfirmingAction(null); onChange({...defaultFriendFeedSettings(),userNickname:value.userNickname,userBio:value.userBio,userAccounts:value.userAccounts,weiboProfile:value.weiboProfile,identities:value.identities,coverImages:value.coverImages, ...(embedded ? {theme: value.theme} : {})}); }}>{t('auto_d15cc80d')}</button>
+                <button type="button" className="ff-setting-link" disabled={disabled} onClick={() => setConfirmingAction(null)}>{t('cancel')}</button>
             </div>
         ) : (
-            <button type="button" className="friend-feed-reset" disabled={disabled} onClick={() => setConfirmingAction('all')}>恢复默认设置</button>
+            <button type="button" className="friend-feed-reset" disabled={disabled} onClick={() => setConfirmingAction('all')}>{t('auto_1ee21ad2')}</button>
         )}
-        <p className="friend-feed-settings-hint">恢复外观与互动默认值，保留网名和小号。点击保存后生效。</p></>}
+        <p className="friend-feed-settings-hint">{t('auto_f1b5b2eb')}</p></>}
     </div>;
 }

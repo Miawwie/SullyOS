@@ -3,6 +3,7 @@ import type {OSTheme} from '../../types';
 import {trackWidgetPage} from '../../utils/homeShortcutAnalytics';
 import {HomeShortcuts} from './HomeShortcuts';
 import './specialHomePages.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const controls='input,select,textarea,[contenteditable="true"],[role="dialog"],[role="slider"],[role="tablist"],video[controls],[data-launcher-control],[data-home-gesture]';
 const overlays='[data-home-overlay-open],[data-photo-active="true"],dialog[open],[role="dialog"]:not(.home-life-chat),.homely-drawer,.homely-panel,.launcher-editing';
@@ -31,6 +32,7 @@ export function SpecialHomePages({skin,staticPreview,home,board}:{
     home:(covered:boolean)=>React.ReactNode;
     board:(back:()=>void)=>React.ReactNode;
 }){
+  const { t } = useLanguage();
     const [entry,setEntry]=useState<Direction|null>(null);
     const open=entry!==null;
     const start=useRef<Start>();
@@ -110,7 +112,7 @@ export function SpecialHomePages({skin,staticPreview,home,board}:{
         onPointerCancelCapture={e=>{if(e.pointerType!=='touch')start.current=undefined;}}
     >
         <div ref={front} className="special-home-front" aria-hidden={open || undefined} {...(open?{inert:''}:{})}
-            role="region" tabIndex={staticPreview?undefined:0} aria-label={staticPreview?'桌面预览':'桌面首页，按左或右方向键打开组件页'}
+            role="region" tabIndex={staticPreview?undefined:0} aria-label={staticPreview?t('auto_7e61ce1c'):t('auto_d8a66462')}
             aria-keyshortcuts={staticPreview?undefined:'ArrowLeft ArrowRight'}
             onKeyDown={e=>{
                 if(e.target!==e.currentTarget||e.repeat||e.altKey||e.ctrlKey||e.metaKey||staticPreview||blocked())return;
@@ -122,7 +124,7 @@ export function SpecialHomePages({skin,staticPreview,home,board}:{
             {staticPreview ? home(false) : <HomeShortcuts>{home(open)}</HomeShortcuts>}
         </div>
         {open&&<div ref={widgets} className="special-widget-board" data-entry={entry} tabIndex={-1} role="region"
-            aria-label="桌面组件页" aria-keyshortcuts="Escape" onKeyDown={e=>{
+            aria-label={t('auto_783179f0')} aria-keyshortcuts="Escape" onKeyDown={e=>{
                 if(e.key==='Escape'&&!e.defaultPrevented&&!blocked()&&e.currentTarget.contains(e.target as Node)){
                     e.preventDefault();e.stopPropagation();back();
                 }

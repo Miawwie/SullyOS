@@ -12,10 +12,12 @@ import { useWidgetCharacter } from '../widgetData';
 import { useLastCall, useOpenWidgetShortcut } from '../widgetData/social';
 import { formatCallDuration } from '../../../utils/launcherWidgetData/social';
 import { formatWidgetMessageTime } from '../../../utils/launcherWidgetData';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'lastCall';
 
 const LastCallWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openShortcut = useOpenWidgetShortcut();
@@ -24,10 +26,10 @@ const LastCallWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex items-center justify-center gap-2 p-3 text-center">
                 <WidgetAvatar char={null} className="w-8 h-8 text-sm" />
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
@@ -45,7 +47,7 @@ const LastCallWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
                 <WidgetAvatar char={char} className="w-9 h-9 text-sm" />
                 <span className="flex-1 min-w-0 flex flex-col gap-1">
                     <span className="sully-widget-title block text-[10.5px] font-semibold opacity-65 truncate">{char.name}{time && <span className="sully-widget-time tabular-nums"> · {time}</span>}</span>
-                    {call === null ? <WidgetPlaceholder>还没有通过电话</WidgetPlaceholder> : duration('text-[20px]')}
+                    {call === null ? <WidgetPlaceholder>{t('auto_de769fff')}</WidgetPlaceholder> : duration('text-[20px]')}
                 </span>
             </WidgetCard>
         );
@@ -58,11 +60,11 @@ const LastCallWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
             {call === null ? (
                 <span className="flex-1 flex flex-col items-center justify-center gap-2 text-center">
                     <WidgetAvatar char={char} className="w-10 h-10 text-base" />
-                    <WidgetPlaceholder>还没有通过电话</WidgetPlaceholder>
+                    <WidgetPlaceholder>{t('auto_de769fff')}</WidgetPlaceholder>
                 </span>
             ) : (
                 <>
-                    <span className="sully-widget-label block mt-1 text-[11px] font-semibold opacity-65">{call ? `上次${mode}` : ''}</span>
+                    <span className="sully-widget-label block mt-1 text-[11px] font-semibold opacity-65">{call ? t('auto_cf3d6628').split('{mode}').join(String(mode)) : ''}</span>
                     {duration('text-[32px]')}
                     <span className="flex-1" />
                     {call?.keepsake && <span className="sully-widget-text block text-[11.5px] leading-snug opacity-80 line-clamp-2 break-words">{call.keepsake}</span>}

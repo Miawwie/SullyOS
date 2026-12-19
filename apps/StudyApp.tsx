@@ -297,6 +297,7 @@ const readStoredStudyApiSlot = (): DialogueApiConfig | undefined => {
 };
 
 const StudyApp: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp, characters, activeCharacterId, apiConfig, apiPresets, addToast, userProfile, updateCharacter, characterGroups } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const [mode, setMode] = useState<'bookshelf' | 'classroom' | 'quiz' | 'quiz_review' | 'practice_book'>('bookshelf');
@@ -455,7 +456,7 @@ const StudyApp: React.FC = () => {
         setEditingPreset(null);
         setPresetName('');
         setPresetPrompt('');
-        addToast('预设已保存', 'success');
+        addToast(t('auto_98332776'), 'success');
     };
 
     const deletePreset = async (id: string) => {
@@ -478,7 +479,7 @@ const StudyApp: React.FC = () => {
         // Android 的部分 DocumentsProvider 会给 PDF 空 MIME 或
         // application/octet-stream；扩展名正确时仍应允许进入解析器。
         if (!isPdfFile(file)) {
-            addToast('请上传 PDF 文件', 'error');
+            addToast(t('auto_c79503f9'), 'error');
             return;
         }
 
@@ -495,7 +496,7 @@ const StudyApp: React.FC = () => {
 
             // Scanned PDF Detection
             if (fullText.trim().length < 50 && pageCount > 0) {
-                addToast('检测到文本极少，可能是扫描件/图片PDF。建议先进行OCR识别。', 'error');
+                addToast(t('auto_bc203b13'), 'error');
             }
 
             // Set temp data and open modal
@@ -506,7 +507,7 @@ const StudyApp: React.FC = () => {
 
         } catch (e: any) {
             console.error(e);
-            addToast(`处理失败: ${e.message}`, 'error');
+            addToast(t('auto_bdb131d3').split('{message}').join(String(e.message)), 'error');
             setIsProcessing(false);
         } finally {
             if (fileInputRef.current) fileInputRef.current.value = '';
@@ -523,10 +524,10 @@ const StudyApp: React.FC = () => {
             const newCourse = await generateCurriculum(tempPdfData.name, tempPdfData.text, importPreference);
             await DB.saveCourse(newCourse);
             await loadCourses();
-            addToast('课程创建成功', 'success');
+            addToast(t('auto_cf0e2ee3'), 'success');
         } catch (e: any) {
             console.error('Curriculum generation error:', e);
-            addToast(`生成失败: ${e.message}`, 'error');
+            addToast(t('auto_4faa3089').split('{message}').join(String(e.message)), 'error');
         } finally {
             setIsProcessing(false);
             setTempPdfData(null);
@@ -939,7 +940,7 @@ Note: Use "我" (I) to refer to yourself.
         await DB.deleteCourse(course.id);
         setCourses(prev => prev.filter(c => c.id !== course.id));
         trackEvent('删除一门课程');
-        addToast('课程已删除', 'success');
+        addToast(t('auto_0dfd11bb'), 'success');
     };
 
     // --- Quiz Logic ---
@@ -1076,7 +1077,7 @@ ${chunkText.substring(0, 10000)}
             setQuizLoading('');
         } catch (e: any) {
             console.error('Quiz generation error:', e);
-            addToast(`试题生成失败: ${e.message}`, 'error');
+            addToast(t('auto_24481183').split('{message}').join(String(e.message)), 'error');
             setQuizLoading('');
             setMode('classroom');
         }
@@ -1200,7 +1201,7 @@ ${resultsText}
         await DB.deleteQuiz(quiz.id);
         setAllQuizzes(prev => prev.filter(q => q.id !== quiz.id));
         trackEvent('删除一份试卷');
-        addToast('试卷已删除', 'success');
+        addToast(t('auto_c971f82f'), 'success');
     };
 
     const resumeQuiz = (quiz: QuizSession) => {
@@ -1287,7 +1288,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
 
         } catch (e: any) {
             console.error('Follow-up error:', e);
-            addToast(`追问失败: ${e.message}`, 'error');
+            addToast(t('auto_b7a978a3').split('{message}').join(String(e.message)), 'error');
         } finally {
             setFollowUpLoading(false);
         }
@@ -1327,7 +1328,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                     <div className="flex items-center px-6 py-3">
                         <div className="flex justify-between items-center w-full">
                             <BackButton onClick={() => setMode('bookshelf')} className="text-slate-600" />
-                            <span className="font-bold text-slate-800 text-lg tracking-wide">练习册</span>
+                            <span className="font-bold text-slate-800 text-lg tracking-wide">{t('auto_27557fa5')}</span>
                             <div className="w-10" />
                         </div>
                     </div>
@@ -1337,8 +1338,8 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                     {allQuizzes.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full text-slate-400">
                             <Notepad size={48} className="mb-4 text-slate-400" />
-                            <span className="text-sm">还没有做过题哦</span>
-                            <span className="text-xs mt-1">在自习室的课堂中点击「刷题」开始吧</span>
+                            <span className="text-sm">{t('auto_7e731d6f')}</span>
+                            <span className="text-xs mt-1">{t('auto_13ac8548')}</span>
                         </div>
                     ) : (
                         <div className="space-y-3">
@@ -1354,12 +1355,12 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                                         {quiz.score}/{quiz.totalQuestions}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-600">答题中</span>
+                                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-600">{t('auto_488eda3a')}</span>
                                                 )}
                                                 <span className="text-[10px] text-slate-400">{new Date(quiz.createdAt).toLocaleDateString()}</span>
                                             </div>
                                         </div>
-                                        <button onClick={(e) => { e.stopPropagation(); void confirmDeleteQuiz(quiz); }} aria-label="删除试卷" className="p-2 text-slate-300 hover:text-red-400 transition-colors">
+                                        <button onClick={(e) => { e.stopPropagation(); void confirmDeleteQuiz(quiz); }} aria-label={t('auto_daf84c4a')} className="p-2 text-slate-300 hover:text-red-400 transition-colors">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
                                         </button>
                                     </div>
@@ -1385,7 +1386,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                 <div className="bg-[#1a1a1a]/80 backdrop-blur-md px-4 pb-4 flex items-center justify-between z-30 border-b border-white/10" data-statusbar-tone="light" style={{ paddingTop: 'max(1rem, var(--chrome-top))' }}>
                     <BackButton onClick={() => { setMode('classroom'); setReviewingQuiz(null); }} className="text-white/80 hover:text-white" />
                     <div className="text-center">
-                        <div className="text-white font-bold text-sm">批改结果</div>
+                        <div className="text-white font-bold text-sm">{t('auto_a3b029d7')}</div>
                         <div className={`text-xs font-bold mt-0.5 ${viewQuiz.score === viewQuiz.totalQuestions ? 'text-emerald-400' : viewQuiz.score >= viewQuiz.totalQuestions * 0.6 ? 'text-amber-400' : 'text-red-400'}`}>
                             {viewQuiz.score}/{viewQuiz.totalQuestions} ({Math.round((viewQuiz.score / viewQuiz.totalQuestions) * 100)}%)
                         </div>
@@ -1417,7 +1418,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                             const isCorrectOpt = q.answer.toUpperCase() === optLetter.toUpperCase();
                                             return (
                                                 <div key={oi} className={`text-xs px-2 py-1 rounded ${isCorrectOpt ? 'text-emerald-300 bg-emerald-500/10' : isUserPick && !q.isCorrect ? 'text-red-300 bg-red-500/10' : 'text-white/50'}`}>
-                                                    {opt} {isCorrectOpt && !q.isCorrect && '← 正确答案'} {isUserPick && !q.isCorrect && '← 你的选择'}
+                                                    {opt} {isCorrectOpt && !q.isCorrect && t('auto_caaaa0d3')} {isUserPick && !q.isCorrect && t('auto_7730630e')}
                                                 </div>
                                             );
                                         })}
@@ -1425,7 +1426,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                 )}
                                 {q.type !== 'choice' && (
                                     <div className="ml-6 text-xs space-y-1 mb-2">
-                                        <div className={`${q.isCorrect ? 'text-emerald-300' : 'text-red-300'}`}>你的答案: {q.userAnswer || '(未作答)'}</div>
+                                        <div className={`${q.isCorrect ? 'text-emerald-300' : 'text-red-300'}`}>你的答案: {q.userAnswer || t('auto_2842ae58')}</div>
                                         {!q.isCorrect && <div className="text-emerald-300">正确答案: {q.answer}</div>}
                                     </div>
                                 )}
@@ -1453,7 +1454,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                                 value={followUpInput}
                                                 onChange={e => setFollowUpInput(e.target.value)}
                                                 onKeyDown={e => e.key === 'Enter' && handleFollowUp(q.id)}
-                                                placeholder="哪里不明白？"
+                                                placeholder={t('auto_048f9062')}
                                                 className="flex-1 bg-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder:text-white/30 outline-none border border-white/10 focus:border-amber-500/50"
                                                 autoFocus
                                                 disabled={followUpLoading}
@@ -1462,16 +1463,14 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                                 <div className="w-6 h-6 border-2 border-amber-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
                                             ) : (
                                                 <>
-                                                    <button onClick={() => handleFollowUp(q.id)} disabled={!followUpInput.trim()} className="text-amber-400 text-xs font-bold px-2 py-1 hover:bg-white/5 rounded disabled:opacity-30">发送</button>
-                                                    <button onClick={() => { setAskingQuestionId(''); setFollowUpInput(''); }} className="text-white/30 text-xs px-1">取消</button>
+                                                    <button onClick={() => handleFollowUp(q.id)} disabled={!followUpInput.trim()} className="text-amber-400 text-xs font-bold px-2 py-1 hover:bg-white/5 rounded disabled:opacity-30">{t('auto_1214d633')}</button>
+                                                    <button onClick={() => { setAskingQuestionId(''); setFollowUpInput(''); }} className="text-white/30 text-xs px-1">{t('cancel')}</button>
                                                 </>
                                             )}
                                         </div>
                                     ) : (
                                         <button onClick={() => setAskingQuestionId(q.id)} className="text-[10px] text-amber-400/70 hover:text-amber-400 transition-colors flex items-center gap-1">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" /></svg>
-                                            追问
-                                        </button>
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" /></svg>{t('auto_978e9dfd')}</button>
                                     )}
                                 </div>
                             </div>
@@ -1483,7 +1482,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                         <div className="mb-6">
                             <div className="flex items-center gap-2 mb-3">
                                 {selectedChar && <TokenImg value={selectedChar?.avatar} className="w-8 h-8 rounded-full object-cover border-2 border-emerald-500/30" />}
-                                <span className="text-emerald-400 text-sm font-bold">{selectedChar?.name || '助教'} 的锐评</span>
+                                <span className="text-emerald-400 text-sm font-bold">{selectedChar?.name || t('auto_57a9c6d5')} 的锐评</span>
                             </div>
                             <div className="bg-white/5 rounded-2xl p-5 border border-white/10">
                                 <BlackboardRenderer text={viewQuiz.aiReview} katexRenderer={katexRenderer} />
@@ -1494,9 +1493,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
 
                 {/* Bottom Bar */}
                 <div className="absolute bottom-0 w-full bg-[#1a1a1a]/95 backdrop-blur-xl border-t border-white/10 p-4 z-30 pb-safe">
-                    <button onClick={() => { setMode('classroom'); setReviewingQuiz(null); }} className="w-full h-12 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold shadow-lg shadow-emerald-900/30 active:scale-95 transition-all">
-                        返回课堂
-                    </button>
+                    <button onClick={() => { setMode('classroom'); setReviewingQuiz(null); }} className="w-full h-12 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold shadow-lg shadow-emerald-900/30 active:scale-95 transition-all">{t('auto_41211064')}</button>
                 </div>
                 {confirmDialog}
             </div>
@@ -1519,7 +1516,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                 }
                                 setMode('classroom');
                             }} className="text-slate-600" />
-                            <span className="font-bold text-slate-800 text-sm tracking-wide">{quizSession?.chapterTitle || '做题中'}</span>
+                            <span className="font-bold text-slate-800 text-sm tracking-wide">{quizSession?.chapterTitle || t('auto_9c4520b2')}</span>
                             <div className="text-xs text-slate-400 font-bold">
                                 {Object.keys(quizUserAnswers).length}/{quizSession?.questions.length || 0}
                             </div>
@@ -1549,7 +1546,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                         {/* Question Header */}
                                         <div className="flex items-start gap-2 mb-4">
                                             <span className="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full shrink-0">
-                                                {q.type === 'choice' ? '选择' : q.type === 'true_false' ? '判断' : '填空'}
+                                                {q.type === 'choice' ? t('auto_70b20820') : q.type === 'true_false' ? t('auto_b4e4100a') : t('auto_9d462782')}
                                             </span>
                                             <span className="text-sm text-slate-800 font-medium leading-relaxed">{i + 1}. {q.stem}</span>
                                         </div>
@@ -1586,7 +1583,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                             <input
                                                 value={quizUserAnswers[q.id] || ''}
                                                 onChange={e => handleQuizAnswer(q.id, e.target.value)}
-                                                placeholder="输入你的答案..."
+                                                placeholder={t('auto_1776f5dd')}
                                                 className="w-full bg-slate-50 rounded-xl px-4 py-3 text-sm focus:outline-emerald-500 border border-slate-200 ml-1"
                                             />
                                         )}
@@ -1602,7 +1599,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                 disabled={!!quizLoading}
                                 className="w-full h-12 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold shadow-lg shadow-emerald-200 active:scale-95 transition-all disabled:opacity-50"
                             >
-                                {quizLoading ? quizLoading : `交卷 (${Object.keys(quizUserAnswers).length}/${quizSession.questions.length})`}
+                                {quizLoading ? quizLoading : t('auto_2b721728').split('{length}').join(String(Object.keys(quizUserAnswers).length)).split('{length2}').join(String(quizSession.questions.length))}
                             </button>
                         </div>
                     </>
@@ -1619,9 +1616,9 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                     <div className="flex items-center px-6 py-3">
                     <div className="flex justify-between items-center w-full">
                         <BackButton onClick={closeApp} className="text-slate-600" />
-                        <span className="font-bold text-slate-800 text-lg tracking-wide">自习室</span>
+                        <span className="font-bold text-slate-800 text-lg tracking-wide">{t('auto_be1458e2')}</span>
                         <div className="flex gap-1">
-                            <button onClick={() => { trackEvent('打开练习册'); loadQuizzes(); setMode('practice_book'); }} className="p-2 rounded-full hover:bg-black/5 active:scale-90 transition-transform" title="练习册">
+                            <button onClick={() => { trackEvent('打开练习册'); loadQuizzes(); setMode('practice_book'); }} className="p-2 rounded-full hover:bg-black/5 active:scale-90 transition-transform" title={t('auto_27557fa5')}>
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-500"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" /></svg>
                             </button>
                             <button onClick={() => { trackEvent('打开自习室设置'); setShowStudySettings(true); }} className="p-2 -mr-2 rounded-full hover:bg-black/5 active:scale-90 transition-transform">
@@ -1635,7 +1632,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                 <div className="p-6 flex-1 overflow-y-auto no-scrollbar">
                     {/* Character Selector */}
                     <div className="mb-8">
-                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">当前助教</h3>
+                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">{t('auto_9c2f9d7d')}</h3>
                         {/* 分组筛选（没建分组时不渲染），横向头像列表太挤，单独放一行 */}
                         <CharacterGroupFilterBar characters={characters} groups={characterGroups}
                             value={tutorGroupId} onChange={setTutorGroupId} className="mb-3" />
@@ -1651,7 +1648,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                         </div>
                     </div>
 
-                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">我的课程</h3>
+                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">{t('auto_e423e6d7')}</h3>
                     
                     <div className="grid grid-cols-2 gap-4">
                         <button onClick={() => fileInputRef.current?.click()} className="aspect-[3/4] rounded-r-xl rounded-l-sm border-2 border-dashed border-slate-300 flex flex-col items-center justify-center gap-2 text-slate-400 hover:border-emerald-400 hover:text-emerald-500 transition-colors bg-white">
@@ -1663,8 +1660,8 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                             ) : (
                                 <>
                                     <span className="text-3xl">+</span>
-                                    <span className="text-xs font-bold">导入学习资料</span>
-                                    <span className="px-3 text-center text-[10px] leading-relaxed">支持 PDF，让角色陪你讲解、练习</span>
+                                    <span className="text-xs font-bold">{t('auto_83a60a66')}</span>
+                                    <span className="px-3 text-center text-[10px] leading-relaxed">{t('auto_cc1ff1e3')}</span>
                                 </>
                             )}
                         </button>
@@ -1686,7 +1683,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                 </div>
                                 <button 
                                     onClick={(e) => void requestDeleteCourse(e, course)}
-                                    aria-label="删除课程"
+                                    aria-label={t('auto_a6560ab0')}
                                     className="absolute top-2 right-2 bg-black/20 hover:bg-red-500 text-white w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-md transition-all z-20"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -1696,14 +1693,13 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                     </div>
                 </div>
 
-                <Modal isOpen={showImportModal} title="课程设置" onClose={() => setShowImportModal(false)} footer={<button onClick={confirmImport} className="w-full py-3 bg-emerald-500 text-white font-bold rounded-2xl">开始生成</button>}>
+                <Modal isOpen={showImportModal} title={t('auto_b57a3af5')} onClose={() => setShowImportModal(false)} footer={<button onClick={confirmImport} className="w-full py-3 bg-emerald-500 text-white font-bold rounded-2xl">{t('auto_6793e8ac')}</button>}>
                     <div className="space-y-4">
-                        <div className="text-xs text-slate-500">
-                            已加载: <span className="font-bold text-slate-700">{tempPdfData?.name}</span>
+                        <div className="text-xs text-slate-500">{t('auto_46283d81')}{' '}<span className="font-bold text-slate-700">{tempPdfData?.name}</span>
                         </div>
                         {tutorPresets.length > 0 && (
                             <div>
-                                <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block">选择预设提示词</label>
+                                <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block">{t('auto_81344ef4')}</label>
                                 <div className="flex flex-wrap gap-2">
                                     {tutorPresets.map(p => (
                                         <button key={p.id} onClick={() => setImportPreference(p.prompt)} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${importPreference === p.prompt ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
@@ -1714,11 +1710,11 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                             </div>
                         )}
                         <div>
-                            <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block">AI 助教偏好 (Preferences)</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block">{t('auto_0a01bea6')}</label>
                             <textarea
                                 value={importPreference}
                                 onChange={e => setImportPreference(e.target.value)}
-                                placeholder="例如：请用中文讲解，多用简单的比喻，针对数学公式详细推导..."
+                                placeholder={t('auto_a91fd1f7')}
                                 className="w-full h-32 bg-slate-100 rounded-xl p-3 text-sm focus:outline-emerald-500 resize-none"
                             />
                         </div>
@@ -1726,11 +1722,11 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                 </Modal>
 
                 {/* Study Room Settings Modal */}
-                <Modal isOpen={showStudySettings} title="自习室设置" onClose={() => setShowStudySettings(false)}>
+                <Modal isOpen={showStudySettings} title={t('auto_dd006eb8')} onClose={() => setShowStudySettings(false)}>
                     <div className="space-y-6">
                         {/* Dedicated API Config */}
                         <div>
-                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">专用 API</h4>
+                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">{t('auto_50227040')}</h4>
                             <ApiSlotEditor
                                 slotName="自习室"
                                 value={studyApi}
@@ -1740,14 +1736,14 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                     else localStorage.removeItem('study_api_config');
                                 }}
                                 followButtonLabel="恢复跟随主 API"
-                                helperText="未单独配置时跟随全局主对话 API。"
+                                helperText={t('auto_584c6194')}
                                 meta={{ appId: 'study', appName: '自习室' }}
                             />
                         </div>
 
                         {/* Tutor Prompt Presets */}
                         <div>
-                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">提示词预设</h4>
+                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">{t('auto_1b7cde7d')}</h4>
                             {tutorPresets.length > 0 && (
                                 <div className="space-y-2 mb-3">
                                     {tutorPresets.map(p => (
@@ -1767,13 +1763,13 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                 </div>
                             )}
                             <div className="space-y-2 bg-slate-100 rounded-xl p-3">
-                                <input value={presetName} onChange={e => setPresetName(e.target.value)} placeholder="预设名称（如：数学辅导）" className="w-full bg-white rounded-lg p-2.5 text-sm focus:outline-emerald-500" />
-                                <textarea value={presetPrompt} onChange={e => setPresetPrompt(e.target.value)} placeholder="提示词内容（如：请用中文讲解，多用简单的比喻...）" className="w-full bg-white rounded-lg p-2.5 text-sm focus:outline-emerald-500 resize-none h-24" />
+                                <input value={presetName} onChange={e => setPresetName(e.target.value)} placeholder={t('auto_1b8e268c')} className="w-full bg-white rounded-lg p-2.5 text-sm focus:outline-emerald-500" />
+                                <textarea value={presetPrompt} onChange={e => setPresetPrompt(e.target.value)} placeholder={t('auto_1d7f9291')} className="w-full bg-white rounded-lg p-2.5 text-sm focus:outline-emerald-500 resize-none h-24" />
                                 <button onClick={handleSavePreset} disabled={!presetName.trim() || !presetPrompt.trim()} className="w-full py-2.5 bg-emerald-500 text-white font-bold rounded-xl text-xs disabled:opacity-40">
-                                    {editingPreset ? '更新预设' : '添加预设'}
+                                    {editingPreset ? t('auto_48fb84e4') : t('auto_3aad458a')}
                                 </button>
                                 {editingPreset && (
-                                    <button onClick={() => { setEditingPreset(null); setPresetName(''); setPresetPrompt(''); }} className="w-full py-2 text-slate-400 text-xs">取消编辑</button>
+                                    <button onClick={() => { setEditingPreset(null); setPresetName(''); setPresetPrompt(''); }} className="w-full py-2 text-slate-400 text-xs">{t('auto_c698df94')}</button>
                                 )}
                             </div>
                         </div>
@@ -1812,7 +1808,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                 <div className="absolute inset-0 z-50 flex">
                     <div className="flex-1 bg-black/50 backdrop-blur-sm" onClick={() => setShowChapterMenu(false)}></div>
                     <div className="w-64 bg-slate-900 border-l border-white/10 h-full flex flex-col p-4 animate-slide-in-right">
-                        <h3 className="text-white font-bold text-sm mb-4 uppercase tracking-widest">课程目录</h3>
+                        <h3 className="text-white font-bold text-sm mb-4 uppercase tracking-widest">{t('auto_a1680962')}</h3>
                         <div className="flex-1 overflow-y-auto no-scrollbar space-y-2">
                             {activeCourse?.chapters.map((ch, idx) => (
                                 <button 
@@ -1865,34 +1861,31 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                             LECTURING...
                         </div>
                     ) : classroomState === 'finished' ? (
-                        <button onClick={() => setMode('bookshelf')} className="flex-1 h-12 bg-emerald-500 hover:bg-emerald-400 text-white rounded-2xl font-bold shadow-lg shadow-emerald-900/20 active:scale-95 transition-all">
-                            完成课程
-                        </button>
+                        <button onClick={() => setMode('bookshelf')} className="flex-1 h-12 bg-emerald-500 hover:bg-emerald-400 text-white rounded-2xl font-bold shadow-lg shadow-emerald-900/20 active:scale-95 transition-all">{t('auto_293cd7b5')}</button>
                     ) : classroomState === 'q_and_a' ? (
                         <div className="w-full bg-white/10 rounded-2xl p-1 flex items-center border border-white/10">
                             <input 
                                 value={userQuestion}
                                 onChange={e => setUserQuestion(e.target.value)}
                                 onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void handleAskQuestion(); }}
-                                placeholder="输入你的问题..."
+                                placeholder={t('auto_bfac785d')}
                                 className="flex-1 bg-transparent px-4 py-2 text-white text-sm outline-none placeholder:text-white/30"
                                 autoFocus
                             />
-                            <button onClick={handleAskQuestion} className="bg-emerald-500 text-white px-5 py-2 rounded-xl text-xs font-bold ml-2 shadow-sm">发送</button>
+                            <button onClick={handleAskQuestion} className="bg-emerald-500 text-white px-5 py-2 rounded-xl text-xs font-bold ml-2 shadow-sm">{t('auto_1214d633')}</button>
                         </div>
                     ) : (
                         <>
-                            <button onClick={handleRegenerateChapter} className="w-12 h-12 bg-white/5 hover:bg-white/10 text-slate-400 rounded-2xl font-bold border border-white/10 active:scale-95 transition-all flex items-center justify-center" title="重新生成本章">
+                            <button onClick={handleRegenerateChapter} className="w-12 h-12 bg-white/5 hover:bg-white/10 text-slate-400 rounded-2xl font-bold border border-white/10 active:scale-95 transition-all flex items-center justify-center" title={t('auto_7d7ac195')}>
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
                             </button>
                             <button onClick={() => setClassroomState('q_and_a')} className="w-12 h-12 bg-white/10 hover:bg-white/20 text-white rounded-2xl font-bold border border-white/10 active:scale-95 transition-all flex items-center justify-center">
                                 <Hand size={24} />
                             </button>
-                            <button onClick={openQuizSetup} className="w-12 h-12 bg-amber-600/80 hover:bg-amber-500 text-white rounded-2xl font-bold border border-amber-400/30 active:scale-95 transition-all flex items-center justify-center" title="刷题">
+                            <button onClick={openQuizSetup} className="w-12 h-12 bg-amber-600/80 hover:bg-amber-500 text-white rounded-2xl font-bold border border-amber-400/30 active:scale-95 transition-all flex items-center justify-center" title={t('auto_86bfa4ad')}>
                                 <Notepad size={24} />
                             </button>
-                            <button onClick={handleFinishChapter} className="flex-1 h-12 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold shadow-lg shadow-emerald-900/30 active:scale-95 transition-all flex items-center justify-center gap-2">
-                                下一章 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                            <button onClick={handleFinishChapter} className="flex-1 h-12 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold shadow-lg shadow-emerald-900/30 active:scale-95 transition-all flex items-center justify-center gap-2">{t('auto_1b061d77')}{' '}<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                             </button>
                         </>
                     )}
@@ -1900,18 +1893,15 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
             </div>
 
             {/* Quiz Setup Modal */}
-            <Modal isOpen={quizShowSetup} title="刷题设置" onClose={() => setQuizShowSetup(false)} footer={
-                <button onClick={generateQuiz} disabled={quizTypes.length === 0} className="w-full py-3 bg-amber-500 text-white font-bold rounded-2xl disabled:opacity-40">
-                    开始出题
-                </button>
+            <Modal isOpen={quizShowSetup} title={t('auto_d7fc5d75')} onClose={() => setQuizShowSetup(false)} footer={
+                <button onClick={generateQuiz} disabled={quizTypes.length === 0} className="w-full py-3 bg-amber-500 text-white font-bold rounded-2xl disabled:opacity-40">{t('auto_80d4a3c7')}</button>
             }>
                 <div className="space-y-5">
-                    <div className="text-xs text-slate-500">
-                        当前章节: <span className="font-bold text-slate-700">{activeCourse?.chapters[activeCourse?.currentChapterIndex || 0]?.title}</span>
+                    <div className="text-xs text-slate-500">{t('auto_585ccdcb')}{' '}<span className="font-bold text-slate-700">{activeCourse?.chapters[activeCourse?.currentChapterIndex || 0]?.title}</span>
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block">题型选择</label>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block">{t('auto_46d57ab5')}</label>
                         <div className="flex flex-wrap gap-2">
                             {([['choice', '选择题'], ['true_false', '判断题'], ['fill_blank', '填空题']] as const).map(([val, label]) => {
                                 const isOn = quizTypes.includes(val);
@@ -1928,7 +1918,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                         <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block">题目数量: {quizCount}</label>
                         <input type="range" min={3} max={15} value={quizCount} onChange={e => setQuizCount(Number(e.target.value))} className="w-full accent-amber-500" />
                         <div className="flex justify-between text-[10px] text-slate-400 mt-1">
-                            <span>3题</span><span>15题</span>
+                            <span>{t('auto_bc835dda')}</span><span>{t('auto_319e351a')}</span>
                         </div>
                     </div>
                 </div>
@@ -1941,3 +1931,4 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
 export default StudyApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
+import { useLanguage } from '../context/LanguageContext';

@@ -8,6 +8,7 @@ import { shareOrDownloadFile } from '../../utils/shareExport';
 import { formatMoney, roundMoney, sumMoney } from '../../utils/format';
 import { DB } from '../../utils/db';
 import { formatLedgerCsv, isExpense, ledgerTotals } from '../../utils/bankLedger';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     transactions: BankTransaction[];
@@ -31,6 +32,7 @@ const CATEGORIES: Record<string, { icon: Icon; label: string; color: string; gra
 };
 
 const BankAnalytics: React.FC<Props> = ({ transactions, goals, currency, onDeleteTx, apiConfig, dailyBudget = 100 }) => {
+  const { t } = useLanguage();
     const [viewMode, setViewMode] = useState<'today' | 'week' | 'month' | 'all'>('today');
     const [selectedMonth, setSelectedMonth] = useState(() => getLocalDateKey().slice(0, 7));
     const [exportBusy, setExportBusy] = useState(false);
@@ -200,11 +202,11 @@ ${txList}
                         ))}
                     </div>
 
-                    {viewMode === 'month' && <label className="block text-center text-xs text-[var(--ink)] mb-4">选择月份 <input aria-label="账本月份" type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value || currentMonth)} className="ml-2 p-2 rounded-xl text-[var(--ink)]"/></label>}
+                    {viewMode === 'month' && <label className="block text-center text-xs text-[var(--ink)] mb-4">{t('auto_b369243d')}{' '}<input aria-label={t('auto_a1ca8da3')} type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value || currentMonth)} className="ml-2 p-2 rounded-xl text-[var(--ink)]"/></label>}
                     {/* Main Stats */}
                     <div className="text-center mb-4">
                         <div className="text-xs text-[var(--ink)] uppercase tracking-widest mb-1">
-                            {viewMode === 'today' ? '今日支出' : viewMode === 'week' ? '本周支出' : viewMode === 'month' ? `${selectedMonth} 支出` : '全部支出'}
+                            {viewMode === 'today' ? t('auto_aa31fb41') : viewMode === 'week' ? t('auto_c01f4448') : viewMode === 'month' ? t('auto_aaec9656').split('{selectedMonth}').join(String(selectedMonth)) : t('auto_a19c764c')}
                         </div>
                         <div className="text-5xl font-black text-[var(--ink)] font-mono tracking-tight">
                             {currency}{formatMoney(totalSpent)}
@@ -226,7 +228,7 @@ ${txList}
                                 <div className="flex items-center gap-2">
                                     <Gauge className="w-6 h-6" weight="duotone" />
                                     <span className="text-sm text-[var(--ink)] font-medium">
-                                        {budgetStatus === 'good' ? '预算还剩' : '已超支'}
+                                        {budgetStatus === 'good' ? t('auto_92d19c69') : t('auto_42575419')}
                                     </span>
                                 </div>
                                 <span className="text-2xl font-black font-mono">
@@ -259,7 +261,7 @@ ${txList}
                         <div className="flex items-center justify-between mb-3 relative z-10">
                             <div className="flex items-center gap-2">
                                 <span className="cafe-ledger-icon w-8 h-8 rounded-xl flex items-center justify-center"><Robot className="w-5 h-5" weight="duotone" /></span>
-                                <span className="text-sm font-bold text-[var(--ink)]">AI 消费分析</span>
+                                <span className="text-sm font-bold text-[var(--ink)]">{t('auto_c9c45597')}</span>
                             </div>
                             <button
                                 onClick={analyzeWithAI}
@@ -272,10 +274,8 @@ ${txList}
                             >
                                 {isAnalyzing ? (
                                     <span className="flex items-center gap-1.5">
-                                        <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                                        分析中
-                                    </span>
-                                ) : '生成总结'}
+                                        <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>{t('auto_2c2a1493')}</span>
+                                ) : t('auto_40a702a2')}
                             </button>
                         </div>
 
@@ -285,9 +285,7 @@ ${txList}
                                 {aiSummary}
                             </div>
                         ) : (
-                            <div className="text-center py-4 text-[var(--ink)] text-xs">
-                                点击"生成总结"让 AI 分析你的消费习惯
-                            </div>
+                            <div className="text-center py-4 text-[var(--ink)] text-xs">{t('auto_ab3bc486')}</div>
                         )}
                     </div>
                 )}
@@ -297,7 +295,7 @@ ${txList}
                     <div className="cafe-ledger-card p-5">
                         <div className="flex items-center gap-2 mb-4">
                             <span className="cafe-ledger-icon w-8 h-8 rounded-xl flex items-center justify-center"><ChartBar className="w-5 h-5" weight="duotone" /></span>
-                            <span className="text-sm font-bold text-[var(--ink)]">消费分类</span>
+                            <span className="text-sm font-bold text-[var(--ink)]">{t('auto_9713a133')}</span>
                         </div>
 
                         <div className="space-y-3">
@@ -334,25 +332,23 @@ ${txList}
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
                             <span className="cafe-ledger-icon w-8 h-8 rounded-xl flex items-center justify-center"><Notepad className="w-5 h-5" weight="duotone" /></span>
-                            <span className="text-sm font-bold text-[var(--ink)]">收支明细</span>
+                            <span className="text-sm font-bold text-[var(--ink)]">{t('auto_dc57b55c')}</span>
                         </div>
                         {transactions.length > 0 && (
                             <button disabled={exportBusy} onClick={() => void handleExportCSV('all')} className="flex items-center gap-1 px-3 py-1.5 bg-[var(--inset)] hover:bg-[var(--inset)] border border-[var(--inset)] rounded-xl text-[10px] font-bold text-[var(--ink)] active:scale-95 transition-all">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5"><path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-                                {exportBusy ? '导出中…' : '导出全部 CSV'}
+                                {exportBusy ? t('auto_5f413182') : t('auto_ad3e5e25')}
                             </button>
                         )}
                     </div>
 
-                    <button disabled={exportBusy || !filteredTx.length} className="text-xs text-[var(--ink)] mb-3 disabled:opacity-40" onClick={() => void handleExportCSV('current')}>导出当前范围 CSV</button>
+                    <button disabled={exportBusy || !filteredTx.length} className="text-xs text-[var(--ink)] mb-3 disabled:opacity-40" onClick={() => void handleExportCSV('current')}>{t('auto_85a3e2cf')}</button>
                     {exportError && <p role="alert" className="text-xs text-red-600">{exportError}</p>}
                     {filteredTx.length === 0 ? (
                         <div className="text-center py-12">
                             <div className="mb-3 opacity-40"><Tray className="w-16 h-16 mx-auto" weight="duotone" /></div>
-                            <div className="text-sm text-[var(--ink)]">
-                                这个范围暂无收支记录
-                            </div>
-                            <div className="text-xs text-[var(--ink)] mt-1">点击右上角开始记账吧！</div>
+                            <div className="text-sm text-[var(--ink)]">{t('auto_b07a9316')}</div>
+                            <div className="text-xs text-[var(--ink)] mt-1">{t('auto_f5810608')}</div>
                         </div>
                     ) : (
                         <div className="space-y-3 max-h-[400px] overflow-y-auto no-scrollbar">
@@ -368,7 +364,7 @@ ${txList}
                                                 <div className="font-bold text-[var(--ink)] text-sm">{tx.note}</div>
                                                 <div className="text-[10px] text-[var(--ink)] flex items-center gap-2">
                                                     <span>{tx.dateStr} {new Date(tx.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
-                                                    <span className="px-1.5 py-0.5 bg-[var(--paper)] rounded text-[9px]" style={{ color: cat.color }}>{isExpense(tx) ? cat.label : '收入'}</span>
+                                                    <span className="px-1.5 py-0.5 bg-[var(--paper)] rounded text-[9px]" style={{ color: cat.color }}>{isExpense(tx) ? cat.label : t('auto_aaaf7ca1')}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -376,7 +372,7 @@ ${txList}
 
                                         <button
                                             onClick={() => onDeleteTx(tx.id)}
-                                            aria-label="删除这笔记录"
+                                            aria-label={t('auto_094f73ef')}
                                             className="absolute right-1 top-1 w-5 h-5 rounded-full bg-red-50 text-red-400 hover:bg-red-100 flex items-center justify-center opacity-70 hover:opacity-100 transition-all text-xs"
                                         >
                                             ×
@@ -394,7 +390,7 @@ ${txList}
 
                         <div className="flex items-center gap-2 mb-3 relative z-10">
                             <Target className="w-5 h-5" weight="duotone" />
-                            <span className="text-sm font-bold">储蓄进度</span>
+                            <span className="text-sm font-bold">{t('auto_d96be361')}</span>
                         </div>
 
                         <div className="text-3xl font-black font-mono mb-3 relative z-10">{currency}{formatMoney(totalSaved)}</div>

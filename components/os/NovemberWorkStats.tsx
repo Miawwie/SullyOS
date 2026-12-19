@@ -1,5 +1,6 @@
 import React from 'react';
 import './NovemberWorkStats.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const figures = [
     ['306', '次提交'],
@@ -9,7 +10,8 @@ const figures = [
 ] as const;
 
 export function NovemberWorkStats() {
-    return <dl className="november-work-stats" aria-label="11 月更新与社区答疑">
+  const { t } = useLanguage();
+    return <dl className="november-work-stats" aria-label={t('auto_d45a5968')}>
         {figures.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>;
 }

@@ -20,6 +20,7 @@ import TokenImg from '../os/TokenImg';
 import CustomAppHtmlPreview from './CustomAppHtmlPreview';
 import CustomAppIcon, { customAppInitial } from './CustomAppIcon';
 import CustomAppReportPanel from './CustomAppReportPanel';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** 角色头像；没有头像时用名字首字。 */
 export const CharacterAvatar: React.FC<{ name: string; avatar?: string; className: string }> = ({ name, avatar, className }) => avatar
@@ -38,6 +39,7 @@ const OVER_LIMIT_ACTION: Record<CustomAppModelKind, string> = { chat: '调了很
 const OVER_LIMIT_WHEN = { rate: '一分钟内', daily: '今天已经' } as const;
 
 const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = ({ appId, unreviewed }) => {
+  const { t } = useLanguage();
   const { characters } = useOS();
   const { prompts, reportWrite } = useCustomAppPrompts();
   const current = prompts.find((item): item is LayerPrompt => item.app.id === appId && item.prompt.kind !== 'model');
@@ -87,13 +89,13 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
     const answer = (id: string | null) => answerCustomAppPrompt(current as PromptOf<'pick'>, id);
     body = (
       <>
-        <p className="text-base font-bold text-slate-800">想要一个角色</p>
+        <p className="text-base font-bold text-slate-800">{t('auto_4f9ca1df')}</p>
         <p className="mt-1 text-xs text-slate-500">
           选中的角色的名字、头像、设定和挂载的世界书{prompt.bundle.length > 0 && `，连同${listText(prompt.bundle.map((item) => BUNDLE_TEXT[item]))}，`}会交给它
         </p>
         <div className="mt-3 max-h-[45vh] overflow-y-auto -mx-1 space-y-1">
           {characters.length === 0
-            ? <p className="py-6 text-center text-sm text-slate-400">还没有角色</p>
+            ? <p className="py-6 text-center text-sm text-slate-400">{t('auto_e1aa9d66')}</p>
             : characters.map((character) => (
               <button
                 key={character.id}
@@ -107,7 +109,7 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
         </div>
       </>
     );
-    actions = <button onClick={() => answer(null)} className={secondary}>{prompt.required ? '拒绝' : '取消'}</button>;
+    actions = <button onClick={() => answer(null)} className={secondary}>{prompt.required ? t('auto_03e210a6') : t('cancel')}</button>;
   } else if (prompt.kind === 'image') {
     const pending = current as PromptOf<'image'>;
     const onFile = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,16 +125,16 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
     };
     body = (
       <>
-        <p className="text-base font-bold text-slate-800">想让你选一张图片</p>
-        {imageFailed && <p className="mt-1 text-xs text-amber-700">这张图片用不了，换一张试试</p>}
+        <p className="text-base font-bold text-slate-800">{t('auto_82e81dca')}</p>
+        {imageFailed && <p className="mt-1 text-xs text-amber-700">{t('auto_d0b4f2c8')}</p>}
         <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={onFile} />
       </>
     );
     actions = (
       <>
-        <button onClick={() => answerCustomAppPrompt(pending, null)} className={secondary}>取消</button>
+        <button onClick={() => answerCustomAppPrompt(pending, null)} className={secondary}>{t('cancel')}</button>
         <button onClick={() => fileInput.current?.click()} disabled={imageWorking} className={`${primary} disabled:opacity-50`}>
-          {imageWorking ? '处理中' : '选择图片'}
+          {imageWorking ? t('auto_fcb979ef') : t('auto_18104edf')}
         </button>
       </>
     );
@@ -141,8 +143,8 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
     body = <p className="text-base font-bold text-slate-800 break-words">{grantText(prompt.request)}</p>;
     actions = (
       <>
-        <button onClick={() => answer(false)} className={secondary}>拒绝</button>
-        <button onClick={() => answer(true)} className={primary}>允许</button>
+        <button onClick={() => answer(false)} className={secondary}>{t('auto_03e210a6')}</button>
+        <button onClick={() => answer(true)} className={primary}>{t('auto_4c0c0aed')}</button>
       </>
     );
   } else if (prompt.kind === 'write') {
@@ -158,29 +160,29 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
         {judging && (
           <div className="mt-3 flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5">
             <span className="w-3 h-3 shrink-0 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
-            <span className="flex-1 text-xs text-slate-600">AI 判断中</span>
-            <button onClick={() => setCustomAppWriteJudgeExpanded(current, false)} className="shrink-0 text-xs font-bold text-primary active:opacity-60">收起</button>
+            <span className="flex-1 text-xs text-slate-600">{t('auto_96dbaf47')}</span>
+            <button onClick={() => setCustomAppWriteJudgeExpanded(current, false)} className="shrink-0 text-xs font-bold text-primary active:opacity-60">{t('auto_5d581564')}</button>
           </div>
         )}
         {/* 模型的回答原样当文字显示，不渲染 */}
         {current.judge?.state === 'done' && (
           <div className="mt-3 rounded-xl border border-primary/20 bg-primary/5 p-3">
-            <p className="text-[11px] font-bold text-primary">AI 的看法，仅供参考</p>
+            <p className="text-[11px] font-bold text-primary">{t('auto_a068b529')}</p>
             <pre className="mt-1 max-h-[22vh] overflow-y-auto whitespace-pre-wrap break-words font-sans text-xs text-slate-700 select-text">{writeJudgeDisplayText(current.judge.text)}</pre>
           </div>
         )}
-        {current.judge?.state === 'failed' && <p className="mt-3 text-xs text-amber-700">{current.judge.truncated ? '判断失败：输出上限（max_tokens）太小' : '判断失败'}</p>}
+        {current.judge?.state === 'failed' && <p className="mt-3 text-xs text-amber-700">{current.judge.truncated ? t('auto_f4ec496a') : t('auto_51448413')}</p>}
         {card && <div className="mt-3"><CustomAppHtmlPreview html={prompt.text} /></div>}
         <pre className={`mt-3 ${card ? 'max-h-[20vh] font-mono text-xs' : 'max-h-[40vh] font-sans text-sm'} overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 text-slate-700 select-text`}>{prompt.text}</pre>
         {card && card.textPreview && (
           <div className="mt-2 text-xs text-slate-500">
-            <p>角色读到的文字</p>
+            <p>{t('auto_94babe09')}</p>
             <pre className="mt-1 max-h-[14vh] overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 font-sans text-xs text-slate-700 select-text">{card.textPreview}</pre>
           </div>
         )}
         {card && card.imageUrls.length > 0 && (
           <div className="mt-2 text-xs text-slate-500">
-            <p>未加载的图片</p>
+            <p>{t('auto_46ff0e81')}</p>
             <ul className="mt-0.5 max-h-20 overflow-y-auto space-y-0.5">
               {card.imageUrls.map((url) => <li key={url} className="break-all font-mono text-[11px] text-slate-400">{url}</li>)}
             </ul>
@@ -192,24 +194,22 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
           <Checkbox
             checked={noAskChecked}
             onChange={(checked) => setNoAsk({ id: current.id, checked })}
-            label={<span className="text-xs text-slate-600">这个入口以后不再询问</span>}
+            label={<span className="text-xs text-slate-600">{t('auto_1d4521f4')}</span>}
             className="mt-3"
           />
         )}
         {/* 不是一个决定，和「拒绝 / 允许」分开放 */}
         {canJudgeCustomAppWrite(current) && (
           <div className="mt-3 flex justify-end">
-            <button onClick={() => startCustomAppWriteJudge(current)} className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary active:scale-95 transition-transform">
-              让 AI 判断
-            </button>
+            <button onClick={() => startCustomAppWriteJudge(current)} className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary active:scale-95 transition-transform">{t('auto_0606c347')}</button>
           </div>
         )}
       </>
     );
     actions = (
       <>
-        <button onClick={() => answer('deny')} className={secondary}>拒绝</button>
-        <button onClick={() => answer(noAskChecked ? 'always' : 'allow')} className={primary}>允许</button>
+        <button onClick={() => answer('deny')} className={secondary}>{t('auto_03e210a6')}</button>
+        <button onClick={() => answer(noAskChecked ? 'always' : 'allow')} className={primary}>{t('auto_4c0c0aed')}</button>
       </>
     );
   } else {
@@ -217,13 +217,13 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
     body = (
       <>
         <p className="text-base font-bold text-slate-800">{OVER_LIMIT_WHEN[prompt.limit]}{OVER_LIMIT_ACTION[prompt.modelKind]}，要继续吗？</p>
-        <p className="mt-1 text-xs text-slate-500">继续的话会接着消耗你的 API 额度</p>
+        <p className="mt-1 text-xs text-slate-500">{t('auto_33c4b3d4')}</p>
       </>
     );
     actions = (
       <>
-        <button onClick={() => answer(false)} className={secondary}>停下</button>
-        <button onClick={() => answer(true)} className={primary}>继续</button>
+        <button onClick={() => answer(false)} className={secondary}>{t('auto_03d3e153')}</button>
+        <button onClick={() => answer(true)} className={primary}>{t('auto_1fc1afc5')}</button>
       </>
     );
   }
@@ -236,11 +236,11 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
           <CustomAppIcon name={app.name} icon={app.icon} className="w-7 h-7 rounded-lg text-sm" />
           <span className="min-w-0 truncate text-sm font-semibold text-slate-600">{app.name}</span>
           {unreviewed && (prompt.kind === 'grant' || prompt.kind === 'write' || prompt.kind === 'image') && (
-            <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">未经审核</span>
+            <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">{t('auto_a9321dfa')}</span>
           )}
           {/* 包里标成必需的：启动前问，拒绝或取消就退出 App */}
           {(prompt.kind === 'pick' || prompt.kind === 'grant') && prompt.required && (
-            <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">必需</span>
+            <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">{t('auto_a83f091c')}</span>
           )}
         </div>
         {body}

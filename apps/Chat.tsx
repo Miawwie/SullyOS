@@ -174,6 +174,7 @@ import {
     validateInstallableArtifact,
 } from '../features/collaboration/makers';
 import { resolveWorldbookCategoryMeta, upsertMountedWorldbooks } from '../utils/worldbook';
+import { useLanguage } from '../context/LanguageContext';
 
 const CollaborationWindow = React.lazy(() => import('../features/collaboration/CollaborationWindow'));
 
@@ -185,12 +186,14 @@ const INSTANT_VOICE_SCAN_WINDOW_MS = 30_000;
 
 // 确认框正文是一次性交出去的节点，勾选状态只能放在自己的组件里
 function DontRemindAgain({ onChange }: { onChange: (next: boolean) => void }) {
+  const { t } = useLanguage();
     const [checked, setChecked] = useState(false);
-    return <Checkbox checked={checked} label="不再提示" onChange={next => { setChecked(next); onChange(next); }} />;
+    return <Checkbox checked={checked} label={t('auto_1d299836')} onChange={next => { setChecked(next); onChange(next); }} />;
 }
 
 export interface HomePhoneChatProps {characterId:string;getContext:()=>string;onBack:()=>void}
 const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
+  const { t } = useLanguage();
     const playChatNotificationSound = useChatNotificationSound();
     const { appearancePresets = [] } = useOS();
     const osAppearanceFonts = useMemo(() => appearancePresets.flatMap(preset => preset.theme.customFont?.startsWith('data:')
@@ -883,15 +886,15 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             const speaker = msg.role === 'user' ? '我' : (char?.name || '角色');
             const fname = `${speaker.replace(/[\\/:*?"<>|]/g, '_')}_语音_${msg.id}.${blob?.type === 'audio/wav' ? 'wav' : 'mp3'}`;
             if (!blob) {
-                addToast('这条还没有可下载的语音', 'error');
+                addToast(t('auto_616f1e54'), 'error');
                 return;
             }
             const result = await shareOrDownloadBlob({ blob, fileName: fname, shareTitle: `${speaker}的语音` });
             if (result === 'cancelled') return;
-            addToast(result === 'shared' ? '已打开系统保存/分享' : '语音已开始下载', 'success');
+            addToast(result === 'shared' ? t('auto_d73e1214') : t('auto_ca9c0be3'), 'success');
             trackEvent('下载语音条');
         } catch {
-            addToast('语音下载失败', 'error');
+            addToast(t('auto_06c15e3e'), 'error');
         }
     };
 
@@ -903,7 +906,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 await removeVoiceFavorite('chat', sourceKey);
                 setChatFavoriteKeys(prev => { const next = new Set(prev); next.delete(sourceKey); return next; });
                 setVoiceDataMap(prev => prev[msg.id] ? ({ ...prev, [msg.id]: { ...prev[msg.id], favorite: false } }) : prev);
-                addToast('已取消收藏语音', 'info');
+                addToast(t('auto_ed08f475'), 'info');
                 return;
             }
             let current: GeneratedVoiceData | VoiceData | undefined = voiceDataMap[msg.id];
@@ -918,7 +921,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 try { blob = await fetchBlobForShare(current.url, 'audio/mpeg'); } catch { /* handled below */ }
             }
             if (!blob) {
-                addToast('暂时拿不到这条语音的音频文件，无法收藏', 'error');
+                addToast(t('auto_fad8ba5f'), 'error');
                 return;
             }
             await saveVoiceFavorite({
@@ -934,11 +937,11 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             });
             setChatFavoriteKeys(prev => new Set(prev).add(sourceKey));
             setVoiceDataMap(prev => ({ ...prev, [msg.id]: { ...prev[msg.id], favorite: true } }));
-            addToast('已收藏语音，可在“收藏”里查看', 'success');
+            addToast(t('auto_83edbf58'), 'success');
             trackEvent('收藏语音条');
         } catch (e) {
             console.warn('[Chat] favorite voice failed', e);
-            addToast('收藏失败，请检查浏览器存储空间', 'error');
+            addToast(t('auto_a5c6ade8'), 'error');
         }
     };
 
@@ -1366,7 +1369,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             }).catch(() => {
                 if (current) {
                     setAllHistoryMessages([]);
-                    addToast('读取聊天记录失败，请重新打开原文范围。', 'error');
+                    addToast(t('auto_e9d86e25'), 'error');
                 }
             });
         }
@@ -1594,7 +1597,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         if (!customContent && type === 'text' && text === MCD_ACTIVATE_TRIGGER) {
             setInput(''); localStorage.removeItem(draftKey);
             if (!isMcdConfigured()) {
-                addToast('请先到设置 → 麦当劳 启用并填入 MCP Token', 'info');
+                addToast(t('auto_f3499148'), 'info');
                 return;
             }
             setMcdAppOpen(true);
@@ -1666,10 +1669,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                     savedDate: localDateKey,
                     chatContext: imageChatContext || undefined,
                 });
-                addToast('图片已保存至相册', 'info');
+                addToast(t('auto_51d187d2'), 'info');
             } catch (err) {
                 console.warn('[Chat] 图片存相册失败，消息照常发送', err);
-                addToast('图片没能存进相册，消息照常发送', 'error');
+                addToast(t('auto_b8276c99'), 'error');
             }
         }
 
@@ -1736,7 +1739,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                             }
                         } catch (e) {
                             console.warn('XHS link fetch via MCP failed (已用文案兜底):', e);
-                            addToast('小红书正文读取失败，已发送基础卡片。请尝试开启/关闭科学上网、切换 Wi‑Fi/流量，或检查 Lite 配置。', 'info');
+                            addToast(t('auto_3cbe9331'), 'info');
                         }
                     }
 
@@ -1770,7 +1773,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 let webpage: ExtractedWebpage | null = null;
                 if (isVideoShareUrl(sharedUrl)) {
                     try {
-                        addToast('正在解析视频链接…', 'info');
+                        addToast(t('auto_560ee2f8'), 'info');
                         webpage = await parseVideoShareUrl(sharedUrl);
                     } catch (e) {
                         console.warn('Video parse failed, fallback to webpage fetch:', e);
@@ -1778,7 +1781,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 }
                 if (!webpage) {
                     try {
-                        addToast('正在读取网页内容…', 'info');
+                        addToast(t('auto_f0f814de'), 'info');
                         webpage = await extractWebpageContent(sharedUrl);
                     } catch (e: any) {
                         console.warn('Webpage fetch failed:', e);
@@ -1870,7 +1873,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 // 生活记录是所有开了开关的角色共用的，否决还会回滚银行流水。
                 markAmsgStateDirtyForAll({ characters, userProfile, groups, realtimeConfig });
                 trackDiaryEvent('处理角色代记的生活记录', { result: action });
-                addToast(action === 'confirmed' ? '已确认记录' : '已否决，记录撤销', action === 'confirmed' ? 'success' : 'info');
+                addToast(action === 'confirmed' ? t('auto_9b49c7a7') : t('auto_78d25bce'), action === 'confirmed' ? 'success' : 'info');
             } catch (e) {
                 console.error('[LifeRecord] resolve failed:', e);
             }
@@ -1896,7 +1899,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             stopReplyRuns(char.id);
             void stopInstantChat(char.id).catch(error => {
                 console.warn('[Chat] remote stop failed', error);
-                addToast('已停止接收回复，但云端取消失败，后台操作可能仍在执行', 'error');
+                addToast(t('auto_0ff81e9f'), 'error');
             });
             return;
         }
@@ -1922,8 +1925,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         let skipNext = false;
         if (!inputPreferences.skipRerollConfirm && !(await requestConfirm({
             title: '重新生成上一轮回复？',
-            message: <span>当前最后一轮角色回复（及已合成的语音）将被删除并重新生成。
-                    <span className="mt-4 flex"><DontRemindAgain onChange={next => { skipNext = next; }} /></span>
+            message: <span>{t('auto_0e66d9a6')}<span className="mt-4 flex"><DontRemindAgain onChange={next => { skipNext = next; }} /></span>
                 </span>,
             confirmText: '重新生成',
             variant: 'warning',
@@ -1943,7 +1945,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         markAmsgStateDirty({ char, userProfile, groups, realtimeConfig });
         const newHistory = messages.slice(0, messages.length - lastTurn.length);
         setMessages(newHistory);
-        addToast('回溯对话中...', 'info');
+        addToast(t('auto_685ceb8e'), 'info');
         trackEvent('重新生成回复');
 
         // 重 roll：不注入上一轮残留的情绪 buff 与意识流（innerState），两边独立重新生成。
@@ -1991,7 +1993,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             // 不 await 弹窗：等用户点掉期间不该一直挂着发送暂停。
             if (await claimLargeImageRoundNotice([...messages, { role: 'user', type: 'image', content: token }])) void requestConfirm(LARGE_IMAGE_ROUND_NOTICE);
         } catch (err: any) {
-            addToast(err.message || '图片处理失败', 'error');
+            addToast(err.message || t('auto_7ed1686d'), 'error');
         } finally {
             // 是否真正发出由 handleSendText 标记；这里仅解除图片处理期间的暂停。
             finishImage(false);
@@ -2038,7 +2040,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             case 'emotion': setModalType('schedule'); break; // 情绪已并入日程，打开同一 modal
             case 'schedule': setModalType('schedule'); break;
             case 'mcd-not-configured':
-                addToast('请先到设置 → 麦当劳 启用并填入 MCP Token', 'info');
+                addToast(t('auto_f3499148'), 'info');
                 break;
             case 'mcd-request':
                 setMcdAppOpen(true);
@@ -2048,7 +2050,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 handleSendText(MCD_DEACTIVATE_TRIGGER, 'text', { mcdDeactivate: true });
                 break;
             case 'luckin-not-configured':
-                addToast('请先到设置 → 瑞幸 启用并填入 MCP Token', 'info');
+                addToast(t('auto_2bef9b8f'), 'info');
                 break;
             case 'luckin-request':
                 activateLuckin();
@@ -2060,7 +2062,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 if (!char) break;
                 const next = !((char as any).htmlModeEnabled);
                 updateCharacter(char.id, { htmlModeEnabled: next } as any);
-                addToast(next ? 'HTML 模式已开启' : 'HTML 模式已关闭', next ? 'success' : 'info');
+                addToast(next ? t('auto_39bf4c87') : t('auto_57ea8794'), next ? 'success' : 'info');
                 break;
             }
             case 'html-mode-settings': {
@@ -2096,7 +2098,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
     const luckinConfiguredFlag = useMemo(() => isLuckinConfigured(), [showPanel, luckinActivated]);
 
     const activateLuckin = useCallback(() => {
-        if (!isLuckinConfigured()) { addToast('请先到设置 → 瑞幸 启用并填入 MCP Token', 'info'); return; }
+        if (!isLuckinConfigured()) { addToast(t('auto_2bef9b8f'), 'info'); return; }
         setShowPanel('none');
         setShowLuckinLoc(true); // 先选定位 (GPS 常抓到机房位置, 让用户选城市)
     }, [addToast]);
@@ -2351,7 +2353,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         if (pendingTheater.current) {
             if (pendingTheater.current.scheduleId === scheduleData.id && pendingTheater.current.index === index) {
                 setTheaterSlotIdx(index);
-            } else addToast('上一个时段的小剧场还在生成', 'info');
+            } else addToast(t('auto_cb0db997'), 'info');
             return;
         }
         setTheaterError('');
@@ -2411,7 +2413,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         setProfileCharacterId(null);
         setModalType('none');
         await reloadMessages(visibleCountRef.current);
-        addToast(exposed ? '已让 TA 发现你在看 👀' : '已悄悄记下 · TA 不知道你看了 🙈', 'info');
+        addToast(exposed ? t('auto_d9f80838') : t('auto_24087488'), 'info');
     };
 
     // 闸门（这个角色正在本机或云端生成）、失败退避、交云端还是本机生成都在 requestDailySchedule 里。
@@ -2473,10 +2475,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         updateCharacter(char.id, patch);
         if (!nextEnabled) {
             setScheduleData(null);
-            addToast('日程与情绪已关闭', 'info');
+            addToast(t('auto_cfee9475'), 'info');
             return;
         }
-        addToast('日程与情绪已开启', 'success');
+        addToast(t('auto_f8e5b799'), 'success');
         // 打开后立刻尝试生成（若今日未生成且已选风格）
         const updatedChar = { ...char, ...patch };
         if (updatedChar.scheduleStyle) {
@@ -2504,7 +2506,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 addToast('已签收 ' + count + ' 张专属表情', 'success');
                 if (!historyWindowRangeRef.current) void reloadMessages(visibleCountRef.current);
             }
-            void loadEmojiData().catch(() => addToast('请重新打开表情栏查看新表情', 'info'));
+            void loadEmojiData().catch(() => addToast(t('auto_a190c2e0'), 'info'));
             markEmojiLibraryChanged();
         };
         window.addEventListener('pet-stickers-received', refresh);
@@ -2513,7 +2515,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
     const handleAddCategory = async () => {
         if (!newCategoryName.trim()) {
-             addToast('请输入分类名称', 'error');
+             addToast(t('auto_56e43e46'), 'error');
              return;
         }
         const newCat = { id: `cat-${Date.now()}`, name: newCategoryName.trim() };
@@ -2522,20 +2524,20 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         setActiveCategory(newCat.id);
         setModalType('none');
         setNewCategoryName('');
-        addToast('分类创建成功', 'success');
+        addToast(t('auto_fab71357'), 'success');
     };
 
     const handleRenameCategory = async () => {
         if (!selectedCategory || selectedCategory.isSystem || selectedCategory.id === 'default') return;
         const name = newCategoryName.trim();
-        if (!name) { addToast('分类名称不能为空', 'error'); return; }
+        if (!name) { addToast(t('auto_a1a3f673'), 'error'); return; }
         try {
             await DB.saveEmojiCategory({ ...selectedCategory, name });
             await loadEmojiData();
             markEmojiLibraryChanged();
             setModalType('none'); setSelectedCategory(null); setNewCategoryName('');
-            addToast('分类已重命名', 'success');
-        } catch { addToast('分类重命名失败', 'error'); }
+            addToast(t('auto_b3cba404'), 'success');
+        } catch { addToast(t('auto_32de0951'), 'error'); }
     };
     const handleDownloadCategory = () => {
         if (!selectedCategory) return;
@@ -2552,7 +2554,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         setActiveCategory('default');
         setModalType('none');
         setSelectedCategory(null);
-        addToast('分类及包含表情已删除', 'success');
+        addToast(t('auto_283d47b2'), 'success');
     };
 
     const handleSaveCategoryVisibility = async (categoryId: string, allowedCharacterIds: string[] | undefined) => {
@@ -2562,12 +2564,12 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         await loadEmojiData();
         markEmojiLibraryChanged();
         setSelectedCategory(null);
-        addToast(allowedCharacterIds ? `已设置 ${allowedCharacterIds.length} 个角色可见` : '已设为所有角色可见', 'success');
+        addToast(allowedCharacterIds ? t('auto_9685b7c8').split('{length}').join(String(allowedCharacterIds.length)) : t('auto_056d6dc0'), 'success');
     };
 
     const handleSavePrompt = () => {
         if (!editingPrompt || !editingPrompt.name.trim() || !editingPrompt.content.trim()) {
-            addToast('请填写完整', 'error');
+            addToast(t('auto_0e68428a'), 'error');
             return;
         }
         setArchivePrompts(prev => {
@@ -2588,7 +2590,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
     const handleDeletePrompt = async (id: string) => {
         if (id.startsWith('preset_')) {
-            addToast('默认预设不可删除', 'error');
+            addToast(t('auto_4a68a5ba'), 'error');
             return;
         }
         const target = archivePrompts.find(p => p.id === id);
@@ -2604,7 +2606,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             return next;
         });
         if (selectedPromptId === id) setSelectedPromptId('preset_rational');
-        addToast('预设已删除', 'success');
+        addToast(t('auto_bb6d4170'), 'success');
     };
 
     const createNewPrompt = () => {
@@ -2630,7 +2632,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             const blob = await processImageToBlob(file, { skipCompression: true });
             const ref = await putImageBlob(blob);
             updateCharacter(char.id, { chatBackground: ref });
-            addToast('聊天背景已更新', 'success');
+            addToast(t('auto_99a9a938'), 'success');
         } catch(err: any) {
             addToast(err.message, 'error');
         }
@@ -2669,7 +2671,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         setInputPreferences(settingsInputPreferences);
         saveChatInputPreferences(settingsInputPreferences);
         setModalType('none');
-        addToast('设置已保存', 'success');
+        addToast(t('auto_cb84a961'), 'success');
     };
 
     const handleToggleContextSuite = () => {
@@ -2686,7 +2688,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 deepEngagement: enabled,
             },
         });
-        addToast(enabled ? '已开启智能语境' : '已关闭智能语境，回复恢复旧流程', 'success');
+        addToast(enabled ? t('auto_79f2d66d') : t('auto_820573ae'), 'success');
     };
 
     const restoreAdaptiveContext = () => {
@@ -2705,8 +2707,8 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         });
         addToast(
             char.autoArchiveEnabled
-                ? '已恢复全自动记忆的自适应上下文'
-                : '已恢复跟随记忆水位线',
+                ? t('auto_c0141a37')
+                : t('auto_bcb71e7a'),
             'success',
         );
     };
@@ -2758,7 +2760,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         const mpEmb = memoryPalaceConfig?.embedding;
         const effectiveLlm = resolveAuxiliaryApi(memoryPalaceConfig?.lightLLM, apiConfig, apiPresets);
         if (!mpEmb?.baseUrl || !mpEmb?.apiKey || !isRunnableLlmApi(effectiveLlm)) {
-            addToast('请先在记忆宫殿设置中配置向量 API，并配置对话 API 或记忆副 API', 'error');
+            addToast(t('auto_2861e66d'), 'error');
             return;
         }
         const mpLLM = {
@@ -2774,8 +2776,8 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         setVectorizeProgress('准备中...');
         addToast(
             retainedCount === 10
-                ? '🏰 开始整理聊天，保留最近 10 条原文...'
-                : '🏰 开始整理全部聊天记录...',
+                ? t('auto_d291d3fa')
+                : t('auto_3c7b02f3'),
             'info',
         );
 
@@ -2860,9 +2862,9 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 waterlineAlreadyAhead,
             });
             setModalType('memory-vectorize-result');
-            addToast('✅ 记忆处理完成，原文范围已同步', 'success');
+            addToast(t('auto_526e0bbc'), 'success');
         } catch (e: any) {
-            addToast(`❌ 向量化失败：${e.message}`, 'error');
+            addToast(t('auto_28c3efcd').split('{message}').join(String(e.message)), 'error');
             if (charIdAtStart === activeCharIdRef.current) setModalType('chat-settings');
         } finally {
             setIsVectorizing(false);
@@ -2877,7 +2879,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 contextRangePolicyVersion: CONTEXT_RANGE_POLICY_VERSION,
             });
             setModalType('none');
-            addToast('已清除用户断点，原文范围重新跟随拉杆上限', 'success');
+            addToast(t('auto_83dd77a5'), 'success');
             return;
         }
 
@@ -2909,7 +2911,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             contextUserStartMessageId: messageId,
         });
         setModalType('none');
-        addToast('已设置 AI 原文读取断点', 'success');
+        addToast(t('auto_c130d019'), 'success');
     };
 
     // 跳转到旧消息：先定位到目标周围的小窗口，再在用户滑到窗口边缘时按批次
@@ -2928,7 +2930,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         if (targetIndex < 0) {
             visibleCountRef.current = LOAD_BATCH_SIZE;
             setVisibleCount(LOAD_BATCH_SIZE);
-            addToast('这条记录当前未显示在聊天界面中', 'info');
+            addToast(t('auto_83066873'), 'info');
             await reloadMessages(LOAD_BATCH_SIZE);
             return;
         }
@@ -2982,23 +2984,23 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                     next.delete(favoriteId);
                     return next;
                 });
-                addToast(msg.type === 'image' ? '已取消收藏图片' : '已取消收藏聊天消息', 'info');
+                addToast(msg.type === 'image' ? t('auto_665bd968') : t('auto_1dc7854b'), 'info');
                 return;
             }
             await saveMessageContentFavorite(msg, char?.name || '未知角色');
             setContentFavoriteIds(previous => new Set(previous).add(favoriteId));
-            addToast(msg.type === 'image' ? '已收藏图片（仅保存引用）' : '已收藏聊天消息', 'success');
+            addToast(msg.type === 'image' ? t('auto_c7ba1955') : t('auto_c58a1a53'), 'success');
             trackEvent(msg.type === 'image' ? '收藏聊天图片' : '收藏聊天消息');
         } catch (error) {
             console.warn('[Chat] favorite content failed', error);
-            addToast('收藏失败，请稍后重试', 'error');
+            addToast(t('auto_c4fd8f08'), 'error');
         }
     };
 
     const handleOpenFavoriteMessage = (charId: string, messageId: number, groupId?: string) => {
         setFavoritesOpen(false);
         if (groupId) {
-            if (homePhone) { addToast('这条收藏来自群聊，可在正式聊天里查看原对话', 'info'); return; }
+            if (homePhone) { addToast(t('auto_a3b15c51'), 'info'); return; }
             appShortcutLaunch.request({ appId: AppID.GroupChat, resourceId: groupId, messageId });
             openApp(AppID.GroupChat);
             return;
@@ -3007,7 +3009,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             void handleJumpToMessageInChat(messageId);
             return;
         }
-        if(homePhone){addToast('这条收藏来自另一位角色，可在正式聊天里查看原对话','info');return;}
+        if(homePhone){addToast(t('auto_c5c89c5e'),'info');return;}
         pendingFavoriteJumpRef.current = { charId, messageId };
         setActiveCharacterId(charId);
     };
@@ -3045,7 +3047,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
     const handleFullArchive = async () => {
         if (!apiConfig.apiKey || !char) {
-            addToast('请先配置 API Key', 'error');
+            addToast(t('auto_0e46ed78'), 'error');
             return;
         }
         const allMessages = await DB.getMessagesByCharId(char.id, true);
@@ -3061,14 +3063,14 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
         const datesToProcess = Object.keys(msgsByDate).sort();
         if (datesToProcess.length === 0) {
-            addToast('聊天记录为空，无法归档', 'info');
+            addToast(t('auto_9165651c'), 'info');
             return;
         }
 
         setIsSummarizing(true);
         setShowPanel('none');
         setArchiveProgress(`准备归档 ${datesToProcess.length} 天...`);
-        addToast(`开始归档 ${datesToProcess.length} 天聊天记录`, 'info');
+        addToast(t('auto_bb4b998e').split('{length}').join(String(datesToProcess.length)), 'info');
         trackEvent('归档聊天记录');
 
         try {
@@ -3130,7 +3132,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             if (processedCount === 0) {
                 addToast(hitOutputLimit
                     ? `归档失败：${total} 天均未生成摘要。${outputLimitShortMessage(true)}`
-                    : `归档失败：${total} 天均未生成摘要（请检查 API/模型）`, 'error');
+                    : t('auto_0fa9067d').split('{total}').join(String(total)), 'error');
                 setModalType('none');
             } else {
                 const finalMemories = [...(char.memories || []), ...newMemories];
@@ -3173,13 +3175,13 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 if (processedCount < total) {
                     addToast(`归档完成：${processedCount}/${total} 天成功（部分失败，下次再点会补上）${hitOutputLimit ? `。${outputLimitShortMessage(true)}` : ''}`, 'info');
                 } else {
-                    addToast(`归档完成：成功归档 ${processedCount} 天${hideStr}`, 'success');
+                    addToast(t('auto_6e0944f2').split('{processedCount}').join(String(processedCount)).split('{hideStr}').join(String(hideStr)), 'success');
                 }
                 setModalType('none');
             }
 
         } catch (e: any) {
-            addToast(`归档中断: ${e.message}`, 'error');
+            addToast(t('auto_8dd741df').split('{message}').join(String(e.message)), 'error');
         } finally {
             setIsSummarizing(false);
             setArchiveProgress('');
@@ -3221,7 +3223,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         setTotalMsgCount(prev => Math.max(0, prev - 1));
         setModalType('none');
         setSelectedMessage(null);
-        addToast('消息已删除', 'success');
+        addToast(t('auto_f0e28db5'), 'success');
         trackEvent('删除一条消息');
     };
 
@@ -3236,7 +3238,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         setMessages(prev => prev.map(m => m.id === selectedMessage.id ? { ...m, content: editContent } : m));
         setModalType('none');
         setSelectedMessage(null);
-        addToast('消息已修改', 'success');
+        addToast(t('auto_61c9c2cf'), 'success');
         trackEvent('编辑一条消息');
     };
 
@@ -3260,7 +3262,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         navigator.clipboard.writeText(selectedMessage.content);
         setModalType('none');
         setSelectedMessage(null);
-        addToast('已复制到剪贴板', 'success');
+        addToast(t('auto_c2bb6d50'), 'success');
         trackEvent('复制一条消息');
     };
 
@@ -3269,10 +3271,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         const emojisToDelete = Array.isArray(selectedEmoji) ? selectedEmoji : [selectedEmoji];
         try {
             await Promise.all(emojisToDelete.map(emoji => DB.deleteEmoji(emoji.name)));
-            addToast(Array.isArray(selectedEmoji) ? `已删除 ${selectedEmoji.length} 个表情包` : '表情包已删除', 'success');
+            addToast(Array.isArray(selectedEmoji) ? t('auto_e490ecba').split('{length}').join(String(selectedEmoji.length)) : t('auto_42bbee08'), 'success');
         } catch (err) {
             console.error('Failed to delete emojis:', err);
-            addToast('删除表情包失败', 'error');
+            addToast(t('auto_96ec83e1'), 'error');
         } finally {
             await loadEmojiData();
             // 放 finally：Promise.all 部分失败时也已经删掉了几个，云端那份照样过期了。
@@ -3285,11 +3287,11 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
     const handleRenameEmoji = async () => {
         if (!selectedEmoji || Array.isArray(selectedEmoji)) return;
         const newName = newEmojiName.trim();
-        if (!newName) { addToast('表情包名称不能为空', 'error'); return; }
+        if (!newName) { addToast(t('auto_53e80bfe'), 'error'); return; }
         if (newName === selectedEmoji.name) { setModalType('none'); setSelectedEmoji(null); return; }
         try {
             await DB.renameEmoji(selectedEmoji.name, newName);
-            addToast('表情包名称已修改', 'success');
+            addToast(t('auto_3cd102e5'), 'success');
             await loadEmojiData();
             markEmojiLibraryChanged();
             setModalType('none');
@@ -3297,7 +3299,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             setNewEmojiName('');
         } catch (err: any) {
             console.error('Failed to rename emoji:', err);
-            addToast(err?.message || '修改名称失败', 'error');
+            addToast(err?.message || t('auto_419fd9b8'), 'error');
         }
     };
 
@@ -3430,16 +3432,16 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
     const handleFavoriteSelected = async () => {
         if (!char || savingConversationFavorite.current) return;
         const selected = messages.filter(message => message.charId === char.id && selectedMsgIds.has(message.id));
-        if (!selected.length) { addToast('请勾选消息正文后再收藏', 'info'); return; }
+        if (!selected.length) { addToast(t('auto_6ef6952e'), 'info'); return; }
         savingConversationFavorite.current = true;
         try {
             await saveConversationContentFavorite(selected, char.id, char.name, userProfile.name);
-            addToast(`已将 ${selected.length} 条消息合并收藏`, 'success');
+            addToast(t('auto_8df10472').split('{length}').join(String(selected.length)), 'success');
             setSelectionMode(false);
             setSelectedMsgIds(new Set());
             setSelectedThinkingMsgIds(new Set());
         } catch (error) {
-            addToast(error instanceof Error ? error.message : '收藏失败，请重试', 'error');
+            addToast(error instanceof Error ? error.message : t('auto_3a2cb399'), 'error');
         } finally {
             savingConversationFavorite.current = false;
         }
@@ -3510,7 +3512,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         const assetId = String(msg.metadata?.collaborationAssetId || '');
         const fileName = String(msg.metadata?.fileName || '协同文件');
         if (!assetId) {
-            addToast('这条文件消息缺少原始文件引用', 'error');
+            addToast(t('auto_f85fe5d7'), 'error');
             return;
         }
         const isInstallable = msg.metadata?.collaborationAttachmentKind === 'installable'
@@ -3523,7 +3525,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         try {
             const blob = await CollaborationStore.getAsset(assetId);
             if (!blob) {
-                addToast('原始文件已不存在，无法打开', 'error');
+                addToast(t('auto_02618503'), 'error');
                 return;
             }
             const result = await shareOrDownloadBlob({
@@ -3533,9 +3535,9 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 preferDownloadOnWeb: true,
             });
             if (result === 'cancelled') return;
-            addToast(result === 'shared' ? '已打开系统保存/分享' : '文件已开始下载', 'success');
+            addToast(result === 'shared' ? t('auto_d73e1214') : t('auto_3d2830af'), 'success');
         } catch (error: any) {
-            addToast(error?.message || '文件打开失败', 'error');
+            addToast(error?.message || t('auto_2a58d8a5'), 'error');
         }
     }, [addToast, char?.name]);
 
@@ -3924,10 +3926,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-[#f1f5f9] text-center px-8 gap-3">
                 <div className="text-4xl">💤</div>
-                <div className="text-slate-600 text-sm font-medium">暂时没有可用的角色</div>
-                <div className="text-slate-400 text-xs leading-relaxed">当前用户空间还没有角色，可以前往神经链接创建、导入或继承角色。</div>
-                <button onClick={() => openApp(AppID.Character)} className="mt-2 px-4 py-2 rounded-full bg-slate-800 text-white text-xs">前往神经链接</button>
-                <button onClick={homePhone?.onBack ?? closeApp} className="px-4 py-2 text-slate-500 text-xs">{homePhone ? '返回' : '返回桌面'}</button>
+                <div className="text-slate-600 text-sm font-medium">{t('auto_907ba0cb')}</div>
+                <div className="text-slate-400 text-xs leading-relaxed">{t('auto_8aa40b3b')}</div>
+                <button onClick={() => openApp(AppID.Character)} className="mt-2 px-4 py-2 rounded-full bg-slate-800 text-white text-xs">{t('auto_ad02c1f3')}</button>
+                <button onClick={homePhone?.onBack ?? closeApp} className="px-4 py-2 text-slate-500 text-xs">{homePhone ? t('back') : t('auto_ad79e5c2')}</button>
             </div>
         );
     }
@@ -4046,27 +4048,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
              )}
 
              {/* 动森彩蛋：作用域 CSS 覆盖气泡——奶油 AI 气泡 + 蜜桃用户气泡，暖棕文字，绕开 MessageItem 复杂逻辑 */}
-             {acnh && <style>{`
-                .sully-bubble-ai {
-                    background: #FBF4DE !important;
-                    color: #6b5a3e !important;
-                    border: 1.5px solid #efe6c8 !important;
-                    border-radius: 24px !important;
-                    box-shadow: 0 4px 10px -5px rgba(120,95,45,0.28) !important;
-                }
-                .sully-bubble-user {
-                    background: #F5C896 !important;
-                    color: #6b4a2f !important;
-                    border: 1.5px solid #eeb87f !important;
-                    border-radius: 24px !important;
-                    box-shadow: 0 4px 10px -5px rgba(150,100,55,0.32) !important;
-                }
-                /* 仅动森：聊天正文放大一点 */
-                .sully-bubble-ai .text-\\[15px\\], .sully-bubble-user .text-\\[15px\\] {
-                    font-size: 16.5px !important;
-                    line-height: 1.7 !important;
-                }
-             `}</style>}
+             {acnh && <style>{t('auto_e6d0969b')}</style>}
 
              {/* 记忆整理中 — 顶部浮动胶囊（不阻塞交互，轻量无 backdrop-filter） */}
              {memoryPalaceStatus && (
@@ -4092,7 +4074,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                              style={{ borderTopColor: '#6366f1', animationDuration: '0.9s' }}
                          />
                          <span className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">
-                             {char?.name || '角色'}正在沉思
+                             {char?.name || t('auto_6b26695e')}正在沉思
                          </span>
                          <span className="text-[10px] text-slate-400 truncate">{memoryPalaceStatus}</span>
                      </div>
@@ -4102,8 +4084,8 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
              {homePhone ? <header className="home-phone-chat-header">
                  <span className="home-phone-chat-avatar" aria-hidden="true">{char.name.slice(0, 1)}</span>
-                 <div><strong>{chatCharacterDisplayName(char)}</strong><small>{isTyping || instantChatPending ? '正在输入…' : '在家，也想给你发消息'}</small></div>
-                 <button onClick={handleManualTrigger} disabled={isTyping} aria-label="让对方回复">↗</button>
+                 <div><strong>{chatCharacterDisplayName(char)}</strong><small>{isTyping || instantChatPending ? t('auto_bd19ae9e') : t('auto_641b9222')}</small></div>
+                 <button onClick={handleManualTrigger} disabled={isTyping} aria-label={t('auto_1210c3a9')}>↗</button>
              </header> : <ChatHeader
                 selectionMode={selectionMode}
                 selectedCount={selectedMsgIds.size + Array.from(selectedThinkingMsgIds).filter(id => !selectedMsgIds.has(id)).length}
@@ -4126,7 +4108,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                     const newBuffs = currentBuffs.filter(b => b.id !== buffId);
                     const newInjection = '';
                     updateCharacter(char.id, { activeBuffs: newBuffs, buffInjection: newInjection });
-                    addToast('已删除该情绪状态', 'info');
+                    addToast(t('auto_68d9d42b'), 'info');
                 }}
                 headerStyle={osTheme.chatHeaderStyle}
                 avatarShape={osTheme.chatAvatarShape}
@@ -4145,9 +4127,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 {windowedFocusMsgId !== null && (
                     <div className="sticky top-0 z-20 flex justify-center pb-2 pointer-events-none">
                         <button onClick={handleBackToCurrent} className="pointer-events-auto px-4 py-2 bg-primary text-white rounded-full text-xs font-bold shadow-lg active:scale-95 transition-transform flex items-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.2} stroke="currentColor" className="w-3.5 h-3.5"><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3" /></svg>
-                            回到当前聊天
-                        </button>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.2} stroke="currentColor" className="w-3.5 h-3.5"><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3" /></svg>{t('auto_145d8b87')}</button>
                     </div>
                 )}
                 {collapsedCount > 0 && windowedFocusMsgId === null && (
@@ -4166,11 +4146,9 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                             <button
                                 onClick={() => extendHistoryWindow('older')}
                                 className="sully-chat-history-load sully-chat-history-older px-3 py-1.5 bg-white/60 backdrop-blur-sm rounded-full text-[11px] text-slate-500 shadow-sm border border-white hover:bg-white transition-colors"
-                            >
-                                向上滑继续看更早消息
-                            </button>
+                            >{t('auto_b862fa65')}</button>
                         ) : (
-                            <span className="text-[11px] text-slate-400">已到最早一条消息</span>
+                            <span className="text-[11px] text-slate-400">{t('auto_eeeeae8d')}</span>
                         )}
                     </div>
                 )}
@@ -4264,11 +4242,9 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                             <button
                                 onClick={() => extendHistoryWindow('newer')}
                                 className="sully-chat-history-load sully-chat-history-newer px-3 py-1.5 bg-white/60 backdrop-blur-sm rounded-full text-[11px] text-slate-500 shadow-sm border border-white hover:bg-white transition-colors"
-                            >
-                                向下滑继续看较新消息
-                            </button>
+                            >{t('auto_291090eb')}</button>
                         ) : (
-                            <span className="text-[11px] text-slate-400">已到当前最新消息</span>
+                            <span className="text-[11px] text-slate-400">{t('auto_9bce1a58')}</span>
                         )}
                     </div>
                 )}
@@ -4334,7 +4310,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 {/* instantChatPending：这一轮在云端跑，本机可以关页面，指示灯靠落盘记录活着。 */}
                 {(isTyping || instantChatPending || recallStatus || searchStatus || diaryStatus) && !selectionMode && (
                     <div className="flex items-end gap-3 px-3 mb-6 animate-fade-in">
-                        <button type="button" onClick={openCharacterProfile} aria-label={`查看${char.name}的角色名片`} className="shrink-0"><TokenImg value={char.avatar} className={chatPendingAvatarClass} /></button>
+                        <button type="button" onClick={openCharacterProfile} aria-label={t('auto_863c8436').split('{name}').join(String(char.name))} className="shrink-0"><TokenImg value={char.avatar} className={chatPendingAvatarClass} /></button>
                         <div className="bg-white px-4 py-3 rounded-2xl shadow-sm">
                             {inboxStatus ? (
                                 <div role="status" className="flex items-center gap-2 text-xs text-slate-500 font-medium">
@@ -4369,28 +4345,22 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 {mcdActivated && (
                     <div className="flex items-center justify-between px-4 py-1.5 bg-yellow-50 border-b border-yellow-200 text-xs">
                         <div className="flex items-center gap-1.5 text-yellow-700 font-bold">
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse"/>
-                            🍔 麦请求进行中
-                        </div>
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse"/>{t('auto_e06ec8ce')}</div>
                         <button
                           onClick={() => handleSendText(MCD_DEACTIVATE_TRIGGER, 'text', { mcdDeactivate: true })}
                           className="px-2.5 py-0.5 bg-yellow-200/80 text-yellow-800 rounded-full text-[11px] font-bold active:scale-95"
-                        >
-                          结束
-                        </button>
+                        >{t('auto_76b98808')}</button>
                     </div>
                 )}
                 {luckinActivated && (
                     <div className="flex items-center justify-between px-4 py-1.5 bg-[#eef3fa]/95 backdrop-blur-sm border-b border-[#0B1F3A]/15 text-[#0B1F3A] text-xs">
                         <div className="flex items-center gap-1.5 text-[#0B1F3A] font-bold">
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C6A15B] animate-pulse"/>
-                            🦌 瑞一杯进行中
-                            {luckinChatRef.current?.cityName && <span className="font-normal text-[#0B1F3A]/60">· {luckinChatRef.current.cityName}</span>}
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C6A15B] animate-pulse"/>{t('auto_58640f38')}{luckinChatRef.current?.cityName && <span className="font-normal text-[#0B1F3A]/60">· {luckinChatRef.current.cityName}</span>}
                         </div>
                         <div className="flex items-center gap-1.5">
                             <button
                               onClick={() => setShowLuckinHelp(true)}
-                              title="瑞一杯怎么用"
+                              title={t('auto_1a653d02')}
                               className="w-5 h-5 flex items-center justify-center bg-[#0B1F3A]/10 text-[#0B1F3A] rounded-full text-[11px] font-bold active:scale-95"
                             >
                               ?
@@ -4398,22 +4368,18 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                             <button
                               onClick={() => setShowLuckinLoc(true)}
                               className="px-2.5 py-0.5 bg-[#0B1F3A]/10 text-[#0B1F3A] rounded-full text-[11px] font-bold active:scale-95"
-                            >
-                              📍 改定位
-                            </button>
+                            >{t('auto_015dd57d')}</button>
                             <button
                               onClick={deactivateLuckin}
                               className="px-2.5 py-0.5 bg-[#0B1F3A]/10 text-[#0B1F3A] rounded-full text-[11px] font-bold active:scale-95"
-                            >
-                              结束
-                            </button>
+                            >{t('auto_76b98808')}</button>
                         </div>
                     </div>
                 )}
                 {replyTarget && (
                     <div className="flex items-center justify-between px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
                         {/* 引用的是图片 / 表情时这里显示占位符，跟落库的快照同一口径 */}
-                        <div className="flex items-center gap-2 truncate"><span className="font-bold text-slate-700">正在回复:</span><span className="truncate max-w-[200px]">{buildReplySnapshotContent(replyTarget)}</span></div>
+                        <div className="flex items-center gap-2 truncate"><span className="font-bold text-slate-700">{t('auto_15e26868')}</span><span className="truncate max-w-[200px]">{buildReplySnapshotContent(replyTarget)}</span></div>
                         <button onClick={() => setReplyTarget(null)} className="p-1 text-slate-400 hover:text-slate-600">×</button>
                     </div>
                 )}
@@ -4523,10 +4489,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                                 <span style={{ fontSize: 26 }}>🗂️</span>
                             </div>
                             <div className="text-[10px] tracking-[0.25em] uppercase font-semibold" style={{ color: '#6366f1' }}>Memory Palace</div>
-                            <p className="text-[17px] font-bold mt-1" style={{ color: '#0f172a' }}>记忆整理完成</p>
+                            <p className="text-[17px] font-bold mt-1" style={{ color: '#0f172a' }}>{t('auto_9884f655')}</p>
                             <p className="text-[11px] text-slate-400 mt-1">
                                 新增 {memoryPalaceResult.stored} 条 · 去重跳过 {memoryPalaceResult.skipped} 条
-                                {memoryPalaceResult.batches.length > 1 && ` · ${memoryPalaceResult.batches.length} 批`}
+                                {memoryPalaceResult.batches.length > 1 && t('auto_5756f27e').split('{length}').join(String(memoryPalaceResult.batches.length))}
                             </p>
                             {memoryPalaceResult.batches.some(b => !b.ok) && (
                                 <p className="text-[10px] text-red-500 mt-1">
@@ -4580,7 +4546,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                                 );
                             })}
                             {memoryPalaceResult.memories.length === 0 && (
-                                <p className="text-center text-xs text-slate-400 py-4">本次未提取到新记忆</p>
+                                <p className="text-center text-xs text-slate-400 py-4">{t('auto_88e294d4')}</p>
                             )}
                         </div>
                         <div className="px-6 pb-6 pt-2">
@@ -4591,9 +4557,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                                     background: 'linear-gradient(135deg, #6366f1, #4f46e5)',
                                     boxShadow: '0 6px 18px -6px rgba(79,70,229,0.5)',
                                 }}
-                            >
-                                确认
-                            </button>
+                            >{t('confirm')}</button>
                         </div>
                     </div>
                 </div>
@@ -4607,9 +4571,9 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 onChange={async()=>{await loadEmojiData();markEmojiLibraryChanged();}}/>}
             {emojiExport && <EmojiExportDialog {...emojiExport} groups={categories} onClose={() => setEmojiExport(null)} />}
             <ConfirmDialog isOpen={linkCardQuestion !== null}
-                title={linkCardQuestion === 'xhsCards' ? '小红书链接解析' : '分享链接解析'}
+                title={linkCardQuestion === 'xhsCards' ? t('auto_882e64a3') : t('auto_8a44c5e0')}
                 message="检测到分享链接，要关闭自动转卡片吗？关闭后，本条及之后的链接会按原文发送，方便角色用你配置的 MCP 读取。保留卡片也会带上原链接。两类解析可在加号 → 设置中分别调整。"
-                confirmText="关闭，发送原文" cancelText="保留卡片"
+                confirmText={t('auto_4e7e1a6c')} cancelText={t('auto_91995c24')}
                 onConfirm={() => answerLinkCard(false)} onCancel={() => answerLinkCard(true)} />
             {recordManagerOpen && char && <ChatRecordManager owner={{ id: char.id }} name={char.name} onClose={() => setRecordManagerOpen(false)} onImported={() => { void reloadMessages(visibleCountRef.current); }} />}
             {confirmDialog}
@@ -4640,7 +4604,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                     markAmsgStateDirty({ char, userProfile, groups, realtimeConfig }, 'invalidate');
                     if (activeCharIdRef.current !== char.id) return;
                     setModalType('chat-settings');
-                    addToast('水位线已校准，后续整理从选中消息的下一条开始。', 'success');
+                    addToast(t('auto_d724f4d3'), 'success');
                 }}
                 contextRangeSnapshot={historyContextRange}
 
@@ -4753,7 +4717,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 }}
                 onClearBuffs={() => {
                     updateCharacter(char.id, { activeBuffs: [], buffInjection: '' });
-                    addToast('情绪状态已清除', 'info');
+                    addToast(t('auto_3731bf78'), 'info');
                 }}
             />
 
@@ -4883,9 +4847,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                                         background: 'linear-gradient(135deg, #10b981, #059669)',
                                         boxShadow: '0 8px 24px -4px rgba(16,185,129,0.45), inset 0 1px 0 rgba(255,255,255,0.25)',
                                     }}
-                                >
-                                    放入心里
-                                </button>
+                                >{t('auto_7d578a51')}</button>
                             </div>
                         </div>
                     </div>
@@ -5011,7 +4973,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             )}
 
             {char && (
-                <React.Suspense fallback={collaborationOpen ? <div className="absolute inset-0 z-[120] grid place-items-center bg-slate-50 text-xs text-slate-400">正在打开协同工作…</div> : null}>
+                <React.Suspense fallback={collaborationOpen ? <div className="absolute inset-0 z-[120] grid place-items-center bg-slate-50 text-xs text-slate-400">{t('auto_8d0191ae')}</div> : null}>
                     <CollaborationWindow
                         open={collaborationOpen}
                         character={char}

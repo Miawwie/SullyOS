@@ -8,6 +8,7 @@ import { useOS } from '../../../context/OSContext';
 import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidgetLook } from '../WidgetCard';
 import { useLastChatMessage, useOpenCharacterChat, useWidgetCharacter, useWidgetUnread } from '../widgetData';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'chatShortcut';
 
@@ -20,6 +21,7 @@ const LABEL_CLASS = {
 };
 
 const ChatShortcutWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const { look } = useWidgetLook();
     const char = useWidgetCharacter(config);
@@ -39,7 +41,7 @@ const ChatShortcutWidget: React.FC<LauncherWidgetProps> = ({ size, config, editi
                 className="flex flex-col items-center justify-center gap-1.5">
                 <WidgetAvatar char={char} className="w-[3.5rem] h-[3.5rem] text-xl" unread={unread} />
                 <span className={`sully-widget-title block max-w-full truncate ${LABEL_CLASS[look]}`}>
-                    {char?.name || '还没有角色'}
+                    {char?.name || t('auto_e1aa9d66')}
                 </span>
             </WidgetCard>
         );
@@ -58,7 +60,7 @@ const ChatShortcutWidget: React.FC<LauncherWidgetProps> = ({ size, config, editi
                         <span className="sully-widget-title block text-[14px] font-bold truncate">{char.name}</span>
                         <span className={`sully-widget-text block text-[11px] leading-snug truncate ${unread > 0 ? 'font-bold' : 'opacity-75'}`}>{summary}</span>
                     </>
-                ) : <WidgetPlaceholder>还没有角色</WidgetPlaceholder>}
+                ) : <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>}
             </span>
         </WidgetCard>
     );

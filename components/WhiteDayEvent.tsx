@@ -25,6 +25,7 @@ import ApiSlotEditor from './settings/ApiSlotEditor';
 import { pickDialogueApi } from '../utils/characterApi';
 import { dataUrlToBlob, isImageValue, putImageBlob, resolveRefToDataUrl } from '../utils/blobRef';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
+import { useLanguage } from '../context/LanguageContext';
 
 // ============================================================
 // 美术资产配置（用户填入实际 PNG URL 后生效）
@@ -185,6 +186,7 @@ interface WhiteDayPopupProps {
 }
 
 const WhiteDayPopup: React.FC<WhiteDayPopupProps> = ({ onView, onDismiss, onCheckApi, sullyName }) => {
+  const { t } = useLanguage();
     return (
         <div className="fixed inset-0 z-[9998] flex items-center justify-center p-5 animate-fade-in">
             <div className="absolute inset-0 bg-black/50 backdrop-blur-md" />
@@ -198,7 +200,7 @@ const WhiteDayPopup: React.FC<WhiteDayPopupProps> = ({ onView, onDismiss, onChec
                     <div className="text-4xl mb-3 animate-bounce">🍫</div>
                     <h2 className="text-lg font-extrabold text-slate-800">{sullyName || 'Sully'}好像有事找你？</h2>
                     <p className="text-[11px] text-amber-400 mt-1.5 font-medium">2026 White Day Special</p>
-                    <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">想听其他角色的心声？可以在桌面「特别时光」中找到</p>
+                    <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">{t('auto_6520024d')}</p>
                 </div>
 
                 {/* Buttons */}
@@ -207,23 +209,19 @@ const WhiteDayPopup: React.FC<WhiteDayPopupProps> = ({ onView, onDismiss, onChec
                         onClick={onView}
                         className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-2xl shadow-lg shadow-amber-200 active:scale-95 transition-transform text-sm flex items-center justify-center gap-2"
                     >
-                        <span>查看</span>
+                        <span>{t('auto_f7acefd2')}</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4"><path fillRule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clipRule="evenodd" /></svg>
                     </button>
 
                     <button
                         onClick={onCheckApi}
                         className="w-full py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl active:scale-95 transition-transform text-sm"
-                    >
-                        我先切换API！
-                    </button>
+                    >{t('auto_e9f1cf82')}</button>
 
                     <button
                         onClick={onDismiss}
                         className="w-full py-2.5 text-slate-400 text-xs font-medium active:scale-95 transition-transform"
-                    >
-                        没兴趣
-                    </button>
+                    >{t('auto_d73fb0e6')}</button>
                 </div>
             </div>
         </div>
@@ -234,6 +232,7 @@ const WhiteDayPopup: React.FC<WhiteDayPopupProps> = ({ onView, onDismiss, onChec
 // API 配置内联组件（白色情人节版）
 // ============================================================
 const WhiteDayApiSetup: React.FC<{ onDone: () => void; onBack: () => void }> = ({ onDone, onBack }) => {
+  const { t } = useLanguage();
     const { apiConfig, updateApiConfig } = useOS();
 
     return (
@@ -242,8 +241,8 @@ const WhiteDayApiSetup: React.FC<{ onDone: () => void; onBack: () => void }> = (
             <div className="relative w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl border border-white/30 overflow-hidden animate-slide-up max-h-[85vh] flex flex-col">
                 <div className="px-6 pt-6 pb-2 text-center shrink-0">
                     <div className="text-2xl mb-1">🔧</div>
-                    <h3 className="text-lg font-bold text-slate-800">API 配置</h3>
-                    <p className="text-[11px] text-slate-400 mt-1">配置完成后即可查看白色情人节特别活动</p>
+                    <h3 className="text-lg font-bold text-slate-800">{t('auto_64f968b0')}</h3>
+                    <p className="text-[11px] text-slate-400 mt-1">{t('auto_f3f07b4a')}</p>
                 </div>
 
                 <div className="px-6 py-4 overflow-y-auto no-scrollbar flex-1">
@@ -255,19 +254,15 @@ const WhiteDayApiSetup: React.FC<{ onDone: () => void; onBack: () => void }> = (
                             onCommit={(next) => {
                                 if (next) updateApiConfig(next);
                             }}
-                            helperText="此处直接修改全局主对话 API，自动保存生效。"
+                            helperText={t('auto_2181443a')}
                             meta={{ appId: 'event', appName: '节日活动' }}
                         />
                     </div>
                 </div>
 
                 <div className="px-6 pb-6 pt-2 flex gap-3 shrink-0">
-                    <button onClick={onBack} className="flex-1 py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl active:scale-95 transition-transform text-sm">
-                        返回
-                    </button>
-                    <button onClick={onDone} className="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-2xl shadow-lg shadow-amber-200 active:scale-95 transition-transform text-sm">
-                        前往查看 🍫
-                    </button>
+                    <button onClick={onBack} className="flex-1 py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl active:scale-95 transition-transform text-sm">{t('back')}</button>
+                    <button onClick={onDone} className="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-2xl shadow-lg shadow-amber-200 active:scale-95 transition-transform text-sm">{t('auto_01164a41')}</button>
                 </div>
             </div>
         </div>
@@ -300,6 +295,7 @@ const SpriteDialogBox: React.FC<SpriteDialogBoxProps> = ({
     char, sprite, text, isAnimating, subInfo, onClick, hintText, indicator, progressBar, questionText,
     spriteScale = 1, spriteX = 0, spriteY = 0, onSpriteConfigChange, onSaveSpriteConfig
 }) => {
+  const { t } = useLanguage();
     const [showSettings, setShowSettings] = useState(false);
     const hasSprite = !!sprite;
     const isEmoji = hasSprite && sprite.length <= 2 && !isImageValue(sprite);
@@ -341,32 +337,32 @@ const SpriteDialogBox: React.FC<SpriteDialogBoxProps> = ({
                 <div className="absolute top-16 right-4 z-50 control-zone animate-fade-in" onClick={(e) => e.stopPropagation()}>
                     <div className="bg-black/70 backdrop-blur-xl rounded-2xl border border-white/15 p-4 w-52 shadow-2xl">
                         <div className="flex items-center justify-between mb-3">
-                            <span className="text-[11px] font-bold text-white/80">立绘调整</span>
-                            <button onClick={(e) => { e.stopPropagation(); onSaveSpriteConfig?.(); setShowSettings(false); }} className="text-[10px] text-amber-400 font-bold">完成</button>
+                            <span className="text-[11px] font-bold text-white/80">{t('auto_0543a32c')}</span>
+                            <button onClick={(e) => { e.stopPropagation(); onSaveSpriteConfig?.(); setShowSettings(false); }} className="text-[10px] text-amber-400 font-bold">{t('auto_33246f6a')}</button>
                         </div>
                         <div className="space-y-3">
                             <div>
                                 <div className="flex justify-between mb-1">
-                                    <span className="text-[10px] text-white/50">大小</span>
+                                    <span className="text-[10px] text-white/50">{t('auto_fd20702c')}</span>
                                     <span className="text-[10px] text-white/50 font-mono">{spriteScale.toFixed(1)}x</span>
                                 </div>
                                 <input type="range" min="0.3" max="3" step="0.1" value={spriteScale} onChange={(e) => onSpriteConfigChange(parseFloat(e.target.value), spriteX, spriteY)} className="w-full h-1 bg-white/20 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-400" />
                             </div>
                             <div>
                                 <div className="flex justify-between mb-1">
-                                    <span className="text-[10px] text-white/50">水平</span>
+                                    <span className="text-[10px] text-white/50">{t('auto_4461a8e6')}</span>
                                     <span className="text-[10px] text-white/50 font-mono">{spriteX}%</span>
                                 </div>
                                 <input type="range" min="-50" max="50" step="1" value={spriteX} onChange={(e) => onSpriteConfigChange(spriteScale, parseInt(e.target.value), spriteY)} className="w-full h-1 bg-white/20 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-400" />
                             </div>
                             <div>
                                 <div className="flex justify-between mb-1">
-                                    <span className="text-[10px] text-white/50">垂直</span>
+                                    <span className="text-[10px] text-white/50">{t('auto_6ae4e00a')}</span>
                                     <span className="text-[10px] text-white/50 font-mono">{spriteY}%</span>
                                 </div>
                                 <input type="range" min="-50" max="50" step="1" value={spriteY} onChange={(e) => onSpriteConfigChange(spriteScale, spriteX, parseInt(e.target.value))} className="w-full h-1 bg-white/20 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-400" />
                             </div>
-                            <button onClick={(e) => { e.stopPropagation(); onSpriteConfigChange(1, 0, 0); }} className="w-full text-[10px] text-white/40 py-1.5">重置默认</button>
+                            <button onClick={(e) => { e.stopPropagation(); onSpriteConfigChange(1, 0, 0); }} className="w-full text-[10px] text-white/40 py-1.5">{t('auto_2961b414')}</button>
                         </div>
                     </div>
                 </div>
@@ -396,7 +392,7 @@ const SpriteDialogBox: React.FC<SpriteDialogBoxProps> = ({
                 <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
                     {questionText && (
                         <div className="mb-3 pb-2.5 border-b border-white/10">
-                            <p className="text-[10px] text-white/40 mb-1 font-medium">这道题问的是——</p>
+                            <p className="text-[10px] text-white/40 mb-1 font-medium">{t('auto_e0cdedb7')}</p>
                             <p className="text-xs text-white/75 leading-relaxed">{questionText}</p>
                         </div>
                     )}
@@ -427,6 +423,7 @@ interface WhiteDaySessionProps {
 }
 
 export const WhiteDaySession: React.FC<WhiteDaySessionProps> = ({ charId, onClose }) => {
+  const { t } = useLanguage();
     const { characters, activeCharacterId, apiConfig, userProfile, addToast, virtualTime, updateCharacter } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true, zIndex: 10010 });
 
@@ -617,7 +614,7 @@ export const WhiteDaySession: React.FC<WhiteDaySessionProps> = ({ charId, onClos
 
         const c = characters.find(ch => ch.id === cId);
         if (!c || !apiConfig) {
-            setErrorMsg('找不到角色或 API 未配置');
+            setErrorMsg(t('auto_b35977ec'));
             setPhase('select');
             return;
         }
@@ -722,7 +719,7 @@ export const WhiteDaySession: React.FC<WhiteDaySessionProps> = ({ charId, onClos
             setPhase('quiz');
         } catch (e: any) {
             console.error('Quiz generation failed:', e);
-            setErrorMsg(e.message || '生成题目失败');
+            setErrorMsg(e.message || t('auto_8b419753'));
         }
     };
 
@@ -881,7 +878,7 @@ ${answerSummary}
             try { localStorage.setItem(WHITEDAY_COMPLETED_KEY, Date.now().toString()); } catch { /* */ }
         } catch (e: any) {
             console.error('Review generation failed:', e);
-            setErrorMsg(e.message || '评阅失败，请重试');
+            setErrorMsg(e.message || t('auto_37b89961'));
             setPhase('quiz');
         }
     };
@@ -987,7 +984,7 @@ ${answerSummary}
             setPhase('commenting');
         } catch (e: any) {
             console.error('Comment generation failed:', e);
-            addToast('评价生成失败（需要支持视觉功能的模型）', 'error');
+            addToast(t('auto_14bdf030'), 'error');
             setPhase('decorate');
         }
     };
@@ -1288,10 +1285,10 @@ ${answerSummary}
                 });
             }
             try { localStorage.setItem(WHITEDAY_COMPLETED_KEY, Date.now().toString()); } catch { /* */ }
-            addToast('导出成功！', 'success');
+            addToast(t('auto_77a1078b'), 'success');
         } catch (e: any) {
             console.error('Export failed:', e);
-            addToast('导出失败，请截图保存', 'error');
+            addToast(t('auto_34b8a16f'), 'error');
         } finally {
             setIsExporting(false);
         }
@@ -1388,9 +1385,9 @@ ${answerSummary}
                     items: [...currentItems, newItem],
                 },
             });
-            addToast(`已发送到 ${char.name} 的小屋！`, 'success');
+            addToast(t('auto_d481d775').split('{name}').join(String(char.name)), 'success');
         } catch {
-            addToast('发送失败', 'error');
+            addToast(t('auto_e767d34c'), 'error');
         } finally {
             setIsSendingToRoom(false);
         }
@@ -1417,11 +1414,11 @@ ${answerSummary}
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                         </svg>
                     </button>
-                    <span className="text-sm font-bold text-amber-800">白色情人节 2026.3.14</span>
+                    <span className="text-sm font-bold text-amber-800">{t('auto_f3d6d2e2')}</span>
                     <div className="w-10" />
                 </div>
                 <div className="flex-1 overflow-y-auto p-6" style={{ paddingBottom: 'calc(1.5rem + var(--safe-bottom))' }}>
-                    <p className="text-sm text-amber-600 text-center mb-6">选择一位角色，和 TA 一起 DIY 巧克力</p>
+                    <p className="text-sm text-amber-600 text-center mb-6">{t('auto_1dbd4648')}</p>
                     <div className="grid grid-cols-3 gap-3">
                         {characters.map(c => (
                             <button
@@ -1451,9 +1448,7 @@ ${answerSummary}
                 {errorMsg && (
                     <div className="mt-4 px-6 text-center">
                         <p className="text-red-500 text-sm mb-3">{errorMsg}</p>
-                        <button onClick={() => { setErrorMsg(''); setPhase('select'); }} className="px-6 py-2 rounded-full bg-amber-500 text-white text-sm">
-                            返回
-                        </button>
+                        <button onClick={() => { setErrorMsg(''); setPhase('select'); }} className="px-6 py-2 rounded-full bg-amber-500 text-white text-sm">{t('back')}</button>
                     </div>
                 )}
             </div>
@@ -1472,7 +1467,7 @@ ${answerSummary}
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                         </svg>
                     </button>
-                    <span className="text-sm font-bold text-amber-800">白色情人节小测验</span>
+                    <span className="text-sm font-bold text-amber-800">{t('auto_18237e46')}</span>
                     <div className="w-10" />
                 </div>
 
@@ -1529,7 +1524,7 @@ ${answerSummary}
                         }`}
                     >
                         {allAnswered
-                            ? '提交答案，等 TA 评分 →'
+                            ? t('auto_4fbc5e32')
                             : `还有 ${userAnswers.filter(a => a < 0).length} 题未答`}
                     </button>
                 </div>
@@ -1592,12 +1587,8 @@ ${answerSummary}
                             setPhase('quiz');
                         }}
                         className="w-full py-3.5 rounded-2xl bg-amber-500 text-white font-bold text-sm shadow-md active:scale-95 transition-transform"
-                    >
-                        再试一次
-                    </button>
-                    <button onClick={onClose} className="w-full py-2.5 rounded-2xl text-amber-400 text-sm">
-                        下次再说
-                    </button>
+                    >{t('auto_ab6b7d8c')}</button>
+                    <button onClick={onClose} className="w-full py-2.5 rounded-2xl text-amber-400 text-sm">{t('auto_e3269821')}</button>
                 </div>
             </div>
         );
@@ -1616,17 +1607,15 @@ ${answerSummary}
                         </svg>
                     </button>
                     <div className="text-center">
-                        <p className="text-xs font-bold text-rose-700">DIY 巧克力</p>
+                        <p className="text-xs font-bold text-rose-700">{t('auto_a3308aec')}</p>
                         <p className="text-[10px] text-rose-400/70">
-                            {customImage ? '拖动调整位置，滑动调整大小/旋转' : '上传一张你喜欢的照片'}
+                            {customImage ? t('auto_4ad07f55') : t('auto_c812b476')}
                         </p>
                     </div>
                     <button
                         onClick={() => setPhase('export')}
                         className="text-xs font-bold text-rose-600 bg-rose-100 px-3 py-1.5 rounded-full border border-rose-200"
-                    >
-                        完成 →
-                    </button>
+                    >{t('auto_52063c85')}</button>
                 </div>
 
                 {/* 画布区域 */}
@@ -1691,7 +1680,7 @@ ${answerSummary}
                                                 crossOrigin="anonymous"
                                                 className="max-w-full max-h-full w-auto h-auto select-none"
                                                 draggable={false}
-                                                alt="自定义图片"
+                                                alt={t('auto_636f3cb4')}
                                             />
                                         </div>
                                     </div>
@@ -1710,7 +1699,7 @@ ${answerSummary}
                         {/* 无图片时的提示（在顶层之下，心形透明区可见） */}
                         {!customImage && (
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ zIndex: 6, paddingBottom: '20%' }}>
-                                <p className="text-rose-300/60 text-xs text-center">上传照片后<br/>会出现在这里</p>
+                                <p className="text-rose-300/60 text-xs text-center">{t('auto_24e74d2c')}<br/>{t('auto_f6eb799b')}</p>
                             </div>
                         )}
                     </div>
@@ -1722,7 +1711,7 @@ ${answerSummary}
                     {customImage && (
                         <div className="bg-white rounded-2xl p-3 border border-rose-100 shadow-sm">
                             <div className="flex items-center gap-3 mb-2">
-                                <span className="text-[11px] text-slate-500 w-8 shrink-0">大小</span>
+                                <span className="text-[11px] text-slate-500 w-8 shrink-0">{t('auto_fd20702c')}</span>
                                 <input
                                     type="range" min="0.3" max="2.5" step="0.05"
                                     value={customImage.scale}
@@ -1731,7 +1720,7 @@ ${answerSummary}
                                 />
                             </div>
                             <div className="flex items-center gap-3">
-                                <span className="text-[11px] text-slate-500 w-8 shrink-0">旋转</span>
+                                <span className="text-[11px] text-slate-500 w-8 shrink-0">{t('auto_a69e51e5')}</span>
                                 <input
                                     type="range" min="-180" max="180" step="3"
                                     value={customImage.rotation}
@@ -1742,16 +1731,14 @@ ${answerSummary}
                             <button
                                 onClick={() => setCustomImage(null)}
                                 className="mt-2 text-xs text-red-400/80 underline"
-                            >
-                                移除图片
-                            </button>
+                            >{t('auto_089db36f')}</button>
                         </div>
                     )}
 
                     {/* 上传 / URL 输入 */}
                     <div className="flex gap-2">
                         <label className="flex-1 py-3 text-center text-xs rounded-2xl border border-rose-200 text-rose-600 bg-white cursor-pointer active:bg-rose-50">
-                            {customImage ? '更换照片' : '上传照片'}
+                            {customImage ? t('auto_0498f1dc') : t('auto_6566a950')}
                             <input
                                 type="file"
                                 accept="image/*"
@@ -1762,9 +1749,7 @@ ${answerSummary}
                         <button
                             onClick={() => setShowUrlInput(v => !v)}
                             className="flex-1 py-3 text-center text-xs rounded-2xl border border-rose-200 text-rose-600 bg-white active:bg-rose-50"
-                        >
-                            图床 URL
-                        </button>
+                        >{t('auto_ee604e7b')}</button>
                     </div>
 
                     {showUrlInput && (
@@ -1779,9 +1764,7 @@ ${answerSummary}
                             <button
                                 onClick={() => { if (urlInput.trim()) { addCustomImage(urlInput.trim()); setUrlInput(''); setShowUrlInput(false); } }}
                                 className="px-4 text-xs bg-rose-500 text-white rounded-xl"
-                            >
-                                添加
-                            </button>
+                            >{t('auto_94191ce2')}</button>
                         </div>
                     )}
 
@@ -1847,7 +1830,7 @@ ${answerSummary}
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                         </svg>
                     </button>
-                    <span className="text-sm font-bold text-amber-800">导出明信片</span>
+                    <span className="text-sm font-bold text-amber-800">{t('auto_9f006ae9')}</span>
                     <div className="w-10" />
                 </div>
 
@@ -1891,7 +1874,7 @@ ${answerSummary}
                                 {char && <TokenImg value={char.avatar} className="w-8 h-8 rounded-full object-cover border-2 border-amber-200" alt="" />}
                                 <div>
                                     <p className="text-xs font-bold text-amber-800">{char?.name}</p>
-                                    <p className="text-[10px] text-amber-400">2026.3.14 白色情人节</p>
+                                    <p className="text-[10px] text-amber-400">{t('auto_51bcb1b2')}</p>
                                 </div>
                             </div>
                             <p className="text-[9px] text-amber-300/60 italic">White Day</p>
@@ -1901,8 +1884,8 @@ ${answerSummary}
                     {/* 导出后的 PNG 预览 */}
                     {exportedBase64 && (
                         <div className="w-full max-w-[340px]">
-                            <p className="text-[10px] text-amber-500 text-center mb-2">导出预览</p>
-                            <img src={exportedBase64} className="w-full rounded-2xl shadow-md border border-amber-200" alt="导出预览" />
+                            <p className="text-[10px] text-amber-500 text-center mb-2">{t('auto_fe9734cc')}</p>
+                            <img src={exportedBase64} className="w-full rounded-2xl shadow-md border border-amber-200" alt={t('auto_fe9734cc')} />
                         </div>
                     )}
 
@@ -1913,7 +1896,7 @@ ${answerSummary}
                             disabled={isExporting}
                             className="w-full py-3.5 rounded-2xl bg-amber-500 text-white font-bold text-sm shadow-md disabled:opacity-60 active:scale-95 transition-transform"
                         >
-                            {isExporting ? '生成中…' : exportedBase64 ? '重新下载' : '下载明信片'}
+                            {isExporting ? t('auto_3a98deb0') : exportedBase64 ? t('auto_2b22765b') : t('auto_20bcac14')}
                         </button>
                         <button
                             onClick={handleSendToRoom}
@@ -1921,23 +1904,19 @@ ${answerSummary}
                             className="w-full py-3.5 rounded-2xl border-2 border-amber-300 text-amber-600 font-bold text-sm disabled:opacity-40 active:scale-95 transition-transform"
                         >
                             {isSendingToRoom
-                                ? '正在装修中…'
+                                ? t('auto_2a52bdac')
                                 : exportedBase64
                                     ? `发送到 ${char?.name || ''} 的小屋`
-                                    : '请先下载以生成文件'}
+                                    : t('auto_ab57dafa')}
                         </button>
                         <button
                             onClick={() => void confirmRestartQuiz()}
                             className="w-full py-2.5 rounded-2xl text-amber-500 text-xs border border-amber-200 bg-white active:bg-amber-50"
-                        >
-                            重新答题（换一套题目）
-                        </button>
+                        >{t('auto_a3e88fe1')}</button>
                         <button
                             onClick={onClose}
                             className="text-xs text-amber-400 text-center py-2"
-                        >
-                            我会永远在意你
-                        </button>
+                        >{t('auto_907137c9')}</button>
                     </div>
                 </div>
                 {confirmDialog}
@@ -1963,12 +1942,12 @@ ${answerSummary}
             try {
                 // a.download / fetch / Filesystem 都只认真的 data URL，令牌得先还原回来
                 const dataUrl = await resolveRefToDataUrl(savedImage);
-                if (!dataUrl) { addToast('明信片图片已丢失', 'error'); return; }
+                if (!dataUrl) { addToast(t('auto_3786d248'), 'error'); return; }
                 const fileName = `whiteday_${char?.name || 'chocolate'}_2026.png`;
                 await downloadOrShare(dataUrl, fileName, '白色情人节巧克力');
-                addToast('导出成功！', 'success');
+                addToast(t('auto_77a1078b'), 'success');
             } catch (e: any) {
-                if (e?.name !== 'AbortError') addToast('导出失败', 'error');
+                if (e?.name !== 'AbortError') addToast(t('auto_67533812'), 'error');
             } finally { setIsExporting(false); }
         };
 
@@ -1981,7 +1960,7 @@ ${answerSummary}
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                         </svg>
                     </button>
-                    <span className="text-sm font-bold text-amber-800">白色情人节 2026</span>
+                    <span className="text-sm font-bold text-amber-800">{t('auto_104db4a8')}</span>
                     <div className="w-10" />
                 </div>
 
@@ -1989,19 +1968,17 @@ ${answerSummary}
                     {/* 明信片 */}
                     {savedImage ? (
                         <div className="flex flex-col items-center gap-2">
-                            <TokenImg value={savedImage} className="w-full max-w-[320px] rounded-2xl shadow-md border border-amber-200" alt="白色情人节明信片" />
+                            <TokenImg value={savedImage} className="w-full max-w-[320px] rounded-2xl shadow-md border border-amber-200" alt={t('auto_90f5fff2')} />
                             <button
                                 onClick={handleReExport}
                                 disabled={isExporting}
                                 className="w-full max-w-[320px] py-3 rounded-2xl bg-amber-500 text-white font-bold text-sm shadow-md disabled:opacity-60 active:scale-95 transition-transform"
                             >
-                                {isExporting ? '生成中…' : '下载明信片'}
+                                {isExporting ? t('auto_3a98deb0') : t('auto_20bcac14')}
                             </button>
                         </div>
                     ) : (
-                        <div className="w-full max-w-[320px] mx-auto rounded-2xl border border-amber-200 bg-amber-50 py-8 flex items-center justify-center text-amber-400 text-sm">
-                            明信片尚未导出
-                        </div>
+                        <div className="w-full max-w-[320px] mx-auto rounded-2xl border border-amber-200 bg-amber-50 py-8 flex items-center justify-center text-amber-400 text-sm">{t('auto_05e133ec')}</div>
                     )}
 
                     {/* 测验题目和答案回顾 */}
@@ -2025,7 +2002,7 @@ ${answerSummary}
                                                 return (
                                                     <div key={oi} className={`text-[11px] px-2 py-0.5 rounded-lg ${isUser && isCorrectOpt ? 'bg-emerald-100 text-emerald-700 font-bold' : isUser && !isCorrectOpt ? 'bg-red-50 text-red-600' : isCorrectOpt ? 'bg-emerald-50 text-emerald-600' : 'text-slate-400'}`}>
                                                         {labels[oi]}. {opt}
-                                                        {isUser && <span className="ml-1 opacity-70">(你选的)</span>}
+                                                        {isUser && <span className="ml-1 opacity-70">{t('auto_696540a7')}</span>}
                                                         {isCorrectOpt && !isUser && <span className="ml-1 text-emerald-500">✓</span>}
                                                     </div>
                                                 );
@@ -2083,15 +2060,11 @@ ${answerSummary}
                                 setPhase('decorate');
                             }}
                             className="w-full py-3 rounded-2xl bg-rose-500 text-white font-bold text-sm shadow-md active:scale-95 transition-transform"
-                        >
-                            重新装饰图片
-                        </button>
+                        >{t('auto_a701cdbd')}</button>
                         <button
                             onClick={() => void confirmRestartQuiz()}
                             className="w-full py-2.5 rounded-2xl text-amber-500 text-xs border border-amber-200 bg-white active:bg-amber-50"
-                        >
-                            重新答题（换一套题目）
-                        </button>
+                        >{t('auto_a3e88fe1')}</button>
                     </div>
                 </div>
                 {confirmDialog}

@@ -12,6 +12,7 @@ import { acknowledgeCustomAppRevoke } from '../../utils/customApps/reviewList';
 import { trackCustomAppRevokeNoticeAnswer } from '../../utils/customAppAnalytics';
 import { packageHas } from '../../utils/iosPackage';
 import type { InstalledCustomApp } from '../../utils/customApps/types';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   app: InstalledCustomApp;
@@ -26,6 +27,7 @@ interface Props {
 }
 
 const CustomAppRevokedNotice: React.FC<Props> = ({ app, fingerprint, reason, onContinue, onStopped, onBack }) => {
+  const { t } = useLanguage();
   const canContinue = packageHas('unreviewedCustomApps');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -73,21 +75,21 @@ const CustomAppRevokedNotice: React.FC<Props> = ({ app, fingerprint, reason, onC
   return (
     <div role="dialog" aria-modal="true" className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/40">
       <ConfirmDialogCard
-        title={`「${app.manifest.name}」的审核已撤销`}
+        title={t('auto_93c82731').split('{name}').join(String(app.manifest.name))}
         variant="warning"
         actions={<>
           {canContinue
-            ? <button onClick={keepUsing} disabled={busy} className={CONFIRM_CANCEL_BUTTON_CLASS}>继续作为未审 App 使用</button>
-            : <button onClick={onBack} disabled={busy} className={CONFIRM_CANCEL_BUTTON_CLASS}>返回</button>}
+            ? <button onClick={keepUsing} disabled={busy} className={CONFIRM_CANCEL_BUTTON_CLASS}>{t('auto_3072e1d1')}</button>
+            : <button onClick={onBack} disabled={busy} className={CONFIRM_CANCEL_BUTTON_CLASS}>{t('back')}</button>}
           <button onClick={() => void exportAndDisable()} disabled={busy} className={confirmButtonClass('info')}>
-            {busy ? '正在导出…' : '导出数据并停用'}
+            {busy ? t('auto_5e0aa0b1') : t('auto_a7d2b4f9')}
           </button>
         </>}
       >
-        <p>{canContinue ? '请谨慎使用，或停止使用并导出数据。' : '此版本只能运行通过审核的应用，可以导出数据并停用。'}</p>
+        <p>{canContinue ? t('auto_535f6449') : t('auto_577d765a')}</p>
         {reason.trim() && (
           <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2">
-            <p className="text-xs font-bold text-slate-500">撤销原因</p>
+            <p className="text-xs font-bold text-slate-500">{t('auto_e28c1ecc')}</p>
             <p className="mt-1 whitespace-pre-wrap break-words text-slate-700">{reason}</p>
           </div>
         )}

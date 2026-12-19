@@ -8,6 +8,7 @@ import { savePhotoWidgetImage } from '../launcher/widgets/PhotoWidget';
 import TokenImg from '../os/TokenImg';
 import { Camera } from '@phosphor-icons/react';
 import ContractNote from './ContractNote';
+import { useLanguage } from '../../context/LanguageContext';
 
 const PHOTO_KEY = 'time_contract_cover';
 
@@ -29,6 +30,7 @@ export default function ContractCover({ record, today, person, user, pair, onCha
     onChangeCoverImage: (record: Anniversary, token: string) => Promise<void>;
     record: Anniversary; today: string; person?: string; user: string; onOpen: () => void; onError: (message: string) => void;
 }) {
+  const { t } = useLanguage();
     const [legacy, setLegacy] = useState('');
     const photo = record.coverImage || legacy;
     const [busy, setBusy] = useState(false);
@@ -54,10 +56,10 @@ export default function ContractCover({ record, today, person, user, pair, onCha
     const thought = splitInlineThinking(record.aiThought || '').content.trim();
     const dateStamp = `${info.state === 'elapsed' ? '从 ' : ''}${info.date.replaceAll('-', '.')}${info.state === 'elapsed' ? ' 开始' : ''}`;
     const mmdd = info.date ? `${info.date.slice(5, 7)}.${info.date.slice(8, 10)}` : '';
-    return <section className="tc-cover" data-photo={!!photo} aria-label="纪念日封面">
+    return <section className="tc-cover" data-photo={!!photo} aria-label={t('auto_63e05777')}>
         <div className="tc-cover-frame">
             <div className="tc-cover-stage" data-photo={!!photo}>
-                {photo && <div className="tc-window"><TokenImg value={photo} alt="自己选择的纪念日封面" /></div>}
+                {photo && <div className="tc-window"><TokenImg value={photo} alt={t('auto_7c967f65')} /></div>}
                 <div className="tc-cover-top">
                     <time className="tc-cover-date" dateTime={info.date}>{dateStamp}</time>
                     <div className="tc-cover-stamp-group">
@@ -72,19 +74,19 @@ export default function ContractCover({ record, today, person, user, pair, onCha
                                 <b>{mmdd}</b>
                             </span>
                         </div>}
-                        <button className="tc-photo-pick" disabled={busy} aria-label={photo ? '更换照片' : '选一张照片'} title={photo ? '更换照片' : '选一张照片'} onClick={() => picker.current?.click()}>
+                        <button className="tc-photo-pick" disabled={busy} aria-label={photo ? t('auto_0498f1dc') : t('auto_924a47b6')} title={photo ? t('auto_0498f1dc') : t('auto_924a47b6')} onClick={() => picker.current?.click()}>
                             <Camera size={14} weight="regular" />
-                            {!photo && <span>{busy ? '保存中…' : '放一张照片'}</span>}
+                            {!photo && <span>{busy ? t('auto_6644f061') : t('auto_d88e7650')}</span>}
                         </button>
                     </div>
                 </div>
                 <div className="tc-cover-copy"><button onClick={onOpen} aria-label={'查看纪念日 ' + record.title}>
                     {pair && <DualAvatars pair={pair} user={user} person={person} />}
-                    <strong aria-label={info.label}>{info.days ? <><i>{Math.abs(info.days)}</i><small>{info.state === 'future' ? '天后' : info.state === 'past' ? '天前' : '天'}</small></> : <span className="tc-cover-today">{info.label}</span>}</strong>
+                    <strong aria-label={info.label}>{info.days ? <><i>{Math.abs(info.days)}</i><small>{info.state === 'future' ? t('auto_6f2e559c') : info.state === 'past' ? t('auto_d85226b1') : t('auto_c3304d1e')}</small></> : <span className="tc-cover-today">{info.label}</span>}</strong>
                     <span className="tc-cover-rule" aria-hidden="true"><span>✦</span></span>
                     <span className="tc-cover-title">{record.title}</span>
                 </button></div>
-                <input type="file" ref={picker} hidden accept="image/*" aria-label="纪念日封面照片" onChange={event => {
+                <input type="file" ref={picker} hidden accept="image/*" aria-label={t('auto_fdb6efda')} onChange={event => {
                     const file = event.target.files?.[0]; event.target.value = ''; if (file) void changePhoto(file);
                 }} />
             </div>

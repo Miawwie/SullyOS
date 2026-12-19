@@ -3,6 +3,7 @@ import React from 'react';
 import { FloatingSettingsContext } from '../../utils/settingsNavigation';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { useModalOpenMarker } from '../../utils/modalOpenMarker';
+import { useLanguage } from '../../context/LanguageContext';
 
 // 内容区底部还有没露出来的内容时，用这一截渐隐提示还能往下滚
 const MORE_BELOW_MASK = 'linear-gradient(to bottom, #000 calc(100% - 2rem), transparent)';
@@ -18,6 +19,7 @@ interface ModalProps {
 }
 
 const Modal: React.FC<ModalProps> = ({ isOpen, title, onClose, children, footer, className = '', scrollFade = true }) => {
+  const { t } = useLanguage();
     const floating = React.useContext(FloatingSettingsContext);
     useLocalBackHandler(() => { onClose(); return true; }, 40, isOpen && !!floating);
     useModalOpenMarker(isOpen);
@@ -64,9 +66,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, title, onClose, children, footer,
                         <button 
                             onClick={onClose}
                             className="w-full py-3 bg-slate-100 text-slate-500 font-bold rounded-2xl active:scale-95 transition-transform"
-                        >
-                            关闭
-                        </button>
+                        >{t('auto_6c14bd7f')}</button>
                     </div>
                 )}
             </div>

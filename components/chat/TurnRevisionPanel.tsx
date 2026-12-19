@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { DraftBubble, RevisionMode, TurnPreview } from '../../utils/chatTurnRevision';
 import { trackEvent } from '../../utils/analytics';
 import { useBlobRefUrl } from '../../utils/blobRef';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface TurnRevisionControls {
     roundRows?: Message[];
@@ -15,8 +16,9 @@ export interface TurnRevisionControls {
 }
 
 function BubbleContent({ row }: { row: DraftBubble }) {
+  const { t } = useLanguage();
     const url = useBlobRefUrl(row.type === 'emoji' ? row.content : undefined);
-    if (row.type === 'emoji') return <img src={url || undefined} alt={row.metadata?.stickerName || '表情包'} className="h-16 w-16 object-contain" />;
+    if (row.type === 'emoji') return <img src={url || undefined} alt={row.metadata?.stickerName || t('auto_54c08d6f')} className="h-16 w-16 object-contain" />;
     if (row.type === 'html_card' && row.metadata?.htmlSource) return <HtmlCard html={row.metadata.htmlSource} cspImageUrls={customAppCardImageUrls(row.metadata)}/>;
     const displayText = row.metadata?.sarModuleSurface?.surface || row.content;
     const [original, translation] = displayText.split(/\s*%%BILINGUAL%%\s*/);
@@ -33,6 +35,7 @@ export function Bubble({ row }: { row: DraftBubble }) {
 export default function TurnRevisionPanel({ mode, roundRows = [], canRevise, onPreview, onAccept, onDone, setSaving }: TurnRevisionControls & {
     mode: RevisionMode; onDone: () => void; setSaving: (saving: boolean) => void;
 }) {
+  const { t } = useLanguage();
     const [targetIds, setTargetIds] = useState<number[]>([]);
     const [guidance, setGuidance] = useState('');
     const [preview, setPreview] = useState<TurnPreview>();
@@ -51,11 +54,11 @@ export default function TurnRevisionPanel({ mode, roundRows = [], canRevise, onP
             const result = await onPreview(mode, guidance, controller.signal, targetIds.length ? targetIds : undefined);
             if (controller.signal.aborted) return;
             if (mode === 'format' && result.originals.every((row, i) => row === result.bubbles[i]) && result.originals.length === result.bubbles.length) {
-                setNotice('自查完成，本轮没有需要修复的格式。');
+                setNotice(t('auto_5b756775'));
             } else setPreview(result);
         } catch (error) {
             if (!controller.signal.aborted) {
-                setNotice(error instanceof Error ? error.message : '生成失败，请重试。');
+                setNotice(error instanceof Error ? error.message : t('auto_13d7ce57'));
                 trackEvent('对话校准预览失败');
             }
         } finally {
@@ -69,7 +72,7 @@ export default function TurnRevisionPanel({ mode, roundRows = [], canRevise, onP
         setSaving(true);
         setBusy(true);
         try { await onAccept(preview); onDone(); }
-        catch (error) { setNotice(error instanceof Error ? error.message : '未能采用新版，请重试。'); trackEvent('对话校准采用失败'); }
+        catch (error) { setNotice(error instanceof Error ? error.message : t('auto_a188333f')); trackEvent('对话校准采用失败'); }
         finally { saving.current = false; setSaving(false); setBusy(false); }
     };
     return <section className="mt-6 space-y-4 text-sm text-white/90">
@@ -77,22 +80,22 @@ export default function TurnRevisionPanel({ mode, roundRows = [], canRevise, onP
             <details className="rounded-xl border border-white/15 p-3"><summary>查看原版 · {preview.originals.length} 个气泡</summary>
                 <ul className="mt-2 space-y-2">{preview.originals.map(row => <Bubble key={row.id} row={row}/>)}</ul>
             </details>
-            <h2 className="font-semibold">候选新版</h2>
-            {!preview.bubbles.length && <p>清理后没有对白。采用新版会移除本轮全部待修气泡。</p>}
+            <h2 className="font-semibold">{t('auto_4fc1d10d')}</h2>
+            {!preview.bubbles.length && <p>{t('auto_ba32882b')}</p>}
             <ul className="space-y-2">{preview.bubbles.map((row, i) => <Bubble key={i} row={row}/>)}</ul>
             <div className="flex gap-2">
-                <button className="memory-action-quiet flex-1" disabled={busy} onClick={onDone}>保留原版</button>
-                <button className="memory-action-primary flex-1" disabled={busy || !canRevise} onClick={accept}>{busy ? '正在保存…' : '采用新版'}</button>
+                <button className="memory-action-quiet flex-1" disabled={busy} onClick={onDone}>{t('auto_1746fc06')}</button>
+                <button className="memory-action-primary flex-1" disabled={busy || !canRevise} onClick={accept}>{busy ? t('auto_9ca32f98') : t('auto_15259ee9')}</button>
             </div>
-            <button className="underline" disabled={busy} onClick={() => { setPreview(undefined); setNotice(''); }}>调整说明并重试</button>
+            <button className="underline" disabled={busy} onClick={() => { setPreview(undefined); setNotice(''); }}>{t('auto_94700d70')}</button>
         </> : <>
             <div className="flex items-center justify-between gap-3">
-                <h2 className="font-semibold">本轮回复</h2>
+                <h2 className="font-semibold">{t('auto_49515bd0')}</h2>
                 {mode === 'reroll' && <button type="button" disabled={busy} aria-pressed={targetIds.length === 0}
                     className="rounded-full border border-white/20 px-3 py-1.5 text-xs aria-pressed:border-violet-200 aria-pressed:bg-violet-200/15"
-                    onClick={() => setTargetIds([])}>整轮重写</button>}
+                    onClick={() => setTargetIds([])}>{t('auto_633d0db1')}</button>}
             </div>
-            {mode === 'reroll' && <p className="text-xs text-white/70">点选想重写的气泡，可多选，再点一下取消。</p>}
+            {mode === 'reroll' && <p className="text-xs text-white/70">{t('auto_e41131bd')}</p>}
             <ul className="space-y-2">{roundRows.map((row, i) => {
                 if (mode !== 'reroll' || !['text', 'html_card', 'emoji'].includes(row.type)) return <Bubble key={row.id} row={row}/>;
                 const selected = targetIds.includes(row.id);
@@ -104,14 +107,14 @@ export default function TurnRevisionPanel({ mode, roundRows = [], canRevise, onP
                     </button>
                 </li>;
             })}</ul>
-            <label className="block space-y-2"><span>{mode === 'format' ? '本轮哪里显示不对？' : targetIds.length === 0 ? '希望这一轮怎么重写？' : '希望选中的气泡怎么重写？'}</span>
+            <label className="block space-y-2"><span>{mode === 'format' ? t('auto_7c83e8d6') : targetIds.length === 0 ? t('auto_feaeda3c') : t('auto_95a951ca')}</span>
                 <textarea className="w-full min-h-24 rounded-xl border border-white/20 bg-black/25 px-3 py-2 text-white placeholder:text-white/45" value={guidance} disabled={busy}
-                    onChange={e => setGuidance(e.target.value)} placeholder={mode === 'format' ? '例如「第二句的译文跑到了气泡外」。留空可自动检查。' : '可写方向和原因，例如「我刚在说告别，希望 TA 回应这件事」。'}/>
+                    onChange={e => setGuidance(e.target.value)} placeholder={mode === 'format' ? t('auto_f6e034ea') : t('auto_6905b1d8')}/>
             </label>
-            <p className="text-xs leading-relaxed text-white/65">{mode === 'format' ? '只校对本轮回复的显示格式，保留原话和原意。' : '按本轮回复前的聊天上下文生成候选，可与原版对照。'}</p>
-            <button className="memory-action-primary disabled:opacity-50" disabled={busy || !canRevise} onClick={generate}>{busy ? '正在生成候选…' : mode === 'format' ? '检查并修复本轮' : targetIds.length === 0 ? '生成候选回复' : `重写选中的 ${targetIds.length} 条`}</button>
+            <p className="text-xs leading-relaxed text-white/65">{mode === 'format' ? t('auto_c718713b') : t('auto_bc5074e3')}</p>
+            <button className="memory-action-primary disabled:opacity-50" disabled={busy || !canRevise} onClick={generate}>{busy ? t('auto_de01b360') : mode === 'format' ? t('auto_f03e311f') : targetIds.length === 0 ? t('auto_a73c38f8') : t('auto_2fbdd20f').split('{length}').join(String(targetIds.length))}</button>
         </>}
-        {!canRevise && <p className="text-sm text-violet-200">请等当前回复完成，并在聊天末尾为角色回复时使用。</p>}
+        {!canRevise && <p className="text-sm text-violet-200">{t('auto_08751e9e')}</p>}
         {notice && <p role="status" className="text-sm text-violet-200">{notice}</p>}
     </section>;
 }

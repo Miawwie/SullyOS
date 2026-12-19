@@ -6,8 +6,10 @@ import type {CharacterProfile} from '../../types';
 import {homeInitiative} from '../../utils/homeInitiative';
 import {isScheduleFeatureOn} from '../../utils/scheduleFeature';
 import {homeRecords} from '../../utils/homeRecords';
+import { useLanguage } from '../../context/LanguageContext';
 export interface HomeInitiativeRequest {id:string;roomId:string;reason:string;automatic?:boolean}
 export function HomePresenceBubbles({editor,character,enabled,canInvite=false,onInitiative}:{editor:HomeEditor;character?:CharacterProfile;enabled:boolean;canInvite?:boolean;onInitiative:(request:HomeInitiativeRequest)=>void}){
+  const { t } = useLanguage();
  const latest=useRef({character,enabled,canInvite,onInitiative});latest.current={character,enabled,canInvite,onInitiative};
  const pending=useRef<{key:string;reason:string}>();
  const clock=useRef({entered:Date.now(),offered:0,consumed:''});
@@ -36,8 +38,8 @@ export function HomePresenceBubbles({editor,character,enabled,canInvite=false,on
  const style={left:view.x,top:view.y};
  const dismiss=()=>{if(!pending.current)return;clock.current.offered=Date.now();clock.current.consumed=pending.current.key;pending.current=undefined;setView(undefined);};
  if(view.offer)return <div className="home-presence-bubble home-presence-invite" style={style}>
-  <button className="home-presence-listen" aria-label={(character?.name||'角色')+'有话想说，点击听听'} title="想和你说点什么" onClick={()=>{const scene=editor.getHomeScene(),offer=pending.current;if(!offer||!scene.present||scene.roomId!==view.roomId)return;dismiss();onInitiative({id:createLocalId(),roomId:scene.roomId,reason:offer.reason});}}>···</button>
-  <button className="home-presence-dismiss" aria-label="关闭这次说话邀请" title="暂时不听" onClick={e=>{e.stopPropagation();dismiss();}}>×</button>
+  <button className="home-presence-listen" aria-label={(character?.name||'角色')+'有话想说，点击听听'} title={t('auto_2efd8313')} onClick={()=>{const scene=editor.getHomeScene(),offer=pending.current;if(!offer||!scene.present||scene.roomId!==view.roomId)return;dismiss();onInitiative({id:createLocalId(),roomId:scene.roomId,reason:offer.reason});}}>···</button>
+  <button className="home-presence-dismiss" aria-label={t('auto_282f4f3e')} title={t('auto_8fc2a51b')} onClick={e=>{e.stopPropagation();dismiss();}}>×</button>
  </div>;
- return <div className="home-presence-bubble" style={style} aria-label={view.petName?'正在想着宠物'+view.petName:view.emoji?'情绪想象':'正在想事情'} title={view.petName?'想到了'+view.petName:undefined}>{view.petName?(view.petPortrait?<img src={view.petPortrait} alt={view.petName}/>:<span className="home-presence-emoji">🐾</span>):view.code?<img src={`${import.meta.env.BASE_URL}room3d/thoughts/${view.code}.svg`} alt=""/>:<span className="home-presence-emoji">{view.emoji}</span>}</div>;
+ return <div className="home-presence-bubble" style={style} aria-label={view.petName?'正在想着宠物'+view.petName:view.emoji?t('auto_90a95279'):t('auto_fd2676f7')} title={view.petName?'想到了'+view.petName:undefined}>{view.petName?(view.petPortrait?<img src={view.petPortrait} alt={view.petName}/>:<span className="home-presence-emoji">🐾</span>):view.code?<img src={`${import.meta.env.BASE_URL}room3d/thoughts/${view.code}.svg`} alt=""/>:<span className="home-presence-emoji">{view.emoji}</span>}</div>;
 }

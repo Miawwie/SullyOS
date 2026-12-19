@@ -17,6 +17,7 @@ import { CameraStickerGesture, type StickerTransform } from '../../utils/cameraS
 import { cameraCaptureLayout, cameraIsPortrait } from '../../utils/cameraCapture';
 import { createCameraPreview } from '../../utils/cameraPreview';
 import { applyCameraZoom, cameraZoomRange, type CameraZoom } from '../../utils/cameraZoom';
+import { useLanguage } from '../../context/LanguageContext';
 
 const Live2DAvatarCanvas = lazy(() => import('../call/Live2DAvatarCanvas'));
 
@@ -25,6 +26,7 @@ type Sticker = { id: number; text: string; x: number; y: number; size: number; a
 export default function ChatCamera({ onClose, onGallery, onCapture, character }: {
     onClose: () => void; onGallery: () => void; onCapture: (file: File) => void; character?: CharacterProfile;
 }) {
+  const { t } = useLanguage();
     const [mode, setMode] = useState<'choose' | 'camera'>('choose');
     const [trackCamera] = useState(createCameraAnalytics);
     // 转交浏览器原生文件选择器时不恢复旧焦点，避免与系统选图器抢焦点或重新聚焦输入框收起工具栏。
@@ -128,7 +130,7 @@ export default function ChatCamera({ onClose, onGallery, onCapture, character }:
         zoomQueue.current = zoomQueue.current.catch(() => {}).then(async () => {
             if (cameraTrack.readyState !== 'live' || currentCameraTrack.current !== cameraTrack) return;
             try { await applyCameraZoom(cameraTrack, value); if(currentCameraTrack.current === cameraTrack) setZoom(current => ({ ...current, value })); }
-            catch { if(currentCameraTrack.current === cameraTrack) setError('这个镜头无法调整变焦，请切换镜头或重试。'); }
+            catch { if(currentCameraTrack.current === cameraTrack) setError(t('auto_a99d2d6c')); }
         });
     };
 
@@ -250,8 +252,8 @@ export default function ChatCamera({ onClose, onGallery, onCapture, character }:
             void renderPhoto(display, false, () => cancelled).catch(() => {
                 if (cancelled) return;
                 if (gpuEffects.dispersion > 0 || gpuEffects.miniature > 0) {
-                    setError('当前设备无法使用进阶特效，已保留原有滤镜。'); setGpuEffects({ dispersion: 0, miniature: 0 });
-                } else setError('照片预览处理失败，请重试。');
+                    setError(t('auto_0c5489fb')); setGpuEffects({ dispersion: 0, miniature: 0 });
+                } else setError(t('auto_1c86eb38'));
             }).finally(() => { if (!cancelled) setRendering(false); });
         });
         return () => { cancelled = true; cancelAnimationFrame(task); };
@@ -265,7 +267,7 @@ export default function ChatCamera({ onClose, onGallery, onCapture, character }:
         const image = document.createElement('canvas');
         image.width = layout.width; image.height = layout.height;
         const ctx = image.getContext('2d');
-        if (!ctx) { setError('无法处理照片，请重试。'); return; }
+        if (!ctx) { setError(t('auto_71c85e08')); return; }
         if (cameraFacing === 'user') { ctx.translate(image.width, 0); ctx.scale(-1, 1); }
         ctx.drawImage(v, layout.x, layout.y, layout.sourceWidth, layout.sourceHeight, 0, 0, image.width, image.height);
         stop(); setPhoto(image); setError('');
@@ -285,7 +287,7 @@ export default function ChatCamera({ onClose, onGallery, onCapture, character }:
             ));
             if (!alive.current) return;
             onCapture(new File([blob], 'camera-photo.jpg', { type: 'image/jpeg' })); onClose();
-        } catch (e) { if (alive.current) setError(e instanceof Error ? e.message : '照片处理失败，请重试。'); }
+        } catch (e) { if (alive.current) setError(e instanceof Error ? e.message : t('auto_b877d154')); }
         finally { if (alive.current) setBusy(false); }
     };
     const active = stickers.find(s => s.id === selected);
@@ -317,14 +319,14 @@ export default function ChatCamera({ onClose, onGallery, onCapture, character }:
             ctx.drawImage(image, 0, 0, source.width, source.height);
             addImage(source, item.name, decoration); setSourcePicker(false);
             trackCamera(uploaded ? 'upload' : decoration ? 'decoration' : 'stickers');
-        } catch { if (alive.current) setError('无法读取图片，请换一张浏览器支持的图片重试；远程图片需要允许跨域读取。'); }
+        } catch { if (alive.current) setError(t('auto_9ecc28be')); }
         finally { if (localUrl) URL.revokeObjectURL(localUrl); if (alive.current) setLoadingSticker(false); }
     };
     const uploadSticker = async (file?: File) => {
         if (!file || loadingSticker || stickers.length >= 12) return;
-        if (file.size > 20 * 1024 * 1024) { setError('贴纸图片请控制在 20MB 以内。'); return; }
+        if (file.size > 20 * 1024 * 1024) { setError(t('auto_73e57882')); return; }
         if (!/^image\/(png|jpeg|webp|gif|avif)$/i.test(file.type) && !(file.type === '' && /\.(png|jpe?g|webp|gif|avif)$/i.test(file.name))) {
-            setError('请选择 PNG、JPEG、WebP、GIF 或 AVIF 图片。'); return;
+            setError(t('auto_eae0eff2')); return;
         }
         const url = URL.createObjectURL(file);
 
@@ -365,14 +367,14 @@ export default function ChatCamera({ onClose, onGallery, onCapture, character }:
         }
     };
     return createPortal(<div className="chat-camera-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-        <div className={`chat-camera ${mode === 'choose' ? 'chat-camera-chooser' : ''}`} ref={dialog} role="dialog" aria-modal="true" aria-label={mode === 'choose' ? '选择图片来源' : '拍照'} tabIndex={-1} onKeyDown={keyboard}>
-            <header><strong><Camera size={20} weight="duotone" />{mode === 'choose' ? '分享照片' : photo ? '装饰照片' : '相机'}</strong><div>{photo && <button type="button" title="按住查看原图" aria-label="按住查看原图" onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setCompareOriginal(true); }} onPointerUp={() => setCompareOriginal(false)} onPointerCancel={() => setCompareOriginal(false)} onBlur={() => setCompareOriginal(false)} onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setCompareOriginal(true); } }} onKeyUp={() => setCompareOriginal(false)}><Eye size={22} /></button>}<button type="button" aria-label="关闭相机" title="关闭" onClick={onClose}><X size={22} /></button></div></header>
+        <div className={`chat-camera ${mode === 'choose' ? 'chat-camera-chooser' : ''}`} ref={dialog} role="dialog" aria-modal="true" aria-label={mode === 'choose' ? t('auto_ed5c65f0') : t('auto_3da4b365')} tabIndex={-1} onKeyDown={keyboard}>
+            <header><strong><Camera size={20} weight="duotone" />{mode === 'choose' ? t('auto_4bdfd1f5') : photo ? t('auto_4f0926c1') : t('auto_6042a0b1')}</strong><div>{photo && <button type="button" title={t('auto_7575ff28')} aria-label={t('auto_7575ff28')} onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setCompareOriginal(true); }} onPointerUp={() => setCompareOriginal(false)} onPointerCancel={() => setCompareOriginal(false)} onBlur={() => setCompareOriginal(false)} onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setCompareOriginal(true); } }} onKeyUp={() => setCompareOriginal(false)}><Eye size={22} /></button>}<button type="button" aria-label={t('auto_db39c38a')} title={t('auto_6c14bd7f')} onClick={onClose}><X size={22} /></button></div></header>
             {mode === 'choose' ? <div className="chat-camera-sources">
-                <button type="button" onClick={() => { trackCamera('camera'); setMode('camera'); }}><Camera size={28} /><span>拍照</span></button>
-                <button type="button" onClick={openGallery}><ImageSquare size={28} /><span>从相册选择</span></button>
+                <button type="button" onClick={() => { trackCamera('camera'); setMode('camera'); }}><Camera size={28} /><span>{t('auto_3da4b365')}</span></button>
+                <button type="button" onClick={openGallery}><ImageSquare size={28} /><span>{t('auto_c5fbc1ca')}</span></button>
             </div> : <>
                 <div className="chat-camera-view" ref={view}>
-                    {photo ? <canvas ref={canvas} style={{width:viewfinder.width,height:viewfinder.height}} aria-label="照片预览" onPointerDown={e => {
+                    {photo ? <canvas ref={canvas} style={{width:viewfinder.width,height:viewfinder.height}} aria-label={t('auto_d212b245')} onPointerDown={e => {
                         if (compareOriginal || busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
                         const p = pointer(e), w = photo.width, h = photo.height;
                         if (drag.current) {
@@ -404,51 +406,51 @@ export default function ChatCamera({ onClose, onGallery, onCapture, character }:
                     {!photo && !ready && !error && <p className="chat-camera-status" role="status">{cameraStatus}</p>}
                 </div>
                 {!photo && <div className="chat-camera-lenses">
-                    {cameras.length > 1 && <label>镜头<select aria-label="选择摄像头" value={deviceId || cameraTrack?.getSettings?.().deviceId || ''} onChange={e => setDeviceId(e.target.value)}><option value="">自动选择</option>{cameras.map((camera, i) => <option key={camera.deviceId} value={camera.deviceId}>{camera.label || `镜头 ${i + 1}`}</option>)}</select></label>}
-                    <label>{zoom.hardware ? '变焦' : '画面缩放'}<input aria-label="相机变焦" type="range" min={zoom.min} max={zoom.max} step={zoom.step} value={zoom.value} disabled={!ready} onChange={e => changeZoom(Number(e.target.value))}/><output>{zoom.value.toFixed(1)}×</output></label>
+                    {cameras.length > 1 && <label>{t('auto_c7d1925f')}<select aria-label={t('auto_d440a6e2')} value={deviceId || cameraTrack?.getSettings?.().deviceId || ''} onChange={e => setDeviceId(e.target.value)}><option value="">{t('auto_9741bc8c')}</option>{cameras.map((camera, i) => <option key={camera.deviceId} value={camera.deviceId}>{camera.label || t('auto_e387c277').split('{p}').join(String(i + 1))}</option>)}</select></label>}
+                    <label>{zoom.hardware ? t('auto_a462c30c') : t('auto_3701ee0b')}<input aria-label={t('auto_742522f8')} type="range" min={zoom.min} max={zoom.max} step={zoom.step} value={zoom.value} disabled={!ready} onChange={e => changeZoom(Number(e.target.value))}/><output>{zoom.value.toFixed(1)}×</output></label>
                 </div>}
-                {error && <div className="chat-camera-error" role="alert">{error}{photo ? <button type="button" onClick={() => setError('')}>知道了</button> : <><button type="button" onClick={() => setRetry(n => n + 1)}>重试</button><button type="button" onClick={openGallery}>从相册选择</button></>}</div>}
+                {error && <div className="chat-camera-error" role="alert">{error}{photo ? <button type="button" onClick={() => setError('')}>{t('auto_cb63c62e')}</button> : <><button type="button" onClick={() => setRetry(n => n + 1)}>{t('auto_e2d53a6d')}</button><button type="button" onClick={openGallery}>{t('auto_c5fbc1ca')}</button></>}</div>}
                 {photo && <fieldset className="chat-camera-editor" disabled={busy}>
-                    {selected !== null && <p className="chat-camera-gesture-hint">单指拖动 · 双指缩放、旋转</p>}
-                    <div className="chat-camera-tools" role="tablist" aria-label="照片装饰"><button type="button" role="tab" aria-selected={tool === 'stickers'} onClick={() => setTool('stickers')}><StickerIcon size={20} />贴纸</button><button type="button" role="tab" aria-selected={tool === 'frames'} onClick={() => setTool('frames')}><FrameCorners size={20} />相框</button><button type="button" role="tab" aria-selected={tool === 'filters'} onClick={() => { setTool('filters'); setLivePreview(false); }}><SlidersHorizontal size={20} />滤镜</button></div>
+                    {selected !== null && <p className="chat-camera-gesture-hint">{t('auto_19c17ebc')}</p>}
+                    <div className="chat-camera-tools" role="tablist" aria-label={t('auto_0b84af31')}><button type="button" role="tab" aria-selected={tool === 'stickers'} onClick={() => setTool('stickers')}><StickerIcon size={20} />{t('auto_f7c0f3a5')}</button><button type="button" role="tab" aria-selected={tool === 'frames'} onClick={() => setTool('frames')}><FrameCorners size={20} />{t('auto_aa9e504a')}</button><button type="button" role="tab" aria-selected={tool === 'filters'} onClick={() => { setTool('filters'); setLivePreview(false); }}><SlidersHorizontal size={20} />{t('auto_be1ce2e0')}</button></div>
                     {tool === 'stickers' && <>
                     <div className="chat-camera-characters">
-                        <input ref={stickerUpload} type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif,image/avif" aria-label="上传贴纸图片" onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void uploadSticker(file); }} />
-                        <button type="button" disabled={loadingSticker || stickers.length >= 12} onClick={() => stickerUpload.current?.click()}><ImageSquare size={18} />上传图片</button>
-                        {sources.length > 0 && <button type="button" aria-expanded={sourcePicker} disabled={loadingSticker || stickers.length >= 12} onClick={() => { setSourcePicker(v => !v); setLivePreview(false); }}>{loadingSticker ? '读取中…' : '角色贴纸'}</button>}
+                        <input ref={stickerUpload} type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif,image/avif" aria-label={t('auto_9a24a6ab')} onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void uploadSticker(file); }} />
+                        <button type="button" disabled={loadingSticker || stickers.length >= 12} onClick={() => stickerUpload.current?.click()}><ImageSquare size={18} />{t('auto_59b308c8')}</button>
+                        {sources.length > 0 && <button type="button" aria-expanded={sourcePicker} disabled={loadingSticker || stickers.length >= 12} onClick={() => { setSourcePicker(v => !v); setLivePreview(false); }}>{loadingSticker ? t('auto_f950213a') : t('auto_f9c722bf')}</button>}
                         {liveConfig && <button type="button" disabled={stickers.length >= 12} onClick={() => { setLivePreview(v => !v); setLiveReady(false); }}>Live2D</button>}
-                        {active?.image && <label><Switch size="sm" checked={!!active.light} onChange={next => { if (next) trackCamera('lighting'); updateSticker({ light: next }); }} />匹配环境光</label>}
+                        {active?.image && <label><Switch size="sm" checked={!!active.light} onChange={next => { if (next) trackCamera('lighting'); updateSticker({ light: next }); }} />{t('auto_a5f6bcf2')}</label>}
                     </div>
                     {sourcePicker && <div className="chat-camera-source-picker">
-                        <select aria-label="贴纸来源" value={shownGroup} onChange={e => setSourceGroup(e.target.value as CameraStickerGroup)}>{sourceGroups.map(group => <option key={group}>{group}</option>)}</select>
-                        <div className="chat-camera-source-grid">{sources.filter(s => s.group === shownGroup).map(s => <button key={s.id} type="button" disabled={loadingSticker || stickers.length >= 12} onClick={() => void addSource(s)} title={s.name} aria-label={`添加 ${s.name}`}><TokenImg value={s.image} alt="" loading="lazy" /><span>{s.name}</span></button>)}</div>
+                        <select aria-label={t('auto_6e6272da')} value={shownGroup} onChange={e => setSourceGroup(e.target.value as CameraStickerGroup)}>{sourceGroups.map(group => <option key={group}>{group}</option>)}</select>
+                        <div className="chat-camera-source-grid">{sources.filter(s => s.group === shownGroup).map(s => <button key={s.id} type="button" disabled={loadingSticker || stickers.length >= 12} onClick={() => void addSource(s)} title={s.name} aria-label={t('auto_b00e00c8').split('{name}').join(String(s.name))}><TokenImg value={s.image} alt="" loading="lazy" /><span>{s.name}</span></button>)}</div>
                     </div>}
                     {livePreview && liveConfig && <div className="chat-camera-live">
-                        <div className="chat-camera-live-stage"><Suspense fallback={<span>正在加载角色…</span>}><Live2DAvatarCanvas config={liveConfig} motionState="idle" ambientAutonomyDisabled preserveActiveWardrobe maxFps={24} onSnapshotReady={capture => { snapshot.current = capture; setLiveReady(!!capture); }} onError={message => { setError(message); setLiveReady(false); }} /></Suspense></div>
-                        <button type="button" disabled={!liveReady} onClick={() => { try { if (snapshot.current) { addImage(snapshot.current(), 'Live2D'); trackCamera('live2d'); setLivePreview(false); } } catch (e) { setError(e instanceof Error ? e.message : '截图失败'); } }}>使用当前姿态</button>
+                        <div className="chat-camera-live-stage"><Suspense fallback={<span>{t('auto_25aa9209')}</span>}><Live2DAvatarCanvas config={liveConfig} motionState="idle" ambientAutonomyDisabled preserveActiveWardrobe maxFps={24} onSnapshotReady={capture => { snapshot.current = capture; setLiveReady(!!capture); }} onError={message => { setError(message); setLiveReady(false); }} /></Suspense></div>
+                        <button type="button" disabled={!liveReady} onClick={() => { try { if (snapshot.current) { addImage(snapshot.current(), 'Live2D'); trackCamera('live2d'); setLivePreview(false); } } catch (e) { setError(e instanceof Error ? e.message : t('auto_6e66955f')); } }}>{t('auto_2733800c')}</button>
                     </div>}
-                    <div className="chat-camera-decoration-tabs" role="group" aria-label="装饰分类">{['立体', '光效'].map(group => <button type="button" key={group} aria-pressed={decorationGroup === group} onClick={() => setDecorationGroup(group)}>{group}</button>)}<a href={`${import.meta.env.BASE_URL}licenses/camera.html`} target="_blank" rel="noreferrer">素材许可</a></div>
-                    <div className="chat-camera-stickers" role="group" aria-label="贴纸">{CAMERA_DECORATIONS.filter(s => s.group === decorationGroup).map(s => <button type="button" key={s.id} title={s.name} aria-label={`添加贴纸 ${s.name}`} disabled={loadingSticker || stickers.length >= 12} onClick={() => void addSource(s, { glow: s.group === '光效' })}><img className={s.group === '光效' ? 'chat-camera-glow-thumb' : ''} src={s.image} alt="" loading="lazy" /></button>)}</div>
+                    <div className="chat-camera-decoration-tabs" role="group" aria-label={t('auto_22c65df4')}>{['立体', '光效'].map(group => <button type="button" key={group} aria-pressed={decorationGroup === group} onClick={() => setDecorationGroup(group)}>{group}</button>)}<a href={`${import.meta.env.BASE_URL}licenses/camera.html`} target="_blank" rel="noreferrer">{t('auto_c5065e44')}</a></div>
+                    <div className="chat-camera-stickers" role="group" aria-label={t('auto_f7c0f3a5')}>{CAMERA_DECORATIONS.filter(s => s.group === decorationGroup).map(s => <button type="button" key={s.id} title={s.name} aria-label={t('auto_563694db').split('{name}').join(String(s.name))} disabled={loadingSticker || stickers.length >= 12} onClick={() => void addSource(s, { glow: s.group === '光效' })}><img className={s.group === '光效' ? 'chat-camera-glow-thumb' : ''} src={s.image} alt="" loading="lazy" /></button>)}</div>
                     </>}
-                    {tool === 'frames' && <div className="chat-camera-frames" role="group" aria-label="相框">{FRAMES.map((f, i) => <button type="button" key={f.name} title={f.name} aria-label={f.name} aria-pressed={frame === i} onClick={() => { if (i) trackCamera('frames'); setFrame(i); }}><span style={{ borderColor: f.color || 'transparent', borderBottomWidth: f.format === 'mini' || f.format === 'square' ? 12 : 5, width: f.format === 'square' ? 36 : 28 }}>{!i && <X size={18} />}</span><small>{f.name}</small></button>)}</div>}
+                    {tool === 'frames' && <div className="chat-camera-frames" role="group" aria-label={t('auto_aa9e504a')}>{FRAMES.map((f, i) => <button type="button" key={f.name} title={f.name} aria-label={f.name} aria-pressed={frame === i} onClick={() => { if (i) trackCamera('frames'); setFrame(i); }}><span style={{ borderColor: f.color || 'transparent', borderBottomWidth: f.format === 'mini' || f.format === 'square' ? 12 : 5, width: f.format === 'square' ? 36 : 28 }}>{!i && <X size={18} />}</span><small>{f.name}</small></button>)}</div>}
                     {tool === 'filters' && <div className="chat-camera-filters">
-                        <div className="chat-camera-filter-presets">{filterPreviews.map(preset => <button type="button" key={preset.id} aria-label={`滤镜 ${preset.name}`} aria-pressed={effects.filter === preset.id} onClick={() => { if (preset.id !== 'original') trackCamera(preset.id === 'ccd' ? 'ccd' : 'filters'); setEffects(v => ({ ...v, filter: preset.id })); }}><img alt="" src={preset.preview} /><span>{preset.name}</span></button>)}</div>
-                        {effects.filter !== 'original' && <label>滤镜强度<input aria-label="滤镜强度" type="range" min="0" max="1" step="0.05" value={effects.intensity} onChange={e => setEffects(v => ({ ...v, intensity: Number(e.target.value) }))} /></label>}
+                        <div className="chat-camera-filter-presets">{filterPreviews.map(preset => <button type="button" key={preset.id} aria-label={t('auto_1e2b5f21').split('{name}').join(String(preset.name))} aria-pressed={effects.filter === preset.id} onClick={() => { if (preset.id !== 'original') trackCamera(preset.id === 'ccd' ? 'ccd' : 'filters'); setEffects(v => ({ ...v, filter: preset.id })); }}><img alt="" src={preset.preview} /><span>{preset.name}</span></button>)}</div>
+                        {effects.filter !== 'original' && <label>{t('auto_0d7f3477')}<input aria-label={t('auto_0d7f3477')} type="range" min="0" max="1" step="0.05" value={effects.intensity} onChange={e => setEffects(v => ({ ...v, intensity: Number(e.target.value) }))} /></label>}
                         {([{ key: 'bloom', name: '高光柔光' }, { key: 'grain', name: '胶片颗粒' }, { key: 'vignette', name: '暗角' }] as const).map(({ key, name }) => <label key={key}>{name}<input aria-label={name} type="range" min="0" max="1" step="0.05" value={effects[key]} onChange={e => setEffects(v => ({ ...v, [key]: Number(e.target.value) }))} /></label>)}
                         {([{ key: 'dispersion', name: '镜头色散' }, { key: 'miniature', name: '微缩移轴' }] as const).map(({ key, name }) => <label key={key}>{name}<input aria-label={name} type="range" min="0" max="1" step="0.05" value={gpuEffects[key]} onChange={e => setGpuEffects(v => ({ ...v, [key]: Number(e.target.value) }))} /></label>)}
-                        <button type="button" title="重置滤镜和光效" aria-label="重置滤镜和光效" onClick={() => { setEffects({ ...DEFAULT_CAMERA_EFFECTS }); setGpuEffects({ dispersion: 0, miniature: 0 }); }}><ArrowCounterClockwise size={18} /></button>
+                        <button type="button" title={t('auto_b271824f')} aria-label={t('auto_b271824f')} onClick={() => { setEffects({ ...DEFAULT_CAMERA_EFFECTS }); setGpuEffects({ dispersion: 0, miniature: 0 }); }}><ArrowCounterClockwise size={18} /></button>
                     </div>}
                     {tool === 'stickers' && <>
-                    {stickers.length > 0 && <div className="chat-camera-layers" aria-label="已添加的贴纸">{stickers.map((s, i) => <button type="button" key={s.id} aria-label={`选择贴纸 ${i + 1}`} aria-pressed={selected === s.id} onClick={() => setSelected(s.id)}>{s.text}</button>)}</div>}
-                    {active?.image && active.light && <label className="chat-camera-light-strength">溶图强度<input aria-label="溶图强度" type="range" min="0" max="1" step="0.05" value={active.lightStrength ?? 0.7} onChange={e => updateSticker({ lightStrength: Number(e.target.value) })} /></label>}
-                    {active?.image && active.light && <label className="chat-camera-light-strength">边缘光<input aria-label="边缘光" type="range" min="0" max="1" step="0.05" value={active.rim ?? 0.4} onChange={e => updateSticker({ rim: Number(e.target.value) })} /></label>}
-                    {active?.image && active.light && <label className="chat-camera-light-strength">角色柔化<input aria-label="角色柔化" type="range" min="0" max="1" step="0.05" value={active.softness ?? 0} onChange={e => updateSticker({ softness: Number(e.target.value) })} /></label>}
-                    {active?.image && active.light && <label className="chat-camera-light-strength">肤色暖光<input aria-label="肤色暖光" type="range" min="0" max="1" step="0.05" value={active.skinWarmth ?? 0.35} onChange={e => updateSticker({ skinWarmth: Number(e.target.value) })} /></label>}
-                    {active?.image && <label className="chat-camera-light-strength">不透明度<input aria-label="贴纸不透明度" type="range" min="0.05" max="1" step="0.05" value={active.opacity ?? 1} onChange={e => updateSticker({ opacity: Number(e.target.value) })} /></label>}
-                    {active && <div className="chat-camera-adjust"><label>大小<input aria-label="贴纸大小" type="range" min="0.08" max={active.image ? '1.2' : '0.4'} step="0.01" value={active.size} onChange={e => updateSticker({ size: Number(e.target.value) })} /></label><label>旋转<input aria-label="贴纸旋转" type="range" min="-180" max="180" value={active.angle} onChange={e => updateSticker({ angle: Number(e.target.value) })} /></label><button type="button" title="删除贴纸" aria-label="删除贴纸" onClick={() => { setStickers(items => items.filter(s => s.id !== selected)); setSelected(null); }}><Trash size={20} /></button></div>}
+                    {stickers.length > 0 && <div className="chat-camera-layers" aria-label={t('auto_4f606c14')}>{stickers.map((s, i) => <button type="button" key={s.id} aria-label={t('auto_6ed15e71').split('{p}').join(String(i + 1))} aria-pressed={selected === s.id} onClick={() => setSelected(s.id)}>{s.text}</button>)}</div>}
+                    {active?.image && active.light && <label className="chat-camera-light-strength">{t('auto_4130b710')}<input aria-label={t('auto_4130b710')} type="range" min="0" max="1" step="0.05" value={active.lightStrength ?? 0.7} onChange={e => updateSticker({ lightStrength: Number(e.target.value) })} /></label>}
+                    {active?.image && active.light && <label className="chat-camera-light-strength">{t('auto_dc8523cc')}<input aria-label={t('auto_dc8523cc')} type="range" min="0" max="1" step="0.05" value={active.rim ?? 0.4} onChange={e => updateSticker({ rim: Number(e.target.value) })} /></label>}
+                    {active?.image && active.light && <label className="chat-camera-light-strength">{t('auto_dc5e038a')}<input aria-label={t('auto_dc5e038a')} type="range" min="0" max="1" step="0.05" value={active.softness ?? 0} onChange={e => updateSticker({ softness: Number(e.target.value) })} /></label>}
+                    {active?.image && active.light && <label className="chat-camera-light-strength">{t('auto_5d823281')}<input aria-label={t('auto_5d823281')} type="range" min="0" max="1" step="0.05" value={active.skinWarmth ?? 0.35} onChange={e => updateSticker({ skinWarmth: Number(e.target.value) })} /></label>}
+                    {active?.image && <label className="chat-camera-light-strength">{t('auto_b4efb6cd')}<input aria-label={t('auto_72424067')} type="range" min="0.05" max="1" step="0.05" value={active.opacity ?? 1} onChange={e => updateSticker({ opacity: Number(e.target.value) })} /></label>}
+                    {active && <div className="chat-camera-adjust"><label>{t('auto_fd20702c')}<input aria-label={t('auto_e33b1171')} type="range" min="0.08" max={active.image ? '1.2' : '0.4'} step="0.01" value={active.size} onChange={e => updateSticker({ size: Number(e.target.value) })} /></label><label>{t('auto_a69e51e5')}<input aria-label={t('auto_239b910d')} type="range" min="-180" max="180" value={active.angle} onChange={e => updateSticker({ angle: Number(e.target.value) })} /></label><button type="button" title={t('auto_e6ca64f0')} aria-label={t('auto_e6ca64f0')} onClick={() => { setStickers(items => items.filter(s => s.id !== selected)); setSelected(null); }}><Trash size={20} /></button></div>}
                     </>}
                 </fieldset>}
-                <footer>{photo ? <><button type="button" disabled={busy || loadingSticker} onClick={() => { setPhoto(null); setStickers([]); setSelected(null); setReady(false); setLivePreview(false); }}><ArrowCounterClockwise size={20} />重拍</button><button type="button" className="chat-camera-send" disabled={busy || loadingSticker || rendering || compareOriginal} onClick={send}><PaperPlaneTilt size={20} />{busy || rendering ? '处理中…' : '发送照片'}</button></> : <><button type="button" aria-label="从相册选择" title="从相册选择" onClick={openGallery}><ImageSquare size={24} /></button><button type="button" className="chat-camera-shutter" aria-label="拍摄照片" title="拍摄照片" disabled={!ready} onClick={capture}><span /></button><button type="button" aria-label="切换镜头" title="切换镜头" onClick={() => { setReady(false); setDeviceId(''); setFacing(f => f === 'user' ? 'environment' : 'user'); }}><ArrowsClockwise size={24} /></button></>}</footer>
+                <footer>{photo ? <><button type="button" disabled={busy || loadingSticker} onClick={() => { setPhoto(null); setStickers([]); setSelected(null); setReady(false); setLivePreview(false); }}><ArrowCounterClockwise size={20} />{t('auto_41c3719d')}</button><button type="button" className="chat-camera-send" disabled={busy || loadingSticker || rendering || compareOriginal} onClick={send}><PaperPlaneTilt size={20} />{busy || rendering ? t('auto_1cac8ac7') : t('auto_8b8eac62')}</button></> : <><button type="button" aria-label={t('auto_c5fbc1ca')} title={t('auto_c5fbc1ca')} onClick={openGallery}><ImageSquare size={24} /></button><button type="button" className="chat-camera-shutter" aria-label={t('auto_fd362b9c')} title={t('auto_fd362b9c')} disabled={!ready} onClick={capture}><span /></button><button type="button" aria-label={t('auto_651cc228')} title={t('auto_651cc228')} onClick={() => { setReady(false); setDeviceId(''); setFacing(f => f === 'user' ? 'environment' : 'user'); }}><ArrowsClockwise size={24} /></button></>}</footer>
             </>}
         </div>
     </div>, document.body);

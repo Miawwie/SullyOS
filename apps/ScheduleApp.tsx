@@ -33,6 +33,7 @@ import SystemAlarmDialog, { type AlarmTarget } from '../components/schedule/Syst
 import ContractActivityFooter from '../components/schedule/ContractActivityFooter';
 import ContractEditor, { anniversaryKinds, type ContractEntry, type SavedEntry } from '../components/schedule/ContractEditor';
 import './ScheduleApp.css';
+import { useLanguage } from '../context/LanguageContext';
 
 type Tab = 'quest' | 'server_events';
 type Filter = 'all' | 'upcoming' | 'elapsed' | 'past';
@@ -47,6 +48,7 @@ const notifyAI = () => window.dispatchEvent(new Event(AI_CHANGED));
 const rowId = (kind: string, id: string) => 'time-contract-' + kind + '-' + id;
 
 export default function ScheduleApp() {
+  const { t } = useLanguage();
     const { closeApp, openApp, theme, updateTheme, characters, characterGroups, activeCharacterId, userProfile, apiConfig, addToast } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog();
     const today = useLocalDateKey();
@@ -160,7 +162,7 @@ export default function ScheduleApp() {
             if (!saved) throw new Error('条目已变更，请重新打开');
             notifyTimeContractChanged();
             trackDiaryEvent('删除时光契约留言', { outcome: 'success' });
-        } catch { addToast('未能删除，请重新打开后重试','error'); trackDiaryEvent('删除时光契约留言', { outcome: 'failed' }); }
+        } catch { addToast(t('auto_a3c137f4'),'error'); trackDiaryEvent('删除时光契约留言', { outcome: 'failed' }); }
     }
 
     async function generate(entry: SavedEntry) {
@@ -169,11 +171,11 @@ export default function ScheduleApp() {
         const isTask = entry.type === 'task';
         const charId = isTask ? pactCharId(entry.record) : entry.record.charId;
         const source = characters.find(c => c.id === charId);
-        if (!source) { addToast(isTask ? '请先选择关联角色' : '请先为这条纪念日关联角色', 'error'); return; }
+        if (!source) { addToast(isTask ? t('auto_00f85e1e') : t('auto_90dd89fd'), 'error'); return; }
         const capsule = isTask && resolveTaskPactKind(entry.record) === 'capsule';
         if (isTask && !entry.record.isCompleted) return;
         const api = resolveDialogueApi(apiConfig, source);
-        if (!api.baseUrl?.trim() || !api.model?.trim()) { addToast('请先配置该角色或设置中的对话 API', 'error'); return; }
+        if (!api.baseUrl?.trim() || !api.model?.trim()) { addToast(t('auto_c9f64ae1'), 'error'); return; }
         pendingAI.add(key);
         notifyAI();
         let finish: (() => void) | undefined;
@@ -205,18 +207,18 @@ export default function ScheduleApp() {
             if (!text) throw new Error('AI 未返回正文，请重试');
             if (isTask) {
                 if (!await DB.saveTaskWitness(entry.record, text)) {
-                    trackDiaryEvent('丢弃过期待办评价'); addToast('待办已变更，本次评价未保存', 'info'); return;
+                    trackDiaryEvent('丢弃过期待办评价'); addToast(t('auto_7feb4059'), 'info'); return;
                 }
                 notifyTimeContractChanged();
                 trackDiaryEvent('生成待办评价完成');
                 addToast(char.name + '：' + text + '（已存入与 TA 的私聊）', 'success');
             } else {
                 if (!await DB.saveAnniversaryThought(entry.record, text)) {
-                    trackDiaryEvent('丢弃过期纪念日留言'); addToast('纪念日已变更，本次留言未保存', 'info'); return;
+                    trackDiaryEvent('丢弃过期纪念日留言'); addToast(t('auto_e4a468bd'), 'info'); return;
                 }
                 notifyTimeContractChanged();
                 trackDiaryEvent('生成纪念日留言完成');
-                addToast('角色留言已保存', 'success');
+                addToast(t('auto_35231070'), 'success');
             }
         } catch (err) {
             const message = err instanceof Error ? err.message : '生成失败，请重试';
@@ -262,7 +264,7 @@ export default function ScheduleApp() {
             return;
         }
         if (!(tab === 'server_events' ? scopedEvents : scopedTasks).some(t=>t.id === focus.id)) {
-            setFocus(null); addToast('原条目已删除或已移到其他分册','info'); return;
+            setFocus(null); addToast(t('auto_a31b0a3a'),'info'); return;
         }
         if (tab === 'server_events') {
             const index = shown.findIndex(a=>a.record.id === focus.id);
@@ -293,15 +295,15 @@ export default function ScheduleApp() {
         return <div className={'tc-appointment-note' + (proposal ? ' is-proposal' : '')}>
             <div className="tc-appointment-head">
                 <CalendarCheck size={14} weight="bold" aria-hidden="true" />
-                <strong>{proposal ? '待确认的约定' : '角色日程约定'} · {char?.name || '角色已移除'}</strong>
+                <strong>{proposal ? t('auto_f561ca56') : t('auto_7aa52411')} · {char?.name || t('auto_dc3a2cfa')}</strong>
             </div>
             <div className="tc-appointment-body">
                 <span>{appt.activity} · {date} <span className="tc-appointment-zone">{appt.time}（{tzShortLabel(appt.timeZone)}）</span></span>
-                {preview && (preview.date !== date || preview.time !== appt.time) && <span className="tc-appointment-local">角色当地 {preview.date} {preview.time}{preview.date !== date && '（跨日）'}</span>}
+                {preview && (preview.date !== date || preview.time !== appt.time) && <span className="tc-appointment-local">角色当地 {preview.date} {preview.time}{preview.date !== date && t('auto_9e0f835a')}</span>}
             </div>
             {proposal && <div className="tc-actions">
-                <button className="tc-btn-accept" disabled={!char || !preview} onClick={() => void decide(true)}>加入 TA 日程</button>
-                <button className="tc-btn-dismiss" onClick={() => void decide(false)}>忽略提议</button>
+                <button className="tc-btn-accept" disabled={!char || !preview} onClick={() => void decide(true)}>{t('auto_27412169')}</button>
+                <button className="tc-btn-dismiss" onClick={() => void decide(false)}>{t('auto_7bfea03c')}</button>
             </div>}
         </div>;
     }
@@ -315,18 +317,18 @@ export default function ScheduleApp() {
                     await updateTheme({timeContractPinnedCovers:pins});
                     trackDiaryEvent('选择分册封面',{mode:pins[scope] ? 'pinned' : 'auto',outcome:'success'}); setMenu(null);
                 }
-                catch { trackDiaryEvent('选择分册封面',{mode:pins[scope] ? 'pinned' : 'auto',outcome:'failed'}); addToast('封面选择未保存，请再试一次','error'); }
-            }}>{theme.timeContractPinnedCovers?.[scope] === entry.record.id ? '取消置顶' : '设为封面'}</button>}
-            <button aria-label={'编辑' + noun + ' ' + entry.record.title} autoFocus onClick={() => { setMenu(null); setEditor(entry); }}><PencilSimple size={17} />编辑</button>
-            {android && !(entry.type === 'task' && entry.record.isCompleted) && <button aria-label={'为' + noun + ' ' + entry.record.title + ' 设置系统闹钟'} onClick={() => { setMenu(null); setAlarm({ title: entry.record.title, date: alarmDate, kind: entry.type }); }}><Bell size={17} />闹钟</button>}
-            <button className="tc-trash" title={'删除' + noun} aria-label={'删除' + (entry.type === 'task' && entry.record.isCompleted ? '已完成' : '') + noun + ' ' + entry.record.title} onClick={() => { setMenu(null); void remove(entry); }}><Trash size={17} />删除</button>
+                catch { trackDiaryEvent('选择分册封面',{mode:pins[scope] ? 'pinned' : 'auto',outcome:'failed'}); addToast(t('auto_ccf91cf5'),'error'); }
+            }}>{theme.timeContractPinnedCovers?.[scope] === entry.record.id ? t('auto_cfb5cd4d') : t('auto_b7607a61')}</button>}
+            <button aria-label={'编辑' + noun + ' ' + entry.record.title} autoFocus onClick={() => { setMenu(null); setEditor(entry); }}><PencilSimple size={17} />{t('auto_a7f814c0')}</button>
+            {android && !(entry.type === 'task' && entry.record.isCompleted) && <button aria-label={'为' + noun + ' ' + entry.record.title + ' 设置系统闹钟'} onClick={() => { setMenu(null); setAlarm({ title: entry.record.title, date: alarmDate, kind: entry.type }); }}><Bell size={17} />{t('auto_cf0f66b3')}</button>}
+            <button className="tc-trash" title={'删除' + noun} aria-label={'删除' + (entry.type === 'task' && entry.record.isCompleted ? '已完成' : '') + noun + ' ' + entry.record.title} onClick={() => { setMenu(null); void remove(entry); }}><Trash size={17} />{t('auto_3755f56f')}</button>
         </>;
     }
     function roleBubble(entry: SavedEntry) {
         const role = characters.find(c => c.id === (entry.type === 'task' ? pactCharId(entry.record) : entry.record.charId));
         const doing = pendingAI.has(entry.type + ':' + entry.record.id);
         const note = splitInlineThinking((entry.type === 'anniversary' ? entry.record.aiThought : entry.record.witnessNote) || '').content.trim();
-        if (!role) return note ? <div className="tc-speech"><ContractNote text={note} /><div className="tc-note-actions"><button className="tc-reinvite is-danger" onClick={()=>void deleteNote(entry)}>删除留言</button></div></div> : null;
+        if (!role) return note ? <div className="tc-speech"><ContractNote text={note} /><div className="tc-note-actions"><button className="tc-reinvite is-danger" onClick={()=>void deleteNote(entry)}>{t('auto_05cadeeb')}</button></div></div> : null;
         const invite = entry.type === 'task' && entry.record.pactKind === 'capsule' ? '请 TA 结合当下回信' : note ? '听' + role.name + '再说一句' : '让' + role.name + '说点什么';
         return <div className={'tc-role-line' + (note ? ' has-note' : '')}>
             <span className="tc-role-face" aria-hidden="true">{role.avatar ? <TokenImg value={role.avatar} alt="" loading="lazy" /> : Array.from(role.name)[0]}</span>
@@ -337,7 +339,7 @@ export default function ScheduleApp() {
                         <button className="tc-reinvite" disabled={doing} aria-label={invite + '：' + entry.record.title} onClick={() => void generate(entry)}>
                             <span>{doing ? role.name + '正在想…' : invite}</span>
                         </button>
-                        <button className="tc-reinvite is-danger" disabled={doing} onClick={()=>void deleteNote(entry)}>删除{entry.type === 'anniversary' ? '留言' : '见证'}</button>
+                        <button className="tc-reinvite is-danger" disabled={doing} onClick={()=>void deleteNote(entry)}>删除{entry.type === 'anniversary' ? t('auto_f6f477a9') : t('auto_d9b02348')}</button>
                     </div>
                 </> : <button className="tc-invite" disabled={doing} aria-label={invite + '：' + entry.record.title} onClick={() => void generate(entry)}>
                     <Sparkle size={13} weight="fill" aria-hidden="true" />
@@ -391,11 +393,11 @@ export default function ScheduleApp() {
                     {renderAppointment(entry)}
                     {kind === 'habit' && <div className="tc-habit-bar">
                         {target <= 7 ? (
-                            <span className="tc-habit-pips" role="progressbar" aria-label="打卡进度" aria-valuemin={0} aria-valuemax={target} aria-valuenow={count}>
+                            <span className="tc-habit-pips" role="progressbar" aria-label={t('auto_b54d231e')} aria-valuemin={0} aria-valuemax={target} aria-valuenow={count}>
                                 {Array.from({ length: target }, (_, i) => <span key={i} className={'tc-habit-pip' + (i < count ? ' is-filled' : '')} />)}
                             </span>
                         ) : (
-                            <span className="tc-habit-track" role="progressbar" aria-label="打卡进度" aria-valuemin={0} aria-valuemax={target} aria-valuenow={count}>
+                            <span className="tc-habit-track" role="progressbar" aria-label={t('auto_b54d231e')} aria-valuemin={0} aria-valuemax={target} aria-valuenow={count}>
                                 <span className="tc-habit-fill" style={{ width: `${Math.min(100, Math.round((count / target) * 100))}%` }} />
                             </span>
                         )}
@@ -404,16 +406,16 @@ export default function ScheduleApp() {
                             const next = applyHabitCheckIn(task,today);
                             const saved = await save({type:'task',record:next},true);
                             trackDiaryEvent('契约打卡结果',{outcome:saved ? next.isCompleted ? 'completed' : 'progress' : 'write_failed'});
-                            if (saved && next.isCompleted) addToast('契约达成，已收进履约册','success');
-                        }}>{canCheckInToday(task,today) ? '今日打卡' : '今日已打卡'}</button>}
+                            if (saved && next.isCompleted) addToast(t('auto_e2813943'),'success');
+                        }}>{canCheckInToday(task,today) ? t('auto_6af4fd59') : t('auto_d310f5b8')}</button>}
                     </div>}
                     {kind === 'capsule' && <div className={'tc-capsule-sealed' + (opened ? ' is-open' : '')}>
                         {opened ? <p>{task.capsuleNote}</p>
-                            : unlocked ? <div className="tc-capsule-ready"><span>✦ 时光胶囊已到期，可以拆封</span><button className="tc-checkin-btn" onClick={async()=>{if (await finish()) trackDiaryEvent('手动拆开时光胶囊');}}>拆开胶囊</button></div>
+                            : unlocked ? <div className="tc-capsule-ready"><span>{t('auto_ee71846a')}</span><button className="tc-checkin-btn" onClick={async()=>{if (await finish()) trackDiaryEvent('手动拆开时光胶囊');}}>{t('auto_9da3dd31')}</button></div>
                             : <span>✦ 距拆封还有 {getCalendarDayDifference(today,task.deadline?.slice(0,10) || '') ?? '—'} 天 · {task.deadline?.slice(0,10).replaceAll('-','.')} 解锁</span>}
                     </div>}
                     {kind === 'appointment' && task.appointment && !task.isCompleted && <div className="tc-actions">
-                        {pastAppointment && <small>已过约定时刻</small>}<button disabled={!pastAppointment} onClick={finish}>已赴约</button>
+                        {pastAppointment && <small>{t('auto_e0467a5b')}</small>}<button disabled={!pastAppointment} onClick={finish}>{t('auto_7c2728fc')}</button>
                     </div>}
 
                     {(kind === 'capsule' ? opened : task.isCompleted) && roleBubble(entry)}
@@ -432,22 +434,22 @@ export default function ScheduleApp() {
         <div className="tc-chrome" data-statusbar-tone={isDark ? 'light' : undefined}>
             <div className="tc-chrome-inner">
                 <header className="tc-nav">
-                    <button className="tc-icon-btn" onClick={() => { if (!back()) closeApp(); }} aria-label={choosing ? '返回桌面' : '返回选角'}><CaretLeft size={19} weight="bold" /></button>
+                    <button className="tc-icon-btn" onClick={() => { if (!back()) closeApp(); }} aria-label={choosing ? t('auto_ad79e5c2') : t('auto_3933dc68')}><CaretLeft size={19} weight="bold" /></button>
                     <div className="tc-masthead">
                         <div className="tc-masthead-title">
                             <span className="tc-ornament" aria-hidden="true">✦</span>
-                            <h1>时光契约</h1>
+                            <h1>{t('auto_79a2463f')}</h1>
                             <span className="tc-ornament" aria-hidden="true">✦</span>
                         </div>
-                        <small>{selectedRole?.name || (choosing ? '选择角色分册' : '全部册页')} · {today}</small>
+                        <small>{selectedRole?.name || (choosing ? t('auto_8c5d8049') : t('auto_959306af'))} · {today}</small>
                     </div>
-                    <button className="tc-icon-btn" onClick={() => openApp(AppID.Appearance)} aria-label="外观设置"><SlidersHorizontal size={18} /></button>
+                    <button className="tc-icon-btn" onClick={() => openApp(AppID.Appearance)} aria-label={t('auto_24d0f5a1')}><SlidersHorizontal size={18} /></button>
                 </header>
-                {!choosing && (selectedRole || scope === 'unbound') && <nav className="tc-tabs" aria-label="时光契约栏目">
-                    <button aria-current={!extraPage && tab === 'server_events' ? 'page' : undefined} onClick={() => changeTab('server_events')}>纪念日</button>
-                    <button aria-label="待办事项" aria-current={!extraPage && tab === 'quest' ? 'page' : undefined} onClick={() => changeTab('quest')}>约定</button>
-                    <button aria-current={extraPage === 'calendar' ? 'page' : undefined} onClick={() => showExtra('calendar')}>月历</button>
-                    <button aria-current={extraPage === 'widgets' ? 'page' : undefined} onClick={() => showExtra('widgets')}>桌面小卡</button>
+                {!choosing && (selectedRole || scope === 'unbound') && <nav className="tc-tabs" aria-label={t('auto_af349802')}>
+                    <button aria-current={!extraPage && tab === 'server_events' ? 'page' : undefined} onClick={() => changeTab('server_events')}>{t('auto_82a09eeb')}</button>
+                    <button aria-label={t('auto_23f017bf')} aria-current={!extraPage && tab === 'quest' ? 'page' : undefined} onClick={() => changeTab('quest')}>{t('auto_26fac722')}</button>
+                    <button aria-current={extraPage === 'calendar' ? 'page' : undefined} onClick={() => showExtra('calendar')}>{t('auto_08f7087b')}</button>
+                    <button aria-current={extraPage === 'widgets' ? 'page' : undefined} onClick={() => showExtra('widgets')}>{t('auto_b287abdc')}</button>
                 </nav>}
             </div>
         </div>
@@ -457,15 +459,15 @@ export default function ScheduleApp() {
                     const filteredRoles = filterCharactersByGroup(roles, characterGroups, group)
                         .filter(c => c.name.toLocaleLowerCase().includes(roleQuery.trim().toLocaleLowerCase()));
                     const hasUnbound = [...recorded].some(id => !knownIds.has(id));
-                    return <section className="tc-chooser" aria-label="选择契约角色">
+                    return <section className="tc-chooser" aria-label={t('auto_fdd92d9c')}>
                         <div className="tc-chooser-toolbar">
-                            <span className="tc-chooser-lead">翻开与 TA 的专属契约分册</span>
+                            <span className="tc-chooser-lead">{t('auto_31b2170e')}</span>
                             <div className="tc-chooser-shortcuts">
-                                <button type="button" onClick={() => showExtra('calendar')}>全局月历</button>
-                                <button type="button" onClick={() => showExtra('widgets')}>桌面小卡</button>
+                                <button type="button" onClick={() => showExtra('calendar')}>{t('auto_f8f5ae35')}</button>
+                                <button type="button" onClick={() => showExtra('widgets')}>{t('auto_b287abdc')}</button>
                             </div>
                         </div>
-                        <input className="tc-chooser-search" placeholder="搜索角色" aria-label="搜索角色" value={roleQuery} onChange={e => setRoleQuery(e.target.value)} />
+                        <input className="tc-chooser-search" placeholder={t('auto_b0f674ff')} aria-label={t('auto_b0f674ff')} value={roleQuery} onChange={e => setRoleQuery(e.target.value)} />
                         <CharacterGroupFilterBar className="tc-role-groups" characters={characters} groups={characterGroups} value={group} onChange={setGroup} dark={isDark} />
                         {(filteredRoles.length > 0 || hasUnbound) ? <div className="tc-chooser-card">
                             {filteredRoles.map(c => {
@@ -477,7 +479,7 @@ export default function ScheduleApp() {
                                     <span className="tc-chooser-main">
                                         <span className="tc-chooser-name">
                                             <strong>{c.name}</strong>
-                                            {c.id === activeCharacterId && <em className="tc-chooser-tag">当前聊天</em>}
+                                            {c.id === activeCharacterId && <em className="tc-chooser-tag">{t('auto_089abeda')}</em>}
                                         </span>
                                         <small className={hasRecords ? 'is-recorded' : ''}>{evCount} 个纪念日 · {pdCount} 项进行中</small>
                                     </span>
@@ -487,44 +489,44 @@ export default function ScheduleApp() {
                             {hasUnbound && !roleQuery.trim() && <button type="button" className="tc-chooser-row is-unbound" onClick={() => { selectScope('unbound'); setChoosing(false); }}>
                                 <span className="tc-chooser-avatar">?</span>
                                 <span className="tc-chooser-main">
-                                    <strong>待认领的旧记录</strong>
-                                    <small>为历史条目重新指定所属角色</small>
+                                    <strong>{t('auto_91375e9f')}</strong>
+                                    <small>{t('auto_c73b2016')}</small>
                                 </span>
                                 <span className="tc-chooser-arrow" aria-hidden="true">›</span>
                             </button>}
-                        </div> : <p className="tc-empty">没有找到匹配的角色。</p>}
-                        {loadError && <p className="tc-error" role="alert">读取失败 <button onClick={notifyTimeContractChanged}>重新读取</button></p>}
+                        </div> : <p className="tc-empty">{t('auto_e5c49fc5')}</p>}
+                        {loadError && <p className="tc-error" role="alert">{t('auto_d9f607a2')}{' '}<button onClick={notifyTimeContractChanged}>{t('auto_7784972f')}</button></p>}
                     </section>;
                 })() : extraPage === 'calendar' ? <div className="tc-calendar-spread"><TimeContractCalendar contentColor="currentColor" openApp={id => {
                     if (id === AppID.Schedule) setExtraPage(null); else openApp(id);
                 }} key={scope} contractsOnly scopeLabel={selectedRole?.name} anniversaries={scopedEvents} tasks={scopedTasks} characters={characters} mode={appearance} dark={theme.darkMode} paper /></div>
                 : extraPage === 'widgets' ? <ContractWidgetPage events={anniversaries} /> : <>
                 {tab === 'server_events' && filter === 'all' && loaded && !featured && selectedRole && pair &&
-                    <section className="tc-cover" aria-label="角色分册封面"><div className="tc-cover-frame"><div className="tc-cover-stage" data-photo="false">
+                    <section className="tc-cover" aria-label={t('auto_65bccce7')}><div className="tc-cover-frame"><div className="tc-cover-stage" data-photo="false">
                         <DualAvatars pair={pair} user={userProfile.name} person={selectedRole.name} />
                         <h2 className="tc-cover-title text-center">{userProfile.name}与{selectedRole.name}的纪念日</h2>
                     </div></div></section>}
                 {tab === 'server_events' && filter === 'all' && featured && <ContractCover key={featured.id} record={featured} pair={pair}
                     onChangeCoverImage={async (record,token)=>{await DB.saveAnniversary({...record,coverImage:token},true,record); notifyTimeContractChanged();}} today={today} user={userProfile.name}
                     person={characters.find(c => c.id === featured.charId)?.name} onError={message => addToast(message,'error')} onOpen={() => setFocus({id:featured.id,tab})} />}
-                <div className="tc-list-heading"><h2>{tab === 'quest' ? '我们立下的约定' : '一起记住的日子'}</h2>
-                    {selectedRole && <button className="tc-add" onClick={newEntry} aria-label={tab === 'quest' ? '新建约定' : '新建纪念日'}><Plus size={14} weight="bold" />{tab === 'quest' ? '立个约' : '记一笔'}</button>}
+                <div className="tc-list-heading"><h2>{tab === 'quest' ? t('auto_31ae5547') : t('auto_a590bf5a')}</h2>
+                    {selectedRole && <button className="tc-add" onClick={newEntry} aria-label={tab === 'quest' ? t('auto_7566fa89') : t('auto_5cbf8fa3')}><Plus size={14} weight="bold" />{tab === 'quest' ? t('auto_4a0d4f4a') : t('auto_1f62e3f5')}</button>}
                 </div>
-                {loadError && <p className="tc-error" role="alert">读取失败 <button onClick={notifyTimeContractChanged}>重新读取</button></p>}
+                {loadError && <p className="tc-error" role="alert">{t('auto_d9f607a2')}{' '}<button onClick={notifyTimeContractChanged}>{t('auto_7784972f')}</button></p>}
                 {tab === 'quest' ? <>
-                    <div className="tc-filters" aria-label="约定分类">{([['active','进行中'],['capsules','时光胶囊'],['history','履约册']] as const).map(([key,label]) =>
+                    <div className="tc-filters" aria-label={t('auto_1b000768')}>{([['active','进行中'],['capsules','时光胶囊'],['history','履约册']] as const).map(([key,label]) =>
                         <button key={key} aria-pressed={section === key} onClick={()=>setSection(key)}>{label}</button>)}</div>
                     {section === 'history' ? <ContractChronicle key={scope} focusId={focus?.id} onFocused={()=>setFocus(null)} tasks={completed} renderTask={taskRow} /> :
                         section === 'capsules' ? <>{[false,true].map(done => {
                             const letters = (done ? completed : pending).filter(t=>resolveTaskPactKind(t)==='capsule');
-                            return <section key={String(done)} className="tc-capsule-group"><h2 className="tc-section">{done ? '已拆封' : '封蜡信匣'} <span>{letters.length}</span></h2>
-                                {letters.length > 0 ? <div className="tc-capsule-list">{letters.map(taskRow)}</div> : <p className="tc-empty">{done ? '还没有已拆封的信' : '暂无待拆的信'}</p>}</section>;
+                            return <section key={String(done)} className="tc-capsule-group"><h2 className="tc-section">{done ? t('auto_77d5607b') : t('auto_4f9be304')} <span>{letters.length}</span></h2>
+                                {letters.length > 0 ? <div className="tc-capsule-list">{letters.map(taskRow)}</div> : <p className="tc-empty">{done ? t('auto_1134c6bd') : t('auto_1075501a')}</p>}</section>;
                         })}</> : <div className="tc-task-list">{pending.filter(t=>resolveTaskPactKind(t)!=='capsule').map(taskRow)}
-                            {!pending.some(t=>resolveTaskPactKind(t)!=='capsule') && <p className="tc-empty">还没有进行中的约定。</p>}</div>}
+                            {!pending.some(t=>resolveTaskPactKind(t)!=='capsule') && <p className="tc-empty">{t('auto_d776e48e')}</p>}</div>}
                 </> : <>
-                    <div className="tc-filters" role="group" aria-label="筛选纪念日">{Object.entries(filters).map(([value, label]) =>
-                        <button key={value} aria-pressed={filter === value} onClick={() => {setFilter(value as Filter); setPage(0);}}>{label}</button>)}{(scopedEvents.length > 20 || search) && <input className="tc-search" aria-label="搜索纪念日" placeholder="按标题查找" value={search} onChange={e=>{setSearch(e.target.value); setPage(0);}} />}</div>
-                    {loaded && !shown.length && <p className="tc-empty">{anniversaries.length ? '这个分类还没有纪念日。' : '还没有纪念日，点右上角「记一笔」留住第一个日子吧。'}</p>}
+                    <div className="tc-filters" role="group" aria-label={t('auto_3cabee43')}>{Object.entries(filters).map(([value, label]) =>
+                        <button key={value} aria-pressed={filter === value} onClick={() => {setFilter(value as Filter); setPage(0);}}>{label}</button>)}{(scopedEvents.length > 20 || search) && <input className="tc-search" aria-label={t('auto_7c8d5f52')} placeholder={t('auto_1a610b3b')} value={search} onChange={e=>{setSearch(e.target.value); setPage(0);}} />}</div>
+                    {loaded && !shown.length && <p className="tc-empty">{anniversaries.length ? t('auto_8fcf08e2') : t('auto_f6f6c0c8')}</p>}
                     <div className="tc-keepsakes">{shown.slice(currentPage*PAGE_SIZE,(currentPage+1)*PAGE_SIZE).map(({ record, info }) => {
                         const entry = { type: 'anniversary', record } as const;
                         return <ContractEntryRow key={record.id} id={rowId('server_events', record.id)} title={record.title} onOptions={() => setMenu({entry, alarmDate:info.date})}>
@@ -551,11 +553,11 @@ export default function ScheduleApp() {
             onClick={e => { if (e.target === e.currentTarget) setMenu(null); }}>
             <section><h2 id="tc-option-title">{menu.entry.record.title}</h2>
                 <div className="tc-entry-options">{rowActions(menu.entry, menu.alarmDate)}</div>
-                <button className="tc-option-close" onClick={() => setMenu(null)}>关闭</button>
+                <button className="tc-option-close" onClick={() => setMenu(null)}>{t('auto_6c14bd7f')}</button>
             </section>
         </dialog>}
         {editor && <ContractEditor entry={editor} characters={selectedRole ? [selectedRole] : characters} groups={characterGroups} activeCharacterId={selectedRole?.id || activeCharacterId} today={today} dark={isDark} onClose={() => setEditor(null)} onSave={(entry, onError) => save(entry, !!editor.record, onError, editor)} />}
-        <SystemAlarmDialog target={alarm} onClose={() => setAlarm(null)} onOpened={() => addToast('已交给系统时钟，请核对闹钟是否保存', 'info')} />
+        <SystemAlarmDialog target={alarm} onClose={() => setAlarm(null)} onOpened={() => addToast(t('auto_809d1e1a'), 'info')} />
         {confirmDialog}
     </div>;
 }

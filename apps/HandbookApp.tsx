@@ -32,6 +32,7 @@ import { PAPER_TONES, SERIF_STACK, dayOfWeekZh, monthEn, dayNum } from '../compo
 import { trackEvent } from '../utils/analytics';
 import { CaretLeft, Plus, Sparkle } from '@phosphor-icons/react';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
+import { useLanguage } from '../context/LanguageContext';
 
 // 种子是「先查空表再写入」：两次并发调用（手账被快速挂载两遍）都会看到空表。种子 id 固定，重复写只覆盖同一条；
 // 这里再让并发的调用共用同一次种子，省掉多余的写，结束后清空，下次照常按空表判断。
@@ -39,6 +40,7 @@ let seedingTrackers: Promise<void> | null = null;
 const seedTrackersShared = () => (seedingTrackers ??= ensureSeedTrackers().finally(() => { seedingTrackers = null; }));
 
 const HandbookApp: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp, characters, apiConfig, userProfile, addToast } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog();
 
@@ -133,7 +135,7 @@ const HandbookApp: React.FC = () => {
 
     const runGenerate = async () => {
         if (!apiConfig.apiKey || !apiConfig.baseUrl) {
-            addToast('请先在设置里配置主 API', 'error');
+            addToast(t('auto_88b17d4e'), 'error');
             return;
         }
         if (activeEntry?.pages.some(p => p.generatedBy === 'llm')) {
@@ -178,7 +180,7 @@ const HandbookApp: React.FC = () => {
 
             if (result.pages.length === 0) {
                 // 所有人都 pass 了 + user 也没素材 → 真的"今天空"
-                addToast('今天大家都没什么想写的 — 留张白纸吧', 'info');
+                addToast(t('auto_1eed91df'), 'info');
                 return;
             }
 
@@ -208,7 +210,7 @@ const HandbookApp: React.FC = () => {
             });
 
             setView('day');
-            addToast(`共 ${result.pages.length} 人写了今天`, 'success');
+            addToast(t('auto_8b690f23').split('{length}').join(String(result.pages.length)), 'success');
         } finally {
             setGenerating(false);
             setGenProgress(null);
@@ -294,7 +296,7 @@ const HandbookApp: React.FC = () => {
                 characters, userProfile, apiConfig,
             });
             if (!result.newPage) {
-                addToast('这次没写出来，再试一次吧。', 'error');
+                addToast(t('auto_d3e53f15'), 'error');
                 return;
             }
 
@@ -306,7 +308,7 @@ const HandbookApp: React.FC = () => {
                 const newPages = [...kept, result.newPage!];
                 return { ...prev, pages: newPages, layouts: result.newLayouts };
             });
-            addToast(`${char.name} · 小生活已刷新`, 'success');
+            addToast(t('auto_93bef0b3').split('{name}').join(String(char.name)), 'success');
         } finally {
             setRegenPageId(null);
         }
@@ -375,9 +377,7 @@ const HandbookApp: React.FC = () => {
                             <div className="text-[9px] tracking-[0.4em]" style={{ color: PAPER_TONES.inkSoft }}>
                                 HANDBOOK
                             </div>
-                            <div className="text-[14px] font-bold" style={{ color: PAPER_TONES.ink }}>
-                                手账
-                            </div>
+                            <div className="text-[14px] font-bold" style={{ color: PAPER_TONES.ink }}>{t('auto_79e331fd')}</div>
                         </>
                     )}
                 </div>
@@ -502,9 +502,9 @@ const HandbookApp: React.FC = () => {
                         <Sparkle weight="fill" className="w-3 h-3" />
                         {generating
                             ? (genProgress
-                                ? `${genProgress.name} 正在写… ${genProgress.i}/${genProgress.n}`
-                                : '正在落笔…')
-                            : (activeEntry ? '再写一份' : '让 AI 替我写')}
+                                ? t('auto_7a22d06d').split('{name}').join(String(genProgress.name)).split('{i}').join(String(genProgress.i)).split('{n}').join(String(genProgress.n))
+                                : t('auto_fe6dd521'))
+                            : (activeEntry ? t('auto_64bff8f9') : t('auto_6864747b'))}
                     </button>
                     <button
                         onClick={handleAddNote}
@@ -515,9 +515,7 @@ const HandbookApp: React.FC = () => {
                             border: `1px solid ${PAPER_TONES.spine}`,
                         }}
                     >
-                        <Plus className="w-3 h-3" weight="bold" />
-                        手写
-                    </button>
+                        <Plus className="w-3 h-3" weight="bold" />{t('auto_19002f60')}</button>
                 </div>
             </div>
         );
@@ -537,9 +535,7 @@ const HandbookApp: React.FC = () => {
                 <div
                     className="flex-1 flex items-center justify-center text-sm"
                     style={{ ...SERIF_STACK, color: PAPER_TONES.inkSoft }}
-                >
-                    翻开中…
-                </div>
+                >{t('auto_64eb5aa9')}</div>
             ) : activeSection.kind === 'tracker' && activeTracker ? (
                 <TrackerSection
                     tracker={activeTracker}
@@ -606,7 +602,7 @@ const HandbookApp: React.FC = () => {
                     await refreshTrackers();
                     setShowTrackerCreate(false);
                     setActiveSection({ kind: 'tracker', trackerId: tracker.id });
-                    addToast(`「${tracker.name}」已添加 ♡`, 'success');
+                    addToast(t('auto_c1cd7c0b').split('{name}').join(String(tracker.name)), 'success');
                     trackEvent('新建一个打卡项');
                 }}
             />

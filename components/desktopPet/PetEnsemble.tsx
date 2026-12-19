@@ -1,10 +1,12 @@
 import React, {useEffect, useRef} from 'react';
 import {loadPetRuntime, type PetAct, type Project} from '../../utils/desktopPet/runtime';
 import {recordPetPerformance} from '../../utils/desktopPet/actions';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type PetPerformance = {act:PetAct;ids:string[];projects:Project[]};
 
 export function PetEnsemble({performance,unit,onEnd,onFailure}:{performance:PetPerformance;unit:number;onEnd:()=>void;onFailure:()=>void}){
+  const { t } = useLanguage();
     const host=useRef<HTMLDivElement>(null);
     const callbacks=useRef({onEnd,onFailure});
     callbacks.current={onEnd,onFailure};
@@ -23,6 +25,6 @@ export function PetEnsemble({performance,unit,onEnd,onFailure}:{performance:PetP
     const sceneWidth=performance.projects.length===2?564:788;
     return <div className="pet-ensemble" style={{width:unit*sceneWidth}} aria-label={performance.act.label}>
         <div ref={host}/>
-        <button type="button" onClick={onEnd} aria-label="收起同台演出">×</button>
+        <button type="button" onClick={onEnd} aria-label={t('auto_296443b3')}>×</button>
     </div>;
 }

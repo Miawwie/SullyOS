@@ -54,6 +54,7 @@ import {
     OrnateTicketPlaque,
     WaxSealStamp,
 } from './OrnatePrimitives';
+import { useLanguage } from '../../context/LanguageContext';
 
 type BuiltinModule = Exclude<LifeRecordModule, 'custom'>;
 type BinderTab = 'overview' | BuiltinModule | `custom:${string}`;
@@ -209,6 +210,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
     onHiddenCountChange,
     onThemeSync,
 }) => {
+  const { t } = useLanguage();
     const { addToast, characters, userProfile, groups, realtimeConfig, apiConfig, openApp } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const { dragScrollProps: binderDragProps } = useHorizontalDragScroll<HTMLDivElement>();
@@ -287,7 +289,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
     };
     useEffect(() => {
         loadDiary();
-        const onTasksChanged = () => { void readTasks().catch(() => addToast('待办读取失败', 'error')); };
+        const onTasksChanged = () => { void readTasks().catch(() => addToast(t('auto_8e2284eb'), 'error')); };
         window.addEventListener('time-contract-changed', onTasksChanged);
         return () => window.removeEventListener('time-contract-changed', onTasksChanged);
     }, []);
@@ -343,12 +345,12 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         if (m === 'todo') setShortcutTodo(false);
         await saveSettings({ hiddenModules: next });
         setHideCandidate(null);
-        addToast(m === 'todo' ? '已收起待办便签' : '已收起该便签，不再注入给任何角色', 'success');
+        addToast(m === 'todo' ? t('auto_95ff4248') : t('auto_5f99517c'), 'success');
     };
 
     const restoreModule = async (m: BuiltinModule) => {
         await saveSettings({ hiddenModules: (settings?.hiddenModules || []).filter(x => x !== m) });
-        addToast(`已恢复「${MODULE_META[m].cn}」便签`, 'success');
+        addToast(t('auto_ab76c26c').split('{cn}').join(String(MODULE_META[m].cn)), 'success');
     };
 
     const effectiveRecords = useMemo(() => records.filter(r => r.reviewStatus !== 'rejected'), [records]);
@@ -397,7 +399,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         trackDiaryEvent('编辑生活条目', { action, outcome: 'success' });
         setEditing(null);
         dirty();
-        addToast(second ? '已分别记下两餐' : '修改已保存', 'success');
+        addToast(second ? t('auto_9b547f12') : t('auto_a341bead'), 'success');
     };
 
     const removeRecord = async (rec: LifeRecord) => {
@@ -423,7 +425,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         setRecords(current => current.filter(r => r.id !== rec.id));
         if (rec.bankTxId) await readTransactions();
         dirty();
-        addToast('记录已删除', 'success');
+        addToast(t('auto_df5c9239'), 'success');
     };
 
     const recordedByLabel = (r: LifeRecord) => r.recordedBy === 'user' ? '' : ` · ${r.recordedByName || '角色'}代记`;
@@ -471,13 +473,13 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
     const handleQuickAddTodo = async () => {
         const trimmed = quickTodoText.trim();
         if (!trimmed) {
-            addToast('请先填写待办事项内容', 'error');
+            addToast(t('auto_b14e4cad'), 'error');
             return;
         }
         const s = quickTodoStart || recordDate;
         const e = quickTodoEnd || s;
         if (s && e && s > e) {
-            addToast('开始日期不能晚于截止日期', 'error');
+            addToast(t('auto_5d9590d6'), 'error');
             return;
         }
         const created: Task = {
@@ -499,14 +501,14 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         notifyTimeContractChanged();
         markAmsgStateDirtyForAll({ characters, userProfile, groups, realtimeConfig });
         trackDiaryEvent('保存时光契约条目', { kind: 'task', action: 'create', outcome: 'success' });
-        addToast(`已记入${recordDateLabel}待办`, 'success');
+        addToast(t('auto_c5ff82b7').split('{recordDateLabel}').join(String(recordDateLabel)), 'success');
     };
 
     // ─── 自定义便签页签动作 ───
     const handleCreateCustomTab = async (tracker: CustomLifeTracker) => {
         await saveSettings({ customTrackers: [...customTrackers, tracker] });
         setTab(`custom:${tracker.id}`);
-        addToast(`已添加「${tracker.name}」便签`, 'success');
+        addToast(t('auto_5f6210cf').split('{name}').join(String(tracker.name)), 'success');
     };
 
     const handleLogCustomTracker = async (tracker: CustomLifeTracker, value: string | number | boolean) => {
@@ -525,7 +527,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             });
             await readRecords();
             dirty();
-            addToast(`已记入：${tracker.name} · ${value}`, 'success');
+            addToast(t('auto_f744377a').split('{name}').join(String(tracker.name)).split('{value}').join(String(value)), 'success');
             return;
         }
         await addUserRecord('custom', tracker.kind, {
@@ -549,7 +551,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             customTrackers: customTrackers.filter(t => t.id !== tracker.id),
         });
         if (tab === `custom:${tracker.id}`) setTab('overview');
-        addToast(`已取下「${tracker.name}」便签`, 'success');
+        addToast(t('auto_5492d58d').split('{name}').join(String(tracker.name)), 'success');
     };
 
     // ─── 生理期 ───
@@ -563,7 +565,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         if (periodBusy.current || !isRecordableLifeDate(date)) return;
         const existing = dayBoundaries(date);
         if (append && existing.some(r => r.kind === kind)) {
-            addToast('当天已记过这个节点，可以点「更正生理期记录」修改', 'info');
+            addToast(t('auto_a36c2320'), 'info');
             return;
         }
         const label = kind === 'start' ? '开始' : kind === 'end' ? '结束' : '清除';
@@ -588,10 +590,10 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             await readRecords();
             dirty();
             setPeriodBackfillDay(null);
-            addToast(`已保存 ${date} 的更改`, 'success');
+            addToast(t('auto_2d29aabf').split('{date}').join(String(date)), 'success');
         } catch (error) {
             await readRecords();
-            addToast(error instanceof Error ? error.message : '保存失败，请重试', 'error');
+            addToast(error instanceof Error ? error.message : t('auto_18b4e26f'), 'error');
         } finally {
             periodBusy.current = false;
         }
@@ -630,7 +632,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             await removeRecord(taken);
         } else {
             await addUserRecord('med', 'taken', { name: p.name, planId: p.id, time: p.time, dosage: p.dosage }, { date: recordDate });
-            addToast(recordDate === today ? `已打卡：${p.name}` : `已补记：${fmtCN(recordDate)} ${p.name}`, 'success');
+            addToast(recordDate === today ? t('auto_a1aea3b9').split('{name}').join(String(p.name)) : t('auto_d9cb75d6').split('{p}').join(String(fmtCN(recordDate))).split('{name}').join(String(p.name)), 'success');
         }
     };
 
@@ -641,7 +643,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             await readPlans();
             return true;
         } catch {
-            addToast('药盒计划未能更新，请重新打开核对', 'error');
+            addToast(t('auto_51d7680c'), 'error');
             return false;
         }
     };
@@ -662,9 +664,9 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
     };
 
     const handleAddPlan = async () => {
-        if (!planTime || !planStart || (planKind === 'course' && !planEnd)) { addToast('请补全计划日期和时间', 'error'); return; }
-        if (!planName.trim()) { addToast('先填写药名或保健品名哦', 'error'); return; }
-        if (planKind === 'course' && planEnd < planStart) { addToast('疗程结束日期需不早于起始日期', 'error'); return; }
+        if (!planTime || !planStart || (planKind === 'course' && !planEnd)) { addToast(t('auto_2dfc9590'), 'error'); return; }
+        if (!planName.trim()) { addToast(t('auto_d3bc73e3'), 'error'); return; }
+        if (planKind === 'course' && planEnd < planStart) { addToast(t('auto_f5df3808'), 'error'); return; }
         const saved = await updateMedPlan({
             ...editingPlan,
             id: editingPlan?.id ?? newId('med'),
@@ -682,7 +684,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         trackDiaryEvent('保存药盒计划', { action: editingPlan ? 'update' : 'create', outcome: saved ? 'success' : 'write_failed' });
         if (!saved) return;
         loadPlan();
-        addToast(editingPlan ? '已更新计划，历史打卡保留' : '已放入药盒，将按频率出现在待服清单', 'success');
+        addToast(editingPlan ? t('auto_ba6b73ab') : t('auto_ae7f65b2'), 'success');
     };
 
     // ─── 记账 ───
@@ -700,7 +702,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
     const handleAddTx = async () => {
         if (!isRecordableLifeDate(recordDate)) return;
         const amount = parseLedgerAmount(txAmount);
-        if (amount === null || !txNote.trim()) { addToast('请填写正数金额（最多两位小数）和备注', 'error'); return; }
+        if (amount === null || !txNote.trim()) { addToast(t('auto_5c43898a'), 'error'); return; }
         await DB.saveTransaction({
             id: newId('tx-life'),
             amount,
@@ -715,7 +717,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         trackDiaryEvent('记录生活条目', { module: 'expense' });
         await readTransactions();
         dirty();
-        addToast(recordDate === today ? '已入账' : `已补记至 ${fmtCN(recordDate)}`, 'success');
+        addToast(recordDate === today ? t('auto_fc3b7173') : t('auto_c5368fbd').split('{p}').join(String(fmtCN(recordDate))), 'success');
     };
 
     // ─── 锻炼与跟练 ───
@@ -744,14 +746,14 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             trackDiaryEvent('维护固定运动项目', { action, outcome: 'success' });
         } catch {
             trackDiaryEvent('维护固定运动项目', { action, outcome: 'write_failed' });
-            addToast('项目保存失败，请重试', 'error');
+            addToast(t('auto_698c50a2'), 'error');
         } finally { setExerciseBusy(false); }
     };
     const saveExercisePlan = () => {
         const activity = exActivity.trim(), duration = exDuration.trim() || undefined;
-        if (!activity) { addToast('请填写运动项目名称', 'error'); return; }
+        if (!activity) { addToast(t('auto_3eb77581'), 'error'); return; }
         if (plansForExercise.some(p => p.id !== editingExercise && p.activity === activity && p.duration === duration)) {
-            addToast('已有相同项目和时长', 'info'); return;
+            addToast(t('auto_1f1dc184'), 'info'); return;
         }
         const plan = { id: editingExercise || newId('sport'), activity, duration };
         return saveExercisePlans(editingExercise ? plansForExercise.map(p => p.id === plan.id ? plan : p)
@@ -761,7 +763,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         if (exerciseBusy || !isRecordableLifeDate(recordDate)) return;
         const activity = plan?.activity ?? exActivity.trim();
         const duration = plan ? plan.duration : exDuration.trim();
-        if (!activity) { addToast('请填写运动项目名称', 'error'); return; }
+        if (!activity) { addToast(t('auto_3eb77581'), 'error'); return; }
         const mode = plan ? 'plan' : 'manual';
         setExerciseBusy(true);
         try {
@@ -771,7 +773,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             addToast(`${recordDateLabel}已记 · 本周 ${weekSessions + 1}${weekGoal ? '/' + weekGoal : ''} 次`, 'success');
         } catch {
             trackDiaryEvent('运动打卡结果', { mode, outcome: 'write_failed' });
-            addToast('打卡失败，请重试', 'error');
+            addToast(t('auto_e117535e'), 'error');
         } finally { setExerciseBusy(false); }
     };
 
@@ -798,7 +800,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             }
         }
         await readRoutines();
-        addToast('已删除跟练动作单', 'success');
+        addToast(t('auto_69f2e240'), 'success');
     };
 
     const handleCompleteRoutineWorkout = async (routine: WorkoutRoutine, elapsedMinutes: number) => {
@@ -812,7 +814,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         await readRoutines();
         trackDiaryEvent('完成原地跟练');
         setPlayingRoutine(null);
-        addToast(`已完成跟练「${routine.title}」 ✓`, 'success');
+        addToast(t('auto_06101981').split('{title}').join(String(routine.title)), 'success');
     };
 
     // ─── 手环截图导入落库 ───
@@ -848,13 +850,13 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
         dirty();
         trackDiaryEvent('导入手环健康截图');
         setRecordDate(targetDate);
-        addToast(`已将手环数据记入 ${fmtCN(targetDate)}`, 'success');
+        addToast(t('auto_70d72ddc').split('{p}').join(String(fmtCN(targetDate))), 'success');
     };
 
     if (!loaded) {
         return (
             <div className="py-16 text-center text-xs" style={{ color: 'var(--lf-muted)' }}>
-                {loadFailed ? <button type="button" onClick={loadDiary}>生活记录读取失败 · 点此重试</button> : '✦ 正在翻开手账页… ✦'}
+                {loadFailed ? <button type="button" onClick={loadDiary}>{t('auto_efcc9a60')}</button> : t('auto_fa5d05af')}
             </div>
         );
     }
@@ -891,7 +893,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                 type="button"
                 onClick={() => setShowHeroPicker(v => !v)}
                 className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold lf-btn-brass"
-                title="自选首页置顶主卡"
+                title={t('auto_0236562b')}
             >
                 置顶 · {effectiveHeroLabel} ▾
             </button>
@@ -903,7 +905,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                 className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px]"
                 style={{ background: 'var(--lf-card-alt)', border: '1px solid var(--lf-rule)' }}
             >
-                <span style={{ color: 'var(--lf-muted)' }}>置顶主卡：</span>
+                <span style={{ color: 'var(--lf-muted)' }}>{t('auto_742ad9b5')}</span>
                 <div className="flex flex-wrap gap-1">
                     {heroCandidates.map(([k, lbl]) => (
                         <button
@@ -936,7 +938,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         className="text-[10.5px] px-2 py-0.5 rounded-full font-semibold tabular-nums whitespace-nowrap"
                         style={{ background: 'var(--lf-chip-bg)', color: 'var(--lf-crimson)' }}
                     >
-                        {dayOpenTodoCount > 0 ? `${dayOpenTodoCount} 项待办` : (dayAllTodos.length > 0 ? '全部达成 ✓' : '轻手账')}
+                        {dayOpenTodoCount > 0 ? t('auto_0893b66e').split('{dayOpenTodoCount}').join(String(dayOpenTodoCount)) : (dayAllTodos.length > 0 ? t('auto_b07f8031') : t('auto_72e7fa9a'))}
                     </span>
                     {asHero && !hiddenModules.includes('period') && periodStatus.inPeriod && (
                         <button
@@ -954,10 +956,10 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                     {asHero && renderHeroSwitcherBtn()}
                     <button
                         type="button"
-                        aria-label="新建待办"
+                        aria-label={t('auto_2445753b')}
                         onClick={openQuickTodoModal}
                         className="w-7 h-7 rounded-full flex items-center justify-center lf-btn-primary active:scale-90 transition-transform"
-                        title="新建待办事项"
+                        title={t('auto_b34d1ee2')}
                     >
                         {LifeIcons.plus ? LifeIcons.plus('currentColor') : '+'}
                     </button>
@@ -1039,16 +1041,14 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
 
             <div className="flex items-center justify-between pt-0.5 px-0.5">
                 <span className="text-[10.5px]" style={{ color: 'var(--lf-faint)' }}>
-                    {dayAllTodos.length > 5 ? `还有 ${dayAllTodos.length - 5} 项待办收在分册内` : '轻点圆圈即可勾选完成'}
+                    {dayAllTodos.length > 5 ? t('auto_c6976609').split('{p}').join(String(dayAllTodos.length - 5)) : t('auto_84eff9bf')}
                 </span>
                 <button
                     type="button"
                     onClick={() => setTab('todo')}
                     className="text-[11px] font-semibold"
                     style={{ color: 'var(--lf-crimson)' }}
-                >
-                    区间排期与闹钟 ›
-                </button>
+                >{t('auto_3e27b340')}</button>
             </div>
         </div>
     );
@@ -1074,11 +1074,11 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                 <div
                     {...binderDragProps}
                     role="tablist"
-                    aria-label="生活记录分册"
+                    aria-label={t('auto_0956ec22')}
                     className="lf-drag-strip flex items-end gap-1.5 px-2 pt-1"
                 >
                     <DieCutBinderTab
-                        label="今日"
+                        label={t('auto_574cd4fb')}
                         icon={LifeIcons.overview('currentColor')}
                         active={tab === 'overview'}
                         onSelect={() => setTab('overview')}
@@ -1108,10 +1108,10 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                     ))}
                     <button
                         type="button"
-                        aria-label="新建自定义便签"
+                        aria-label={t('auto_31cf4610')}
                         onClick={() => setShowAddCustomModal(true)}
                         className="lf-binder-tab lf-binder-tab-add select-none touch-manipulation"
-                        title="添加自定义便签页"
+                        title={t('auto_e3a23913')}
                     >
                         {LifeIcons.plus ? LifeIcons.plus('currentColor') : '+'}
                     </button>
@@ -1132,16 +1132,14 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             <span className="lf-luggage-grommet" />
                             <span style={{ color: 'var(--lf-ink)' }}>
                                 {recordDate < today
-                                    ? `正在查阅 / 补记 ${fmtCN(recordDate)} 的记录`
-                                    : `正在查看 ${fmtCN(recordDate)} 的排期`}
+                                    ? t('auto_d7d03463').split('{p}').join(String(fmtCN(recordDate)))
+                                    : t('auto_9f15b941').split('{p}').join(String(fmtCN(recordDate)))}
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setRecordDate(today)}
                                 className="px-3 py-1 text-[10.5px] font-bold lf-btn-primary shrink-0"
-                            >
-                                回今天
-                            </button>
+                            >{t('auto_3b569780')}</button>
                         </div>
                     )}
 
@@ -1149,7 +1147,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         <div className="space-y-3">
                             {tab === 'overview' && !hiddenModules.includes('todo') && renderCeremonialTodoCard(false)}
                             {tab === 'med' && duePlans.map(({ plan }) => <div key={plan.id}>{plan.time} · {plan.name}</div>)}
-                            <button type="button" disabled className="w-full rounded-xl py-3 text-xs lf-btn-brass opacity-60">待记录 · 当天可填写</button>
+                            <button type="button" disabled className="w-full rounded-xl py-3 text-xs lf-btn-brass opacity-60">{t('auto_b57a20d1')}</button>
                         </div>
                     ) : <>
                     {/* ═════════ 分册 0：今日（默认置顶仪式感待办手账，支持用户自选任意置顶主卡，药盒/待办/账本各自独立） ═════════ */}
@@ -1196,12 +1194,10 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             type="button"
                                             onClick={async () => {
                                                 await addUserRecord('water', 'drink', { amountMl: 200, drinkType: '温水' }, { date: recordDate });
-                                                addToast('+200ml 饮水已打卡', 'success');
+                                                addToast(t('auto_03163aa8'), 'success');
                                             }}
                                             className="px-4 py-2 text-xs font-bold lf-btn-primary"
-                                        >
-                                            +200ml 喝一杯
-                                        </button>
+                                        >{t('auto_e0993c58')}</button>
                                     </div>
                                     <div className="lf-harlequin-track">
                                         <div className="lf-harlequin-fill" style={{ width: `${waterPct}%` }} />
@@ -1223,7 +1219,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     <div className="text-xs leading-relaxed" style={{ color: 'var(--lf-muted)' }}>
                                         {dayDiet.length > 0
                                             ? dayDiet.map(r => r.payload?.text).filter(Boolean).join(' · ')
-                                            : '支持拍照 AI 直记、扫商品条码与常见食物速查'}
+                                            : t('auto_82545f7a')}
                                     </div>
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-xs tabular-nums font-semibold" style={{ color: 'var(--lf-sage)' }}>
@@ -1233,15 +1229,13 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                     const sum = Math.round(dayDiet.reduce((s, r) => s + (Number(r.payload?.metrics?.[k]) || 0), 0));
                                                     return `${def.shortLabel} ${sum}${def.unit}`;
                                                 }).join(' · ')
-                                                : `已记 ${dayDiet.length} 餐`}
+                                                : t('auto_24784dae').split('{length}').join(String(dayDiet.length))}
                                         </span>
                                         <button
                                             type="button"
                                             onClick={() => setTab('diet')}
                                             className="px-4 py-2 text-xs font-bold lf-btn-primary"
-                                        >
-                                            拍餐食 / 扫码 ›
-                                        </button>
+                                        >{t('auto_89b91ea9')}</button>
                                     </div>
                                 </div>
                             )}
@@ -1252,7 +1246,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-[13.5px] font-bold flex items-center gap-1.5" style={{ color: 'var(--lf-ink)' }}>
                                             {LifeIcons.exercise('var(--lf-crimson)')}
-                                            <span>跟练与运动</span>
+                                            <span>{t('auto_914167a1')}</span>
                                         </span>
                                         {renderHeroSwitcherBtn()}
                                     </div>
@@ -1260,7 +1254,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="min-w-0">
                                             <div className="text-sm font-bold truncate" style={{ color: 'var(--lf-ink)' }}>
-                                                {routines[0] ? routines[0].title : '逐动作配图跟练本'}
+                                                {routines[0] ? routines[0].title : t('auto_bf45ec8d')}
                                             </div>
                                             <div className="text-xs mt-0.5" style={{ color: 'var(--lf-muted)' }}>
                                                 本周已练 {weekSessions}{weekGoal ? ` / ${weekGoal}` : ''} 次
@@ -1271,7 +1265,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             onClick={() => (routines[0] ? setPlayingRoutine(routines[0]) : setTab('exercise'))}
                                             className="px-4 py-2 text-xs font-bold lf-btn-primary shrink-0"
                                         >
-                                            {routines[0] ? '原地开练 ›' : '新建动作单 ›'}
+                                            {routines[0] ? t('auto_760726b5') : t('auto_b034a230')}
                                         </button>
                                     </div>
                                 </div>
@@ -1283,7 +1277,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-[13.5px] font-bold flex items-center gap-1.5" style={{ color: 'var(--lf-ink)' }}>
                                             {LifeIcons.sleep('var(--lf-crimson)')}
-                                            <span>睡眠与早睡约定</span>
+                                            <span>{t('auto_132a3f8a')}</span>
                                         </span>
                                         {renderHeroSwitcherBtn()}
                                     </div>
@@ -1294,18 +1288,16 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                 {daySleep.length > 0
                                                     ? (daySleep[0].payload?.durationMin
                                                         ? `${Math.floor(daySleep[0].payload.durationMin / 60)}小时${daySleep[0].payload.durationMin % 60 ? `${daySleep[0].payload.durationMin % 60}分` : ''}`
-                                                        : (daySleep[0].payload?.note || '已签晚安 ✓'))
+                                                        : (daySleep[0].payload?.note || t('auto_7234e38d')))
                                                     : `目标入睡 ${settings?.sleepTargetBedtime || '23:30'}`}
                                             </div>
-                                            <div className="text-xs mt-0.5" style={{ color: 'var(--lf-muted)' }}>温柔收尾，规律作息</div>
+                                            <div className="text-xs mt-0.5" style={{ color: 'var(--lf-muted)' }}>{t('auto_2fc05df5')}</div>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => setTab('sleep')}
                                             className="px-4 py-2 text-xs font-bold lf-btn-primary shrink-0"
-                                        >
-                                            晚安 / 补记 ›
-                                        </button>
+                                        >{t('auto_0ac60434')}</button>
                                     </div>
                                 </div>
                             )}
@@ -1321,9 +1313,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             {LifeIcons.med('currentColor')}
                                             <span>{recordDateLabel}待服药盒</span>
                                         </span>
-                                        <button type="button" onClick={() => setTab('med')} className="text-[11px]" style={{ color: 'var(--lf-muted)' }}>
-                                            管理 ›
-                                        </button>
+                                        <button type="button" onClick={() => setTab('med')} className="text-[11px]" style={{ color: 'var(--lf-muted)' }}>{t('auto_e8b80b5f')}</button>
                                     </div>
                                     <div className="flex flex-wrap gap-1.5">
                                         {duePlans.map(({ plan: p, taken, carried }) => {
@@ -1334,7 +1324,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                     onClick={() => void handleTogglePlanTaken(p, taken)}
                                                     className={`px-3 py-1 text-xs ${taken ? 'lf-btn-primary' : 'lf-btn-brass'}`}
                                                 >
-                                                    {taken ? '✓ ' : '○ '}{taken?.payload.time || p.time} {taken?.payload.name || p.name}{carried ? ' · 顺延待核对' : ''}
+                                                    {taken ? '✓ ' : '○ '}{taken?.payload.time || p.time} {taken?.payload.name || p.name}{carried ? t('auto_228e6090') : ''}
                                                 </button>
                                             );
                                         })}
@@ -1374,7 +1364,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         type="button"
                                         onClick={async () => {
                                             await addUserRecord('water', 'drink', { amountMl: 200, drinkType: '温水' }, { date: recordDate });
-                                            addToast('+200ml 饮水已打卡', 'success');
+                                            addToast(t('auto_03163aa8'), 'success');
                                         }}
                                         className="shrink-0 px-3 py-2 text-xs lf-btn-primary"
                                     >
@@ -1410,7 +1400,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             <span className="block text-xs truncate mt-0.5" style={{ color: 'var(--lf-muted)' }}>
                                                 {dayDiet.length > 0
                                                     ? dayDiet[0].payload?.text
-                                                    : '拍照直记 · 扫条码 · 常见食物库'}
+                                                    : t('auto_cab0c486')}
                                             </span>
                                         </span>
                                     </button>
@@ -1418,9 +1408,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         type="button"
                                         onClick={() => setTab('diet')}
                                         className="shrink-0 px-3.5 py-2 text-xs lf-btn-brass bg-white"
-                                    >
-                                        记餐食 ›
-                                    </button>
+                                    >{t('auto_02d8615e')}</button>
                                 </div>
                             )}
 
@@ -1439,9 +1427,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         </span>
                                         <span className="min-w-0 flex-1">
                                             <span className="flex items-center gap-1.5">
-                                                <strong className="text-[13px] font-bold" style={{ color: 'var(--lf-ink)' }}>
-                                                    跟练与运动
-                                                </strong>
+                                                <strong className="text-[13px] font-bold" style={{ color: 'var(--lf-ink)' }}>{t('auto_914167a1')}</strong>
                                                 <small className="text-[10.5px] tabular-nums" style={{ color: 'var(--lf-muted)' }}>
                                                     本周 {weekSessions}{weekGoal ? `/${weekGoal}` : ''} 次
                                                 </small>
@@ -1449,7 +1435,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             <span className="block text-xs truncate mt-0.5" style={{ color: 'var(--lf-muted)' }}>
                                                 {routines[0]
                                                     ? routines[0].title
-                                                    : (dayBandRecord?.payload?.steps ? `今日 ${dayBandRecord.payload.steps} 步` : '逐动作配图编排，免开视频跟练')}
+                                                    : (dayBandRecord?.payload?.steps ? t('auto_5d9f38b7').split('{steps}').join(String(dayBandRecord.payload.steps)) : t('auto_4201a53a'))}
                                             </span>
                                         </span>
                                     </button>
@@ -1458,7 +1444,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         onClick={() => (routines[0] ? setPlayingRoutine(routines[0]) : setTab('exercise'))}
                                         className="shrink-0 px-3.5 py-2 text-xs lf-btn-brass bg-white"
                                     >
-                                        {routines[0] ? '开练 ›' : '去编排 ›'}
+                                        {routines[0] ? t('auto_8f2c4a6c') : t('auto_6ff91298')}
                                     </button>
                                 </div>
                             )}
@@ -1467,17 +1453,13 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             {customTrackers.length > 0 && (
                                 <OrnateFanCard className="space-y-2">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-xs font-bold" style={{ color: 'var(--lf-crimson)' }}>
-                                            我的自定义便签
-                                        </span>
+                                        <span className="text-xs font-bold" style={{ color: 'var(--lf-crimson)' }}>{t('auto_7d711b46')}</span>
                                         <button
                                             type="button"
                                             onClick={() => setShowAddCustomModal(true)}
                                             className="text-[11px] font-semibold"
                                             style={{ color: 'var(--lf-muted)' }}
-                                        >
-                                            + 添加
-                                        </button>
+                                        >{t('auto_d86d3eff')}</button>
                                     </div>
                                     <div className="flex flex-wrap gap-1.5">
                                         {customTrackers.map(ct => {
@@ -1509,11 +1491,11 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             className="font-medium text-left"
                                             style={{ color: 'var(--lf-ink)' }}
                                         >
-                                            <strong style={{ color: 'var(--lf-crimson)' }}>夜休：</strong>
+                                            <strong style={{ color: 'var(--lf-crimson)' }}>{t('auto_7cb8e88a')}</strong>
                                             {daySleep.length > 0
                                                 ? (daySleep[0].payload?.durationMin
                                                     ? `${Math.floor(daySleep[0].payload.durationMin / 60)}h`
-                                                    : '已签晚安 ✓')
+                                                    : t('auto_7234e38d'))
                                                 : `晚安约定 ${settings?.sleepTargetBedtime || '23:30'} ›`}
                                         </button>
                                     )}
@@ -1524,7 +1506,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             className="tabular-nums font-medium text-right ml-auto"
                                             style={{ color: 'var(--lf-ink)' }}
                                         >
-                                            <strong style={{ color: 'var(--lf-crimson)' }}>账本：</strong>
+                                            <strong style={{ color: 'var(--lf-crimson)' }}>{t('auto_7acf8fad')}</strong>
                                             支出 {currency}{formatMoney(dayTotal)} ›
                                         </button>
                                     )}
@@ -1566,7 +1548,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             />
 
                             <OrnateFanCard className="space-y-3">
-                                <OrnateSectionTitle title={`${recordDateLabel}运动打卡`} rightSlot={
+                                <OrnateSectionTitle title={t('auto_cca1b3e0').split('{recordDateLabel}').join(String(recordDateLabel))} rightSlot={
                                     <strong aria-live="polite" className="text-sm tabular-nums" style={{ color: 'var(--lf-crimson)' }}>
                                         本周 {weekSessions}{weekGoal ? '/' + weekGoal : ''} 次
                                     </strong>
@@ -1584,32 +1566,32 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             onClick={() => {
                                                 setEditingExercise(plan.id); setExActivity(plan.activity); setExDuration(plan.duration || '');
                                                 exerciseForm.current?.focus();
-                                            }}>编辑</button>
+                                            }}>{t('auto_a7f814c0')}</button>
                                         <button type="button" disabled={exerciseBusy} className="py-2" style={{ color: 'var(--lf-muted)' }}
                                             onClick={async () => {
                                                 if (await requestConfirm({ title: '移除固定项目？', message: `移除「${plan.activity}」后，历史打卡仍会保留。`, confirmText: '移除', variant: 'danger' })) {
                                                     await saveExercisePlans(plansForExercise.filter(p => p.id !== plan.id), 'delete');
                                                 }
-                                            }}>移除</button>
+                                            }}>{t('auto_2f752c00')}</button>
                                         <button type="button" disabled={exerciseBusy} className="lf-btn-primary px-3 py-2" aria-label={`打卡 ${plan.activity} ${plan.duration || ''}`}
-                                            onClick={() => handleAddExercise(plan)}>打卡</button>
+                                            onClick={() => handleAddExercise(plan)}>{t('auto_0593c103')}</button>
                                     </div>
                                 ))}
                                 <div className="text-xs" style={{ color: 'var(--lf-muted)' }}>
-                                    {editingExercise ? '编辑固定项目，不更改过去的打卡' : '零散运动直接打卡，常练项目可存为固定项目。'}
+                                    {editingExercise ? t('auto_5b7fa72a') : t('auto_1aaf9faa')}
                                 </div>
                                 <div className="flex items-end gap-2">
                                     <input
-                                        ref={exerciseForm} aria-label="运动项目"
+                                        ref={exerciseForm} aria-label={t('auto_4101ad75')}
                                         value={exActivity}
                                         onChange={e => setExActivity(e.target.value)}
-                                        placeholder="项目（如慢跑）"
+                                        placeholder={t('auto_ff536360')}
                                         className="lf-ruled-input flex-1 min-w-0"
                                     />
                                     <input
                                         value={exDuration}
                                         onChange={e => setExDuration(e.target.value)}
-                                        placeholder="时长"
+                                        placeholder={t('auto_29d0552d')}
                                         className="lf-ruled-input w-16 text-center"
                                     />
                                     <button
@@ -1618,11 +1600,11 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         onClick={() => editingExercise ? resetExercise() : handleAddExercise()}
                                         className="shrink-0 px-4 py-1.5 text-xs font-bold lf-btn-primary"
                                     >
-                                        {editingExercise ? '取消' : '打卡'}
+                                        {editingExercise ? t('cancel') : t('auto_0593c103')}
                                     </button>
                                 </div>
                                 <button type="button" className="lf-btn-brass text-xs w-full py-2" disabled={exerciseBusy} onClick={saveExercisePlan}>
-                                    {editingExercise ? '保存项目' : '＋ 存为固定项目'}
+                                    {editingExercise ? t('auto_61bc0b0c') : t('auto_b7a098fb')}
                                 </button>
 
                                 <div className="lf-luggage-tag flex items-center justify-between gap-2">
@@ -1636,16 +1618,14 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                     dayBandRecord.payload.steps ? `${dayBandRecord.payload.steps} 步` : '',
                                                     dayBandRecord.payload.activeKcal ? `${dayBandRecord.payload.activeKcal} kcal` : '',
                                                 ].filter(Boolean).join(' · ')
-                                                : '有运动手环或圆环截图？'}
+                                                : t('auto_9acc8d4e')}
                                         </span>
                                     </span>
                                     <button
                                         type="button"
                                         onClick={() => setShowBandSheet(true)}
                                         className="shrink-0 text-[10.5px] font-bold px-2.5 py-1 lf-btn-brass"
-                                    >
-                                        识图导入 ›
-                                    </button>
+                                    >{t('auto_86e32fbe')}</button>
                                 </div>
 
                                 {dayExercises.length > 0 && (
@@ -1659,10 +1639,10 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                 <FourPointStar size={7} color="var(--lf-chip-active-bg)" className="shrink-0" />
                                                 <span className="flex-1 min-w-0 break-words" style={{ color: 'var(--lf-ink)' }}>
                                                     {[r.payload.activity, r.payload.duration, r.payload.steps && r.payload.steps + '步', r.payload.activeKcal && r.payload.activeKcal + 'kcal'].filter(Boolean).join(' · ')}
-                                                    {!countsAsWorkout(r) && ' · 不计次'}
+                                                    {!countsAsWorkout(r) && t('auto_2cf4535e')}
                                                     <span className="text-[10px]" style={{ color: 'var(--lf-faint)' }}>{recordedByLabel(r)}</span>
                                                 </span>
-                                                <button type="button" onClick={() => setEditing(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>编辑</button>
+                                                <button type="button" onClick={() => setEditing(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>{t('auto_a7f814c0')}</button>
                                                 <button type="button" onClick={() => removeRecord(r)} className="px-1 opacity-60 hover:opacity-100" style={{ color: 'var(--lf-muted)' }}>✕</button>
                                             </div>
                                         ))}
@@ -1671,26 +1651,24 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             </OrnateFanCard>
 
                             <OrnateFanCard alt className="space-y-2">
-                                <OrnateSectionTitle title="每周运动小目标（角色陪伴鼓励）" />
+                                <OrnateSectionTitle title={t('auto_339cee30')} />
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs" style={{ color: 'var(--lf-muted)' }}>
-                                        每周目标次数（0 关闭，最多 21）
-                                    </span>
+                                    <span className="text-xs" style={{ color: 'var(--lf-muted)' }}>{t('auto_4d0af836')}</span>
                                     <input
                                         type="number"
                                         min={0}
                                         max={21}
-                                        aria-label="每周运动目标次数"
+                                        aria-label={t('auto_0dcb2761')}
                                         defaultValue={weekGoal}
                                         onBlur={async e => {
                                             const input = e.currentTarget;
                                             const n = Number(input.value);
                                             if (!Number.isInteger(n) || n < 0 || n > 21) {
                                                 input.value = String(weekGoal);
-                                                addToast('请填写 0 到 21 的整数', 'error');
+                                                addToast(t('auto_801e6a2c'), 'error');
                                             } else if (n !== weekGoal) {
                                                 try { await saveSettings({ exerciseWeeklyGoal: n }); }
-                                                catch { input.value = String(weekGoal); addToast('周目标保存失败', 'error'); }
+                                                catch { input.value = String(weekGoal); addToast(t('auto_03921b82'), 'error'); }
                                             }
                                         }}
                                         className="lf-ruled-input w-12 text-center font-bold tabular-nums !py-0.5"
@@ -1702,7 +1680,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         const v = e.target.value.trim();
                                         if (v !== (settings?.exercisePlanNote || '')) await saveSettings({ exercisePlanNote: v });
                                     }}
-                                    placeholder="写下每周运动约定（如：周二周四拉伸 / 周末散步）——开启注入的角色会自然陪伴督促"
+                                    placeholder={t('auto_0b0bf2af')}
                                     className="w-full h-16 text-xs leading-relaxed rounded-xl p-2.5 outline-none resize-none bg-white"
                                     style={{ color: 'var(--lf-ink)', border: '1px solid var(--lf-rule)' }}
                                 />
@@ -1732,8 +1710,8 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                 await saveSettings({ customTrackers: next });
                                 addToast(
                                     !activeCustomTracker.injectToChar
-                                        ? `已允许角色感知「${activeCustomTracker.name}」`
-                                        : `已将「${activeCustomTracker.name}」设为仅自己可见`,
+                                        ? t('auto_b0c13e03').split('{name}').join(String(activeCustomTracker.name))
+                                        : t('auto_40669f97').split('{name}').join(String(activeCustomTracker.name)),
                                     'info',
                                 );
                             }}
@@ -1758,7 +1736,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             onSaveSettings={saveSettings}
                             onAddDrink={async (ml, drinkType) => {
                                 await addUserRecord('water', 'drink', { amountMl: ml, ...(drinkType ? { drinkType } : {}) }, { date: recordDate });
-                                addToast(`+${ml}ml 已记入饮水`, 'success');
+                                addToast(t('auto_65a45595').split('{ml}').join(String(ml)), 'success');
                             }}
                             onEditRecord={setEditing}
                             onDeleteRecord={removeRecord}
@@ -1774,7 +1752,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             onSaveSettings={saveSettings}
                             onAddSleep={async (kind, payload) => {
                                 await addUserRecord('sleep', kind, payload, { date: recordDate });
-                                addToast('睡眠记录已保存', 'success');
+                                addToast(t('auto_addd42bb'), 'success');
                             }}
                             onEditRecord={setEditing}
                             onDeleteRecord={removeRecord}
@@ -1785,7 +1763,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                     {/* ═════════ 分册 7：生理期 ═════════ */}
                     {tab === 'period' && visibleModules.includes('period') && (
                         <OrnateTicketPlaque withTape>
-                            <CenteredEditorialHead label="身体周期与预测" en="CYCLE CARE" />
+                            <CenteredEditorialHead label={t('auto_67798022')} en="CYCLE CARE" />
                             <div className="text-center py-2">
                                 {periodStatus.inPeriod ? (
                                     <>
@@ -1793,9 +1771,9 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             {fmtCN(periodStatus.lastStart!)} 开始
                                         </div>
                                         <div style={{ color: 'var(--lf-crimson)' }}>
-                                            <span className="text-sm mr-1">第</span>
+                                            <span className="text-sm mr-1">{t('auto_dae828fe')}</span>
                                             <span className="text-[40px] font-extrabold leading-none tabular-nums">{periodStatus.dayN}</span>
-                                            <span className="text-sm ml-1">天</span>
+                                            <span className="text-sm ml-1">{t('auto_c3304d1e')}</span>
                                         </div>
                                         <div className="mt-2">
                                             <WaxSealStamp text="生理期中 · 多喝温热饮" active />
@@ -1803,15 +1781,15 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     </>
                                 ) : periodStatus.lastStart ? (
                                     <>
-                                        <div className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>当前不在生理期</div>
+                                        <div className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>{t('auto_0717445c')}</div>
                                         <div className="text-xs mt-1" style={{ color: 'var(--lf-muted)' }}>
                                             上次 {fmtCN(periodStatus.lastStart)}{periodStatus.lastEnd ? ` ～ ${fmtCN(periodStatus.lastEnd)}` : ''}
                                         </div>
                                     </>
                                 ) : (
                                     <>
-                                        <div className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>尚无周期记录</div>
-                                        <div className="text-xs mt-1" style={{ color: 'var(--lf-muted)' }}>来了轻点下方按钮即可；以前的日子也可补记</div>
+                                        <div className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>{t('auto_a655e089')}</div>
+                                        <div className="text-xs mt-1" style={{ color: 'var(--lf-muted)' }}>{t('auto_50708b73')}</div>
                                     </>
                                 )}
 
@@ -1822,8 +1800,8 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             style={{ color: 'var(--lf-crimson)', background: 'var(--lf-chip-bg)' }}
                                         >
                                             {periodStatus.daysUntilNext >= 0
-                                                ? `下次经期约 ${fmtCN(periodStatus.nextPredicted!)} · ${periodStatus.daysUntilNext} 天后`
-                                                : `较预测推迟 ${-periodStatus.daysUntilNext} 天`}
+                                                ? t('auto_cda452ae').split('{p}').join(String(fmtCN(periodStatus.nextPredicted!))).split('{daysUntilNext}').join(String(periodStatus.daysUntilNext))
+                                                : t('auto_60d1bebe').split('{p}').join(String(-periodStatus.daysUntilNext))}
                                         </span>
                                         {periodStatus.ovulationDate && (
                                             <span
@@ -1842,20 +1820,18 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         onClick={() => void changePeriod(recordDate, periodStatus.inPeriod ? 'end' : 'start', true)}
                                         className="px-6 py-2.5 text-xs font-bold lf-btn-primary"
                                     >
-                                        {recordDateLabel} · 记录{periodStatus.inPeriod ? '结束' : '开始'}
+                                        {recordDateLabel} · 记录{periodStatus.inPeriod ? t('auto_76b98808') : t('auto_79cc871c')}
                                     </button>
                                     <button
                                             type="button"
                                             onClick={() => setPeriodBackfillDay(recordDate)}
                                             className="px-4 py-2.5 text-xs font-bold lf-btn-brass"
-                                        >
-                                            更正生理期记录
-                                    </button>
+                                        >{t('auto_7e3da6e7')}</button>
                                 </div>
                             </div>
 
                             <div className="mt-4 pt-3 flex items-center justify-between border-t border-dashed" style={{ borderColor: 'var(--lf-rule)' }}>
-                                <span className="text-xs" style={{ color: 'var(--lf-muted)' }}>平均周期天数（参考估算）</span>
+                                <span className="text-xs" style={{ color: 'var(--lf-muted)' }}>{t('auto_9f11dcfb')}</span>
                                 <span className="flex items-baseline gap-1">
                                     <input
                                         type="number"
@@ -1866,7 +1842,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         }}
                                         className="lf-ruled-input w-12 text-center font-bold tabular-nums !py-0.5"
                                     />
-                                    <span className="text-xs" style={{ color: 'var(--lf-muted)' }}>天</span>
+                                    <span className="text-xs" style={{ color: 'var(--lf-muted)' }}>{t('auto_c3304d1e')}</span>
                                 </span>
                             </div>
                         </OrnateTicketPlaque>
@@ -1876,12 +1852,12 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                     {tab === 'med' && visibleModules.includes('med') && (
                         <div className="space-y-3.5">
                             <OrnateTicketPlaque withTape className="space-y-2.5">
-                                <OrnateSectionTitle title={`${recordDateLabel}待服清单`} />
+                                <OrnateSectionTitle title={t('auto_765678fd').split('{recordDateLabel}').join(String(recordDateLabel))} />
                                 {duePlans.length === 0 ? (
                                     <p className="text-xs text-center py-3" style={{ color: 'var(--lf-muted)' }}>
                                         {plans.filter(p => p.enabled).length === 0
-                                            ? '药盒还是空的，可在下方添加常服维生素或短期药方'
-                                            : `${recordDateLabel}没有待打卡的计划`}
+                                            ? t('auto_cce4a3e8')
+                                            : t('auto_7d4f0d4f').split('{recordDateLabel}').join(String(recordDateLabel))}
                                     </p>
                                 ) : (
                                     <div className="space-y-2">
@@ -1905,15 +1881,15 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                             {taken ? [taken.payload.name, taken.payload.dosage].filter(Boolean).join(' · ') : [p.name, p.dosage].filter(Boolean).join(' · ')}
                                                         </span>
                                                         <span className="text-[10.5px]" style={{ color: 'var(--lf-muted)' }}>
-                                                            {medFreqLabel(p)}{p.planKind === 'course' && p.endDate ? ` · 疗程至${fmtCN(p.endDate)}` : ' · 长期'}
-                                                            {taken && p.carryForward === true && nextDate && ` · 下次 ${fmtMD(nextDate)}`}
+                                                            {medFreqLabel(p)}{p.planKind === 'course' && p.endDate ? t('auto_e4d9bfdd').split('{p}').join(String(fmtCN(p.endDate))) : t('auto_56e3a11d')}
+                                                            {taken && p.carryForward === true && nextDate && t('auto_24593fad').split('{p}').join(String(fmtMD(nextDate)))}
                                                         </span>
-                                                        {carried && <span className="block text-[11px]" style={{ color: 'var(--lf-crimson)' }}>未打卡，已顺延</span>}
+                                                        {carried && <span className="block text-[11px]" style={{ color: 'var(--lf-crimson)' }}>{t('auto_3cf1f79f')}</span>}
                                                     </span>
                                                     <WaxSealStamp text={taken ? '已服' : carried ? '核对' : '待服'} active={!!taken} />
                                                 </button>
                                                 {taken && <button type="button" className="shrink-0 text-xs py-2" style={{ color: 'var(--lf-crimson)' }}
-                                                    aria-label={`编辑${taken.payload.name}打卡`} onClick={() => setEditing(taken)}>编辑</button>}
+                                                    aria-label={t('auto_a9fccf56').split('{name}').join(String(taken.payload.name))} onClick={() => setEditing(taken)}>{t('auto_a7f814c0')}</button>}
                                                 </div>
                                             );
                                         })}
@@ -1921,14 +1897,14 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                 )}
                                 {otherMeds.length > 0 && (
                                     <div className="pt-2 border-t border-dashed" style={{ borderColor: 'var(--lf-rule)' }}>
-                                        <div className="text-[10.5px] mb-1" style={{ color: 'var(--lf-muted)' }}>其他用药记录</div>
+                                        <div className="text-[10.5px] mb-1" style={{ color: 'var(--lf-muted)' }}>{t('auto_41f08235')}</div>
                                         {otherMeds.map(r => (
                                             <div key={r.id} className="flex items-center justify-between text-xs py-1">
                                                 <span style={{ color: 'var(--lf-ink)' }}>
                                                     {[r.payload.name, r.payload.time, r.payload.dosage].filter(Boolean).join(" · ")}
                                                     <span className="text-[10px]" style={{ color: 'var(--lf-faint)' }}>{recordedByLabel(r)}</span>
                                                 </span>
-                                                <button type="button" onClick={() => setEditing(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>编辑</button>
+                                                <button type="button" onClick={() => setEditing(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>{t('auto_a7f814c0')}</button>
                                                 <button type="button" onClick={() => removeRecord(r)} className="px-1.5 opacity-60 hover:opacity-100" style={{ color: 'var(--lf-muted)' }}>✕</button>
                                             </div>
                                         ))}
@@ -1937,7 +1913,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             </OrnateTicketPlaque>
 
                             <OrnateFanCard className="space-y-2.5">
-                                <OrnateSectionTitle title="我的药盒计划" />
+                                <OrnateSectionTitle title={t('auto_37ba727b')} />
                                 {planRows.map(({ plan: p, next }) => (
                                     <div
                                         key={p.id}
@@ -1951,14 +1927,14 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                 {medFreqLabel(p)}{p.planKind === 'course' && p.endDate ? ` · ${fmtMD(p.startDate || '')}~${fmtMD(p.endDate)}` : ''}
                                             </span>
                                         </span>
-                                        <button type="button" onClick={() => loadPlan(p)} aria-label={`编辑${p.name}计划`}
-                                            className="py-2" style={{ color: 'var(--lf-crimson)' }}>编辑</button>
+                                        <button type="button" onClick={() => loadPlan(p)} aria-label={t('auto_62f46ad5').split('{name}').join(String(p.name))}
+                                            className="py-2" style={{ color: 'var(--lf-crimson)' }}>{t('auto_a7f814c0')}</button>
                                         <button
                                             type="button"
                                             onClick={() => void updateMedPlan({ ...p, enabled: !p.enabled })}
                                             className="text-[10.5px] px-2.5 py-0.5 lf-btn-brass shrink-0"
                                         >
-                                            {p.enabled ? '启用' : '停用'}
+                                            {p.enabled ? t('auto_d4e9ca3d') : t('auto_d989e551')}
                                         </button>
                                         <button
                                             type="button"
@@ -1981,11 +1957,9 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         </button>
                                         <label className="w-full flex items-center gap-1.5 text-[11px] py-1" style={{ color: 'var(--lf-muted)' }}>
                                             <input type="checkbox" className="shrink-0 accent-[var(--lf-crimson)]"
-                                                aria-label={`${p.name} ${p.time} 未打卡顺延`}
+                                                aria-label={t('auto_8e3af563').split('{name}').join(String(p.name)).split('{time}').join(String(p.time))}
                                                 checked={p.carryForward === true}
-                                                onChange={e => void updateMedPlan({ ...p, carryForward: e.target.checked })} />
-                                            未打卡顺延
-                                            {p.carryForward === true && next && next > recordDate &&
+                                                onChange={e => void updateMedPlan({ ...p, carryForward: e.target.checked })} />{t('auto_41af12a3')}{p.carryForward === true && next && next > recordDate &&
                                                 <span className="ml-auto tabular-nums">下次 {fmtMD(next)}</span>}
                                         </label>
                                     </div>
@@ -2010,24 +1984,24 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             className="w-[84px] text-xs px-2 rounded-full outline-none font-bold"
                                             style={{ background: 'var(--lf-chip-bg)', border: '1px solid var(--lf-rule)', color: 'var(--lf-crimson)' }}
                                         >
-                                            <option value={1}>每天</option>
-                                            <option value={2}>隔天</option>
-                                            <option value={3}>每3天</option>
-                                            <option value={7}>每周</option>
+                                            <option value={1}>{t('auto_5e4715ff')}</option>
+                                            <option value={2}>{t('auto_c0a84151')}</option>
+                                            <option value={3}>{t('auto_713c348d')}</option>
+                                            <option value={7}>{t('auto_a93b55d8')}</option>
                                         </select>
                                     </div>
 
                                     <div className="flex items-end gap-2">
                                         <input type="time" value={planTime} onChange={e => setPlanTime(e.target.value)} className="lf-ruled-input w-[84px] tabular-nums" />
-                                        <input value={planName} onChange={e => setPlanName(e.target.value)} placeholder="药名 / 维生素" className="lf-ruled-input flex-1 min-w-0" />
-                                        <input value={planDosage} onChange={e => setPlanDosage(e.target.value)} placeholder="剂量" className="lf-ruled-input w-16" />
+                                        <input value={planName} onChange={e => setPlanName(e.target.value)} placeholder={t('auto_813dc61e')} className="lf-ruled-input flex-1 min-w-0" />
+                                        <input value={planDosage} onChange={e => setPlanDosage(e.target.value)} placeholder={t('auto_48c9bbf5')} className="lf-ruled-input w-16" />
                                     </div>
 
                                     {planKind === 'course' && (
                                         <div className="flex items-end gap-2">
-                                            <span className="text-xs pb-1" style={{ color: 'var(--lf-muted)' }}>自</span>
+                                            <span className="text-xs pb-1" style={{ color: 'var(--lf-muted)' }}>{t('auto_c8c0555d')}</span>
                                             <input type="date" value={planStart} onChange={e => setPlanStart(e.target.value)} className="lf-ruled-input flex-1 min-w-0 tabular-nums" />
-                                            <span className="text-xs pb-1" style={{ color: 'var(--lf-muted)' }}>至</span>
+                                            <span className="text-xs pb-1" style={{ color: 'var(--lf-muted)' }}>{t('auto_43401e73')}</span>
                                             <input type="date" value={planEnd} onChange={e => setPlanEnd(e.target.value)} className="lf-ruled-input flex-1 min-w-0 tabular-nums" />
                                         </div>
                                     )}
@@ -2035,19 +2009,15 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     <div className="text-[11px] leading-relaxed" style={{ color: 'var(--lf-muted)' }}>
                                         <label className="flex items-center gap-1.5 text-xs font-semibold py-1" style={{ color: 'var(--lf-ink)' }}>
                                             <input type="checkbox" checked={planCarryForward} onChange={e => setPlanCarryForward(e.target.checked)}
-                                                className="accent-[var(--lf-crimson)]" />
-                                            未打卡顺延
-                                        </label>
-                                        未打卡时只保留一项待核对，按实际打卡日重新计算间隔，疗程结束日不变。仅用于记录，是否补服请遵医嘱。
-                                    </div>
+                                                className="accent-[var(--lf-crimson)]" />{t('auto_41af12a3')}</label>{t('auto_389dabc2')}</div>
                                     <div className="flex justify-end gap-2">
-                                        {editingPlan && <button type="button" className="lf-btn-brass px-4 text-xs" onClick={() => loadPlan()}>取消</button>}
+                                        {editingPlan && <button type="button" className="lf-btn-brass px-4 text-xs" onClick={() => loadPlan()}>{t('cancel')}</button>}
                                         <button
                                             type="button"
                                             onClick={handleAddPlan}
                                             className="px-5 py-2 text-xs font-bold lf-btn-primary"
                                         >
-                                            {editingPlan ? '保存计划' : '放进药盒'}
+                                            {editingPlan ? t('auto_4317caf2') : t('auto_4ae5a7a3')}
                                         </button>
                                     </div>
                                 </div>
@@ -2060,15 +2030,13 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         <div className="space-y-3.5">
                             <OrnateTicketPlaque withTape className="space-y-2.5">
                                 <OrnateSectionTitle
-                                    title={`${recordDateLabel}收支账页`}
+                                    title={t('auto_208cc6a3').split('{recordDateLabel}').join(String(recordDateLabel))}
                                     rightSlot={
                                         <button
                                             type="button"
                                             onClick={() => openApp(AppID.Bank)}
                                             className="px-3 py-1 text-[11px] font-bold lf-btn-brass"
-                                        >
-                                            打开存钱罐 ›
-                                        </button>
+                                        >{t('auto_50f9749d')}</button>
                                     }
                                 />
 
@@ -2090,7 +2058,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     当日收入 {currency}{formatMoney(dayIncome)} · 结余 {currency}{formatMoney(dayIncome - dayTotal)} · 与存钱罐实时同步
                                 </p>
 
-                                <div role="radiogroup" aria-label="生活记录收支类型" className="flex items-center gap-1.5 pt-1">
+                                <div role="radiogroup" aria-label={t('auto_34463e97')} className="flex items-center gap-1.5 pt-1">
                                     {([['expense', '支出'], ['income', '收入']] as const).map(([value, label]) => (
                                         <button key={value} type="button" role="radio" aria-checked={txType === value} onClick={() => setTxType(value)}
                                             className={`px-3 py-1 text-xs font-bold transition-colors ${txType === value ? 'lf-btn-primary' : 'rounded-full'}`}
@@ -2105,29 +2073,27 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         value={txAmount}
                                         onChange={e => setTxAmount(e.target.value)}
                                         inputMode="decimal"
-                                        placeholder="金额"
+                                        placeholder={t('auto_34943c40')}
                                         className="lf-ruled-input w-20 tabular-nums font-bold"
                                     />
                                     <input
                                         value={txNote}
                                         onChange={e => setTxNote(e.target.value)}
-                                        placeholder={txType === 'income' ? '来源（稿费 / 工资…）' : '用途（午饭 / 咖啡…）'}
+                                        placeholder={txType === 'income' ? t('auto_7e03d97a') : t('auto_8b48a7d7')}
                                         className="lf-ruled-input flex-1 min-w-0"
                                     />
                                     <button
                                         type="button"
                                         onClick={handleAddTx}
                                         className="shrink-0 px-4 py-2 text-xs font-bold lf-btn-primary"
-                                    >
-                                        入账
-                                    </button>
+                                    >{t('auto_a0accd24')}</button>
                                 </div>
                             </OrnateTicketPlaque>
 
                             <OrnateFanCard>
-                                <OrnateSectionTitle title={`${recordDateLabel}账目明细`} />
+                                <OrnateSectionTitle title={t('auto_dd27cf57').split('{recordDateLabel}').join(String(recordDateLabel))} />
                                 {dayTxs.length === 0 ? (
-                                    <p className="text-xs text-center py-3" style={{ color: 'var(--lf-muted)' }}>当日暂无收支记录</p>
+                                    <p className="text-xs text-center py-3" style={{ color: 'var(--lf-muted)' }}>{t('auto_1cc8dc1d')}</p>
                                 ) : (
                                     <div>
                                         {dayTxs.map(t => (
@@ -2179,9 +2145,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             <footer className="text-center space-y-1 pt-1 pb-2">
                 <div className="flex items-center justify-center gap-2" style={{ color: 'var(--lf-rose)' }}>
                     <BotanicalSprig />
-                    <span className="text-[10.5px]" style={{ color: 'var(--lf-muted)' }}>
-                        点便签栏「＋」可自建任意日常页签 · 长按便签可收起
-                    </span>
+                    <span className="text-[10.5px]" style={{ color: 'var(--lf-muted)' }}>{t('auto_d7251f5d')}</span>
                     <BotanicalSprig flip />
                 </div>
                 {hiddenBuiltin.length > 0 && (
@@ -2217,42 +2181,34 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         <span aria-hidden className="lf-washi-tape" />
                         <div>
                             <h3 className="text-sm font-bold" style={{ color: 'var(--lf-ink)' }}>{fmtCN(periodBackfillDay)}</h3>
-                            <p className="text-xs mt-0.5" style={{ color: 'var(--lf-muted)' }}>当前记录 · {editingBoundaries.length ? editingBoundaries.map(r => r.kind === 'start' ? '开始' : '结束').join('、') : '未记录'}</p>
+                            <p className="text-xs mt-0.5" style={{ color: 'var(--lf-muted)' }}>当前记录 · {editingBoundaries.length ? editingBoundaries.map(r => r.kind === 'start' ? '开始' : '结束').join('、') : t('auto_f1b46a8c')}</p>
                         </div>
-                        <label className="block text-xs">要更正的日期 <input type="date" max={today} value={periodBackfillDay}
+                        <label className="block text-xs">{t('auto_c70dc146')}{' '}<input type="date" max={today} value={periodBackfillDay}
                             onChange={e => { if (isRecordableLifeDate(e.target.value)) setPeriodBackfillDay(e.target.value); }} /></label>
                         <div className="space-y-2">
                             <button
                                 type="button"
                                 onClick={() => changePeriod(periodBackfillDay, 'start')}
                                 className="w-full py-2 text-xs font-bold lf-btn-primary"
-                            >
-                                记为生理期开始
-                            </button>
+                            >{t('auto_71213ca3')}</button>
                             <button
                                 type="button"
                                 onClick={() => changePeriod(periodBackfillDay, 'end')}
                                 className="w-full py-2 text-xs font-bold lf-btn-brass"
-                            >
-                                记为生理期结束
-                            </button>
+                            >{t('auto_aafc13a5')}</button>
                             {editingBoundaries.length > 0 && (
                                 <button
                                     type="button"
                                     onClick={() => changePeriod(periodBackfillDay, 'clear')}
                                     className="w-full py-2 text-xs font-bold lf-btn-brass"
-                                >
-                                    清除当日记录
-                                </button>
+                                >{t('auto_5ac2b402')}</button>
                             )}
                             <button
                                 type="button"
                                 onClick={() => setPeriodBackfillDay(null)}
                                 className="w-full py-1 text-xs"
                                 style={{ color: 'var(--lf-faint)' }}
-                            >
-                                取消
-                            </button>
+                            >{t('cancel')}</button>
                         </div>
                     </div>
                 </div>
@@ -2273,24 +2229,18 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         <h3 className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>
                             收起「{MODULE_META[hideCandidate].cn}」便签？
                         </h3>
-                        <p className="text-xs leading-relaxed" style={{ color: 'var(--lf-muted)' }}>
-                            收起后便签栏与日历不再展示该模块，也不会向任何角色注入或代记。随时可在底部恢复。
-                        </p>
+                        <p className="text-xs leading-relaxed" style={{ color: 'var(--lf-muted)' }}>{t('auto_61953acf')}</p>
                         <div className="flex gap-2">
                             <button
                                 type="button"
                                 onClick={() => setHideCandidate(null)}
                                 className="flex-1 py-2 text-xs font-bold lf-btn-brass"
-                            >
-                                先留着
-                            </button>
+                            >{t('auto_63ae7696')}</button>
                             <button
                                 type="button"
                                 onClick={() => confirmHide(hideCandidate)}
                                 className="flex-1 py-2 text-xs font-bold lf-btn-primary"
-                            >
-                                确认收起
-                            </button>
+                            >{t('auto_aa6789f6')}</button>
                         </div>
                     </div>
                 </div>
@@ -2305,9 +2255,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                 >
                     <div onClick={e => e.stopPropagation()} className="lf-hero-note w-[295px] space-y-3">
                         <span aria-hidden className="lf-washi-tape" />
-                        <h3 className="text-sm font-bold text-center" style={{ color: 'var(--lf-ink)' }}>
-                            已收起的便签模块
-                        </h3>
+                        <h3 className="text-sm font-bold text-center" style={{ color: 'var(--lf-ink)' }}>{t('auto_09d0b7cc')}</h3>
                         <div className="space-y-2">
                             {hiddenBuiltin.map(m => (
                                 <div
@@ -2323,22 +2271,18 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         type="button"
                                         onClick={() => restoreModule(m)}
                                         className="text-[11px] px-3 py-1 font-bold lf-btn-primary"
-                                    >
-                                        恢复
-                                    </button>
+                                    >{t('auto_79748ca1')}</button>
                                 </div>
                             ))}
                             {hiddenBuiltin.length === 0 && (
-                                <p className="text-xs text-center py-2" style={{ color: 'var(--lf-muted)' }}>暂无已收起的便签</p>
+                                <p className="text-xs text-center py-2" style={{ color: 'var(--lf-muted)' }}>{t('auto_686ed542')}</p>
                             )}
                         </div>
                         <button
                             type="button"
                             onClick={() => setShowRestore(false)}
                             className="w-full py-2 text-xs font-bold lf-btn-brass"
-                        >
-                            关闭
-                        </button>
+                        >{t('auto_6c14bd7f')}</button>
                     </div>
                 </div>
             )}
@@ -2353,7 +2297,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                     <div
                         role="dialog"
                         aria-modal="true"
-                        aria-label="新建待办事项"
+                        aria-label={t('auto_b34d1ee2')}
                         onClick={e => e.stopPropagation()}
                         className="lf-hero-note w-full max-w-[332px] space-y-3"
                     >
@@ -2361,11 +2305,11 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         <div className="flex items-center justify-between">
                             <span className="text-[14px] font-bold flex items-center gap-1.5" style={{ color: 'var(--lf-ink)' }}>
                                 <FourPointStar size={8} color="var(--lf-brass)" />
-                                <span>新建待办要事</span>
+                                <span>{t('auto_f8f81539')}</span>
                             </span>
                             <button
                                 type="button"
-                                aria-label="关闭新建待办弹窗"
+                                aria-label={t('auto_be7d8d25')}
                                 onClick={() => setShowQuickTodoModal(false)}
                                 className="text-xs px-1.5 py-0.5 rounded-full hover:bg-black/5"
                                 style={{ color: 'var(--lf-muted)' }}
@@ -2380,12 +2324,12 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                 value={quickTodoText}
                                 onChange={e => setQuickTodoText(e.target.value)}
                                 onKeyDown={e => { if (e.key === 'Enter') void handleQuickAddTodo(); }}
-                                placeholder="写下一件想完成的小事…"
+                                placeholder={t('auto_238a1650')}
                                 className="lf-ruled-input w-full !text-[13px] font-semibold"
                             />
                             <div className="grid grid-cols-2 gap-2 text-xs">
                                 <label className="block">
-                                    <span className="block text-[10px] mb-1" style={{ color: 'var(--lf-muted)' }}>开始日期</span>
+                                    <span className="block text-[10px] mb-1" style={{ color: 'var(--lf-muted)' }}>{t('auto_1f291968')}</span>
                                     <input
                                         type="date"
                                         value={quickTodoStart}
@@ -2398,7 +2342,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     />
                                 </label>
                                 <label className="block">
-                                    <span className="block text-[10px] mb-1" style={{ color: 'var(--lf-muted)' }}>截止日期</span>
+                                    <span className="block text-[10px] mb-1" style={{ color: 'var(--lf-muted)' }}>{t('auto_9b3177f0')}</span>
                                     <input
                                         type="date"
                                         value={quickTodoEnd}
@@ -2408,12 +2352,12 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                 </label>
                             </div>
                             <label className="block text-xs">
-                                <span className="block text-[10px] mb-1" style={{ color: 'var(--lf-muted)' }}>具体时段（选填）</span>
+                                <span className="block text-[10px] mb-1" style={{ color: 'var(--lf-muted)' }}>{t('auto_817f2768')}</span>
                                 <input
                                     value={quickTodoSlot}
                                     onChange={e => setQuickTodoSlot(e.target.value)}
                                     onKeyDown={e => { if (e.key === 'Enter') void handleQuickAddTodo(); }}
-                                    placeholder="如 14:30、午饭后、睡前"
+                                    placeholder={t('auto_63920d71')}
                                     className="lf-ruled-input w-full !text-xs"
                                 />
                             </label>
@@ -2424,16 +2368,12 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                 type="button"
                                 onClick={() => setShowQuickTodoModal(false)}
                                 className="flex-1 py-2 text-xs font-bold lf-btn-brass"
-                            >
-                                取消
-                            </button>
+                            >{t('cancel')}</button>
                             <button
                                 type="button"
                                 onClick={() => void handleQuickAddTodo()}
                                 className="flex-1 py-2 text-xs font-bold lf-btn-primary"
-                            >
-                                添入待办
-                            </button>
+                            >{t('auto_03d39ca9')}</button>
                         </div>
                     </div>
                 </div>

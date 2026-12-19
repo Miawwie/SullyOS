@@ -1,12 +1,14 @@
 import React from 'react';
 import type { ChatTranslationMode } from '../../utils/chatTranslationStyle';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function TranslationStylePicker({ value, onChange }: {
     value: ChatTranslationMode;
     onChange?: (value: ChatTranslationMode) => void;
 }) {
+  const { t } = useLanguage();
     return <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="mb-1 text-[11px] font-semibold text-slate-500">译文显示</legend>
+        <legend className="mb-1 text-[11px] font-semibold text-slate-500">{t('auto_b35c3b4c')}</legend>
         <div className="divide-y divide-slate-100">
             {([
                 ['collapsed', '点击切换', '默认收起译文，点「译」切换。'],

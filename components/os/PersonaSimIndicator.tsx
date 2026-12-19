@@ -4,9 +4,11 @@ import { AppID } from '../../types';
 import { usePersonaSim, usePersonaSimDeepLink, personaSimStore } from '../../utils/personaSimStore';
 import { PERSONA_SIM_CLOUD_FAILED, PERSONA_SIM_LOG_LANDED } from '../../utils/personaSimLog';
 import { Sparkle, CaretRight } from '@phosphor-icons/react';
+import { useLanguage } from '../../context/LanguageContext';
 
 // 全局「人格模拟」生成指示条 —— 挂在 PhoneShell，随处可见，点击深链回到演出。
 const PersonaSimIndicator: React.FC = () => {
+  const { t } = useLanguage();
     const sim = usePersonaSim();
     const deepLink = usePersonaSimDeepLink();
     const { openApp, addToast } = useOS();
@@ -16,8 +18,8 @@ const PersonaSimIndicator: React.FC = () => {
 
     // 云端代跑在 React 外落地，提示与本机生成完、生成失败时一样。
     useEffect(() => {
-        const onLanded = () => addToast('演出已就绪', 'success');
-        const onFailed = () => addToast('演出生成失败，请重试', 'error');
+        const onLanded = () => addToast(t('auto_96b523d6'), 'success');
+        const onFailed = () => addToast(t('auto_27aa8b97'), 'error');
         window.addEventListener(PERSONA_SIM_LOG_LANDED, onLanded);
         window.addEventListener(PERSONA_SIM_CLOUD_FAILED, onFailed);
         return () => {
@@ -48,7 +50,7 @@ const PersonaSimIndicator: React.FC = () => {
                     ? <Sparkle size={16} weight="fill" className="text-white" />
                     : <span className="w-3.5 h-3.5 border-2 border-[#b89bff]/40 border-t-[#b89bff] rounded-full animate-spin" />}
                 <span className={`text-[12px] font-semibold ${ready ? 'text-white' : 'text-white/85'}`}>
-                    {ready ? '演出已就绪 · 进入' : `演出生成中${sim.charName ? ' · ' + sim.charName : ''}`}
+                    {ready ? t('auto_b665bb72') : `演出生成中${sim.charName ? ' · ' + sim.charName : ''}`}
                 </span>
                 {ready && <CaretRight size={13} weight="bold" className="text-white/90" />}
             </button>

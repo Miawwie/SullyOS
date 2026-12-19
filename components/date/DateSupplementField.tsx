@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterProfile } from '../../types';
 import { useOS } from '../../context/OSContext';
 import DateExtraEditor from './DateExtraEditor';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** Key by character ID so leaving an editor flushes to the role that owned the draft. */
 export default function DateSupplementField({ char, className, expandable = false }: {
@@ -9,6 +10,7 @@ export default function DateSupplementField({ char, className, expandable = fals
     className: string;
     expandable?: boolean;
 }) {
+  const { t } = useLanguage();
     const { updateCharacter } = useOS();
     const saved = char.dateStyleConfig?.extra || '';
     const [draft, setDraft] = useState(saved);
@@ -43,12 +45,12 @@ export default function DateSupplementField({ char, className, expandable = fals
     };
     return <>
         <div className="relative">
-            <textarea aria-label="自定义补充" value={draft} onChange={e => change(e.target.value)} onBlur={flush}
-                rows={3} className={className} placeholder="例如：多些对白，少写心理活动。" />
-            {expandable && <button type="button" aria-label="展开自定义补充" onClick={() => setExpanded(true)}
-                className="absolute bottom-2 right-2 px-3 py-1.5 rounded-lg bg-white text-xs font-semibold text-primary shadow-sm">↗ 展开</button>}
+            <textarea aria-label={t('auto_6614801d')} value={draft} onChange={e => change(e.target.value)} onBlur={flush}
+                rows={3} className={className} placeholder={t('auto_45997648')} />
+            {expandable && <button type="button" aria-label={t('auto_74a543ae')} onClick={() => setExpanded(true)}
+                className="absolute bottom-2 right-2 px-3 py-1.5 rounded-lg bg-white text-xs font-semibold text-primary shadow-sm">{t('auto_343aa1f0')}</button>}
         </div>
-        <p className="date-writing__hint">自动保存到当前角色，从下一条回复起，每次见面都会使用。</p>
+        <p className="date-writing__hint">{t('auto_8038b7ea')}</p>
         {expanded && <DateExtraEditor value={draft} onChange={change} onClose={() => { flush(); setExpanded(false); }} />}
     </>;
 }

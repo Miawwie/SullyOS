@@ -17,12 +17,15 @@ import {
 } from '../../utils/vrWorld/sarClub';
 
 import './sar-familiarity-dialog.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const SARUpdateModal: React.FC<{
     step: 'update' | 'preference';
     onContinue: () => void;
     onChoose: (preference: SARNpcPreference) => void;
-}> = ({ step, onContinue, onChoose }) => (
+}> = ({ step, onContinue, onChoose }) => {
+  const { t } = useLanguage();
+  return (
     <div className="fixed inset-0 z-[360] flex items-center justify-center px-6 bg-black/70 backdrop-blur-md" data-statusbar-tone="light" role="dialog" aria-modal="true" aria-labelledby="sar-update-title">
         <div className="relative w-full max-w-[340px] overflow-hidden rounded-[26px]" style={{ background: 'linear-gradient(165deg,#211d38 0%,#11101f 58%,#0a0a13 100%)', border: '1px solid rgba(203,198,255,.22)', boxShadow: '0 24px 80px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.07)' }}>
             <div className="pointer-events-none absolute inset-x-0 top-0 h-28" style={{ background: 'radial-gradient(ellipse at 50% 0%,rgba(144,127,235,.3),transparent 72%)' }} />
@@ -30,29 +33,29 @@ export const SARUpdateModal: React.FC<{
                 {step === 'update' ? (
                     <>
                         <div className="text-[9px] tracking-[0.36em] text-white">UPDATE</div>
-                        <h2 id="sar-update-title" className="mt-2 text-[24px] tracking-[0.16em] text-white" style={{ fontFamily: `'Noto Serif SC',serif`, fontWeight: 500 }}>彼方活动室</h2>
+                        <h2 id="sar-update-title" className="mt-2 text-[24px] tracking-[0.16em] text-white" style={{ fontFamily: `'Noto Serif SC',serif`, fontWeight: 500 }}>{t('auto_8cba09f0')}</h2>
                         <div className="mt-5 h-px" style={{ background: 'linear-gradient(90deg,rgba(196,190,255,.45),transparent)' }} />
-                        <p className="mt-4 text-[12.5px] leading-7 text-white">彼方新增了独立的 SAR 活动空间。<br />里面似乎已经有人先到了。</p>
-                        <button type="button" onClick={onContinue} className="mt-6 flex w-full items-center justify-center gap-1.5 rounded-full py-3 text-[13px] font-semibold text-[#171326] active:scale-[0.985] transition-transform" style={{ background: 'linear-gradient(120deg,#e8e4ff,#beb7ee)' }}>
-                            查看更新 <CaretRight size={14} weight="bold" />
+                        <p className="mt-4 text-[12.5px] leading-7 text-white">{t('auto_05d9049b')}<br />{t('auto_7475cb9c')}</p>
+                        <button type="button" onClick={onContinue} className="mt-6 flex w-full items-center justify-center gap-1.5 rounded-full py-3 text-[13px] font-semibold text-[#171326] active:scale-[0.985] transition-transform" style={{ background: 'linear-gradient(120deg,#e8e4ff,#beb7ee)' }}>{t('auto_dfc1ac74')}{' '}<CaretRight size={14} weight="bold" />
                         </button>
                     </>
                 ) : (
                     <>
                         <div className="text-[9px] tracking-[0.32em] text-white">SAR CLUB ROOM</div>
-                        <h2 id="sar-update-title" className="mt-2 text-[20px] tracking-[0.08em] text-white" style={{ fontFamily: `'Noto Serif SC',serif`, fontWeight: 500 }}>彼方迎来两名 NPC</h2>
-                        <p className="mt-3 text-[12px] leading-6 text-white">凯恩与艾文会出现在活动室中，并提供固定剧情与功能引导。</p>
+                        <h2 id="sar-update-title" className="mt-2 text-[20px] tracking-[0.08em] text-white" style={{ fontFamily: `'Noto Serif SC',serif`, fontWeight: 500 }}>{t('auto_e1e08540')}</h2>
+                        <p className="mt-3 text-[12px] leading-6 text-white">{t('auto_e2188ad1')}</p>
                         <div className="mt-5 space-y-2.5">
-                            <button type="button" onClick={() => onChoose('show')} className="w-full rounded-full py-3 text-[13px] font-semibold text-[#171326] active:scale-[0.985] transition-transform" style={{ background: 'linear-gradient(120deg,#eeeaff,#c9c2f6)' }}>我很欢迎</button>
-                            <button type="button" onClick={() => onChoose('hide')} className="w-full rounded-full py-3 text-[13px] text-white active:bg-white/10" style={{ border: '1px solid rgba(255,255,255,.16)', background: 'rgba(255,255,255,.035)' }}>我不想要 NPC</button>
+                            <button type="button" onClick={() => onChoose('show')} className="w-full rounded-full py-3 text-[13px] font-semibold text-[#171326] active:scale-[0.985] transition-transform" style={{ background: 'linear-gradient(120deg,#eeeaff,#c9c2f6)' }}>{t('auto_3862eaac')}</button>
+                            <button type="button" onClick={() => onChoose('hide')} className="w-full rounded-full py-3 text-[13px] text-white active:bg-white/10" style={{ border: '1px solid rgba(255,255,255,.16)', background: 'rgba(255,255,255,.035)' }}>{t('auto_3b73fe9a')}</button>
                         </div>
-                        <p className="mt-4 text-[10px] leading-5 text-white">不会影响活动室及其功能，只决定两名 NPC 和相关对白是否出现。之后可在「角色接入」中更改。</p>
+                        <p className="mt-4 text-[10px] leading-5 text-white">{t('auto_63cb8dae')}</p>
                     </>
                 )}
             </div>
         </div>
     </div>
 );
+};
 
 export const SARClubStage: React.FC<{
     npcEnabled: boolean;
@@ -74,6 +77,7 @@ export const SARCaianDialogue: React.FC<{
     onClose: () => void;
     onComplete: (reaction?: SARIntroReaction) => void;
 }> = ({ onClose, onComplete }) => {
+  const { t } = useLanguage();
     const [nodeId, setNodeId] = useState('start');
     const [lineIndex, setLineIndex] = useState(0);
     const [mentionedCharacterCard, setMentionedCharacterCard] = useState(false);
@@ -115,7 +119,7 @@ export const SARCaianDialogue: React.FC<{
     if (!line) return null;
     const speakerName = line.speaker === 'caian' ? '凯恩' : '艾文';
     return (
-        <div className="sar-npc-dialogue srf-dialog srf-caian" role="dialog" aria-modal="true" aria-label="凯恩初次见面对话" onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();onClose();}}}>
+        <div className="sar-npc-dialogue srf-dialog srf-caian" role="dialog" aria-modal="true" aria-label={t('auto_e37ed3a3')} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();onClose();}}}>
             <SARDialogueBackdrop/>
             <div className="srf-body">
                 <div className="sar-dialogue-portraits srf-stage">
@@ -124,9 +128,9 @@ export const SARCaianDialogue: React.FC<{
                 <div className="sar-dialogue-panel srf-script">
                     <SARDialogueMeta npc="caian" speaker={speakerName}/>
                     <button ref={panel} type="button" onClick={advance} className="srf-bubble" disabled={choices.length>0}
-                        aria-label={node.completes && isLastLine ? '结束对话' : '继续对话'}>
+                        aria-label={node.completes && isLastLine ? t('auto_0bf3cf5f') : t('auto_88af8083')}>
                         <p className="srf-line">{line.text}</p>
-                        <span className="srf-next">{choices.length?'请选择回应':node.completes && isLastLine?'结束对话':'点击继续'}<ArrowRight size={16}/></span>
+                        <span className="srf-next">{choices.length?t('auto_673a47a9'):node.completes && isLastLine?t('auto_0bf3cf5f'):t('auto_49ed92fc')}<ArrowRight size={16}/></span>
                     </button>
                 </div>
             </div>

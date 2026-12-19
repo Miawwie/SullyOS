@@ -12,6 +12,7 @@ import StoryAttachments from './StoryAttachments';
 import { formatLifeSimActionDescription } from '../../utils/lifeSimTone';
 import { isImageValue } from '../../utils/blobRef';
 import TokenImg from '../../components/os/TokenImg';
+import { useLanguage } from '../../context/LanguageContext';
 
 const TONE_STYLES: Record<string, { accent: string; label: string }> = {
     vengeful: { accent: '#b85050', label: '复仇' },
@@ -28,6 +29,7 @@ const NarrativeReplayOverlay: React.FC<{
     currentIndex: number;
     onNext: () => void;
 }> = ({ actions, currentIndex, onNext }) => {
+  const { t } = useLanguage();
     const action = actions[currentIndex];
     if (!action) return null;
     const isLast = currentIndex >= actions.length - 1;
@@ -124,9 +126,7 @@ const NarrativeReplayOverlay: React.FC<{
 
                     {action.headline && (
                         <div className="retro-inset" style={{ padding: '6px 8px', marginBottom: 8 }}>
-                            <p style={{ fontSize: 9, fontWeight: 600, color: accent, marginBottom: 3 }}>
-                                剧情标题
-                            </p>
+                            <p style={{ fontSize: 9, fontWeight: 600, color: accent, marginBottom: 3 }}>{t('auto_89d8e35c')}</p>
                             <p style={{ fontSize: 12, color: '#403847', lineHeight: 1.45, fontWeight: 700 }}>
                                 {action.headline}
                             </p>
@@ -137,8 +137,7 @@ const NarrativeReplayOverlay: React.FC<{
                     {(narrative?.innerThought || action.reasoning) && (
                         <div className="retro-inset" style={{ padding: '6px 8px', marginBottom: 8 }}>
                             <p style={{ fontSize: 9, fontWeight: 600, color: '#b89840', marginBottom: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
-                                <ChatCircleDots size={10} weight="bold" /> 内心独白
-                            </p>
+                                <ChatCircleDots size={10} weight="bold" />{' '}{t('auto_128b27e8')}</p>
                             <p style={{ fontSize: 10, color: '#887750', lineHeight: 1.5, fontStyle: 'italic' }}>
                                 "{narrative?.innerThought || action.reasoning}"
                             </p>
@@ -149,8 +148,7 @@ const NarrativeReplayOverlay: React.FC<{
                     {narrative?.dialogue && (
                         <div className="retro-inset" style={{ padding: '6px 8px', marginBottom: 8 }}>
                             <p style={{ fontSize: 9, fontWeight: 600, color: '#888', marginBottom: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
-                                <BookOpen size={10} weight="bold" /> 场景
-                            </p>
+                                <BookOpen size={10} weight="bold" />{' '}{t('auto_625b392c')}</p>
                             <p style={{ fontSize: 10, color: '#555', lineHeight: 1.5 }}>{narrative.dialogue}</p>
                         </div>
                     )}
@@ -163,8 +161,7 @@ const NarrativeReplayOverlay: React.FC<{
                     {/* Result */}
                     <div className="retro-inset" style={{ padding: '6px 8px' }}>
                         <p style={{ fontSize: 9, fontWeight: 600, color: '#888', marginBottom: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
-                            <Lightning size={10} weight="bold" /> 结果
-                        </p>
+                            <Lightning size={10} weight="bold" />{' '}{t('auto_0a2c91ce')}</p>
                         <p style={{ fontSize: 11, color: '#444', lineHeight: 1.4 }}>{action.immediateResult}</p>
                     </div>
 
@@ -190,7 +187,7 @@ const NarrativeReplayOverlay: React.FC<{
                     <button onClick={onNext}
                         className="retro-btn retro-btn-primary w-full flex items-center justify-center gap-1"
                         style={{ padding: '7px 12px', background: `linear-gradient(180deg, ${accent}cc, ${accent})`, borderColor: accent }}>
-                        {isLast ? <><WarningCircle size={12} weight="bold" /> 回到游戏</> : '下一条 →'}
+                        {isLast ? <><WarningCircle size={12} weight="bold" />{' '}{t('auto_9de19bd3')}</> : t('auto_b5d454a9')}
                     </button>
                 </div>
             </div>

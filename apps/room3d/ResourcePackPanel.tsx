@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {useLocalBackHandler} from '../../hooks/useLocalBackHandler';
 import {downloadResourcePack,pauseResourcePack,resourcePacks,resourcePackStatus,subscribeResourcePacks,packImageURL,isPackResource,resourcePackTransfers,subscribePackTransfers,type ResourcePack} from './resourcePacks';
 import './resourcePacks.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const statusReads=new Map<string,Promise<boolean>>();
 function installedStatus(id:string){
@@ -15,6 +16,7 @@ export function useResourcePackInstalled(id:string){
 }
 
 function DownloadDialog({pack,update,onClose}:{pack:ResourcePack;update:boolean;onClose:(use:boolean)=>void}){
+  const { t } = useLanguage();
  const dialog=useRef<HTMLDialogElement>(null),alive=useRef(true);
  const [progress,setProgress]=useState(resourcePackTransfers),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const downloading=progress[pack.id]!==undefined;
@@ -24,16 +26,16 @@ function DownloadDialog({pack,update,onClose}:{pack:ResourcePack;update:boolean;
  const confirm=async()=>{
   setBusy(true);setError('');
   try{await downloadResourcePack(pack);if(alive.current)onClose(true);}
-  catch(e){if(alive.current)setError(e instanceof DOMException&&e.name==='QuotaExceededError'?'本机空间不足，已下载的部分会保留。':e instanceof DOMException&&e.name==='AbortError'?'已暂停，点击确定继续下载。':e instanceof Error?e.message:'下载失败，点击确定继续下载。');}
+  catch(e){if(alive.current)setError(e instanceof DOMException&&e.name==='QuotaExceededError'?t('auto_6fea541a'):e instanceof DOMException&&e.name==='AbortError'?t('auto_55944bff'):e instanceof Error?e.message:t('auto_ff4d7244'));}
   finally{if(alive.current)setBusy(false);}
  };
- return <dialog ref={dialog} className="home-resource-dialog" aria-label="下载万圣节资源包" onCancel={event=>{event.preventDefault();cancel();}}>
-  <h2>{update?'是否更新万圣节资源包？':'是否下载万圣节资源包？'}</h2>
+ return <dialog ref={dialog} className="home-resource-dialog" aria-label={t('auto_ca945f0d')} onCancel={event=>{event.preventDefault();cancel();}}>
+  <h2>{update?t('auto_8a31dae9'):t('auto_49d1ec45')}</h2>
   <p>{pack.name} · {(pack.bytes/1_000_000).toFixed(2)} MB</p>
-  <p>下载后即可使用，刷新后无需重新下载。</p>
-  {downloading&&<><progress aria-label="下载进度" value={progress[pack.id]} max={pack.bytes}/><p role="status">正在下载 {Math.floor(progress[pack.id]/pack.bytes*100)}%</p></>}
+  <p>{t('auto_b54ecb72')}</p>
+  {downloading&&<><progress aria-label={t('auto_f3cd4cf4')} value={progress[pack.id]} max={pack.bytes}/><p role="status">正在下载 {Math.floor(progress[pack.id]/pack.bytes*100)}%</p></>}
   {error&&<p role="alert">{error}</p>}
-  <div className="home-resource-actions"><button onClick={cancel}>{downloading?'取消下载':update?'稍后':'取消'}</button><button disabled={busy} onClick={()=>void confirm()}>{busy?'下载中…':'确定'}</button></div>
+  <div className="home-resource-actions"><button onClick={cancel}>{downloading?t('auto_7115f2e2'):update?t('auto_479fcc1c'):t('cancel')}</button><button disabled={busy} onClick={()=>void confirm()}>{busy?t('auto_65188d08'):t('auto_f526c899')}</button></div>
  </dialog>;
 }
 

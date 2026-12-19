@@ -5,6 +5,7 @@ import type { DatabaseRescueResult } from '../utils/databaseRescueExport';
 import type { RescueExportOptions } from '../utils/userSpaceBackup';
 import { useLocalBackHandler } from '../hooks/useLocalBackHandler';
 import Modal from './os/Modal';
+import { useLanguage } from '../context/LanguageContext';
 
 // 只有数据库故障页使用默认的全空间抢救。设置页沿用这一次本地导出的范围和密钥选择。
 interface RescueProps {
@@ -12,6 +13,7 @@ interface RescueProps {
 }
 
 export default function DatabaseRescue({ settings }: RescueProps) {
+  const { t } = useLanguage();
   const [rescuing, setRescuing] = useState(false);
   const [rescueProgress, setRescueProgress] = useState('');
   const [rescueResult, setRescueResult] = useState<DatabaseRescueResult | null>(null);
@@ -81,12 +83,12 @@ export default function DatabaseRescue({ settings }: RescueProps) {
   const action = rescueResult ? (
     <button type="button" onClick={handleSaveRescueFile} disabled={busy}
       className={primaryButton ?? 'database-guard-primary'}>
-      {savingFile ? '正在调起保存…' : '保存抢救备份 (.zip)'}
+      {savingFile ? t('auto_36e394a7') : t('auto_736efae4')}
     </button>
   ) : (
     <button type="button" onClick={handleStartRescue} disabled={busy}
       className={primaryButton}>
-      {rescuing ? '正在抢救打包…' : '生成抢救备份包'}
+      {rescuing ? t('auto_ff30305e') : t('auto_2f3f941a')}
     </button>
   );
   const status = <>
@@ -98,32 +100,32 @@ export default function DatabaseRescue({ settings }: RescueProps) {
 
   if (settings) {
     const { scope, includeApiKeys } = settings.options;
-    return <Modal isOpen title={rescueResult || rescuing ? '本地抢救备份' : '部分本地数据读取失败'} onClose={close} footer={
+    return <Modal isOpen title={rescueResult || rescuing ? t('auto_1346f97f') : t('auto_d6d9eb1e')} onClose={close} footer={
       <div className="flex gap-2 w-full text-sm">
         <button type="button" className="rounded-xl bg-slate-100 text-slate-600 px-4 py-3 font-bold disabled:opacity-50"
-          onClick={close} disabled={busy}>关闭</button>
+          onClick={close} disabled={busy}>{t('auto_6c14bd7f')}</button>
         {action}
       </div>
     }>
       <div className="space-y-3 text-sm leading-relaxed text-slate-700 break-words">
         {!rescueResult && !rescuing && <p>本次备份未完成。{IS_IOS_PACKAGE
-          ? '请彻底关闭 App 后重新打开再试。'
-          : '请关闭本站的其他标签页和桌面入口，重新打开后再试。'}保留旧备份，先别清除数据或卸载。</p>}
+          ? t('auto_24eceffb')
+          : t('auto_c13388ac')}保留旧备份，先别清除数据或卸载。</p>}
         {status}
-        <p>抢救包会整合<strong>{scope === 'all' ? '所有用户' : '当前用户'}</strong>可读取的聊天、角色、设置和媒体。读不到的记录可能被跳过，请查看包内报告，先迁入独立用户核对，避免覆盖原存档。</p>
+        <p>{t('auto_ed82ae6c')}<strong>{scope === 'all' ? t('auto_bdc43e3e') : t('auto_16ce12de')}</strong>{t('auto_571a695e')}</p>
         <p className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed">
-          {includeApiKeys ? '含明文 API 密钥' : '不含 API 密钥'}，不含主动消息 2.0 的后端连接。<strong>文件含私人数据，请勿发给他人。</strong>
+          {includeApiKeys ? t('auto_f362e110') : t('auto_0f503fcb')}，不含主动消息 2.0 的后端连接。<strong>{t('auto_a3f9ce61')}</strong>
         </p>
       </div>
     </Modal>;
   }
 
   return <div className="database-guard-rescue" aria-labelledby="database-guard-rescue-title">
-    <h2 id="database-guard-rescue-title">紧急抢救导出备份</h2>
-    <p>逐条扫描本机所有用户的聊天、角色、记忆与素材，跳过仍无法读取的记录，不修改原存档。文件含明文 API 密钥，请勿发给他人。</p>
+    <h2 id="database-guard-rescue-title">{t('auto_ab0638e2')}</h2>
+    <p>{t('auto_3652c827')}</p>
     <div className="database-guard-rescue-actions">
       {action}
-      {rescueResult && <button type="button" onClick={handleStartRescue} disabled={busy}>重新生成</button>}
+      {rescueResult && <button type="button" onClick={handleStartRescue} disabled={busy}>{t('auto_2e190570')}</button>}
     </div>
     {status}
   </div>;

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { companionSubtitles, type CompanionSubtitleClock } from '../../utils/companion/subtitles';
 import type { CompanionLine } from '../../utils/companion/session';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   line: CompanionLine;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function CompanionSubtitles({ line, original, translation, clock, visible, repeatSample }: Props) {
+  const { t } = useLanguage();
   const pages = useMemo(() => companionSubtitles(original, translation), [original, translation]);
   const audiblePage = useSyncExternalStore(clock.subscribe, () => clock.page(line.id, pages));
   const [readingPage, setReadingPage] = useState(0);
@@ -39,7 +41,7 @@ export function CompanionSubtitles({ line, original, translation, clock, visible
   }, [visible, page, line.status, audio, finished, index, pages.length, repeatSample]);
 
   if (!visible || finished || !page || line.status === 'interrupted' || (line.status === 'speaking' && !audio)) return null;
-  return <section className="companion-caption" aria-label="当前台词" data-role={line.role}>
+  return <section className="companion-caption" aria-label={t('auto_96ad1e67')} data-role={line.role}>
     <p>{page.text}</p>
     {page.translation && <p className="companion-subtitle" lang={line.language}>{page.translation}</p>}
   </section>;

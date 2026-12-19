@@ -2,8 +2,10 @@ import React from 'react';
 import TokenImg from '../os/TokenImg';
 import { isBlobRef } from '../../utils/blobRef';
 import type { StickerCard } from '../../utils/desktopPet/stickerCard';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function StickerDeliveryCard({ card }: { card: StickerCard }) {
+  const { t } = useLanguage();
     const received = !!card.received;
     const missing = card.items.some(item => !isBlobRef(item.url));
     const images = card.items.filter(item => isBlobRef(item.url)).slice(0, 3);
@@ -18,9 +20,9 @@ export default function StickerDeliveryCard({ card }: { card: StickerCard }) {
                 <path d="M2 4L12 12L22 4Q21 3 19 3H5Q3 3 2 4" fill="#c9c6e7"/>
                 <path d="M12 6Q12.9 10 16.8 11Q12.8 12 12 16Q11.2 12 7.2 11Q11.1 10 12 6" fill="#fff2bd"/>
             </svg>
-            <strong style={{ letterSpacing: 1, whiteSpace: 'nowrap' }}>专属表情</strong>
+            <strong style={{ letterSpacing: 1, whiteSpace: 'nowrap' }}>{t('auto_c804a731')}</strong>
             <span style={{ marginLeft: 'auto', color: received ? '#387263' : '#935629', fontSize: 12, fontWeight: 600 }}>
-                {received ? '已签收' : '待签收'}
+                {received ? t('auto_d151b94d') : t('auto_3739afbc')}
             </span>
         </header>
         <div style={{ minHeight: 80, margin: '0 9px', padding: '5px 3px 7px', borderRadius: 11,
@@ -28,7 +30,7 @@ export default function StickerDeliveryCard({ card }: { card: StickerCard }) {
             display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             {images.map(item => <TokenImg key={item.hash} value={item.url} alt={item.label} draggable={false}
                 style={{ width: images.length > 2 ? '33.33%' : 80, maxWidth: 80, aspectRatio: '1', objectFit: 'contain' }} />)}
-            {!images.length && <span style={{ fontSize: 12 }}>恢复媒体备份后可查看</span>}
+            {!images.length && <span style={{ fontSize: 12 }}>{t('auto_2a538238')}</span>}
         </div>
         <footer style={{ display: 'flex', alignItems: 'baseline', gap: 6, fontSize: 12, padding: '10px 13px 12px' }}>
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -39,6 +41,6 @@ export default function StickerDeliveryCard({ card }: { card: StickerCard }) {
             </span>
         </footer>
         {!received && <div style={{ margin: '0 13px', padding: '8px 0 10px', borderTop: '1px dashed #ded5c7',
-            color: '#756b80', fontSize: 11 }}>{missing ? '待恢复媒体备份' : '下次回复时收下'}</div>}
+            color: '#756b80', fontSize: 11 }}>{missing ? t('auto_91866580') : t('auto_474477c1')}</div>}
     </article>;
 }

@@ -10,6 +10,7 @@ import { trackEvent } from '../../../utils/analytics';
 import type { DailySchedule } from '../../../types';
 import { useLauncherLook, type LauncherWidgetProps } from '../widgetTypes';
 import { LauncherOverlayContext } from './overlayHost';
+import { useLanguage } from '../../../context/LanguageContext';
 
 /**
  * 今日日程卡，点开是全屏日程面板，面板里可以临时切换看别的角色。
@@ -17,6 +18,7 @@ import { LauncherOverlayContext } from './overlayHost';
  * 指定了角色的卡，关掉面板就回到指定的角色；没指定的卡，面板里切到的角色一直保留到桌面重新挂载。
  */
 export const ScheduleWidget = ({ config, editing }: LauncherWidgetProps) => {
+  const { t } = useLanguage();
     const { characters, activeCharacterId, isDataLoaded } = useOS();
     const { contentColor, acnh, paper, board } = useLauncherLook();
     const overlayHost = useContext(LauncherOverlayContext);
@@ -58,7 +60,7 @@ export const ScheduleWidget = ({ config, editing }: LauncherWidgetProps) => {
                 />
             ) : editing ? (
                 // 没有角色时不渲染内容，格子照样占着；整理模式下给个虚线占位好让人能拖
-                <div className="launcher-widget-placeholder" style={{ color: contentColor }}>日程</div>
+                <div className="launcher-widget-placeholder" style={{ color: contentColor }}>{t('auto_1c16b9d2')}</div>
             ) : null}
             {overlayHost && createPortal(
                 <ScheduleFullscreenViewer

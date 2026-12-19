@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 function Star({x, y, r=4}:{x:number;y:number;r?:number}){
     return <path transform={`translate(${x} ${y}) scale(${r/8})`}
@@ -27,11 +28,12 @@ function Canopy(){
 }
 
 export function JournalHeading(){
+  const { t } = useLanguage();
     return <div className="diary-heading">
         <svg viewBox="0 0 390 91" preserveAspectRatio="none" aria-hidden="true">
             <Canopy/><g transform="translate(390) scale(-1 1)"><Canopy/></g>
         </svg>
-        <h2>手记</h2>
+        <h2>{t('auto_531f2dbf')}</h2>
     </div>;
 }
 

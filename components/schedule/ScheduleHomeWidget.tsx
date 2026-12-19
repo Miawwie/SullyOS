@@ -8,6 +8,7 @@ import ScheduleAppearanceButton, { ScheduleCustomCssStyle } from './ScheduleAppe
 import TokenImg from '../os/TokenImg';
 import { useBlobRefUrl } from '../../utils/blobRef';
 import { resolveReducedGlassCardStyle, useReducedBlur } from '../../utils/blurPolicy';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ScheduleSquareWidgetProps {
     schedule: DailySchedule | null;
@@ -22,6 +23,7 @@ export const ScheduleSquareWidget: React.FC<ScheduleSquareWidgetProps> = ({
     contentColor: inheritedContentColor = '#ffffff',
     onOpen,
 }) => {
+  const { t } = useLanguage();
     const { theme } = useOS();
     const currentIdx = schedule ? getCurrentScheduleSlotIndex(schedule.slots, character) : -1;
     const currentSlot = currentIdx >= 0 ? schedule!.slots[currentIdx] : null;
@@ -127,7 +129,7 @@ export const ScheduleSquareWidget: React.FC<ScheduleSquareWidgetProps> = ({
                         <span className="text-xl shrink-0 drop-shadow-md">{currentSlot.emoji}</span>
                     )}
                     <span className="sully-schedule-activity text-[13px] font-bold truncate drop-shadow-md leading-tight">
-                        {currentSlot?.activity || (schedule ? '休息中' : '未生成')}
+                        {currentSlot?.activity || (schedule ? t('auto_50630459') : t('auto_3c04f9eb'))}
                     </span>
                 </div>
                 {nextSlot ? (
@@ -177,6 +179,7 @@ export const ScheduleHomeWidget: React.FC<ScheduleHomeWidgetProps> = ({
     acnh = false,
     paper = false,
 }) => {
+  const { t } = useLanguage();
     const { theme } = useOS();
     // 头像光晕是 CSS 背景，拿不到 <img> 的自动解析，这里在组件顶层先把令牌解开
     const avatarUrl = useBlobRefUrl(character?.avatar);
@@ -236,7 +239,7 @@ export const ScheduleHomeWidget: React.FC<ScheduleHomeWidgetProps> = ({
                 </div>
                 <div className="flex flex-col justify-center h-full p-4 gap-3">
                     <div className="sully-schedule-header flex items-center gap-2 pr-8">
-                        <span className="text-[12px] font-extrabold" style={{ color: '#725d42' }}>🍃 今日日程</span>
+                        <span className="text-[12px] font-extrabold" style={{ color: '#725d42' }}>{t('auto_d16f06a0')}</span>
                         <div className="h-[2px] flex-1 rounded-full" style={{ background: '#e8e2d6' }} />
                         <span className="text-[11px] font-bold" style={{ color: '#9f927d' }}>{timeLabel}</span>
                     </div>
@@ -251,7 +254,7 @@ export const ScheduleHomeWidget: React.FC<ScheduleHomeWidgetProps> = ({
                             <div className="flex items-center gap-1.5 mb-1">
                                 <span className="text-[9px] font-extrabold tracking-wide px-2 py-0.5 rounded-full"
                                     style={{ background: currentSlot ? '#dff0c8' : '#efe7d4', color: currentSlot ? '#5a9e1e' : '#9f927d' }}>
-                                    {currentSlot ? '现在' : '休息'}
+                                    {currentSlot ? t('auto_a511e844') : t('auto_da11d576')}
                                 </span>
                                 <span className="sully-schedule-time text-[10px] font-bold" style={{ color: '#9f927d' }}>{currentSlot ? currentSlot.startTime : timeLabel}</span>
                                 <span className="text-[9px] ml-auto shrink-0 truncate max-w-[40%] font-bold" style={{ color: '#b3a88e' }}>{character?.name || '—'}</span>
@@ -259,7 +262,7 @@ export const ScheduleHomeWidget: React.FC<ScheduleHomeWidgetProps> = ({
                             <div className="flex items-center gap-1.5 min-w-0">
                                 {currentSlot?.emoji && <span className="text-base shrink-0">{currentSlot.emoji}</span>}
                                 <span className="sully-schedule-activity text-[15px] font-bold truncate leading-tight" style={{ color: '#725d42' }}>
-                                    {currentSlot?.activity || (schedule ? '休息中 · 暂无安排' : '尚未生成日程')}
+                                    {currentSlot?.activity || (schedule ? t('auto_08529945') : t('auto_295e7e9b'))}
                                 </span>
                             </div>
                             {upcoming.map((slot, i) => (
@@ -356,7 +359,7 @@ export const ScheduleHomeWidget: React.FC<ScheduleHomeWidgetProps> = ({
             <div className="relative flex flex-col justify-center h-full p-4 gap-3">
                 {/* Header row: label + character name + time */}
                 <div className="sully-schedule-header flex items-center gap-2 pr-8 text-[9px] tracking-[0.22em] uppercase opacity-60">
-                    <span className="font-bold">{originalBoard?'今日日程':'Daily Schedule'}</span>
+                    <span className="font-bold">{originalBoard?t('auto_ffe5508d'):'Daily Schedule'}</span>
                     <div className="h-px flex-1" style={{ background: contentColor, opacity: 0.25 }}></div>
                     <span className="sully-schedule-time font-mono tracking-wider opacity-80">{timeLabel}</span>
                 </div>
@@ -409,7 +412,7 @@ export const ScheduleHomeWidget: React.FC<ScheduleHomeWidgetProps> = ({
                                 <span className={`text-lg shrink-0 ${effectivePaper ? '' : 'drop-shadow-md'}`}>{currentSlot.emoji}</span>
                             )}
                             <span className={`sully-schedule-activity text-[15px] font-bold truncate leading-tight ${effectivePaper ? '' : 'drop-shadow-md'}`}>
-                                {currentSlot?.activity || (schedule ? '休息中 · 暂无安排' : '尚未生成日程')}
+                                {currentSlot?.activity || (schedule ? t('auto_08529945') : t('auto_295e7e9b'))}
                             </span>
                         </div>
                         {/* 接下来两项优先；后面没有安排了才显示当前这项的说明 */}
@@ -494,6 +497,7 @@ export const ScheduleFullscreenViewer: React.FC<ScheduleFullscreenViewerProps> =
     schedule,
     activeCharacter,
 }) => {
+  const { t } = useLanguage();
     const contentColor = VIEWER_TEXT_COLOR;
     // Lock scroll of background
     useEffect(() => {
@@ -612,9 +616,7 @@ export const ScheduleFullscreenViewer: React.FC<ScheduleFullscreenViewerProps> =
                     contentColor={contentColor}
                     compact={true}
                 />
-                <div className="text-[10px] text-center opacity-40 mt-4 tracking-widest">
-                    TAP OUTSIDE TO CLOSE · 点空白处关闭
-                </div>
+                <div className="text-[10px] text-center opacity-40 mt-4 tracking-widest">{t('auto_363de347')}</div>
             </div>
         </div>
     );

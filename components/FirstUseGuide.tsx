@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useOS } from '../context/OSContext';
 import { AppID } from '../types';
 import { GUIDE_SULLY_ID, hasGuideApi, hasGuideSecondaryApi, setGuideStep, setVectorGuideSkipped, useFirstUseGuideStep, useGuideUseMainApi, useVectorGuideSkipped } from '../utils/firstUseGuide';
+import { useLanguage } from '../context/LanguageContext';
 
 const titles = ['为了您的使用体验，请先配置 API 和向量记忆！', '配置向量记忆', '开启 Sully 的全自动记忆', '从神经链接进入聊天', '认识生成按钮', '试着从桌面回到聊天', '记忆会自动整理'];
 const descriptions = [
@@ -17,6 +18,7 @@ const descriptions = [
 ];
 
 export default function FirstUseGuide({ blocked = false }: { blocked?: boolean }) {
+  const { t } = useLanguage();
     const storedStep = useFirstUseGuideStep();
     // 首启弹窗（免责、统计告知、导入恢复）开着时整段引导按未开始处理：不跳页、不圈目标、不出提示气泡，
     // 否则气泡挂在 document.body 上会压到弹窗正文；弹窗都关掉后再从记录的步骤开始。
@@ -138,38 +140,33 @@ export default function FirstUseGuide({ blocked = false }: { blocked?: boolean }
     }, [step, activeApp, secondaryReady, sully?.memoryPalaceEnabled, sully?.autoArchiveEnabled, collapsed]);
     if (step === null) return null;
     const ready = step === 0 ? hasGuideApi(apiConfig) : step === 1 ? hasGuideApi(memoryPalaceConfig.embedding) && secondaryReady : step === 2 ? !!(sully?.memoryPalaceEnabled && sully.autoArchiveEnabled) : step === 4 ? activeApp === AppID.Chat && targetReady : step !== 3 && step !== 5;
-    return <aside aria-label="首次使用引导" className="relative z-[70] shrink-0 bg-white border-b border-slate-200 px-4 py-3 text-slate-700" style={{ maxHeight: '40%', overflowY: 'auto', paddingTop: 'max(12px, var(--safe-top, 0px))' }}>
-        <style>{`
-            /* 框画在目标自己的边界里面：目标常紧贴着正文（如行内按钮），往外扩会压住旁边的字；呼吸只变颜色深浅，不改位置 */
-            .first-use-highlight { outline-style: solid !important; outline-width: 2px !important; outline-color: hsl(var(--primary-hue), var(--primary-sat), var(--primary-lightness)); outline-offset: -2px !important; border-radius: 12px; animation: first-use-beacon 1.8s ease-in-out infinite !important; }
-            @keyframes first-use-beacon { 50% { outline-color: hsla(var(--primary-hue), var(--primary-sat), var(--primary-lightness), 0.35); } }
-            @media (prefers-reduced-motion: reduce) { .first-use-highlight { animation: none !important; } }
-        `}</style>
+    return <aside aria-label={t('auto_e9772251')} className="relative z-[70] shrink-0 bg-white border-b border-slate-200 px-4 py-3 text-slate-700" style={{ maxHeight: '40%', overflowY: 'auto', paddingTop: 'max(12px, var(--safe-top, 0px))' }}>
+        <style>{t('auto_7f377caa')}</style>
         {/* 这一步已经完成时收起气泡，不让它留在原处 */}
         {targetHint && !targetHint.inline && !ready && createPortal(<div aria-hidden="true" style={{ position: 'fixed', zIndex: 10000, pointerEvents: 'none', left: targetHint.left, top: targetHint.top, transform: 'translateX(-50%)', maxWidth: 208, padding: '7px 12px', borderRadius: 12, background: 'hsl(var(--primary-hue), var(--primary-sat), var(--primary-lightness))', color: 'white', fontSize: 12, fontWeight: 700, textAlign: 'center', boxShadow: '0 4px 16px #0f172a33' }}>
             {targetHint.below ? '↑ ' : '↓ '}{targetHint.text}
         </div>, document.body)}
         <div className="flex items-center justify-between gap-3">
-            <strong className="text-sm">{skippedVector && step > 2 ? step : step + 1}/{skippedVector ? 6 : 7} · {step === 6 && skippedVector ? '以后在这里聊天，记忆稍后配置' : titles[step]}</strong>
-            <button className="text-xs shrink-0 text-primary" onClick={() => setCollapsed(!collapsed)} aria-expanded={!collapsed}>{collapsed ? '展开引导' : '收起'}</button>
+            <strong className="text-sm">{skippedVector && step > 2 ? step : step + 1}/{skippedVector ? 6 : 7} · {step === 6 && skippedVector ? t('auto_d54abd63') : titles[step]}</strong>
+            <button className="text-xs shrink-0 text-primary" onClick={() => setCollapsed(!collapsed)} aria-expanded={!collapsed}>{collapsed ? t('auto_6d3fe999') : t('auto_5d581564')}</button>
         </div>
         <div className="flex justify-end mt-2">
-            <button type="button" onClick={() => { setGuideStep('done'); openApp(AppID.Launcher); }} className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">直接跳过引导</button>
+            <button type="button" onClick={() => { setGuideStep('done'); openApp(AppID.Launcher); }} className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">{t('auto_2b20f819')}</button>
         </div>
         {!collapsed && <>
             {targetHint?.inline && !ready && <p className="text-xs font-bold text-primary mt-2">→ {targetHint.text}</p>}
-            <p className="text-xs leading-relaxed mt-2">{step === 6 && skippedVector ? '你已跳过向量记忆，本次引导没有为你开启全自动记忆。以后可以在这里和 Sully 聊天，点「完成引导」回到桌面；之后到「记忆宫殿」配置 Embedding API，再开启 Sully 的记忆宫殿和全自动记忆。查看和更改角色记忆可到「神经链接」。' : descriptions[step]}</p>
+            <p className="text-xs leading-relaxed mt-2">{step === 6 && skippedVector ? t('auto_77908517') : descriptions[step]}</p>
             {step === 1 && <>
-                <p className="text-xs leading-relaxed mt-2 text-amber-800">全自动记忆需要副 API 整理文字、Embedding API 检索记忆，两者缺一不可。副 API 可选择「我想暂时只用主 API」；向量记忆可暂时跳过。硅基流动需要先在<a className="underline" href="https://cloud.siliconflow.cn" target="_blank" rel="noreferrer">网页版完成实名认证</a>才能使用。</p>
+                <p className="text-xs leading-relaxed mt-2 text-amber-800">{t('auto_7ffe57ab')}<a className="underline" href="https://cloud.siliconflow.cn" target="_blank" rel="noreferrer">{t('auto_ce4152d8')}</a>{t('auto_fee2e5b4')}</p>
             </>}
             {step === 6 && <div className="mt-3 space-y-3">{MEMORY_GUIDE_SECTIONS.map(([title, text]) => <section key={title}><strong className="text-xs">{title}</strong><p className="mt-1 text-xs leading-relaxed">{text}</p></section>)}</div>}
-            {step === 6 && <p className="text-xs leading-relaxed mt-2">聊天「＋」→ 设置里的「一键存进记忆宫殿」等是进阶手动工具。全自动用户大部分时候不需要操作，只有明确知道用途和影响时才使用。</p>}
+            {step === 6 && <p className="text-xs leading-relaxed mt-2">{t('auto_56719d71')}</p>}
             <div className="flex items-center gap-3 mt-3 text-xs">
-                {step > 0 && <button onClick={() => setGuideStep(step === 3 && skippedVector ? 1 : step - 1)}>上一步</button>}
-                <button onClick={() => navigate(step)} className="text-primary">回到本步页面</button>
-                <button disabled={!ready} onClick={() => { if (step === 1) setVectorGuideSkipped(false); if (step === 6) { setGuideStep('done'); openApp(AppID.Launcher); } else setGuideStep(step + 1); }} className="ml-auto rounded-xl px-4 py-2 bg-primary text-white disabled:opacity-40">{step === 6 ? '完成引导' : step === 4 ? '知道了，回桌面' : '下一步'}</button>
+                {step > 0 && <button onClick={() => setGuideStep(step === 3 && skippedVector ? 1 : step - 1)}>{t('auto_75ef1241')}</button>}
+                <button onClick={() => navigate(step)} className="text-primary">{t('auto_7cea82af')}</button>
+                <button disabled={!ready} onClick={() => { if (step === 1) setVectorGuideSkipped(false); if (step === 6) { setGuideStep('done'); openApp(AppID.Launcher); } else setGuideStep(step + 1); }} className="ml-auto rounded-xl px-4 py-2 bg-primary text-white disabled:opacity-40">{step === 6 ? t('auto_eacf6801') : step === 4 ? t('auto_7581a189') : t('auto_ea0ef2ae')}</button>
             </div>
-            {!ready && <p className="mt-2 text-[11px] text-slate-500">{step <= 1 ? '请填写并保存完整配置后继续（保存不代表已验证连通性）。' : step === 2 ? '请开启 Sully 的两个记忆开关后继续。' : step === 4 ? '等待聊天页面显示生成按钮；离开后可点「回到本步页面」。' : '按上面的说明点击页面入口，即可继续引导。'}</p>}
+            {!ready && <p className="mt-2 text-[11px] text-slate-500">{step <= 1 ? t('auto_f76e7294') : step === 2 ? t('auto_8ef75005') : step === 4 ? t('auto_729a3f11') : t('auto_6b7d4959')}</p>}
         </>}
     </aside>;
 }

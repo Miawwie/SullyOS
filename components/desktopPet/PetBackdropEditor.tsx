@@ -1,6 +1,7 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {CaretLeft, ImageSquare} from '@phosphor-icons/react';
 import './petBackdropEditor.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     initial: string | null;
@@ -63,6 +64,7 @@ async function exportCrop(photo: HTMLImageElement, crop: Crop): Promise<string> 
 }
 
 export default function PetBackdropEditor({initial, save, close}: Props) {
+  const { t } = useLanguage();
     const input = useRef<HTMLInputElement>(null);
     const preview = useRef<HTMLCanvasElement>(null);
     const drag = useRef<{id: number; x: number; y: number; start: Crop; unit: number} | null>(null);
@@ -89,7 +91,7 @@ export default function PetBackdropEditor({initial, save, close}: Props) {
         img.onerror = () => {
             if (!active) return;
             setLoading(false);
-            setError('图片无法打开，请换一张 JPG 或 PNG。');
+            setError(t('auto_d196e6a5'));
         };
         img.src = url;
         return () => {
@@ -113,7 +115,7 @@ export default function PetBackdropEditor({initial, save, close}: Props) {
             await save(data);
             close();
         } catch {
-            setError('背景保存失败，请重试。');
+            setError(t('auto_cf66ed0b'));
         } finally {
             setSaving(false);
         }
@@ -122,10 +124,10 @@ export default function PetBackdropEditor({initial, save, close}: Props) {
     return (
         <div className="pet-tide-editor" data-pet-private>
             <header>
-                <button type="button" aria-label="返回更多" disabled={saving} onClick={close}>
+                <button type="button" aria-label={t('auto_3df078ca')} disabled={saving} onClick={close}>
                     <CaretLeft size={22} weight="bold"/>
                 </button>
-                <h2>更换背景</h2>
+                <h2>{t('auto_936c644b')}</h2>
             </header>
             <input hidden type="file" ref={input} accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"
                 onChange={event => {
@@ -133,14 +135,14 @@ export default function PetBackdropEditor({initial, save, close}: Props) {
                     event.target.value = '';
                     if (!next) return;
                     if (next.type === 'image/svg+xml' || /\.svgz?$/i.test(next.name)) {
-                        setError('请选择 JPG、PNG 或其他照片格式。');
+                        setError(t('auto_5bc9b376'));
                         return;
                     }
                     setFile(next);
                 }}/>
             {photo ? (
                 <canvas ref={preview} width={WIDTH} height={HEIGHT} tabIndex={0}
-                    aria-label="背景预览，拖动或用方向键调整位置"
+                    aria-label={t('auto_1cd84c0d')}
                     onPointerDown={event => {
                         if (!event.isPrimary || event.button !== 0 || saving || loading) return;
                         const node = event.currentTarget;
@@ -169,13 +171,12 @@ export default function PetBackdropEditor({initial, save, close}: Props) {
             ) : (
                 <button className="pte-empty" type="button" disabled={loading || saving} onClick={() => input.current?.click()}>
                     <ImageSquare size={38} weight="duotone"/>
-                    {loading ? '读取中…' : '添加背景图'}
+                    {loading ? t('auto_f950213a') : t('auto_0a6f4b4e')}
                 </button>
             )}
             {photo && <>
-                <p>{loading ? '读取中…' : '拖动图片调整位置'}</p>
-                <label>缩放
-                    <input type="range" aria-label="缩放背景" min="100" max="350" value={crop.zoom}
+                <p>{loading ? t('auto_f950213a') : t('auto_a03e2d65')}</p>
+                <label>{t('auto_12e2ed4d')}<input type="range" aria-label={t('auto_7729ad06')} min="100" max="350" value={crop.zoom}
                         disabled={saving || loading} onChange={event => {
                             const zoom = Number(event.target.value);
                             setCrop(prev => constrain(photo, {zoom, x: prev.x * zoom / prev.zoom, y: prev.y * zoom / prev.zoom}));
@@ -184,12 +185,12 @@ export default function PetBackdropEditor({initial, save, close}: Props) {
                 </label>
             </>}
             <div className="pte-actions">
-                <button type="button" disabled={loading || saving} onClick={() => input.current?.click()}>选择图片</button>
-                <button type="button" disabled={loading || saving || (!initial && !photo)} onClick={() => void commit(true)}>恢复默认</button>
+                <button type="button" disabled={loading || saving} onClick={() => input.current?.click()}>{t('auto_18104edf')}</button>
+                <button type="button" disabled={loading || saving || (!initial && !photo)} onClick={() => void commit(true)}>{t('auto_a191935b')}</button>
             </div>
             {error && <p role="alert">{error}</p>}
             <button type="button" className="pte-apply" disabled={saving || loading || !photo} onClick={() => void commit(false)}>
-                {saving ? '保存中…' : '确认使用'}
+                {saving ? t('auto_6644f061') : t('auto_19b6a1bf')}
             </button>
         </div>
     );

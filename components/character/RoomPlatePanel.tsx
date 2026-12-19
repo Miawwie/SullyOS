@@ -9,6 +9,7 @@ import type { PlateEntry, PlateRoom, RoomPlate } from '../../utils/memoryPalace/
 import { PLATE_ROOMS, PLATE_TITLES, PLATE_ENTRY_CAPS, PLATE_ENTRY_HARD_MAX_CHARS } from '../../utils/memoryPalace/types';
 import { ROOM_PLATES_UPDATED_EVENT, RoomPlateDB, mutatePlate } from '../../utils/memoryPalace/db';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * 房间门牌面板（神经链接 · 底色认知）— 淡紫梦境皮肤
@@ -70,6 +71,7 @@ interface RoomPlatePanelProps {
 }
 
 const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const [plates, setPlates] = useState<Map<PlateRoom, RoomPlate>>(new Map());
     const [loading, setLoading] = useState(true);
@@ -152,7 +154,7 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
                 if (saved) setPlates(prev => new Map(prev).set(saved.room, saved));
             } catch (e) {
                 console.warn('[RoomPlatePanel] 门牌改动没存上', e);
-                setNotice('这次改动没能存进去，再试一次吧。');
+                setNotice(t('auto_5c296857'));
             }
         };
         // 面板自己这条队还留着，但管的是**界面**而不是落库：收起编辑框那一刻要等这次
@@ -168,7 +170,7 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
             title: '删除门牌记录？',
             message: (
                 <div className="space-y-2">
-                    <p>删除后这条常驻认知不会再出现在每轮对话中：</p>
+                    <p>{t('auto_502e9f8f')}</p>
                     <p className="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-2.5 leading-relaxed">{entry.text}</p>
                 </div>
             ),
@@ -208,7 +210,7 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
                 updatedAt: Date.now(),
             };
         }).then(() => {
-            if (vanished) setNotice('刚改的那条在编辑期间已经被整理掉了，这次改写没有落到门牌上。');
+            if (vanished) setNotice(t('auto_2fad38d2'));
         });
     };
 
@@ -230,26 +232,22 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
             <div className="relative overflow-hidden bg-gradient-to-br from-white via-primary/5 to-primary/5 p-5 rounded-3xl border border-primary/15 shadow-[0_10px_35px_-18px_rgba(15,23,42,0.18)]">
                 <Feather size={72} weight="duotone" className="absolute -right-3 -bottom-4 text-primary/15 rotate-12 pointer-events-none" />
                 <div className="text-[10px] text-primary/50 uppercase tracking-[0.25em] font-bold">Resident Knowledge</div>
-                <p className="text-xs text-slate-500 mt-2 leading-relaxed relative z-10">
-                    门牌是角色从相处中自己蒸馏出的常驻认知——事件盒封存、认知消化时自动整理，每轮对话都在场。
-                </p>
-                <p className="text-xs text-primary/65 mt-1.5 relative z-10">蒸馏的条目可以在这里改写或删除。</p>
+                <p className="text-xs text-slate-500 mt-2 leading-relaxed relative z-10">{t('auto_08fe9790')}</p>
+                <p className="text-xs text-primary/65 mt-1.5 relative z-10">{t('auto_2b9b1437')}</p>
             </div>
 
             {notice && (
                 <div className="flex items-start gap-2 bg-amber-50 border border-amber-100 rounded-2xl px-4 py-3">
                     <p className="flex-1 text-xs text-amber-700 leading-relaxed">{notice}</p>
-                    <button onClick={() => setNotice(null)} className="shrink-0 text-[11px] font-bold text-amber-500 px-2 py-0.5">知道了</button>
+                    <button onClick={() => setNotice(null)} className="shrink-0 text-[11px] font-bold text-amber-500 px-2 py-0.5">{t('auto_cb63c62e')}</button>
                 </div>
             )}
 
             {totalEntries === 0 && (
                 <div className="text-center py-12 bg-gradient-to-b from-white to-primary/5 rounded-3xl border border-dashed border-primary/30">
                     <Sparkle size={28} weight="duotone" className="mx-auto text-primary/50 mb-3" />
-                    <p className="text-sm text-slate-400">门牌还是空的</p>
-                    <p className="text-xs text-slate-400 mt-2 max-w-xs mx-auto leading-relaxed">
-                        继续相处：事件盒被压缩/封存、或触发一次认知消化后，角色会自己把沉淀下来的认知写上门牌。
-                    </p>
+                    <p className="text-sm text-slate-400">{t('auto_1f16d7a5')}</p>
+                    <p className="text-xs text-slate-400 mt-2 max-w-xs mx-auto leading-relaxed">{t('auto_a5a1fdf9')}</p>
                 </div>
             )}
 
@@ -278,7 +276,7 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
                             </div>
 
                             {entries.length === 0 ? (
-                                <p className="text-xs text-slate-300 italic mt-3 ml-1">暂无条目</p>
+                                <p className="text-xs text-slate-300 italic mt-3 ml-1">{t('auto_250ed216')}</p>
                             ) : (
                                 <ul className="space-y-2.5 mt-4">
                                     {entries.map((e: PlateEntry) => (
@@ -296,8 +294,8 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
                                                     <div className="flex items-center justify-between mt-2">
                                                         <Feather size={16} weight="duotone" className="text-primary/50 ml-1" />
                                                         <div className="flex gap-2">
-                                                            <button onClick={() => setEditing(null)} className="text-xs font-bold text-slate-400 px-4 py-1.5 rounded-xl bg-primary/5 border border-primary/20">取消</button>
-                                                            <button onClick={commitEdit} className="text-xs font-bold text-white px-5 py-1.5 rounded-xl bg-gradient-to-r from-primary to-primary shadow-md shadow-primary/20">保存</button>
+                                                            <button onClick={() => setEditing(null)} className="text-xs font-bold text-slate-400 px-4 py-1.5 rounded-xl bg-primary/5 border border-primary/20">{t('cancel')}</button>
+                                                            <button onClick={commitEdit} className="text-xs font-bold text-white px-5 py-1.5 rounded-xl bg-gradient-to-r from-primary to-primary shadow-md shadow-primary/20">{t('save')}</button>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -311,12 +309,12 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
                                                         <p
                                                             className="text-sm text-slate-700 leading-relaxed cursor-pointer"
                                                             onClick={() => { setMenuEntryId(null); setEditing({ room, entryId: e.id, draft: e.text }); }}
-                                                            title="点击改写"
+                                                            title={t('auto_bc14335b')}
                                                         >
                                                             {e.text}
                                                         </p>
                                                         <p className="text-[10px] text-primary/45 mt-1">
-                                                            {fmtDate(e.firstLearnedAt)} · 得知{e.sourceCount > 1 ? ` · 印证 ${e.sourceCount} 次` : ''}
+                                                            {fmtDate(e.firstLearnedAt)} · 得知{e.sourceCount > 1 ? t('auto_eb7aeca7').split('{sourceCount}').join(String(e.sourceCount)) : ''}
                                                         </p>
                                                     </div>
                                                     <div className="shrink-0 flex flex-col items-end gap-1.5">
@@ -328,7 +326,7 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
                                                         <button
                                                             onClick={() => setMenuEntryId(menuEntryId === e.id ? null : e.id)}
                                                             className="text-primary/50 hover:text-primary p-0.5"
-                                                            title="更多操作"
+                                                            title={t('auto_77836d3a')}
                                                         >
                                                             <DotsThree size={18} weight="bold" />
                                                         </button>
@@ -342,14 +340,12 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
                                                         onClick={() => { setMenuEntryId(null); setEditing({ room, entryId: e.id, draft: e.text }); }}
                                                         className="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/5 border border-primary/20 rounded-xl px-3 py-1.5"
                                                     >
-                                                        <PencilSimple size={12} weight="bold" /> 改写
-                                                    </button>
+                                                        <PencilSimple size={12} weight="bold" />{' '}{t('auto_3e0b21d3')}</button>
                                                     <button
                                                         onClick={() => void removeEntry(room, e)}
                                                         className="flex items-center gap-1 text-[11px] font-bold text-rose-400 bg-rose-50 border border-rose-100 rounded-xl px-3 py-1.5"
                                                     >
-                                                        <Trash size={12} weight="bold" /> 删除
-                                                    </button>
+                                                        <Trash size={12} weight="bold" />{' '}{t('auto_3755f56f')}</button>
                                                 </div>
                                             )}
                                         </li>

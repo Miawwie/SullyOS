@@ -11,11 +11,13 @@ import { WidgetAppHeader, WidgetCard } from '../WidgetCard';
 import { useApiUsageToday } from '../widgetData/archive';
 import { EMPTY_API_USAGE, formatWidgetTokens } from '../../../utils/launcherWidgetData/archive';
 import { requestSettingsFocus } from '../../../utils/settingsNavigation';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'apiUsage';
 const DIVIDER: React.CSSProperties = { borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' };
 
 const ApiUsageWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const usage = useApiUsageToday(staticPreview);
     const { calls, failures, tokens } = usage || EMPTY_API_USAGE;
@@ -29,11 +31,11 @@ const ApiUsageWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPr
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={open}
             className="flex flex-col p-3.5">
-            <WidgetAppHeader app={AppID.Settings} title="API 用量" />
-            <span className="sully-widget-label block mt-2 text-[10.5px] font-semibold opacity-65">今天调用</span>
+            <WidgetAppHeader app={AppID.Settings} title={t('auto_2818eed7')} />
+            <span className="sully-widget-label block mt-2 text-[10.5px] font-semibold opacity-65">{t('auto_9e871c73')}</span>
             <span className="flex items-baseline gap-1 leading-tight">
                 <span className="sully-widget-value text-[28px] font-bold tabular-nums truncate" style={{ opacity: valueOpacity }}>{calls}</span>
-                <span className="sully-widget-label text-[11px] font-semibold opacity-65">次</span>
+                <span className="sully-widget-label text-[11px] font-semibold opacity-65">{t('auto_5e5b8169')}</span>
             </span>
             <span className="flex-1" />
             {rows.map(([name, value]) => (

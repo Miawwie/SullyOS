@@ -3,6 +3,7 @@ import type { CharacterGroup, CharacterProfile } from '../../types';
 import Modal from '../os/Modal';
 import TokenImg from '../os/TokenImg';
 import { CharacterGroupFilterBar, filterCharactersByGroup, GROUP_FILTER_ALL } from '../character/CharacterGroupFilter';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     isOpen: boolean;
@@ -16,10 +17,11 @@ interface Props {
 
 /** 私聊和群聊共用的「转发聊天记录」选角色弹窗。 */
 export default function ForwardTargetModal({ isOpen, onClose, candidates, characterGroups, selectedCount, onPick }: Props) {
+  const { t } = useLanguage();
     const [groupId, setGroupId] = useState(GROUP_FILTER_ALL);
     const forwardChars = filterCharactersByGroup(candidates, characterGroups, groupId);
     return (
-        <Modal isOpen={isOpen} title="转发聊天记录" onClose={onClose}>
+        <Modal isOpen={isOpen} title={t('auto_a0566dd7')} onClose={onClose}>
             <div className="space-y-2 max-h-64 overflow-y-auto">
                 <p className="text-xs text-slate-400 mb-3">选择要转发给的角色 (已选 {selectedCount} 条消息)</p>
                 <CharacterGroupFilterBar characters={candidates} groups={characterGroups} value={groupId} onChange={setGroupId} className="mb-2 -mx-1 px-1" />
@@ -38,7 +40,7 @@ export default function ForwardTargetModal({ isOpen, onClose, candidates, charac
                     </button>
                 ))}
                 {forwardChars.length === 0 && (
-                    <div className="text-center text-xs text-slate-400 py-8">{candidates.length === 0 ? '没有其他角色可以转发' : '该分组下没有角色'}</div>
+                    <div className="text-center text-xs text-slate-400 py-8">{candidates.length === 0 ? t('auto_6e8a7440') : t('auto_7d5f5e8c')}</div>
                 )}
             </div>
         </Modal>

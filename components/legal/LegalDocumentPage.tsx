@@ -3,6 +3,7 @@ import privacyPolicy from '../../legal/privacy-policy.md?raw';
 import userAgreement from '../../legal/user-agreement.md?raw';
 import { parseLegalMarkdown, type LegalInline } from '../../utils/legalMarkdown';
 import type { LegalDocId } from '../../utils/legalConsent';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const LEGAL_DOC_TITLES: Record<LegalDocId, string> = { privacy: '隐私政策', terms: '用户协议' };
 const SOURCES: Record<LegalDocId, string> = { privacy: privacyPolicy, terms: userAgreement };
@@ -16,13 +17,14 @@ const renderInline = (parts: LegalInline[]) =>
  * 没有 onBack 时（网址直达）不显示返回。
  */
 export const MarkdownDocumentPage: React.FC<{ title: string; source: string; onBack?: () => void }> = ({ title, source, onBack }) => {
+  const { t } = useLanguage();
     const blocks = useMemo(() => parseLegalMarkdown(source), [source]);
     return (
         <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[10000] flex flex-col bg-white text-slate-700 [color-scheme:light]">
             <header className="shrink-0 border-b border-slate-200" style={{ paddingTop: 'var(--safe-top, 0px)' }}>
                 <div className="relative flex h-12 items-center justify-center px-12">
                     {onBack && (
-                        <button type="button" onClick={onBack} aria-label="返回" className="absolute left-2 rounded-full p-2 text-slate-600 active:bg-black/5">
+                        <button type="button" onClick={onBack} aria-label={t('back')} className="absolute left-2 rounded-full p-2 text-slate-600 active:bg-black/5">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="h-6 w-6"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
                         </button>
                     )}

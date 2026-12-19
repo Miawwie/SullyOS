@@ -7,12 +7,14 @@ import { useLastChatMessage } from '../widgetData';
 import { resolveReducedGlassCardStyle, useReducedBlur } from '../../../utils/blurPolicy';
 import { AppID } from '../../../types';
 import { useLauncherLook, type LauncherWidgetProps } from '../widgetTypes';
+import { useLanguage } from '../../../context/LanguageContext';
 
 /**
  * 角色卡：头像、名字和最近一条消息，点开聊天。
  * config.charId 指向存在的角色时固定显示它，点击先切到这个角色再打开聊天；否则跟随当前角色。
  */
 export const CharacterCardWidget = ({ config, editing, staticPreview }: LauncherWidgetProps) => {
+  const { t } = useLanguage();
     const { characters, activeCharacterId, isDataLoaded, unreadMessages, openApp, setActiveCharacterId } = useOS();
     const { contentColor, acnh, paper, board } = useLauncherLook();
     const reducedBlur = useReducedBlur();
@@ -57,7 +59,7 @@ export const CharacterCardWidget = ({ config, editing, staticPreview }: Launcher
                         <div className="relative rounded-2xl px-3.5 py-2.5"
                             style={{ background: '#FFFBF2', border: '2px solid #ece0c8', boxShadow: '0 4px 12px -5px rgba(120,90,40,0.25)' }}>
                             <div className="flex items-center gap-1.5 mb-0.5">
-                                <span className="text-[13px] font-extrabold truncate" style={{ color: '#725d42' }}>{char?.name || '还没有角色'}</span>
+                                <span className="text-[13px] font-extrabold truncate" style={{ color: '#725d42' }}>{char?.name || t('auto_e1aa9d66')}</span>
                                 <span className="text-[11px] leading-none">{unreadCount > 0 ? '💬' : '🍃'}</span>
                             </div>
                             {lastMessage && <div className="text-[11px] leading-snug line-clamp-2" style={{ color: '#9f8b68' }}>{lastMessage}</div>}
@@ -122,14 +124,14 @@ export const CharacterCardWidget = ({ config, editing, staticPreview }: Launcher
                     <div className="flex-1 min-w-0 flex flex-col justify-center gap-1" style={{ color: contentColor }}>
                         <div className="flex items-center gap-1.5">
                             <h3 className={`text-[15px] font-bold tracking-wide truncate ${paper ? '' : 'drop-shadow-md'}`}>
-                                {char?.name || '还没有角色'}
+                                {char?.name || t('auto_e1aa9d66')}
                             </h3>
                             {unreadCount > 0 ? (
                                 <div className="px-1.5 py-px rounded-full text-[8px] font-bold uppercase tracking-[0.15em]"
-                                    style={{ background: 'rgba(239,68,68,0.9)', color: 'white' }}>新消息</div>
+                                    style={{ background: 'rgba(239,68,68,0.9)', color: 'white' }}>{t('auto_64187323')}</div>
                             ) : (
                                 <div className="px-1.5 py-px rounded-full text-[8px] font-bold uppercase tracking-[0.15em]"
-                                    style={paper ? { background: 'rgba(120,131,105,0.16)', color: '#68725b' } : { background: 'rgba(255,255,255,0.18)' }}>在线</div>
+                                    style={paper ? { background: 'rgba(120,131,105,0.16)', color: '#68725b' } : { background: 'rgba(255,255,255,0.18)' }}>{t('auto_0373ff92')}</div>
                             )}
                         </div>
                         {lastMessage && <div className="text-xs font-medium leading-relaxed opacity-85 flex items-start gap-1.5">

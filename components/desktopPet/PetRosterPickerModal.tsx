@@ -12,6 +12,7 @@ import {
 import type {PetState} from '../../utils/desktopPet/state';
 import {isSelfPet} from '../../utils/desktopPet/self';
 import PetFigure from './PetFigure';
+import { useLanguage } from '../../context/LanguageContext';
 
 const ROW_HEIGHT = 72;
 // Counting members scans the whole roster for each group. Scrolling the
@@ -28,6 +29,7 @@ export const PetRosterPickerModal: React.FC<{
     onToggleChar: (char: CharacterProfile) => void;
     onPickForSlot: (slotIndex: number, char: CharacterProfile) => void;
 }> = ({open, onClose, characters, groups, state, targetSlot, onToggleChar, onPickForSlot}) => {
+  const { t } = useLanguage();
     const [query, setQuery] = useState('');
     const [tab, setTab] = useState<RosterFilterTab>('all');
     const [groupId, setGroupId] = useState<string>(GROUP_FILTER_ALL);
@@ -104,15 +106,15 @@ export const PetRosterPickerModal: React.FC<{
                 tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
-                aria-label={targetSlot !== null ? `为 ${targetSlot + 1} 号位挑选伙伴` : '管理出勤伙伴'}
+                aria-label={targetSlot !== null ? t('auto_ede21910').split('{p}').join(String(targetSlot + 1)) : t('auto_a4b7a02d')}
                 className="pet-sheet"
             >
                 <header className="pet-sheet-head">
                     <div>
-                        <h2>{targetSlot !== null ? `挑选 ${targetSlot + 1} 号位伙伴` : '出勤伙伴名册'}</h2>
+                        <h2>{targetSlot !== null ? t('auto_afe575a0').split('{p}').join(String(targetSlot + 1)) : t('auto_000b9d6b')}</h2>
                         <small>已出勤 {state.active.length} / 3 · 共 {characters.length} 位伙伴</small>
                     </div>
-                    <button type="button" className="pet-icon-btn" onClick={onClose} aria-label="关闭伙伴名册">
+                    <button type="button" className="pet-icon-btn" onClick={onClose} aria-label={t('auto_668236f5')}>
                         <X size={18} weight="bold"/>
                     </button>
                 </header>
@@ -127,17 +129,15 @@ export const PetRosterPickerModal: React.FC<{
                         onKeyDown={e => {
                             if (e.key === 'Enter' && !e.nativeEvent.isComposing) searchRef.current?.blur();
                         }}
-                        placeholder="搜索自己、角色名或备注…"
-                        aria-label="搜索角色"
+                        placeholder={t('auto_c195a8fb')}
+                        aria-label={t('auto_b0f674ff')}
                     />
                     {query && (
-                        <button type="button" className="pet-search-clear" onClick={() => setQuery('')} aria-label="清空搜索词">
-                            清空
-                        </button>
+                        <button type="button" className="pet-search-clear" onClick={() => setQuery('')} aria-label={t('auto_3ddbf7e4')}>{t('auto_84fcd70d')}</button>
                     )}
                 </div>
 
-                <div className="pet-chip-rail" role="tablist" aria-label="伙伴状态筛选">
+                <div className="pet-chip-rail" role="tablist" aria-label={t('auto_2c1a9c15')}>
                     {filterTabs.map(item => (
                         <button
                             type="button"
@@ -171,7 +171,7 @@ export const PetRosterPickerModal: React.FC<{
                 >
                     {filtered.length === 0 ? (
                         <div className="pet-empty-box">
-                            <p>{query ? '没有找到匹配的角色，换个关键词试试吧。' : '当前筛选下还没有伙伴喔。'}</p>
+                            <p>{query ? t('auto_e0faba01') : t('auto_f824c428')}</p>
                         </div>
                     ) : (
                         <div className="pet-virtual-spacer" style={{height: virtual.totalHeight}}>
@@ -193,10 +193,9 @@ export const PetRosterPickerModal: React.FC<{
                                                         {isActive && <span className="pet-badge active">{activeIdx + 1}号出勤</span>}
                                                         {isVector ? (
                                                             <span className="pet-badge vector">
-                                                                <Sparkle size={11} weight="fill"/> 动态矢量
-                                                            </span>
+                                                                <Sparkle size={11} weight="fill"/>{' '}{t('auto_b6d648b3')}</span>
                                                         ) : (
-                                                            <span className="pet-badge subtle">{isSelfPet(c.id)?'可捏自己的造型':'手办形象'}</span>
+                                                            <span className="pet-badge subtle">{isSelfPet(c.id)?t('auto_832fa262'):t('auto_f900df07')}</span>
                                                         )}
                                                     </div>
                                                 </div>
@@ -212,7 +211,7 @@ export const PetRosterPickerModal: React.FC<{
                                                         onClose();
                                                     }}
                                                 >
-                                                    {isSlotTarget ? '休息' : isActive ? `已在${activeIdx + 1}号` : slotOccupantId ? '换上' : '加入'}
+                                                    {isSlotTarget ? t('auto_da11d576') : isActive ? t('auto_fe13dad5').split('{p}').join(String(activeIdx + 1)) : slotOccupantId ? t('auto_6503cc29') : t('auto_b7db4426')}
                                                 </button>
                                             ) : (
                                                 <button
@@ -221,7 +220,7 @@ export const PetRosterPickerModal: React.FC<{
                                                     disabled={full}
                                                     onClick={() => onToggleChar(c)}
                                                 >
-                                                    {isActive ? '已出勤' : full ? '已满3位' : '加入'}
+                                                    {isActive ? t('auto_974022b1') : full ? t('auto_13b89ae0') : t('auto_b7db4426')}
                                                 </button>
                                             )}
                                         </div>

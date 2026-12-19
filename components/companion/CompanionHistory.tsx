@@ -7,6 +7,7 @@ import { shareOrDownloadBlob } from '../../utils/shareExport';
 import { playVoiceAudio, primeVoiceAudio, stopVoiceAudio, voicePlaybackErrorMessage } from '../../utils/voicePlayback';
 import { voiceLanguageLabel } from '../../utils/voiceLanguage';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   lines: CompanionLine[]; charId: string; charName: string; userName: string;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function CompanionHistory({ lines, charId, charName, userName, liveSpeaking, stopListening, close }: Props) {
+  const { t } = useLanguage();
   const [message, setMessage] = useState('');
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
@@ -69,7 +71,7 @@ export function CompanionHistory({ lines, charId, charName, userName, liveSpeaki
         onPlaying: () => trackEvent('重播一条通话语音'), onStopped: stopReplay,
         onError: error => setMessage(voicePlaybackErrorMessage(error, '重听')),
       });
-    } catch { if (ticket === generation.current) { stopReplay(); setMessage('读取音频失败，请再试一次。'); } }
+    } catch { if (ticket === generation.current) { stopReplay(); setMessage(t('auto_47cd9250')); } }
   };
   const keyFor = (line: CompanionLine) => charId + ':' + line.at + ':' + line.id;
   const save = async (line: CompanionLine, download: boolean) => {
@@ -88,30 +90,30 @@ export function CompanionHistory({ lines, charId, charName, userName, liveSpeaki
           const fileName = charName.replace(/[\\/:*?"<>|]/g, '_') + '_同行_' + line.at + '.' + ext;
           const result = await shareOrDownloadBlob({ blob, fileName, shareTitle: charName + '的同行语音', nativeChunked: true, preferDownloadOnWeb: true });
           if (result === 'cancelled') return;
-          if (mounted.current) setMessage(result === 'shared' ? '已打开系统分享' : '已开始下载');
+          if (mounted.current) setMessage(result === 'shared' ? t('auto_ad9f8da6') : t('auto_d2cda1ae'));
           trackEvent('下载一条通话语音');
         } else {
           await saveVoiceFavorite({ source: 'companion', sourceKey: key, charId, charName, sourceTimestamp: line.at,
             originalText: line.text, translation: line.translation, language: line.translation ? line.language : undefined, blob });
-          if (mounted.current) { setFavorites(prev => new Set(prev).add(key)); setMessage('已加入语音收藏'); }
+          if (mounted.current) { setFavorites(prev => new Set(prev).add(key)); setMessage(t('auto_5d97bca4')); }
           trackEvent('收藏通话语音');
         }
       }
-    } catch { if (mounted.current) setMessage(download ? '下载失败，请重试。' : '收藏未能保存，请检查本机存储后重试。'); }
+    } catch { if (mounted.current) setMessage(download ? t('auto_0aefa765') : t('auto_3bda80c6')); }
     finally { pending.current = false; if (mounted.current) setBusy(undefined); }
   };
-  return <CompanionDialog title="本次同行记录" close={close} floating>
-    {!lines.length && <p>说过的话会留在这里。</p>}
+  return <CompanionDialog title={t('auto_9faebf80')} close={close} floating>
+    {!lines.length && <p>{t('auto_b06f9666')}</p>}
     {lines.map(line => <article key={line.id} className="companion-log-line" data-role={line.role}>
-      <small>{line.role === 'user' ? userName : charName}{line.status === 'interrupted' ? ' · 已打断' : ''}</small>
+      <small>{line.role === 'user' ? userName : charName}{line.status === 'interrupted' ? t('auto_b8058ba2') : ''}</small>
       <p>{line.text}</p>{line.translation && <p className="companion-log-translation" lang={line.language}>{line.translation}</p>}
       {line.role === 'assistant' && <div className="companion-log-actions">
         {line.audio?.length ? <>
-          <button disabled={liveSpeaking} onClick={() => void replay(line)}>{playing === line.id ? '停止重听' : '重听'}</button>
-          <button disabled={!favoritesLoaded || busy !== undefined} aria-pressed={favorites.has(keyFor(line))} onClick={() => void save(line, false)}>{favorites.has(keyFor(line)) ? '已收藏' : '收藏'}</button>
-          <button disabled={busy !== undefined} onClick={() => void save(line, true)}>下载</button>
-          {(line.voiceFailed || line.status === 'interrupted') && <small>已合成片段</small>}
-        </> : <small>{line.status === 'speaking' ? '正在回复' : '本条无录音'}</small>}
+          <button disabled={liveSpeaking} onClick={() => void replay(line)}>{playing === line.id ? t('auto_e8794e1c') : t('auto_d682b57a')}</button>
+          <button disabled={!favoritesLoaded || busy !== undefined} aria-pressed={favorites.has(keyFor(line))} onClick={() => void save(line, false)}>{favorites.has(keyFor(line)) ? t('auto_2d2cdabf') : t('auto_d07cee78')}</button>
+          <button disabled={busy !== undefined} onClick={() => void save(line, true)}>{t('auto_2b9d0131')}</button>
+          {(line.voiceFailed || line.status === 'interrupted') && <small>{t('auto_d5b4cc9e')}</small>}
+        </> : <small>{line.status === 'speaking' ? t('auto_921600b7') : t('auto_58356c4a')}</small>}
         {line.language && !line.translation && <small>未收到{voiceLanguageLabel(line.language)}译文</small>}
       </div>}
     </article>)}

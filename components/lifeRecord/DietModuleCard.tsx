@@ -18,6 +18,7 @@ import {
     OrnateSectionTitle,
     OrnateTicketPlaque,
 } from './OrnatePrimitives';
+import { useLanguage } from '../../context/LanguageContext';
 
 const compressMealPhoto = (file: File) => processImageToBlob(file, {
     maxWidth: 960, quality: 0.7, forceJpeg: true, flattenGif: true,
@@ -55,6 +56,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
     onDeleteRecord,
     addToast,
 }) => {
+  const { t } = useLanguage();
     const visibleMetrics = useMemo(
         () => normalizeVisibleDietMetrics(settings?.dietVisibleMetrics),
         [settings?.dietVisibleMetrics],
@@ -112,7 +114,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
         try {
             setPhoto(await compressMealPhoto(file));
         } catch (err: any) {
-            addToast(err?.message || '图片处理失败', 'error');
+            addToast(err?.message || t('auto_7ed1686d'), 'error');
         }
     };
 
@@ -142,11 +144,11 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                 attachment,
             );
             setMealText('');
-            addToast(`AI 已识图记入：${parsed.summaryText}`, 'success');
+            addToast(t('auto_90c7b433').split('{summaryText}').join(String(parsed.summaryText)), 'success');
         } catch (err: any) {
             // 即使识图未配置或报错，也把照片留在输入框方便点「直接记下」不白拍
             if (attachment) setPhoto(attachment);
-            addToast(err?.message || 'AI 识图未完成，已为你保留照片，可直接点「直接记下」', 'error');
+            addToast(err?.message || t('auto_818e9ff4'), 'error');
         } finally {
             setAiBusy(false);
         }
@@ -170,7 +172,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
 
     const handleDirectSave = async () => {
         if (!mealText.trim() && !photo) {
-            addToast('写一句吃了什么，或点上方「拍餐食直记 / 扫条码」吧', 'error');
+            addToast(t('auto_59602a7a'), 'error');
             return;
         }
         setIsSaving(true);
@@ -186,9 +188,9 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                 photo,
             );
             resetForm();
-            addToast('已记下这一餐', 'success');
+            addToast(t('auto_4a28c0f6'), 'success');
         } catch (err: any) {
-            addToast(err?.message || '餐食保存失败，可重试', 'error');
+            addToast(err?.message || t('auto_e8e8cd9a'), 'error');
         } finally {
             setIsSaving(false);
         }
@@ -196,7 +198,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
 
     const handleAiSave = async () => {
         if (!mealText.trim() && !photo) {
-            addToast('请先写一句餐食或附图，也可直接点「拍餐食 AI 直记」', 'error');
+            addToast(t('auto_464f3a14'), 'error');
             return;
         }
         setAiBusy(true);
@@ -216,9 +218,9 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                 photo,
             );
             resetForm();
-            addToast('AI 已估算并记入饮食手札', 'success');
+            addToast(t('auto_83bf3afc'), 'success');
         } catch (err: any) {
-            addToast(err?.message || 'AI 估算未完成，可直接点「直接记下」保存文字', 'error');
+            addToast(err?.message || t('auto_4f6aa637'), 'error');
         } finally {
             setAiBusy(false);
         }
@@ -231,14 +233,14 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
             ...(preset.metrics ? { metrics: preset.metrics } : {}),
             source: 'preset',
         });
-        addToast(`已一键复刻：${preset.name}`, 'success');
+        addToast(t('auto_8edfed1f').split('{name}').join(String(preset.name)), 'success');
     };
 
     const handleSaveAsPreset = async (rec: LifeRecord) => {
         const name = (rec.payload?.text || '').trim();
         if (!name) return;
         if (presets.some(p => p.name === name)) {
-            addToast('已在「常吃清单」里啦', 'info');
+            addToast(t('auto_897c7a1e'), 'info');
             return;
         }
         const next: MealPreset[] = [
@@ -251,7 +253,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
             },
         ];
         await onSaveSettings({ mealPresets: next });
-        addToast(`已加入常吃：${name}`, 'success');
+        addToast(t('auto_f4e0dd76').split('{name}').join(String(name)), 'success');
     };
 
     const handleRemovePreset = async (id: string) => {
@@ -274,23 +276,21 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
             <OrnateTicketPlaque>
                 <OrnateSectionTitle
                     numeral="01"
-                    title={`${dateLabel}三餐与关注营养`}
+                    title={t('auto_f88988e3').split('{dateLabel}').join(String(dateLabel))}
                     rightSlot={
                         <button
                             type="button"
                             onClick={() => setShowMetricConfig(v => !v)}
                             className="px-2.5 py-1 rounded-xl text-[10.5px] font-bold lf-btn-brass"
                         >
-                            {visibleMetrics.length === 0 ? '纯手账模式 ▾' : `只看 ${visibleMetrics.length} 项指标 ▾`}
+                            {visibleMetrics.length === 0 ? t('auto_4e36282d') : t('auto_f93f5a8e').split('{length}').join(String(visibleMetrics.length))}
                         </button>
                     }
                 />
 
                 <div className="flex flex-wrap items-center gap-1.5">
                     {visibleMetrics.length === 0 ? (
-                        <span className="text-[11px] italic" style={{ color: 'var(--lf-muted)' }}>
-                            已开启「零数字纯手账模式」——只记三餐风味，不显示任何热量与克重。
-                        </span>
+                        <span className="text-[11px] italic" style={{ color: 'var(--lf-muted)' }}>{t('auto_5639738c')}</span>
                     ) : (
                         totals.map(t => (
                             <span
@@ -310,17 +310,13 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
 
                 {showMetricConfig && (
                     <div className="mt-3 pt-2.5 space-y-2 border-t border-dashed" style={{ borderColor: 'var(--lf-rule)' }}>
-                        <p className="text-[10.5px] leading-relaxed" style={{ color: 'var(--lf-muted)' }}>
-                            只勾选你在意的指标；未勾选的在卡片、扫码结果与角色潜意识里一律隐藏：
-                        </p>
+                        <p className="text-[10.5px] leading-relaxed" style={{ color: 'var(--lf-muted)' }}>{t('auto_e9abcb35')}</p>
                         <div className="flex flex-wrap gap-1.5">
                             <button
                                 type="button"
                                 onClick={clearAllMetrics}
                                 className={`px-2.5 py-1 rounded-xl text-[10.5px] font-bold ${visibleMetrics.length === 0 ? 'lf-btn-primary' : 'lf-btn-brass'}`}
-                            >
-                                纯文字（全隐）
-                            </button>
+                            >{t('auto_001b9331')}</button>
                             {DIET_METRIC_DEFS.map(def => {
                                 const on = visibleMetrics.includes(def.key);
                                 return (
@@ -343,9 +339,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
             {presets.length > 0 && (
                 <div className="lf-luggage-tag">
                     <span className="lf-luggage-grommet" />
-                    <div className="text-[9.5px] font-bold tracking-[0.16em] mb-1" style={{ color: 'var(--lf-rose)' }}>
-                        FAVORITES · 常吃一键复刻
-                    </div>
+                    <div className="text-[9.5px] font-bold tracking-[0.16em] mb-1" style={{ color: 'var(--lf-rose)' }}>{t('auto_c79e01a0')}</div>
                     <div {...presetDragProps} className="lf-drag-strip flex items-center gap-1.5 py-0.5">
                         {presets.map(p => (
                             <span
@@ -358,7 +352,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                                 </button>
                                 <button
                                     type="button"
-                                    aria-label={`移除常吃 ${p.name}`}
+                                    aria-label={t('auto_12523a64').split('{name}').join(String(p.name))}
                                     onClick={() => handleRemovePreset(p.id)}
                                     className="text-[10px] px-1 opacity-60 hover:opacity-100"
                                     style={{ color: 'var(--lf-muted)' }}
@@ -373,7 +367,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
 
             {/* 02 — 免打字快捷入口 + 手写录入 */}
             <OrnateFanCard className="space-y-3">
-                <OrnateSectionTitle numeral="02" title="记录餐食" />
+                <OrnateSectionTitle numeral="02" title={t('auto_58c95b36')} />
 
                 {/* 餐次选择（支持横滑） */}
                 <div {...slotDragProps} className="lf-drag-strip flex items-center gap-1.5">
@@ -401,7 +395,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                         className="rounded-xl text-[11px] font-bold lf-btn-primary disabled:opacity-60"
                     >
                         {LifeIcons.camera('currentColor')}
-                        <span>{aiBusy ? '识别中…' : '拍餐食'}</span>
+                        <span>{aiBusy ? t('auto_f4020a2b') : t('auto_d50ce8a7')}</span>
                     </button>
                     <button
                         type="button"
@@ -410,7 +404,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                         className="rounded-xl text-[11px] font-bold lf-btn-brass"
                     >
                         {LifeIcons.barcode('currentColor')}
-                        <span>扫条码</span>
+                        <span>{t('auto_ea45fc45')}</span>
                     </button>
                     <button
                         type="button"
@@ -419,7 +413,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                         className="rounded-xl text-[11px] font-bold lf-btn-brass"
                     >
                         {LifeIcons.diet('currentColor')}
-                        <span>食物库</span>
+                        <span>{t('auto_275f048b')}</span>
                     </button>
                 </div>
                 <input ref={instantAiPhotoRef} type="file" accept="image/*" className="hidden" onChange={handleInstantPhotoAiLog} />
@@ -432,8 +426,8 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                         <input
                             value={mealText}
                             onChange={e => setMealText(e.target.value)}
-                            aria-label="餐食内容"
-                            placeholder="或者随手写一句（如：全麦贝果 + 水煮蛋 + 冰美式）"
+                            aria-label={t('auto_aeab2e64')}
+                            placeholder={t('auto_a97b26ec')}
                             className="lf-ruled-input flex-1 min-w-0"
                         />
                         <button
@@ -441,13 +435,13 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                             onClick={() => fileRef.current?.click()}
                             className="shrink-0 px-2 py-1 rounded-xl text-[10px] font-bold lf-btn-brass"
                         >
-                            {photo ? '换图' : '+附图'}
+                            {photo ? t('auto_90dcbc9c') : t('auto_2c775e9c')}
                         </button>
                     </div>
 
                     {previewUrl && (
                         <div className="relative inline-block mt-1">
-                            <img src={previewUrl} alt="餐食配图" className="w-20 h-20 object-cover rounded-xl border" />
+                            <img src={previewUrl} alt={t('auto_40f023ad')} className="w-20 h-20 object-cover rounded-xl border" />
                             <button
                                 type="button"
                                 onClick={() => setPhoto(undefined)}
@@ -466,7 +460,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                                 className="text-[10px] underline underline-offset-2"
                                 style={{ color: 'var(--lf-muted)' }}
                             >
-                                {showManualInputs ? '收起手填数值 ▴' : '想自己手填营养数值？展开 ▾'}
+                                {showManualInputs ? t('auto_851e02eb') : t('auto_22e4424b')}
                             </button>
                             {showManualInputs && (
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
@@ -497,16 +491,14 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                             disabled={aiBusy || isSaving}
                             onClick={handleDirectSave}
                             className="flex-1 py-2 rounded-xl text-xs font-bold lf-btn-brass disabled:opacity-50"
-                        >
-                            直接记下
-                        </button>
+                        >{t('auto_4210d83e')}</button>
                         <button
                             type="button"
                             disabled={aiBusy || isSaving}
                             onClick={handleAiSave}
                             className="flex-1 py-2 rounded-xl text-xs font-bold lf-btn-primary disabled:opacity-60"
                         >
-                            {aiBusy ? 'AI 估算中…' : '✦ 文字/附图 AI 估算'}
+                            {aiBusy ? t('auto_c558a68f') : t('auto_0c183fb2')}
                         </button>
                     </div>
                 </div>
@@ -514,11 +506,9 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
 
             {/* 03 — 当日餐食手札 */}
             <OrnateFanCard alt>
-                <OrnateSectionTitle numeral="03" title={`${dateLabel}已记餐食（${records.length}）`} />
+                <OrnateSectionTitle numeral="03" title={t('auto_3442b3f1').split('{dateLabel}').join(String(dateLabel)).split('{length}').join(String(records.length))} />
                 {records.length === 0 ? (
-                    <p className="text-[11px] text-center py-4 italic" style={{ color: 'var(--lf-muted)' }}>
-                        ✦ 尚无记录 · 拍张照片、扫个条码或和角色顺口提一句皆可 ✦
-                    </p>
+                    <p className="text-[11px] text-center py-4 italic" style={{ color: 'var(--lf-muted)' }}>{t('auto_b8556336')}</p>
                 ) : (
                     <div className="space-y-2">
                         {records.map(rec => {
@@ -573,10 +563,8 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                                                     onClick={() => handleSaveAsPreset(rec)}
                                                     className="text-[10px] px-1.5 py-0.5 font-semibold"
                                                     style={{ color: 'var(--lf-brass)' }}
-                                                >
-                                                    +常吃
-                                                </button>
-                                                <button type="button" onClick={() => onEditRecord(rec)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>编辑</button>
+                                                >{t('auto_1ad1622f')}</button>
+                                                <button type="button" onClick={() => onEditRecord(rec)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>{t('auto_a7f814c0')}</button>
                                                 <button
                                                     type="button"
                                                     onClick={() => onDeleteRecord(rec)}
@@ -588,7 +576,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
                                             </div>
                                         </div>
                                         <div className="text-xs font-semibold mt-1 leading-snug" style={{ color: 'var(--lf-ink)' }}>
-                                            {rec.payload?.text || '餐食记录'}
+                                            {rec.payload?.text || t('auto_cdfe0539')}
                                         </div>
                                         {shownBadges.length > 0 && (
                                             <div className="flex flex-wrap gap-1 mt-1.5">

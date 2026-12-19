@@ -10,6 +10,7 @@ import './LifeRecordEditor.css';
 import { isRecordableLifeDate, parseLocalDateKey } from '../../utils/localDate';
 import { MEAL_SLOTS } from './DietModuleCard';
 import { calcDurationMinutes } from './HydrationSleepSection';
+import { useLanguage } from '../../context/LanguageContext';
 
 // Small stationery illustration. All colours except the yolk follow the active diary theme.
 function MealIllustration() {
@@ -39,6 +40,7 @@ const mealLabels = { breakfast: '早餐', lunch: '午餐', dinner: '晚餐', sna
 function MealFields({ second, initial, metrics, split }: {
     second?: boolean; initial: LifeRecord['payload']; metrics: string[]; split: boolean;
 }) {
+  const { t } = useLanguage();
     const prefix = second ? 'second' : '';
     const [slot, setSlot] = useState<string>(second ? '' : initial.mealSlot || '');
     const label = second ? '第二餐' : split ? '第一餐' : '餐次';
@@ -52,8 +54,8 @@ function MealFields({ second, initial, metrics, split }: {
             </div>
         </div>
         <input type="hidden" name={prefix + 'slot'} value={slot} />
-        <textarea required rows={2} name={prefix + 'text'} aria-label={second ? '第二餐内容' : '餐食内容'}
-            placeholder={second ? '第二餐吃了什么？' : '这餐吃了什么？'} defaultValue={second ? '' : initial.text} />
+        <textarea required rows={2} name={prefix + 'text'} aria-label={second ? t('auto_899dbc5f') : t('auto_aeab2e64')}
+            placeholder={second ? t('auto_0aea4237') : t('auto_c3c05371')} defaultValue={second ? '' : initial.text} />
         {!!visible.length && <div className="lf-edit-metrics">
             {visible.map(m => <label key={m.key}>
                 <span>{m.shortLabel}</span>
@@ -74,6 +76,7 @@ interface Props {
 }
 
 export default function LifeRecordEditor({ item, settings, onClose, onSave }: Props) {
+  const { t } = useLanguage();
     const dialog = useRef<HTMLDialogElement>(null);
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
@@ -189,7 +192,7 @@ export default function LifeRecordEditor({ item, settings, onClose, onSave }: Pr
         <label className="flex flex-col min-w-0 gap-1">{label}
             <input name={name} defaultValue={data[name] ?? ''} className="lf-edit-input w-full min-w-0" {...props} />
         </label>;
-    return <dialog ref={dialog} aria-label="编辑生活记录" onCancel={e => { e.preventDefault(); if (!saving) onClose(); }}
+    return <dialog ref={dialog} aria-label={t('auto_f3d142d6')} onCancel={e => { e.preventDefault(); if (!saving) onClose(); }}
         className="lf-edit" onClick={e => { if (e.target === e.currentTarget && !saving) onClose(); }}>
         <form onSubmit={submit}>
             <div className="lf-edit-scroll">
@@ -201,7 +204,7 @@ export default function LifeRecordEditor({ item, settings, onClose, onSave }: Pr
                         </svg>
                         {dateLabel}
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="m2 4 4 4 4-4"/></svg>
-                        <input type="date" aria-label="记录日期" name="date" required max={today} value={dateKey}
+                        <input type="date" aria-label={t('auto_1b0381e1')} name="date" required max={today} value={dateKey}
                             onChange={e => setDateKey(e.target.value)} onClick={e => {
                                 try { e.currentTarget.showPicker?.(); } catch { /* Native picker remains available. */ }
                             }}/>
@@ -215,11 +218,9 @@ export default function LifeRecordEditor({ item, settings, onClose, onSave }: Pr
                             <label className="lf-edit-toggle">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
                                     <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8.5 8 12 11M8.5 16l12-11"/>
-                                </svg>
-                                拆成两餐
-                                <input type="checkbox" checked={split} onChange={e => setSplit(e.target.checked)} />
+                                </svg>{t('auto_f729e8b3')}<input type="checkbox" checked={split} onChange={e => setSplit(e.target.checked)} />
                             </label>
-                            {split && <p>把第二餐移到下方。原图和营养数据留在第一餐。</p>}
+                            {split && <p>{t('auto_3dfc07b3')}</p>}
                         </div>
                         <MealFields second initial={data} metrics={metrics} split={split} />
                     </>}
@@ -230,13 +231,13 @@ export default function LifeRecordEditor({ item, settings, onClose, onSave }: Pr
                             {field('步数', 'steps', { type: 'number', min: 0 })}
                             {field('活动消耗 (kcal)', 'activeKcal', { type: 'number', min: 0, step: 'any' })}
                         </div>
-                        <label className="lf-edit-toggle">计入周目标 1 次<input type="checkbox" name="count" defaultChecked={countsAsWorkout(record)} /></label>
+                        <label className="lf-edit-toggle">{t('auto_3b9ccb83')}<input type="checkbox" name="count" defaultChecked={countsAsWorkout(record)} /></label>
                     </>}
                     {module === 'med' && <>
                         {field('药名', 'name', { required: true })}
                         {field('时间', 'time', { type: 'time' })}
                         {field('剂量', 'dosage')}
-                        <p>只改这次记录。更改药名后会重新匹配计划。</p>
+                        <p>{t('auto_b0238b38')}</p>
                     </>}
                     {module === 'water' && <>
                         {field('饮品', 'drinkType')}
@@ -251,12 +252,12 @@ export default function LifeRecordEditor({ item, settings, onClose, onSave }: Pr
                         {field('睡眠情况', 'note')}
                     </>}
                     {module === 'custom' && record?.kind !== 'check' && (tracker?.kind === 'choice'
-                        ? <select name="value" aria-label="状态" className="lf-edit-input w-full" defaultValue={data.value}>
+                        ? <select name="value" aria-label={t('auto_62e951a6')} className="lf-edit-input w-full" defaultValue={data.value}>
                             {tracker.choices?.map(option => <option key={option}>{option}</option>)}
                         </select> : field(data.name || '记录值', 'value', { required: true, type: record?.kind === 'number' ? 'number' : 'text', step: 'any' }))}
                     {'dateStr' in item && <>
-                        <select name="type" aria-label="收支类型" defaultValue={transactionType(item)} className="lf-edit-input w-full">
-                            <option value="expense">支出</option><option value="income">收入</option>
+                        <select name="type" aria-label={t('auto_c939d425')} defaultValue={transactionType(item)} className="lf-edit-input w-full">
+                            <option value="expense">{t('auto_eb515982')}</option><option value="income">{t('auto_aaaf7ca1')}</option>
                         </select>
                         {field('金额', 'amount', { inputMode: 'decimal', defaultValue: item.amount, required: true })}
                         {field('备注', 'note', { defaultValue: item.note, required: true })}
@@ -265,10 +266,10 @@ export default function LifeRecordEditor({ item, settings, onClose, onSave }: Pr
             </div>
             {error && <p className="lf-edit-error" role="alert">{error}</p>}
             <footer>
-                <button type="button" disabled={saving} onClick={onClose}>取消</button>
+                <button type="button" disabled={saving} onClick={onClose}>{t('cancel')}</button>
                 <button type="submit" disabled={saving}>
                     <svg aria-hidden width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m4 10 4 4 8-9"/></svg>
-                    {saving ? '保存中…' : split ? '保存两餐' : '保存修改'}
+                    {saving ? t('auto_6644f061') : split ? t('auto_915feef9') : t('auto_60b4ae90')}
                 </button>
             </footer>
         </form>

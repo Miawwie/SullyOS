@@ -19,6 +19,7 @@ import {
 import FragmentCollage from './FragmentCollage';
 import { PencilSimple, Trash, Eye, EyeSlash, ArrowsClockwise, FloppyDisk, X } from '@phosphor-icons/react';
 import TokenImg from '../os/TokenImg';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface PageCardProps {
     page: HandbookPage;
@@ -37,6 +38,7 @@ const HandbookPageCard: React.FC<PageCardProps> = ({
     page, char, isEditing, onStartEdit, onSave, onCancel,
     onToggleExclude, onDelete, onRegenerate, isRegenerating,
 }) => {
+  const { t } = useLanguage();
     const [draft, setDraft] = useState(page.content);
     useEffect(() => { setDraft(page.content); }, [page.content, isEditing]);
 
@@ -121,9 +123,7 @@ const HandbookPageCard: React.FC<PageCardProps> = ({
                                     <div
                                         className="text-[10px] mt-0.5"
                                         style={{ ...SERIF_STACK, color: PAPER_TONES.inkSoft }}
-                                    >
-                                        ta 的今天
-                                    </div>
+                                    >{t('auto_fd249e4e')}</div>
                                 </div>
                                 <BowSticker size={22} color={PAPER_TONES.accentRose} />
                             </div>
@@ -151,9 +151,7 @@ const HandbookPageCard: React.FC<PageCardProps> = ({
                                 style={{ ...SERIF_STACK, color: PAPER_TONES.ink }}
                             >
                                 {page.content || (
-                                    <span style={{ color: PAPER_TONES.inkSoft, fontStyle: 'italic', opacity: 0.6 }}>
-                                        ta 今天还没有故事…
-                                    </span>
+                                    <span style={{ color: PAPER_TONES.inkSoft, fontStyle: 'italic', opacity: 0.6 }}>{t('auto_733acd6a')}</span>
                                 )}
                             </p>
                         )}
@@ -227,9 +225,7 @@ const HandbookPageCard: React.FC<PageCardProps> = ({
                         style={{ ...SERIF_STACK, color: PAPER_TONES.ink, minHeight: '60px' }}
                     >
                         {page.content || (
-                            <span style={{ color: PAPER_TONES.inkSoft, fontStyle: 'italic', opacity: 0.6 }}>
-                                这一页还是空白的…
-                            </span>
+                            <span style={{ color: PAPER_TONES.inkSoft, fontStyle: 'italic', opacity: 0.6 }}>{t('auto_ae6b3470')}</span>
                         )}
                     </p>
                 )}
@@ -261,7 +257,9 @@ const ActionRow: React.FC<{
     onRegenerate?: () => void;
     isRegenerating?: boolean;
     excluded: boolean;
-}> = ({ isEditing, onCancel, onSave, onStartEdit, onToggleExclude, onDelete, onRegenerate, isRegenerating, excluded }) => (
+}> = ({ isEditing, onCancel, onSave, onStartEdit, onToggleExclude, onDelete, onRegenerate, isRegenerating, excluded }) => {
+  const { t } = useLanguage();
+  return (
     <div
         className="mt-3 pt-2 flex justify-end items-center gap-1"
         style={{ borderTop: `1px dashed ${PAPER_TONES.spine}` }}
@@ -273,8 +271,7 @@ const ActionRow: React.FC<{
                     className="text-[11px] px-2 py-1 rounded active:scale-95 transition flex items-center gap-1"
                     style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
                 >
-                    <X className="w-3 h-3" /> 取消
-                </button>
+                    <X className="w-3 h-3" />{' '}{t('cancel')}</button>
                 <button
                     onClick={onSave}
                     className="text-[11px] px-3 py-1 rounded-full active:scale-95 transition flex items-center gap-1"
@@ -285,23 +282,23 @@ const ActionRow: React.FC<{
                         boxShadow: '0 1px 3px rgba(122,90,114,0.18)',
                     }}
                 >
-                    <FloppyDisk className="w-3 h-3" /> 收下 ♡
-                </button>
+                    <FloppyDisk className="w-3 h-3" />{' '}{t('auto_cba814ca')}</button>
             </>
         ) : (
             <>
                 {onRegenerate && (
-                    <IconBtn onClick={onRegenerate} disabled={isRegenerating} title="再写一次"
+                    <IconBtn onClick={onRegenerate} disabled={isRegenerating} title={t('auto_0407104f')}
                              Icon={ArrowsClockwise} spin={isRegenerating} />
                 )}
-                <IconBtn onClick={onStartEdit} title="改写" Icon={PencilSimple} />
-                <IconBtn onClick={onToggleExclude} title={excluded ? '让它入册' : '不入册'}
+                <IconBtn onClick={onStartEdit} title={t('auto_3e0b21d3')} Icon={PencilSimple} />
+                <IconBtn onClick={onToggleExclude} title={excluded ? t('auto_8ecf8c76') : t('auto_b98779ec')}
                          Icon={excluded ? EyeSlash : Eye} />
-                <IconBtn onClick={onDelete} title="撕掉这页" Icon={Trash} danger />
+                <IconBtn onClick={onDelete} title={t('auto_0de19414')} Icon={Trash} danger />
             </>
         )}
     </div>
 );
+};
 
 const IconBtn: React.FC<{
     onClick: () => void;
@@ -342,14 +339,14 @@ const PAPER_SWATCH_OPTIONS: { kind: keyof typeof PAPERS; label: string }[] = [
 const PaperPicker: React.FC<{
     value: string;
     onChange: (v: string) => void;
-}> = ({ value, onChange }) => (
+}> = ({ value, onChange }) => {
+  const { t } = useLanguage();
+  return (
     <div className="flex items-center gap-1.5 mb-2 overflow-x-auto no-scrollbar">
         <span
             className="text-[10px] tracking-widest shrink-0 mr-1"
             style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-        >
-            ◆ 纸
-        </span>
+        >{t('auto_29a980b5')}</span>
         {PAPER_SWATCH_OPTIONS.map(opt => {
             const p = PAPERS[opt.kind];
             const active = value === opt.kind;
@@ -384,5 +381,6 @@ const PaperPicker: React.FC<{
         })}
     </div>
 );
+};
 
 export default HandbookPageCard;

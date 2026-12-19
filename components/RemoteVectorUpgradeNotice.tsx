@@ -6,8 +6,10 @@ import { appShortcutLaunch } from '../utils/appShortcutLaunch';
 import { SESSION_SPACE_ID } from '../utils/userSpaces';
 import { readUpgrade, testConnection, upgradeKey, upgradeRemoteVectors } from '../utils/memoryPalace/supabaseVector';
 import { trackEvent } from '../utils/analytics';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function RemoteVectorUpgradeNotice() {
+  const { t } = useLanguage();
     const { remoteVectorConfig: config, isDataLoaded, openApp, updateRemoteVectorConfig } = useOS();
     const [notice, setNotice] = useState<{ message: string; failed?: boolean } | null>(null);
     const [retry, setRetry] = useState(0);
@@ -97,17 +99,17 @@ export default function RemoteVectorUpgradeNotice() {
     const dismissalKey = upgradeKey(config) + (notice?.failed ? ':failed' : ':info') + retry;
     if (!notice || !config.enabled || !isDataLoaded || dismissed === dismissalKey) return null;
     return createPortal(
-        <aside role="dialog" aria-label="远程记忆更新" className="fixed left-4 right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[250] mx-auto max-w-sm rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-lg">
-            <h2 className="font-semibold">{notice.failed ? '远程记忆同步已暂停' : '远程记忆更新'}</h2>
+        <aside role="dialog" aria-label={t('auto_a2a8647f')} className="fixed left-4 right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[250] mx-auto max-w-sm rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-lg">
+            <h2 className="font-semibold">{notice.failed ? t('auto_902af973') : t('auto_a2a8647f')}</h2>
             <p className="mt-1 text-sm">{notice.message}</p>
             <div className="mt-3 flex justify-end gap-4 text-sm">
                 {notice.failed && <button onClick={() => {
                     setDismissed(dismissalKey);
                     appShortcutLaunch.request({ appId: AppID.MemoryPalace, entryId: 'globalSettings', resourceId: 'remoteVector' });
                     openApp(AppID.MemoryPalace);
-                }}>查看设置</button>}
-                {notice.failed && <button onClick={() => setRetry(n => n + 1)}>重试</button>}
-                <button onClick={() => setDismissed(dismissalKey)}>知道了</button>
+                }}>{t('auto_c448c306')}</button>}
+                {notice.failed && <button onClick={() => setRetry(n => n + 1)}>{t('auto_e2d53a6d')}</button>}
+                <button onClick={() => setDismissed(dismissalKey)}>{t('auto_cb63c62e')}</button>
             </div>
         </aside>, document.body);
 }

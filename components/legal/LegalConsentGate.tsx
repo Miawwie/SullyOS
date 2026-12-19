@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { acceptLegalConsent, type LegalDocId } from '../../utils/legalConsent';
 import LegalDocumentPage, { LEGAL_DOC_TITLES } from './LegalDocumentPage';
 import Checkbox from '../os/Checkbox';
+import { useLanguage } from '../../context/LanguageContext';
 
 const DocLink: React.FC<{ doc: LegalDocId; onOpen: (doc: LegalDocId) => void }> = ({ doc, onOpen }) => (
     // 书名号自带半格空白，下划线只画在标题文字下面，不然看着像链接前多了个空格
@@ -15,6 +16,7 @@ const DocLink: React.FC<{ doc: LegalDocId; onOpen: (doc: LegalDocId) => void }> 
  * 没有「不同意」按钮：iOS 不允许应用自己退出，不勾选就停在这一页。见 docs/legal-consent.md。
  */
 const LegalConsentGate: React.FC<{ needed: boolean; children: React.ReactNode }> = ({ needed, children }) => {
+  const { t } = useLanguage();
     const [pending, setPending] = useState(needed);
     const [checked, setChecked] = useState(false);
     const [reading, setReading] = useState<LegalDocId | null>(null);
@@ -28,14 +30,13 @@ const LegalConsentGate: React.FC<{ needed: boolean; children: React.ReactNode }>
                 style={{ paddingTop: 'calc(var(--safe-top, 0px) + 4rem)', paddingBottom: 'calc(var(--safe-bottom, 0px) + 1.5rem)' }}
                 {...(reading ? { inert: '' } : {})}
             >
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">使用前请确认</h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t('auto_50443eb3')}</h1>
                 <ul className="mt-8 space-y-5 text-[15px] leading-7">
-                    <li>本应用仅面向年满 18 周岁的用户。</li>
-                    <li>角色的回复由 AI 模型生成，不是真人，内容可能不准确。</li>
-                    <li>聊天内容保存在本机，并发送给你自己配置的模型服务商。项目方不接收你的聊天内容。</li>
+                    <li>{t('auto_3d82176b')}</li>
+                    <li>{t('auto_c3a38c10')}</li>
+                    <li>{t('auto_90de1cc3')}</li>
                 </ul>
-                <p className="mt-5 text-[15px] leading-7">
-                    详细说明见<DocLink doc="terms" onOpen={setReading} />和<DocLink doc="privacy" onOpen={setReading} />。
+                <p className="mt-5 text-[15px] leading-7">{t('auto_f6b0c411')}<DocLink doc="terms" onOpen={setReading} />{t('auto_9a3eb340')}<DocLink doc="privacy" onOpen={setReading} />。
                 </p>
 
                 <div className="mt-auto pt-10">
@@ -43,16 +44,14 @@ const LegalConsentGate: React.FC<{ needed: boolean; children: React.ReactNode }>
                         checked={checked}
                         onChange={setChecked}
                         className="items-start gap-3 text-sm leading-6 [&>span:first-child]:mt-1"
-                        label="我已年满 18 周岁，并已阅读并同意《用户协议》和《隐私政策》"
+                        label={t('auto_715382bf')}
                     />
                     <button
                         type="button"
                         disabled={!checked}
                         onClick={() => { acceptLegalConsent(); setPending(false); }}
                         className="mt-5 w-full rounded-2xl bg-primary py-3.5 text-sm font-bold text-white transition active:scale-[.98] disabled:bg-slate-200 disabled:text-slate-400 disabled:active:scale-100 dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
-                    >
-                        同意并继续
-                    </button>
+                    >{t('auto_1c5dfb22')}</button>
                 </div>
             </div>
             {reading && <LegalDocumentPage doc={reading} onBack={() => setReading(null)} />}

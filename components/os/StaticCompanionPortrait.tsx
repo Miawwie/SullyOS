@@ -7,6 +7,7 @@ import {
 } from '../../utils/avatarTouch';
 import { useBlobRefUrl } from '../../utils/blobRef';
 import { RolePlacementTouchLock } from '../call/RolePlacement';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface StaticCompanionPortraitProps {
   value?: string;
@@ -29,6 +30,7 @@ const StaticCompanionPortrait: React.FC<StaticCompanionPortraitProps> = ({
   surfaceLabel = '桌面形象',
   testId = 'companion-static-portrait-stage',
 }) => {
+  const { t } = useLanguage();
   const imageUrl = useBlobRefUrl(value);
   const callTouchLock = React.useContext(RolePlacementTouchLock);
   const pointerRef = useRef<{
@@ -45,7 +47,7 @@ const StaticCompanionPortrait: React.FC<StaticCompanionPortraitProps> = ({
 
   if (!imageUrl) return (
     <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-xs text-white/55">
-      <div><ImageSquare size={30} className="mx-auto mb-2" />请导入 PNG / GIF，或选择已有的见面立绘</div>
+      <div><ImageSquare size={30} className="mx-auto mb-2" />{t('auto_fc2e7c39')}</div>
     </div>
   );
 
@@ -53,7 +55,7 @@ const StaticCompanionPortrait: React.FC<StaticCompanionPortraitProps> = ({
     <div className={`pointer-events-none absolute inset-0 flex items-end justify-center ${callTouchLock ? '' : 'overflow-hidden'} px-[4%] pb-[2%]`} data-testid={testId}>
       <img
         src={imageUrl}
-        alt={`${characterName}的${surfaceLabel}`}
+        alt={t('auto_eb03a455').split('{characterName}').join(String(characterName)).split('{surfaceLabel}').join(String(surfaceLabel))}
         draggable={false}
         className={`pointer-events-auto max-h-[96%] max-w-full select-none object-contain drop-shadow-[0_18px_35px_rgba(0,0,0,.38)] ${touchEnabled ? 'cursor-pointer' : 'cursor-default'}`}
         style={{

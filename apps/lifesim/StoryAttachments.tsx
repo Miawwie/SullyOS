@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SimStoryAttachment } from '../../types';
 import { BookOpen, FileText, ImageSquare, Package, X } from '@phosphor-icons/react';
+import { useLanguage } from '../../context/LanguageContext';
 
 const KIND_META = {
     image: { label: '插图', Icon: ImageSquare },
@@ -19,6 +20,7 @@ const StoryAttachments: React.FC<{
     attachments?: SimStoryAttachment[];
     compact?: boolean;
 }> = ({ attachments, compact = false }) => {
+  const { t } = useLanguage();
     const [active, setActive] = useState<SimStoryAttachment | null>(null);
 
     if (!attachments || attachments.length === 0) return null;
@@ -155,9 +157,7 @@ const StoryAttachments: React.FC<{
                             {(active.kind === 'fanfic' || active.kind === 'evidence') && active.detail ? (
                                 <>
                                     <div className="retro-inset" style={{ padding: '8px 10px', marginTop: 2 }}>
-                                        <div style={{ fontSize: 10, color: '#777', fontWeight: 700, marginBottom: 4 }}>
-                                            原文
-                                        </div>
+                                        <div style={{ fontSize: 10, color: '#777', fontWeight: 700, marginBottom: 4 }}>{t('auto_4d69dbdf')}</div>
                                         <div style={{ fontSize: 11, color: '#4f4b58', lineHeight: 1.75, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                                             {active.detail}
                                         </div>
@@ -173,9 +173,7 @@ const StoryAttachments: React.FC<{
                                     </div>
                                     {active.detail && (
                                         <div className="retro-inset" style={{ padding: '8px 10px', marginTop: 10 }}>
-                                            <div style={{ fontSize: 10, color: '#777', fontWeight: 700, marginBottom: 4 }}>
-                                                展开内容
-                                            </div>
+                                            <div style={{ fontSize: 10, color: '#777', fontWeight: 700, marginBottom: 4 }}>{t('auto_caf0c6b0')}</div>
                                             <div style={{ fontSize: 11, color: '#4f4b58', lineHeight: 1.7, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                                                 {active.detail}
                                             </div>

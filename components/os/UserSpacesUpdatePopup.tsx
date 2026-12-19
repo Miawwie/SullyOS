@@ -2,11 +2,13 @@ import React, { useEffect, useId, useRef } from 'react';
 import { Users, X } from '@phosphor-icons/react';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import './NavigationBallNotice.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const USER_SPACES_UPDATE_KEY = 'sullyos_update_user_spaces_v1_seen';
 
 /** A shared, explicit acknowledgement; opening the notice never creates or switches a user. */
 export default function UserSpacesUpdatePopup({ onDone, onVisit }: { onDone: () => void; onVisit: () => void }) {
+  const { t } = useLanguage();
     const dialog = useRef<HTMLDialogElement>(null), finished = useRef(false);
     const titleId = useId();
     useEffect(() => {
@@ -22,18 +24,18 @@ export default function UserSpacesUpdatePopup({ onDone, onVisit }: { onDone: () 
     useLocalBackHandler(() => { finish(onDone); return true; }, 100);
     return <dialog ref={dialog} className="navigation-ball-notice" aria-labelledby={titleId}
         onCancel={event => { event.preventDefault(); finish(onDone); }}>
-        <button type="button" className="navigation-ball-notice-close" aria-label="关闭多用户空间介绍" onClick={() => finish(onDone)}><X size={20} /></button>
+        <button type="button" className="navigation-ball-notice-close" aria-label={t('auto_67e4c38c')} onClick={() => finish(onDone)}><X size={20} /></button>
         <div className="navigation-ball-notice-symbol" aria-hidden="true"><Users size={30} color="white" /></div>
-        <p className="navigation-ball-notice-eyebrow">糯米机 · 本次更新</p>
-        <h2 id={titleId}>多用户空间来了</h2>
-        <p>不同的身份，各有自己的生活。<br />在「档案 → 用户空间」新建或切换。</p>
+        <p className="navigation-ball-notice-eyebrow">{t('auto_382062cc')}</p>
+        <h2 id={titleId}>{t('auto_76246ca9')}</h2>
+        <p>{t('auto_b48568c0')}<br />{t('auto_d9fda830')}</p>
         <ul>
-            <li><strong>角色和经历分开。</strong>每个用户拥有自己的角色、桌面、聊天和记忆；系统设置共用，不用重新配。</li>
-            <li><strong>在 TA 面前的我。</strong>同一个人，只想补充不同侧面？在档案里为每位角色设置专属头像、称呼、外貌和额外信息；换一个身份，就新建用户。</li>
-            <li><strong>熟悉的角色，也能重新认识。</strong>在神经链接从其他用户载入角色，可按分组全选。复制设定和配置，不带聊天、记忆与相处记录；素材共用，不重复占空间。</li>
-            <li><strong>主动消息照常来。</strong>切换用户不会暂停其他角色，点通知会自动进入对应用户的聊天。</li>
-            <li><strong>备份与删除可按用户管理。</strong>整合导出可选当前或所有用户；删除用户会清空其专属存档，需两次 10 秒确认，其他用户仍在使用的素材会保留。</li>
+            <li><strong>{t('auto_9b220028')}</strong>{t('auto_5f77e2a3')}</li>
+            <li><strong>{t('auto_23cc23ae')}</strong>{t('auto_da416a1c')}</li>
+            <li><strong>{t('auto_85d63a7c')}</strong>{t('auto_0bc4ab7f')}</li>
+            <li><strong>{t('auto_d4d75bb5')}</strong>{t('auto_7bc5fa7a')}</li>
+            <li><strong>{t('auto_6c235e3a')}</strong>{t('auto_4d74c1dc')}</li>
         </ul>
-        <footer><button type="button" onClick={() => finish(onDone)}>知道了</button><button type="button" onClick={() => finish(onVisit)}>去档案看看</button></footer>
+        <footer><button type="button" onClick={() => finish(onDone)}>{t('auto_cb63c62e')}</button><button type="button" onClick={() => finish(onVisit)}>{t('auto_af29d0e6')}</button></footer>
     </dialog>;
 }

@@ -38,6 +38,7 @@ import {PetEnsemble,type PetPerformance} from './PetEnsemble';
 import {loadPetRuntime,segmentedProject,type PetAct} from '../../utils/desktopPet/runtime';
 import {capturePetView,type PetViewMode} from '../../utils/desktopPet/view';
 import './desktopPet.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const TRICK_ACTIONS: ReadonlyArray<{id: Motion; label: string; reaction?: 'hello' | 'dance' | 'sleepy' | 'observe' | 'pout'}> = [
     {id: 'wave', label: '打招呼', reaction: 'hello'},
@@ -111,6 +112,7 @@ function moveLiftedPet({actor,point}:DragPreview, anchor:PetDrag, spanX:number, 
 }
 
 export default function Stage({state: saved}: {state: PetState}) {
+  const { t } = useLanguage();
     const os = useOS();
     const locked = os.isLocked;
     // Drops can be acknowledged separately. Keep each position and side dock
@@ -167,7 +169,7 @@ export default function Stage({state: saved}: {state: PetState}) {
         if(locked || catalogue.length || (!segmentedCount && !(showTricks && menu)))return;
         let live=true;
         void loadPetRuntime().then(runtime=>runtime.listPetActions()).then(list=>{if(live)setCatalogue(list);})
-            .catch(()=>{if(live && showTricks)os.addToast('动作暂时无法载入','error');});
+            .catch(()=>{if(live && showTricks)os.addToast(t('auto_3e568325'),'error');});
         return ()=>{live=false;};
     },[locked,showTricks,menu,segmentedCount,catalogue.length]);
     const [line, setLine] = useState<Line | null>(null);
@@ -717,7 +719,7 @@ export default function Stage({state: saved}: {state: PetState}) {
         if(request.current||isSelfPet(char.id))return;
         const app=os.activeApp,initial=latest.current;
         if(locked)return;
-        if(blocked(app,state)){os.addToast('此处已暂停桌宠观察','info');petEvent('隐私拦截');return;}
+        if(blocked(app,state)){os.addToast(t('auto_c5fc60d5'),'info');petEvent('隐私拦截');return;}
         const controller=new AbortController();
         request.current=controller;
         if(automatic)autoController.current=controller;
@@ -743,7 +745,7 @@ export default function Stage({state: saved}: {state: PetState}) {
         }catch(error){
             if(!valid()){petEvent('页面已变');return;}
             petEvent('请求失败');
-            if(!automatic)os.addToast(error instanceof Error?error.message:'没收到角色短评','error');
+            if(!automatic)os.addToast(error instanceof Error?error.message:t('auto_a2ac1b76'),'error');
         }finally{if(automatic)autoController.current=null;request.current=null;setBusy(false);}
     };
 
@@ -862,7 +864,7 @@ export default function Stage({state: saved}: {state: PetState}) {
             className={'pet-stage pet-size-' + state.size + (compactStage ? ' pet-compact' : '')}
             data-pet-theme={theme}
             style={{'--pet': scalePx + 'px'} as React.CSSProperties}
-            aria-label="随行桌宠舞台"
+            aria-label={t('auto_44579778')}
         >
             <div ref={area} className="pet-travel">
                 {chars.map((char, i) => {
@@ -964,7 +966,7 @@ export default function Stage({state: saved}: {state: PetState}) {
                             {p.outing?.kind==='travel'&&!compact&&currentMotion!=='hideChat'&&<><PaperSkiff part="sail"/><PaperSkiff part="bow"/></>}
                             {!locked && p.outing && !speaks && !compact && !bottomDock && <small className="pet-away-note">{outingName(p.outing)}</small>}
                             {singing && (
-                                <div className="pet-lyric" aria-label="跟唱歌词">
+                                <div className="pet-lyric" aria-label={t('auto_5b914bbc')}>
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16V5l12-3v13a4 4 0 1 1-2-3.46V7L11 9v10a4 4 0 1 1-2-3.46Z"/></svg>
                                     <span><span ref={concert.lyric} dir="auto"/></span>
                                 </div>
@@ -980,7 +982,7 @@ export default function Stage({state: saved}: {state: PetState}) {
                                 >
                                     <span className="pet-balloon-tag">{char.name}</span>
                                     <span className="pet-balloon-body">{line.text}</span>
-                                    {reply && <small>去聊这句 ↗</small>}
+                                    {reply && <small>{t('auto_704b78a1')}</small>}
                                 </button>
                             )}
                             <button
@@ -988,7 +990,7 @@ export default function Stage({state: saved}: {state: PetState}) {
                                 tabIndex={locked ? -1 : undefined}
                                 className="pet-actor"
                                 aria-expanded={menu === char.id}
-                                title={locked ? undefined : docked ? '轻点探头，直接向内拖出' : '轻触互动，长按打开菜单'}
+                                title={locked ? undefined : docked ? t('auto_db295e0c') : t('auto_193ce406')}
                                 onContextMenu={e => e.preventDefault()}
                                 onClick={e => { if (!locked && e.detail === 0) { if(docked)peekOnce(char.id); else openMenu(char.id,e.currentTarget); } }}
                                 onPointerDown={e => {
@@ -1188,7 +1190,7 @@ export default function Stage({state: saved}: {state: PetState}) {
             </div>
 
             {performance && <PetEnsemble performance={performance} unit={drawingUnit(scalePx)} onEnd={()=>setPerformance(null)}
-                onFailure={()=>{setPerformance(null);os.addToast('同台造型暂时无法载入','error');}}/>}
+                onFailure={()=>{setPerformance(null);os.addToast(t('auto_80d795cb'),'error');}}/>}
             {!locked && selected && <div ref={menuRef}><PetCardMenu key={selected.id} state={state} char={selected} anchor={menuAnchor.current}
                 onClose={()=>setMenu('')} onRun={mode=>void run(selected,mode)} busy={busy}
                 onHide={()=>{
@@ -1199,10 +1201,10 @@ export default function Stage({state: saved}: {state: PetState}) {
                 }}
                 onChat={()=>{openPetChat(os,selected.id);setMenu('');}}
                 onEat={i=>{react(selected,localReaction(latest.current.state,selected.id,'snack'),'eat',i);setMenu('');}}>
-                        <div className="pet-menu-scale" role="group" aria-label="桌宠大小快捷调节">
+                        <div className="pet-menu-scale" role="group" aria-label={t('auto_896bc5e0')}>
                             <button
                                 type="button"
-                                aria-label="缩小桌宠"
+                                aria-label={t('auto_b2c5fe37')}
                                 disabled={scalePx <= MIN_PET_SCALE}
                                 onClick={() => act(s => setPetScalePx(s, resolvePetScalePx(s) - 8))}
                             >
@@ -1211,7 +1213,7 @@ export default function Stage({state: saved}: {state: PetState}) {
                             <small>{scalePx}</small>
                             <button
                                 type="button"
-                                aria-label="放大桌宠"
+                                aria-label={t('auto_768bbdd9')}
                                 disabled={scalePx >= MAX_PET_SCALE}
                                 onClick={() => act(s => setPetScalePx(s, resolvePetScalePx(s) + 8))}
                             >
@@ -1220,11 +1222,11 @@ export default function Stage({state: saved}: {state: PetState}) {
                         </div>
                 {concert.available && singers.includes(selected.id) &&
                     <button onClick={()=>{concert.choose(concert.lead===selected.id?'':selected.id);setMenu('');}}>
-                        {concert.lead===selected.id?'这首休息':'让 TA 主唱'}
+                        {concert.lead===selected.id?t('auto_965bf563'):t('auto_c61f3228')}
                     </button>}
-                <button aria-expanded={showTricks} onClick={()=>setShowTricks(!showTricks)}>逗 TA 玩</button>
+                <button aria-expanded={showTricks} onClick={()=>setShowTricks(!showTricks)}>{t('auto_ca8e7d92')}</button>
                     {showTricks && (
-                        <div className="pet-menu-tricks" role="group" aria-label="动作点播">
+                        <div className="pet-menu-tricks" role="group" aria-label={t('auto_2c099e4c')}>
                             {TRICK_ACTIONS.filter(trick=>!partners.length || !['wave','sleepy','observe'].includes(trick.id)).map(trick => (
                                 <button
                                     type="button"
@@ -1238,7 +1240,7 @@ export default function Stage({state: saved}: {state: PetState}) {
                                         }
                                     }}
                                 >
-                                    {trick.id==='observe' && isSelfPet(selected.id)?'张望':trick.label}
+                                    {trick.id==='observe' && isSelfPet(selected.id)?t('auto_c8671754'):trick.label}
                                 </button>
                             ))}
                             {catalogue.filter(item=>item.count<=partners.length).map(item=>

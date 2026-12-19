@@ -11,6 +11,7 @@ import { trackDiaryEvent } from '../../utils/analytics';
 import { isAndroidAlarm } from '../../utils/nativeAlarm';
 import SystemAlarmDialog, { type AlarmTarget } from '../schedule/SystemAlarmDialog';
 import { FourPointStar, LifeIcons } from './OrnatePrimitives';
+import { useLanguage } from '../../context/LanguageContext';
 
 const INK = 'var(--lf-ink, #2f4358)';
 const FADE = 'var(--lf-muted, #6c8299)';
@@ -28,6 +29,7 @@ const fmtRange = (start?: string, end?: string) => {
 };
 
 function TodoList({ tasks, render }: { tasks: Task[]; render: (task: Task, index: number) => React.ReactNode }) {
+  const { t } = useLanguage();
     const [selectedPage, setPage] = useState(0);
     const pages = Math.ceil(tasks.length / 40);
     const page = Math.min(selectedPage, Math.max(0, pages - 1));
@@ -35,14 +37,15 @@ function TodoList({ tasks, render }: { tasks: Task[]; render: (task: Task, index
     return <>
         <ul>{tasks.slice(first, first + 40).map((task, i) => render(task, first + i))}</ul>
         {pages > 1 && <div className="flex items-center justify-between text-xs">
-            <button type="button" disabled={!page} onClick={() => setPage(page - 1)}>上一页</button>
+            <button type="button" disabled={!page} onClick={() => setPage(page - 1)}>{t('auto_b41561d8')}</button>
             <span>{page + 1} / {pages}</span>
-            <button type="button" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>下一页</button>
+            <button type="button" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>{t('auto_67a246a3')}</button>
         </div>}
     </>;
 }
 
 export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { allTasks: Task[]; day: string; onSelectDay: (day: string) => void }) {
+  const { t } = useLanguage();
     const { addToast, characters, userProfile, groups, realtimeConfig } = useOS();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const tasks = useMemo(() => allTasks.filter(isPersonalTodo).sort((a,b) =>
@@ -94,7 +97,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
             trackDiaryEvent('保存时光契约条目', { kind: 'task', action, outcome: 'success' });
             return true;
         } catch {
-            addToast('待办未能保存，请重试', 'error');
+            addToast(t('auto_2fd3a235'), 'error');
             trackDiaryEvent('保存时光契约条目', { kind: 'task', action, outcome: 'failed' });
             return false;
         } finally { setSaving(false); }
@@ -169,18 +172,14 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                         onClick={() => openEditModal(task)}
                         className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold active:scale-95"
                         style={{ color: ACCENT, border: `1px solid ${RULE}`, background: CARD_ALT }}
-                    >
-                        编辑
-                    </button>
+                    >{t('auto_a7f814c0')}</button>
                     {isAndroidAlarm() && !task.isCompleted && (
                         <button
                             type="button"
                             onClick={() => setAlarm({ kind: 'task', title: task.title, date: task.deadline?.slice(0, 10) })}
                             className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold"
                             style={{ color: ACCENT, border: `1px solid ${RULE}`, background: CARD_ALT }}
-                        >
-                            闹钟
-                        </button>
+                        >{t('auto_cf0f66b3')}</button>
                     )}
                     <button
                         type="button"
@@ -210,7 +209,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
             <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                     <FourPointStar size={9} color="var(--lf-chip-active-bg, #68a8dc)" />
-                    <h2 className="text-[14.5px] font-bold" style={{ color: INK }}>我的区间待办</h2>
+                    <h2 className="text-[14.5px] font-bold" style={{ color: INK }}>{t('auto_02f0f53c')}</h2>
                 </div>
                 <button
                     type="button"
@@ -218,7 +217,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                     className="px-3.5 py-1.5 text-xs font-bold flex items-center gap-1 lf-btn-primary"
                 >
                     {LifeIcons.plus ? LifeIcons.plus('currentColor') : '+'}
-                    <span>新建待办</span>
+                    <span>{t('auto_2445753b')}</span>
                 </button>
             </div>
 
@@ -227,30 +226,26 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                 <div className="flex items-center justify-between mb-2 px-0.5 text-[11px]">
                     <button
                         type="button"
-                        aria-label="上一周"
+                        aria-label={t('auto_b4d1da54')}
                         onClick={() => onSelectDay(addLocalDays(day, -7))}
                         className="px-2.5 py-0.5 rounded-full font-bold"
                         style={{ color: ACCENT, border: `1px solid ${RULE}`, background: CARD }}
-                    >
-                        ‹ 上周
-                    </button>
+                    >{t('auto_dafc2506')}</button>
                     <button
                         type="button"
                         onClick={() => onSelectDay(today)}
                         className="text-[11.5px] font-bold px-2.5 py-0.5"
                         style={{ color: ACCENT }}
                     >
-                        {day}{day !== today ? ' · 回今天' : ' · 今日'}
+                        {day}{day !== today ? t('auto_d4844d09') : t('auto_27075677')}
                     </button>
                     <button
                         type="button"
-                        aria-label="下一周"
+                        aria-label={t('auto_c72907b3')}
                         onClick={() => onSelectDay(addLocalDays(day, 7))}
                         className="px-2.5 py-0.5 rounded-full font-bold"
                         style={{ color: ACCENT, border: `1px solid ${RULE}`, background: CARD }}
-                    >
-                        下周 ›
-                    </button>
+                    >{t('auto_48e18796')}</button>
                 </div>
                 <div className="grid grid-cols-7 gap-1">
                     {Array.from({ length: 7 }, (_, i) => {
@@ -290,16 +285,14 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
             <div className="rounded-2xl px-3.5 py-2.5" style={{ background: CARD_ALT, border: `1px solid ${RULE}` }}>
                 <div className="flex items-center justify-between mb-1">
                     <h3 className="text-xs font-bold" style={{ color: ACCENT }}>
-                        {day === today ? '今日排期' : `${day.slice(5).replace('-', '月')}日排期`}
+                        {day === today ? t('auto_d26fbc53') : `${day.slice(5).replace('-', '月')}日排期`}
                     </h3>
                     <span className="text-[10.5px] tabular-nums" style={{ color: FAINT }}>{dayTasks.length} 项</span>
                 </div>
                 {dayTasks.length > 0 ? (
                     <TodoList key={day} tasks={dayTasks} render={row} />
                 ) : (
-                    <p className="py-3 text-center text-xs" style={{ color: FADE }}>
-                        当天暂无排期，点右上角「＋ 新建待办」添加吧
-                    </p>
+                    <p className="py-3 text-center text-xs" style={{ color: FADE }}>{t('auto_d0ceab29')}</p>
                 )}
             </div>
 
@@ -307,7 +300,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
             {pendingTasks.length > 0 && (
                 <div>
                     <div className="flex items-center justify-between mb-1">
-                        <h3 className="text-xs font-bold" style={{ color: ACCENT }}>全部未完成清单</h3>
+                        <h3 className="text-xs font-bold" style={{ color: ACCENT }}>{t('auto_0c91e388')}</h3>
                         <span className="text-[10.5px] tabular-nums" style={{ color: FAINT }}>{pendingTasks.length} 项</span>
                     </div>
                     <TodoList tasks={pendingTasks} render={row} />
@@ -325,7 +318,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                 {done.length > 0 ? (
                     showCompleted && <TodoList tasks={done} render={row} />
                 ) : (
-                    <p className="py-2 text-center text-xs" style={{ color: FAINT }}>暂无已完成项</p>
+                    <p className="py-2 text-center text-xs" style={{ color: FAINT }}>{t('auto_24840382')}</p>
                 )}
             </details>
 
@@ -333,7 +326,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
             {showEditor && (
                 <div
                     role="dialog"
-                    aria-label={editing ? '编辑待办' : '新建待办'}
+                    aria-label={editing ? t('auto_0a8982f4') : t('auto_2445753b')}
                     className="fixed inset-0 z-[130] flex items-center justify-center p-4 animate-fade-in"
                     style={{ background: 'var(--lf-overlay, rgba(40,62,86,0.28))', backdropFilter: 'blur(4px)' }}
                     onClick={closeEditor}
@@ -367,18 +360,16 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                         <span aria-hidden className="lf-washi-tape" />
                         <div className="flex items-center justify-between">
                             <h3 className="text-[15px] font-bold" style={{ color: INK }}>
-                                {editing ? '编辑待办事项' : '新建待办事项'}
+                                {editing ? t('auto_ad1633db') : t('auto_b34d1ee2')}
                             </h3>
-                            <button type="button" onClick={closeEditor} className="text-xs px-2 py-0.5" style={{ color: FADE }}>
-                                关闭 ✕
-                            </button>
+                            <button type="button" onClick={closeEditor} className="text-xs px-2 py-0.5" style={{ color: FADE }}>{t('auto_78bf7613')}</button>
                         </div>
 
                         <input
                             autoFocus
                             className="lf-ruled-input w-full font-bold"
-                            aria-label="我的待办名称"
-                            placeholder="写下一件要完成的事（如：画稿、准备周报…）"
+                            aria-label={t('auto_a848b1fe')}
+                            placeholder={t('auto_a90d7361')}
                             required
                             value={title}
                             onChange={e => setTitle(e.target.value)}
@@ -386,7 +377,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
 
                         <div className="grid grid-cols-2 gap-2 pt-0.5">
                             <label className="flex flex-col gap-1 text-[10.5px]" style={{ color: FADE }}>
-                                <span>起始日期（可选）</span>
+                                <span>{t('auto_eba7b6e3')}</span>
                                 <input
                                     className="min-w-0 w-full rounded-xl px-2.5 py-1.5 text-xs outline-none tabular-nums"
                                     style={{ background: CARD_ALT, border: `1px solid ${RULE}`, color: INK }}
@@ -397,7 +388,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                                 />
                             </label>
                             <label className="flex flex-col gap-1 text-[10.5px]" style={{ color: FADE }}>
-                                <span>截止日期</span>
+                                <span>{t('auto_9b3177f0')}</span>
                                 <input
                                     className="min-w-0 w-full rounded-xl px-2.5 py-1.5 text-xs outline-none tabular-nums"
                                     style={{ background: CARD_ALT, border: `1px solid ${RULE}`, color: INK }}
@@ -410,8 +401,8 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                         </div>
 
                         <input
-                            aria-label="待办时段"
-                            placeholder="时段备注（可选，如：下午 / 20:00）"
+                            aria-label={t('auto_ca960665')}
+                            placeholder={t('auto_06759e60')}
                             className="w-full rounded-xl px-3 py-2 text-xs outline-none"
                             style={{ background: CARD_ALT, border: `1px solid ${RULE}`, color: INK }}
                             value={timeSlot}
@@ -423,22 +414,20 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                                 type="button"
                                 onClick={closeEditor}
                                 className="flex-1 py-2 text-xs font-semibold lf-btn-brass"
-                            >
-                                取消
-                            </button>
+                            >{t('cancel')}</button>
                             <button
                                 type="submit"
                                 disabled={!title.trim() || saving}
                                 className="flex-1 py-2 text-xs font-bold lf-btn-primary disabled:opacity-45"
                             >
-                                {editing ? '保存修改' : '✦ 记入待办'}
+                                {editing ? t('auto_60b4ae90') : t('auto_edc2c528')}
                             </button>
                         </div>
                     </form>
                 </div>
             )}
 
-            <SystemAlarmDialog target={alarm} onClose={() => setAlarm(null)} onOpened={() => addToast('已交给系统时钟，请核对是否保存', 'info')} />
+            <SystemAlarmDialog target={alarm} onClose={() => setAlarm(null)} onOpened={() => addToast(t('auto_0a211cdd'), 'info')} />
             {confirmDialog}
         </section>
     );

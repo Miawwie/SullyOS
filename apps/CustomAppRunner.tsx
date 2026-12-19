@@ -21,6 +21,7 @@ import type { CustomAppStopReason } from '../utils/customApps/protocol';
 import type { CustomAppLogEntry } from '../utils/customApps/hostBridge';
 import type { InstalledCustomApp } from '../utils/customApps/types';
 import { trackCustomAppFullscreen, trackCustomAppStopped } from '../utils/customAppAnalytics';
+import { useLanguage } from '../context/LanguageContext';
 
 const LOG_LIMIT = 200;
 const STOP_REASON_TEXT: Record<CustomAppStopReason, string> = {
@@ -48,6 +49,7 @@ const Notice: React.FC<{ title: string; detail?: string; extra?: React.ReactNode
 const noticeButton = 'flex-1 py-2.5 rounded-xl text-sm font-bold active:scale-95 transition-transform';
 
 const CustomAppRunner: React.FC = () => {
+  const { t } = useLanguage();
   const { activeCustomAppId, closeApp, addToast, openAppManager, customAppLaunch, consumeCustomAppLaunch } = useOS();
   // 这次是怎么打开的：挂载时取走一次，这次运行里不变，「重新启动」也沿用。
   // 运行页没有按 App 标识设 key，运行页开着时换了 activeCustomAppId 不会重新取；打开 App 的入口（桌面、应用管理、私聊、组件）都在运行页外面，每次打开都是新挂载
@@ -135,8 +137,8 @@ const CustomAppRunner: React.FC = () => {
     const text = logsRef.current.map((line) => `[${clock(line.time)}] ${line.level}: ${line.text}`).join('\n');
     // 非安全上下文里没有 clipboard，按失败处理
     (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
-      () => addToast('日志已复制', 'success'),
-      () => addToast('复制失败，可以长按日志手动选取', 'error'),
+      () => addToast(t('auto_61a821b5'), 'success'),
+      () => addToast(t('auto_f5f01a11'), 'error'),
     );
   };
 
@@ -162,10 +164,8 @@ const CustomAppRunner: React.FC = () => {
   if (blocked && app && !app.disabled) {
     return (
       <div className="h-full w-full bg-slate-50 flex flex-col items-center justify-center gap-4 p-6 text-center" style={{ paddingTop: 'var(--chrome-top)' }}>
-        <p className="text-sm text-slate-600">{blocked === 'restricted' ? CUSTOM_APP_RESTRICTED_MESSAGE : '此版本只能运行通过审核的应用'}</p>
-        <button onClick={closeApp} className="px-6 py-2.5 rounded-full bg-primary text-white text-sm font-bold active:scale-95 transition-transform">
-          返回
-        </button>
+        <p className="text-sm text-slate-600">{blocked === 'restricted' ? CUSTOM_APP_RESTRICTED_MESSAGE : t('auto_a2fd306e')}</p>
+        <button onClick={closeApp} className="px-6 py-2.5 rounded-full bg-primary text-white text-sm font-bold active:scale-95 transition-transform">{t('back')}</button>
       </div>
     );
   }
@@ -174,11 +174,9 @@ const CustomAppRunner: React.FC = () => {
     return (
       <div className="h-full w-full bg-slate-50 flex flex-col items-center justify-center gap-4 p-6 text-center" style={{ paddingTop: 'var(--chrome-top)' }}>
         <p className="text-sm text-slate-600">
-          {app === null ? '找不到这个 App，它可能已经被卸载了。' : `「${app.manifest.name}」已停用，可以在应用管理里重新启用。`}
+          {app === null ? t('auto_3d0eb244') : t('auto_3a514db6').split('{name}').join(String(app.manifest.name))}
         </p>
-        <button onClick={closeApp} className="px-6 py-2.5 rounded-full bg-primary text-white text-sm font-bold active:scale-95 transition-transform">
-          返回
-        </button>
+        <button onClick={closeApp} className="px-6 py-2.5 rounded-full bg-primary text-white text-sm font-bold active:scale-95 transition-transform">{t('back')}</button>
       </div>
     );
   }
@@ -207,17 +205,17 @@ const CustomAppRunner: React.FC = () => {
       {fullscreen && <div className="shrink-0" style={{ height: 'var(--chrome-top)' }} />}
       <div hidden={fullscreen} className="bg-white border-b border-slate-100 shrink-0 z-10" style={{ paddingTop: 'var(--chrome-top)' }}>
         <div className="h-14 flex items-center gap-2 px-4">
-          <button onClick={closeApp} aria-label="关闭" className="p-2 -ml-2 rounded-full hover:bg-black/5 active:scale-90 transition-transform">
+          <button onClick={closeApp} aria-label={t('auto_6c14bd7f')} className="p-2 -ml-2 rounded-full hover:bg-black/5 active:scale-90 transition-transform">
             <X size={22} weight="bold" className="text-slate-600" />
           </button>
           <div className="flex-1 min-w-0 flex items-center justify-center gap-2">
             <CustomAppIcon name={name} icon={app.icon} className="w-7 h-7 rounded-lg text-sm" />
             <span className="min-w-0 truncate text-base font-semibold text-slate-800">{name}</span>
             {unreviewed && (
-              <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">未经审核</span>
+              <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">{t('auto_a9321dfa')}</span>
             )}
           </div>
-          <button onClick={() => setPanel(panel === 'menu' ? null : 'menu')} aria-label="更多" className="p-2 -mr-2 rounded-full hover:bg-black/5 active:scale-90 transition-transform">
+          <button onClick={() => setPanel(panel === 'menu' ? null : 'menu')} aria-label={t('auto_9b0c6c78')} className="p-2 -mr-2 rounded-full hover:bg-black/5 active:scale-90 transition-transform">
             <DotsThree size={24} weight="bold" className="text-slate-600" />
           </button>
         </div>
@@ -235,16 +233,14 @@ const CustomAppRunner: React.FC = () => {
         <CustomAppPromptLayer appId={app.id} unreviewed={unreviewed} />
         {stopReason && (
           <Notice
-            title={`「${name}」停止运行了`}
+            title={t('auto_daf8cce5').split('{name}').join(String(name))}
             detail={STOP_REASON_TEXT[stopReason]}
             extra={stopReason === 'worker-error' && (
-              <button onClick={() => setPanel('logs')} className="mt-3 text-sm font-bold text-slate-700 underline underline-offset-2">
-                查看日志
-              </button>
+              <button onClick={() => setPanel('logs')} className="mt-3 text-sm font-bold text-slate-700 underline underline-offset-2">{t('auto_b923b26d')}</button>
             )}
           >
-            <button onClick={closeApp} className={`${noticeButton} bg-slate-100 text-slate-600`}>关闭</button>
-            <button onClick={restart} className={`${noticeButton} bg-primary text-white`}>重新启动</button>
+            <button onClick={closeApp} className={`${noticeButton} bg-slate-100 text-slate-600`}>{t('auto_6c14bd7f')}</button>
+            <button onClick={restart} className={`${noticeButton} bg-primary text-white`}>{t('auto_b2fa7ee8')}</button>
           </Notice>
         )}
       </div>
@@ -253,7 +249,7 @@ const CustomAppRunner: React.FC = () => {
       {fullscreen && (
         <button
           onClick={() => setPanel(panel === 'menu' ? null : 'menu')}
-          aria-label="更多"
+          aria-label={t('auto_9b0c6c78')}
           className="absolute right-3 z-[26] flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white active:scale-90 transition-transform"
           style={{ top: 'calc(var(--chrome-top) + 0.5rem)' }}
         >
@@ -272,7 +268,7 @@ const CustomAppRunner: React.FC = () => {
             {fullscreen && (
               <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-2.5">
                 <span className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-500">{name}</span>
-                {unreviewed && <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">未经审核</span>}
+                {unreviewed && <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">{t('auto_a9321dfa')}</span>}
               </div>
             )}
             {menuItems.map(([label, action]) => (
@@ -295,19 +291,18 @@ const CustomAppRunner: React.FC = () => {
           <div className="bg-white border-b border-slate-100 shrink-0" style={{ paddingTop: 'var(--chrome-top)' }}>
             <div className="h-14 flex items-center gap-2 px-4">
               <BackButton onClick={() => setPanel(null)} className="text-slate-600" />
-              <h1 className="flex-1 min-w-0 truncate text-lg font-semibold text-slate-800">运行日志</h1>
+              <h1 className="flex-1 min-w-0 truncate text-lg font-semibold text-slate-800">{t('auto_a8ce4026')}</h1>
               <button
                 onClick={copyLogs}
                 disabled={logsRef.current.length === 0}
                 className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-white active:scale-95 transition-transform disabled:opacity-40"
               >
-                <Copy size={14} weight="bold" /> 复制全部
-              </button>
+                <Copy size={14} weight="bold" />{' '}{t('auto_55f59bc2')}</button>
             </div>
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto p-3 select-text">
             {logsRef.current.length === 0 ? (
-              <p className="pt-10 text-center text-sm text-slate-400">还没有日志</p>
+              <p className="pt-10 text-center text-sm text-slate-400">{t('auto_6ef4f102')}</p>
             ) : (
               logsRef.current.map((line, index) => (
                 <div key={index} className="flex gap-2 border-b border-slate-100 py-1.5 font-mono text-[11px] leading-relaxed">

@@ -7,6 +7,7 @@
 
 import React from 'react';
 import type { DiveChoice } from './memoryDiveTypes';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   choices: DiveChoice[] | null;
@@ -16,6 +17,7 @@ interface Props {
 }
 
 const MemoryDiveChoices: React.FC<Props> = ({ choices, visible, disabled, onPick }) => {
+  const { t } = useLanguage();
   if (!visible || !choices || choices.length === 0) return null;
 
   return (
@@ -25,9 +27,7 @@ const MemoryDiveChoices: React.FC<Props> = ({ choices, visible, disabled, onPick
 
       <div className="relative p-3 pointer-events-auto">
         <div className="text-[10px] text-amber-300/90 uppercase tracking-widest mb-1.5 pl-1 text-center"
-          style={{ textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
-          你的回应
-        </div>
+          style={{ textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>{t('auto_7ae5e123')}</div>
         <div className="space-y-1.5 max-w-md mx-auto">
           {choices.map((choice, i) => (
             <button key={choice.id}

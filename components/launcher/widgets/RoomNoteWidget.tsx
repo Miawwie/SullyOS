@@ -11,10 +11,12 @@ import { useWidgetCharacter } from '../widgetData';
 import { useLatestRoomNote, useOpenCharacterApp } from '../widgetData/life';
 import { formatWidgetMessageTime } from '../../../utils/launcherWidgetData';
 import { ROOM_NOTE_TYPE_LABELS } from '../../../utils/launcherWidgetData/life';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'roomNote';
 
 const RoomNoteWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const char = useWidgetCharacter(config);
     const openCharApp = useOpenCharacterApp();
@@ -24,27 +26,27 @@ const RoomNoteWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
 
     if (!char) {
         return (
-            <WidgetCard kind={KIND} size={size} label="还没有角色，去创建" editing={editing} onClick={() => openApp(AppID.Character)}
+            <WidgetCard kind={KIND} size={size} label={t('auto_7cf8b2dd')} editing={editing} onClick={() => openApp(AppID.Character)}
                 className="flex flex-col items-center justify-center gap-2 p-4 text-center">
                 {!compact && <WidgetAvatar char={null} className="w-10 h-10 text-base" />}
-                <WidgetPlaceholder>还没有角色</WidgetPlaceholder>
+                <WidgetPlaceholder>{t('auto_e1aa9d66')}</WidgetPlaceholder>
             </WidgetCard>
         );
     }
 
     const typeLabel = note && (
         <span className="sully-widget-label shrink-0 px-1.5 py-0.5 rounded-full text-[9.5px] font-bold leading-none"
-            style={{ color: accent, background: 'color-mix(in srgb, currentColor 12%, transparent)' }}>{ROOM_NOTE_TYPE_LABELS[note.type] || '随笔'}</span>
+            style={{ color: accent, background: 'color-mix(in srgb, currentColor 12%, transparent)' }}>{ROOM_NOTE_TYPE_LABELS[note.type] || t('auto_78da4c85')}</span>
     );
     const body = note
         ? <span className="sully-widget-text">{note.content}</span>
-        : note === null ? <WidgetPlaceholder className="!text-[12px]">TA 还没留过纸条</WidgetPlaceholder> : null;
+        : note === null ? <WidgetPlaceholder className="!text-[12px]">{t('auto_e0b25451')}</WidgetPlaceholder> : null;
     const open = () => openCharApp(char.id, AppID.Room);
 
     if (compact) {
         return (
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col justify-center gap-1 px-3.5">
-                <WidgetAppHeader app={AppID.Room} title={`${char.name} 的纸条`} right={typeLabel} />
+                <WidgetAppHeader app={AppID.Room} title={t('auto_68440d9b').split('{name}').join(String(char.name))} right={typeLabel} />
                 <span className="block text-[11.5px] leading-snug line-clamp-2 break-words">{body}</span>
             </WidgetCard>
         );
@@ -52,7 +54,7 @@ const RoomNoteWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
 
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex flex-col gap-1.5 p-3.5">
-            <WidgetAppHeader app={AppID.Room} title={`${char.name} 的纸条`} right={typeLabel} />
+            <WidgetAppHeader app={AppID.Room} title={t('auto_68440d9b').split('{name}').join(String(char.name))} right={typeLabel} />
             <span className="flex-1 min-h-0 text-[12.5px] leading-relaxed line-clamp-4 break-words">{body}</span>
             {note && <span className="sully-widget-time block text-[10px] font-medium opacity-60 tabular-nums">{formatWidgetMessageTime(note.timestamp)}</span>}
         </WidgetCard>

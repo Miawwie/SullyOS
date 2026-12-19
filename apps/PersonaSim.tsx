@@ -18,6 +18,7 @@ import {
     HourglassMedium, Sparkle, ClockCounterClockwise, X, CaretRight, ArrowRight,
     PaperPlaneTilt, Check,
 } from '@phosphor-icons/react';
+import { useLanguage } from '../context/LanguageContext';
 
 // ============================================================
 //  TYPES (runtime script model) — Beat / SimScript 已移到 types.ts 共享，
@@ -146,6 +147,7 @@ async function buildPersonaScriptMessages(opts: Parameters<typeof generatePerson
 //  COMPONENT
 // ============================================================
 const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onStart, onConsumed }) => {
+  const { t } = useLanguage();
     const { updateCharacter, addToast } = useOS();
 
     const [phase, setPhase] = useState<'idle' | 'play' | 'end'>('idle');
@@ -286,7 +288,7 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                 dispatchBuffs ? { detail: { charId: targetChar.id, buffs: dispatchBuffs, buffInjection: '' } }
                               : { detail: { charId: targetChar.id } }));
         }
-        addToast('已看完，生活记录已更新', 'success');
+        addToast(t('auto_1a98c55d'), 'success');
     }, [script, logId, idx, targetChar, updateCharacter, addToast]);
 
     // ----- advance -----
@@ -343,10 +345,10 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                 metadata: { simCard: { mode, theme, title, summary, ending: script.ending } },
             } as any);
             setMemorySent(true);
-            addToast('已作为回忆发送给 TA', 'success');
+            addToast(t('auto_c9be4864'), 'success');
         } catch (e) {
             console.error(e);
-            addToast('发送失败，请重试', 'error');
+            addToast(t('auto_df64576e'), 'error');
         }
     };
 
@@ -360,25 +362,23 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
             <Shell>
                 <TopBar onBack={onExit} right={
                     <button onClick={() => { openLifeLog(); trackEvent('打开生活记录'); }} className="flex items-center gap-1 text-[11px] text-white/60 active:scale-95 transition">
-                        <ClockCounterClockwise size={15} /> 生活记录
-                    </button>
+                        <ClockCounterClockwise size={15} />{' '}{t('auto_06a309d6')}</button>
                 } />
                 <div className="flex-1 overflow-y-auto no-scrollbar px-6 pt-2 pb-10">
                     <div className="mb-5">
                         <div className="text-[10px] tracking-[0.35em] uppercase" style={{ color: ACCENT }}>Persona Simulation</div>
                         <h1 className="text-[26px] font-light text-white mt-2 leading-tight" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>
-                            成为 {targetChar.name} 的<br />一段人生
-                        </h1>
+                            成为 {targetChar.name} 的<br />{t('auto_ba41443c')}</h1>
                     </div>
 
                     {unfinishedLog && (
                         <div className="mb-5 p-4 rounded-2xl border border-[#b89bff]/25 bg-white/[0.04]">
-                            <div className="text-[10px] text-white/45 mb-1">上次的小剧场还没看完</div>
+                            <div className="text-[10px] text-white/45 mb-1">{t('auto_6b0d468f')}</div>
                             <div className="text-[14px] text-white mb-1">{unfinishedLog.title}</div>
                             <div className="text-[11px] text-white/40 mb-3">停在第 {getPersonaSimBeatIndex(unfinishedLog) + 1} / {unfinishedLog.script!.beats.length} 段</div>
                             <div className="flex gap-2">
-                                <button onClick={() => startPlayback(unfinishedLog, 'resume')} className="px-4 py-2 rounded-xl text-[12px] font-semibold active:scale-95 transition" style={{ background: ACCENT, color: '#1a1530' }}>继续上次</button>
-                                <button onClick={() => startPlayback(unfinishedLog, 'restart')} className="px-4 py-2 rounded-xl text-[12px] text-white/70 bg-white/[0.06] border border-white/[0.1] active:scale-95 transition">从头播放</button>
+                                <button onClick={() => startPlayback(unfinishedLog, 'resume')} className="px-4 py-2 rounded-xl text-[12px] font-semibold active:scale-95 transition" style={{ background: ACCENT, color: '#1a1530' }}>{t('auto_2fc35dfc')}</button>
+                                <button onClick={() => startPlayback(unfinishedLog, 'restart')} className="px-4 py-2 rounded-xl text-[12px] text-white/70 bg-white/[0.06] border border-white/[0.1] active:scale-95 transition">{t('auto_fb283ada')}</button>
                             </div>
                         </div>
                     )}
@@ -390,15 +390,11 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                         <div className="absolute -top-8 -right-6 w-28 h-28 rounded-full blur-2xl pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(184,155,255,0.4), transparent 70%)' }} />
                         <div className="relative p-4 pl-5">
                             <div className="flex items-center justify-between mb-2.5">
-                                <span className="text-[9px] tracking-[0.28em] uppercase font-bold" style={{ color: ACCENT }}>✦ Experience Ticket · 体验卡</span>
+                                <span className="text-[9px] tracking-[0.28em] uppercase font-bold" style={{ color: ACCENT }}>{t('auto_1104e44a')}</span>
                                 <span className="text-[8px] tracking-[0.2em] uppercase text-white/45 border border-white/15 rounded px-1.5 py-0.5">Fiction Only</span>
                             </div>
-                            <p className="text-[11.5px] text-white/75 leading-relaxed" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>
-                                这是一张通往 TA 的体验卡。我们借这部手机，为你点演一段「<span style={{ color: ACCENT }}>可能发生过</span>」的人生切片——画面、独白与痕迹，皆由此刻的 AI 即兴演绎。
-                            </p>
-                            <p className="text-[10px] text-white/45 leading-relaxed mt-2.5 pt-2.5 border-t border-dashed border-white/15">
-                                ※ 它只是献给你的一出小剧场，是一种「如果」。<br />并不等于角色的真实经历或设定——纵情入戏，散场即忘，无需当真。
-                            </p>
+                            <p className="text-[11.5px] text-white/75 leading-relaxed" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>{t('auto_237cbd76')}<span style={{ color: ACCENT }}>{t('auto_ca695046')}</span>{t('auto_0cdf0736')}</p>
+                            <p className="text-[10px] text-white/45 leading-relaxed mt-2.5 pt-2.5 border-t border-dashed border-white/15">{t('auto_6b1faf17')}<br />{t('auto_1bb6661a')}</p>
                         </div>
                     </div>
 
@@ -408,16 +404,16 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                             <button key={m} onClick={() => { setMode(m); trackEvent('切换人格模拟类型', { mode: m }); }}
                                 className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold transition"
                                 style={mode === m ? { background: ACCENT, color: '#1a1530' } : { color: 'rgba(255,255,255,0.5)' }}>
-                                {m === 'daily' ? '日常模拟' : '事件模拟'}
+                                {m === 'daily' ? t('auto_0761d5a3') : t('auto_bdcfb061')}
                             </button>
                         ))}
                     </div>
                     <p className="text-[11px] text-white/35 mb-4 px-1">
-                        {mode === 'daily' ? '体验 TA 某个普通日子的生活 · 生活感与陪伴' : '体验 TA 人生中的某个特殊事件 · 情绪张力'}
+                        {mode === 'daily' ? t('auto_0f91fd02') : t('auto_57460730')}
                     </p>
 
                     {/* 你的存在感（这一天里"你"占多少分量） */}
-                    <div className="text-[10px] uppercase tracking-wider text-white/40 mb-2 px-1">你的存在感</div>
+                    <div className="text-[10px] uppercase tracking-wider text-white/40 mb-2 px-1">{t('auto_6932d1ab')}</div>
                     <div className="grid grid-cols-3 gap-2 mb-5">
                         {([
                             { id: 'default', label: '默认', desc: '自然出现' },
@@ -439,7 +435,7 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                     </div>
 
                     {/* 演出基调（丧的大前提下偏哪种味道） */}
-                    <div className="text-[10px] uppercase tracking-wider text-white/40 mb-2 px-1">演出基调</div>
+                    <div className="text-[10px] uppercase tracking-wider text-white/40 mb-2 px-1">{t('auto_5c902d6a')}</div>
                     <div className="grid grid-cols-2 gap-2 mb-5">
                         {([
                             { id: 'mix', label: '随心', desc: '每场随机' },
@@ -462,7 +458,7 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                     </div>
 
                     {/* ① 选方向（点一下填进下方，可继续编辑） */}
-                    <div className="text-[10px] uppercase tracking-wider text-white/40 mb-2 px-1">① 选个大方向</div>
+                    <div className="text-[10px] uppercase tracking-wider text-white/40 mb-2 px-1">{t('auto_41498e65')}</div>
                     <div className="grid grid-cols-2 gap-2 mb-5">
                         {(mode === 'daily' ? DAILY : EVENTS).map(s => {
                             const active = theme.trim() === s;
@@ -479,15 +475,14 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                     </div>
 
                     {/* ② 补细节（与方向合并，二者不再二选一） */}
-                    <div className="text-[10px] uppercase tracking-wider text-white/40 mb-2 px-1">② 补点细节 · 也可直接自己写</div>
+                    <div className="text-[10px] uppercase tracking-wider text-white/40 mb-2 px-1">{t('auto_702c34a4')}</div>
                     <textarea value={theme} onChange={e => setTheme(e.target.value)}
-                        placeholder="选个方向后在这里补充具体情境，或直接写你想看的。例如：放学后的傍晚 · 下了雨，TA 没带伞，在便利店门口等一个不一定会来的人。"
+                        placeholder={t('auto_df5bdf0d')}
                         className="w-full h-24 bg-white/[0.05] border border-white/[0.08] rounded-2xl px-3.5 py-3 text-[12.5px] text-white placeholder-white/25 outline-none resize-none leading-relaxed mb-4 no-scrollbar" />
 
                     <button onClick={() => requestStart(mode, theme)} disabled={!theme.trim()}
                         className="w-full py-3.5 rounded-2xl text-[13px] font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition disabled:opacity-40"
-                        style={{ background: ACCENT, color: '#1a1530' }}>
-                        开始演出 <ArrowRight size={15} weight="bold" />
+                        style={{ background: ACCENT, color: '#1a1530' }}>{t('auto_34fc2a77')}{' '}<ArrowRight size={15} weight="bold" />
                     </button>
                 </div>
             </Shell>
@@ -525,7 +520,7 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
             <Shell>
                 <div className="flex-1 flex flex-col items-center justify-center px-8 text-center animate-fade-in">
                     <Lock size={26} weight="light" className="text-white/30 mb-5" />
-                    <div className="text-[10px] tracking-[0.3em] uppercase text-white/35 mb-3">演出结束</div>
+                    <div className="text-[10px] tracking-[0.3em] uppercase text-white/35 mb-3">{t('auto_75b6deb4')}</div>
                     <h2 className="text-[20px] font-light text-white mb-2" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>{script?.title}</h2>
                     {script?.ending && <div className="text-[11px] mb-4 px-3 py-1 rounded-full" style={{ color: ACCENT, background: `${ACCENT}1f` }}>{script.ending}</div>}
                     <p className="text-[13.5px] text-white/65 leading-loose max-w-[280px]" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>{script?.summary}</p>
@@ -535,7 +530,7 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                             <span className="text-base">{script.buff.emoji || '✨'}</span>
                             <div className="text-left">
                                 <div className="text-[12px] font-semibold text-white">{script.buff.label}</div>
-                                <div className="text-[9px] text-white/45">情绪状态已写入 TA</div>
+                                <div className="text-[9px] text-white/45">{t('auto_ce5ef711')}</div>
                             </div>
                         </div>
                     )}
@@ -547,22 +542,18 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                             ? { background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.55)', border: '1px solid rgba(255,255,255,0.1)' }
                             : { background: ACCENT, color: '#1a1530' }}>
                         {memorySent
-                            ? <><Check size={15} weight="bold" /> 已成为 TA 的回忆</>
-                            : <><PaperPlaneTilt size={15} weight="fill" /> 作为回忆发送给 TA</>}
+                            ? <><Check size={15} weight="bold" />{' '}{t('auto_98df070c')}</>
+                            : <><PaperPlaneTilt size={15} weight="fill" />{' '}{t('auto_49827ebd')}</>}
                     </button>
-                    <p className="text-[10px] text-white/30 mt-2 max-w-[280px] leading-relaxed">
-                        会以一张卡片发到聊天里，TA 将把这段经历当成真实记忆。
-                    </p>
+                    <p className="text-[10px] text-white/30 mt-2 max-w-[280px] leading-relaxed">{t('auto_06223075')}</p>
 
                     <div className="flex gap-3 mt-6">
                         <button onClick={restart} className="px-5 py-2.5 rounded-xl text-[12px] text-white/70 bg-white/[0.06] border border-white/[0.08] flex items-center gap-1.5 active:scale-95 transition">
-                            <ArrowClockwise size={14} /> 再看一次
-                        </button>
+                            <ArrowClockwise size={14} />{' '}{t('auto_e9854260')}</button>
                         <button onClick={() => { openLifeLog(); }} className="px-5 py-2.5 rounded-xl text-[12px] font-semibold text-[#1a1530] flex items-center gap-1.5 active:scale-95 transition" style={{ background: ACCENT }}>
-                            <ClockCounterClockwise size={14} weight="bold" /> 生活记录
-                        </button>
+                            <ClockCounterClockwise size={14} weight="bold" />{' '}{t('auto_06a309d6')}</button>
                     </div>
-                    <button onClick={onExit} className="mt-4 text-[11px] text-white/30">退出演出</button>
+                    <button onClick={onExit} className="mt-4 text-[11px] text-white/30">{t('auto_2a0b5dda')}</button>
                 </div>
             </Shell>
         );
@@ -610,8 +601,8 @@ const PersonaSim: React.FC<Props> = ({ targetChar, onExit, openLifeLog, sim, onS
                     <div className="h-full rounded-full transition-all duration-500" style={{ width: `${((idx + 1) / beats.length) * 100}%`, background: ACCENT }} />
                 </div>
                 <div className="flex items-center justify-between">
-                    <button onClick={(e) => { e.stopPropagation(); onExit(); }} className="text-[11px] text-white/35">退出</button>
-                    <span className="text-[10px] text-white/30">轻触继续 · 长按快进</span>
+                    <button onClick={(e) => { e.stopPropagation(); onExit(); }} className="text-[11px] text-white/35">{t('auto_feecb1e6')}</button>
+                    <span className="text-[10px] text-white/30">{t('auto_272d258a')}</span>
                     <button onClick={(e) => { e.stopPropagation(); setAutoplay(a => !a); trackEvent('切换演出自动播放'); }}
                         className="w-9 h-9 rounded-full flex items-center justify-center border border-white/[0.1] text-white/70 active:scale-90 transition"
                         style={autoplay ? { background: ACCENT, color: '#1a1530', borderColor: 'transparent' } : undefined}>
@@ -736,6 +727,7 @@ const MoodThought: React.FC<{ text: string; vibe?: Vibe }> = ({ text, vibe = 'ca
 // ============================================================
 const ScreenContent: React.FC<{ beat: Beat; char: CharacterProfile; showMono: boolean; dimmed?: boolean }> =
     ({ beat, char, showMono, dimmed }) => {
+  const { t } = useLanguage();
         const mono = showMono && beat.monologue ? <MonoLine text={beat.monologue} vibe={beat.vibe} /> : null;
         const dim = dimmed ? <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" /> : null;
 
@@ -762,7 +754,7 @@ const ScreenContent: React.FC<{ beat: Beat; char: CharacterProfile; showMono: bo
                     style={{ background: `radial-gradient(circle at 50% 45%, ${f?.tint || '#3a2a4a'} 0%, #07080c 78%)` }}>
                     <div className="absolute top-4 left-4 right-4 rounded-2xl px-4 py-2.5 bg-black/75 border border-white/[0.15] flex items-center gap-2 animate-slide-down">
                         <ImageSquare size={16} className="text-pink-300" />
-                        <span className="text-[12px] text-white/85 font-medium">{f?.label || f?.date || '过去的某天'}</span>
+                        <span className="text-[12px] text-white/85 font-medium">{f?.label || f?.date || t('auto_9333efc1')}</span>
                     </div>
                     <div className="w-[68%] aspect-[4/5] rounded-2xl overflow-hidden border border-white/[0.1] shadow-2xl relative grayscale-[35%] animate-fade-in"
                         style={{ background: `linear-gradient(160deg, ${f?.tint || '#5a4a6a'}, #1a1520)`, animationDuration: '1.4s' }}>
@@ -852,6 +844,7 @@ const appIcon = (v: string) => {
 //  APP VIEWS
 // ============================================================
 const AppView: React.FC<{ app: NonNullable<Beat['app']>; char: CharacterProfile }> = ({ app, char }) => {
+  const { t } = useLanguage();
     if (app.view === 'chat' && app.chat) {
         return (
             <div className="h-full overflow-y-auto no-scrollbar px-4 py-4 space-y-2.5">
@@ -875,11 +868,11 @@ const AppView: React.FC<{ app: NonNullable<Beat['app']>; char: CharacterProfile 
             <div className="h-full flex flex-col justify-end p-4">
                 {c.to && <div className="text-[10px] text-white/30 mb-2 px-1">To: {c.to}</div>}
                 <div className="rounded-2xl bg-white/[0.05] border border-white/[0.1] px-4 py-3 min-h-[52px] flex items-center">
-                    <Typewriter drafts={c.drafts || []} sent={c.sent} placeholder="输入消息…"
+                    <Typewriter drafts={c.drafts || []} sent={c.sent} placeholder={t('auto_cf71a3d5')}
                         className="text-[14px] text-white/90 leading-relaxed" />
                 </div>
                 <div className="text-[10px] text-white/25 mt-2 px-1">
-                    {c.sent ? '已发送' : '草稿已清空'}
+                    {c.sent ? t('auto_afb62932') : t('auto_e0c4f78b')}
                 </div>
             </div>
         );
@@ -894,13 +887,13 @@ const AppView: React.FC<{ app: NonNullable<Beat['app']>; char: CharacterProfile 
             <div className="h-full flex flex-col p-4">
                 <div className="rounded-full bg-white/[0.06] border border-white/[0.1] px-4 py-2.5 flex items-center gap-2">
                     <MagnifyingGlass size={15} className="text-white/40" />
-                    <Typewriter drafts={drafts} sent={sent} placeholder="搜索" className="text-[13.5px] text-white/85" />
+                    <Typewriter drafts={drafts} sent={sent} placeholder={t('auto_f0409080')} className="text-[13.5px] text-white/85" />
                 </div>
-                <div className="text-[10px] text-white/25 mt-3 px-1">{app.search.engine || '搜索'}</div>
+                <div className="text-[10px] text-white/25 mt-3 px-1">{app.search.engine || t('auto_f0409080')}</div>
                 <div className="flex-1 flex items-center justify-center">
                     {sent
-                        ? <span className="text-[11px] text-white/30">为你找到相关结果…</span>
-                        : <span className="text-[11px] text-white/25">— 没有搜索 —</span>}
+                        ? <span className="text-[11px] text-white/30">{t('auto_fe8a036b')}</span>
+                        : <span className="text-[11px] text-white/25">{t('auto_94a4a6a5')}</span>}
                 </div>
             </div>
         );
@@ -1021,6 +1014,7 @@ export const LifeLog: React.FC<{
     onReplay?: (log: PhoneSimLog, action: 'resume' | 'restart') => void;
     onRequestDelete?: (log: PhoneSimLog) => void;
 }> = ({ targetChar, onBack, onReplay, onRequestDelete }) => {
+  const { t } = useLanguage();
     const { addToast } = useOS();
     const logs = targetChar.phoneState?.simLogs || [];
     const [sent, setSent] = useState<Record<string, boolean>>({});
@@ -1052,21 +1046,21 @@ export const LifeLog: React.FC<{
                 metadata: { simCard: { mode: log.mode, theme: log.theme, title: log.title, summary: log.summary, ending: log.ending } },
             } as any);
             setSent(s => ({ ...s, [log.id]: true }));
-            addToast('已作为回忆发送给 TA', 'success');
-        } catch (e) { console.error(e); addToast('发送失败，请重试', 'error'); }
+            addToast(t('auto_c9be4864'), 'success');
+        } catch (e) { console.error(e); addToast(t('auto_df64576e'), 'error'); }
     };
     return (
         <Shell>
-            <TopBar onBack={onBack} title="生活记录" />
+            <TopBar onBack={onBack} title={t('auto_06a309d6')} />
             <div className="px-6 pb-3 shrink-0">
-                <p className="text-[11px] text-white/40 leading-relaxed">那些你以 TA 的身份活过的片段。TA 不会记得，但你会。</p>
-                {logs.length > 0 && onRequestDelete && <p className="mt-1.5 text-[10px] text-white/25">长按记录可删除</p>}
+                <p className="text-[11px] text-white/40 leading-relaxed">{t('auto_ea0a6bd5')}</p>
+                {logs.length > 0 && onRequestDelete && <p className="mt-1.5 text-[10px] text-white/25">{t('auto_cced63d5')}</p>}
             </div>
             <div className="flex-1 overflow-y-auto no-scrollbar px-5 pb-10 space-y-3">
                 {logs.length === 0 && (
                     <div className="flex flex-col items-center justify-center h-64 text-white/30 gap-3">
                         <ClockCounterClockwise size={42} weight="light" />
-                        <span className="text-xs">还没有体验记录</span>
+                        <span className="text-xs">{t('auto_e8bc818e')}</span>
                     </div>
                 )}
                 {logs.map(log => (
@@ -1085,13 +1079,13 @@ export const LifeLog: React.FC<{
                         className="rounded-2xl p-4 bg-white/[0.035] border border-white/[0.06] animate-slide-up select-none">
                         <div className="flex items-center justify-between mb-1.5">
                             <span className="text-[9px] px-2 py-0.5 rounded-full tracking-wider" style={{ color: ACCENT, background: `${ACCENT}1f` }}>
-                                {log.mode === 'daily' ? '日常' : '事件'} · {log.theme}
+                                {log.mode === 'daily' ? t('auto_8d0e83fc') : t('auto_550e3280')} · {log.theme}
                             </span>
                             <span className="text-[9px] text-white/30 tabular-nums">{fmt(log.timestamp)}</span>
                         </div>
                         <div className="text-[15px] font-light text-white mb-1.5" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>{log.title}</div>
                         {!canResumePersonaSim(log) && log.ending && <div className="text-[10px] text-white/40 mb-1.5">结局 · {log.ending}</div>}
-                        <p className="text-[12.5px] text-white/60 leading-relaxed" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>{canResumePersonaSim(log) ? `未看完 · 停在第 ${getPersonaSimBeatIndex(log) + 1} / ${log.script!.beats.length} 段` : log.summary}</p>
+                        <p className="text-[12.5px] text-white/60 leading-relaxed" style={{ fontFamily: "'Shippori Mincho','Noto Sans SC',serif" }}>{canResumePersonaSim(log) ? t('auto_4c359429').split('{p}').join(String(getPersonaSimBeatIndex(log) + 1)).split('{length}').join(String(log.script!.beats.length)) : log.summary}</p>
                         <div className="flex flex-wrap items-center justify-between mt-3 gap-2">
                             {log.buff?.label ? (
                                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px]" style={{ borderColor: `${log.buff.color || ACCENT}55`, color: 'rgba(255,255,255,0.8)', background: `${log.buff.color || ACCENT}14` }}>
@@ -1103,18 +1097,17 @@ export const LifeLog: React.FC<{
                                     <>
                                         {canResumePersonaSim(log) && (
                                             <button onClick={() => onReplay(log, 'resume')} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold active:scale-95 transition border border-white/[0.12] text-white/80 bg-white/[0.05]">
-                                                <Play size={12} weight="bold" /> 继续上次
-                                            </button>
+                                                <Play size={12} weight="bold" />{' '}{t('auto_2fc35dfc')}</button>
                                         )}
                                         <button onClick={() => onReplay(log, 'restart')} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold active:scale-95 transition border border-white/[0.12] text-white/80 bg-white/[0.05]">
-                                            <ArrowClockwise size={12} weight="bold" /> {canResumePersonaSim(log) ? '从头播放' : '重播'}
+                                            <ArrowClockwise size={12} weight="bold" /> {canResumePersonaSim(log) ? t('auto_fb283ada') : t('auto_67597dbc')}
                                         </button>
                                     </>
                                 ) : null}
                                 <button onClick={() => sendLog(log)} disabled={!!sent[log.id]}
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold active:scale-95 transition disabled:opacity-60"
                                     style={sent[log.id] ? { background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.5)' } : { background: ACCENT, color: '#1a1530' }}>
-                                    {sent[log.id] ? <><Check size={12} weight="bold" /> 已发送</> : <><PaperPlaneTilt size={12} weight="fill" /> 发送给 TA</>}
+                                    {sent[log.id] ? <><Check size={12} weight="bold" />{' '}{t('auto_afb62932')}</> : <><PaperPlaneTilt size={12} weight="fill" />{' '}{t('auto_246e0f9a')}</>}
                                 </button>
                             </div>
                         </div>

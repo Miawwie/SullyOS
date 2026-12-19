@@ -17,6 +17,7 @@ import Switch from '../os/Switch';
 import SettingsSelect from '../settings/SettingsSelect';
 import { trackCustomAppAutoWriteLimit, trackCustomAppWriteNoAskRevoked } from '../../utils/customAppAnalytics';
 import { CharacterAvatar } from './CustomAppPromptLayer';
+import { useLanguage } from '../../context/LanguageContext';
 
 const READ_PERMISSIONS = ['characters', 'user.profile', 'chat.read', 'memory.recall', 'calendar.read'] as const;
 
@@ -34,6 +35,7 @@ interface Props {
 const FAILURE = '没改成功，请稍后再试';
 
 const GrantsCard: React.FC<Props> = ({ app, run }) => {
+  const { t } = useLanguage();
   const { characters } = useOS();
   const { grants } = app;
   const save = (next: Grants) => void run(() => setCustomAppGrants(app.id, next), FAILURE);
@@ -44,15 +46,15 @@ const GrantsCard: React.FC<Props> = ({ app, run }) => {
 
   return (
     <section className={card}>
-      <h2 className={sectionTitle}>已给出的授权</h2>
+      <h2 className={sectionTitle}>{t('auto_cf5c7981')}</h2>
       {!grants.userProfile && characterIds.length === 0 && writeNoAsk.length === 0 && mediaNoAsk.length === 0 ? (
-        <p className="text-sm text-slate-400">还没有给过任何授权</p>
+        <p className="text-sm text-slate-400">{t('auto_76a94cbd')}</p>
       ) : (
         <ul className="space-y-3">
           {grants.userProfile && (
             <li className="flex items-center justify-between gap-3">
-              <span className="text-sm text-slate-700">你的名字和人设</span>
-              <button onClick={() => save({ ...grants, userProfile: false })} className={revokeButton}>收回</button>
+              <span className="text-sm text-slate-700">{t('auto_8579623c')}</span>
+              <button onClick={() => save({ ...grants, userProfile: false })} className={revokeButton}>{t('auto_54a4e76b')}</button>
             </li>
           )}
           {characterIds.map((id) => {
@@ -67,7 +69,7 @@ const GrantsCard: React.FC<Props> = ({ app, run }) => {
                   <p className={`truncate text-sm ${character ? 'text-slate-700' : 'text-slate-400'}`}>{name}</p>
                   {extras.length > 0 && <p className="mt-0.5 truncate text-xs text-slate-400">还能读{extras.join('、')}</p>}
                 </div>
-                <button onClick={() => save(revokeCustomAppCharacter(grants, id))} className={revokeButton}>收回</button>
+                <button onClick={() => save(revokeCustomAppCharacter(grants, id))} className={revokeButton}>{t('auto_54a4e76b')}</button>
               </li>
             );
           })}
@@ -85,7 +87,7 @@ const GrantsCard: React.FC<Props> = ({ app, run }) => {
                 <button
                   onClick={() => void run(() => setCustomAppGrants(app.id, revokeCustomAppWriteNoAsk(grants, key)), FAILURE).then((ok) => { if (ok) trackCustomAppWriteNoAskRevoked(); })}
                   className={revokeButton}
-                >收回</button>
+                >{t('auto_54a4e76b')}</button>
               </li>
             );
           })}
@@ -97,10 +99,10 @@ const GrantsCard: React.FC<Props> = ({ app, run }) => {
             return (
               <li key={`media:${key}`} className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm text-slate-700">{purpose?.label ?? '已移除的用途'}</p>
-                  <p className="mt-0.5 truncate text-xs text-slate-400">{purpose ? `${MODEL_KIND_TEXT[modelPurposeKind(purpose)]}不再提醒` : '不再提醒'}{name && ` · ${name}`}</p>
+                  <p className="truncate text-sm text-slate-700">{purpose?.label ?? t('auto_7d076729')}</p>
+                  <p className="mt-0.5 truncate text-xs text-slate-400">{purpose ? t('auto_8cc9cdbc').split('{p}').join(String(MODEL_KIND_TEXT[modelPurposeKind(purpose)])) : t('auto_2e783ef8')}{name && ` · ${name}`}</p>
                 </div>
-                <button onClick={() => save(revokeCustomAppMediaNoAsk(grants, key))} className={revokeButton}>收回</button>
+                <button onClick={() => save(revokeCustomAppMediaNoAsk(grants, key))} className={revokeButton}>{t('auto_54a4e76b')}</button>
               </li>
             );
           })}
@@ -135,13 +137,15 @@ const LimitRow: React.FC<Pick<Props, 'app' | 'run'> & {
   </div>
 );
 
-const RecallCard: React.FC<Props> = ({ app, run }) => (
+const RecallCard: React.FC<Props> = ({ app, run }) => {
+  const { t } = useLanguage();
+  return (
   <section className={`${card} space-y-4`}>
-    <h2 className="text-xs font-bold text-slate-500">召回记忆</h2>
+    <h2 className="text-xs font-bold text-slate-500">{t('auto_0ed890ea')}</h2>
     <LimitRow
       app={app}
       run={run}
-      label="每天最多"
+      label={t('auto_2bb40157')}
       todayUsed={getCustomAppModelUsage(app.id).recall ?? 0}
       value={app.modelLimits.recallPerDay ?? MEMORY_RECALL_PER_DAY_DEFAULT}
       steps={MEMORY_RECALL_PER_DAY_STEPS}
@@ -149,6 +153,7 @@ const RecallCard: React.FC<Props> = ({ app, run }) => (
     />
   </section>
 );
+};
 
 /** 今天各类型用了几次：对话、识图、语音合成的自动和手动。 */
 const USAGE_OF: Record<CustomAppModelKind, (used: ReturnType<typeof getCustomAppModelUsage>) => { auto: number; user: number }> = {
@@ -160,6 +165,7 @@ const KIND_TITLE: Record<CustomAppModelKind, string> = { chat: '调模型', visi
 
 /** 一种调用类型的一块：三个次数上限；对话那块顶上多一个「每次都先问我」。 */
 const ModelCard: React.FC<Props & { kind: CustomAppModelKind }> = ({ app, run, requestConfirm, kind }) => {
+  const { t } = useLanguage();
   const askEachTime = !app.grants.modelNoAsk;
   const used = USAGE_OF[kind](getCustomAppModelUsage(app.id));
   const limits = MODEL_KIND_LIMITS[kind];
@@ -184,10 +190,10 @@ const ModelCard: React.FC<Props & { kind: CustomAppModelKind }> = ({ app, run, r
       {kind === 'chat' && (
         <div>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm text-slate-700">每次都先问我</span>
-            <Switch aria-label="每次都先问我" checked={askEachTime} onChange={(next) => void setAsk(next)} />
+            <span className="text-sm text-slate-700">{t('auto_47937ec2')}</span>
+            <Switch aria-label={t('auto_47937ec2')} checked={askEachTime} onChange={(next) => void setAsk(next)} />
           </div>
-          {!askEachTime && <p className="mt-1 text-xs text-amber-600">它调模型不会再问你，会直接消耗你的 API 额度</p>}
+          {!askEachTime && <p className="mt-1 text-xs text-amber-600">{t('auto_ff92f895')}</p>}
         </div>
       )}
       {limitRow('自动每天最多', used.auto, limits.auto)}
@@ -197,13 +203,15 @@ const ModelCard: React.FC<Props & { kind: CustomAppModelKind }> = ({ app, run, r
   );
 };
 
-const WriteCard: React.FC<Props> = ({ app, run }) => (
+const WriteCard: React.FC<Props> = ({ app, run }) => {
+  const { t } = useLanguage();
+  return (
   <section className={`${card} space-y-4`}>
-    <h2 className="text-xs font-bold text-slate-500">写入</h2>
+    <h2 className="text-xs font-bold text-slate-500">{t('auto_9e93bdcc')}</h2>
     <LimitRow
       app={app}
       run={run}
-      label="自动每天最多"
+      label={t('auto_3b75e78c')}
       todayUsed={getCustomAppModelUsage(app.id).autoWrite ?? 0}
       value={app.modelLimits.autoWritePerDay ?? WRITE_AUTO_PER_DAY_DEFAULT}
       steps={WRITE_AUTO_PER_DAY_STEPS}
@@ -212,6 +220,7 @@ const WriteCard: React.FC<Props> = ({ app, run }) => (
     />
   </section>
 );
+};
 
 /** 申请了对应权限才出现；一块都不用显示时什么都不画。 */
 const CustomAppGrants: React.FC<Props> = (props) => {

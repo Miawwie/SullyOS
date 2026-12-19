@@ -3,6 +3,7 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { handleLocalBack } from '../../utils/localBackHandlers';
 import BackButton from '../os/BackButton';
 import './amsgSettings.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   isOpen: boolean;
@@ -27,6 +28,7 @@ export function focusSettingsBackIfNeeded(anchor: HTMLElement | null) {
 
 /** A settings subpage fills the app. Covered pages stay mounted to retain drafts. */
 export default function SettingsDetailPage({ isOpen, hidden = false, title, className = '', onClose, children, footer, navigation }: Props) {
+  const { t } = useLanguage();
   const embedded = useContext(SettingsPageEmbedded);
   const titleId = useId();
   const page = useRef<HTMLElement>(null);
@@ -49,7 +51,7 @@ export default function SettingsDetailPage({ isOpen, hidden = false, title, clas
       role={embedded ? 'region' : 'dialog'}
       aria-modal={!embedded && visible || undefined}
       aria-labelledby={title ? titleId : undefined}
-      aria-label={title ? undefined : '主动消息配置内容'}
+      aria-label={title ? undefined : t('auto_2427d2dd')}
       hidden={hidden}
       {...(hidden ? { inert: '' } : {})}
       className={embedded ? 'amsg-embedded-page' : `amsg-detail-page ${className}${navigation ? ' amsg-workspace-page' : ''}`}

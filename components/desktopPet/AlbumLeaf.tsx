@@ -10,6 +10,7 @@ import type {LetterPart} from '../../utils/desktopPet/returnNote';
 import {useLocalBackHandler} from '../../hooks/useLocalBackHandler';
 import {TideSheet} from './PetTide';
 import PetFigure from './PetFigure';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type AlbumControls={
     owner:CharacterProfile;
@@ -42,6 +43,7 @@ const destinations=REGIONS.map(region=>({
 }));
 
 function DestinationSheet({letters,filter,select,close}:Pick<AlbumControls,'letters'|'filter'|'select'>&{close:()=>void}){
+  const { t } = useLanguage();
     const list=useRef<HTMLDivElement>(null);
     const counts=new Map<number,number>();
     for(const letter of letters)counts.set(letter.s,(counts.get(letter.s)??0)+1);
@@ -55,15 +57,15 @@ function DestinationSheet({letters,filter,select,close}:Pick<AlbumControls,'lett
         return <button key={i} type="button" value={i??''} aria-current={filter===i} onClick={()=>{close();select(i);}}>
             {place?<svg viewBox="-12 -12 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:linelessGlyph(place.icon)}}/>:
                 <EnvelopeSimple weight="duotone" aria-hidden="true"/>}
-            <span>{place?.name??'所有地点'}</span>
+            <span>{place?.name??t('auto_ef599ac8')}</span>
             {!!count&&<small>{count} 张</small>}
             {i===filter&&<Check weight="bold" aria-hidden="true"/>}
         </button>;
     }
-    return <TideSheet className="ta-destinations" label="按地点找信" close={close}>
+    return <TideSheet className="ta-destinations" label={t('auto_514a6586')} close={close}>
         <div className="pet-tide-sheet-head">
-            <h2>按地点找信</h2>
-            <button type="button" aria-label="关闭地点选择" onClick={close}><X size={19}/></button>
+            <h2>{t('auto_514a6586')}</h2>
+            <button type="button" aria-label={t('auto_a5329b11')} onClick={close}><X size={19}/></button>
         </div>
         {row(null)}
         <div className="ta-destination-list" ref={list}>
@@ -78,17 +80,18 @@ function DestinationSheet({letters,filter,select,close}:Pick<AlbumControls,'lett
 export function AlbumHeading({owner,letters,filter,select,menu}:Pick<AlbumControls,'letters'|'filter'|'select'>&{
     owner:string;menu?:()=>void;
 }){
+  const { t } = useLanguage();
     const [open,setOpen]=useState(false);
     return <><header className="ta-filter">
-        <button type="button" className="ta-lookup" title="按地点找信" aria-label="选地标" value={filter??''}
+        <button type="button" className="ta-lookup" title={t('auto_514a6586')} aria-label={t('auto_592829e1')} value={filter??''}
             aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}>
             <MapPin size={21} weight="duotone" aria-hidden="true"/>
         </button>
-        {filter===null?<h3 title={owner+'的旅行册'}><span>{owner}</span>的旅行册</h3>:
-            <button className="ta-scope" title="取消地标筛选" aria-label="取消地标筛选" onClick={()=>select(null)}>
+        {filter===null?<h3 title={owner+'的旅行册'}><span>{owner}</span>{t('auto_86e24e82')}</h3>:
+            <button className="ta-scope" title={t('auto_294abe94')} aria-label={t('auto_294abe94')} onClick={()=>select(null)}>
                 <span>{LANDMARKS[filter].name}</span><X size={15} weight="bold"/>
             </button>}
-        {menu?<button aria-label="明信片选项" aria-haspopup="dialog" onClick={menu}><DotsThree size={24} weight="bold"/></button>:<span/>}
+        {menu?<button aria-label={t('auto_4eac1299')} aria-haspopup="dialog" onClick={menu}><DotsThree size={24} weight="bold"/></button>:<span/>}
     </header>
     {open&&<DestinationSheet letters={letters} filter={filter} select={select} close={()=>setOpen(false)}/>}
     </>;
@@ -98,6 +101,7 @@ export default function AlbumLeaf({
     card,owner,letters,page,total,turn,direction,note,names,date,flipped,flip,ready,exporting,download,
     onTell,onShare,onRemove,children,filter,select,recorded,readOnly,teller,writing,notice,compose,cancel,
 }:LeafProps) {
+  const { t } = useLanguage();
     const [panel,setPanel]=useState<'more'|'story'|null>(null);
     const captionId=React.useId(),noteId=React.useId();
     const start=useRef<{x:number;y:number;pointer:number}|null>(null);
@@ -113,7 +117,7 @@ export default function AlbumLeaf({
     return <article className="pet-postcard ta-folio" data-card={cardKey(card)} data-ready={ready}>
         <AlbumHeading owner={owner.name} letters={letters} filter={filter} select={select} menu={()=>setPanel('more')}/>
         <div className="ta-stack">
-            <div className="ta-page" role="button" tabIndex={0} aria-label={flipped?'看正面':'翻面'}
+            <div className="ta-page" role="button" tabIndex={0} aria-label={flipped?t('auto_9c2a81e5'):t('auto_56543c08')}
                 data-turn={direction} aria-describedby={flipped?captionId+' '+noteId:captionId} aria-keyshortcuts="ArrowLeft ArrowRight Enter Space"
                 onPointerDown={e=>{
                     if(!e.isPrimary||e.button!==0)return;
@@ -144,55 +148,54 @@ export default function AlbumLeaf({
                     {flipped&&<div className="ta-verso" id={noteId}>
                         <div><time>{date}</time><LetterMark/></div>
                         <section className="ta-imprint"><strong>{spot.name}</strong>{travelIntro[spot.id]}</section>
-                        {note?<p>{note}</p>:<small>尚未写寄语</small>}
+                        {note?<p>{note}</p>:<small>{t('auto_61aef498')}</small>}
                         <b>{names}</b>
                     </div>}
                 </div>
                 <div className="ta-caption" id={captionId}>
                     <span>
                         <strong>{flipped?'随信附上 · '+spot.souvenir:spot.name}</strong>
-                        {!flipped&&<small>{date}　{card.v?'档案特印':'风景版'}</small>}
+                        {!flipped&&<small>{date}　{card.v?t('auto_cdce9542'):t('auto_0b6c4fc5')}</small>}
                     </span>
-                    <i><ArrowArcRight size={18} weight="bold"/>{flipped?'正面':'翻面'}</i>
+                    <i><ArrowArcRight size={18} weight="bold"/>{flipped?t('auto_70c21950'):t('auto_56543c08')}</i>
                 </div>
             </div>
         </div>
         {total>1&&<div className="ta-pagination">
-            <button type="button" aria-label="上一张" onClick={()=>step(-1)}><CaretLeft weight="bold"/></button>
+            <button type="button" aria-label={t('auto_b9f734ae')} onClick={()=>step(-1)}><CaretLeft weight="bold"/></button>
             <span aria-live="polite">{page+1} <i>/</i> {total}</span>
-            <button type="button" aria-label="下一张" onClick={()=>step(1)}><CaretRight weight="bold"/></button>
+            <button type="button" aria-label={t('auto_9a3dc99d')} onClick={()=>step(1)}><CaretRight weight="bold"/></button>
         </div>}
-        {editable&&writing&&<button type="button" className="ta-narrate" onClick={cancel}>正在写信 · 停止</button>}
+        {editable&&writing&&<button type="button" className="ta-narrate" onClick={cancel}>{t('auto_ca340685')}</button>}
         {editable&&!writing&&missing&&<button type="button" className="ta-narrate" onClick={()=>compose(missing)}>
-            <EnvelopeSimple weight="duotone" size={19}/>{missing==='both'?'补写寄语和见闻':missing==='note'?'补写寄语':'补写见闻'}
+            <EnvelopeSimple weight="duotone" size={19}/>{missing==='both'?t('auto_9f047f63'):missing==='note'?t('auto_e294c305'):t('auto_92d79914')}
         </button>}
         {notice&&<p role="status" className="ta-writing-status">{notice}</p>}
         {card.story&&<button type="button" className="ta-narrate" aria-haspopup="dialog"
             onClick={()=>{setPanel('story');if(!readOnly&&!recorded)onTell()}}>
-            {recorded?<><BookOpenText weight="fill" size={19} aria-hidden="true"/>重温见闻</>
-                :<><ChatTeardropDots weight="fill" size={19} aria-hidden="true"/>听 TA 讲见闻</>}
+            {recorded?<><BookOpenText weight="fill" size={19} aria-hidden="true"/>{t('auto_5c95213d')}</>
+                :<><ChatTeardropDots weight="fill" size={19} aria-hidden="true"/>{t('auto_c7bede42')}</>}
         </button>}
-        {panel==='more'&&<TideSheet label="明信片选项" close={close}>
-            <div className="pet-tide-sheet-head"><h2>明信片选项</h2><button onClick={close} aria-label="关闭选项"><X size={20}/></button></div>
+        {panel==='more'&&<TideSheet label={t('auto_4eac1299')} close={close}>
+            <div className="pet-tide-sheet-head"><h2>{t('auto_4eac1299')}</h2><button onClick={close} aria-label={t('auto_b3a4476b')}><X size={20}/></button></div>
             {editable&&(['note','story'] as const).map(part=><button type="button" className="pet-tide-row" key={part} disabled={writing}
                 onClick={()=>{close();compose(part)}}>
-                {(part==='note'?note:card.story)?'重写':'补写'}{part==='note'?'寄语':'见闻'}<EnvelopeSimple size={20}/>
+                {(part==='note'?note:card.story)?t('auto_53d2dd4c'):t('auto_a04137f5')}{part==='note'?t('auto_0e44db95'):t('auto_a0ddf65d')}<EnvelopeSimple size={20}/>
             </button>)}
-            <button type="button" className="pet-tide-row" disabled={!ready||exporting} onClick={()=>{close();download()}}>
-                导出 PNG<DownloadSimple size={20}/>
+            <button type="button" className="pet-tide-row" disabled={!ready||exporting} onClick={()=>{close();download()}}>{t('auto_af1769df')}<DownloadSimple size={20}/>
             </button>
             {!readOnly&&onShare&&<button type="button" className="pet-tide-row" onClick={()=>{close();onShare()}}>
                 <b>分享给{owner.name}</b><PaperPlaneTilt size={20}/>
             </button>}
-            {!readOnly&&<button type="button" className="pet-tide-row" onClick={()=>{close();onRemove()}}>整理这张<Trash size={20}/></button>}
+            {!readOnly&&<button type="button" className="pet-tide-row" onClick={()=>{close();onRemove()}}>{t('auto_bd4b7ff9')}<Trash size={20}/></button>}
         </TideSheet>}
-        {panel==='story'&&<TideSheet className="ta-story-sheet" label="旅行见闻" close={close}>
+        {panel==='story'&&<TideSheet className="ta-story-sheet" label={t('auto_11b92cea')} close={close}>
             <div className="ta-teller" aria-hidden="true"><PetFigure char={teller} motion="happy" showEffects={false}/></div>
             <section className="ta-story">
-                <button type="button" aria-label="关闭见闻" onClick={close}><X size={18}/></button>
+                <button type="button" aria-label={t('auto_324baa39')} onClick={close}><X size={18}/></button>
                 <h2><b>{teller.name}</b><span>{spot.name}</span></h2>
                 <p>{card.story}</p>
-                {recorded&&<small role="status"><BookOpenText weight="duotone" size={16} aria-hidden="true"/>已记入手记</small>}
+                {recorded&&<small role="status"><BookOpenText weight="duotone" size={16} aria-hidden="true"/>{t('auto_9988d2cb')}</small>}
             </section>
         </TideSheet>}
     </article>;

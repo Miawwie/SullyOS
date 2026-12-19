@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 // 一轮 10 秒：聊天 → 把 App 划掉 → 空桌面 → 通知落下来。四句说明跟着同一条时间轴换。
 const DEMO_CSS = `
@@ -35,34 +36,37 @@ const DEMO_CSS = `
 }`;
 
 /** 引导第一屏的演示：App 被杀后台之后，TA 的消息照样弹到桌面上。纯 CSS 循环，不读任何数据。 */
-const AmsgIntroDemo: React.FC = () => (
-  <div className="amsg-demo" role="img" aria-label="演示：把 App 杀后台之后，手机仍然收到 TA 发来的通知">
+const AmsgIntroDemo: React.FC = () => {
+  const { t } = useLanguage();
+  return (
+  <div className="amsg-demo" role="img" aria-label={t('auto_d314f4a9')}>
     <style>{DEMO_CSS}</style>
     <div className="amsg-demo-phone" aria-hidden="true">
       <div className="amsg-demo-screen">
         <div className="amsg-demo-clock">23:41</div>
         <div className="amsg-demo-app">
           <div className="amsg-demo-bar">TA</div>
-          <div className="amsg-demo-bubble amsg-demo-them">今天累不累？</div>
-          <div className="amsg-demo-bubble amsg-demo-me">有点，先去洗澡啦</div>
-          <div className="amsg-demo-bubble amsg-demo-them">去吧，洗完早点睡</div>
+          <div className="amsg-demo-bubble amsg-demo-them">{t('auto_945e2432')}</div>
+          <div className="amsg-demo-bubble amsg-demo-me">{t('auto_c4fb44e4')}</div>
+          <div className="amsg-demo-bubble amsg-demo-them">{t('auto_df404cf4')}</div>
         </div>
         <div className="amsg-demo-banner">
           <i className="amsg-demo-avatar" />
           <div>
             <b>TA</b>
-            <span>睡了吗？下雨了</span>
+            <span>{t('auto_7aa2a8af')}</span>
           </div>
         </div>
       </div>
     </div>
     <div className="amsg-demo-captions" aria-hidden="true">
-      <span>平时，开着 App 才聊得起来</span>
-      <span>你把 App 杀后台了</span>
-      <span>云端后台替 TA 把话写好</span>
-      <span>通知照样送到你手机上</span>
+      <span>{t('auto_c0c2761b')}</span>
+      <span>{t('auto_42964879')}</span>
+      <span>{t('auto_efd2e5ce')}</span>
+      <span>{t('auto_045f90dd')}</span>
     </div>
   </div>
 );
+};
 
 export default AmsgIntroDemo;

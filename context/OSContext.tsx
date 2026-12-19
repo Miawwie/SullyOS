@@ -206,6 +206,7 @@ import { createBuiltinSullyLive2DConfig, isBuiltinSullyLive2D, upgradeBuiltinSul
 import { normalizeCharacterRoomAssetsInPlace } from '../utils/roomTemplateAssets';
 import { consumeCanaryFallbackNotice } from '../utils/releaseChannel';
 import { resolveDisplayAccent } from '../utils/canaryTheme';
+import { useLanguage } from './LanguageContext';
 
 
 type JSZipFileLike = {
@@ -967,6 +968,7 @@ const OSContext = import.meta.env.DEV
 export const OSPreviewProvider = OSContext.Provider;
 
 export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { t } = useLanguage();
   // ... (State declarations same as before) ...
   const [activeApp, setActiveApp] = useState<AppID>(AppID.Launcher);
   const [theme, setTheme] = useState<OSTheme>(defaultTheme);
@@ -1021,7 +1023,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
               if (cancelled) return;
               if (migrated > 0) {
                   setSysOperation({ status: 'idle', message: '', progress: 0 });
-                  addToast(`已把 ${migrated} 条记忆向量压缩到紧凑格式，磁盘空间已释放`, 'success');
+                  addToast(t('auto_12bf7e2b').split('{migrated}').join(String(migrated)), 'success');
               }
           } catch (e) {
               console.warn('[memory] vector migration scan failed', e);
@@ -2146,7 +2148,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         // canary 连续两次没启动成功，正式版的跳转脚本已把通道改回来（docs/canary-channel.md）。
         if (consumeCanaryFallbackNotice()) {
             trackEvent('canary 自动退回');
-            setTimeout(() => addToast('canary 连续两次没能启动，已回到正式版', 'info'), 2500);
+            setTimeout(() => addToast(t('auto_4a18ad22'), 'info'), 2500);
         }
 
         // 清掉 Instant Push 留在本机的旧配置和缓存（含 Worker 令牌、API Key 副本），只跑一次。
@@ -2166,8 +2168,8 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
             // 恢复中断另有弹窗，不再弹提示条。
             const fresh = traceReports.filter(report => report.key !== IMPORT_IN_PROGRESS_KEY);
             if (fresh.length) setTimeout(() => addToast(fresh.length === 1
-                ? `${fresh[0].title}，诊断信息已记入系统调试终端，可以复制发给开发者`
-                : `上次有 ${fresh.length} 项任务没有完成，诊断信息已分别记入系统调试终端，可以复制发给开发者`, 'info'), 2500);
+                ? t('auto_93fcf619').split('{title}').join(String(fresh[0].title))
+                : t('auto_92a6325c').split('{length}').join(String(fresh.length)), 'info'), 2500);
         }
 
         const loadedPresetsForInit = await loadSettings();
@@ -2296,7 +2298,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         }
         if (resetAutoContextCount > 0) {
           setTimeout(() => addToast(
-            `上下文范围已升级：${resetAutoContextCount} 个全自动记忆角色已恢复为自适应模式。需要读取更多旧原文时，可在聊天设置中手动调整。`,
+            t('auto_868f818b').split('{resetAutoContextCount}').join(String(resetAutoContextCount)),
             'info',
           ), 1200);
         }
@@ -2336,7 +2338,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           setCharacters([]);
           setActiveCharacterId('');
         } else {
-          addToast('角色资料读取未完成，未写入默认角色。请重新打开应用重试，无需清理数据。', 'error');
+          addToast(t('auto_ce19c6c5'), 'error');
         }
 
         setGroups(dbGroups);
@@ -2399,9 +2401,9 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
                     req.onerror = () => res(0);
                 });
                 if (localCount > 0 && remoteCount === null) {
-                    setTimeout(() => addToast('远程向量数量暂时无法查询，可在记忆宫殿设置中测试连接。', 'info'), 3000);
+                    setTimeout(() => addToast(t('auto_48b8b1d3'), 'info'), 3000);
                 } else if (remoteCount !== null && remoteCount < localCount) {
-                    setTimeout(() => addToast(`本地有 ${localCount} 条向量，远程仅 ${remoteCount} 条。建议去设置页同步到远程。`, 'info'), 3000);
+                    setTimeout(() => addToast(t('auto_6838b0cd').split('{localCount}').join(String(localCount)).split('{remoteCount}').join(String(remoteCount)), 'info'), 3000);
                 }
             }
         } catch { /* 静默 */ }
@@ -2508,7 +2510,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
 
                       // If not chatting specifically with this char right now, mark as unread
                       if (!isChattingWithThisChar) {
-                          addToast(`${char.name} 发来了一条消息`, 'success');
+                          addToast(t('auto_e6d0d46f').split('{name}').join(String(char.name)), 'success');
                           unreadUpdates[char.id] = dueMessages.length;
 
                           // Web Notification
@@ -2573,7 +2575,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           if (!isChattingWithThisChar) {
               const isVisible = document.visibilityState === 'visible';
               if (isVisible) {
-                  addToast(`${charName} 给你发了消息`, 'success');
+                  addToast(t('auto_586139ad').split('{charName}').join(String(charName)), 'success');
               } else {
                   awayActiveMsgCount += 1;
               }
@@ -2596,16 +2598,16 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
               if (result === 'current') {
                   setActiveApp(AppID.Chat);
                   setActiveCharacterId(charId);
-              } else if (result === 'missing') addToast('这条通知的角色已不在本机', 'info');
+              } else if (result === 'missing') addToast(t('auto_4835b570'), 'info');
           } catch (error) {
-              addToast(error instanceof Error ? error.message : '打开通知失败，请重试', 'error');
+              addToast(error instanceof Error ? error.message : t('auto_fbe890e0'), 'error');
           } finally { openingNotification = false; }
       };
 
       const onVisible = () => {
           if (document.visibilityState !== 'visible') return;
           if (awayActiveMsgCount > 0) {
-              addToast(`你离开期间收到 ${awayActiveMsgCount} 条新消息`, 'success');
+              addToast(t('auto_721ff56a').split('{awayActiveMsgCount}').join(String(awayActiveMsgCount)), 'success');
               awayActiveMsgCount = 0;
           }
       };
@@ -2735,7 +2737,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       const backfillStaleHandler = (e: Event) => {
           const { count } = ((e as CustomEvent).detail || {}) as { count?: number };
           if (!count) return;
-          addToast(`有 ${count} 条消息超过两天没能收到，已经拿不回来了`, 'error');
+          addToast(t('auto_f3bf8cee').split('{count}').join(String(count)), 'error');
       };
 
       // 记忆宫殿水位线触发的全局提示：聊天/见面/通话共用同一条消息流，
@@ -2747,7 +2749,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       };
 
       const toolConfigConflictHandler = () => {
-          addToast('云端工具配置已有更新，本次修改尚未同步。请到实时感知或 MCP 设置核对后重新保存。', 'error');
+          addToast(t('auto_f57644f2'), 'error');
       };
 
       window.addEventListener('amsg-tool-config-conflict', toolConfigConflictHandler);
@@ -2920,7 +2922,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
               kind: 'tripped',
               note: `连续 ${streak} 次没能调通模型，已暂停 ${char.name} 的自主登入`,
           });
-          addToast(`${char.name} 连续 ${streak} 次没能调通模型，已暂停 ta 在彼方的自主登入`, 'error');
+          addToast(t('auto_75faaf61').split('{name}').join(String(char.name)).split('{streak}').join(String(streak)), 'error');
       };
       VRScheduler.onTrigger((charId: string, room?: string, letterId?: string, manual?: boolean, sarActivity?: VRSARActivity) => { void runVR(charId, room, letterId, manual, sarActivity); });
 
@@ -2979,9 +2981,9 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
                   setLastMsgTimestamp(Date.now());
                   const char = charactersRef.current.find(c => c.id === d.charId);
                   if (char) markAmsgStateDirty({ char, userProfile: userProfileRef.current, groups: groupsRef.current, realtimeConfig: realtimeConfigRef.current });
-                  addToast('重演已保存，剧情、私信、羁绊和伏笔已同步', 'success');
+                  addToast(t('auto_24d5572e'), 'success');
               } else {
-                  addToast(result.reason === 'not-latest' ? '已有新的观测，请刷新后重演最新一段' : result.reason === 'archived' ? '这一段已结卷归档，不能单独重演' : '重演未保存，原记录已保留，请重试', 'error');
+                  addToast(result.reason === 'not-latest' ? t('auto_56478441') : result.reason === 'archived' ? t('auto_d543fa75') : t('auto_b8679024'), 'error');
               }
           } catch (err) {
               console.error('[WorldHome] reroll error', err);
@@ -3417,7 +3419,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         if (savingShortcut) throw e;
         // quota 满时静默失败 = 用户这次看着正常、下次启动主题回初始。必须让用户知道。
         console.warn('[updateTheme] localStorage 写入失败', e);
-        addToast('主题没能保存到本地（存储空间可能已满），重启后可能会还原', 'error');
+        addToast(t('auto_f479fa46'), 'error');
     }
   };
 
@@ -3496,7 +3498,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           await cleanupOldBackups(cloudBackupConfig, 5).catch(() => {});
 
           setSysOperation({ status: 'idle', message: '', progress: 100 });
-          addToast('云端备份完成', 'success');
+          addToast(t('auto_05d7f0ad'), 'success');
           // provider / mode 都是代码里写死的枚举；连接地址、账号、错误原文一概不带。
           trackEvent('上传备份到云端', {
               provider: cloudBackupConfig.provider === 'github' ? 'github' : 'webdav',
@@ -3507,7 +3509,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           const errMsg = e == null ? 'IndexedDB transaction aborted' : formatUnknownError(e, '未知错误');
           console.error('[CloudBackup] 上传备份失败:', e ?? errMsg);
           setSysOperation({ status: 'idle', message: '', progress: 0 });
-          addToast(`云端备份失败: ${errMsg}`, 'error');
+          addToast(t('auto_dc545e3e').split('{errMsg}').join(String(errMsg)), 'error');
           trackEvent('上传备份到云端', {
               provider: cloudBackupConfig.provider === 'github' ? 'github' : 'webdav',
               mode,
@@ -3545,7 +3547,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           const errMsg = e == null ? 'IndexedDB transaction aborted' : formatUnknownError(e, '未知错误');
           console.error('[CloudBackup] 云端恢复失败:', e ?? errMsg);
           setSysOperation({ status: 'idle', message: '', progress: 0 });
-          addToast(`云端恢复失败: ${errMsg}`, 'error');
+          addToast(t('auto_7b9d0143').split('{errMsg}').join(String(errMsg)), 'error');
           throw e ?? new Error(errMsg);
       }
   });
@@ -3660,7 +3662,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     }
 
     bumpApiConfigVersion();
-    void import('../utils/desktopPet/preset').then(m=>m.refreshPetPreset(id, targetPreset.config)).catch(()=>addToast('随行桌宠的预设快照更新失败，请重试','error'));
+    void import('../utils/desktopPet/preset').then(m=>m.refreshPetPreset(id, targetPreset.config)).catch(()=>addToast(t('auto_db85b79b'),'error'));
     void refreshPresetSnapshotsEverywhere(targetPreset).then(({ updatedCurrentCharacters }) => {
       if (updatedCurrentCharacters) setCharacters(updatedCurrentCharacters);
       scheduleAmsgLlmCredentialSync();
@@ -3726,7 +3728,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         DB.saveCharacter(target).then(() => {
           void processHomeMemoryAfterSave(before, target, memoryPalaceConfigRef.current, apiConfig, userProfile?.name || '').catch(error => {
             console.error('[Home3D MemoryPalace] 后台处理失败', error);
-            addToast('家园记忆整理失败', 'error');
+            addToast(t('auto_62d1549c'), 'error');
           });
           markAmsgStateDirty({ char: target, userProfile, groups, realtimeConfig });
           const oldHomeEvents=new Map(homeRecords(before?.home3D).map(record=>[record.id,record]));
@@ -3828,7 +3830,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
             const cloudCleanup = await purgeCharCloudState(target);
             if (cloudCleanup.status === 'failed') {
               console.warn('[deleteCharacter] 云端状态清理失败（角色照常删除）', cloudCleanup.error);
-              addToast('ta 在云端的聊天上下文没能清掉，可以去设置 → 主动消息 2.0 → 云端数据管理中检查', 'error');
+              addToast(t('auto_d55f9bee'), 'error');
             }
           })();
         }
@@ -3841,17 +3843,17 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           if (localTaskUuids.length > 0) {
             const { failed } = await ActiveMsgClient.cancelAllTasksForChar(id, localTaskUuids);
             if (failed.size > 0) {
-              addToast(`ta 还有 ${failed.size} 个主动消息任务留在远端没取消掉，可能仍会到点推送——可以去设置 → 主动消息 2.0 → 云端数据管理中检查`, 'error');
+              addToast(t('auto_3d5b1093').split('{size}').join(String(failed.size)), 'error');
             }
           }
           const cloudCleanup = await purgeCharCloudState(target);
           if (cloudCleanup.status === 'failed') {
             console.warn('[deleteCharacter] 云端状态清理失败（角色照常删除）', cloudCleanup.error);
-            addToast('ta 在云端的聊天上下文没能清掉，可以去设置 → 主动消息 2.0 → 云端数据管理中检查', 'error');
+            addToast(t('auto_d55f9bee'), 'error');
           }
         } catch (err) {
           console.warn('[deleteCharacter] 远端主动消息任务清理失败', err);
-          addToast('ta 的主动消息任务没能在远端取消，可能仍会到点推送，请检查 Worker 连接', 'error');
+          addToast(t('auto_7b85b48d'), 'error');
         }
       })();
     }
@@ -3990,7 +3992,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   const updateWorldbook = (id: string, updates: Partial<Worldbook>) => updateWorldbooks([id], updates);
   const deleteWorldbook = async (id: string) => {
       await deleteWorldbooks([id]);
-      addToast('世界书已删除 (同步移除角色挂载)', 'success');
+      addToast(t('auto_026d4d4f'), 'success');
   };
 
   // 自定义 App 写进或撤掉了数据（utils/customApps/writes.ts）。库已经写好，这里只让内存跟上并补上连带，
@@ -4168,7 +4170,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       setAppearancePresets(prev => [preset, ...prev]);
       await DB.saveAsset(`appearance_preset_${preset.id}`, JSON.stringify(preset));
       await DB.saveAsset(`decoration_origin_${preset.id}`, JSON.stringify({kind:'self'}));
-      addToast(`外观预设「${name}」已保存`, 'success');
+      addToast(t('auto_da7631c0').split('{name}').join(String(name)), 'success');
   };
 
   const applyAppearancePreset = async (id: string, selection: BeautyShareSelection = {}) => {
@@ -4264,7 +4266,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       } catch (e) {
           // 静默跳过 = 预设这次看着已应用、下次启动却回初始主题。必须提示。
           console.warn('[applyAppearancePreset] localStorage 写入失败，已跳过', e);
-          addToast('主题没能保存到本地（存储空间可能已满），重启后可能会还原', 'error');
+          addToast(t('auto_f479fa46'), 'error');
       }
       applyCustomFont(sanitizedPresetTheme.customFont);
       // Apply custom icons if present
@@ -4316,13 +4318,13 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       }
       await startBeautyUsage(preset.id, 'appearance');
       if (!builtin) stopBeautyUsage('chat:global');
-      addToast(`已应用预设「${preset.name}」`, 'success');
+      addToast(t('auto_f4f5611c').split('{name}').join(String(preset.name)), 'success');
   };
 
   const deleteAppearancePreset = async (id: string) => {
       setAppearancePresets(prev => prev.filter(p => p.id !== id));
       await DB.deleteAsset(`appearance_preset_${id}`);
-      addToast('预设已删除', 'info');
+      addToast(t('auto_bb6d4170'), 'info');
   };
 
   // 一键还原外观：把主题、图标、壁纸、小组件、装饰、字体全部回到出厂状态。
@@ -4368,9 +4370,9 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
               console.warn('[resetAppearance] localStorage 写入失败', e);
           }
 
-          addToast('外观已还原为初始状态', 'success');
+          addToast(t('auto_11e68eab'), 'success');
       } catch (e: any) {
-          addToast(e?.message || '还原失败', 'error');
+          addToast(e?.message || t('auto_445c8e63'), 'error');
       }
   };
 
@@ -4397,7 +4399,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           DB.saveAsset(`appearance_preset_${id}`, JSON.stringify(updated));
           return updated;
       }));
-      addToast('预设已重命名', 'success');
+      addToast(t('auto_e9eef226'), 'success');
   };
 
   const exportAppearancePreset = async (id: string, selection?: BeautyShareSelection): Promise<Blob> => {
@@ -4457,7 +4459,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       const {importedOrigin} = await import('../utils/decorationLibrary');
       await DB.saveAsset(`decoration_origin_${preset.id}`, JSON.stringify(importedOrigin(raw)));
       setAppearancePresets(prev => [preset, ...prev]);
-      addToast(`已导入预设「${preset.name}」`, 'success');
+      addToast(t('auto_dfcf1920').split('{name}').join(String(preset.name)), 'success');
       return preset.id;
   };
 
@@ -5337,7 +5339,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           if (missingAssets.length) toast(missingBackupAssetsSummary(missingAssets), 'info');
           if (malformedImageCount > 0) {
               console.warn(`[Backup] 备份已完成，已从导出副本跳过 ${malformedImageCount} 处损坏图片`, malformedImageDiagnostics);
-              toast(`备份已生成，已跳过 ${malformedImageCount} 处无法恢复的损坏图片；其他数据已正常保存`, 'info');
+              toast(t('auto_041ba3e1').split('{malformedImageCount}').join(String(malformedImageCount)), 'info');
           }
           return content;
 
@@ -5969,7 +5971,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
               importedChars = normalizedChars;
               if (importedAutoContextCount > 0) {
                   setTimeout(() => addToast(
-                      `导入的旧设置已升级：${importedAutoContextCount} 个全自动记忆角色已使用自适应上下文。`,
+                      t('auto_bfbbf043').split('{importedAutoContextCount}').join(String(importedAutoContextCount)),
                       'info',
                   ), 600);
               }
@@ -6039,7 +6041,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           setSysOperation({ status: 'idle', message: '', progress: 100 });
           importMarker.clear();
           reportDamagedAssets();
-          addToast('恢复成功，系统即将重启...', 'success');
+          addToast(t('auto_3b57a096'), 'success');
           setTimeout(() => window.location.reload(), 1500);
 
       } catch (e: any) {
@@ -6097,7 +6099,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       return { status: 'done' };
     } catch (e) {
       console.error(e);
-      addToast(IS_IOS_PACKAGE ? '重置失败，可删除 App 后重新安装来清空数据' : '重置失败，请手动清除浏览器数据', 'error');
+      addToast(IS_IOS_PACKAGE ? t('auto_49a4c3f2') : t('auto_344fef32'), 'error');
       return { status: 'failed' };
     }
   };

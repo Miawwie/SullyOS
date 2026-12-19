@@ -2,10 +2,12 @@ import { ApiInput } from './ApiInput';
 import React, { useMemo, useState } from 'react';
 import { MagnifyingGlass } from '@phosphor-icons/react';
 import { buildModelPickerView } from '../../utils/modelPickerView';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function ModelPicker({ availableModels, localModel, setLocalModel, confirmModelPicker }: {
  availableModels: string[]; localModel: string; setLocalModel: (model: string) => void; confirmModelPicker: (model: string) => void;
 }) {
+  const { t } = useLanguage();
  const [modelFilter, setModelFilter] = useState('');
  const modelPickerView = useMemo(() => buildModelPickerView(availableModels, modelFilter), [availableModels, modelFilter]);
  return <>
@@ -16,18 +18,16 @@ export default function ModelPicker({ availableModels, localModel, setLocalModel
                     <div className="flex gap-2">
                         <ApiInput
                             type="text"
-                            aria-label="手动输入模型名称"
+                            aria-label={t('auto_3581f7b5')}
                             value={localModel}
                             onChange={(e) => setLocalModel(e.target.value)}
-                            placeholder="手动输入模型名称..."
+                            placeholder={t('auto_553f6712')}
                             className="min-w-0 flex-1 bg-white/50 border border-slate-200/60 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-primary focus:bg-white transition-all"
                         />
                         <button
                             onClick={() => confirmModelPicker(localModel)}
                             className="px-4 py-2.5 bg-primary text-white text-sm font-bold rounded-xl active:scale-95 transition-all"
-                        >
-                            确定
-                        </button>
+                        >{t('auto_f526c899')}</button>
                     </div>
                     {availableModels.length > 0 && (
                         <div className="relative">
@@ -35,15 +35,15 @@ export default function ModelPicker({ availableModels, localModel, setLocalModel
                                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                             <ApiInput
                                 type="text"
-                                aria-label="搜索模型"
+                                aria-label={t('auto_df558627')}
                                 value={modelFilter}
                                 onChange={(e) => setModelFilter(e.target.value)}
-                                placeholder={`搜索 ${availableModels.length} 个模型…`}
+                                placeholder={t('auto_50ca5ee5').split('{length}').join(String(availableModels.length))}
                                 className="w-full bg-slate-50 border border-slate-200/60 rounded-xl pl-9 pr-9 py-2 text-xs focus:outline-primary focus:bg-white transition-all"
                             />
                             {modelFilter && (
                                 <button
-                                    aria-label="清空搜索"
+                                    aria-label={t('auto_2a73ffdf')}
                                     onClick={() => setModelFilter('')}
                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 text-xs px-2"
                                 >
@@ -54,9 +54,9 @@ export default function ModelPicker({ availableModels, localModel, setLocalModel
                     )}
                     {commonPrefix && (
                         <div className="text-[10px] text-slate-400 px-1 flex items-center gap-1 flex-wrap">
-                            <span>共同前缀:</span>
+                            <span>{t('auto_bd198a45')}</span>
                             <code className="font-mono bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded break-all">{commonPrefix}</code>
-                            <span className="text-slate-300">(下方已弱化显示)</span>
+                            <span className="text-slate-300">{t('auto_418edee4')}</span>
                         </div>
                     )}
                     <div className="max-h-[40vh] overflow-y-auto no-scrollbar space-y-2">
@@ -82,8 +82,8 @@ export default function ModelPicker({ availableModels, localModel, setLocalModel
                         }) : (
                             <div className="text-center text-slate-400 py-8 text-xs [overflow-wrap:anywhere]">
                                 {availableModels.length === 0
-                                    ? '列表为空，可手动输入或点击"刷新模型列表"拉取'
-                                    : `没有匹配 "${modelFilter}" 的模型`}
+                                    ? t('auto_d9767809')
+                                    : t('auto_8b9f363d').split('{modelFilter}').join(String(modelFilter))}
                             </div>
                         )}
                     </div>

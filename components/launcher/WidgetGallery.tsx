@@ -25,6 +25,7 @@ import { LauncherWidgetCssEditor } from './WidgetCustomCss';
 import { GalleryAppIcon } from './gallery/GalleryAppIcon';
 import { GalleryDetailPage, GalleryHeader } from './gallery/GalleryDetailPage';
 import { WallpaperLayer, WidgetPreview, useElementSize } from './gallery/WidgetPreview';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** App 名：已安装的按桌面顺序，再接隐藏 App。顺序决定组件库清单的顺序。 */
 const APP_NAMES: ReadonlyMap<string, string> = new Map([
@@ -117,6 +118,7 @@ function GalleryHome({ apps, metrics, onOpenApp, onOpenExtra }: {
     onOpenApp: (app: string, page?: GalleryPage) => void;
     onOpenExtra: (key: ExtraKey) => void;
 }) {
+  const { t } = useLanguage();
     const [query, setQuery] = useState('');
     const gridRef = useRef<HTMLDivElement>(null);
     const gridSize = useElementSize(gridRef);
@@ -135,12 +137,12 @@ function GalleryHome({ apps, metrics, onOpenApp, onOpenExtra }: {
                         type="search"
                         value={query}
                         onChange={e => setQuery(e.target.value)}
-                        aria-label="搜索组件"
+                        aria-label={t('auto_20353a11')}
                         className={`w-full h-full bg-transparent outline-none pr-4 ${searching ? 'pl-10' : 'pl-4'}`}
                     />
                     <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 flex items-center gap-1.5 text-[color:var(--wg-muted)] ${searching ? 'left-3.5' : 'inset-x-0 justify-center'}`}>
                         <MagnifyingGlass className="w-[18px] h-[18px] shrink-0" weight="bold" />
-                        {!searching && '搜索组件'}
+                        {!searching && t('auto_20353a11')}
                     </span>
                 </label>
             </div>
@@ -160,7 +162,7 @@ function GalleryHome({ apps, metrics, onOpenApp, onOpenExtra }: {
                     </div>
                 )}
                 {searching && results.length === 0 && (
-                    <p className="py-10 text-center text-[15px] text-[color:var(--wg-muted)]">没有找到相关组件</p>
+                    <p className="py-10 text-center text-[15px] text-[color:var(--wg-muted)]">{t('auto_9e84b03c')}</p>
                 )}
                 {results.length > 0 && (
                     <div style={{ marginInline: -SIDE }}>
@@ -197,6 +199,7 @@ function GallerySheet({ kinds, orientation, measureCell, onAdd, onClose }: {
     onAdd: (kind: string, size: WidgetSize) => void;
     onClose: () => void;
 }) {
+  const { t } = useLanguage();
     const { theme } = useOS();
     // 自定义 App 的组件按 App 分区，分区名是 App 的名字，排在内置 App 后面（docs/custom-apps.md「桌面组件」）
     const { apps: customApps } = useInstalledCustomApps();
@@ -218,13 +221,13 @@ function GallerySheet({ kinds, orientation, measureCell, onAdd, onClose }: {
     const extra = subPage?.type === 'extra' ? EXTRA_PANELS.find(item => item.key === subPage.key) : undefined;
 
     return (
-        <div role="dialog" aria-modal="true" aria-label="添加组件"
+        <div role="dialog" aria-modal="true" aria-label={t('auto_aecbef4f')}
             className="fixed inset-0 z-[100] flex flex-col justify-end"
             // 面板顶在屏幕高度 20% 处，和 iOS 一样露出桌面第一排；刘海很高的屏幕至少让开安全区
             style={{ ...PALETTE_VARS(!!theme.darkMode), paddingTop: 'max(calc(var(--safe-top, 0px) + 3rem), calc(var(--visual-viewport-height, 100dvh) * 0.2))', maxHeight: 'var(--visual-viewport-height, 100dvh)' }}>
             <style>{GALLERY_STYLE}</style>
             {/* 主页不放关闭按钮（照 iOS），点面板上方露出的桌面关掉 */}
-            <button type="button" aria-label="关闭组件库" className="absolute inset-0 bg-black/40 animate-fade-in cursor-default" onClick={onClose} />
+            <button type="button" aria-label={t('auto_34ad1f1c')} className="absolute inset-0 bg-black/40 animate-fade-in cursor-default" onClick={onClose} />
             <div className="sully-gallery-sheet relative flex-1 min-h-0 w-full max-w-[640px] mx-auto flex flex-col overflow-hidden rounded-t-[22px] bg-[color:var(--wg-bg)] text-[color:var(--wg-fg)] shadow-2xl">
                 <div aria-hidden="true" className="shrink-0 mx-auto mt-[10px] h-[4px] w-[60px] rounded-full bg-[color:var(--wg-muted)] opacity-50" />
                 <div className="relative flex-1 min-h-0">

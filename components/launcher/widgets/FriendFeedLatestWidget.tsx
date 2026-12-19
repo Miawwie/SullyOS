@@ -12,6 +12,7 @@ import { useFriendFeedDigest } from '../widgetData/archive';
 import { formatWidgetMessageTime } from '../../../utils/launcherWidgetData';
 import { friendFeedPostsForSize, type FriendFeedWidgetPost } from '../../../utils/launcherWidgetData/archive';
 import TokenImg from '../../os/TokenImg';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'friendFeedLatest';
 const DIVIDER: React.CSSProperties = { borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' };
@@ -36,18 +37,19 @@ function PostRow({ post, lines, thumb }: { post: FriendFeedWidgetPost; lines: st
 }
 
 const FriendFeedLatestWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const digest = useFriendFeedDigest(staticPreview);
     const open = () => openApp(AppID.FriendFeed);
-    const header = <WidgetAppHeader app={AppID.FriendFeed} title="新动态" right={<WidgetBadge count={digest?.unread ?? 0} />} />;
+    const header = <WidgetAppHeader app={AppID.FriendFeed} title={t('auto_251b787b')} right={<WidgetBadge count={digest?.unread ?? 0} />} />;
     const posts = digest?.posts.slice(0, friendFeedPostsForSize(size.w, size.h)) ?? [];
 
     if (!posts.length) {
         return (
-            <WidgetCard kind={KIND} size={size} label="哔哔新动态" editing={editing} onClick={open}
+            <WidgetCard kind={KIND} size={size} label={t('auto_c5116ea6')} editing={editing} onClick={open}
                 className="flex flex-col gap-2 p-3.5">
                 {header}
-                {digest && <WidgetPlaceholder className="flex-1 flex items-center">还没有动态，去哔哔看看</WidgetPlaceholder>}
+                {digest && <WidgetPlaceholder className="flex-1 flex items-center">{t('auto_060412d0')}</WidgetPlaceholder>}
             </WidgetCard>
         );
     }

@@ -56,6 +56,7 @@ import { WidgetGallery } from '../components/launcher/WidgetGallery';
 import { launcherCellMetrics } from '../utils/launcherWidgetGallery';
 import { LauncherWidgetCssStyle } from '../components/launcher/WidgetCustomCss';
 import { WidgetInstanceSheet } from '../components/launcher/WidgetInstanceSheet';
+import { useLanguage } from '../context/LanguageContext';
 
 const CompanionHome = React.lazy(() => import('../components/os/CompanionHome'));
 const HomelyHome = React.lazy(() => import('../components/os/HomelyHome'));
@@ -88,6 +89,7 @@ const LauncherGridCell = React.memo(({ id, col, row, w, h, editing, staticPrevie
     onSettings?: (id: string) => void;
     onConfigChange?: (id:string,config:Record<string,string>)=>void;
 }) => {
+  const { t } = useLanguage();
     const size = useMemo(() => ({ w, h }), [w, h]);
     const Widget = widgetKind !== undefined ? launcherWidgetComponent(widgetKind) : null;
     const openSettings = useCallback(() => onSettings?.(id), [onSettings, id]);
@@ -105,12 +107,12 @@ const LauncherGridCell = React.memo(({ id, col, row, w, h, editing, staticPrevie
                 <Widget id={id} size={size} config={config} editing={editing} staticPreview={staticPreview} onSettings={configurable ? openSettings : undefined} onConfigChange={onConfigChange ? saveConfig : undefined} />
                 {editing && configurable && (
                     <button type="button" data-launcher-control className="sr-only"
-                        aria-label={`设置${widgetName}`}
-                        onClick={e => { e.stopPropagation(); openSettings(); }}>设置</button>
+                        aria-label={t('auto_858e760d').split('{widgetName}').join(String(widgetName))}
+                        onClick={e => { e.stopPropagation(); openSettings(); }}>{t('settings')}</button>
                 )}
                 {editing && removable && (
                     <button type="button" data-launcher-control className="launcher-widget-remove"
-                        aria-label={`删除${widgetName}`}
+                        aria-label={t('auto_4d512d5e').split('{widgetName}').join(String(widgetName))}
                         onClick={e => { e.stopPropagation(); onRemove?.(id); }}><span aria-hidden="true">×</span></button>
                 )}
               </div>
@@ -194,6 +196,7 @@ const sameTarget = (a: DropTarget | null, b: DropTarget | null) =>
 
 // 独立皮肤只在翻到组件页时挂载网格。主屏不用拉取组件数据或监听整理手势。
 const Launcher: React.FC<{ staticPreview?: boolean }> = ({ staticPreview = false }) => {
+  const { t } = useLanguage();
   const { theme } = useOS();
   if(!isSpecialHome(theme.skin))return <GridLauncher staticPreview={staticPreview}/>;
   return <SpecialHomePages key={theme.skin} skin={theme.skin} staticPreview={staticPreview}
@@ -202,7 +205,7 @@ const Launcher: React.FC<{ staticPreview?: boolean }> = ({ staticPreview = false
           switch(theme.skin){
               case 'mobilegame':return <MobileGameHome/>;
               case 'tamagotchi':return <TamagotchiHome/>;
-              case 'homely':return <React.Suspense fallback={<div className="h-full w-full bg-[#dce3d5]" role="status">正在回家…</div>}><HomelyHome covered={covered}/></React.Suspense>;
+              case 'homely':return <React.Suspense fallback={<div className="h-full w-full bg-[#dce3d5]" role="status">{t('auto_485e4c0b')}</div>}><HomelyHome covered={covered}/></React.Suspense>;
               case 'companion':return <React.Suspense fallback={<div className="h-full w-full bg-[#100d1c]"/>}><CompanionHome covered={covered}/></React.Suspense>;
           }
       }}
@@ -210,6 +213,7 @@ const Launcher: React.FC<{ staticPreview?: boolean }> = ({ staticPreview = false
 };
 
 const GridLauncher: React.FC<{ staticPreview: boolean; onHome?:()=>void }> = ({ staticPreview,onHome }) => {
+  const { t } = useLanguage();
   const { openApp, openCustomApp, theme:systemTheme, customIcons, updateTheme:saveTheme, unreadMessages, addToast } = useOS();
   const board=!!onHome;
   const theme=useMemo(()=>board?homeWidgetTheme(systemTheme):systemTheme,[board,systemTheme]);
@@ -543,7 +547,7 @@ const GridLauncher: React.FC<{ staticPreview: boolean; onHome?:()=>void }> = ({ 
       const next = resizeLayoutItem(currentEditLayout(), id, size, orientation);
       if (!next) {
           layoutEditTally.current.resizeBlocked = true;
-          addToast('这一页放不下这个尺寸', 'info');
+          addToast(t('auto_d2ad27fe'), 'info');
           return;
       }
       // 工作布局只在整理期间有；整理之外从设置面板换尺寸直接落盘
@@ -1125,14 +1129,14 @@ const GridLauncher: React.FC<{ staticPreview: boolean; onHome?:()=>void }> = ({ 
 
       {layoutEditing && (
           <div className="launcher-edit-bar absolute inset-x-0 z-50 flex items-center justify-between">
-              <button type="button" data-launcher-control aria-label="添加组件" className="launcher-edit-button"
+              <button type="button" data-launcher-control aria-label={t('auto_aecbef4f')} className="launcher-edit-button"
                   onClick={openGallery}>
                   <span aria-hidden="true">
                       <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M8 2.5v11M2.5 8h11" /></svg>
                   </span>
               </button>
               <button type="button" data-launcher-control className="launcher-edit-button" onClick={finishLayoutEditing}>
-                  <span className="px-3.5">完成</span>
+                  <span className="px-3.5">{t('auto_33246f6a')}</span>
               </button>
           </div>
       )}
@@ -1267,11 +1271,11 @@ const GridLauncher: React.FC<{ staticPreview: boolean; onHome?:()=>void }> = ({ 
 
       {/* Floating Dock：不进网格模型，只在底栏内排序 */}
       {board ? (
-          <nav className="special-board-tools" aria-label="组件页" data-launcher-control>
-              <button type="button" onClick={()=>{if(layoutEditing)finishLayoutEditing();onHome?.();}}><CaretLeft weight="bold"/>主页</button>
-              {layoutEditing ? <span>拖动排列 · 轻点设置</span> :
-                  <button type="button" onClick={beginEditing}><PencilSimple/>整理</button>}
-              <button type="button" aria-label="添加组件" onClick={openGallery}><Plus size={20} weight="bold"/></button>
+          <nav className="special-board-tools" aria-label={t('auto_d06910cd')} data-launcher-control>
+              <button type="button" onClick={()=>{if(layoutEditing)finishLayoutEditing();onHome?.();}}><CaretLeft weight="bold"/>{t('auto_25c408b3')}</button>
+              {layoutEditing ? <span>{t('auto_6fae6b14')}</span> :
+                  <button type="button" onClick={beginEditing}><PencilSimple/>{t('auto_bd63f469')}</button>}
+              <button type="button" aria-label={t('auto_aecbef4f')} onClick={openGallery}><Plus size={20} weight="bold"/></button>
           </nav>
       ) : <div
            className="mt-auto flex justify-center w-full px-4 relative z-30"

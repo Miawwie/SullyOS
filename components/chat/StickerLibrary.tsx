@@ -25,6 +25,7 @@ import StickerNames from './StickerNames';
 import Checkbox from '../os/Checkbox';
 import Switch from '../os/Switch';
 import './StickerLibrary.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Props = {
     emojis: Emoji[];
@@ -59,6 +60,7 @@ export default function StickerLibrary({
     characterGroups,
     groupMemberIds,
 }: Props) {
+  const { t } = useLanguage();
     const [tab, setTab] = useState<Tab>('表情库'),
         [group, setGroup] = useState(''),
         [query, setQuery] = useState('');
@@ -155,7 +157,7 @@ export default function StickerLibrary({
                 if (active) setMeasure(value);
             })
             .catch(() => {
-                if (active) setStatus('读取表情图片占用失败');
+                if (active) setStatus(t('auto_890e3e97'));
             });
         return () => {
             active = false;
@@ -169,9 +171,9 @@ export default function StickerLibrary({
         try {
             const message = await work();
             await onChange();
-            setStatus(message || '已保存');
+            setStatus(message || t('auto_cdfab96f'));
         } catch (error) {
-            setStatus(error instanceof Error ? error.message : '操作失败，请重试');
+            setStatus(error instanceof Error ? error.message : t('auto_51d3cb57'));
         } finally {
             locked.current = false;
             setBusy(false);
@@ -205,7 +207,7 @@ export default function StickerLibrary({
             await DB.saveEmojiCategory({ ...g, personalOnly: !ids.length, allowedCharacterIds: ids });
         });
     return createPortal(
-        <div className="st-library" role="dialog" aria-modal="true" aria-label="表情管理">
+        <div className="st-library" role="dialog" aria-modal="true" aria-label={t('auto_04abc5d2')}>
             {importing ? (
                 <StickerImportPanel
                     emojis={emojis}
@@ -240,16 +242,14 @@ export default function StickerLibrary({
             ) : (
                 <>
                     <header className="st-top">
-                        <button aria-label="返回聊天" onClick={back}>
+                        <button aria-label={t('auto_e93bcd18')} onClick={back}>
                             <ArrowLeft size={20} />
                         </button>
-                        <h1>表情管理</h1>
+                        <h1>{t('auto_04abc5d2')}</h1>
                         <button className="st-primary" onClick={beginImport}>
-                            <Plus />
-                            导入
-                        </button>
+                            <Plus />{t('auto_60e2bcad')}</button>
                     </header>
-                    <nav className="st-tabs" aria-label="管理栏目">
+                    <nav className="st-tabs" aria-label={t('auto_07942db6')}>
                         {tabs.map((t) => (
                             <button
                                 key={t}
@@ -273,24 +273,23 @@ export default function StickerLibrary({
                         {tab === '表情库' && (
                             <div className="st-layout">
                                 <aside className="st-groups">
-                                    <StickerPicker label="选择表情分组" searchLabel="搜索表情分组" options={folderOptions}
+                                    <StickerPicker label={t('auto_cc64acb0')} searchLabel="搜索表情分组" options={folderOptions}
                                         value={group} onChange={chooseGroup} />
                                     <button
-                                        aria-label="新建分组"
+                                        aria-label={t('auto_fa4ff6b1')}
                                         onClick={() => {
                                             setEdit('');
                                             setAction('create');
                                         }}
                                     >
-                                        <Plus size={16} /> 新建分组
-                                    </button>
+                                        <Plus size={16} />{' '}{t('auto_fa4ff6b1')}</button>
                                 </aside>
                                 <section className="st-content">
                                     <div className="st-search">
                                         <MagnifyingGlass />
                                         <input
-                                            placeholder="搜索表情名称"
-                                            aria-label="搜索表情名称"
+                                            placeholder={t('auto_20e3a9ce')}
+                                            aria-label={t('auto_20e3a9ce')}
                                             value={query}
                                             onChange={(e) => {
                                                 setQuery(e.target.value);
@@ -301,11 +300,11 @@ export default function StickerLibrary({
                                     </div>
                                     <div className="st-heading">
                                         <h2>
-                                            {activeGroup?.name || '全部表情'} <small>{results.length}</small>
+                                            {activeGroup?.name || t('auto_224480dc')} <small>{results.length}</small>
                                         </h2>
                                         {activeGroup && (
                                             <button
-                                                aria-label="管理当前分组"
+                                                aria-label={t('auto_129fa1b4')}
                                                 onClick={() => editGroup(activeGroup)}
                                             >
                                                 <SlidersHorizontal />
@@ -314,7 +313,7 @@ export default function StickerLibrary({
                                         <button
                                             onClick={() => (selecting ? resetSelection() : setSelecting(true))}
                                         >
-                                            {selecting ? '取消选择' : '选择'}
+                                            {selecting ? t('auto_f02e9439') : t('auto_70b20820')}
                                         </button>
                                     </div>
                                     {selecting && (
@@ -328,13 +327,13 @@ export default function StickerLibrary({
                                                 )
                                             }
                                         >
-                                            {selected.size === results.length ? '取消全选' : '全选当前结果'}
+                                            {selected.size === results.length ? t('auto_78fe5b03') : t('auto_f9320a2f')}
                                         </button>
                                     )}
                                     {!results.length && (
                                         <p className="st-empty">
-                                            {query ? '没有找到这个名字' : '这个分组还没有表情'}
-                                            {!query && <button onClick={beginImport}>导入图片</button>}
+                                            {query ? t('auto_cccf53c6') : t('auto_3676aa79')}
+                                            {!query && <button onClick={beginImport}>{t('auto_afa87f71')}</button>}
                                         </p>
                                     )}
                                     <div className="st-grid">
@@ -376,18 +375,14 @@ export default function StickerLibrary({
                                             <button
                                                 disabled={currentPage === 0}
                                                 onClick={() => setPage(currentPage - 1)}
-                                            >
-                                                上一页
-                                            </button>
+                                            >{t('auto_b41561d8')}</button>
                                             <span>
                                                 {currentPage + 1} / {Math.ceil(results.length / pageSize)}
                                             </span>
                                             <button
                                                 disabled={(currentPage + 1) * pageSize >= results.length}
                                                 onClick={() => setPage(currentPage + 1)}
-                                            >
-                                                下一页
-                                            </button>
+                                            >{t('auto_67a246a3')}</button>
                                         </div>
                                     )}
                                 </section>
@@ -395,7 +390,7 @@ export default function StickerLibrary({
                         )}
                         {tab === '角色分配' && (
                             <section className="st-settings">
-                                <StickerPicker label="选择角色" searchLabel="搜索角色名或分组" options={roleOptions}
+                                <StickerPicker label={t('auto_2150939f')} searchLabel="搜索角色名或分组" options={roleOptions}
                                     groups={characterGroups.length ? roleFilters : undefined} value={roleId} disabled={busy}
                                     onChange={id => { setRoleId(id); setStatus(''); }} />
                                 <h2>
@@ -403,14 +398,9 @@ export default function StickerLibrary({
                                     <small>
                                         {groups
                                             .filter((g) => visible(g, roleId))
-                                            .reduce((sum, g) => sum + (counts.get(g.id) || 0), 0)}{' '}
-                                        张
-                                    </small>
+                                            .reduce((sum, g) => sum + (counts.get(g.id) || 0), 0)}{' '}{t('auto_9273cc90')}</small>
                                 </h2>
-                                <p>
-                                    分给 TA
-                                    的表情名称会进入聊天上下文。组越多，留给聊天记录和设定的空间就越少。建议只分配常用组。
-                                </p>
+                                <p>{t('auto_0e1c86bd')}</p>
                                 {groups.map((g) => (
                                     <label className="st-check" key={g.id}>
                                         <span>
@@ -424,11 +414,11 @@ export default function StickerLibrary({
                                     </label>
                                 ))}
                                 {!groupMemberIds && <>
-                                <h2>私聊看图</h2>
+                                <h2>{t('auto_225138d7')}</h2>
                                 <label className="st-check">
-                                    <span>让 TA 看懂我发的表情图片</span>
+                                    <span>{t('auto_4b340898')}</span>
                                     <Switch
-                                        aria-label="让 TA 看懂我发的表情图片"
+                                        aria-label={t('auto_4b340898')}
                                         checked={!!role?.stickerVision}
                                         disabled={
                                             !role ||
@@ -440,23 +430,21 @@ export default function StickerLibrary({
                                 </label>
                                 <p>
                                     {api.visionApi?.enabled
-                                        ? '独立识图 API 会把已发送的表情转成描述。'
-                                        : '已发送的表情将交给当前对话模型，请确认它支持图片。'}{' '}
-                                    当前模型：{roleApi.model || '请先在设置中配置'}
-                                    。开启会增加用量，图库里的其他图片不会发送。
-                                </p>
+                                        ? t('auto_a44ee0b4')
+                                        : t('auto_bc195ae9')}{' '}
+                                    当前模型：{roleApi.model || t('auto_5d666cf0')}{t('auto_61178c9c')}</p>
                                 </>}
                             </section>
                         )}
                         {tab === '本机空间' && (
                             <section className="st-settings">
-                                <h2>表情图片在本机的占用</h2>
+                                <h2>{t('auto_895f31ea')}</h2>
                                 <strong className="st-size">
                                     {measure
                                         ? bytes(measure.local + measure.cached + measure.builtIn)
-                                        : '统计中…'}
+                                        : t('auto_0f449019')}
                                 </strong>
-                                <p>这里统计当前表情库保存的图片和图床缓存，同一份图片只计算一次。</p>
+                                <p>{t('auto_22688ff6')}</p>
                                 {measure && (
                                     <>
                                         <dl>
@@ -473,7 +461,7 @@ export default function StickerLibrary({
                                             ))}
                                         </dl>
                                         <p>导出时，{measure.files} 张本地图片随包保存；{measure.links} 条图床表情只带链接。换设备后，链接图片会在查看时重新加载。</p>
-                                        <h2>按分组查看</h2>
+                                        <h2>{t('auto_ca99aa47')}</h2>
                                         {groups
                                             .slice()
                                             .sort(
@@ -500,9 +488,7 @@ export default function StickerLibrary({
                                     onClick={() => {
                                         setScan(emojis.slice());
                                     }}
-                                >
-                                    刷新排查全部表情
-                                </button>
+                                >{t('auto_af1d90c8')}</button>
                             </section>
                         )}
                     </main>
@@ -518,30 +504,22 @@ export default function StickerLibrary({
                                     setEdit(group || groups[0]?.id || 'default');
                                     setAction('move');
                                 }}
-                            >
-                                移组
-                            </button>
-                            <button disabled={!picked.length} onClick={() => setNameItems(picked)}>
-                                看图起名
-                            </button>
-                            <button disabled={!picked.length} onClick={() => setExportItems(picked)}>
-                                导出
-                            </button>
+                            >{t('auto_ac08e71d')}</button>
+                            <button disabled={!picked.length} onClick={() => setNameItems(picked)}>{t('auto_7a3c8241')}</button>
+                            <button disabled={!picked.length} onClick={() => setExportItems(picked)}>{t('auto_18889679')}</button>
                             <button
                                 className="st-danger"
                                 disabled={!picked.length}
                                 onClick={() => setAction('delete')}
-                            >
-                                删除
-                            </button>
+                            >{t('auto_3755f56f')}</button>
                         </footer>
                     )}
                     {(inspect || action) && (
                         <div className="st-shade">
-                            <section className="st-sheet" aria-label="编辑表情">
+                            <section className="st-sheet" aria-label={t('auto_629f14fb')}>
                                 <button
                                     className="st-dismiss"
-                                    aria-label="关闭编辑"
+                                    aria-label={t('auto_173f9e56')}
                                     onClick={() => {
                                         setInspect(undefined);
                                         setAction(null);
@@ -556,9 +534,7 @@ export default function StickerLibrary({
                                             alt={inspect.name}
                                             className="st-large"
                                         />
-                                        <label className="st-field">
-                                            表情名称
-                                            <input value={edit} onChange={(e) => setEdit(e.target.value)} />
+                                        <label className="st-field">{t('auto_2551bdd3')}<input value={edit} onChange={(e) => setEdit(e.target.value)} />
                                         </label>
                                         <div className="st-actions">
                                             <button
@@ -570,24 +546,20 @@ export default function StickerLibrary({
                                                         setInspect(undefined);
                                                     })
                                                 }
-                                            >
-                                                保存名称
-                                            </button>
+                                            >{t('auto_056421f9')}</button>
                                             <button
                                                 onClick={() => {
                                                     setExportItems([inspect]);
                                                     setInspect(undefined);
                                                 }}
-                                            >
-                                                导出表情
-                                            </button>
+                                            >{t('auto_ff7866a5')}</button>
                                         </div>
                                     </>
                                 )}
                                 {action === 'delete' && (
                                     <>
                                         <h2>删除选中的 {picked.length} 张表情？</h2>
-                                        <p>从表情库移除。已经发出的聊天图片会保留。</p>
+                                        <p>{t('auto_d7cc602f')}</p>
                                         <button
                                             className="st-danger"
                                             disabled={busy}
@@ -600,16 +572,12 @@ export default function StickerLibrary({
                                                     return '已删除 ' + n + ' 张';
                                                 })
                                             }
-                                        >
-                                            确认删除
-                                        </button>
+                                        >{t('auto_3c06abe1')}</button>
                                     </>
                                 )}
                                 {action === 'move' && (
                                     <>
-                                        <label className="st-field">
-                                            移动到分组
-                                            <select value={edit} onChange={(e) => setEdit(e.target.value)}>
+                                        <label className="st-field">{t('auto_fe238ad8')}<select value={edit} onChange={(e) => setEdit(e.target.value)}>
                                                 {groups.map((g) => (
                                                     <option key={g.id} value={g.id}>
                                                         {g.name}
@@ -627,23 +595,19 @@ export default function StickerLibrary({
                                                     return '已移动 ' + n + ' 张';
                                                 })
                                             }
-                                        >
-                                            确认移动
-                                        </button>
+                                        >{t('auto_32847d3e')}</button>
                                     </>
                                 )}
                                 {(action === 'group' || action === 'create') && (
                                     <>
-                                        <h2>{action === 'create' ? '新建分组' : '管理分组'}</h2>
-                                        <label className="st-field">
-                                            分组名称
-                                            <input value={edit} onChange={(e) => setEdit(e.target.value)} />
+                                        <h2>{action === 'create' ? t('auto_fa4ff6b1') : t('auto_6b40c6f8')}</h2>
+                                        <label className="st-field">{t('auto_65731c12')}<input value={edit} onChange={(e) => setEdit(e.target.value)} />
                                         </label>
                                         {activeGroup && action === 'group' && (
                                             <>
                                                 <p>
                                                     {activeGroup.personalOnly
-                                                        ? '仅自己使用'
+                                                        ? t('auto_3cdd43b5')
                                                         : activeGroup.allowedCharacterIds?.length
                                                           ? '分配给 ' +
                                                             characters
@@ -654,7 +618,7 @@ export default function StickerLibrary({
                                                                 )
                                                                 .map((c) => c.name)
                                                                 .join('、')
-                                                          : '所有角色可用'}
+                                                          : t('auto_fd7e9a9c')}
                                                 </p>
                                                 <div className="st-actions">
                                                     <button
@@ -668,9 +632,7 @@ export default function StickerLibrary({
                                                                 })
                                                             )
                                                         }
-                                                    >
-                                                        仅自己使用
-                                                    </button>
+                                                    >{t('auto_3cdd43b5')}</button>
                                                     <button
                                                         disabled={busy}
                                                         onClick={() =>
@@ -682,9 +644,7 @@ export default function StickerLibrary({
                                                                 })
                                                             )
                                                         }
-                                                    >
-                                                        所有角色可用
-                                                    </button>
+                                                    >{t('auto_fd7e9a9c')}</button>
                                                 </div>
                                             </>
                                         )}
@@ -703,16 +663,12 @@ export default function StickerLibrary({
                                                         setAction(null);
                                                     })
                                                 }
-                                            >
-                                                保存分组
-                                            </button>
+                                            >{t('auto_93a23c52')}</button>
                                             {action === 'group' && !activeGroup?.isSystem && (
                                                 <button
                                                     className="st-danger"
                                                     onClick={() => setAction('remove-group')}
-                                                >
-                                                    删除分组
-                                                </button>
+                                                >{t('auto_777f53cc')}</button>
                                             )}
                                         </div>
                                     </>
@@ -732,9 +688,7 @@ export default function StickerLibrary({
                                                     setAction(null);
                                                 })
                                             }
-                                        >
-                                            确认删除分组
-                                        </button>
+                                        >{t('auto_46341ff5')}</button>
                                     </>
                                 )}
                                 {status && <p role="status">{status}</p>}

@@ -5,6 +5,7 @@ import { planStickerName, suggestStickerNames } from '../../utils/emojiLibrary';
 import { trackEvent } from '../../utils/analytics';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import EmojiImage from './EmojiImage';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** 单张识图预览最大约 256 KB，40 张一批把单个请求压在十来 MB。 */
 const STICKER_NAMING_BATCH = 40;
@@ -22,6 +23,7 @@ export default function StickerNames({
     onChange: () => Promise<void>;
     onClose: () => void;
 }) {
+  const { t } = useLanguage();
     const [busy, setBusy] = useState(false);
     const [review, setReview] = useState(false);
     const [progress, setProgress] = useState('');
@@ -147,20 +149,18 @@ export default function StickerNames({
     return (
         <section className="st-work">
             <header className="st-heading">
-                <button onClick={back}>{busy ? '停止' : '返回'}</button>
-                <h2>看图起名</h2>
+                <button onClick={back}>{busy ? t('auto_a17f70a8') : t('back')}</button>
+                <h2>{t('auto_7a3c8241')}</h2>
             </header>
             <p>
-                将选中的 {items.length} 张表情一起发给主 API「{api.model || '尚未配置'}」，按图片内容起 2～5
+                将选中的 {items.length} 张表情一起发给主 API「{api.model || t('auto_5838d014')}」，按图片内容起 2～5
                 个字的名字。你可以直接整批保存，也可以先改几个。
             </p>
             {!api.baseUrl || !api.model ? (
-                <p>请先在设置中配置支持多图输入的主 API。</p>
+                <p>{t('auto_d4800bc6')}</p>
             ) : (
                 !review && (
-                    <button className="st-primary" disabled={busy} onClick={() => void recognize()}>
-                        一键起名
-                    </button>
+                    <button className="st-primary" disabled={busy} onClick={() => void recognize()}>{t('auto_9fd448c5')}</button>
                 )
             )}
             <p role="status">{progress}</p>
@@ -196,9 +196,7 @@ export default function StickerNames({
                             busy || !items.some((row) => names.get(row.name)?.trim() && !saved.has(row.name))
                         }
                         onClick={() => void apply()}
-                    >
-                        保存选定名称
-                    </button>
+                    >{t('auto_4813a545')}</button>
                 </div>
             )}
         </section>

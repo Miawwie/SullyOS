@@ -2,6 +2,7 @@ import React from 'react';
 import type { Message } from '../../types';
 import HtmlCard from './HtmlCard';
 import { type GroupPacketMeta, type PacketReceiptMeta, effectivePacketStatus } from '../../utils/groupChat/redpacket';
+import { useLanguage } from '../../context/LanguageContext';
 
 // 群聊特有的消息内容。群消息经共用的 MessageItem 渲染，这两种内容通过它的 renderCustomBody 插槽套进同一个消息外壳。
 
@@ -11,6 +12,7 @@ export const GroupPacketCard = ({ msg, nameOf, onOpen }: {
     nameOf: (id: string) => string;
     onOpen?: (msg: Message) => void;
 }) => {
+  const { t } = useLanguage();
     const meta = msg.metadata as (Partial<GroupPacketMeta> & Partial<PacketReceiptMeta>) | undefined;
 
     // 回执：mini 结算条（对齐私聊 TransferCard 的回执视觉）
@@ -19,7 +21,7 @@ export const GroupPacketCard = ({ msg, nameOf, onOpen }: {
         return (
             <div className={`sully-chat-card-face px-3 py-2 rounded-xl border text-[11px] flex items-center gap-2 ${claimed ? 'bg-emerald-50 border-emerald-100 text-emerald-600' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
                 <span>🧧</span>
-                <span>{meta.claimantName} {claimed ? '领取了' : '退回了'} {meta.senderName} 的红包{claimed && meta.amount != null ? ` ¥${meta.amount}` : ''}</span>
+                <span>{meta.claimantName} {claimed ? t('auto_920e752a') : t('auto_bdfb40dc')} {meta.senderName} 的红包{claimed && meta.amount != null ? ` ¥${meta.amount}` : ''}</span>
             </div>
         );
     }
@@ -30,7 +32,7 @@ export const GroupPacketCard = ({ msg, nameOf, onOpen }: {
             <div className="sully-chat-packet sully-chat-card-face w-60 bg-[#fb923c] text-white p-3 rounded-xl flex items-center gap-3 shadow-md relative overflow-hidden">
                 <div className="text-2xl">🧧</div>
                 <div className="z-10">
-                    <div className="font-bold text-sm tracking-wide">红包 / 转账</div>
+                    <div className="font-bold text-sm tracking-wide">{t('auto_303126b9')}</div>
                     <div className="text-[10px] opacity-90">Sully Pay</div>
                 </div>
             </div>
@@ -52,7 +54,7 @@ export const GroupPacketCard = ({ msg, nameOf, onOpen }: {
             <div className="text-3xl drop-shadow-sm">🧧</div>
             <div className="z-10 min-w-0 flex-1 pb-3">
                 <div className="font-bold text-sm tracking-wide truncate">{m.note}</div>
-                <div className="text-[10px] opacity-90">{m.packetType === 'lucky' ? `拼手气红包 · ${m.shares} 份` : `专属红包 · 给 ${nameOf(m.targetId || '')}`}</div>
+                <div className="text-[10px] opacity-90">{m.packetType === 'lucky' ? t('auto_dfe4e926').split('{shares}').join(String(m.shares)) : `专属红包 · 给 ${nameOf(m.targetId || '')}`}</div>
             </div>
             <div className="absolute right-2 bottom-1.5 text-[9px] bg-black/20 px-1.5 py-0.5 rounded-full whitespace-nowrap">{statusText}</div>
         </div>

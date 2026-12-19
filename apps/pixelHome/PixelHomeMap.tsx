@@ -13,6 +13,7 @@ import type { MemoryRoom } from '../../utils/memoryPalace/types';
 import { ROOM_META, ROOM_SIZES } from './roomTemplates';
 import TokenImg from '../../components/os/TokenImg';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   homeState: PixelHomeState;
@@ -66,6 +67,7 @@ const WALL_BORDER_LIGHT_FALLBACK = DEFAULT_HOME_THEME.wallBorderLight;
 const BG_COLOR_FALLBACK = DEFAULT_HOME_THEME.bgColor;
 
 const PixelHomeMap: React.FC<Props> = ({ homeState, assets, charSprite, userName, onEnterRoom, onUpdateTheme }) => {
+  const { t } = useLanguage();
   const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
   const theme = homeState.theme || DEFAULT_HOME_THEME;
   const WALL_BORDER = theme.wallBorder || WALL_BORDER_FALLBACK;
@@ -247,22 +249,20 @@ const PixelHomeMap: React.FC<Props> = ({ homeState, assets, charSprite, userName
         <>
           <button onClick={e => { e.stopPropagation(); setThemePanelOpen(v => !v); }}
             onPointerDown={e => e.stopPropagation()}
-            className="absolute top-2 right-2 z-50 px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-white/90 bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-600/50">
-            主题
-          </button>
+            className="absolute top-2 right-2 z-50 px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-white/90 bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-600/50">{t('auto_e848ddd4')}</button>
           {themePanelOpen && (
             <div className="absolute top-12 right-2 z-50 w-52 p-3 rounded-xl bg-slate-900/95 border border-slate-700 shadow-2xl space-y-2 text-[10px]"
               onPointerDown={e => e.stopPropagation()}
               onClick={e => e.stopPropagation()}>
               <div className="flex items-center justify-between">
-                <span className="text-slate-200 font-bold text-[11px]">家园主题</span>
+                <span className="text-slate-200 font-bold text-[11px]">{t('auto_8fb7c69f')}</span>
                 <button onClick={() => setThemePanelOpen(false)}
                   className="text-slate-500 hover:text-slate-200">×</button>
               </div>
-              <ThemeRow label="外围墙体" value={WALL_BORDER} onChange={v => updateTheme({ wallBorder: v })} />
-              <ThemeRow label="墙体高光" value={WALL_BORDER_LIGHT} onChange={v => updateTheme({ wallBorderLight: v })} />
-              <ThemeRow label="画布背景" value={BG_COLOR} onChange={v => updateTheme({ bgColor: v })} />
-              <ThemeRow label="楼梯亮条" value={CORRIDOR_STEP} onChange={v => updateTheme({ corridorStep: v })} />
+              <ThemeRow label={t('auto_4c525e94')} value={WALL_BORDER} onChange={v => updateTheme({ wallBorder: v })} />
+              <ThemeRow label={t('auto_8cf96782')} value={WALL_BORDER_LIGHT} onChange={v => updateTheme({ wallBorderLight: v })} />
+              <ThemeRow label={t('auto_053d4beb')} value={BG_COLOR} onChange={v => updateTheme({ bgColor: v })} />
+              <ThemeRow label={t('auto_b6330e7d')} value={CORRIDOR_STEP} onChange={v => updateTheme({ corridorStep: v })} />
               <button onClick={async () => {
                 const ok = await requestConfirm({
                   title: '还原默认家园主题配色？',
@@ -272,9 +272,7 @@ const PixelHomeMap: React.FC<Props> = ({ homeState, assets, charSprite, userName
                 });
                 if (ok) updateTheme(DEFAULT_HOME_THEME);
               }}
-                className="w-full py-1.5 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-300">
-                还原默认
-              </button>
+                className="w-full py-1.5 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-300">{t('auto_ce89ad81')}</button>
             </div>
           )}
         </>

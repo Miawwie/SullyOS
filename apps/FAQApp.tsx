@@ -28,6 +28,7 @@ import {
 } from '../components/UpdateNotificationEvent';
 import { trackEvent } from '../utils/analytics';
 import { IS_IOS_PACKAGE } from '../utils/iosPackage';
+import { useLanguage } from '../context/LanguageContext';
 
 const FAQ_DATA = [
     {
@@ -292,6 +293,7 @@ const helpDeskKnowledge = buildHelpDeskKnowledge(FAQ_DATA, VISIBLE_CHANGELOG_ENT
 type Tab = 'faq' | 'changelog' | 'support';
 
 const FAQApp: React.FC = () => {
+  const { t } = useLanguage();
     const { closeApp } = useOS();
     const [tab, setTab] = useState<Tab>('faq');
     const [activeChangelog, setActiveChangelog] = useState<ChangelogEntry | null>(null);
@@ -356,9 +358,7 @@ const FAQApp: React.FC = () => {
                                     ? 'bg-white text-indigo-600 shadow-sm'
                                     : 'text-slate-500 active:scale-95'
                             }`}
-                        >
-                            常见问题
-                        </button>
+                        >{t('auto_0adb1147')}</button>
                         <button
                             onClick={() => { setTab('changelog'); trackEvent('切换常见问题标签页', { tab: 'changelog' }); }}
                             className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
@@ -366,13 +366,9 @@ const FAQApp: React.FC = () => {
                                     ? 'bg-white text-indigo-600 shadow-sm'
                                     : 'text-slate-500 active:scale-95'
                             }`}
-                        >
-                            更新日志
-                        </button>
+                        >{t('auto_18536844')}</button>
                         <button onClick={() => { if (tab !== 'support') trackEvent('打开 Sully-11', { 入口: '使用帮助' }); setTab('support'); }} aria-pressed={tab === 'support'}
-                            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${tab === 'support' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 active:scale-95'}`}>
-                            问 Sully-11
-                        </button>
+                            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${tab === 'support' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 active:scale-95'}`}>{t('auto_30e66afb')}</button>
                     </div>
                 </div>
             )}
@@ -395,13 +391,9 @@ const FAQApp: React.FC = () => {
                     {/* Intro Banner */}
                     <div className="bg-gradient-to-r from-pink-100 to-indigo-100 p-5 rounded-3xl mb-6 shadow-sm">
                         <h2 className="text-lg font-bold text-slate-700 mb-2 flex items-center gap-2">
-                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f338.png" className="w-5 h-5 inline" alt="" /> 新手必读小贴士 <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f338.png" className="w-5 h-5 inline" alt="" />
+                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f338.png" className="w-5 h-5 inline" alt="" />{' '}{t('auto_1981c2c2')}{' '}<img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f338.png" className="w-5 h-5 inline" alt="" />
                         </h2>
-                        <p className="text-xs text-slate-600 leading-relaxed opacity-90">
-                            欢迎来到这里！为了让你和角色的互动更顺畅，如果遇到问题，请先看看下面有没有答案哦~
-                            <br/>
-                            (如果不看公告直接提问，大家可能不知道怎么帮你，也会消耗群友的耐心呢)
-                        </p>
+                        <p className="text-xs text-slate-600 leading-relaxed opacity-90">{t('auto_f05a0e9e')}<br/>{t('auto_8828b684')}</p>
                     </div>
 
                     {/* FAQ Cards */}
@@ -417,11 +409,11 @@ const FAQApp: React.FC = () => {
 
                                         <div className="space-y-2">
                                             <div className="flex gap-2 items-start">
-                                                <span className="text-xs font-bold text-slate-400 shrink-0 mt-0.5">原因:</span>
+                                                <span className="text-xs font-bold text-slate-400 shrink-0 mt-0.5">{t('auto_21ddfa0b')}</span>
                                                 <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap">{item.reason}</p>
                                             </div>
                                             <div className="flex gap-2 items-start bg-slate-50 p-2 rounded-lg">
-                                                <span className="text-xs font-bold text-green-500 shrink-0 mt-0.5 flex items-center gap-0.5"><Sparkle size={12} weight="fill" /> 解决:</span>
+                                                <span className="text-xs font-bold text-green-500 shrink-0 mt-0.5 flex items-center gap-0.5"><Sparkle size={12} weight="fill" />{' '}{t('auto_09a1478d')}</span>
                                                 <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap font-medium">{item.solution}</p>
                                             </div>
                                         </div>
@@ -431,19 +423,14 @@ const FAQApp: React.FC = () => {
                         ))}
                     </div>
 
-                    <div className="mt-8 text-center text-[10px] text-slate-400">
-                        SullyOS·糯米机 Help Center • v1.1
-                    </div>
+                    <div className="mt-8 text-center text-[10px] text-slate-400">{t('auto_84145b1c')}</div>
                 </div>
             ) : (
                 <div className="flex-1 overflow-y-auto p-5 pb-20 no-scrollbar">
                     <div className="bg-gradient-to-r from-indigo-100 to-purple-100 p-5 rounded-3xl mb-6 shadow-sm">
                         <h2 className="text-lg font-bold text-slate-700 mb-2 flex items-center gap-2">
-                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/2728.png" className="w-5 h-5 inline" alt="" /> 版本更新记录
-                        </h2>
-                        <p className="text-xs text-slate-600 leading-relaxed opacity-90">
-                            这里存放每一次重要更新的详细说明。点击卡片查看完整内容。
-                        </p>
+                            <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/2728.png" className="w-5 h-5 inline" alt="" />{' '}{t('auto_4286a14d')}</h2>
+                        <p className="text-xs text-slate-600 leading-relaxed opacity-90">{t('auto_1553f540')}</p>
                     </div>
 
                     <div className="space-y-3">
@@ -463,9 +450,7 @@ const FAQApp: React.FC = () => {
                                             <span className="text-[10px] text-slate-500 font-mono shrink-0">{entry.date}</span>
                                         </div>
                                         <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">{entry.subtitle}</p>
-                                        <div className="mt-2 text-[11px] font-bold text-indigo-600 flex items-center gap-1">
-                                            查看完整更新说明
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3"><path d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                                        <div className="mt-2 text-[11px] font-bold text-indigo-600 flex items-center gap-1">{t('auto_b35ab627')}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3"><path d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
                                         </div>
                                     </div>
                                 </div>
@@ -473,9 +458,7 @@ const FAQApp: React.FC = () => {
                         ))}
                     </div>
 
-                    <div className="mt-8 text-center text-[10px] text-slate-400">
-                        SullyOS·糯米机 Changelog • 更多版本将在这里陆续归档
-                    </div>
+                    <div className="mt-8 text-center text-[10px] text-slate-400">{t('auto_fa06b9b4')}</div>
                 </div>
             )}
         </div>

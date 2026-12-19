@@ -11,6 +11,7 @@ import {linelessGlyph} from './mapArt';
 import {buildPostcardArtworkSVG,POSTCARDS} from './postcardArt';
 import {GuideHarbor,PrintLock} from './JourneyArt';
 import './travelGuide.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 const editions=['风景版','档案特印'] as const;
 const stops=LANDMARKS.map((spot,s)=>({...spot,s,line:travelSheet(spot.id),regionInfo:REGIONS.find(r=>r.id===spot.region)!}));
@@ -23,12 +24,13 @@ const hints:Record<string,string>={
 
 export type TravelView='mail'|'map'|'guide';
 export function AlbumSwitch({view,open}:{view:TravelView;open:(view:TravelView)=>void}){
+  const { t } = useLanguage();
     const tabs = [
         ['mail','来信',EnvelopeSimple],
         ['map','足迹',MapTrifold],
         ['guide','图鉴',BookOpenText],
     ] as const;
-    return <div className="tg-switch" role="group" aria-label="旅途视图">
+    return <div className="tg-switch" role="group" aria-label={t('auto_cbb0df3e')}>
         {tabs.map(([id,label,Icon])=><button key={id} onClick={()=>open(id)} aria-current={view===id?'page':undefined}>
             <Icon aria-hidden="true" weight={view===id?'fill':'duotone'}/>{label}
         </button>)}
@@ -46,9 +48,10 @@ function Picture({station,v}:{station:number;v:number}){
 }
 
 function Cover({total,places,name}:{total:number;places:number;name:string}){
+  const { t } = useLanguage();
     return <div className="tg-cover">
         <GuideHarbor/>
-        <small>{name}的旅行图鉴</small><h2>本地群岛</h2>
+        <small>{name}的旅行图鉴</small><h2>{t('auto_179afcf0')}</h2>
         <div><MapPin weight="fill"/>{places}/{stops.length} 站 <StarFour weight="fill"/>{total}/{stops.length*2} 版</div>
     </div>;
 }
@@ -56,6 +59,7 @@ function Cover({total,places,name}:{total:number;places:number;name:string}){
 export type GuidePage={sheet:number;missing:boolean;query:string;station:number};
 type GuideProps={page:React.MutableRefObject<GuidePage|null>;state:PetState;id:string;name:string;letters:Card[];read:(c:Card)=>void};
 export default function TravelGuide({state,id,name,letters,read,page}:GuideProps){
+  const { t } = useLanguage();
     const marks=collectedPrints(state,id);
     const visited=new Set(state.pets[id]?.visited||[]);
     const [sheet,setSheet]=useState(page.current?.sheet??-1);
@@ -95,44 +99,44 @@ export default function TravelGuide({state,id,name,letters,read,page}:GuideProps
         pick(key);
         if(marks.has(key))petEvent('查看图鉴藏品');
     }
-    return <section ref={root} className="tg" aria-label="旅行图鉴">
+    return <section ref={root} className="tg" aria-label={t('auto_d991c8b0')}>
         <Cover total={marks.size} places={visited.size} name={name}/>
         <div className="tg-tools">
-            <div className="tg-lines" role="group" aria-label="图鉴线路">{['全部',...sheetNames].map((label,i)=>
+            <div className="tg-lines" role="group" aria-label={t('auto_7b934c5d')}>{['全部',...sheetNames].map((label,i)=>
                 <button key={i} aria-current={sheet===i-1?'true':undefined} onClick={()=>{firstPage();setSheet(i-1);}}>{label}</button>)}</div>
-            <div className="tg-search"><label><MagnifyingGlass weight="bold"/><input type="search" aria-label="搜地标或纪念品" placeholder="搜地标或纪念品" value={query} onChange={e=>{firstPage();search(e.target.value);}}/></label>
-                <label><input type="checkbox" checked={missing} onChange={e=>{firstPage();onlyMissing(e.target.checked);}}/>只看未集齐</label>
+            <div className="tg-search"><label><MagnifyingGlass weight="bold"/><input type="search" aria-label={t('auto_826e11e8')} placeholder={t('auto_826e11e8')} value={query} onChange={e=>{firstPage();search(e.target.value);}}/></label>
+                <label><input type="checkbox" checked={missing} onChange={e=>{firstPage();onlyMissing(e.target.checked);}}/>{t('auto_64b84442')}</label>
             </div>
         </div>
         {results.map(l=><article key={l.id} className="tg-stop" data-station={l.s} data-blank={!marks.has(printId(l.s,0))&&!marks.has(printId(l.s,1))}>
             <header>
                 <svg viewBox="-12 -12 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:linelessGlyph(l.icon)}}/>
                 <h3>{l.name}</h3>
-                {done(l.s)?<b><Check weight="bold"/>集齐</b>:<small>{visited.has(l.s)?'已到访':l.regionInfo.name.split(' ')[0]}</small>}
+                {done(l.s)?<b><Check weight="bold"/>{t('auto_5671d7d3')}</b>:<small>{visited.has(l.s)?t('auto_0f32bab1'):l.regionInfo.name.split(' ')[0]}</small>}
             </header>
             <div className="tg-pair">{editions.map((edition,v)=>{
                 const key=printId(l.s,v),has=marks.has(key);
                 return <button key={v} onClick={()=>show(key)} data-version={v} aria-label={l.name+' · '+edition+(has?' · 已收集':' · 未收集')}>
                     {has?<Picture station={l.s} v={v}/>:<span className="tg-empty">
-                        {marks.has(printId(l.s,1-v))?<><PrintLock/><small>旅行提示</small></>:<LockSimple weight="duotone"/>}
+                        {marks.has(printId(l.s,1-v))?<><PrintLock/><small>{t('auto_f2ef6ef2')}</small></>:<LockSimple weight="duotone"/>}
                     </span>}
                     <span>{v===1&&<StarFour weight="fill"/>}{edition}</span>
                 </button>;
             })}</div>
             {visited.has(l.s)&&<p>纪念品　{l.souvenir}</p>}
         </article>)}
-        {!results.length&&<div className="tg-none"><p>{!term&&missing?'这条线路的两版都集齐了。':'没找到符合条件的地标。'}</p>
-            <button onClick={()=>{search('');onlyMissing(false);setSheet(-1);}}>显示全部地标</button></div>}
-        {spot&&<dialog ref={dialog} aria-label="图鉴详情" onCancel={e=>{e.preventDefault();pick(null);}}>
-            <header><h3>{spot.name}</h3><button aria-label="关闭图鉴详情" onClick={()=>pick(null)}><X weight="bold"/></button></header>
+        {!results.length&&<div className="tg-none"><p>{!term&&missing?t('auto_15a9d51f'):t('auto_c9bb4011')}</p>
+            <button onClick={()=>{search('');onlyMissing(false);setSheet(-1);}}>{t('auto_a66da7bb')}</button></div>}
+        {spot&&<dialog ref={dialog} aria-label={t('auto_73951af6')} onCancel={e=>{e.preventDefault();pick(null);}}>
+            <header><h3>{spot.name}</h3><button aria-label={t('auto_362066bd')} onClick={()=>pick(null)}><X weight="bold"/></button></header>
             <small>{sheetNames[spot.line]} · {spot.regionInfo.name}</small>
             <div className="tg-lines">{editions.map((title,v)=><button key={v} aria-current={v===version?'true':undefined} disabled={v===version} onClick={()=>show(printId(spot.s,v))}>{!marks.has(printId(spot.s,v))&&<LockSimple/>}{title}</button>)}</div>
             {owned?<><Picture station={spot.s} v={version}/><p>{travelStories[spot.id][version]}</p>
                 <small>纪念品　{spot.souvenir}</small>
-                {original?<button className="pet-primary" onClick={()=>{page.current={sheet,missing,query,station:spot.s};pick(null);read(original);}}>查看这版来信</button>:<p>原信已整理，图鉴里还留着这幅画。</p>}</>:
+                {original?<button className="pet-primary" onClick={()=>{page.current={sheet,missing,query,station:spot.s};pick(null);read(original);}}>{t('auto_0b227b8c')}</button>:<p>{t('auto_c4fd2311')}</p>}</>:
                 <><div className="tg-hint"><svg viewBox="-12 -12 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:linelessGlyph(spot.icon)}}/>{spot.sub}</div>
-                <p>{hints[spot.region]}</p><p>{version?'想遇见特印奇遇，带上复古胶片机，特印机会升到 80%。':'不带胶片机，便当选免费饼干，收到风景版的机会是 80%。'}</p>
-                <small>在「照顾」里的「出门做点事」选择旅行。</small></>}
+                <p>{hints[spot.region]}</p><p>{version?t('auto_49fccc65'):t('auto_b8e9cbb5')}</p>
+                <small>{t('auto_aeed3c60')}</small></>}
         </dialog>}
     </section>;
 }

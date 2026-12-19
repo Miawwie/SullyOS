@@ -9,11 +9,13 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetCard } from '../WidgetCard';
 import { useMonthLedger } from '../widgetData';
 import { formatMoney } from '../../../utils/format';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'bankMonth';
 const EMPTY = { currency: '¥', expense: 0, income: 0, balance: 0 };
 
 const BankMonthWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const ledger = useMonthLedger(staticPreview);
     const { currency, expense, income, balance } = ledger || EMPTY;
@@ -32,7 +34,7 @@ const BankMonthWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticP
                     <span className="sully-widget-value flex-1 min-w-0 truncate text-right text-[17px] font-bold tabular-nums" style={{ opacity: valueOpacity }}>{money(expense)}</span>
                 </span>
                 <span className="sully-widget-row flex items-baseline gap-2 min-w-0">
-                    <span className="sully-widget-label shrink-0 text-[10.5px] font-semibold opacity-65">结余</span>
+                    <span className="sully-widget-label shrink-0 text-[10.5px] font-semibold opacity-65">{t('auto_c3c07c94')}</span>
                     <span className="sully-widget-value flex-1 min-w-0 truncate text-right text-[12px] font-semibold tabular-nums opacity-80" style={{ opacity: valueOpacity }}>{money(balance)}</span>
                 </span>
             </WidgetCard>

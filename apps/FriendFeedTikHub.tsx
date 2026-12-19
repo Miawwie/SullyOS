@@ -2,25 +2,27 @@ import React, {useState} from 'react';
 import {CaretDown} from '@phosphor-icons/react';
 import {readTikHubKey, saveTikHubKey} from '../utils/tikhub';
 import {sourceLabel, type FriendFeedSource} from '../utils/friendFeedSource';
+import { useLanguage } from '../context/LanguageContext';
 
 export function FriendFeedTikHubSettings() {
+  const { t } = useLanguage();
     const [hasKey, setHasKey] = useState(() => !!readTikHubKey()), [status, setStatus] = useState('');
     const [confirmingClear, setConfirmingClear] = useState(false);
     return <details className="friend-feed-advanced ff-disclosure">
-        <summary><span>旧版导入</span><small>兼容设置</small><CaretDown size={16} aria-hidden="true"/></summary>
+        <summary><span>{t('auto_9f3f27ba')}</span><small>{t('auto_9074614e')}</small><CaretDown size={16} aria-hidden="true"/></summary>
         <div className="ff-disclosure-body">
-        <p>TikHub 付费接入已停用，已导入的帖子仍可查看和参与圈内讨论。微博连接和绑定请在主页设置或首页「微博同步」中管理。</p>
+        <p>{t('auto_3c979428')}</p>
         {hasKey && (confirmingClear ? (
             <div className="ff-setting-actions">
                 <button type="button" className="ff-setting-button ff-setting-secondary" onClick={() => {
                     setConfirmingClear(false);
-                    try {saveTikHubKey(''); setHasKey(false); setStatus('已移除本机旧 Key');}
-                    catch {setStatus('移除失败，请检查浏览器存储权限');}
-                }}>确认移除旧 Key</button>
-                <button type="button" className="ff-setting-link" onClick={() => setConfirmingClear(false)}>取消</button>
+                    try {saveTikHubKey(''); setHasKey(false); setStatus(t('auto_acfba11e'));}
+                    catch {setStatus(t('auto_37d5f433'));}
+                }}>{t('auto_9f9b8adc')}</button>
+                <button type="button" className="ff-setting-link" onClick={() => setConfirmingClear(false)}>{t('cancel')}</button>
             </div>
         ) : (
-            <button type="button" className="ff-setting-link" onClick={() => setConfirmingClear(true)}>移除旧 Key</button>
+            <button type="button" className="ff-setting-link" onClick={() => setConfirmingClear(true)}>{t('auto_c7f55372')}</button>
         ))}
         {status && <p role="status">{status}</p>}
         </div>
@@ -28,15 +30,17 @@ export function FriendFeedTikHubSettings() {
 }
 
 export function FriendFeedSourceQuote({source}: {source: FriendFeedSource}) {
+  const { t } = useLanguage();
     return <aside className="friend-feed-source">
         <div><strong>{source.author}</strong><span>{sourceLabel(source)} · 真实帖子</span></div>
-        <details><summary>{source.text.slice(0, 180)}{source.text.length > 180 ? '… 展开原帖' : ' · 展开'}</summary><p>{source.text}</p></details>
-        {source.truncated && <small>正文为摘录，完整内容请查看原文。</small>}
-        <a href={source.url} target="_blank" rel="noopener noreferrer">查看原文 ↗</a>
+        <details><summary>{source.text.slice(0, 180)}{source.text.length > 180 ? t('auto_26f5526f') : t('auto_ff0ede34')}</summary><p>{source.text}</p></details>
+        {source.truncated && <small>{t('auto_9bc26421')}</small>}
+        <a href={source.url} target="_blank" rel="noopener noreferrer">{t('auto_319919b8')}</a>
     </aside>;
 }
 
 export function FriendFeedImport({onCancel}: {circleId: string; onDone: () => void; onCancel: () => void}) {
-    return <div className="friend-feed-import"><h2>现实帖子接入调整中</h2>
-        <p>TikHub 付费接入已停用。已导入的帖子仍然保留。</p><button type="button" onClick={onCancel}>返回</button></div>;
+  const { t } = useLanguage();
+    return <div className="friend-feed-import"><h2>{t('auto_692f58eb')}</h2>
+        <p>{t('auto_a3c7a2cc')}</p><button type="button" onClick={onCancel}>{t('back')}</button></div>;
 }

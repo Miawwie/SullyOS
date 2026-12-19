@@ -13,6 +13,7 @@ import {homePositionLabel} from '../../utils/homeSchedule';
 
 import { putImageBlob } from '../../utils/blobRef';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ScheduleCardProps {
     schedule: DailySchedule | null;
@@ -64,6 +65,7 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
     isGenerating = false,
     lightSurface = false,
 }) => {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     const [editingIdx, setEditingIdx] = useState<number | null>(null);
     const [editTime, setEditTime] = useState('');
@@ -201,7 +203,7 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                             {formatClock(wallClock)}
                         </span>
                         <span className="text-[10px] font-bold opacity-40">
-                            {charTzName ? `${charName}那边` : '现在'}
+                            {charTzName ? t('auto_e0ab52ab').split('{charName}').join(String(charName)) : t('auto_a511e844')}
                         </span>
                     </div>
                 </div>
@@ -239,7 +241,7 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                             className="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all active:scale-95 disabled:opacity-30"
                             style={{ background: accentBg, borderColor: palette.line }}
                         >
-                            {isGenerating ? '生成中...' : '↻ 重新生成'}
+                            {isGenerating ? t('auto_26eab253') : t('auto_235a6c46')}
                         </button>
                     )}
                 </div>
@@ -281,7 +283,7 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                         <button
                             onClick={() => coverInputRef.current?.click()}
                             className="absolute top-2 right-2 z-20 w-6 h-6 rounded-full bg-black/40 flex items-center justify-center text-white/60 hover:text-white/90 transition-colors text-[10px]"
-                            title="更换看板图"
+                            title={t('auto_4b6093bc')}
                         >
                             ✎
                         </button>
@@ -294,7 +296,7 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                     {isGenerating && !schedule ? (
                         <div className="py-12 text-center">
                             <div className="inline-block w-6 h-6 border-2 rounded-full animate-spin mb-3" style={{ borderColor: palette.line, borderTopColor: accentHsl }}></div>
-                            <p className="text-xs opacity-40">正在生成日程...</p>
+                            <p className="text-xs opacity-40">{t('auto_eb45ffbd')}</p>
                         </div>
                     ) : schedule && schedule.slots.length > 0 ? (
                         schedule.slots.map((slot, idx) => {
@@ -325,21 +327,21 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                                         <input
                                             value={editActivity}
                                             onChange={e => setEditActivity(e.target.value)}
-                                            placeholder="活动"
+                                            placeholder={t('auto_b2548636')}
                                             style={{ background: cardBg, color: palette.text, borderColor: palette.line }}
                                             className="w-full rounded-lg px-2 py-1 text-sm font-bold mb-1 border focus:outline-none placeholder:text-current placeholder:opacity-45"
                                         />
                                         <input
                                             value={editDesc}
                                             onChange={e => setEditDesc(e.target.value)}
-                                            placeholder="描述 (可选)"
+                                            placeholder={t('auto_e71666df')}
                                             style={{ background: cardBg, color: palette.text, borderColor: palette.line }}
                                             className="w-full rounded-lg px-2 py-1 text-xs border focus:outline-none opacity-80 placeholder:text-current placeholder:opacity-45"
                                         />
-                                        {!!character?.home3D?.rooms.length && <select aria-label="日程所在房间" value={editHomePosition ?? (slot.homePosition?.kind === 'away' ? '__away' : slot.homePosition?.roomId || '')} onChange={event => setEditHomePosition(event.target.value)} style={{ background: cardBg, color: palette.text, borderColor: palette.line, colorScheme: isDarkScheduleSurface ? 'dark' : 'light' }} className={`w-full rounded-lg border px-2 py-2 text-xs mt-2 focus:outline-none ${isDarkScheduleSurface ? '[&_option]:bg-[#161428] [&_option]:text-white' : '[&_option]:bg-white [&_option]:text-slate-800'}`}><option value="">位置待补全</option><option value="__away">外出</option>{character.home3D.rooms.map(room => <option key={room.id} value={room.id}>{room.name}</option>)}</select>}
+                                        {!!character?.home3D?.rooms.length && <select aria-label={t('auto_9a70bace')} value={editHomePosition ?? (slot.homePosition?.kind === 'away' ? '__away' : slot.homePosition?.roomId || '')} onChange={event => setEditHomePosition(event.target.value)} style={{ background: cardBg, color: palette.text, borderColor: palette.line, colorScheme: isDarkScheduleSurface ? 'dark' : 'light' }} className={`w-full rounded-lg border px-2 py-2 text-xs mt-2 focus:outline-none ${isDarkScheduleSurface ? '[&_option]:bg-[#161428] [&_option]:text-white' : '[&_option]:bg-white [&_option]:text-slate-800'}`}><option value="">{t('auto_5c57e8a4')}</option><option value="__away">{t('auto_60528039')}</option>{character.home3D.rooms.map(room => <option key={room.id} value={room.id}>{room.name}</option>)}</select>}
                                         <div className="flex gap-2 mt-2">
-                                            <button onClick={saveEdit} style={{ background: cardBg, color: palette.text, borderColor: palette.line }} className="text-[10px] font-bold px-3 py-1 rounded-lg border hover:opacity-90 transition-opacity">保存</button>
-                                            <button onClick={() => setEditingIdx(null)} style={{ background: cardBg, color: palette.text, borderColor: palette.line }} className="text-[10px] font-bold px-3 py-1 rounded-lg border opacity-75 hover:opacity-100 transition-opacity">取消</button>
+                                            <button onClick={saveEdit} style={{ background: cardBg, color: palette.text, borderColor: palette.line }} className="text-[10px] font-bold px-3 py-1 rounded-lg border hover:opacity-90 transition-opacity">{t('save')}</button>
+                                            <button onClick={() => setEditingIdx(null)} style={{ background: cardBg, color: palette.text, borderColor: palette.line }} className="text-[10px] font-bold px-3 py-1 rounded-lg border opacity-75 hover:opacity-100 transition-opacity">{t('cancel')}</button>
                                         </div>
                                     </div>
                                 );
@@ -407,7 +409,7 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                                             {slot.emoji && <span className="text-sm flex-shrink-0">{slot.emoji}</span>}
                                             <span className="sully-schedule-activity text-sm font-bold">{slot.activity}</span>
                                         </div>
-                                        {slot.contractSourceId && <p className="text-[11px] opacity-70 mt-1">固定约定 · 在时光契约中编辑</p>}
+                                        {slot.contractSourceId && <p className="text-[11px] opacity-70 mt-1">{t('auto_87cc9d30')}</p>}
                                         {slot.homePosition && <p className="text-[11px] opacity-60 mt-1">{homePositionLabel(slot, character)}</p>}
                                         {slot.description && (
                                             <p className="sully-schedule-description text-[11px] opacity-50 mt-0.5 leading-tight">{slot.description}</p>
@@ -425,11 +427,9 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                         })
                     ) : (
                         <div className="py-12 text-center">
-                            <p className="text-xs opacity-30">暂无日程</p>
+                            <p className="text-xs opacity-30">{t('auto_1e34d83c')}</p>
                             {onReroll && (
-                                <button onClick={onReroll} className="mt-2 text-xs font-bold opacity-50 hover:opacity-80 transition-opacity" style={{ color: accentHsl }}>
-                                    生成今日日程
-                                </button>
+                                <button onClick={onReroll} className="mt-2 text-xs font-bold opacity-50 hover:opacity-80 transition-opacity" style={{ color: accentHsl }}>{t('auto_8d41a254')}</button>
                             )}
                         </div>
                     )}
@@ -438,7 +438,7 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                     {schedule && schedule.slots.length > 0 && (
                         <div className="pt-2 pl-3">
                             <span className="text-[10px] font-bold tracking-widest opacity-20">OFFLINE</span>
-                            <p className="text-[10px] opacity-15">就寝</p>
+                            <p className="text-[10px] opacity-15">{t('auto_c9459a3b')}</p>
                         </div>
                     )}
                 </div>
@@ -456,7 +456,7 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="px-4 py-3 border-b border-slate-100">
-                            <p className="text-xs text-slate-400">日程项</p>
+                            <p className="text-xs text-slate-400">{t('auto_8be5f81a')}</p>
                             <p className="text-sm font-bold text-slate-700 truncate">
                                 {schedule.slots[actionIdx].startTime} · {schedule.slots[actionIdx].activity}
                             </p>
@@ -468,9 +468,7 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                                 setActionIdx(null);
                                 if (i !== null && schedule) startEdit(i, schedule.slots[i]);
                             }}
-                        >
-                            修改
-                        </button>
+                        >{t('auto_c9c77517')}</button>
                         <button
                             className="w-full py-3 text-sm font-bold text-red-500 border-t border-slate-100 hover:bg-red-50 transition-colors"
                             onClick={async () => {
@@ -489,15 +487,11 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                                     if (confirmed) onDelete(i);
                                 }
                             }}
-                        >
-                            删除
-                        </button>
+                        >{t('auto_3755f56f')}</button>
                         <button
                             className="w-full py-3 text-sm text-slate-400 border-t border-slate-100 hover:bg-slate-50 transition-colors"
                             onClick={() => setActionIdx(null)}
-                        >
-                            取消
-                        </button>
+                        >{t('cancel')}</button>
                     </div>
                 </div>
             )}

@@ -3,12 +3,14 @@ import { redactCompanionTestText, type CompanionTestRun } from '../../utils/comp
 import type { ListeningDiagnostics } from '../../utils/companion/listening';
 import { CompanionMicMeter } from './CompanionMicMeter';
 import './CompanionApiTest.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type BeginCompanionTest = (cancel: () => void) => void;
 
 export function CompanionApiTest({ label, description, config, disabled, begin, run, successLabel = '测试通过' }: {
   label: string; description: string; config: unknown; disabled?: boolean; begin: BeginCompanionTest; run: CompanionTestRun; successLabel?: string;
 }) {
+  const { t } = useLanguage();
   // Includes credentials only in local memory; never rendered or persisted. Editing invalidates the result.
   const scope = JSON.stringify(config);
   const active = useRef<{ controller: AbortController; started: number; timer: ReturnType<typeof setTimeout>; ticker: ReturnType<typeof setInterval> }>();
@@ -22,10 +24,10 @@ export function CompanionApiTest({ label, description, config, disabled, begin, 
   };
   const cancel = () => {
     const task = dispose(); if (!task) return;
-    setElapsed(performance.now() - task.started); setState('cancelled'); setMessage('已取消'); setDetail('');
+    setElapsed(performance.now() - task.started); setState('cancelled'); setMessage(t('auto_a5ffdc95')); setDetail('');
   };
   useEffect(() => {
-    dispose(); setState('idle'); setMessage('尚未测试'); setDetail(''); setElapsed(0); setMicDiagnostics(undefined);
+    dispose(); setState('idle'); setMessage(t('auto_6cfddf70')); setDetail(''); setElapsed(0); setMicDiagnostics(undefined);
     return () => { dispose(); };
   }, [scope]);
   useEffect(() => {
@@ -45,7 +47,7 @@ export function CompanionApiTest({ label, description, config, disabled, begin, 
     const timer = setTimeout(() => finish('error', '测试超时（90 秒），已停止等待；请检查网络、接口或模型响应速度'), 90_000);
     const ticker = setInterval(() => setElapsed(performance.now() - started), 200);
     active.current = { controller, started, timer, ticker };
-    setState('running'); setMessage('正在测试…'); setDetail(''); setElapsed(0); setMicDiagnostics(undefined);
+    setState('running'); setMessage(t('auto_ad162337')); setDetail(''); setElapsed(0); setMicDiagnostics(undefined);
     const progress = (text: string, diagnostics?: ListeningDiagnostics) => {
       if (active.current?.controller !== controller) return;
       setMessage(redactCompanionTestText(text, config));
@@ -65,11 +67,11 @@ export function CompanionApiTest({ label, description, config, disabled, begin, 
   };
   return <div className="companion-api-test" data-state={state}>
     <small>{description}</small>
-    <div className="companion-setup-actions"><button type="button" onClick={start} disabled={disabled || state === 'running'}>{state === 'running' ? '测试中…' : label}</button>
-      {state === 'running' && <button type="button" onClick={cancel}>取消测试</button>}
+    <div className="companion-setup-actions"><button type="button" onClick={start} disabled={disabled || state === 'running'}>{state === 'running' ? t('auto_49562bf1') : label}</button>
+      {state === 'running' && <button type="button" onClick={cancel}>{t('auto_17c9be38')}</button>}
       {state !== 'idle' && <span className="companion-test-time">{(elapsed / 1000).toFixed(1)} 秒</span>}
     </div>
-    <div role="status" aria-live="polite"><strong>{state === 'success' ? `${successLabel} · ` : state === 'error' ? '测试失败 · ' : ''}{message}</strong>{detail && <pre>{detail}</pre>}</div>
+    <div role="status" aria-live="polite"><strong>{state === 'success' ? `${successLabel} · ` : state === 'error' ? t('auto_960948e0') : ''}{message}</strong>{detail && <pre>{detail}</pre>}</div>
     <CompanionMicMeter data={micDiagnostics} active={state === 'running'}/>
   </div>;
 }

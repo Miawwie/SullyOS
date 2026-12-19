@@ -10,8 +10,10 @@ import {StoryAppearanceButton} from './StoryTheaterTheme';
 import {buildUnpackStoryArchiveConfirmMessage,getLatestUnpackableStoryArchive,regenerateStoryArchiveSummary,unpackLatestStoryArchive} from '../../../utils/storyTheaterArchive';
 import {trackEvent} from '../../../utils/analytics';
 import {useConfirmDialog} from '../../../hooks/useConfirmDialog';
+import { useLanguage } from '../../../context/LanguageContext';
 
 export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:StoryTheaterEntry;masks:StoryTheaterMask[];onBack:()=>void;onUpdated:(entry:StoryTheaterEntry)=>void}){
+  const { t } = useLanguage();
  const {characters,userProfile,apiConfig,memoryPalaceConfig,remoteVectorConfig,addToast}=useOS();
  const {requestConfirm,confirmDialog}=useConfirmDialog({portal:true});
  const actors=characters.filter(char=>entry.characterIds.includes(char.id));
@@ -40,17 +42,17 @@ export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:
    variant:'warning',
   });
   if(!ok||running.current)return;
-  running.current=true;setBusy(true);setUnpackingId(id);setError('');setStatus('正在拆开事件盒并还原正文…');
+  running.current=true;setBusy(true);setUnpackingId(id);setError('');setStatus(t('auto_aaa6251a'));
   try{
    const result=await unpackLatestStoryArchive(entry.id,id);
    onUpdated(result.entry);
    setSelected(current=>current.filter(x=>x!==id));
-   setStatus(`事件盒 ${boxNumber} 已拆开，${result.restoredCount} 层原文已恢复为普通正文。`);
+   setStatus(t('auto_58792397').split('{boxNumber}').join(String(boxNumber)).split('{restoredCount}').join(String(result.restoredCount)));
    trackEvent('拆开剧情事件盒',{入口:'事件盒页',结果:'成功'});
-   addToast('事件盒已拆开，原文已恢复为普通楼层','success');
+   addToast(t('auto_9997c1f8'),'success');
   }catch(e:any){
    trackEvent('拆开剧情事件盒',{入口:'事件盒页',结果:'失败'});
-   setError(e?.message||'拆开事件盒失败，原数据已保留');
+   setError(e?.message||t('auto_630e8301'));
    setStatus('');
   }finally{running.current=false;setBusy(false);setUnpackingId(null);}
  };
@@ -66,16 +68,16 @@ export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:
    });
    if(!ok||running.current)return;
   }
-  running.current=true;setBusy(true);setRegeneratingId(id);setError('');setStatus('正在从这个事件盒的原文重新总结…');
+  running.current=true;setBusy(true);setRegeneratingId(id);setError('');setStatus(t('auto_6c086169'));
   try{
    const updated=await regenerateStoryArchiveSummary(entry.id,id,apiConfig);
-   onUpdated(updated);setStatus('事件盒已重新总结，续写将使用新摘要。');addToast('事件盒已重新总结','success');
-  }catch(e:any){setError(e?.message||'重新总结失败，旧摘要已保留，请重试');setStatus('');}
+   onUpdated(updated);setStatus(t('auto_93b9b0ca'));addToast(t('auto_9d1fa224'),'success');
+  }catch(e:any){setError(e?.message||t('auto_5719782c'));setStatus('');}
   finally{running.current=false;setBusy(false);setRegeneratingId(null);}
  };
  const convert=async()=>{
   if(running.current||!char||!chosen.length)return;
-  if(chosen.some(box=>!dateValid(dates[box.id]))){setError('请为每个选中的事件盒填写记忆日期');return;}
+  if(chosen.some(box=>!dateValid(dates[box.id]))){setError(t('auto_247c4db6'));return;}
   running.current=true;setBusy(true);setError('');
   let completed=0;
   try{
@@ -87,7 +89,7 @@ export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:
     setSelected(current=>current.filter(id=>id!==box.id));
    }
    setStatus(`已完成 ${completed} 个事件盒；可以在${char.memoryPalaceEnabled?'记忆宫殿和神经链接':'神经链接'}查看。`);
-   addToast('所选事件盒已转化为角色记忆','success');
+   addToast(t('auto_bf030bbb'),'success');
   }catch(e:any){setError(`${completed?`已完成 ${completed} 个，未完成的仍保留选中。`:''}${e?.message||'转化失败，请重试'}`);setStatus('');}
   finally{running.current=false;setBusy(false);}
  };
@@ -96,39 +98,39 @@ export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:
   try{
    const content=[`剧情事件盒 · ${entry.title}`,...rows.map(box=>`\n===== 事件盒 ${boxes.indexOf(box)+1} · ${box.messageCount} 条原文 =====\n${box.summary}`)].join('\n');
    await shareOrDownloadFile({content,fileName:`${entry.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,80)||'剧情'}-事件盒.txt`,mimeType:'text/plain;charset=utf-8',shareTitle:'剧情事件盒'});
-  }catch(e:any){setError(e?.message||'导出失败，请重试');}
+  }catch(e:any){setError(e?.message||t('auto_a425c33e'));}
  };
  return <div className='h-full w-full flex flex-col bg-stone-100 text-slate-800'>
   <header className='story-safe-header shrink-0 border-b border-slate-200'><div className='h-16 px-4 flex items-center gap-3'>
-   <button disabled={busy} onClick={onBack} aria-label='返回剧情' className='w-9 h-9 grid place-items-center disabled:opacity-30'><ArrowLeft size={20}/></button>
-   <div className='min-w-0 flex-1'><div className='text-[9px] tracking-[.2em] text-violet-500'>剧情事件盒</div><h1 className='font-semibold truncate'>{entry.title}</h1></div><StoryAppearanceButton/>
+   <button disabled={busy} onClick={onBack} aria-label={t('auto_6541c9b3')} className='w-9 h-9 grid place-items-center disabled:opacity-30'><ArrowLeft size={20}/></button>
+   <div className='min-w-0 flex-1'><div className='text-[9px] tracking-[.2em] text-violet-500'>{t('auto_2799481a')}</div><h1 className='font-semibold truncate'>{entry.title}</h1></div><StoryAppearanceButton/>
   </div></header>
   <main className='story-page-scroll flex-1 overflow-y-auto px-5 py-6'><div className='max-w-2xl mx-auto space-y-5'>
-   <section className='pb-5 border-b border-slate-200'><Archive size={30} className='text-violet-500'/><h2 className='mt-3 font-semibold'>查看事件盒，转为角色记忆</h2>
-    <p className='mt-2 text-xs leading-6 text-slate-500'>这些摘要帮助本剧情接着写。总结有误时，可用主 API 从该盒原文重新总结；想回退重推最近一段时，可将最新的事件盒拆开还原为普通正文。也可以勾选导出，或转为角色记忆。</p>
+   <section className='pb-5 border-b border-slate-200'><Archive size={30} className='text-violet-500'/><h2 className='mt-3 font-semibold'>{t('auto_e795184e')}</h2>
+    <p className='mt-2 text-xs leading-6 text-slate-500'>{t('auto_7da2016f')}</p>
    </section>
-   {!boxes.length?<p className='text-sm leading-7 text-slate-500'>这条剧情还没有事件盒摘要。虚构剧场选择「事件盒」归档后，达到设置的归档条数才会生成；独立向量记忆请从剧情的向量入口查看。已有原文可在剧情页展开或导出。</p>:<>
-    <label className='block text-xs font-semibold'>接收记忆的角色<select aria-label='接收记忆的角色' disabled={busy} value={charId} onChange={e=>{setCharId(e.target.value);setSelected([]);setError('');setStatus('');}} className='mt-2 w-full p-3 rounded-xl bg-white border border-slate-200'>{actors.map(actor=><option key={actor.id} value={actor.id}>{actor.name}</option>)}</select></label>
-    <p className='text-xs leading-6 text-slate-500'>{char?.memoryPalaceEnabled?'已开启记忆宫殿：自动提炼整理后写入记忆宫殿，同时关联到神经链接。':'未开启记忆宫殿：自动提炼整理后写入神经链接记忆。'}记忆会保留「剧情经历」的说明。请填写希望这段记忆归属的日期；跨多日的盒子暂统一归到所填日期。</p>
-    <p className='text-[11px] leading-5 text-slate-500'>转化不会改变剧情模式、原文时间或聊天的记忆整理进度。每个事件盒对同一角色只转化一次；之前转化的记忆不会随删除剧情一起删除。</p>
-    <div className='flex items-center justify-between gap-2'><span className='text-xs text-slate-500'>共 {boxes.length} 个 · 选中 {selected.length} 个</span><button disabled={busy} onClick={()=>setSelected(selected.length?[]:boxes.map(b=>b.id))} className='text-xs text-violet-700 disabled:opacity-30'>{selected.length?'取消全选':'全选'}</button><button disabled={busy||!available.length} onClick={()=>setSelected(available.map(b=>b.id))} className='text-xs text-violet-700 disabled:opacity-30'>选择未转化</button></div>
+   {!boxes.length?<p className='text-sm leading-7 text-slate-500'>{t('auto_10163813')}</p>:<>
+    <label className='block text-xs font-semibold'>{t('auto_562adf71')}<select aria-label={t('auto_562adf71')} disabled={busy} value={charId} onChange={e=>{setCharId(e.target.value);setSelected([]);setError('');setStatus('');}} className='mt-2 w-full p-3 rounded-xl bg-white border border-slate-200'>{actors.map(actor=><option key={actor.id} value={actor.id}>{actor.name}</option>)}</select></label>
+    <p className='text-xs leading-6 text-slate-500'>{char?.memoryPalaceEnabled?t('auto_6d7ac566'):t('auto_d6d4d823')}记忆会保留「剧情经历」的说明。请填写希望这段记忆归属的日期；跨多日的盒子暂统一归到所填日期。</p>
+    <p className='text-[11px] leading-5 text-slate-500'>{t('auto_9c618908')}</p>
+    <div className='flex items-center justify-between gap-2'><span className='text-xs text-slate-500'>共 {boxes.length} 个 · 选中 {selected.length} 个</span><button disabled={busy} onClick={()=>setSelected(selected.length?[]:boxes.map(b=>b.id))} className='text-xs text-violet-700 disabled:opacity-30'>{selected.length?t('auto_78fe5b03'):t('auto_3e44b2a9')}</button><button disabled={busy||!available.length} onClick={()=>setSelected(available.map(b=>b.id))} className='text-xs text-violet-700 disabled:opacity-30'>{t('auto_64319d9e')}</button></div>
     <div className='divide-y divide-slate-200'>{boxes.map((box,index)=>{
      const receipt=box.memoryConversions?.[charId],checked=selected.includes(box.id);
      const isLastSummary=index===boxes.length-1;
      const canUnpack=latestUnpackable?.archive.id===box.id;
      const blockedByVector=isLastSummary&&!canUnpack&&entry.archives[entry.archives.length-1]?.strategy==='vector';
      return <section key={box.id} className='py-4 space-y-3'>
-      <label className='flex gap-3 items-start cursor-pointer'><input type='checkbox' aria-label={`选择事件盒 ${index+1}`} checked={checked} disabled={busy} onChange={()=>toggle(box.id)} className='mt-1 accent-violet-600'/><span><strong className='text-sm'>事件盒 {index+1}</strong><span className='block mt-1 text-[11px] text-slate-500'>{box.messageCount} 条原文{receipt?` · 已转化给 ${char?.name} · ${receipt.date} · ${receipt.memoryIds.length} 条记忆${receipt.skipped?`，去重跳过 ${receipt.skipped} 条`:''}`:''}</span></span></label>
-      <details className='ml-6'><summary className='cursor-pointer text-xs text-violet-700 py-2'>查看摘要</summary><p className='whitespace-pre-wrap text-sm leading-7'>{box.summary||'暂无摘要，可从原文重新总结。'}</p></details>
+      <label className='flex gap-3 items-start cursor-pointer'><input type='checkbox' aria-label={t('auto_f804198f').split('{p}').join(String(index+1))} checked={checked} disabled={busy} onChange={()=>toggle(box.id)} className='mt-1 accent-violet-600'/><span><strong className='text-sm'>事件盒 {index+1}</strong><span className='block mt-1 text-[11px] text-slate-500'>{box.messageCount} 条原文{receipt?` · 已转化给 ${char?.name} · ${receipt.date} · ${receipt.memoryIds.length} 条记忆${receipt.skipped?`，去重跳过 ${receipt.skipped} 条`:''}`:''}</span></span></label>
+      <details className='ml-6'><summary className='cursor-pointer text-xs text-violet-700 py-2'>{t('auto_cea76c31')}</summary><p className='whitespace-pre-wrap text-sm leading-7'>{box.summary||t('auto_02dde22a')}</p></details>
       <div className='ml-6'>
        <div className='flex flex-wrap items-center gap-2'>
-        <button disabled={busy} onClick={()=>void regenerate(box.id)} aria-label={`重新总结事件盒 ${index+1}`} className='min-h-[44px] px-3 rounded-xl border border-violet-200 text-violet-700 inline-flex items-center gap-2 text-xs disabled:opacity-30'>{regeneratingId===box.id?<SpinnerGap size={15} className='animate-spin'/>:<ArrowClockwise size={15}/>} {regeneratingId===box.id?'正在重新总结…':'重新总结'}</button>
-        {canUnpack&&<button disabled={busy} onClick={()=>void unpack(box.id)} aria-label={`拆开事件盒 ${index+1}`} className='min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white text-slate-700 inline-flex items-center gap-2 text-xs disabled:opacity-30'>{unpackingId===box.id?<SpinnerGap size={15} className='animate-spin'/>:<Archive size={15}/>} {unpackingId===box.id?'正在拆开…':'拆开事件盒'}</button>}
+        <button disabled={busy} onClick={()=>void regenerate(box.id)} aria-label={t('auto_9f5c742b').split('{p}').join(String(index+1))} className='min-h-[44px] px-3 rounded-xl border border-violet-200 text-violet-700 inline-flex items-center gap-2 text-xs disabled:opacity-30'>{regeneratingId===box.id?<SpinnerGap size={15} className='animate-spin'/>:<ArrowClockwise size={15}/>} {regeneratingId===box.id?t('auto_80814ef9'):t('auto_3d0c4b09')}</button>
+        {canUnpack&&<button disabled={busy} onClick={()=>void unpack(box.id)} aria-label={t('auto_f11467ad').split('{p}').join(String(index+1))} className='min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white text-slate-700 inline-flex items-center gap-2 text-xs disabled:opacity-30'>{unpackingId===box.id?<SpinnerGap size={15} className='animate-spin'/>:<Archive size={15}/>} {unpackingId===box.id?t('auto_52b6acb5'):t('auto_62ee7fd5')}</button>}
        </div>
-       {blockedByVector&&<p className='mt-2 text-[11px] leading-5 text-slate-500'>后面还有一批独立向量归档，拆开会让时间线中间空一段，当前无法拆开。</p>}
-       {!!Object.keys(box.memoryConversions||{}).length&&<p className='mt-2 text-[11px] leading-5 text-slate-500'>只更新本剧情的摘要；已转为角色记忆的内容需到神经链接或记忆宫殿单独修改。</p>}
+       {blockedByVector&&<p className='mt-2 text-[11px] leading-5 text-slate-500'>{t('auto_2caf543b')}</p>}
+       {!!Object.keys(box.memoryConversions||{}).length&&<p className='mt-2 text-[11px] leading-5 text-slate-500'>{t('auto_62935980')}</p>}
       </div>
-      {checked&&!receipt&&<label className='block ml-6 text-xs text-slate-600'>记忆日期<input type='date' aria-label={`事件盒 ${index+1} 记忆日期`} required disabled={busy} value={dates[box.id]??''} onChange={e=>setDates(current=>({...current,[box.id]:e.target.value}))} className='block mt-2 p-3 max-w-full rounded-xl border border-slate-200 bg-white'/></label>}
+      {checked&&!receipt&&<label className='block ml-6 text-xs text-slate-600'>{t('auto_d02a0ac7')}<input type='date' aria-label={t('auto_e6a2956a').split('{p}').join(String(index+1))} required disabled={busy} value={dates[box.id]??''} onChange={e=>setDates(current=>({...current,[box.id]:e.target.value}))} className='block mt-2 p-3 max-w-full rounded-xl border border-slate-200 bg-white'/></label>}
      </section>;
     })}</div>
    </>}
@@ -136,8 +138,8 @@ export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:
    {status&&<p role='status' className='flex gap-2 text-xs leading-6 text-violet-700'>{busy&&<SpinnerGap size={16} className='shrink-0 animate-spin mt-1'/>}{status}</p>}
   </div></main>
   {!!boxes.length&&<footer className='shrink-0 px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] border-t border-slate-200 flex gap-3'>
-   <button disabled={busy||!selected.length} onClick={()=>void exportSelected()} className='min-h-[44px] px-4 rounded-xl border border-slate-300 flex items-center gap-2 text-xs disabled:opacity-30'><DownloadSimple size={17}/>导出选中</button>
-   <button disabled={busy||!char||!chosen.length||chosen.some(box=>!dateValid(dates[box.id]))} onClick={()=>void convert()} className='min-h-[44px] flex-1 px-4 rounded-xl bg-violet-700 text-white text-xs font-semibold disabled:opacity-30'>{busy?(regeneratingId?'正在重新总结…':unpackingId?'正在拆开…':'正在转化…'):`一键转为记忆${chosen.length?`（${chosen.length} 个）`:''}`}</button>
+   <button disabled={busy||!selected.length} onClick={()=>void exportSelected()} className='min-h-[44px] px-4 rounded-xl border border-slate-300 flex items-center gap-2 text-xs disabled:opacity-30'><DownloadSimple size={17}/>{t('auto_4c95a693')}</button>
+   <button disabled={busy||!char||!chosen.length||chosen.some(box=>!dateValid(dates[box.id]))} onClick={()=>void convert()} className='min-h-[44px] flex-1 px-4 rounded-xl bg-violet-700 text-white text-xs font-semibold disabled:opacity-30'>{busy?(regeneratingId?t('auto_80814ef9'):unpackingId?t('auto_52b6acb5'):t('auto_95d85031')):`一键转为记忆${chosen.length?`（${chosen.length} 个）`:''}`}</button>
   </footer>}
   {confirmDialog}
  </div>;

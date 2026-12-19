@@ -8,6 +8,7 @@ import {
     OrnateTicketPlaque,
     WaxSealStamp,
 } from './OrnatePrimitives';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface HydrationPanelProps {
     dateLabel: string;
@@ -28,6 +29,7 @@ export const HydrationPanel: React.FC<HydrationPanelProps> = ({
     onEditRecord,
     onDeleteRecord,
 }) => {
+  const { t } = useLanguage();
     const goal = settings?.waterDailyGoalMl || 1600;
     const totalMl = useMemo(
         () => records.reduce((sum, r) => sum + (Number(r.payload?.amountMl) || 0), 0),
@@ -50,10 +52,10 @@ export const HydrationPanel: React.FC<HydrationPanelProps> = ({
             <OrnateTicketPlaque className="space-y-3">
                 <OrnateSectionTitle
                     numeral="01"
-                    title={`${dateLabel}饮水刻度`}
+                    title={t('auto_42e8c2aa').split('{dateLabel}').join(String(dateLabel))}
                     rightSlot={
                         <label className="flex items-baseline gap-1 text-[10.5px]" style={{ color: 'var(--lf-muted)' }}>
-                            <span>日目标</span>
+                            <span>{t('auto_66f7cd95')}</span>
                             <input
                                 type="number"
                                 min={400}
@@ -91,23 +93,17 @@ export const HydrationPanel: React.FC<HydrationPanelProps> = ({
                         type="button"
                         onClick={() => void onAddDrink(200, '温水')}
                         className="py-2 rounded-xl text-xs font-bold lf-btn-primary"
-                    >
-                        +200ml 温水
-                    </button>
+                    >{t('auto_a201eb5e')}</button>
                     <button
                         type="button"
                         onClick={() => void onAddDrink(350, '大杯水')}
                         className="py-2 rounded-xl text-xs font-bold lf-btn-brass"
-                    >
-                        +350ml 大杯
-                    </button>
+                    >{t('auto_7352ba45')}</button>
                     <button
                         type="button"
                         onClick={() => void onAddDrink(250, '清茶/咖')}
                         className="py-2 rounded-xl text-xs font-bold lf-btn-brass"
-                    >
-                        +250ml 茶咖
-                    </button>
+                    >{t('auto_05a7a080')}</button>
                 </div>
 
                 <div className="flex items-end gap-2 pt-2 border-t border-dashed" style={{ borderColor: 'var(--lf-rule)' }}>
@@ -115,28 +111,26 @@ export const HydrationPanel: React.FC<HydrationPanelProps> = ({
                         inputMode="numeric"
                         value={customMl}
                         onChange={e => setCustomMl(e.target.value)}
-                        placeholder="毫升数"
+                        placeholder={t('auto_f2c94932')}
                         className="lf-ruled-input w-20 tabular-nums"
                     />
                     <input
                         value={customDrink}
                         onChange={e => setCustomDrink(e.target.value)}
-                        placeholder="饮品备注（如：柠檬水 / 花草茶）"
+                        placeholder={t('auto_c8954c8e')}
                         className="lf-ruled-input flex-1 min-w-0"
                     />
                     <button
                         type="button"
                         onClick={handleCustomAdd}
                         className="px-3.5 py-1.5 rounded-xl text-xs font-bold lf-btn-brass shrink-0"
-                    >
-                        记一杯
-                    </button>
+                    >{t('auto_87b7a8c5')}</button>
                 </div>
             </OrnateTicketPlaque>
 
             {records.length > 0 && (
                 <OrnateFanCard alt>
-                    <OrnateSectionTitle numeral="02" title={`${dateLabel}饮水明细（${records.length}）`} />
+                    <OrnateSectionTitle numeral="02" title={t('auto_9bc297c8').split('{dateLabel}').join(String(dateLabel)).split('{length}').join(String(records.length))} />
                     <div className="space-y-1">
                         {records.map(r => (
                             <div
@@ -150,11 +144,11 @@ export const HydrationPanel: React.FC<HydrationPanelProps> = ({
                                     {r.payload?.drinkType ? <span>· {r.payload.drinkType}</span> : null}
                                     {r.recordedBy !== 'user' && (
                                         <span className="text-[10px]" style={{ color: 'var(--lf-faint)' }}>
-                                            （{r.recordedByName || '角色'}代记）
+                                            （{r.recordedByName || t('auto_6b26695e')}代记）
                                         </span>
                                     )}
                                 </span>
-                                <button type="button" onClick={() => onEditRecord(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>编辑</button>
+                                <button type="button" onClick={() => onEditRecord(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>{t('auto_a7f814c0')}</button>
                                 <button
                                     type="button"
                                     onClick={() => void onDeleteRecord(r)}
@@ -204,6 +198,7 @@ export const SleepPanel: React.FC<SleepPanelProps> = ({
     onDeleteRecord,
     onOpenBandImport,
 }) => {
+  const { t } = useLanguage();
     const targetBed = settings?.sleepTargetBedtime || '23:30';
     const [sleepAt, setSleepAt] = useState('23:30');
     const [wakeAt, setWakeAt] = useState('07:30');
@@ -237,10 +232,10 @@ export const SleepPanel: React.FC<SleepPanelProps> = ({
             <OrnateTicketPlaque className="space-y-3">
                 <OrnateSectionTitle
                     numeral="01"
-                    title={`${dateLabel}睡眠与夜休`}
+                    title={t('auto_4ea6c836').split('{dateLabel}').join(String(dateLabel))}
                     rightSlot={
                         <label className="flex items-center gap-1 text-[10.5px]" style={{ color: 'var(--lf-muted)' }}>
-                            <span>早睡约定</span>
+                            <span>{t('auto_98a3e522')}</span>
                             <input
                                 type="time"
                                 defaultValue={targetBed}
@@ -263,7 +258,7 @@ export const SleepPanel: React.FC<SleepPanelProps> = ({
                         className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-65 ${hasEarlyCheckIn ? 'lf-btn-brass' : 'lf-btn-primary'}`}
                     >
                         {LifeIcons.sleep('currentColor')}
-                        <span>{hasEarlyCheckIn ? '已签今夜早睡卡 ✓' : '准备睡了 · 签晚安卡'}</span>
+                        <span>{hasEarlyCheckIn ? t('auto_ff6058f2') : t('auto_1f106a83')}</span>
                     </button>
                     <button
                         type="button"
@@ -271,19 +266,19 @@ export const SleepPanel: React.FC<SleepPanelProps> = ({
                         className="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 lf-btn-brass shrink-0"
                     >
                         {LifeIcons.watch('currentColor')}
-                        <span>手环睡眠识图</span>
+                        <span>{t('auto_d8f6e8bd')}</span>
                     </button>
                 </div>
 
                 <div className="pt-2.5 space-y-2.5 border-t border-dashed" style={{ borderColor: 'var(--lf-rule)' }}>
-                    <div className="text-[10.5px]" style={{ color: 'var(--lf-muted)' }}>补记整段入睡与晨起时刻：</div>
+                    <div className="text-[10.5px]" style={{ color: 'var(--lf-muted)' }}>{t('auto_9d2f328b')}</div>
                     <div className="grid grid-cols-2 gap-2">
                         <label className="flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs" style={{ background: 'var(--lf-card-alt)', border: '1px solid var(--lf-rule)' }}>
-                            <span style={{ color: 'var(--lf-muted)' }}>入睡</span>
+                            <span style={{ color: 'var(--lf-muted)' }}>{t('auto_26c9e714')}</span>
                             <input type="time" value={sleepAt} onChange={e => setSleepAt(e.target.value)} className="bg-transparent font-bold outline-none tabular-nums" style={{ color: 'var(--lf-ink)' }} />
                         </label>
                         <label className="flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs" style={{ background: 'var(--lf-card-alt)', border: '1px solid var(--lf-rule)' }}>
-                            <span style={{ color: 'var(--lf-muted)' }}>晨起</span>
+                            <span style={{ color: 'var(--lf-muted)' }}>{t('auto_bba092b0')}</span>
                             <input type="time" value={wakeAt} onChange={e => setWakeAt(e.target.value)} className="bg-transparent font-bold outline-none tabular-nums" style={{ color: 'var(--lf-ink)' }} />
                         </label>
                     </div>
@@ -304,16 +299,14 @@ export const SleepPanel: React.FC<SleepPanelProps> = ({
                             type="button"
                             onClick={() => void handleLogSleepSpan()}
                             className="px-4 py-1.5 rounded-xl text-xs font-bold lf-btn-primary"
-                        >
-                            记入睡眠
-                        </button>
+                        >{t('auto_45e4a468')}</button>
                     </div>
                 </div>
             </OrnateTicketPlaque>
 
             {records.length > 0 && (
                 <OrnateFanCard alt>
-                    <OrnateSectionTitle numeral="02" title={`${dateLabel}睡眠留痕`} />
+                    <OrnateSectionTitle numeral="02" title={t('auto_9b95f070').split('{dateLabel}').join(String(dateLabel))} />
                     <div className="space-y-1">
                         {records.map(r => {
                             const dur = Number(r.payload?.durationMin);
@@ -331,11 +324,11 @@ export const SleepPanel: React.FC<SleepPanelProps> = ({
                                         </span>
                                         {r.recordedBy !== 'user' && (
                                             <span className="text-[10px]" style={{ color: 'var(--lf-faint)' }}>
-                                                · {r.recordedByName || '角色'}代记
+                                                · {r.recordedByName || t('auto_6b26695e')}代记
                                             </span>
                                         )}
                                     </span>
-                                    <button type="button" onClick={() => onEditRecord(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>编辑</button>
+                                    <button type="button" onClick={() => onEditRecord(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>{t('auto_a7f814c0')}</button>
                                     <button
                                         type="button"
                                         onClick={() => void onDeleteRecord(r)}

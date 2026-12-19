@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { trackEvent } from '../../utils/analytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 // SullyOS 冷启动「世界入场」电影化序列 —— 取代传统黑屏 spinner。
 // 目标：让人觉得「进入了一个小世界」，而不是「在等一个 App 加载完」。
@@ -29,6 +30,7 @@ const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const ClassicBootSequence: React.FC<Props> = ({ dataReady, wallpaper, onDone }) => {
+  const { t } = useLanguage();
   // 壁纸解析：url/data/blob 走 url() 并虚化压暗；渐变/颜色字符串直接当背景；空则回退深空渐变。
   const wp = wallpaper?.trim() || '';
   const wpIsImage = /^(https?:|data:|blob:|\.?\/)/.test(wp);
@@ -119,7 +121,7 @@ const ClassicBootSequence: React.FC<Props> = ({ dataReady, wallpaper, onDone }) 
   return (
     <div
       onClick={skip}
-      aria-label="SullyOS·糯米机"
+      aria-label={t('auto_9d2e99ca')}
       className="fixed inset-0 z-[9999] overflow-hidden select-none cursor-pointer"
       style={{
         background: '#05060f',
@@ -224,7 +226,7 @@ const ClassicBootSequence: React.FC<Props> = ({ dataReady, wallpaper, onDone }) 
             animation: cinematic ? 'bootLogoIn 1400ms cubic-bezier(0.22,1,0.36,1) 250ms both' : 'bootLogoIn 600ms ease-out both',
           }}>
             Sully<span style={{ fontWeight: 500 }}>OS</span>
-            <small className="block text-center text-[14px] tracking-[0.25em] mt-2">· 糯米机</small>
+            <small className="block text-center text-[14px] tracking-[0.25em] mt-2">{t('auto_f4fb4edd')}</small>
           </div>
           <div className="mt-3 h-px w-28" style={{
             background: 'linear-gradient(90deg, transparent, rgba(200,190,255,0.85), transparent)',
@@ -234,18 +236,14 @@ const ClassicBootSequence: React.FC<Props> = ({ dataReady, wallpaper, onDone }) 
           <div className="mt-3 text-[12px] text-white/85" style={{
             letterSpacing: '0.3em',
             animation: cinematic ? 'bootSoftIn 1200ms ease-out 1250ms both' : 'bootSoftIn 500ms ease-out 250ms both',
-          }}>
-            欢迎回家！
-          </div>
+          }}>{t('auto_085687c2')}</div>
         </div>
       </div>
 
       {/* 轻触跳过提示（仅完整版、过 1.8s 后；极淡，不打扰） */}
       {cinematic && !exiting && (
         <div className="absolute bottom-10 left-0 right-0 text-center text-[10px] tracking-[0.3em] text-white/40"
-             style={{ animation: 'bootHintIn 800ms ease-out 1800ms both' }}>
-          轻触进入
-        </div>
+             style={{ animation: 'bootHintIn 800ms ease-out 1800ms both' }}>{t('auto_694647f6')}</div>
       )}
     </div>
   );

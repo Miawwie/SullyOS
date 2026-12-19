@@ -51,6 +51,7 @@ import { packageHas } from '../utils/iosPackage';
 import CustomAppCatalog from '../components/customApps/CustomAppCatalog';
 import CustomAppFlagBadges from '../components/customApps/CustomAppFlagBadges';
 import type { CustomAppCatalogEntry } from '../utils/customApps/catalog';
+import { useLanguage } from '../context/LanguageContext';
 
 const MB = 1024 * 1024;
 const QUOTA_STEPS_MB = [5, 10, 20, 50, 100, 200];
@@ -65,19 +66,24 @@ const card = 'rounded-2xl bg-white border border-slate-100 p-4';
 const sectionTitle = 'mb-2 text-xs font-bold text-slate-500';
 const rowButton = 'w-full flex items-center justify-between rounded-2xl bg-white border border-slate-100 px-4 py-3.5 text-sm text-slate-700 active:bg-slate-50';
 
-const UnreviewedBadge = () => (
-  <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">未经审核</span>
+const UnreviewedBadge = () => {
+  const { t } = useLanguage();
+  return (
+  <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">{t('auto_a9321dfa')}</span>
 );
+};
 
 /** 已装 App 带的敏感标签：拿指纹对本机存的名单现查；指纹还没算过的当没有。 */
 const installedFlags = (app: CustomAppSummary, list = readStoredCustomAppReviewList()): CustomAppContentFlag[] =>
   app.fingerprint ? customAppContentFlags(app.fingerprint, list) : [];
 
 /** 名字、作者、版本，安装页和详情页的头部。详情页传 onIconClick：点图标就是换图标；note 放在作者那行下面。 */
-const AppHeading: React.FC<{ name: string; icon: string; author: string; version: string; unreviewed: boolean; flags: readonly CustomAppContentFlag[]; onIconClick?: () => void; note?: React.ReactNode; children?: React.ReactNode }> = ({ name, icon, author, version, unreviewed, flags, onIconClick, note, children }) => (
+const AppHeading: React.FC<{ name: string; icon: string; author: string; version: string; unreviewed: boolean; flags: readonly CustomAppContentFlag[]; onIconClick?: () => void; note?: React.ReactNode; children?: React.ReactNode }> = ({ name, icon, author, version, unreviewed, flags, onIconClick, note, children }) => {
+  const { t } = useLanguage();
+  return (
   <div className={`${card} flex items-center gap-3`}>
     {onIconClick ? (
-      <button onClick={onIconClick} aria-label="更换图标" className="relative shrink-0 active:scale-95 transition-transform">
+      <button onClick={onIconClick} aria-label={t('auto_c763686b')} className="relative shrink-0 active:scale-95 transition-transform">
         <CustomAppIcon name={name} icon={icon} className="w-14 h-14 rounded-2xl text-2xl" />
         <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 shadow-sm">
           <PencilSimple size={11} weight="bold" />
@@ -96,6 +102,7 @@ const AppHeading: React.FC<{ name: string; icon: string; author: string; version
     {children}
   </div>
 );
+};
 
 const Description: React.FC<{ text: string }> = ({ text }) => text.trim()
   ? <p className={`${card} text-sm text-slate-600 whitespace-pre-wrap break-words`}>{text}</p>
@@ -103,6 +110,7 @@ const Description: React.FC<{ text: string }> = ({ text }) => text.trim()
 
 /** 安装页：只告知，不授权。 */
 const InstallPage: React.FC<{ pkg: CustomAppPackage; existing?: CustomAppSummary; busy: boolean; onViewSource: () => void; onInstall: () => void; onCancel: () => void }> = ({ pkg, existing, busy, onViewSource, onInstall, onCancel }) => {
+  const { t } = useLanguage();
   const { manifest } = pkg;
   // 按这个包的指纹对名单；进页面时拉一次新的，没拉到就用本机存的。安装时按同一份本机名单定来源。核对出结果之前按未审显示
   const [reviewed, setReviewed] = useState(false);
@@ -129,26 +137,25 @@ const InstallPage: React.FC<{ pkg: CustomAppPackage; existing?: CustomAppSummary
           </p>
         )}
         <AppHeading name={manifest.name} icon={pkg.icon} author={manifest.author} version={manifest.version} unreviewed={!reviewed && flags.length === 0} flags={flags} />
-        {!reviewed && <p className="px-1 text-xs text-slate-500">这个 App 没有经过审核。</p>}
+        {!reviewed && <p className="px-1 text-xs text-slate-500">{t('auto_cac7fd50')}</p>}
         <Description text={manifest.description} />
         <section className={card}>
-          <h2 className={sectionTitle}>它会用到</h2>
+          <h2 className={sectionTitle}>{t('auto_90028700')}</h2>
           <CustomAppPermissions permissions={manifest.permissions} requiredPermissions={manifest.requiredPermissions} modelPurposes={manifest.modelPurposes} writePurposes={manifest.writePurposes} imageUrls={manifest.imageUrls} />
         </section>
         {!!manifest.widgets?.length && (
           <section className={card}>
-            <h2 className={sectionTitle}>桌面组件</h2>
+            <h2 className={sectionTitle}>{t('auto_4c54093a')}</h2>
             <CustomAppWidgetList widgets={manifest.widgets} />
           </section>
         )}
-        <button onClick={onViewSource} className={rowButton}>
-          查看源码 <CaretRight size={16} className="text-slate-400" />
+        <button onClick={onViewSource} className={rowButton}>{t('auto_f24e8e09')}{' '}<CaretRight size={16} className="text-slate-400" />
         </button>
       </div>
       <div className="shrink-0 flex gap-3 border-t border-slate-100 bg-white p-4">
-        <button onClick={onCancel} disabled={busy} className="flex-1 py-3 rounded-2xl bg-slate-100 text-sm font-bold text-slate-600 active:scale-[0.98] transition-transform disabled:opacity-40">取消</button>
+        <button onClick={onCancel} disabled={busy} className="flex-1 py-3 rounded-2xl bg-slate-100 text-sm font-bold text-slate-600 active:scale-[0.98] transition-transform disabled:opacity-40">{t('cancel')}</button>
         <button onClick={onInstall} disabled={busy} className="flex-1 py-3 rounded-2xl bg-primary text-sm font-bold text-white active:scale-[0.98] transition-transform disabled:opacity-40">
-          {busy ? '正在安装…' : existing ? '更新' : '安装'}
+          {busy ? t('auto_e0ce99ef') : existing ? t('auto_d9db02d0') : t('auto_087db63a')}
         </button>
       </div>
     </>
@@ -157,6 +164,7 @@ const InstallPage: React.FC<{ pkg: CustomAppPackage; existing?: CustomAppSummary
 
 /** 详情页：打开、存储、停用、权限、授权、写入记录、源码、清空数据、卸载。 */
 const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; onUninstalled: () => void }> = ({ app, onViewSource, onUninstalled }) => {
+  const { t } = useLanguage();
   const { addToast, openCustomApp, theme, updateTheme } = useOS();
   const { requestConfirm, confirmDialog } = useConfirmDialog();
   // null：还在读
@@ -192,7 +200,7 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
       await setCustomAppIcon(app.id, await processImage(file, { maxWidth: 256 }));
       trackCustomAppIconChanged(false);
     } catch (error) {
-      addToast(error instanceof Error && error.message ? error.message : '图标没换成，请稍后再试', 'error');
+      addToast(error instanceof Error && error.message ? error.message : t('auto_ae115234'), 'error');
     }
   };
   const resetIcon = async () => {
@@ -208,7 +216,7 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
     if (!confirmed) return;
     if (await run(() => clearCustomAppData(app.id), '清空失败，请稍后再试')) {
       setUsageVersion((n) => n + 1);
-      addToast('数据已清空', 'success');
+      addToast(t('auto_e0bd0d63'), 'success');
     }
   };
 
@@ -230,7 +238,7 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
       trackCustomAppShare('file', result === 'cancelled' ? 'cancelled' : 'done', app.source);
     } catch {
       trackCustomAppShare('file', 'failed', app.source);
-      addToast('导出失败，请稍后再试', 'error');
+      addToast(t('auto_1ff91461'), 'error');
     } finally {
       setExporting(false);
     }
@@ -240,8 +248,8 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
     setSharing(false);
     // 非安全上下文里没有 clipboard，按失败处理
     (navigator.clipboard?.writeText(customAppInstallLink(fingerprint)) ?? Promise.reject()).then(
-      () => { trackCustomAppShare('link', 'done', app.source); addToast('已复制安装链接', 'success'); },
-      () => { trackCustomAppShare('link', 'failed', app.source); addToast('复制失败', 'error'); },
+      () => { trackCustomAppShare('link', 'done', app.source); addToast(t('auto_575fc92e'), 'success'); },
+      () => { trackCustomAppShare('link', 'failed', app.source); addToast(t('auto_f2c6b516'), 'error'); },
     );
   };
 
@@ -261,7 +269,7 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
       const widgets = removeCustomAppWidgetsPatch(theme, app.id);
       if (widgets) void updateTheme(widgets).catch((error) => console.warn('[customApps] 清理桌面组件失败', error));
       trackCustomAppUninstalled();
-      addToast(`已卸载「${app.name}」`, 'success');
+      addToast(t('auto_f897d25a').split('{name}').join(String(app.name)), 'success');
       onUninstalled();
     }
   };
@@ -277,35 +285,33 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
         flags={flags}
         onIconClick={() => iconInputRef.current?.click()}
         note={app.iconCustomized && (
-          <button onClick={() => void resetIcon()} className="mt-1 text-xs font-bold text-slate-400 active:opacity-60">恢复原图标</button>
+          <button onClick={() => void resetIcon()} className="mt-1 text-xs font-bold text-slate-400 active:opacity-60">{t('auto_b27d706c')}</button>
         )}
       >
         <button
           onClick={() => openCustomApp(app.id)}
           disabled={!canOpen}
           className="shrink-0 rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-white active:scale-95 transition-transform disabled:opacity-30"
-        >
-          打开
-        </button>
+        >{t('auto_65fc81e1')}</button>
       </AppHeading>
       <Description text={app.description} />
 
       <input ref={iconInputRef} type="file" accept="image/*" className="hidden" onChange={(event) => void pickIcon(event.target.files?.[0])} />
 
       <section className={card}>
-        <h2 className={sectionTitle}>存储</h2>
+        <h2 className={sectionTitle}>{t('auto_091ca521')}</h2>
         <div className="space-y-1 text-sm text-slate-700">
-          <p className="flex justify-between"><span>数据</span><span>{usage === null ? '…' : formatBytes(usage) || '0 B'} / {formatBytes(app.storageQuotaBytes)}</span></p>
-          <p className="flex justify-between text-slate-500"><span>App 本身</span><span>{formatBytes(app.codeBytes + app.icon.length)}</span></p>
+          <p className="flex justify-between"><span>{t('auto_54b8a90b')}</span><span>{usage === null ? '…' : formatBytes(usage) || '0 B'} / {formatBytes(app.storageQuotaBytes)}</span></p>
+          <p className="flex justify-between text-slate-500"><span>{t('auto_c15de516')}</span><span>{formatBytes(app.codeBytes + app.icon.length)}</span></p>
         </div>
         {usage !== null && usage > app.storageQuotaBytes && (
-          <p className="mt-2 text-xs text-red-500">已超出配额，App 暂时存不进新数据</p>
+          <p className="mt-2 text-xs text-red-500">{t('auto_5ba49962')}</p>
         )}
         <div className="mt-3 flex items-center justify-between gap-3">
-          <span className="shrink-0 text-sm text-slate-700">配额</span>
+          <span className="shrink-0 text-sm text-slate-700">{t('auto_560ab47a')}</span>
           <div className="w-32">
             <SettingsSelect
-              label="存储配额"
+              label={t('auto_5960b436')}
               value={String(quotaMb)}
               options={quotaOptions}
               onChange={(value) => void run(() => setCustomAppQuota(app.id, Number(value) * MB), '没改成功，请稍后再试')}
@@ -316,23 +322,23 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
 
       <section className={`${card} flex items-center justify-between gap-3`}>
         <div>
-          <p className="text-sm text-slate-700">停用</p>
-          <p className="mt-0.5 text-xs text-slate-400">停用后打不开，桌面图标不显示</p>
+          <p className="text-sm text-slate-700">{t('auto_d989e551')}</p>
+          <p className="mt-0.5 text-xs text-slate-400">{t('auto_170f8681')}</p>
         </div>
         <Switch
-          aria-label="停用"
+          aria-label={t('auto_d989e551')}
           checked={app.disabled}
           onChange={(next) => void run(() => setCustomAppDisabled(app.id, next), '没改成功，请稍后再试')}
         />
       </section>
 
       <section className={card}>
-        <h2 className={sectionTitle}>申请的权限</h2>
+        <h2 className={sectionTitle}>{t('auto_27dd6be8')}</h2>
         <CustomAppPermissions permissions={app.permissions} requiredPermissions={app.requiredPermissions} modelPurposes={app.modelPurposes} writePurposes={app.writePurposes} imageUrls={app.imageUrls} />
       </section>
       {app.widgets.length > 0 && (
         <section className={card}>
-          <h2 className={sectionTitle}>桌面组件</h2>
+          <h2 className={sectionTitle}>{t('auto_4c54093a')}</h2>
           <CustomAppWidgetList widgets={app.widgets} />
         </section>
       )}
@@ -341,25 +347,24 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
       {/* 申请了写入或者有写入记录才显示，由它自己判断 */}
       <CustomAppWriteLog app={app} requestConfirm={requestConfirm} />
 
-      <button onClick={onViewSource} className={rowButton}>
-        查看源码 <CaretRight size={16} className="text-slate-400" />
+      <button onClick={onViewSource} className={rowButton}>{t('auto_f24e8e09')}{' '}<CaretRight size={16} className="text-slate-400" />
       </button>
       <button onClick={() => (reviewedFingerprint ? setSharing(true) : void exportPackage())} disabled={exporting} className={`${rowButton} disabled:opacity-60`}>
-        {exporting ? '正在导出…' : '分享'} <CaretRight size={16} className="text-slate-400" />
+        {exporting ? t('auto_5e0aa0b1') : t('auto_7a924341')} <CaretRight size={16} className="text-slate-400" />
       </button>
 
       <div className="flex gap-3 pt-2">
-        <button onClick={() => void clearData()} className="flex-1 py-3 rounded-2xl bg-white border border-slate-100 text-sm font-bold text-red-500 active:scale-[0.98] transition-transform">清空数据</button>
-        <button onClick={() => void uninstall()} className="flex-1 py-3 rounded-2xl bg-red-50 text-sm font-bold text-red-600 active:scale-[0.98] transition-transform">卸载</button>
+        <button onClick={() => void clearData()} className="flex-1 py-3 rounded-2xl bg-white border border-slate-100 text-sm font-bold text-red-500 active:scale-[0.98] transition-transform">{t('auto_91ad897e')}</button>
+        <button onClick={() => void uninstall()} className="flex-1 py-3 rounded-2xl bg-red-50 text-sm font-bold text-red-600 active:scale-[0.98] transition-transform">{t('auto_200cf155')}</button>
       </div>
-      <button onClick={() => setReporting(true)} className="block w-full py-2 text-center text-xs font-bold text-slate-400 active:opacity-60">举报</button>
+      <button onClick={() => setReporting(true)} className="block w-full py-2 text-center text-xs font-bold text-slate-400 active:opacity-60">{t('auto_3eeaade9')}</button>
       {confirmDialog}
       {/* 从这里举报没有被拒的写入；举报不改变 App 的任何状态 */}
       {reporting && <CustomAppReportPanel appId={app.id} onClose={() => setReporting(false)} />}
-      <Modal isOpen={sharing && !!reviewedFingerprint} title="分享" onClose={() => setSharing(false)}>
+      <Modal isOpen={sharing && !!reviewedFingerprint} title={t('auto_7a924341')} onClose={() => setSharing(false)}>
         <div className="space-y-2">
-          <button onClick={() => reviewedFingerprint && copyInstallLink(reviewedFingerprint)} className={rowButton}>复制安装链接</button>
-          <button onClick={() => void exportPackage()} className={rowButton}>导出文件</button>
+          <button onClick={() => reviewedFingerprint && copyInstallLink(reviewedFingerprint)} className={rowButton}>{t('auto_23bd7889')}</button>
+          <button onClick={() => void exportPackage()} className={rowButton}>{t('auto_c2cd73be')}</button>
         </div>
       </Modal>
     </div>
@@ -367,6 +372,7 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
 };
 
 const AppManagerApp: React.FC = () => {
+  const { t } = useLanguage();
   const { closeApp, addToast, appManagerFocusId, appManagerInstallPackage, appManagerInstallLink, consumeAppManagerFocus, theme, updateTheme } = useOS();
   const { apps, loaded } = useInstalledCustomApps();
   // 从协同工作带着包过来时直接进安装页；从运行页菜单跳过来时直接停在那个 App 的详情页
@@ -415,7 +421,7 @@ const AppManagerApp: React.FC = () => {
       trackCustomAppImport('review', 'file');
     } catch (error) {
       trackCustomAppImport('invalid', 'file');
-      addToast(error instanceof Error ? error.message : 'App 包读取失败', 'error');
+      addToast(error instanceof Error ? error.message : t('auto_010ac8e1'), 'error');
     } finally {
       setImporting(false);
     }
@@ -438,7 +444,7 @@ const AppManagerApp: React.FC = () => {
       trackCustomAppGuideDownload(result === 'cancelled' ? 'cancelled' : 'saved');
     } catch {
       trackCustomAppGuideDownload('failed');
-      addToast('开发文档保存失败', 'error');
+      addToast(t('auto_62668bd7'), 'error');
     }
   };
 
@@ -450,11 +456,11 @@ const AppManagerApp: React.FC = () => {
       const widgets = removeCustomAppWidgetsPatch(theme, pkg.manifest.id, (pkg.manifest.widgets ?? []).map((widget) => widget.id));
       if (widgets) void updateTheme(widgets).catch((error) => console.warn('[customApps] 清理桌面组件失败', error));
       trackCustomAppImport(updating ? 'updated' : 'installed', origin);
-      addToast(updating ? `已更新「${pkg.manifest.name}」` : `已安装「${pkg.manifest.name}」`, 'success');
+      addToast(updating ? t('auto_7b91905b').split('{name}').join(String(pkg.manifest.name)) : t('auto_2a23fdfa').split('{name}').join(String(pkg.manifest.name)), 'success');
       toList();
     } catch (err) {
       trackCustomAppImport('failed', origin);
-      addToast(err instanceof CustomAppInstallRefusedError ? err.message : '安装失败，请稍后再试', 'error');
+      addToast(err instanceof CustomAppInstallRefusedError ? err.message : t('auto_84ee82d6'), 'error');
     } finally {
       setInstalling(false);
     }
@@ -465,7 +471,7 @@ const AppManagerApp: React.FC = () => {
       const app = await DB.getCustomApp(id);
       if (app) setSource(app);
     } catch {
-      addToast('源码读取失败，请稍后再试', 'error');
+      addToast(t('auto_6bdab29f'), 'error');
     }
   };
 
@@ -481,16 +487,16 @@ const AppManagerApp: React.FC = () => {
     <>
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-2">
         <button onClick={() => setPage({ kind: 'catalog' })} className={rowButton}>
-          <span className="flex items-center gap-2 font-semibold"><Storefront size={18} className="text-primary" /> 浏览 App</span>
+          <span className="flex items-center gap-2 font-semibold"><Storefront size={18} className="text-primary" />{' '}{t('auto_084cf9e4')}</span>
           <CaretRight size={16} className="text-slate-400" />
         </button>
         {!loaded ? (
           <div className="flex justify-center py-20"><CircleNotch size={28} className="text-slate-300 animate-spin" /></div>
         ) : apps.length === 0 ? (
           <div className="py-20 px-6 text-center">
-            <p className="text-sm text-slate-500">还没有装 App</p>
+            <p className="text-sm text-slate-500">{t('auto_d65a942f')}</p>
             <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-              {allowUnreviewed ? '别人做好的小应用是一个 .zip 文件或一条安装链接，拿到后从右上角装到桌面上。' : '别人做好的小应用是一条安装链接，拿到后从右上角装到桌面上。'}
+              {allowUnreviewed ? t('auto_811d99d2') : t('auto_bec27054')}
             </p>
           </div>
         ) : apps.map((app) => {
@@ -502,7 +508,7 @@ const AppManagerApp: React.FC = () => {
                 <div className="flex items-center gap-1.5">
                   <span className="min-w-0 truncate text-sm font-semibold text-slate-800">{app.name}</span>
                   {app.source === 'file' && flags.length === 0 && <UnreviewedBadge />}
-                  {app.disabled && <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">已停用</span>}
+                  {app.disabled && <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">{t('auto_6c7dcbb7')}</span>}
                 </div>
                 <p className="mt-0.5 truncate text-xs text-slate-400">{app.author} · v{app.version}</p>
                 <CustomAppFlagBadges flags={flags} />
@@ -513,11 +519,11 @@ const AppManagerApp: React.FC = () => {
         })}
       </div>
       <div className="shrink-0 px-6 py-3 text-center">
-        {allowMaker && <button onClick={() => void downloadGuide()} className="mb-2 text-xs font-bold text-primary active:opacity-60">下载开发文档</button>}
+        {allowMaker && <button onClick={() => void downloadGuide()} className="mb-2 text-xs font-bold text-primary active:opacity-60">{t('auto_7a3a33d9')}</button>}
         <p className="text-[11px] leading-relaxed text-slate-400">
           {allowUnreviewed
-            ? '未经审核的 App 不能联网，读你的角色、聊天、记忆和调模型都要你同意。它的界面是它自己画的，别在里面填密码和 API Key。'
-            : '未经审核的 App 不能打开。App 读你的角色、聊天、记忆和调模型都要你同意。它的界面是它自己画的，别在里面填密码和 API Key。'}
+            ? t('auto_7546fd8b')
+            : t('auto_832c7997')}
         </p>
       </div>
     </>
@@ -553,7 +559,7 @@ const AppManagerApp: React.FC = () => {
     if (page.kind === 'detail') {
       if (detailApp) return <DetailPage key={detailApp.id} app={detailApp} onViewSource={() => void viewInstalledSource(detailApp.id)} onUninstalled={toList} />;
       return loaded
-        ? <p className="flex-1 pt-20 text-center text-sm text-slate-400">找不到这个 App，它可能已经被卸载了。</p>
+        ? <p className="flex-1 pt-20 text-center text-sm text-slate-400">{t('auto_3d0eb244')}</p>
         : <div className="flex justify-center py-20"><CircleNotch size={28} className="text-slate-300 animate-spin" /></div>;
     }
     return renderList();
@@ -571,8 +577,7 @@ const AppManagerApp: React.FC = () => {
               onClick={() => setLinkInstall({ entry: 'paste' })}
               className="shrink-0 flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary active:scale-95 transition-transform"
             >
-              <LinkSimple size={14} weight="bold" /> 链接安装
-            </button>
+              <LinkSimple size={14} weight="bold" />{' '}{t('auto_e37ca9da')}</button>
           )}
           {page.kind === 'list' && allowUnreviewed && (
             <button

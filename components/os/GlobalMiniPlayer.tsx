@@ -21,6 +21,7 @@ import {
 // 弹窗打开时压暗、关点击的规则和快捷导航悬浮球共用
 import './NavigationBall.css';
 import TokenImg from './TokenImg';
+import { useLanguage } from '../../context/LanguageContext';
 
 // 本地曲目没有封面（albumPic 为空），不渲染 <img>，免得露出浏览器裂图
 const CoverFallback: React.FC<{ className: string }> = ({ className }) => (
@@ -90,6 +91,7 @@ const computeInsets = (parent: HTMLElement): { insetTop: number; insetBottom: nu
 };
 
 const GlobalMiniPlayer: React.FC = () => {
+  const { t } = useLanguage();
   const { activeApp } = useOS();
   const { current, playing, togglePlay, nextSong, prevSong, progress, duration } = useMusic();
 
@@ -320,8 +322,8 @@ const GlobalMiniPlayer: React.FC = () => {
             boxShadow: '0 6px 18px rgba(0,0,0,0.35)',
             border: '1px solid rgba(255,255,255,0.25)',
           }}
-          aria-label="音乐播放器（点击展开，拖动移位，长按隐藏）"
-          title="点击展开 · 拖动移位 · 长按隐藏"
+          aria-label={t('auto_00e6b634')}
+          title={t('auto_646706cc')}
         >
           {current.albumPic ? (
             <TokenImg
@@ -379,8 +381,8 @@ const GlobalMiniPlayer: React.FC = () => {
           onPointerCancel={onExpandedHandleUp}
           className="shrink-0 flex items-center justify-center px-1 cursor-grab active:cursor-grabbing touch-none select-none"
           style={{ alignSelf: 'stretch' }}
-          aria-label="拖动调整位置（点击收起）"
-          title="上下拖动 · 点击收起"
+          aria-label={t('auto_58a9c0bb')}
+          title={t('auto_abf792f2')}
         >
           <div className="w-1 h-7 rounded-full" style={{ background: 'rgba(255,255,255,0.25)' }} />
         </div>
@@ -425,8 +427,8 @@ const GlobalMiniPlayer: React.FC = () => {
           <button
             onClick={(e) => { e.stopPropagation(); setExpanded(false); }}
             className="p-1.5 rounded-full text-white/70 active:scale-95 transition-transform ml-0.5"
-            aria-label="收起播放器"
-            title="收起成小球"
+            aria-label={t('auto_afbc46a9')}
+            title={t('auto_be0aae43')}
           >
             <CaretDown size={14} weight="bold" />
           </button>
@@ -434,8 +436,8 @@ const GlobalMiniPlayer: React.FC = () => {
           <button
             onClick={(e) => { e.stopPropagation(); hide(); }}
             className="p-1.5 rounded-full text-white/70 active:scale-95 transition-transform"
-            aria-label="隐藏播放器（切到下一首时会再出现）"
-            title="隐藏（下一首会再出现）"
+            aria-label={t('auto_af177bbc')}
+            title={t('auto_49a1a197')}
           >
             <X size={14} weight="bold" />
           </button>

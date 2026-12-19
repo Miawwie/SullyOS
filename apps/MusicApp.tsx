@@ -37,6 +37,7 @@ const QUALITY_OPTIONS = [
 ] as const;
 
 const MusicApp: React.FC = () => {
+  const { t } = useLanguage();
   const { closeApp, addToast, characters, userProfile } = useOS();
   const {
     cfg, setCfg, effectiveWorkerUrl,
@@ -66,16 +67,16 @@ const MusicApp: React.FC = () => {
       const blob: Blob | null = entry instanceof Blob
         ? entry
         : (entry?.blob instanceof Blob ? entry.blob : null);
-      if (!blob) { addToast('音频文件丢失', 'error'); return; }
+      if (!blob) { addToast(t('auto_7e68c97e'), 'error'); return; }
       const mime = current.localMimeType || (entry && !(entry instanceof Blob) ? entry.mimeType : '') || blob.type || 'audio/mpeg';
       const ext = /wav/i.test(mime) ? 'wav' : /ogg/i.test(mime) ? 'ogg' : /flac/i.test(mime) ? 'flac' : /m4a|aac|mp4/i.test(mime) ? 'm4a' : 'mp3';
       const safe = (current.name || 'song').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80);
       const result = await shareOrDownloadBlob({ blob, fileName: `${safe}.${ext}`, shareTitle: current.name || '生成的歌曲' });
       if (result === 'cancelled') return;
-      addToast(result === 'shared' ? '已打开系统保存/分享' : '已开始下载', 'success');
+      addToast(result === 'shared' ? t('auto_d73e1214') : t('auto_d2cda1ae'), 'success');
       trackEvent('下载生成的歌到本地文件');
     } catch {
-      addToast('下载失败', 'error');
+      addToast(t('auto_e0dab22b'), 'error');
     }
   }, [current, addToast]);
 
@@ -84,7 +85,7 @@ const MusicApp: React.FC = () => {
     const next = order[(order.indexOf(playMode) + 1) % order.length];
     setPlayMode(next);
     trackEvent('切换播放模式', { mode: next });
-    addToast(next === 'loop' ? '列表循环' : next === 'single' ? '单曲循环' : '随机播放', 'info');
+    addToast(next === 'loop' ? t('auto_e6c2d589') : next === 'single' ? t('auto_db1e1c1d') : t('auto_eca2a518'), 'info');
   }, [playMode, setPlayMode, addToast]);
 
   // 伴听 char 名单（用于 MiniPlayer / 播放页徽章）—— 带头像，给"小情侣"头像块用
@@ -166,10 +167,10 @@ const MusicApp: React.FC = () => {
       setResults(songs);
       if (!songs.length) {
         const hint = r?.msg || r?.message || (r?.code != null ? `code=${r.code}` : '') || '无数据';
-        addToast(`没找到: ${hint}`, 'info');
+        addToast(t('auto_06608edd').split('{hint}').join(String(hint)), 'info');
       }
     } catch (e: any) {
-      addToast(`搜索失败：${e.message}`, 'error');
+      addToast(t('auto_40387a18').split('{message}').join(String(e.message)), 'error');
     } finally {
       setSearching(false);
     }
@@ -181,7 +182,7 @@ const MusicApp: React.FC = () => {
       style={{ background: `linear-gradient(180deg, #ffffff 0%, ${C.bg} 50%, ${C.bgDeep} 100%)` }}>
       <BokehBg />
       <MizuHeader
-        title="未来音楽"
+        title={t('auto_99818488')}
         onClose={closeApp}
         right={
           <div className="flex items-center gap-1">
@@ -189,7 +190,7 @@ const MusicApp: React.FC = () => {
               onClick={() => setView('profile')}
               className="p-1.5 rounded-full transition-all"
               style={{ color: C.primary }}
-              title="我的"
+              title={t('auto_a82c993d')}
             >
               <UserIcon size={16} weight="bold" />
             </button>
@@ -226,9 +227,7 @@ const MusicApp: React.FC = () => {
             onClick={() => setView('profile')}
             className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] cursor-pointer"
             style={{ background: `${C.vip}18`, color: C.vip, border: `1px solid ${C.vip}30` }}
-          >
-            未登录 — 点击登录网易云
-          </button>
+          >{t('auto_51178fc8')}</button>
         </div>
       )}
 
@@ -241,9 +240,7 @@ const MusicApp: React.FC = () => {
               <Sparkle size={12} className="absolute -top-1 -right-3" color={C.sakura} delay={0.8} />
               <Sparkle size={8} className="absolute -bottom-2 -left-2" color={C.lavender} delay={1.5} />
             </div>
-            <div className="text-xs italic" style={{ color: C.muted, fontFamily: `'Georgia', serif` }}>
-              搜一首想听的歌吧
-            </div>
+            <div className="text-xs italic" style={{ color: C.muted, fontFamily: `'Georgia', serif` }}>{t('auto_27de6709')}</div>
           </div>
         )}
         {results.map(s => (
@@ -297,7 +294,7 @@ const MusicApp: React.FC = () => {
       <div className="flex flex-col h-full relative"
         style={{ background: `linear-gradient(180deg, #ffffff 0%, ${C.bg} 60%, ${C.bgDeep} 100%)` }}>
         <BokehBg />
-        <MizuHeader title="正在播放" onBack={() => setView(neteaseOn ? 'search' : 'local')} />
+        <MizuHeader title={t('auto_99854c7c')} onBack={() => setView(neteaseOn ? 'search' : 'local')} />
 
         <div className="flex-1 flex flex-col items-center px-5 pt-4 pb-3 relative z-10 overflow-hidden">
           <div className="shrink-0 mt-1 relative">
@@ -315,11 +312,9 @@ const MusicApp: React.FC = () => {
               >
                 <div className="text-center space-y-1.5 px-3">
                   <div className="w-7 h-7 mx-auto border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <div className="text-[10px] tracking-[0.2em] text-white font-semibold" style={{ fontFamily: 'Georgia, serif' }}>
-                    正在重录
-                  </div>
+                  <div className="text-[10px] tracking-[0.2em] text-white font-semibold" style={{ fontFamily: 'Georgia, serif' }}>{t('auto_9a48de75')}</div>
                   <div className="text-[9px] text-white/80 truncate max-w-[120px]" style={{ fontFamily: 'monospace' }}>
-                    {regeneratingStatus || '处理中…'}
+                    {regeneratingStatus || t('auto_1cac8ac7')}
                   </div>
                 </div>
               </div>
@@ -336,7 +331,7 @@ const MusicApp: React.FC = () => {
               }}
             >
               <Sparkle size={9} color={C.sakura} delay={0} />
-              <span>新版本即将到来 · {regeneratingStatus || '处理中'}</span>
+              <span>新版本即将到来 · {regeneratingStatus || t('auto_fcb979ef')}</span>
               <Sparkle size={9} color={C.lavender} delay={0.5} />
             </div>
           )}
@@ -364,7 +359,7 @@ const MusicApp: React.FC = () => {
               <div className="pt-6 flex flex-col items-center gap-2" style={{ color: C.faint }}>
                 <Sparkle size={12} color={C.glow} />
                 <span className="text-[11px] italic tracking-wider" style={{ fontFamily: `'Noto Serif','Georgia',serif` }}>
-                  {loadingSong ? '加载中…' : '暂无歌词'}
+                  {loadingSong ? t('auto_300ee3de') : t('auto_7ee6c0cd')}
                 </span>
               </div>
             ) : (
@@ -486,7 +481,7 @@ const MusicApp: React.FC = () => {
   const renderSettings = () => {
     const setDraft = (updates: Partial<typeof cfg>) => setCfg({ ...cfg, ...updates });
     const commit = () => {
-      addToast('已保存', 'success');
+      addToast(t('auto_cdfab96f'), 'success');
       setView('search');
     };
     const followsCentral = !cfg.workerUrl.trim();
@@ -494,14 +489,14 @@ const MusicApp: React.FC = () => {
       <div className="flex flex-col h-full relative"
         style={{ background: `linear-gradient(180deg, #ffffff 0%, ${C.bg} 50%, ${C.bgDeep} 100%)` }}>
         <BokehBg />
-        <MizuHeader title="设置" onBack={() => setView('search')} />
+        <MizuHeader title={t('settings')} onBack={() => setView('search')} />
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5 text-sm relative z-10 shizuku-scrollbar">
           <div className="rounded-2xl p-3.5 shizuku-glass" style={{ boxShadow: `0 2px 16px ${C.glow}08` }}>
             <div className="text-[10px] mb-2 tracking-wider flex items-center justify-between" style={{ color: C.muted }}>
-              <span className="flex items-center gap-1.5"><Sparkle size={6} color={C.glow} delay={0} /> 服务地址</span>
+              <span className="flex items-center gap-1.5"><Sparkle size={6} color={C.glow} delay={0} />{' '}{t('auto_86e11829')}</span>
               {!followsCentral && (
                 <button onClick={() => setDraft({ workerUrl: '' })}
-                  className="text-[9px] underline" style={{ color: C.muted }}>改回跟随中心</button>
+                  className="text-[9px] underline" style={{ color: C.muted }}>{t('auto_e19d9515')}</button>
               )}
             </div>
             <input className="w-full rounded-xl px-3 py-2 outline-none text-xs shizuku-glass" value={cfg.workerUrl}
@@ -510,24 +505,21 @@ const MusicApp: React.FC = () => {
             <div className="text-[9px] mt-1.5 italic" style={{ color: C.faint }}>
               {followsCentral
                 ? <>跟随「设置 → 网络代理」：{effectiveWorkerUrl}</>
-                : <>只在音乐里用这个地址，「设置 → 网络代理」改了也不跟</>}
+                : <>{t('auto_67f99aa4')}</>}
             </div>
           </div>
           <div className="rounded-2xl p-3.5 shizuku-glass" style={{ boxShadow: `0 2px 16px ${C.glow}08` }}>
             <div className="text-[10px] mb-2 tracking-wider flex items-center justify-between" style={{ color: C.muted }}>
               <span className="flex items-center gap-1.5">
-                <Sparkle size={6} color={C.sakura} delay={0.5} /> 会员 Cookie
-              </span>
+                <Sparkle size={6} color={C.sakura} delay={0.5} />{' '}{t('auto_9c039f49')}</span>
               {cfg.cookie.trim() && showMusicCookie ? (
-                <button type="button" onClick={() => setShowMusicCookie(false)} className="text-[10px] underline" style={{ color: C.primary }}>
-                  隐藏
-                </button>
+                <button type="button" onClick={() => setShowMusicCookie(false)} className="text-[10px] underline" style={{ color: C.primary }}>{t('auto_bb0e7e01')}</button>
               ) : null}
             </div>
             {cfg.cookie.trim() && !showMusicCookie ? (
               <div className="w-full rounded-xl px-3 py-2.5 text-[11px] shizuku-glass flex items-center justify-between" style={{ color: C.muted }}>
                 <span>已填写（{cfg.cookie.trim().length} 字符，已隐藏）</span>
-                <button type="button" onClick={() => setShowMusicCookie(true)} className="text-[10px] font-medium shrink-0 ml-2" style={{ color: C.primary }}>显示 / 编辑</button>
+                <button type="button" onClick={() => setShowMusicCookie(true)} className="text-[10px] font-medium shrink-0 ml-2" style={{ color: C.primary }}>{t('auto_f3fe98bb')}</button>
               </div>
             ) : (
               <textarea
@@ -540,18 +532,15 @@ const MusicApp: React.FC = () => {
                   setDraft({ cookie: next });
                   setShowMusicCookie(Boolean(next.trim()));
                 }}
-                placeholder="MUSIC_U=xxx 或直接粘贴值..."
+                placeholder={t('auto_b059855a')}
                 style={{ color: C.text, fontFamily: 'monospace', resize: 'none', border: FIELD_BORDER }}
               />
             )}
-            <div className="text-[9px] mt-1.5 italic" style={{ color: C.faint }}>
-              也可以在「我的」页面里扫码 / 手机号登录，自动填入 cookie
-            </div>
+            <div className="text-[9px] mt-1.5 italic" style={{ color: C.faint }}>{t('auto_39b5c6ca')}</div>
           </div>
           <div className="rounded-2xl p-3.5 shizuku-glass" style={{ boxShadow: `0 2px 16px ${C.glow}08` }}>
             <div className="text-[10px] mb-2 tracking-wider flex items-center gap-1.5" style={{ color: C.muted }}>
-              <Sparkle size={6} color={C.lavender} delay={1} /> 音质
-            </div>
+              <Sparkle size={6} color={C.lavender} delay={1} />{' '}{t('auto_6e82a95a')}</div>
             <div className="grid grid-cols-5 gap-1.5">
               {QUALITY_OPTIONS.map(([q, label]) => (
                 <button key={q} onClick={() => { setDraft({ quality: q }); trackEvent('切换音质档位', { quality: q }); }}
@@ -566,7 +555,7 @@ const MusicApp: React.FC = () => {
                 >{label}</button>
               ))}
             </div>
-            <div className="text-[9px] mt-1.5 italic" style={{ color: C.faint }}>无损 / Hi-Res 需要黑胶 SVIP</div>
+            <div className="text-[9px] mt-1.5 italic" style={{ color: C.faint }}>{t('auto_121a473a')}</div>
           </div>
           <div className="space-y-3 pt-1">
             <button
@@ -618,12 +607,12 @@ const MusicApp: React.FC = () => {
               }}
               className="w-full py-2.5 rounded-2xl text-[10px] tracking-wider shizuku-glass transition-all disabled:opacity-60"
               style={{ color: C.vip, border: `1px solid ${C.vip}30` }}
-            >{diagRunning ? '诊断中…' : '诊断（搜索晴天）'}</button>
+            >{diagRunning ? t('auto_625c4db7') : t('auto_e21eaf7b')}</button>
             {diagLines && (
               <div className="rounded-2xl p-3 shizuku-glass" style={{ border: `1px solid ${C.vip}30` }}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] tracking-wider" style={{ color: C.muted }}>诊断结果</span>
-                  <button type="button" onClick={() => setDiagLines(null)} className="text-[10px] underline" style={{ color: C.primary }}>收起</button>
+                  <span className="text-[10px] tracking-wider" style={{ color: C.muted }}>{t('auto_a6e898ae')}</span>
+                  <button type="button" onClick={() => setDiagLines(null)} className="text-[10px] underline" style={{ color: C.primary }}>{t('auto_5d581564')}</button>
                 </div>
                 <pre className="text-[10px] whitespace-pre-wrap break-all select-text" style={{ color: C.text, fontFamily: 'monospace' }}>{diagLines.join('\n')}</pre>
               </div>
@@ -631,7 +620,7 @@ const MusicApp: React.FC = () => {
             <button onClick={commit}
               className="w-full py-3 rounded-2xl text-xs text-white tracking-wider transition-all relative overflow-hidden"
               style={{ background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, boxShadow: `0 3px 18px ${C.glow}30` }}>
-              <span className="relative z-10">保存</span>
+              <span className="relative z-10">{t('save')}</span>
               <div className="absolute inset-0 pointer-events-none" style={{
                 background: `linear-gradient(90deg, transparent 30%, rgba(255,255,255,0.25) 50%, transparent 70%)`,
                 backgroundSize: '200% 100%', animation: 'shizuku-shimmer 3s ease-in-out infinite',
@@ -696,7 +685,7 @@ const MusicApp: React.FC = () => {
           // 重新 playSong 让 LyricLine 立即用新时间
           playSong(updated, { alsoSetQueue: false });
           setShowLyricSync(false);
-          addToast('对轴已保存 ✦', 'success');
+          addToast(t('auto_4bd3a1ef'), 'success');
           trackEvent('保存歌词对轴');
         };
 
@@ -708,17 +697,17 @@ const MusicApp: React.FC = () => {
             <div className="relative z-10 shizuku-glass-strong"
               style={{ borderBottom: `1px solid rgba(255,255,255,0.3)`, paddingTop: 'var(--chrome-top)' }}>
               <div className="flex items-center justify-between h-12 px-4">
-                <button onClick={() => setShowLyricSync(false)} className="text-[11px] px-2 py-1 rounded-full" style={{ color: C.muted }}>取消</button>
+                <button onClick={() => setShowLyricSync(false)} className="text-[11px] px-2 py-1 rounded-full" style={{ color: C.muted }}>{t('cancel')}</button>
                 <div className="flex items-center gap-1.5">
                   <Crosshair size={13} weight="duotone" color={C.primary} />
-                  <span className="text-[12px] tracking-[0.25em]" style={{ color: C.primary, fontFamily: 'Georgia, serif' }}>歌词对轴</span>
+                  <span className="text-[12px] tracking-[0.25em]" style={{ color: C.primary, fontFamily: 'Georgia, serif' }}>{t('auto_ef4300b7')}</span>
                 </div>
                 <button onClick={saveSync} className="text-[11px] font-bold px-3 py-1 rounded-full"
                   style={{
                     background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`,
                     color: 'white',
                     boxShadow: `0 2px 10px ${C.glow}50`,
-                  }}>保存</button>
+                  }}>{t('save')}</button>
               </div>
             </div>
 
@@ -755,19 +744,15 @@ const MusicApp: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <button onClick={resetAuto} className="text-[10px] underline" style={{ color: C.muted }}>
-                  重置为均匀分布
-                </button>
-                <p className="text-[10px] flex-1 text-right" style={{ color: C.muted }}>
-                  播放时点 ⊙ 把当前时间设给那一句
-                </p>
+                <button onClick={resetAuto} className="text-[10px] underline" style={{ color: C.muted }}>{t('auto_cf2a3563')}</button>
+                <p className="text-[10px] flex-1 text-right" style={{ color: C.muted }}>{t('auto_27218e25')}</p>
               </div>
             </div>
 
             {/* Lyric list with tap-to-set */}
             <div className="flex-1 overflow-y-auto px-3 pb-6 shizuku-scrollbar relative z-10 pt-1">
               {lyric.length === 0 ? (
-                <div className="text-center text-[11px] py-12" style={{ color: C.faint }}>没有歌词可对轴</div>
+                <div className="text-center text-[11px] py-12" style={{ color: C.faint }}>{t('auto_556dd756')}</div>
               ) : (
                 <div className="space-y-1.5">
                   {lyric.map((l, i) => {
@@ -844,3 +829,4 @@ const MusicApp: React.FC = () => {
 export default MusicApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
+import { useLanguage } from '../context/LanguageContext';

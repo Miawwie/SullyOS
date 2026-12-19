@@ -2,11 +2,13 @@ import {AVATAR_FRAME_TARGETS,readAvatarFrameTarget,targetAvatarFrameCss,type Ava
 import React, {useEffect, useRef, useState} from 'react';
 import {UPLOADED_AVATAR_FRAME_STYLE, uploadedAvatarFrameCss} from '../../utils/avatarFrameUpload';
 import {putImageBlobDeduped} from '../../utils/blobRef';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function AvatarFrameImageEditor({css, disabled, onChange, onBusy, onError}: {
     css: string; disabled: boolean; onChange: (css: string) => void;
     onBusy: (busy: boolean) => void; onError: (error: string) => void;
 }) {
+  const { t } = useLanguage();
     const [frame, setFrame] = useState<{image: string; width: number; height: number} | null>(null);
     const [fit, setFit] = useState({...UPLOADED_AVATAR_FRAME_STYLE});
     const alive = useRef(true);
@@ -16,8 +18,8 @@ export default function AvatarFrameImageEditor({css, disabled, onChange, onBusy,
     const generate=(image:string,width:number,height:number,style=UPLOADED_AVATAR_FRAME_STYLE)=>targetAvatarFrameCss(uploadedAvatarFrameCss(image,width,height,style),target);
     const adjustable = frame && css === generate(frame.image, frame.width, frame.height, fit);
     return <>
-        <label>头像框给谁用<select aria-label="头像框给谁用" disabled={disabled} value={target} onChange={e=>{const next=e.target.value as AvatarFrameTarget;setTarget(next);onChange(targetAvatarFrameCss(css,next));}}>{AVATAR_FRAME_TARGETS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-        <label>选择透明头像框图片<input type="file" accept="image/*" disabled={disabled} onChange={async event => {
+        <label>{t('auto_fe4cd4dc')}<select aria-label={t('auto_fe4cd4dc')} disabled={disabled} value={target} onChange={e=>{const next=e.target.value as AvatarFrameTarget;setTarget(next);onChange(targetAvatarFrameCss(css,next));}}>{AVATAR_FRAME_TARGETS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+        <label>{t('auto_0680b792')}<input type="file" accept="image/*" disabled={disabled} onChange={async event => {
             const file = event.target.files?.[0]; event.target.value = '';
             if (!file) return;
             onBusy(true); onError('');
@@ -41,7 +43,7 @@ export default function AvatarFrameImageEditor({css, disabled, onChange, onBusy,
                 if (alive.current) onError(error instanceof Error ? error.message : '图片读取失败');
             } finally { if (temporaryUrl) URL.revokeObjectURL(temporaryUrl); if (alive.current) onBusy(false); }
         }}/></label>
-        {adjustable && <fieldset disabled={disabled}><legend>头像框位置与大小</legend>
+        {adjustable && <fieldset disabled={disabled}><legend>{t('auto_58869fbc')}</legend>
             {([
                 ['avatarDecorationX', '左右位置', 0, 100, 0.1],
                 ['avatarDecorationY', '上下位置', 0, 100, 0.1],

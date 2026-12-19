@@ -6,13 +6,13 @@ import React from 'react';
 import { LifeSimState } from '../../types';
 import { getRelLabel } from '../../utils/lifeSimEngine';
 import { NPCAvatar, IconFlame, IconCrush } from '../../utils/styledIcons';
+import { useLanguage } from '../../context/LanguageContext';
 
 const RelationsTab: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
+  const { t } = useLanguage();
     const { npcs, families } = gameState;
     if (npcs.length < 2) return (
-        <div className="flex items-center justify-center p-8" style={{ color: '#999', fontSize: 12 }}>
-            至少需要2个居民才能看关系
-        </div>
+        <div className="flex items-center justify-center p-8" style={{ color: '#999', fontSize: 12 }}>{t('auto_2967daae')}</div>
     );
 
     const getRelVal = (aId: string, bId: string): number => {
@@ -79,8 +79,8 @@ const RelationsTab: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
                                 color: val > 0 ? '#5b9b6b' : val < 0 ? '#b85050' : '#888',
                                 borderColor: val > 0 ? 'rgba(91,155,107,0.3)' : val < 0 ? 'rgba(184,80,80,0.3)' : 'rgba(0,0,0,0.1)',
                             }}>{label}</span>
-                            {isGrudge && <span title="仇恨"><IconFlame size={9} /></span>}
-                            {isCrush && <span title="暗恋"><IconCrush size={9} /></span>}
+                            {isGrudge && <span title={t('auto_af44cbe4')}><IconFlame size={9} /></span>}
+                            {isCrush && <span title={t('auto_38d024e3')}><IconCrush size={9} /></span>}
                         </div>
 
                         {/* NPC B */}

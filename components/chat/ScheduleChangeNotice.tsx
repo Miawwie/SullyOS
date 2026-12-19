@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import type { ScheduleChangeEventDetail } from '../../utils/scheduleChange';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ScheduleChangeNoticeProps {
     detail: ScheduleChangeEventDetail;
@@ -8,6 +9,7 @@ interface ScheduleChangeNoticeProps {
 
 /** ChatApp 顶部短暂浮出的日程修订回执；全部零件都有稳定白框 CSS 钩子。 */
 const ScheduleChangeNotice: React.FC<ScheduleChangeNoticeProps> = ({ detail, onDone }) => {
+  const { t } = useLanguage();
     useEffect(() => {
         const timer = window.setTimeout(onDone, 4300);
         return () => window.clearTimeout(timer);
@@ -64,11 +66,11 @@ const ScheduleChangeNotice: React.FC<ScheduleChangeNoticeProps> = ({ detail, onD
                     :where(.sully-schedule-change-shine) { display:none; animation:none; }
                 }
             `}</style>
-            <div className="sully-schedule-change" role="status" aria-live="polite" aria-label="未来日程已调整">
+            <div className="sully-schedule-change" role="status" aria-live="polite" aria-label={t('auto_e17d236e')}>
                 <div className="sully-schedule-change-shine" aria-hidden="true" />
                 <div className="sully-schedule-change-head">
                     <span className="sully-schedule-change-mark" aria-hidden="true">✓</span>
-                    <span className="sully-schedule-change-kicker">未来日程已调整</span>
+                    <span className="sully-schedule-change-kicker">{t('auto_e17d236e')}</span>
                     {detail.changes.length > 1 && (
                         <span className="sully-schedule-change-count">{detail.changes.length} 项</span>
                     )}

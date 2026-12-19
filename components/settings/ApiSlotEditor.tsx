@@ -29,6 +29,7 @@ import ApiPresetPicker from './ApiPresetPicker';
 import PresetNameButton from './PresetNameButton';
 import DialogueApiFields from './DialogueApiFields';
 import ApiSaveFeedback from './ApiSaveFeedback';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface ApiSlotEditorProps {
   /** 用于统计枚举与诊断标识的固定槽位名。 */
@@ -90,6 +91,7 @@ export default function ApiSlotEditor({
   source = '业务面板',
   showCreatePresetHeaderButton = false,
 }: ApiSlotEditorProps) {
+  const { t } = useLanguage();
   const os = useOS();
   const apiConfig = os?.apiConfig ?? { baseUrl: '', apiKey: '', model: '' };
   const apiPresets = os?.apiPresets ?? [];
@@ -255,7 +257,7 @@ export default function ApiSlotEditor({
     setManualCustomOpen(false);
     const nextSlot = slotFromPreset(preset);
     lastCommittedSerializedRef.current = serializeComparableSlot(nextSlot);
-    void Promise.resolve(onCommit(nextSlot)).then(() => setSaveRevision(value => value + 1)).catch(() => addToast('修改未成功，请重试', 'error'));
+    void Promise.resolve(onCommit(nextSlot)).then(() => setSaveRevision(value => value + 1)).catch(() => addToast(t('auto_c06c69cf'), 'error'));
     trackApiSlotCommit({ slot: slotName, mode: '绑定预设', result: '已生效' });
   };
 
@@ -320,7 +322,7 @@ export default function ApiSlotEditor({
     const apiType = llmApiType(customDraft);
     const normalizedUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(customDraft.baseUrl), apiType);
     if (!normalizedUrl) {
-      setStatus('请先填写 API URL');
+      setStatus(t('auto_fc295681'));
       return;
     }
     const version = ++requestVersionRef.current;
@@ -339,7 +341,7 @@ export default function ApiSlotEditor({
         saveModels?.(saved);
       }
       setModels(saved);
-      setStatus(saved.length ? `获取到 ${saved.length} 个模型` : '模型列表为空，可手动输入');
+      setStatus(saved.length ? t('auto_187fce2d').split('{length}').join(String(saved.length)) : t('auto_a074cd24'));
       return saved.length > 0;
     } catch (err) {
       if (version === requestVersionRef.current) {
@@ -356,7 +358,7 @@ export default function ApiSlotEditor({
     }
     const check = validateApiSlotDraft(customDraft);
     if (check.kind === 'valid') return check.normalized;
-    setStatus(check.kind === 'blank' ? '请先填写 API 地址和模型' : check.message);
+    setStatus(check.kind === 'blank' ? t('auto_b2294ff9') : check.message);
     return null;
   };
 
@@ -371,7 +373,7 @@ export default function ApiSlotEditor({
       if (customTestRunner) {
         const message = await customTestRunner(target);
         if (version !== requestVersionRef.current) return;
-        setStatus(message || '连接成功'); setTestTone('success');
+        setStatus(message || t('auto_eb066358')); setTestTone('success');
         trackApiConnectionTest({ slot: slotName, ok: true });
         return;
       }
@@ -403,7 +405,7 @@ export default function ApiSlotEditor({
       const content = extractContent(await safeResponseJson(res));
       if (version !== requestVersionRef.current) return;
       const ok = Boolean(content);
-      setStatus(ok ? '连接成功' : '接口已响应，但回复为空'); setTestTone(ok ? 'success' : 'error');
+      setStatus(ok ? t('auto_eb066358') : t('auto_51e7c91f')); setTestTone(ok ? 'success' : 'error');
       trackApiConnectionTest({
         slot: slotName,
         ok,
@@ -444,9 +446,7 @@ export default function ApiSlotEditor({
       {(apiPresets.length > 0 || showCreatePresetHeaderButton) && (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">
-              API 预设
-            </h4>
+            <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">{t('auto_3767c178')}</h4>
             {showCreatePresetHeaderButton && !needsFirstPreset && (
               <button
                 type="button"
@@ -458,9 +458,7 @@ export default function ApiSlotEditor({
                   })
                 }
                 className="text-[11px] font-bold text-primary px-2.5 py-1 rounded-lg bg-primary/10 active:scale-95 transition-transform"
-              >
-                新建预设
-              </button>
+              >{t('auto_ed154d2a')}</button>
             )}
           </div>
 
@@ -468,19 +466,17 @@ export default function ApiSlotEditor({
             <div className="api-preset-library">
               <ApiPresetPicker presets={apiPresets} activePresetId={activePresetId}>{(preset, close) => (
                 <PresetNameButton key={preset.id} className="api-preset-option" aria-pressed={activePresetId === preset.id}
-                  aria-describedby="api-preset-help" aria-keyshortcuts="F2" title={`${preset.name}：点选立即引用，长按进行编辑`}
+                  aria-describedby="api-preset-help" aria-keyshortcuts="F2" title={t('auto_d031441a').split('{name}').join(String(preset.name))}
                   onHold={() => { close(); setPresetModal({ open: true, mode: 'edit', preset }); }}
                   onClick={() => { handleSelectPreset(preset); close(); }}>
                   <span className="api-preset-name">{preset.name}</span>
-                  {activePresetId === preset.id && <span className="api-preset-selected">✓<span className="sr-only">使用中</span></span>}
+                  {activePresetId === preset.id && <span className="api-preset-selected">✓<span className="sr-only">{t('auto_e6aa2cbd')}</span></span>}
                 </PresetNameButton>
               )}</ApiPresetPicker>
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
-              您还没有 API 预设，请先
-              <button type="button" data-guide="api-create-preset" onClick={() => setPresetModal({ open: true, mode: 'create', seedConfig: value ?? undefined })}
-                className="inline-flex min-h-11 items-center px-1 font-bold text-primary underline underline-offset-4">新建预设</button>
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">{t('auto_a438f928')}<button type="button" data-guide="api-create-preset" onClick={() => setPresetModal({ open: true, mode: 'create', seedConfig: value ?? undefined })}
+                className="inline-flex min-h-11 items-center px-1 font-bold text-primary underline underline-offset-4">{t('auto_ed154d2a')}</button>
             </div>
           )}
         </div>
@@ -489,7 +485,7 @@ export default function ApiSlotEditor({
       {/* 状态 1：跟随默认（未单独配置） */}
       {allowFollow && binding.status === 'empty' && !manualCustomOpen && (
         <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2.5">
-          <div className="text-xs font-bold text-slate-700">当前状态：跟随默认配置</div>
+          <div className="text-xs font-bold text-slate-700">{t('auto_84c19316')}</div>
           <div className="text-[11px] text-slate-500 font-mono break-all">
             {followSummary ?? describeDialogueApi(apiConfig, apiPresets)}
           </div>
@@ -498,17 +494,13 @@ export default function ApiSlotEditor({
               type="button"
               onClick={() => handleOpenManualCustomFromFollow(false)}
               className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 active:scale-95 transition-transform"
-            >
-              单独填写配置
-            </button>
+            >{t('auto_ec83974f')}</button>
             {Boolean(apiConfig.baseUrl && apiConfig.model) && (
               <button
                 type="button"
                 onClick={() => handleOpenManualCustomFromFollow(true)}
                 className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 active:scale-95 transition-transform"
-              >
-                复制主 API 参数微调
-              </button>
+              >{t('auto_553ca7a8')}</button>
             )}
           </div>
         </div>
@@ -522,9 +514,7 @@ export default function ApiSlotEditor({
 
       {/* 状态 2b：原绑定预设已被删除的提示条 */}
       {binding.status === 'deleted_preset' && (
-        <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800 leading-relaxed">
-          原绑定的预设已被删除，当前保留删除前的连接配置正常运行；可直接选其它预设，或在下方修改后自动保存为独立配置。
-        </div>
+        <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800 leading-relaxed">{t('auto_b0d96b7b')}</div>
       )}
 
       {/* 状态 3：单独填写表单 */}
@@ -532,7 +522,7 @@ export default function ApiSlotEditor({
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-[11px] font-bold text-slate-500 pl-1">
-              {allowFollow ? '单独填写（仅当前位置生效 · 自动保存）' : '单独填写连接（自动保存）'}
+              {allowFollow ? t('auto_c41e0352') : t('auto_0afc1c75')}
             </span>
             <div className="flex items-center gap-2">
               {allowFollow && (
@@ -569,7 +559,7 @@ export default function ApiSlotEditor({
             disabled={testing || !customDraft.baseUrl.trim() || !customDraft.model.trim()}
             className="w-full py-2.5 rounded-xl border border-primary/30 text-primary text-xs font-bold disabled:opacity-40"
           >
-            {testing ? '测试中…' : '测试连接'}
+            {testing ? t('auto_49562bf1') : t('auto_10b7d8ec')}
           </button>
 
           {autoSaveHint && (

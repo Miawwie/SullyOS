@@ -12,8 +12,10 @@ import {
 } from '../../utils/lifeSimEngine';
 import { getTileSet, houseForFamily, TileSet } from '../../utils/tinyTownTiles';
 import { NPCAvatar, IconRaindrop, IconSnowflake, IconLightning, IconFlame, IconExplosion, IconCrush } from '../../utils/styledIcons';
+import { useLanguage } from '../../context/LanguageContext';
 
 const WorldMap: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
+  const { t } = useLanguage();
     const [tiles, setTiles] = useState<TileSet | null>(null);
     const [selectedFamilyId, setSelectedFamilyId] = useState<string | null>(null);
     const [zoomedFamilyId, setZoomedFamilyId] = useState<string | null>(null);
@@ -193,7 +195,7 @@ const WorldMap: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
                     <div className="absolute flex flex-wrap gap-0.5 items-center justify-center"
                         style={{ left: '50%', top: '80%', transform: 'translate(-50%,-50%)', maxWidth: '80px', zIndex: 8 }}>
                         {independentNPCs.map(npc => (
-                            <span key={npc.id} title={`${npc.name}（独居）`}
+                            <span key={npc.id} title={t('auto_c5545098').split('{name}').join(String(npc.name))}
                                 style={{ filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.5))' }}>
                                 <NPCAvatar name={npc.name} size={12} className="rounded-sm" />
                             </span>
@@ -324,8 +326,8 @@ const WorldMap: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
                                             </div>
                                             {(hasGrudge || hasCrush) && (
                                                 <div className="flex gap-1 mt-0.5">
-                                                    {hasGrudge && <span title="记仇中"><IconFlame size={8} /></span>}
-                                                    {hasCrush && <span title="暗恋中"><IconCrush size={8} /></span>}
+                                                    {hasGrudge && <span title={t('auto_dd1180b1')}><IconFlame size={8} /></span>}
+                                                    {hasCrush && <span title={t('auto_dc509475')}><IconCrush size={8} /></span>}
                                                 </div>
                                             )}
                                         </div>
@@ -333,7 +335,7 @@ const WorldMap: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
                                 })}
                             </div>
                         ) : (
-                            <p style={{ color: '#aaa', fontSize: 10, textAlign: 'center', padding: '6px 0' }}>暂无住户</p>
+                            <p style={{ color: '#aaa', fontSize: 10, textAlign: 'center', padding: '6px 0' }}>{t('auto_20845109')}</p>
                         )}
                     </div>
                 </div>

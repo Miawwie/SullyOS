@@ -8,6 +8,7 @@ import { listCustomAppWrites, undoCustomAppWrite } from '../../utils/customApps/
 import { describeWriteRecord, formatWriteTime, showWriteLog, WRITE_UNDO_LOSSES } from '../../utils/customApps/writeLog';
 import type { CustomAppWriteRecord } from '../../utils/customApps/types';
 import { trackCustomAppWriteLogViewed, trackCustomAppWriteUndo } from '../../utils/customAppAnalytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 const PAGE_SIZE = 20;
 // 超过这个长度或有换行才给「展开」：两行放得下的不用点
@@ -21,6 +22,7 @@ interface Props {
 }
 
 const CustomAppWriteLog: React.FC<Props> = ({ app, requestConfirm }) => {
+  const { t } = useLanguage();
   const { characters, addToast } = useOS();
   // null：还在读；'failed'：没读出来
   const [records, setRecords] = useState<CustomAppWriteRecord[] | null | 'failed'>(null);
@@ -81,7 +83,7 @@ const CustomAppWriteLog: React.FC<Props> = ({ app, requestConfirm }) => {
       });
     } catch {
       trackCustomAppWriteUndo(record.target, 'failed');
-      addToast('撤销失败，请稍后再试', 'error');
+      addToast(t('auto_a6076183'), 'error');
     } finally {
       setUndoing(null);
       setVersion((n) => n + 1);
@@ -102,23 +104,23 @@ const CustomAppWriteLog: React.FC<Props> = ({ app, requestConfirm }) => {
             <p className="truncate text-sm text-slate-700">{record.purposeLabel}</p>
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
               <span className="text-xs text-slate-400">{formatWriteTime(record.createdAt)}</span>
-              <span className={tag}>{record.trigger === 'auto' ? '自动' : '手动'}</span>
-              <span className={tag}>{record.asked ? '已确认' : '未询问'}</span>
+              <span className={tag}>{record.trigger === 'auto' ? t('auto_4afad877') : t('auto_2a4a4de8')}</span>
+              <span className={tag}>{record.asked ? t('auto_d9fea67a') : t('auto_b38cf822')}</span>
             </div>
             {where && <p className="mt-1 break-words text-xs text-slate-500">{where}</p>}
           </div>
           {record.undoneAt !== undefined ? (
-            <span className="shrink-0 pt-0.5 text-xs font-bold text-slate-400">已撤销</span>
+            <span className="shrink-0 pt-0.5 text-xs font-bold text-slate-400">{t('auto_61063ba8')}</span>
           ) : record.cannotUndo ? (
             // 迁入为独立用户时编号没能对上：拿旧编号删会找不到数据、误报成功，所以不给撤销
-            <span className="shrink-0 pt-0.5 text-xs font-bold text-slate-400">迁入后不能撤销</span>
+            <span className="shrink-0 pt-0.5 text-xs font-bold text-slate-400">{t('auto_0e1d5abe')}</span>
           ) : (
             <button
               onClick={() => void undo(record)}
               disabled={undoing !== null}
               className="shrink-0 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-600 active:scale-95 transition-transform disabled:opacity-40"
             >
-              {undoing === record.id ? '撤销中…' : leftover ? '重试' : '撤销'}
+              {undoing === record.id ? t('auto_301f1d32') : leftover ? t('auto_e2d53a6d') : t('auto_9fcefd8d')}
             </button>
           )}
         </div>
@@ -132,7 +134,7 @@ const CustomAppWriteLog: React.FC<Props> = ({ app, requestConfirm }) => {
         </p>
         {long && (
           <button onClick={() => toggle(record.id)} aria-expanded={open} className="mt-1 text-xs font-bold text-slate-400 active:opacity-60">
-            {open ? '收起' : '展开'}
+            {open ? t('auto_5d581564') : t('auto_b0e24833')}
           </button>
         )}
       </li>
@@ -141,23 +143,21 @@ const CustomAppWriteLog: React.FC<Props> = ({ app, requestConfirm }) => {
 
   return (
     <section className="rounded-2xl bg-white border border-slate-100 p-4">
-      <h2 className="mb-2 text-xs font-bold text-slate-500">写入记录</h2>
+      <h2 className="mb-2 text-xs font-bold text-slate-500">{t('auto_db057e6f')}</h2>
       {records === null ? (
         <p className="text-sm text-slate-400">…</p>
       ) : records === 'failed' ? (
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-slate-400">没读出来</p>
-          <button onClick={() => setVersion((n) => n + 1)} className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 active:scale-95 transition-transform">重试</button>
+          <p className="text-sm text-slate-400">{t('auto_645f8d50')}</p>
+          <button onClick={() => setVersion((n) => n + 1)} className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 active:scale-95 transition-transform">{t('auto_e2d53a6d')}</button>
         </div>
       ) : records.length === 0 ? (
-        <p className="text-sm text-slate-400">还没有写入记录</p>
+        <p className="text-sm text-slate-400">{t('auto_4faadc34')}</p>
       ) : (
         <>
           <ul className="space-y-3">{records.slice(0, shown).map(renderRecord)}</ul>
           {records.length > shown && (
-            <button onClick={() => setShown((n) => n + PAGE_SIZE)} className="mt-3 w-full rounded-xl bg-slate-100 py-2 text-xs font-bold text-slate-600 active:scale-[0.98] transition-transform">
-              显示更多
-            </button>
+            <button onClick={() => setShown((n) => n + PAGE_SIZE)} className="mt-3 w-full rounded-xl bg-slate-100 py-2 text-xs font-bold text-slate-600 active:scale-[0.98] transition-transform">{t('auto_a2205b38')}</button>
           )}
         </>
       )}

@@ -6,6 +6,7 @@ import { CharacterProfile } from '../../types';
 import { AWAY_DELAY_OPTIONS, DEFAULT_AWAY_QUIET_HOURS, readAwayQuietHours, resolveAwayDelayMinutes, type AwayQuietHours } from '../../utils/awayMessageCore';
 import { isAwayCloudRoute } from '../../utils/awayMessage';
 import { resolveCharTimeZone, tzShortLabel } from '../../utils/timezone';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface AwayMessageSettingsModalProps {
     isOpen: boolean;
@@ -24,6 +25,7 @@ const fromTimeValue = (value: string): number | null => {
 const timeInputClass = 'mt-1 block w-full min-w-0 rounded-xl border border-slate-200 bg-white p-2 text-sm text-slate-800 [color-scheme:light]';
 
 const AwayMessageSettingsModal: React.FC<AwayMessageSettingsModalProps> = ({ isOpen, onClose, char, onSave }) => {
+  const { t } = useLanguage();
     const [enabled, setEnabled] = useState(!!char.awayMessage?.enabled);
     const [delay, setDelay] = useState(resolveAwayDelayMinutes(char));
     const [quiet, setQuiet] = useState<AwayQuietHours | null>(readAwayQuietHours(char.awayMessage?.quietHours));
@@ -57,15 +59,11 @@ const AwayMessageSettingsModal: React.FC<AwayMessageSettingsModalProps> = ({ isO
     };
 
     return (
-        <Modal isOpen={isOpen} title="离开后消息" onClose={onClose} footer={
+        <Modal isOpen={isOpen} title={t('auto_0d267cd2')} onClose={onClose} footer={
             <>
                 {/* 按钮尺寸跟 ConfirmDialog 一档（px-4 py-2 / text-sm），颜色跟主题色走。 */}
-                <button onClick={onClose} className="flex-1 px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-bold active:scale-95 transition-transform">
-                    取消
-                </button>
-                <button onClick={handleSave} className={`flex-1 ${confirmButtonClass('info')}`}>
-                    保存
-                </button>
+                <button onClick={onClose} className="flex-1 px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-bold active:scale-95 transition-transform">{t('cancel')}</button>
+                <button onClick={handleSave} className={`flex-1 ${confirmButtonClass('info')}`}>{t('save')}</button>
             </>
         }>
             <div className="space-y-4">
@@ -74,14 +72,14 @@ const AwayMessageSettingsModal: React.FC<AwayMessageSettingsModalProps> = ({ isO
                 </p>
 
                 <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-700">启用离开后消息</span>
-                    <Switch aria-label="启用离开后消息" checked={enabled} onChange={next => setEnabled(next)} />
+                    <span className="text-sm font-bold text-slate-700">{t('auto_7be978a7')}</span>
+                    <Switch aria-label={t('auto_7be978a7')} checked={enabled} onChange={next => setEnabled(next)} />
                 </div>
 
                 {enabled && (
                     <>
                         <div>
-                            <label className="text-sm font-bold text-slate-700 block mb-2">离开多久后</label>
+                            <label className="text-sm font-bold text-slate-700 block mb-2">{t('auto_20fd8eeb')}</label>
                             <div className="grid grid-cols-4 gap-2">
                                 {AWAY_DELAY_OPTIONS.map(minutes => (
                                     <button
@@ -100,18 +98,18 @@ const AwayMessageSettingsModal: React.FC<AwayMessageSettingsModalProps> = ({ isO
 
                         <div>
                             <div className="flex items-center justify-between">
-                                <span className="text-sm font-bold text-slate-700">勿扰时间</span>
-                                <Switch aria-label="勿扰时间" checked={!!quiet} onChange={next => setQuiet(next ? quietDraft : null)} />
+                                <span className="text-sm font-bold text-slate-700">{t('auto_0b25041f')}</span>
+                                <Switch aria-label={t('auto_0b25041f')} checked={!!quiet} onChange={next => setQuiet(next ? quietDraft : null)} />
                             </div>
                             {quiet && (
                                 <>
                                     <div className="mt-2 grid grid-cols-2 gap-2">
                                         {(['start', 'end'] as const).map(key => (
                                             <label key={key} className="block text-xs text-slate-500">
-                                                {key === 'start' ? '开始' : '结束'}
+                                                {key === 'start' ? t('auto_79cc871c') : t('auto_76b98808')}
                                                 <input
                                                     type="time"
-                                                    aria-label={key === 'start' ? '勿扰开始时间' : '勿扰结束时间'}
+                                                    aria-label={key === 'start' ? t('auto_95e609a1') : t('auto_a6076186')}
                                                     value={toTimeValue(quiet[key])}
                                                     onChange={e => {
                                                         const minutes = fromTimeValue(e.target.value);
@@ -134,22 +132,20 @@ const AwayMessageSettingsModal: React.FC<AwayMessageSettingsModalProps> = ({ isO
                                                         : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                                                     }`}
                                                 >
-                                                    {zone ? `按 ${char.name} 的时间（${tzShortLabel(charTz!)}）` : `按我的时间（${tzShortLabel(deviceTz)}）`}
+                                                    {zone ? t('auto_e2b80072').split('{name}').join(String(char.name)).split('{p}').join(String(tzShortLabel(charTz!))) : t('auto_5724bec2').split('{p}').join(String(tzShortLabel(deviceTz)))}
                                                 </button>
                                             ))}
                                         </div>
                                     )}
-                                    <p className="mt-2 text-[11px] text-slate-400 leading-relaxed">
-                                        这段时间里该来的消息推迟到勿扰结束时再发。
-                                    </p>
+                                    <p className="mt-2 text-[11px] text-slate-400 leading-relaxed">{t('auto_22dd1e05')}</p>
                                 </>
                             )}
                         </div>
 
                         <p className="pt-2 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
                             {cloud === null ? '' : cloud
-                                ? `${char.name} 开着主动消息 2.0：到时间会直接推送给你。这一次算作「没回时找你」，受主动频率里的上限管。`
-                                : `你下次打开 SullyOS 时，${char.name} 会补上你不在时发的消息。每次打开，每个开了这项的角色会调一次聊天 API。`}
+                                ? t('auto_f81ea6f5').split('{name}').join(String(char.name))
+                                : t('auto_7978e249').split('{name}').join(String(char.name))}
                         </p>
                     </>
                 )}

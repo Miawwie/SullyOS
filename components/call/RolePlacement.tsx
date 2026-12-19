@@ -4,6 +4,7 @@ import { transformAroundFingers, type CameraPoint } from '../../utils/cameraStic
 import { DEFAULT_PLACEMENT, normalizePlacement, OFFSET_LIMIT, SCALE_MIN, SCALE_MAX } from '../../utils/callRolePlacement';
 import { trackEvent } from '../../utils/analytics';
 import './rolePlacement.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface RolePlacementControl {
   value: CallRolePlacement;
@@ -142,18 +143,20 @@ const fields = [
 ] as const;
 
 export function ResetRolePlacement({ control }: { control: RolePlacementControl }) {
-  return <button className="companion-link" type="button" onClick={() => commit(control, DEFAULT_PLACEMENT)}>恢复默认构图</button>;
+  const { t } = useLanguage();
+  return <button className="companion-link" type="button" onClick={() => commit(control, DEFAULT_PLACEMENT)}>{t('auto_c9476100')}</button>;
 }
 
 export function RolePlacementSettings({ control, expanded }: { control: RolePlacementControl; expanded?: boolean }) {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState<CallRolePlacement>();
   const value = draft ?? control.value;
   return <details className="call-placement-settings" open={expanded || undefined} onToggle={event => {
     if (event.currentTarget.open) trackEvent('打开角色构图');
     else setDraft(undefined);
   }}>
-    <summary>角色构图</summary>
-    <p>鼠标左键拖动角色。触屏用双指移动、缩放或旋转。</p>
+    <summary>{t('auto_80ea9c11')}</summary>
+    <p>{t('auto_4ec1a980')}</p>
     {fields.map(field => {
       const current = Math.round(value[field.key] * field.factor);
       return <label key={field.key}><span>{field.label}</span><input type="range" min={field.min} max={field.max} step="1"
@@ -161,7 +164,7 @@ export function RolePlacementSettings({ control, expanded }: { control: RolePlac
         onChange={event => setDraft({ ...value, [field.key]: Number(event.target.value) / field.factor })}/>
         <output>{current}{field.unit}</output></label>;
     })}
-    <div className="call-placement-buttons"><button type="button" onClick={() => { commit(control, DEFAULT_PLACEMENT); setDraft(undefined); }}>恢复默认</button>
-      <button type="button" disabled={!draft} onClick={() => { commit(control, value); setDraft(undefined); }}>应用</button></div>
+    <div className="call-placement-buttons"><button type="button" onClick={() => { commit(control, DEFAULT_PLACEMENT); setDraft(undefined); }}>{t('auto_a191935b')}</button>
+      <button type="button" disabled={!draft} onClick={() => { commit(control, value); setDraft(undefined); }}>{t('auto_4562024d')}</button></div>
   </details>;
 }

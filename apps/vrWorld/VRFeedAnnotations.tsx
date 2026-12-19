@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { VRCardMeta } from '../../types';
 import { stripLeakedAttrs } from '../../utils/vrWorld/prompts';
+import { useLanguage } from '../../context/LanguageContext';
 
 const PREVIEW_COUNT = 3;
 
@@ -9,6 +10,7 @@ export function VRFeedAnnotations({ meta, manageMode, onJump }: {
     manageMode?: boolean;
     onJump: (novelId: string | undefined, segIdx: number) => void;
 }) {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const notes: { id?: string; text: string; segIdx?: number }[] = meta.annotationRefs?.length
         ? meta.annotationRefs
@@ -24,14 +26,14 @@ export function VRFeedAnnotations({ meta, manageMode, onJump }: {
                 return segIdx != null && !manageMode ? (
                     <button type="button" key={id ?? i} onClick={() => onJump(meta.novelId, segIdx)}
                         className={style + ' active:opacity-60 hover:text-amber-100'}>
-                        {note} <span className="text-amber-300/60">↗原文</span>
+                        {note} <span className="text-amber-300/60">{t('auto_f5523d28')}</span>
                     </button>
                 ) : <div key={id ?? i} className={style}>{note}</div>;
             })}
             {!manageMode && notes.length > PREVIEW_COUNT && (
                 <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}
                     className="min-h-8 px-2 text-[11px] text-amber-200/90 active:opacity-60">
-                    {expanded ? '收起批注' : `展开其余 ${notes.length - PREVIEW_COUNT} 条批注`}
+                    {expanded ? t('auto_c0f7f46c') : t('auto_889c3311').split('{p}').join(String(notes.length - PREVIEW_COUNT))}
                 </button>
             )}
         </div>

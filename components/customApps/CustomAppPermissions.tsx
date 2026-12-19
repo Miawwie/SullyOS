@@ -2,6 +2,7 @@
 // 用途的 label 和图片地址来自不可信的包，只当文本显示。
 import React from 'react';
 import { MODEL_KIND_PERMISSION, modelPurposeKind, type CustomAppManifest, type CustomAppModelPurpose, type CustomAppPermission, type CustomAppWritePurpose, type CustomAppWriteTarget } from '../../utils/customApps/types';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const CUSTOM_APP_PERMISSION_TEXT: Record<CustomAppPermission, string> = {
   characters: '读取你亲手挑选的角色的名字、头像、设定和挂载的世界书',
@@ -44,7 +45,8 @@ export const customAppWriteTargetText = (purpose: Pick<CustomAppWritePurpose, 't
 export const CUSTOM_APP_TRIGGER_TEXT = { user: '手动', auto: '自动' } as const;
 
 const CustomAppPermissions: React.FC<Pick<CustomAppManifest, 'permissions' | 'requiredPermissions' | 'modelPurposes' | 'writePurposes' | 'imageUrls'>> = ({ permissions, requiredPermissions = [], modelPurposes, writePurposes = [], imageUrls = [] }) => {
-  if (!permissions.length) return <p className="text-sm text-slate-600">只使用它自己的存储</p>;
+  const { t } = useLanguage();
+  if (!permissions.length) return <p className="text-sm text-slate-600">{t('auto_ace0087a')}</p>;
   return (
     <ul className="space-y-2">
       {permissions.map((permission) => (
@@ -53,7 +55,7 @@ const CustomAppPermissions: React.FC<Pick<CustomAppManifest, 'permissions' | 're
             <span className="text-slate-300">•</span>
             <span className="min-w-0 flex-1">{CUSTOM_APP_PERMISSION_TEXT[permission]}</span>
             {/* 必需的：打开前就会问，拒绝就不启动 */}
-            {requiredPermissions.includes(permission) && <span className="shrink-0 self-start rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">必需</span>}
+            {requiredPermissions.includes(permission) && <span className="shrink-0 self-start rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">{t('auto_a83f091c')}</span>}
           </span>
           {customAppPurposesOf(permission, modelPurposes).length > 0 && (
             <ul className="mt-1.5 ml-4 space-y-1">
@@ -81,7 +83,7 @@ const CustomAppPermissions: React.FC<Pick<CustomAppManifest, 'permissions' | 're
           {/* 卡片里会去加载的外部图片，逐条列出 */}
           {permission === 'write' && imageUrls.length > 0 && (
             <div className="mt-1.5 ml-4 text-xs text-slate-500">
-              <p>卡片里的外部图片</p>
+              <p>{t('auto_74aa846f')}</p>
               <ul className="mt-0.5 space-y-0.5">
                 {imageUrls.map((url) => <li key={url} className="break-all font-mono text-[11px] text-slate-400">{url}</li>)}
               </ul>

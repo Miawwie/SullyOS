@@ -3,6 +3,7 @@ import {CaretDown} from '@phosphor-icons/react';
 import type {CharacterGroup, CharacterProfile} from '../types';
 import {useLocalBackHandler} from '../hooks/useLocalBackHandler';
 import './friendFeedDirectory.css';
+import { useLanguage } from '../context/LanguageContext';
 
 const PAGE_SIZE = 10;
 const ALL = '__all__', UNGROUPED = '__ungrouped__';
@@ -19,6 +20,7 @@ export function FriendFeedGroupedList<T extends DirectoryItem>({items, groups = 
     items: T[]; groups?: CharacterGroup[]; label: string; searchLabel?: string; showGroups?: boolean; disabled?: boolean;
     stateKey?: string; renderItem: (item: T) => React.ReactNode;
 }) {
+  const { t } = useLanguage();
     const states=useContext(DirectoryContext);
     const [filter,setFilter]=useState<DirectoryState>(()=>states?.get(stateKey)??{query:'',group:ALL,page:0});
     const {query,group,page}=filter;
@@ -39,21 +41,21 @@ export function FriendFeedGroupedList<T extends DirectoryItem>({items, groups = 
     return <div className="ff-grouped-directory" aria-label={label} ref={top}>
         <div className="ff-directory-filters">
             <input type="search" aria-label={searchLabel} placeholder={searchLabel} value={query} disabled={disabled} onChange={e=>update({query:e.target.value,page:0})}/>
-            {showGroups&&<select aria-label={`${label}分组`} value={activeGroup} disabled={disabled} onChange={e=>update({group:e.target.value,page:0})}>
+            {showGroups&&<select aria-label={t('auto_f03dcbbe').split('{label}').join(String(label))} value={activeGroup} disabled={disabled} onChange={e=>update({group:e.target.value,page:0})}>
                 <option value={ALL}>全部分组 · {items.length}</option>
                 {orderedGroups.map(g=><option key={g.id} value={g.id}>{g.name} · {counts.get(g.id)??0}</option>)}
                 <option value={UNGROUPED}>未分组 · {counts.get(UNGROUPED)??0}</option>
             </select>}
         </div>
-        {!filtered.length&&<p className="ff-directory-empty">没有匹配的结果</p>}
+        {!filtered.length&&<p className="ff-directory-empty">{t('auto_0ba12b74')}</p>}
         <div className="ff-directory-rows">{visible.map((item,i)=><React.Fragment key={item.id}>
-            {showGroups&&(i===0||groupKey(visible[i-1])!==groupKey(item))&&<h4 className="ff-directory-group">{groupMap.get(item.groupId??'')?.name??'未分组'}</h4>}
+            {showGroups&&(i===0||groupKey(visible[i-1])!==groupKey(item))&&<h4 className="ff-directory-group">{groupMap.get(item.groupId??'')?.name??t('auto_8de957a7')}</h4>}
             {renderItem(item)}
         </React.Fragment>)}</div>
         <div className="ff-directory-pagination">
-            <button type="button" aria-label={`${label}上一页`} disabled={disabled||current===0} onClick={()=>changePage(current-1)}>上一页</button>
+            <button type="button" aria-label={t('auto_06a9450f').split('{label}').join(String(label))} disabled={disabled||current===0} onClick={()=>changePage(current-1)}>{t('auto_b41561d8')}</button>
             <span role="status">{current+1} / {pages} 页 · {filtered.length} 项</span>
-            <button type="button" aria-label={`${label}下一页`} disabled={disabled||current>=pages-1} onClick={()=>changePage(current+1)}>下一页</button>
+            <button type="button" aria-label={t('auto_5c53e08f').split('{label}').join(String(label))} disabled={disabled||current>=pages-1} onClick={()=>changePage(current+1)}>{t('auto_67a246a3')}</button>
         </div>
     </div>;
 }
@@ -62,14 +64,15 @@ export default function FriendFeedCharacterPicker({characters,groups=[],value,on
     characters: CharacterProfile[]; groups?: CharacterGroup[]; value: string; onChange: (id:string)=>void;
     label: string; includeUser?: boolean; disabled?: boolean;
 }) {
+  const { t } = useLanguage();
     const details=useRef<HTMLDetailsElement>(null);
     useLocalBackHandler(()=>{const picker=details.current;if(!picker?.open)return false;picker.open=false;picker.querySelector('summary')?.focus();return true;},85);
     const name=value==='user'&&includeUser?'我':characters.find(c=>c.id===value)?.name??'选择角色';
     const select=(id:string)=>{onChange(id);if(details.current){details.current.open=false;details.current.querySelector('summary')?.focus();}};
     return <details className="ff-character-picker" ref={details}>
         <summary aria-label={label} onClick={e=>{if(disabled)e.preventDefault();}}><span>{label}<strong>{name}</strong></span><CaretDown size={16}/></summary>
-        {includeUser&&<button className="ff-directory-person" type="button" disabled={disabled} aria-pressed={value==='user'} onClick={()=>select('user')}>我</button>}
-        <FriendFeedGroupedList items={characters.map(c=>({...c,searchText:c.name}))} groups={groups} label={`${label}列表`} disabled={disabled}
+        {includeUser&&<button className="ff-directory-person" type="button" disabled={disabled} aria-pressed={value==='user'} onClick={()=>select('user')}>{t('auto_34f201bc')}</button>}
+        <FriendFeedGroupedList items={characters.map(c=>({...c,searchText:c.name}))} groups={groups} label={t('auto_63e2ea48').split('{label}').join(String(label))} disabled={disabled}
             renderItem={c=><button className="ff-directory-person" type="button" disabled={disabled} aria-pressed={value===c.id} onClick={()=>select(c.id)}>{c.name}{value===c.id&&<span aria-hidden="true">✓</span>}</button>}/>
     </details>;
 }

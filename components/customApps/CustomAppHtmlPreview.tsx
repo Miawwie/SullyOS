@@ -3,12 +3,14 @@
 // 那些地址由确认框在预览下面逐条列出，预览里换成浅色方块，不显示成破图。卡片文档和聊天里同一套拼法，看到的版式一致。
 import React, { useMemo } from 'react';
 import { buildHtmlCardDocument, withPreviewImagePlaceholders } from '../../utils/htmlCardDocument';
+import { useLanguage } from '../../context/LanguageContext';
 
 const CustomAppHtmlPreview: React.FC<{ html: string }> = ({ html }) => {
+  const { t } = useLanguage();
   const doc = useMemo(() => buildHtmlCardDocument(withPreviewImagePlaceholders(html), []), [html]);
   return (
     <iframe
-      title="卡片预览"
+      title={t('auto_0b91a763')}
       srcDoc={doc}
       sandbox=""
       referrerPolicy="no-referrer"

@@ -5,6 +5,7 @@ import { todoCoversDate } from '../../utils/timeContract';
 import { ledgerTotals } from '../../utils/bankLedger';
 import { formatMoney } from '../../utils/format';
 import { useHorizontalDragScroll } from '../../hooks/useHorizontalDragScroll';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface UnifiedLifeCalendarProps {
     selectedDate: string;
@@ -43,6 +44,7 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
     activeCharacterCount,
     onPeriodDayTap,
 }) => {
+  const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
     const [layerFilter, setLayerFilter] = useState<'all' | LifeRecordModule>('all');
     const [viewMonth, setViewMonth] = useState(() => selectedDate.slice(0, 7));
@@ -204,12 +206,12 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
     // ─── 收起态：无外框轻盈串联圆泡周历 ───
     if (!expanded) {
         return (
-            <section aria-label="全景生活总历" className="px-1 pt-0.5 pb-1">
+            <section aria-label={t('auto_d877d36c')} className="px-1 pt-0.5 pb-1">
                 <div className="flex items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-center gap-1 min-w-0">
                         <button
                             type="button"
-                            aria-label="上一周"
+                            aria-label={t('auto_b4d1da54')}
                             onClick={() => shiftStep(-1)}
                             className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold bg-white/80 active:scale-90"
                             style={{ color: 'var(--lf-crimson)', border: '1px solid var(--lf-rule)' }}
@@ -219,12 +221,12 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
                         <span className="text-[14px] font-bold px-1 truncate" style={{ color: 'var(--lf-ink)' }}>
                             {fmtCN(selectedDate)}
                             <span className="text-xs font-medium ml-1.5" style={{ color: 'var(--lf-muted)' }}>
-                                {isTodaySelected ? `${weekdayLabelCN(selectedDate)} · 今天` : weekdayLabelCN(selectedDate)}
+                                {isTodaySelected ? t('auto_b251808c').split('{p}').join(String(weekdayLabelCN(selectedDate))) : weekdayLabelCN(selectedDate)}
                             </span>
                         </span>
                         <button
                             type="button"
-                            aria-label="下一周"
+                            aria-label={t('auto_c72907b3')}
                             onClick={() => shiftStep(1)}
                             className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold bg-white/80 active:scale-90"
                             style={{ color: 'var(--lf-crimson)', border: '1px solid var(--lf-rule)' }}
@@ -243,9 +245,7 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
                                 }}
                                 className="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-white/85"
                                 style={{ color: 'var(--lf-crimson)', border: '1px solid var(--lf-rule)' }}
-                            >
-                                回今天
-                            </button>
+                            >{t('auto_3b569780')}</button>
                         )}
                         <button
                             type="button"
@@ -255,9 +255,7 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
                             }}
                             className="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/90 shadow-sm"
                             style={{ color: 'var(--lf-crimson)', border: '1px solid var(--lf-rule)' }}
-                        >
-                            月历 ▾
-                        </button>
+                        >{t('auto_7677be17')}</button>
                     </div>
                 </div>
 
@@ -437,12 +435,12 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
     };
 
     return (
-        <section aria-label="全景生活总历" className="lf-ticket-plaque !p-3.5">
+        <section aria-label={t('auto_d877d36c')} className="lf-ticket-plaque !p-3.5">
             <div className="flex items-center justify-between gap-1.5 mb-2.5">
                 <div className="flex items-center gap-1">
                     <button
                         type="button"
-                        aria-label="上个月"
+                        aria-label={t('auto_69bb1687')}
                         onClick={() => shiftStep(-1)}
                         className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold lf-btn-brass"
                     >
@@ -453,7 +451,7 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
                     </span>
                     <button
                         type="button"
-                        aria-label="下个月"
+                        aria-label={t('auto_8c9b38e2')}
                         onClick={() => shiftStep(1)}
                         className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold lf-btn-brass"
                     >
@@ -470,17 +468,13 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
                                 setViewMonth(today.slice(0, 7));
                             }}
                             className="text-[10.5px] font-bold px-2.5 py-1 rounded-full lf-btn-brass"
-                        >
-                            回今天
-                        </button>
+                        >{t('auto_3b569780')}</button>
                     )}
                     <button
                         type="button"
                         onClick={() => setExpanded(false)}
                         className="text-[10.5px] font-bold px-3 py-1 rounded-full lf-btn-primary"
-                    >
-                        收起周历 ▴
-                    </button>
+                    >{t('auto_aa1e1da8')}</button>
                 </div>
             </div>
 
@@ -519,23 +513,20 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
                     {!hiddenSet.has('period') && (
                         <>
                             <span className="inline-flex items-center gap-1">
-                                <i className="w-2.5 h-2.5 rounded inline-block" style={{ background: '#fff1f5', border: '1px solid #f0b8c8' }} />经期
-                            </span>
+                                <i className="w-2.5 h-2.5 rounded inline-block" style={{ background: '#fff1f5', border: '1px solid #f0b8c8' }} />{t('auto_2a8be97e')}</span>
                             <span className="inline-flex items-center gap-1">
-                                <i className="w-2.5 h-2.5 rounded inline-block" style={{ border: '1.5px dashed #e6a4b7' }} />预测经期
-                            </span>
+                                <i className="w-2.5 h-2.5 rounded inline-block" style={{ border: '1.5px dashed #e6a4b7' }} />{t('auto_b74eb38f')}</span>
                             <span className="inline-flex items-center gap-1">
-                                <i className="w-2.5 h-2.5 rounded inline-block" style={{ background: '#f5f0ff', border: '1px dashed #cabcf0' }} />排卵期(✦排卵日)
-                            </span>
+                                <i className="w-2.5 h-2.5 rounded inline-block" style={{ background: '#f5f0ff', border: '1px dashed #cabcf0' }} />{t('auto_9e74b92c')}</span>
                         </>
                     )}
                 </div>
                 <span>
                     {layerFilter === 'period'
-                        ? '点过去日期可补记经期'
+                        ? t('auto_0d4922cb')
                         : activeCharacterCount > 0
-                            ? `${activeCharacterCount} 位角色感知中`
-                            : '点任意日期查阅'}
+                            ? t('auto_4e80b38e').split('{activeCharacterCount}').join(String(activeCharacterCount))
+                            : t('auto_c915ab16')}
                 </span>
             </div>
         </section>

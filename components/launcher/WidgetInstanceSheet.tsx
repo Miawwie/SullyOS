@@ -9,6 +9,7 @@ import { WidgetSizeButton } from './WidgetSizeButton';
 import { useWidgetAnniversaryList } from './widgetData';
 import type { WidgetField, WidgetSize } from '../../utils/launcherWidgetKinds';
 import { SparkRefreshFieldEditor } from './widgetFields/sparkRefresh';
+import { useLanguage } from '../../context/LanguageContext';
 
 type WidgetConfig = Readonly<Record<string, string>>;
 
@@ -37,11 +38,12 @@ const PickOption = ({ label, active, onPick, avatar }: { label: string; active: 
 
 /** 指定角色：存在 config.charId；选「跟随当前角色」就去掉这个键。 */
 const CharacterFieldEditor = ({ config, onChange }: FieldEditorProps) => {
+  const { t } = useLanguage();
     const { characters } = useOS();
     const selected = config.charId && characters.some(c => c.id === config.charId) ? config.charId : null;
     return (
         <div className="space-y-1.5">
-            <PickOption label="跟随当前角色" active={!selected} onPick={() => {
+            <PickOption label={t('auto_06553e37')} active={!selected} onPick={() => {
                 const { charId: _drop, ...rest } = config;
                 onChange(rest);
             }} />
@@ -52,12 +54,13 @@ const CharacterFieldEditor = ({ config, onChange }: FieldEditorProps) => {
 
 /** 指定群聊：存在 config.groupId；选「第一个群」就去掉这个键。指定的群被删了，组件自动退回第一个群。 */
 const GroupFieldEditor = ({ config, onChange }: FieldEditorProps) => {
+  const { t } = useLanguage();
     const { groups } = useOS();
-    if (!groups.length) return <p className="px-1 text-sm text-[#8a7a66]">还没有群聊</p>;
+    if (!groups.length) return <p className="px-1 text-sm text-[#8a7a66]">{t('auto_1224f44e')}</p>;
     const selected = config.groupId && groups.some(g => g.id === config.groupId) ? config.groupId : null;
     return (
         <div className="space-y-1.5">
-            <PickOption label="第一个群" active={!selected} onPick={() => {
+            <PickOption label={t('auto_a7b988b7')} active={!selected} onPick={() => {
                 const { groupId: _drop, ...rest } = config;
                 onChange(rest);
             }} />
@@ -67,14 +70,15 @@ const GroupFieldEditor = ({ config, onChange }: FieldEditorProps) => {
 };
 
 const AnniversaryFieldEditor = ({ config, onChange }: FieldEditorProps) => {
+  const { t } = useLanguage();
     const events = useWidgetAnniversaryList(true);
     return <div className="space-y-1.5">
-        <PickOption label="自动选择最近的纪念日" active={!config.anniversaryId} onPick={() => {
+        <PickOption label={t('auto_33edeefc')} active={!config.anniversaryId} onPick={() => {
             const { anniversaryId: _drop, ...rest } = config;
             onChange(rest);
         }} />
         {events && config.anniversaryId && !events.some(a => a.id === config.anniversaryId)
-            && <p className="px-1 text-sm text-[#685a49]">原纪念日已删除，请重新选择。</p>}
+            && <p className="px-1 text-sm text-[#685a49]">{t('auto_7308c749')}</p>}
         <AnniversaryChoices events={events || []}>{a => <PickOption key={a.id} label={`${a.title} · ${a.date}`} active={config.anniversaryId === a.id}
             onPick={() => onChange({ ...config, anniversaryId: a.id })} />}</AnniversaryChoices>
     </div>;
@@ -82,6 +86,7 @@ const AnniversaryFieldEditor = ({ config, onChange }: FieldEditorProps) => {
 
 /** 指定图片：存在 config.image（blobref 令牌）；移除就去掉这个键。 */
 const ImageFieldEditor = ({ config, onChange }: FieldEditorProps) => {
+  const { t } = useLanguage();
     // 面板在 Modal 里，确认框要 portal 出去才不被裁住
     const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
     // 选图、确认都要等一会儿，回来时按最新的 config 写
@@ -103,12 +108,12 @@ const ImageFieldEditor = ({ config, onChange }: FieldEditorProps) => {
         <div className="flex items-center gap-3">
             <span className="w-16 h-16 shrink-0 rounded-2xl overflow-hidden bg-[#f6f2ec] flex items-center justify-center">
                 {config.image
-                    ? <TokenImg value={config.image} alt="当前图片" className="w-full h-full object-cover" />
-                    : <span className="text-[11px] text-[#8a7a66]">没有图</span>}
+                    ? <TokenImg value={config.image} alt={t('auto_f6f46b0c')} className="w-full h-full object-cover" />
+                    : <span className="text-[11px] text-[#8a7a66]">{t('auto_3b0b8902')}</span>}
             </span>
-            <button type="button" onClick={picker.open} className={`${button} bg-[#4b4136] text-white`}>选择图片</button>
+            <button type="button" onClick={picker.open} className={`${button} bg-[#4b4136] text-white`}>{t('auto_18104edf')}</button>
             {config.image && (
-                <button type="button" onClick={() => { void remove(); }} className={`${button} bg-[#fdeeee] text-[#a93232]`}>移除图片</button>
+                <button type="button" onClick={() => { void remove(); }} className={`${button} bg-[#fdeeee] text-[#a93232]`}>{t('auto_089db36f')}</button>
             )}
             {picker.input}
             {confirmDialog}
@@ -157,6 +162,7 @@ export function WidgetInstanceSheet({ name, sizes, size, fields, config, removab
     onRemove: () => void;
     onClose: () => void;
 }) {
+  const { t } = useLanguage();
     const sectionTitle = 'text-[11px] font-bold tracking-[0.2em] text-[#8a7a66] mb-2 px-1';
     return (
         <Modal
@@ -165,17 +171,17 @@ export function WidgetInstanceSheet({ name, sizes, size, fields, config, removab
             onClose={onClose}
             footer={<>
                 {removable && (
-                    <button type="button" aria-label={`删除${name}`} onClick={onRemove}
-                        className="flex-1 min-h-[44px] py-3 rounded-2xl bg-[#fdeeee] text-[#a93232] font-bold active:scale-95 transition-transform">删除</button>
+                    <button type="button" aria-label={t('auto_dca5095d').split('{name}').join(String(name))} onClick={onRemove}
+                        className="flex-1 min-h-[44px] py-3 rounded-2xl bg-[#fdeeee] text-[#a93232] font-bold active:scale-95 transition-transform">{t('auto_3755f56f')}</button>
                 )}
-                <button type="button" aria-label="完成设置" onClick={onClose}
-                    className="flex-1 min-h-[44px] py-3 rounded-2xl bg-slate-100 text-slate-600 font-bold active:scale-95 transition-transform">完成</button>
+                <button type="button" aria-label={t('auto_566ace06')} onClick={onClose}
+                    className="flex-1 min-h-[44px] py-3 rounded-2xl bg-slate-100 text-slate-600 font-bold active:scale-95 transition-transform">{t('auto_33246f6a')}</button>
             </>}
         >
             <div className="space-y-5">
                 {sizes.length > 1 && (
                     <section>
-                        <h4 className={sectionTitle}>尺寸</h4>
+                        <h4 className={sectionTitle}>{t('auto_94a6711f')}</h4>
                         <div className="flex flex-wrap gap-2">
                             {sizes.map(option => {
                                 const active = option.w === size.w && option.h === size.h;
@@ -184,7 +190,7 @@ export function WidgetInstanceSheet({ name, sizes, size, fields, config, removab
                                         key={`${option.w}x${option.h}`}
                                         size={option}
                                         selected={active}
-                                        label={`尺寸 ${option.w}×${option.h}`}
+                                        label={t('auto_d069a6ee').split('{w}').join(String(option.w)).split('{h}').join(String(option.h))}
                                         onClick={() => { if (!active) onResize(option); }}
                                     />
                                 );

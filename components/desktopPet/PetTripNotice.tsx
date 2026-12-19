@@ -11,6 +11,7 @@ import {petEvent} from '../../utils/desktopPet/actions';
 import {changePets} from '../../utils/desktopPet/store';
 import {TideSheet} from './PetTide';
 import {Crossing} from './PetSailing';
+import { useLanguage } from '../../context/LanguageContext';
 const Postcard=lazy(()=>import('./PostcardView'));
 
 // Move the presentation out of the settlement transaction. A hidden page or a
@@ -43,6 +44,7 @@ function useFreeStage(active:boolean){
 export function PetTripNotice({traveler,primary,voyage,letter,closeDeparture,read}:{
     traveler:string;primary?:string;voyage?:Outing;letter?:Card;closeDeparture:()=>void;read:(c:Card,id:string)=>void;
 }){
+  const { t } = useLanguage();
     const os=useOS();
     const open=useFreeStage(os.activeApp===AppID.DesktopPet);
     const closing=useRef(false);
@@ -64,7 +66,7 @@ export function PetTripNotice({traveler,primary,voyage,letter,closeDeparture,rea
             if(ctl.signal.aborted)return;
             ctl.abort();
             petEvent('来信失败');
-            setNotice('写信超时，可在旅行册补写。');
+            setNotice(t('auto_ef73bf74'));
             setWriting(false);
         },90000);
         void import('../../utils/desktopPet/returnNote')
@@ -72,7 +74,7 @@ export function PetTripNotice({traveler,primary,voyage,letter,closeDeparture,rea
                 try{await m.writeReturnNote(letter,os,ctl.signal,'arrival');}
                 catch(error){if(!ctl.signal.aborted)setNotice(m.letterError(error)+'可在旅行册补写。');}
             })
-            .catch(()=>{if(!ctl.signal.aborted)setNotice('写信功能未能载入，可在旅行册补写。');})
+            .catch(()=>{if(!ctl.signal.aborted)setNotice(t('auto_817fcd36'));})
             .finally(()=>{window.clearTimeout(timeout);if(!ctl.signal.aborted)setWriting(false);});
         return ()=>{window.clearTimeout(timeout);ctl.abort();};
     },[open]);
@@ -81,8 +83,8 @@ export function PetTripNotice({traveler,primary,voyage,letter,closeDeparture,rea
         if(letter)void changePets(state=>{
             const card=state.cards?.find(c=>cardKey(c)===cardKey(letter));
             if(card)delete card.pendingNote;
-        }).catch(()=>os.addToast('未能保存跳过操作，请再试一次','error'));
-        setNotice('可在旅行册补写寄语和见闻。');
+        }).catch(()=>os.addToast(t('auto_7935d1e4'),'error'));
+        setNotice(t('auto_d94828f8'));
         setWriting(false);
     }
     function close(view=false){
@@ -92,7 +94,7 @@ export function PetTripNotice({traveler,primary,voyage,letter,closeDeparture,rea
         closing.current=true;
         void changePets(s=>dismissArrival(s,cardKey(letter))).then(()=>{
             if(view&&owner)read(letter,owner.id);
-        }).catch(()=>{closing.current=false;setWriting(false);os.addToast('暂时无法保存，请再试一次','error');});
+        }).catch(()=>{closing.current=false;setWriting(false);os.addToast(t('auto_4e7d6477'),'error');});
     }
     useLocalBackHandler(()=>{close();return true;},95,open);
     if(!open)return null;
@@ -114,12 +116,12 @@ export function PetTripNotice({traveler,primary,voyage,letter,closeDeparture,rea
         <div className="sail-notice-copy">
             <h3>{site.name}</h3>
             {writing?<>
-                <p role="status">{names}正在旅行归来…<br/>正在写寄语和旅行见闻</p>
-                <button className="sail-ticket" type="button" onClick={skip}>稍后再写</button>
+                <p role="status">{names}正在旅行归来…<br/>{t('auto_1d6c7ac9')}</p>
+                <button className="sail-ticket" type="button" onClick={skip}>{t('auto_bcfd9726')}</button>
             </>:<>
             <p>{letter?<>{names}带回了「{site.souvenir}」</>:<>{names}正前往{regionNames[regions.findIndex(r=>r===site.region)]}，预计 {new Date(voyage!.ends).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 回来</>}{notice&&<><br/>{notice}</>}</p>
             <button className="sail-ticket" type="button" onClick={()=>close(true)}>
-                {letter?<><BookOpenText aria-hidden="true" weight="fill"/>打开旅行册</>:'一路顺风'}
+                {letter?<><BookOpenText aria-hidden="true" weight="fill"/>{t('auto_0816d188')}</>:t('auto_865f50eb')}
             </button>
             </>}
         </div>

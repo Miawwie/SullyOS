@@ -4,8 +4,10 @@ import { useCommitApiConfig } from '../../hooks/useCommitApiConfig';
 import { inspectSlotPresetBinding, slotFromPreset } from '../../utils/apiSlots';
 import { trackApiSlotCommit, trackQuickPreset } from '../../utils/apiSlotAnalytics';
 import ApiPresetPicker from './ApiPresetPicker';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function QuickChatPresetPicker({ onDismiss }: { onDismiss: () => void }) {
+  const { t } = useLanguage();
   const { apiConfig, apiPresets, addToast } = useOS();
   const commit = useCommitApiConfig();
   const binding = inspectSlotPresetBinding(apiConfig, apiPresets);
@@ -17,15 +19,15 @@ export default function QuickChatPresetPicker({ onDismiss }: { onDismiss: () => 
         commit(slotFromPreset(preset));
       } catch {
         trackQuickPreset('保存失败');
-        addToast('预设切换未成功，请重试', 'error');
+        addToast(t('auto_15f3700d'), 'error');
         return;
       }
       trackApiSlotCommit({ slot: '主对话', mode: '绑定预设', result: '已生效' });
       trackQuickPreset('切换成功');
-      addToast(`已切换到「${preset.name}」`, 'success');
+      addToast(t('auto_7c278086').split('{name}').join(String(preset.name)), 'success');
       onDismiss();
     }}><span className="api-preset-name">{preset.name}</span>
-      {preset.id === current && <span className="api-preset-selected">✓<span className="sr-only">使用中</span></span>}
+      {preset.id === current && <span className="api-preset-selected">✓<span className="sr-only">{t('auto_e6aa2cbd')}</span></span>}
     </button>}
   </ApiPresetPicker>;
 }

@@ -4,8 +4,10 @@ import React from 'react';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import BackButton from '../os/BackButton';
 import type { InstalledCustomApp } from '../../utils/customApps/types';
+import { useLanguage } from '../../context/LanguageContext';
 
 const CustomAppSource: React.FC<{ app: InstalledCustomApp; onClose: () => void }> = ({ app, onClose }) => {
+  const { t } = useLanguage();
   useLocalBackHandler(() => { onClose(); return true; }, 30);
 
   return (
@@ -30,7 +32,7 @@ const CustomAppSource: React.FC<{ app: InstalledCustomApp; onClose: () => void }
             value={app.code}
             spellCheck={false}
             wrap="off"
-            aria-label="app.js 源码"
+            aria-label={t('auto_2b1b1858')}
             className="flex-1 min-h-0 w-full resize-none rounded-xl bg-white border border-slate-100 p-3 font-mono text-[11px] leading-relaxed text-slate-700 outline-none"
           />
         </section>

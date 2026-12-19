@@ -5,6 +5,7 @@ import { FloatingSettingsContext } from '../../utils/settingsNavigation';
 import { SETTINGS_SHORTCUTS, type SettingsShortcutId } from '../../utils/navigationShortcuts';
 import { useOS } from '../../context/OSContext';
 import { trackSettingsPanel } from '../../utils/navigationSettingsAnalytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 const Settings = React.lazy(() => import('../../apps/Settings'));
 const NavigationBallSettings = React.lazy(() => import('./NavigationBallSettings'));
@@ -26,6 +27,7 @@ function PanelReady({ entry }: { entry: SettingsShortcutId }) {
 }
 
 function PanelFrame({ entry, children }: { entry: SettingsShortcutId; children: React.ReactNode }) {
+  const { t } = useLanguage();
   const panel = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (!panel.current?.contains(document.activeElement)) panel.current?.focus({ preventScroll: true });
@@ -45,7 +47,7 @@ function PanelFrame({ entry, children }: { entry: SettingsShortcutId; children: 
         }}>
         <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-2">
           <h1 className="text-base font-semibold text-slate-700">{SETTINGS_SHORTCUTS[entry]}</h1>
-          <button type="button" className="min-h-11 px-2 text-sm text-slate-600" onClick={() => handleLocalBack()}>关闭</button>
+          <button type="button" className="min-h-11 px-2 text-sm text-slate-600" onClick={() => handleLocalBack()}>{t('auto_6c14bd7f')}</button>
         </header>
         <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {children}
@@ -57,10 +59,11 @@ function PanelFrame({ entry, children }: { entry: SettingsShortcutId; children: 
 export default function FloatingSettingsPanel({ entry, close, open }: {
   entry: SettingsShortcutId; close: () => void; open: (entry: SettingsShortcutId) => void;
 }) {
+  const { t } = useLanguage();
   const { characters, sysOperation, isDataLoaded } = useOS();
   useLocalBackHandler(() => { if (sysOperation?.status !== 'processing') close(); return true; }, 1);
-  const loading = <PanelFrame entry={entry}><p role="status" className="p-5">正在读取设置…</p></PanelFrame>;
-  const failure = <PanelFrame entry={entry}><p role="alert" className="p-5">设置面板未能打开，请关闭后重试。</p></PanelFrame>;
+  const loading = <PanelFrame entry={entry}><p role="status" className="p-5">{t('auto_6303ccb4')}</p></PanelFrame>;
+  const failure = <PanelFrame entry={entry}><p role="alert" className="p-5">{t('auto_3f2b328e')}</p></PanelFrame>;
   return <FloatingSettingsContext.Provider value={{ entry, open, close }}>
     <PanelBoundary key={entry} entry={entry} fallback={failure}><Suspense fallback={loading}>
       {entry === 'chat-presets' ? <QuickChatPresetPicker onDismiss={close} /> : <PanelFrame entry={entry}>

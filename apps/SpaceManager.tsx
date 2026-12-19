@@ -13,6 +13,7 @@ import { recordPictureClean, recordPictureFilter, recordPictureScan } from '../u
 import TokenImg from '../components/os/TokenImg';
 import sullySpaceManager from '../assets/sully-space-manager.png';
 import './spaceManager.css';
+import { useLanguage } from '../context/LanguageContext';
 
 const tabs = {all:'全部',suggest:'建议查看',missing:'已失效',favorite:'收藏保护'};
 type Tab = keyof typeof tabs;
@@ -42,6 +43,7 @@ const actionText = (p:Picture)=>{
     return '只移除此处封面，保留原记录、歌词和音频。';
 };
 function Thumb({item}:{item:Picture}) {
+  const { t } = useLanguage();
     const [value,setValue]=useState<string>();
     const [broken,setBroken]=useState(false);
     useEffect(()=>{
@@ -49,7 +51,7 @@ function Thumb({item}:{item:Picture}) {
         void picturePreview(item).then(v=>{if(live){setValue(v);setBroken(!v);}},()=>{if(live)setBroken(true);});
         return ()=>{live=false;};
     },[item]);
-    if(item.missing || broken)return <span className="sp-broken"><ImageBroken size={27}/>{item.missing?'原图缺失':'无法预览'}</span>;
+    if(item.missing || broken)return <span className="sp-broken"><ImageBroken size={27}/>{item.missing?t('auto_3683c55d'):t('auto_9e2d570c')}</span>;
     return value?<TokenImg value={value} alt={item.title} loading="lazy" onError={()=>setBroken(true)}/>:null;
 }
 
@@ -58,6 +60,7 @@ function AlbumArt() {
 }
 
 export default function SpaceManager(){
+  const { t } = useLanguage();
     const {characters,closeApp,userProfile,groups,realtimeConfig}=useOS();
     const locks=useAppLocks();
     const {requestConfirm,confirmDialog}=useConfirmDialog({portal:true});
@@ -130,10 +133,10 @@ export default function SpaceManager(){
         const summary=[albums && albums+' 张相册照片',chats && chats+' 条私聊图片消息',covers && covers+' 处封面或配图'].filter(Boolean).join('、');
         if(!await requestConfirm({title:'清理选中的 '+chosen.length+' 项？',variant:'danger',confirmText:'确认清理',
             message:<div className="space-y-2 text-left"><p>将移除{summary}。此操作无法撤销。</p>
-                {albums>0 && <p>相册照片的点评和随图记录也会删除。</p>}
-                {chats>0 && <p>图片消息会从聊天和后续上下文移除。已有文字总结不变。</p>}
-                {RELEASE_CHANNEL==='canary' && <p>两个版本共用本机数据，切回正式版也无法恢复。</p>}
-                <p>收藏、其他使用位置、歌词和音频会保留。已有备份不会改变。</p></div>}))return;
+                {albums>0 && <p>{t('auto_e13e122b')}</p>}
+                {chats>0 && <p>{t('auto_a7bab897')}</p>}
+                {RELEASE_CHANNEL==='canary' && <p>{t('auto_523b2d8b')}</p>}
+                <p>{t('auto_3a502387')}</p></div>}))return;
         setBusy('clean');setPreview(null);
         const recommended=chosen.every(p=>suggested(p));
         let note='';
@@ -151,44 +154,44 @@ export default function SpaceManager(){
     const changePage=(by:number)=>{setPage(currentPage+by);top();};
     return <div className={'sp-root '+(!data || busy?'sp-welcome':'sp-results')}>
         <header><BackButton onClick={back} className="text-slate-600"/>
-            <b>空间管家</b>
-            <button aria-label="重新扫描" disabled={!data || !!busy} onClick={()=>void refresh()}>{data&&!busy&&<ArrowClockwise size={21}/>}</button>
+            <b>{t('auto_44ecf88c')}</b>
+            <button aria-label={t('auto_7b3a48e2')} disabled={!data || !!busy} onClick={()=>void refresh()}>{data&&!busy&&<ArrowClockwise size={21}/>}</button>
         </header>
         {(!data || busy)?<div className="sp-intro">
             <AlbumArt/>
-            <h1>{busy==='clean'?'正在清理选中的图片':busy?'正在整理图片…':'整理本机图片'}</h1>
-            <p>{busy==='clean'?'正在核对收藏与共享文件，请稍候。':busy?'在本机检查图片来源、收藏和聊天范围。':'看看照片存在哪儿，挑出想清理的那几张。'}</p>
+            <h1>{busy==='clean'?t('auto_2113fd2e'):busy?t('auto_86b75251'):t('auto_c9f5a9da')}</h1>
+            <p>{busy==='clean'?t('auto_70ed4f69'):busy?t('auto_c0335b4f'):t('auto_d2b4e003')}</p>
             {busy==='scan' && <progress value={progress} max={1}/>}
             {!busy&&<>
                 <div className="sp-guide">
-                    <div><Images weight="duotone"/><span><b>按应用和角色找图</b>聊天照片、专辑封面和其他配图</span></div>
-                    <div><ClockCounterClockwise weight="duotone"/><span><b>看看哪些可以清理</b>检查失效引用和已退出上下文的旧图</span></div>
-                    <div><Star weight="duotone"/><span><b>收藏自动保护</b>已收藏的图片不能在这里删除</span></div>
+                    <div><Images weight="duotone"/><span><b>{t('auto_889081ee')}</b>{t('auto_4c2372ee')}</span></div>
+                    <div><ClockCounterClockwise weight="duotone"/><span><b>{t('auto_24c77f5b')}</b>{t('auto_6d52bde7')}</span></div>
+                    <div><Star weight="duotone"/><span><b>{t('auto_ba977eff')}</b>{t('auto_50a76de5')}</span></div>
                 </div>
-                <button className="sp-primary" onClick={()=>void refresh()}><MagnifyingGlass size={19}/>扫描本机图片</button>
-                <small><ShieldCheck size={16}/>仅在本机扫描当前用户，图片不会上传</small></>}
-            {busy==='scan'&&<button className="sp-link" onClick={back}>取消扫描</button>}
+                <button className="sp-primary" onClick={()=>void refresh()}><MagnifyingGlass size={19}/>{t('auto_9eb9a61e')}</button>
+                <small><ShieldCheck size={16}/>{t('auto_acff91fa')}</small></>}
+            {busy==='scan'&&<button className="sp-link" onClick={back}>{t('auto_a0e98fb6')}</button>}
             {!busy&&notice&&<p role="alert">{notice}</p>}
         </div>:<>
             <div className="sp-workspace">
-            <div className="sp-summary"><div><strong>{formatBytes(pictureBytes(matches))}</strong><span>{matches.length} {file?'个图片位置':'项'} · 共享文件只计一次</span></div>
+            <div className="sp-summary"><div><strong>{formatBytes(pictureBytes(matches))}</strong><span>{matches.length} {file?t('auto_fa2ca62f'):t('auto_64728a77')} · 共享文件只计一次</span></div>
                 <AlbumArt/>
             </div>
             <div className="sp-filters">
-                <select aria-label="按应用筛选" value={app} onChange={e=>{setApp(e.target.value);setOwner('');reset();recordPictureFilter('app');}}>
-                    <option value="">全部应用</option>{apps.map(a=><option key={a}>{a}</option>)}</select>
-                <select aria-label="按角色筛选" value={owner} onChange={e=>{setOwner(e.target.value);reset();recordPictureFilter('owner');}}>
-                    <option value="">全部角色</option>{owners.map(k=><option key={k} value={k}>{ownerLabel(k)}</option>)}</select>
-                <select aria-label="排序" value={order} onChange={e=>{setOrder(e.target.value);reset();recordPictureFilter('order');}}>
-                    <option value="size">大图优先</option><option value="old">最早优先</option><option value="new">最新优先</option></select>
+                <select aria-label={t('auto_ab02c6a2')} value={app} onChange={e=>{setApp(e.target.value);setOwner('');reset();recordPictureFilter('app');}}>
+                    <option value="">{t('auto_cf2c5013')}</option>{apps.map(a=><option key={a}>{a}</option>)}</select>
+                <select aria-label={t('auto_e43c6acb')} value={owner} onChange={e=>{setOwner(e.target.value);reset();recordPictureFilter('owner');}}>
+                    <option value="">{t('auto_9adaf88c')}</option>{owners.map(k=><option key={k} value={k}>{ownerLabel(k)}</option>)}</select>
+                <select aria-label={t('auto_dc35af8d')} value={order} onChange={e=>{setOrder(e.target.value);reset();recordPictureFilter('order');}}>
+                    <option value="size">{t('auto_8eaec52a')}</option><option value="old">{t('auto_4e2f1163')}</option><option value="new">{t('auto_44ceb013')}</option></select>
             </div>
             <nav>{(Object.keys(tabs) as Tab[]).map(t=><button key={t} aria-pressed={t===tab} onClick={()=>{setTab(t);reset();recordPictureFilter(t);}}>{tabs[t]} <small>{lists[t].length}</small></button>)}</nav>
             <div className="sp-scroll" ref={scroll}>
-                {file&&<button className="sp-note" onClick={()=>{setFile('');setApp('');setOwner('');setTab('all');reset();}}>正在查看同一张图的使用位置<X size={16}/></button>}
+                {file&&<button className="sp-note" onClick={()=>{setFile('');setApp('');setOwner('');setTab('all');reset();}}>{t('auto_25abaf8f')}<X size={16}/></button>}
                 {notice&&<button className="sp-note" onClick={()=>setNotice('')}><span role="status">{notice}</span><X/></button>}
-                <p className="sp-hint">{tab==='suggest'?'失效位置，以及超过 90 天且已退出当前上下文的单处私聊图。请逐张确认。':
-                    tab==='favorite'?'收藏保护中的图片不能勾选，包括同一文件在其他地方的副本。':
-                    tab==='missing'?'清理会删除对应的照片、图片消息或封面。想从旧备份补图，请先保留。':'点图片查看详情，点右上角勾选。共享图片只清理选中的位置。'}</p>
+                <p className="sp-hint">{tab==='suggest'?t('auto_9af6f1fe'):
+                    tab==='favorite'?t('auto_f26d4353'):
+                    tab==='missing'?t('auto_d4e356c4'):t('auto_f4ebd940')}</p>
                 {!!shown.length?<div className="sp-grid">{shown.map(item=><article key={item.id} data-selected={selected.has(item.id)}>
                     <button className="sp-tile" onClick={()=>setPreview(item.id)}>
                         <span className="sp-thumb"><Thumb item={item}/>{!item.missing&&<small>{size(item)}</small>}</span>
@@ -197,30 +200,30 @@ export default function SpaceManager(){
                         <span>{ownerLabel(ownerKey(item))} {item.source.scheduleDate && file?<time className="block">{date(item)}</time>:date(item)}</span>
                     </button>
                     {selectable(item)?<button className="sp-check" aria-label={'选择'+item.title} aria-pressed={selected.has(item.id)} onClick={()=>toggle(item)}><span>{selected.has(item.id)&&<Check weight="bold" size={15}/>}</span></button>
-                    :!item.scheduleDays&&<span className="sp-guard">{item.protected?<ShieldCheck weight="fill" size={18}/>:'只读'}</span>}
-                </article>)}</div>:<div className="sp-empty"><ShieldCheck size={36}/>{photos.length?'这个范围没有符合条件的图片':'当前用户没有可显示的本机图片'}</div>}
-                {rows.length>36&&<div className="sp-pages"><button disabled={!currentPage} onClick={()=>changePage(-1)}>上一页</button>{currentPage+1} / {Math.ceil(rows.length/36)}<button disabled={(currentPage+1)*36>=rows.length} onClick={()=>changePage(1)}>下一页</button></div>}
+                    :!item.scheduleDays&&<span className="sp-guard">{item.protected?<ShieldCheck weight="fill" size={18}/>:t('auto_ffc1d065')}</span>}
+                </article>)}</div>:<div className="sp-empty"><ShieldCheck size={36}/>{photos.length?t('auto_64b8baf4'):t('auto_60102256')}</div>}
+                {rows.length>36&&<div className="sp-pages"><button disabled={!currentPage} onClick={()=>changePage(-1)}>{t('auto_b41561d8')}</button>{currentPage+1} / {Math.ceil(rows.length/36)}<button disabled={(currentPage+1)*36>=rows.length} onClick={()=>changePage(1)}>{t('auto_67a246a3')}</button></div>}
             </div></div>
             <footer>
-                <button className="sp-link" disabled={!eligible.length} onClick={()=>{const next=new Set(selected);eligible.forEach(p=>full?next.delete(p.id):next.add(p.id));setSelected(next);}}>{eligible.length>0&&full?'取消本页':'全选本页'}</button>
+                <button className="sp-link" disabled={!eligible.length} onClick={()=>{const next=new Set(selected);eligible.forEach(p=>full?next.delete(p.id):next.add(p.id));setSelected(next);}}>{eligible.length>0&&full?t('auto_4a954bbe'):t('auto_b82f2ebb')}</button>
                 <span aria-live="polite">已选 {chosen.length} 项</span>
-                <button className="sp-primary" disabled={!chosen.length} onClick={()=>void remove()}><Trash size={17}/>清理</button>
+                <button className="sp-primary" disabled={!chosen.length} onClick={()=>void remove()}><Trash size={17}/>{t('auto_907c3945')}</button>
             </footer>
         </>}
-        {detail&&<div className="sp-detail" role="dialog" aria-modal="true" aria-label="图片详情">
-            <header><button autoFocus aria-label="关闭详情" onClick={()=>setPreview(null)}><X size={20}/></button><b>{where(detail)}</b><span/></header>
+        {detail&&<div className="sp-detail" role="dialog" aria-modal="true" aria-label={t('auto_a9557568')}>
+            <header><button autoFocus aria-label={t('auto_6a308272')} onClick={()=>setPreview(null)}><X size={20}/></button><b>{where(detail)}</b><span/></header>
             <div className={'sp-large'+(detail.missing?' sp-lost':'')}><Thumb item={detail}/></div>
             <section><h2>{detail.title}{detail.scheduleDays && ' · 使用 '+detail.scheduleDays+' 天'}</h2>
             <small>{[ownerLabel(ownerKey(detail)),date(detail),detail.inlineScheduleDays && detail.scheduleDays?'单张 '+size(detail):size(detail),detail.uses>1?detail.uses+' 处使用':''].filter(Boolean).join(' · ')}</small>
             {storageNote && <p>{storageNote}</p>}
-            {detail.context&&<p>{detail.context==='active'?'仍在当前聊天上下文中':detail.context==='outside'?'已退出当前聊天上下文':'无法确定当前聊天范围'}</p>}
-            {detail.source.reviewKey && selectable(detail) && <p>这张照片有点评，清理时会一起删除。</p>}
-            {detail.missing&&<p>找不到原文件。想从旧备份补图，请先保留。</p>}
+            {detail.context&&<p>{detail.context==='active'?t('auto_af807a20'):detail.context==='outside'?t('auto_33bf2a33'):t('auto_0464886e')}</p>}
+            {detail.source.reviewKey && selectable(detail) && <p>{t('auto_5f8ea3ac')}</p>}
+            {detail.missing&&<p>{t('auto_8faa9296')}</p>}
             <p>{actionText(detail)}</p>
             {detail.uses>1&&!file&&<button className={detail.scheduleDays?'sp-primary':'sp-note'} onClick={()=>{
                 setFile(detail.identity);setApp('');setOwner('');setTab('all');reset();recordPictureFilter('same');
             }}>查看这张图的 {detail.uses} 个使用位置 <MagnifyingGlass size={17}/></button>}
-            {!detail.scheduleDays&&<button className="sp-primary" onClick={()=>{if(selectable(detail))toggle(detail);setPreview(null);}}>{selectable(detail)?selected.has(detail.id)?'取消选择':'选中这张':'知道了'}</button>}
+            {!detail.scheduleDays&&<button className="sp-primary" onClick={()=>{if(selectable(detail))toggle(detail);setPreview(null);}}>{selectable(detail)?selected.has(detail.id)?t('auto_f02e9439'):t('auto_5d5de6e2'):t('auto_cb63c62e')}</button>}
             </section>
         </div>}
         {confirmDialog}

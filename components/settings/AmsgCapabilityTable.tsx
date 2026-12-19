@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import type { AmsgCapabilityId, AmsgCapabilityRow, AmsgCapabilityState } from '../../utils/amsgCapabilities';
 import { AmsgIcon } from './AmsgArtwork';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** 开关不在 2.0 工作区里的能力，点了只说去哪开，不做跨 App 跳转。 */
 const ELSEWHERE: Partial<Record<AmsgCapabilityId, string>> = {
@@ -22,10 +23,11 @@ function StateMark({ state }: { state: AmsgCapabilityState }) {
 
 /** 红叉的行交给 onSelect 按原因跳转；其余行开关不在本页的就地提示去哪开。 */
 export default function AmsgCapabilityTable({ rows, onSelect }: { rows: AmsgCapabilityRow[]; onSelect: (row: AmsgCapabilityRow) => void }) {
+  const { t } = useLanguage();
   const prefix = useId();
   const [hint, setHint] = useState<AmsgCapabilityId | null>(null);
   return <section className="amsg-capability-table" aria-labelledby={`${prefix}-title`}>
-    <div className="amsg-capability-head"><h4 id={`${prefix}-title`}>能力</h4><span aria-hidden="true">现在</span></div>
+    <div className="amsg-capability-head"><h4 id={`${prefix}-title`}>{t('auto_eb9d53ce')}</h4><span aria-hidden="true">{t('auto_a511e844')}</span></div>
     {rows.map(row => {
       const elsewhere = row.cause ? undefined : ELSEWHERE[row.id];
       const hintId = `${prefix}-${row.id}-hint`;

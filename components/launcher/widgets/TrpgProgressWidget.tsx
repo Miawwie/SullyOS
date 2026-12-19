@@ -9,6 +9,7 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useTrpgProgress } from '../widgetData/archive';
 import type { TrpgProgressView } from '../../../utils/launcherWidgetData/archive';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'trpgProgress';
 const DIVIDER: React.CSSProperties = { borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' };
@@ -16,6 +17,7 @@ const DIVIDER: React.CSSProperties = { borderColor: 'color-mix(in srgb, currentC
 const stats = (view: TrpgProgressView) => [['HP', view.health], ['SAN', view.sanity], ['金币', view.gold]] as const;
 
 const TrpgProgressWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  const { t } = useLanguage();
     const { openApp } = useOS();
     const view = useTrpgProgress(staticPreview);
     const accent = useWidgetAccent(AppID.Game);
@@ -23,15 +25,15 @@ const TrpgProgressWidget: React.FC<LauncherWidgetProps> = ({ size, editing, stat
 
     if (!view) {
         return (
-            <WidgetCard kind={KIND} size={size} label="冒险进度" editing={editing} onClick={open}
+            <WidgetCard kind={KIND} size={size} label={t('auto_1429205b')} editing={editing} onClick={open}
                 className="flex flex-col gap-2 p-3.5">
-                <WidgetAppHeader app={AppID.Game} title="冒险进度" />
-                {view === null && <WidgetPlaceholder className="flex-1 flex items-center">还没有开过局，去 TRPG 开一局</WidgetPlaceholder>}
+                <WidgetAppHeader app={AppID.Game} title={t('auto_1429205b')} />
+                {view === null && <WidgetPlaceholder className="flex-1 flex items-center">{t('auto_811f2d1d')}</WidgetPlaceholder>}
             </WidgetCard>
         );
     }
 
-    const header = <WidgetAppHeader app={AppID.Game} title="冒险进度"
+    const header = <WidgetAppHeader app={AppID.Game} title={t('auto_1429205b')}
         right={view.themeLabel && <span className="sully-widget-label shrink-0 text-[10px] font-bold" style={{ color: accent }}>{view.themeLabel}</span>} />;
     const story = (lines: string) => (
         <>

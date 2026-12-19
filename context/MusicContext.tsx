@@ -20,6 +20,7 @@ import { formatUnknownError } from '../utils/errorSelfCheck';
 import { packageHas } from '../utils/iosPackage';
 import { keepHiddenEntries } from '../utils/packageHiddenEntries';
 import { readLocalTrackFile } from '../utils/localMusic';
+import { useLanguage } from './LanguageContext';
 
 /* ───────────── 类型 ───────────── */
 export type MusicQuality = 'standard' | 'higher' | 'exhigh' | 'lossless' | 'hires';
@@ -465,6 +466,7 @@ export const MusicPreviewProvider = MusicContext.Provider;
 
 /* ───────────── Provider ───────────── */
 export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { t } = useLanguage();
   const [cfg, setCfgState] = useState<MusicCfg>(loadCfg);
   const setCfg = useCallback((next: MusicCfg) => {
     setCfgState(prev => {
@@ -656,15 +658,15 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const inAlbum = localAlbumSongs.some(s => s.id === current.id);
       if (inAlbum) {
         removeLocalSong(current.id);
-        toast('已从「一起写的歌」移除', 'info');
+        toast(t('auto_bd894ea0'), 'info');
       } else {
         addLocalSong(current);
-        toast('已加入「一起写的歌」', 'success');
+        toast(t('auto_b18e972e'), 'success');
       }
       return true;
     }
     // ── 网易云歌 ──
-    if (!cfg.cookie) { toast('需要登录网易云账号', 'error'); return false; }
+    if (!cfg.cookie) { toast(t('auto_72c972ba'), 'error'); return false; }
     if (!likedSet) return false;
     const willLike = !likedSet.has(current.id);
     try {
@@ -676,10 +678,10 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (willLike) next.add(current.id); else next.delete(current.id);
         return { account, ids: next };
       });
-      toast(willLike ? '已添加到喜欢' : '已取消喜欢', 'success');
+      toast(willLike ? t('auto_27a03597') : t('auto_d72714eb'), 'success');
       return true;
     } catch (e: any) {
-      toast(`喜欢失败: ${e.message}`, 'error');
+      toast(t('auto_00327f78').split('{message}').join(String(e.message)), 'error');
       return false;
     }
   }, [current, cfg, account, likedSet, localAlbumSongs, addLocalSong, removeLocalSong, toast]);
@@ -749,7 +751,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (!a.getAttribute('src')) return;
       const mediaErrDesc = a.error ? formatUnknownError(a.error, '') : '';
       console.error('[Music] 音频播放失败', a.error || 'unknown media error');
-      toast(mediaErrDesc ? `播放失败：${mediaErrDesc}` : '播放失败', 'error');
+      toast(mediaErrDesc ? t('auto_d244275f').split('{mediaErrDesc}').join(String(mediaErrDesc)) : t('auto_891441b4'), 'error');
     };
     const onEnd = () => { endedHandlerRef.current(); };
 
@@ -805,7 +807,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (seq !== playSeqRef.current) return;
         const blob: Blob | null = entry instanceof Blob ? entry : (entry?.blob instanceof Blob ? entry.blob : null);
         if (!blob) {
-          toast('本地歌曲文件丢失', 'error');
+          toast(t('auto_5700124b'), 'error');
           setLoadingSong(false);
           return;
         }
@@ -894,7 +896,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const urlRes = urlOutcome.value;
       const url: string | null = urlRes?.data?.[0]?.url || null;
       if (!url) {
-        toast(urlRes?.data?.[0]?.fee && !cfgRef.current.cookie ? '需要会员 cookie' : '暂无播放地址', 'error');
+        toast(urlRes?.data?.[0]?.fee && !cfgRef.current.cookie ? t('auto_53432344') : t('auto_083737b4'), 'error');
         setLoadingSong(false);
         return;
       }
@@ -922,7 +924,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     } catch (e: any) {
       if (seq === playSeqRef.current) {
-        toast(`播放失败：${e.message}`, 'error');
+        toast(t('auto_6512d395').split('{message}').join(String(e.message)), 'error');
       }
     } finally {
       if (seq === playSeqRef.current) {

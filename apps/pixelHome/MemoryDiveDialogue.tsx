@@ -12,6 +12,7 @@ import React, { useEffect, useState, useRef, useMemo } from 'react';
 import type { DiveDialogue } from './memoryDiveTypes';
 import { isImageValue } from '../../utils/blobRef';
 import TokenImg from '../../components/os/TokenImg';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   current: DiveDialogue | null;
@@ -101,6 +102,7 @@ const MemoryDiveDialogue: React.FC<Props> = ({
   current, queueRemaining, choicesPending, charName, charAvatar,
   disabled, onAdvance,
 }) => {
+  const { t } = useLanguage();
   const pages = useMemo(
     () => (current ? paginate(current.text, PAGE_CHAR_LIMIT) : []),
     [current?.id, current?.text],
@@ -176,9 +178,7 @@ const MemoryDiveDialogue: React.FC<Props> = ({
           </div>
         )}
         {current?.speaker === 'narrator' && (
-          <div className="max-w-full px-1.5 py-0.5 rounded-sm bg-slate-800/90 border border-slate-600/60 text-[9px] leading-none uppercase tracking-[0.2em] text-slate-400 truncate">
-            旁白
-          </div>
+          <div className="max-w-full px-1.5 py-0.5 rounded-sm bg-slate-800/90 border border-slate-600/60 text-[9px] leading-none uppercase tracking-[0.2em] text-slate-400 truncate">{t('auto_ed1d855f')}</div>
         )}
       </div>
 

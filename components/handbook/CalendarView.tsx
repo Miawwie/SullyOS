@@ -12,6 +12,7 @@
 import React from 'react';
 import { PAPER_TONES, CUTE_STACK, DISPLAY_STACK, MONO_STACK } from './paper';
 import { CaretLeft, CaretRight, ArrowCounterClockwise } from '@phosphor-icons/react';
+import { useLanguage } from '../../context/LanguageContext';
 
 const WEEK_LABELS = ['日', '一', '二', '三', '四', '五', '六'];
 const MONTH_LABELS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -45,6 +46,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     accentColor = PAPER_TONES.accentRose,
     title,
 }) => {
+  const { t } = useLanguage();
     // 状态:当前显示的"基准日期"(用于决定哪个月)
     const init = (() => {
         if (initialDate) {
@@ -105,7 +107,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                     onClick={goPrevMonth}
                     className="w-8 h-8 flex items-center justify-center rounded-full active:scale-95 transition"
                     style={{ background: 'rgba(253,246,231,0.7)', color: PAPER_TONES.ink }}
-                    aria-label="上一月"
+                    aria-label={t('auto_89178a9f')}
                 >
                     <CaretLeft className="w-3.5 h-3.5" weight="bold" />
                 </button>
@@ -143,8 +145,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                         onClick={goToday}
                         className="w-8 h-8 flex items-center justify-center rounded-full active:scale-95 transition"
                         style={{ background: 'rgba(253,246,231,0.7)', color: PAPER_TONES.ink }}
-                        aria-label="回到今天"
-                        title="回到今天"
+                        aria-label={t('auto_ffee45ca')}
+                        title={t('auto_ffee45ca')}
                     >
                         <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
                     </button>
@@ -152,7 +154,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                         onClick={goNextMonth}
                         className="w-8 h-8 flex items-center justify-center rounded-full active:scale-95 transition"
                         style={{ background: 'rgba(253,246,231,0.7)', color: PAPER_TONES.ink }}
-                        aria-label="下一月"
+                        aria-label={t('auto_f14d22cd')}
                     >
                         <CaretRight className="w-3.5 h-3.5" weight="bold" />
                     </button>
@@ -227,9 +229,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
             <div
                 className="text-[10px] text-center mt-3 italic"
                 style={{ ...CUTE_STACK, color: PAPER_TONES.inkFaint }}
-            >
-                点哪天 · 写哪天 ♡
-            </div>
+            >{t('auto_521486fa')}</div>
         </div>
     );
 };

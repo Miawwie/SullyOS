@@ -14,6 +14,7 @@ import { DB } from '../../utils/db';
 import { PAPER_TONES, SERIF_STACK, CUTE_STACK, WashiTape } from './paper';
 import { HeartSticker, StarSticker, SparkleDot } from './stickers';
 import { X, Sparkle, Plus, Check } from '@phosphor-icons/react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
     visible: boolean;
@@ -43,6 +44,7 @@ const FIELD_KINDS: { kind: TrackerFieldKind; label: string; hint: string }[] = [
 ];
 
 const TrackerCreateSheet: React.FC<Props> = ({ visible, existingTrackers, onCancel, onCreated }) => {
+  const { t } = useLanguage();
     const [tab, setTab] = useState<'template' | 'custom'>('template');
 
     // 自定义状态
@@ -141,15 +143,11 @@ const TrackerCreateSheet: React.FC<Props> = ({ visible, existingTrackers, onCanc
 
                 {/* 标题 */}
                 <div className="px-5 pt-2 pb-2 text-center">
-                    <WashiTape color="lavender" pattern="star" rotate={-1.5}>
-                        新 建 Tracker ♡
-                    </WashiTape>
+                    <WashiTape color="lavender" pattern="star" rotate={-1.5}>{t('auto_e77a8949')}</WashiTape>
                     <div
                         className="text-[11px] mt-3"
                         style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}
-                    >
-                        从模板挑一个 · 或者从零造一个属于你的
-                    </div>
+                    >{t('auto_8573d519')}</div>
                 </div>
 
                 {/* Tab 切换 */}
@@ -163,9 +161,7 @@ const TrackerCreateSheet: React.FC<Props> = ({ visible, existingTrackers, onCanc
                             color: tab === 'template' ? '#fff' : PAPER_TONES.inkSoft,
                             border: `1.5px solid ${PAPER_TONES.accentLavender}`,
                         }}
-                    >
-                        ✦ 模 板
-                    </button>
+                    >{t('auto_03cbc8cd')}</button>
                     <button
                         onClick={() => setTab('custom')}
                         className="flex-1 py-2 rounded-full text-[12px] font-bold active:scale-95 transition"
@@ -175,9 +171,7 @@ const TrackerCreateSheet: React.FC<Props> = ({ visible, existingTrackers, onCanc
                             color: tab === 'custom' ? '#fff' : PAPER_TONES.inkSoft,
                             border: `1.5px solid ${PAPER_TONES.accentLavender}`,
                         }}
-                    >
-                        ✦ 从 零 造
-                    </button>
+                    >{t('auto_4ee91eb7')}</button>
                 </div>
 
                 {/* 内容区 */}
@@ -213,8 +207,7 @@ const TrackerCreateSheet: React.FC<Props> = ({ visible, existingTrackers, onCanc
                             border: `1.5px solid ${PAPER_TONES.spine}`,
                         }}
                     >
-                        <X className="w-3.5 h-3.5" /> 关上
-                    </button>
+                        <X className="w-3.5 h-3.5" />{' '}{t('auto_4782a703')}</button>
                 </div>
             </div>
         </div>
@@ -226,7 +219,9 @@ const TemplateGallery: React.FC<{
     templates: TrackerTemplate[];
     isAdded: (t: TrackerTemplate) => boolean;
     onAdd: (t: TrackerTemplate) => void;
-}> = ({ templates, isAdded, onAdd }) => (
+}> = ({ templates, isAdded, onAdd }) => {
+  const { t } = useLanguage();
+  return (
     <div className="px-5 pb-3 space-y-2">
         {templates.map(tpl => {
             const added = isAdded(tpl);
@@ -269,9 +264,7 @@ const TemplateGallery: React.FC<{
                     <div className="shrink-0">
                         {added ? (
                             <span className="flex items-center gap-1 text-[10px] font-bold" style={{ ...CUTE_STACK, color: PAPER_TONES.inkSoft }}>
-                                <Check className="w-3 h-3" weight="bold" />
-                                已添加
-                            </span>
+                                <Check className="w-3 h-3" weight="bold" />{t('auto_57828673')}</span>
                         ) : (
                             <span
                                 className="flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full"
@@ -281,9 +274,7 @@ const TemplateGallery: React.FC<{
                                     color: '#fff',
                                 }}
                             >
-                                <Plus className="w-3 h-3" weight="bold" />
-                                启用
-                            </span>
+                                <Plus className="w-3 h-3" weight="bold" />{t('auto_d4e9ca3d')}</span>
                         )}
                     </div>
                 </button>
@@ -291,6 +282,7 @@ const TemplateGallery: React.FC<{
         })}
     </div>
 );
+};
 
 // ─── 自定义 Builder ────────────────────────────────
 const CustomBuilder: React.FC<{
@@ -300,16 +292,18 @@ const CustomBuilder: React.FC<{
     fieldKind: TrackerFieldKind; setFieldKind: (v: TrackerFieldKind) => void;
     fieldLabel: string; setFieldLabel: (v: string) => void;
     onCreate: () => void;
-}> = ({ name, setName, icon, setIcon, color, setColor, fieldKind, setFieldKind, fieldLabel, setFieldLabel, onCreate }) => (
+}> = ({ name, setName, icon, setIcon, color, setColor, fieldKind, setFieldKind, fieldLabel, setFieldLabel, onCreate }) => {
+  const { t } = useLanguage();
+  return (
     <div className="px-5 pb-3 space-y-4">
         {/* 名字 */}
         <div>
-            <Label>这个 tracker 叫什么</Label>
+            <Label>{t('auto_93ef8513')}</Label>
             <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
-                placeholder="今天有没有偏头痛 / 今天读了多久书 …"
+                placeholder={t('auto_3b50aaa6')}
                 className="w-full outline-none rounded-lg px-3 py-2.5"
                 style={{
                     ...SERIF_STACK,
@@ -323,7 +317,7 @@ const CustomBuilder: React.FC<{
 
         {/* 图标 */}
         <div>
-            <Label>挑个图标</Label>
+            <Label>{t('auto_f90121a5')}</Label>
             <div className="flex flex-wrap gap-2">
                 {ICON_SUGGEST.map(em => (
                     <button
@@ -343,7 +337,7 @@ const CustomBuilder: React.FC<{
 
         {/* 颜色 */}
         <div>
-            <Label>挑个颜色</Label>
+            <Label>{t('auto_4bd39194')}</Label>
             <div className="flex flex-wrap gap-2">
                 {COLOR_SWATCHES.map(s => (
                     <button
@@ -363,7 +357,7 @@ const CustomBuilder: React.FC<{
 
         {/* 主字段 */}
         <div>
-            <Label>每天打卡时,需要填什么</Label>
+            <Label>{t('auto_83a56a8f')}</Label>
             <div className="grid grid-cols-2 gap-2 mb-2">
                 {FIELD_KINDS.map(fk => {
                     const active = fieldKind === fk.kind;
@@ -422,7 +416,7 @@ const CustomBuilder: React.FC<{
                     PREVIEW
                 </div>
                 <div className="text-[14px] font-bold" style={{ ...SERIF_STACK, color: PAPER_TONES.ink }}>
-                    {name || '(还没起名)'}
+                    {name || t('auto_5f9759f1')}
                 </div>
             </div>
             <SparkleDot size={12} color={color} />
@@ -440,11 +434,10 @@ const CustomBuilder: React.FC<{
                 boxShadow: `0 2px 6px ${color}66`,
             }}
         >
-            <Sparkle weight="fill" className="w-4 h-4" />
-            创 建 ♡
-        </button>
+            <Sparkle weight="fill" className="w-4 h-4" />{t('auto_85f94f82')}</button>
     </div>
 );
+};
 
 const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <div

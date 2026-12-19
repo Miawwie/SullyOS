@@ -5,6 +5,7 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { describeDialogueApi } from '../../utils/characterApi';
 import Modal from '../os/Modal';
 import ApiSlotEditor from '../settings/ApiSlotEditor';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function CharacterApiPanel({
   character,
@@ -13,6 +14,7 @@ export default function CharacterApiPanel({
   character: CharacterProfile;
   onChange: (api: DialogueApiConfig | undefined) => void;
 }) {
+  const { t } = useLanguage();
   const { apiConfig, apiPresets } = useOS();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -24,41 +26,37 @@ export default function CharacterApiPanel({
 
   return (
     <section className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3 text-slate-800">
-      <h3 className="text-xs font-bold text-slate-700">独立 API</h3>
+      <h3 className="text-xs font-bold text-slate-700">{t('auto_cbaed2ee')}</h3>
       <p className="text-xs text-slate-600 break-words" data-testid="character-api-status">
-        {character.dialogueApi ? '目前使用的为：' : '目前跟随设置中的 API：'}
+        {character.dialogueApi ? t('auto_423e8d9a') : t('auto_69dda6ae')}
         {describeDialogueApi(character.dialogueApi || apiConfig, apiPresets)}
       </p>
-      <p className="text-[11px] text-slate-400 leading-relaxed">
-        用于私聊、见面、电话、群聊逐人回复、彼方角色活动和主动消息。App 独立 API 优先；TRPG 等统一生成和记忆、情绪、识图、语音合成仍用原配置。
-      </p>
+      <p className="text-[11px] text-slate-400 leading-relaxed">{t('auto_687537af')}</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           className="px-3 py-2 text-xs font-bold rounded-xl bg-primary/10 text-primary active:scale-95 transition-transform"
         >
-          {character.dialogueApi ? '修改独立 API' : '为角色使用独立 API'}
+          {character.dialogueApi ? t('auto_113ee238') : t('auto_775afb99')}
         </button>
         {character.dialogueApi && (
           <button
             type="button"
             onClick={() => onChange(undefined)}
             className="px-3 py-2 text-xs text-slate-500 rounded-xl bg-slate-100 active:scale-95 transition-transform"
-          >
-            跟随设置中的 API
-          </button>
+          >{t('auto_8c28f8a8')}</button>
         )}
       </div>
 
-      <Modal isOpen={isOpen} title="角色独立 API" onClose={() => setIsOpen(false)}>
+      <Modal isOpen={isOpen} title={t('auto_3373f0c6')} onClose={() => setIsOpen(false)}>
         <ApiSlotEditor
           slotName="角色独立"
           value={character.dialogueApi}
           onCommit={(next) => onChange(next)}
           followButtonLabel="跟随设置中的 API"
           followSummary={describeDialogueApi(apiConfig, apiPresets)}
-          helperText="选择预设立即生效；下方直接修改会同步所有使用该预设的位置。只给当前角色换 API，可选择另一预设。"
+          helperText={t('auto_5b5d147a')}
           meta={{
             appId: 'character',
             appName: '神经链接',

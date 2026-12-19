@@ -25,6 +25,7 @@ import { savedMix } from '../../utils/bank/cafeDrinkMix';
 import { CafeDrinkGlass } from './CafeDrinkGlass';
 import { STRAWBERRY_CREAM_PRESET, buildCakePresetLayers } from './CakeGame';
 import { PatisseriePartImage } from './PatisseriePartImage';
+import { useLanguage } from '../../context/LanguageContext';
 
 const SWEET_BEAN_WHISPERS: Record<keyof typeof weatherNames, string[]> = {
     sunny_max: ['盘子晒暖啦。我趴了三秒，还给你。', '草莓尖尖给你，绿叶帽子归我。', '窗上那朵小花？我的爪印。'],
@@ -120,13 +121,14 @@ function GuestbookEntryCard({
     entry: BankGuestbookItem;
     onDelete: (id: string) => void;
 }) {
+  const { t } = useLanguage();
     const timeText = formatGuestbookTime(entry.timestamp);
     return (
         <article className="cafe-guestbook-item" data-char={entry.isChar ? 'true' : 'false'}>
             <div className="cafe-guestbook-meta">
                 <div>
                     <strong>{entry.authorName}</strong>
-                    {entry.isChar && <span className="cafe-genre-pill" style={{ marginLeft: 6 }}>✦ 熟客串门</span>}
+                    {entry.isChar && <span className="cafe-genre-pill" style={{ marginLeft: 6 }}>{t('auto_aca82e90')}</span>}
                     {timeText && <small style={{ marginLeft: 8, opacity: 0.7 }}>{timeText}</small>}
                 </div>
                 <button
@@ -134,9 +136,7 @@ function GuestbookEntryCard({
                     className="cafe-guestbook-delete"
                     aria-label={'删除' + entry.authorName + '的留言'}
                     onClick={() => onDelete(entry.id)}
-                >
-                    撕下
-                </button>
+                >{t('auto_ac9fbc16')}</button>
             </div>
             <p>{entry.content}</p>
         </article>
@@ -276,6 +276,7 @@ export default function CafeLoungeView({
     onDeleteIssue,
     serving,
 }: Props) {
+  const { t } = useLanguage();
     const studio = shop.patisserieStudio!;
     const [manifest, setManifest] = useState(getCachedPatisserieManifest);
     const [error, setError] = useState(false);
@@ -372,7 +373,7 @@ export default function CafeLoungeView({
         <main className="cafe-scroll">
             <div className="cafe-content">
                 {/* Sweet Patisserie Showcase Card: Arched Lace Canopy + Gingham Table + Cake > Drink > Tiny Bean */}
-                <section className="cafe-tray" aria-label="主厨甜品与特调茶席">
+                <section className="cafe-tray" aria-label={t('auto_bf5b3dd6')}>
                     <div className="cafe-lace-awning" aria-hidden="true" />
                     <RibbonBowSvg />
                     <header className="cafe-showcase-head">
@@ -422,7 +423,7 @@ export default function CafeLoungeView({
                                     )}
                                 </button>
                                 <figcaption className="cafe-candy-tag">
-                                    <span>☕ {cup?.name || '今日特调'}</span>
+                                    <span>☕ {cup?.name || t('auto_30f2e8d6')}</span>
                                 </figcaption>
                             </figure>
                         </div>
@@ -432,7 +433,7 @@ export default function CafeLoungeView({
                             <button
                                 type="button"
                                 className="cafe-bean-btn"
-                                aria-label="听听当班团子碎碎念"
+                                aria-label={t('auto_4196f1bf')}
                                 onClick={() => setWhisperIdx((n) => n + 1)}
                             >
                                 <span className="cafe-bean-heart" aria-hidden="true">♡</span>
@@ -443,13 +444,13 @@ export default function CafeLoungeView({
                                 )}
                             </button>
                             <figcaption className="cafe-bean-badge">
-                                {duty?.name || studio.companionName || '三花团'} · 值班中
+                                {duty?.name || studio.companionName || t('auto_ce134666')} · 值班中
                             </figcaption>
                         </figure>
                     </div>
 
-                    <button type="button" className="cafe-whisper-note" aria-label="听下一句团子留言" onClick={() => setWhisperIdx((n) => n + 1)}>
-                        <span className="cafe-whisper-tag">今日甜言</span>
+                    <button type="button" className="cafe-whisper-note" aria-label={t('auto_8f64fd02')} onClick={() => setWhisperIdx((n) => n + 1)}>
+                        <span className="cafe-whisper-tag">{t('auto_3d47c389')}</span>
                         <span className="cafe-whisper-line">{currentWhisper}</span>
                     </button>
                 </section>
@@ -461,13 +462,11 @@ export default function CafeLoungeView({
                             setError(false);
                             retry((a) => a + 1);
                         }}
-                    >
-                        重新读取料理素材
-                    </button>
+                    >{t('auto_ed7db467')}</button>
                 )}
 
                 <div className="cafe-order-board">
-                    <div className="cafe-seat-tabs" role="group" aria-label="今日客席">
+                    <div className="cafe-seat-tabs" role="group" aria-label={t('auto_5feefb4d')}>
                         {orders.map((o) => (
                             <button
                                 className="cafe-tag"
@@ -477,7 +476,7 @@ export default function CafeLoungeView({
                             >
                                 <span>{o.seatLabel}</span>
                                 <strong>{o.guestName}</strong>
-                                <small>{o.fulfilled ? '已出餐 ♡' : categoryNames[o.category]}</small>
+                                <small>{o.fulfilled ? t('auto_8669c284') : categoryNames[o.category]}</small>
                             </button>
                         ))}
                     </div>
@@ -499,10 +498,10 @@ export default function CafeLoungeView({
                                             <RefinedRosetteSeal
                                                 label={
                                                     order.grade === 'perfect'
-                                                        ? '特批'
+                                                        ? t('auto_6284de05')
                                                         : order.grade === 'good'
-                                                          ? '挑刺'
-                                                          : '破防'
+                                                          ? t('auto_82953a33')
+                                                          : t('auto_74145ec8')
                                                 }
                                             />
                                         )}
@@ -515,7 +514,7 @@ export default function CafeLoungeView({
                                         }
                                         data-grade={order.fulfilled ? order.grade : undefined}
                                     >
-                                        {order.fulfilled ? order.quote || '谢谢款待。' : order.requestLine}
+                                        {order.fulfilled ? order.quote || t('auto_0d9a337b') : order.requestLine}
                                     </p>
                                     {order.fulfilled ? (
                                         <small>
@@ -555,9 +554,7 @@ export default function CafeLoungeView({
                                                 <button
                                                     className="cafe-btn"
                                                     onClick={() => onCook(order.category, order)}
-                                                >
-                                                    去料理台现做
-                                                </button>
+                                                >{t('auto_1b9171f3')}</button>
                                                 {dish && (
                                                     <button
                                                         className="cafe-btn cafe-btn--stitch"
@@ -565,9 +562,7 @@ export default function CafeLoungeView({
                                                         onClick={() =>
                                                             manifest && onServe(order.id, dish, manifest)
                                                         }
-                                                    >
-                                                        ✦ 端上餐
-                                                    </button>
+                                                    >{t('auto_42bd63fe')}</button>
                                                 )}
                                             </div>
                                         </>
@@ -579,7 +574,7 @@ export default function CafeLoungeView({
 
                 {shift && issue && shiftView && (
                     <>
-                        <section className="cafe-news cafe-journal" aria-label="团子值班手记">
+                        <section className="cafe-news cafe-journal" aria-label={t('auto_ecc13da2')}>
                             <header className="cafe-journal-masthead">
                                 <div className="cafe-journal-datebox" aria-hidden="true">
                                     <span>{issue.dateStr.slice(5, 7)}月</span>
@@ -589,7 +584,7 @@ export default function CafeLoungeView({
                                     <span className="cafe-journal-kicker">
                                         MOCHI SHIFT DIARY · {MOOD_LABELS[shift.mood]}
                                     </span>
-                                    <strong>团子值班手记</strong>
+                                    <strong>{t('auto_ecc13da2')}</strong>
                                 </div>
                                 {onStar && (
                                     <button
@@ -598,7 +593,7 @@ export default function CafeLoungeView({
                                         aria-pressed={!!issue.starred}
                                         onClick={() => onStar(issue.id)}
                                     >
-                                        {issue.starred ? '★ 已珍藏' : '☆ 珍藏'}
+                                        {issue.starred ? t('auto_45365091') : t('auto_0260a02a')}
                                     </button>
                                 )}
                             </header>
@@ -612,8 +607,7 @@ export default function CafeLoungeView({
                                         <StaffPortrait staff={shiftView.actorB} />
                                     </span>
                                 </div>
-                                <p>
-                                    今日值班：<strong>{shiftView.actorA.name}</strong> ＆{' '}
+                                <p>{t('auto_d437e81d')}<strong>{shiftView.actorA.name}</strong> ＆{' '}
                                     <strong>{shiftView.actorB.name}</strong>
                                     <span className="cafe-byline-dot">·</span>
                                     <span>{pairRelLabel}</span>
@@ -633,7 +627,7 @@ export default function CafeLoungeView({
                                 </div>
 
                                 {shiftView.banter.length > 0 && (
-                                    <div className="cafe-script-stage" aria-label="当班团子现场台本">
+                                    <div className="cafe-script-stage" aria-label={t('auto_2a94aa7d')}>
                                         {shiftView.banter.map((b, idx) => (
                                             <div key={idx} className="cafe-script-row">
                                                 <span className="cafe-script-speaker">{b.speaker}</span>
@@ -647,10 +641,10 @@ export default function CafeLoungeView({
                                     <div
                                         className="cafe-shift-choices"
                                         role="group"
-                                        aria-label="店长拍板处理方案"
+                                        aria-label={t('auto_4f71fe33')}
                                     >
                                         <div className="cafe-shift-choices-head">
-                                            <strong>✦ 店长批示栏</strong>
+                                            <strong>{t('auto_f47ce3bc')}</strong>
                                             <small>选定收场领 +{shiftDecisionReward} 甜点币</small>
                                         </div>
                                         {shift.choices!.map((option, idx) => (
@@ -670,7 +664,7 @@ export default function CafeLoungeView({
                                     <>
                                         {shiftView.chosen && (
                                             <div className="cafe-verdict-banner">
-                                                <span>店长批示</span>
+                                                <span>{t('auto_f52ad2f5')}</span>
                                                 <strong>{shiftView.chosen.outcomeTag}</strong>
                                                 <small>{shiftView.chosen.label}</small>
                                             </div>
@@ -708,16 +702,14 @@ export default function CafeLoungeView({
                                                                 type="button"
                                                                 onClick={() => onStar(z.id)}
                                                             >
-                                                                {z.starred ? '★ 取消珍藏' : '☆ 珍藏'}
+                                                                {z.starred ? t('auto_037e16e6') : t('auto_0260a02a')}
                                                             </button>
                                                         )}
                                                         {onDeleteIssue && (
                                                             <button
                                                                 type="button"
                                                                 onClick={() => onDeleteIssue(z.id)}
-                                                            >
-                                                                移除
-                                                            </button>
+                                                            >{t('auto_2f752c00')}</button>
                                                         )}
                                                     </div>
                                                 </div>
@@ -731,14 +723,14 @@ export default function CafeLoungeView({
                         </section>
 
                         {/* Clean Dotted-Leader Café Prep & Ledger Slip */}
-                        <section className="cafe-ledger-slip" aria-label="昨日收支与备料核算">
+                        <section className="cafe-ledger-slip" aria-label={t('auto_2e7eae7a')}>
                             <button
                                 type="button"
                                 className="cafe-slip-bar"
                                 aria-expanded={prepOpen}
                                 onClick={() => setPrepOpen((v) => !v)}
                             >
-                                <span className="cafe-slip-title">昨日收支与备料单</span>
+                                <span className="cafe-slip-title">{t('auto_73399cd6')}</span>
                                 <span
                                     className={
                                         'cafe-slip-reward' +
@@ -746,11 +738,11 @@ export default function CafeLoungeView({
                                     }
                                 >
                                     {studio.rewardDate === issue.dateStr
-                                        ? '今日记账 +24 币已领'
-                                        : '记一笔领 +24 币'}
+                                        ? t('auto_f604918a')
+                                        : t('auto_094d5d21')}
                                 </span>
                                 <span className="cafe-slip-arrow" aria-hidden="true">
-                                    {prepOpen ? '收起 ▴' : '展开 ▾'}
+                                    {prepOpen ? t('auto_a020ccf2') : t('auto_b686bcaf')}
                                 </span>
                             </button>
 
@@ -759,65 +751,57 @@ export default function CafeLoungeView({
                                     {shift.closing.recorded ? (
                                         <dl className="cafe-slip-dl">
                                             <div>
-                                                <dt>昨日账面收入</dt>
+                                                <dt>{t('auto_8c34dc97')}</dt>
                                                 <dd>
                                                     {currencySymbol}
                                                     {shift.closing.income}
                                                 </dd>
                                             </div>
                                             <div>
-                                                <dt>昨日账面支出</dt>
+                                                <dt>{t('auto_29a7a87e')}</dt>
                                                 <dd>
                                                     {currencySymbol}
                                                     {shift.closing.expense}
                                                 </dd>
                                             </div>
                                             <div>
-                                                <dt>小店参考备料额</dt>
+                                                <dt>{t('auto_d1fda9b0')}</dt>
                                                 <dd>
                                                     {currencySymbol}
                                                     {shift.closing.reference}
                                                 </dd>
                                             </div>
                                             <div className="is-accent">
-                                                <dt>结余自动入心愿罐</dt>
+                                                <dt>{t('auto_d7229de0')}</dt>
                                                 <dd>
                                                     +{currencySymbol}
                                                     {shift.closing.surplus}
                                                 </dd>
                                             </div>
                                             <div>
-                                                <dt>今日排演剧目档位</dt>
+                                                <dt>{t('auto_a1539cd6')}</dt>
                                                 <dd>
                                                     {MOOD_LABELS[shift.mood]} · 结余 {prepSurplusPct}%
                                                 </dd>
                                             </div>
                                         </dl>
                                     ) : (
-                                        <p className="cafe-slip-empty">
-                                            昨日暂无收支流水，今日小店照常暖炉演日常篇 ♡
-                                        </p>
+                                        <p className="cafe-slip-empty">{t('auto_bfe7b7ef')}</p>
                                     )}
-                                    <p className="cafe-slip-note">
-                                        当日记收入或支出即领 24 币 · 备料参考额取近两周支出中位数 ×1.25 封顶，省下正差自动存入首个未完成心愿罐。
-                                    </p>
+                                    <p className="cafe-slip-note">{t('auto_36f94d31')}</p>
                                 </div>
                             )}
                         </section>
                     </>
                 )}
 
-                <section className="cafe-news" aria-label="门廊留言簿">
+                <section className="cafe-news" aria-label={t('auto_47e23a07')}>
                     <div className="cafe-guestbook-banner">
                         <div>
-                            <small className="cafe-kicker">
-                                💬 门廊留言簿 · 客人情报志
-                                {guestbook.length > 0 ? ` · 共 ${guestbook.length} 条` : ''}
+                            <small className="cafe-kicker">{t('auto_ce5806fc')}{guestbook.length > 0 ? t('auto_5e49be0e').split('{length}').join(String(guestbook.length)) : ''}
                             </small>
-                            <h2>门廊留言簿</h2>
-                            <p>
-                                随机熟人串门与路人食客的涂鸦墙——每次刷新翻开新一页，接着聊店里甜品、团子整活与上一页没吵完的嘴仗。
-                            </p>
+                            <h2>{t('auto_47e23a07')}</h2>
+                            <p>{t('auto_4247879e')}</p>
                         </div>
                         <button
                             type="button"
@@ -826,16 +810,14 @@ export default function CafeLoungeView({
                             onClick={() => void refreshGuestbook()}
                         >
                             {guestbookBusy
-                                ? '✦ AI 生成客评中…'
-                                : `✦ 刷新情报 · ${guestbookRefreshCost} 币`}
+                                ? t('auto_86647e41')
+                                : t('auto_07d87ee8').split('{guestbookRefreshCost}').join(String(guestbookRefreshCost))}
                         </button>
                     </div>
                     {characters.length === 0 ? (
-                        <small>创建至少一位角色后，即可刷新情报听取熟客随机串门与路人反应。</small>
+                        <small>{t('auto_8726724b')}</small>
                     ) : pagedGuestbook.length === 0 ? (
-                        <p style={{ opacity: 0.75 }}>
-                            风吹过门铃，留言簿还是空白页。点上方「✦ 刷新情报」看看今天哪位熟人随机来店里串门了。
-                        </p>
+                        <p style={{ opacity: 0.75 }}>{t('auto_c7cb7067')}</p>
                     ) : (
                         <>
                             <div className="cafe-guestbook-list">
@@ -848,14 +830,12 @@ export default function CafeLoungeView({
                                 ))}
                             </div>
                             {totalGbPages > 1 && (
-                                <nav className="cafe-guestbook-pager" aria-label="留言簿翻页">
+                                <nav className="cafe-guestbook-pager" aria-label={t('auto_8fc398a5')}>
                                     <button
                                         type="button"
                                         disabled={safeGbPage <= 0}
                                         onClick={() => setGbPage((p) => Math.max(0, p - 1))}
-                                    >
-                                        ‹ 上一页
-                                    </button>
+                                    >{t('auto_5bb9934b')}</button>
                                     <span>
                                         第 {safeGbPage + 1} / {totalGbPages} 页 · 共 {guestbook.length} 条
                                     </span>
@@ -865,9 +845,7 @@ export default function CafeLoungeView({
                                         onClick={() =>
                                             setGbPage((p) => Math.min(totalGbPages - 1, p + 1))
                                         }
-                                    >
-                                        下一页 ›
-                                    </button>
+                                    >{t('auto_d0ace162')}</button>
                                 </nav>
                             )}
                         </>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Check, Play, Pause } from '@phosphor-icons/react';
 import { chatSize, reactions } from '../../utils/desktopPet/stickerCatalog';
 import { petEvent } from '../../utils/desktopPet/actions';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Draw = Awaited<ReturnType<typeof import('../../utils/desktopPet/prepareReactions').prepareReactions>>;
 type Tile = (typeof reactions)[number];
@@ -28,6 +29,7 @@ export default function StickerGrid({
   play,
   onError,
 }: Props) {
+  const { t } = useLanguage();
   const root = useRef<HTMLDivElement>(null);
   const reported = useRef('');
   useEffect(() => {
@@ -130,7 +132,7 @@ export default function StickerGrid({
     };
   }, [scenes, draw, active, busy, onError]);
   return (
-    <div ref={root} className="sw-sheet" role="group" aria-label="点图预览，勾选制作">
+    <div ref={root} className="sw-sheet" role="group" aria-label={t('auto_fea48616')}>
       {scenes.map((scene, index) => {
         const selected = chosen.includes(scene.pose),
           playing = active === scene.pose;

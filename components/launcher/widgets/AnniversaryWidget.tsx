@@ -7,10 +7,12 @@ import { WidgetCard, WidgetPlaceholder } from '../WidgetCard';
 import { useWidgetAnniversary } from '../widgetData';
 import { appShortcutLaunch } from '../../../utils/appShortcutLaunch';
 import './AnniversaryWidget.css';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'anniversary';
 
 const AnniversaryWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, staticPreview, onSettings }) => {
+  const { t } = useLanguage();
     const { openApp, characters, userProfile } = useOS();
     const pick = useWidgetAnniversary(staticPreview, true, config.anniversaryId);
     const open = () => {
@@ -24,9 +26,9 @@ const AnniversaryWidget: React.FC<LauncherWidgetProps> = ({ size, config, editin
         const missingTarget = pick === null && !!config.anniversaryId;
         const prompt = missingTarget ? '纪念日已删除，点此重选' : '还没有纪念日，去添加';
         return (
-            <WidgetCard {...(config.style === 'classic' ? {} : paper)} kind={KIND} size={size} label={pick === null ? prompt : '纪念日'} editing={editing} onClick={missingTarget ? onSettings : open}
+            <WidgetCard {...(config.style === 'classic' ? {} : paper)} kind={KIND} size={size} label={pick === null ? prompt : t('auto_82a09eeb')} editing={editing} onClick={missingTarget ? onSettings : open}
                 className={(config.style === 'classic' ? 'anniversary-classic' : 'anniversary-paper') + ' flex flex-col justify-center gap-1'}>
-                <span className="sully-widget-title block text-[11px] font-semibold opacity-65">纪念日</span>
+                <span className="sully-widget-title block text-[11px] font-semibold opacity-65">{t('auto_82a09eeb')}</span>
                 {pick === null && <WidgetPlaceholder>{prompt}</WidgetPlaceholder>}
             </WidgetCard>
         );

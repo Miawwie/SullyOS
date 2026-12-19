@@ -11,6 +11,7 @@ import CanaryChannelControl from './CanaryChannelControl';
 import DatabaseDiagnosticDetails from '../DatabaseDiagnosticDetails';
 import StartupDiagnosticDetails from '../StartupDiagnosticDetails';
 import SystemErrorDiagnosticDetails from '../SystemErrorDiagnosticDetails';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * Settings 底部的版本信息脚注。
@@ -56,6 +57,7 @@ const InfoRow: React.FC<{ label: string; value: string }> = ({ label, value }) =
 let swVersionResultReported = false;
 
 const VersionInfo: React.FC = () => {
+  const { t } = useLanguage();
     const [swVersion, setSwVersion] = useState<string>('…');
     const [nativeBuild, setNativeBuild] = useState<string>('…');
     // available = 面板当前是否可用（非 prod 默认 true；prod 解锁后 true；强制关闭后 false）。
@@ -131,11 +133,11 @@ const VersionInfo: React.FC = () => {
                 {APP_VERSION.replace(' (', ' · ').replace(/\)$/, '')}
             </button>
             <dl className="grid w-full max-w-[17rem] grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-2.5 text-[10px] leading-relaxed">
-                <InfoRow label="平台" value={PLATFORM_LABEL} />
-                {IS_NATIVE && <InfoRow label="构建号" value={nativeBuild} />}
-                {!IS_IOS_PACKAGE && <InfoRow label="离线缓存" value={`sw ${swVersion}`} />}
-                <InfoRow label="代码" value={BUILD_LABEL} />
-                <InfoRow label="打包于" value={BUILD_TIME_LABEL} />
+                <InfoRow label={t('auto_e4b9d694')} value={PLATFORM_LABEL} />
+                {IS_NATIVE && <InfoRow label={t('auto_8c8fd746')} value={nativeBuild} />}
+                {!IS_IOS_PACKAGE && <InfoRow label={t('auto_fa2c7b7a')} value={`sw ${swVersion}`} />}
+                <InfoRow label={t('auto_33246dda')} value={BUILD_LABEL} />
+                <InfoRow label={t('auto_c14c4065')} value={BUILD_TIME_LABEL} />
             </dl>
             {hint && (
                 <div className="text-[9px] font-mono text-amber-500/80 tracking-normal normal-case">

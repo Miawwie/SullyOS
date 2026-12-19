@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useMemo, useState } from 'react';
 import type { CharacterGroup, CharacterProfile, UserProfile } from '../../../types';
 import { CharacterGroupFilterBar, filterCharactersByGroup, GROUP_FILTER_ALL } from '../../character/CharacterGroupFilter';
 import TokenImg from '../../os/TokenImg';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const PortraitCreator = lazy(async () => {
     const { CreatorIframe, sullyPresets } = await import('../../Like520Event');
@@ -37,6 +38,7 @@ function shelf(owners: FigureOwners): Person[] {
 export function ReceiptCastEditor({ owners, cast, step, setStep, onApply }: {
     owners: FigureOwners; cast: CastMember[]; step: CastStep; setStep: (step: CastStep) => void; onApply: (cast: CastMember[]) => void;
 }) {
+  const { t } = useLanguage();
     const people = useMemo(() => shelf(owners), [owners.userProfile, owners.characters]);
     const [ids, setIds] = useState(() => cast.map(p => p.id));
     const [choices, setChoices] = useState<Record<string, Look>>(() => Object.fromEntries(cast.map(p => [p.id, p.look])));
@@ -64,7 +66,7 @@ export function ReceiptCastEditor({ owners, cast, step, setStep, onApply }: {
     }
     if (step === 'creator') {
         const p = people.find(p => p.id === creatorId);
-        return p && <div className="receipt-creator"><Suspense fallback={<p role="status">正在打开捏人器…</p>}>
+        return p && <div className="receipt-creator"><Suspense fallback={<p role="status">{t('auto_20c7a98d')}</p>}>
             <PortraitCreator mode={p.isUser ? 'user' : 'char'} charName={p.name} savedState={chosen(p)?.state}
                 isSully={!p.isUser && p.name.toLowerCase().includes('sully')} title={'给'+p.name+'捏个合影形象'} subtitle="SULLYOS · GROUP PHOTO"
                 onConfirm={r => {
@@ -75,26 +77,26 @@ export function ReceiptCastEditor({ owners, cast, step, setStep, onApply }: {
     }
     return <><div className="feeding-dialog-scroll receipt-editor">
         {step === 'members' ? <>
-            <p>谁来拍这张合影？可以选 1–5 位，按点选顺序站好。</p>
-            <h3>我自己</h3>{memberButton(people[0])}
-            <h3>我的角色</h3>
+            <p>{t('auto_0baf8476')}</p>
+            <h3>{t('auto_ce95353f')}</h3>{memberButton(people[0])}
+            <h3>{t('auto_243d2318')}</h3>
             {characters.length > 1 && <CharacterGroupFilterBar className="receipt-group-filter" characters={characters} groups={groups} value={group} onChange={setGroup} />}
-            {characters.length > 5 && <input aria-label="搜索角色名" placeholder="搜索角色名" value={query} onChange={e => setQuery(e.target.value)} />}
+            {characters.length > 5 && <input aria-label={t('auto_527127d5')} placeholder={t('auto_527127d5')} value={query} onChange={e => setQuery(e.target.value)} />}
             {people.filter(p => visible.has(p.id)).map(memberButton)}
-            {!visible.size && <p>{characters.length ? '这里没有符合条件的角色。' : '当前用户空间还没有角色，也可以给自己拍张单人照。'}</p>}
+            {!visible.size && <p>{characters.length ? t('auto_7803a46a') : t('auto_fb30d715')}</p>}
         </> : <>
-            <p>{missing.length ? missing.map(p => p.name).join('、')+' 还没有合影形象，先捏一个就能入镜。' : '成员到齐了。挑好每个人的形象，就可以合影啦。'}</p>
+            <p>{missing.length ? missing.map(p => p.name).join('、')+' 还没有合影形象，先捏一个就能入镜。' : t('auto_d974991a')}</p>
             {selected.map(p => <section className="receipt-look" key={p.id}>
-                <h3>{p.name}<small>{p.isUser ? '我' : '角色'}</small></h3>
+                <h3>{p.name}<small>{p.isUser ? t('auto_34f201bc') : t('auto_6b26695e')}</small></h3>
                 <div className="receipt-look-options">
                     {[...p.looks, ...(custom[p.id] ? [custom[p.id]] : [])].map(l =>
                         <button key={l.label} aria-pressed={chosen(p)?.label === l.label} onClick={() => setChoices(prev => ({ ...prev,[p.id]:l }))}>
                             <TokenImg value={l.src} alt="" /><span>{l.label}</span></button>)}
-                    <button className="receipt-create" onClick={() => { setCreatorId(p.id); setStep('creator'); }}><b>＋</b>捏个形象</button>
+                    <button className="receipt-create" onClick={() => { setCreatorId(p.id); setStep('creator'); }}><b>＋</b>{t('auto_a543c9c5')}</button>
                 </div>
             </section>)}
         </>}
     </div><footer>{step === 'members'
         ? <button className="feeding-primary" disabled={!selected.length} onClick={() => setStep('looks')}>选好了，挑形象 · {selected.length}/5</button>
-        : <button className="feeding-primary" disabled={!!missing.length || !selected.length} onClick={() => onApply(selected.map(p => ({ id:p.id, name:p.name, look:chosen(p)! })))}>加入小票合影</button>}</footer></>;
+        : <button className="feeding-primary" disabled={!!missing.length || !selected.length} onClick={() => onApply(selected.map(p => ({ id:p.id, name:p.name, look:chosen(p)! })))}>{t('auto_6390008e')}</button>}</footer></>;
 }

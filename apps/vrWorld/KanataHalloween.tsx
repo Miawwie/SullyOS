@@ -12,6 +12,7 @@ import { FishArt } from './FishArt';
 import './sar-familiarity-dialog.css';
 import './kanata-halloween.css';
 import { trackHalloweenFeature } from '../../utils/octoberAnalytics';
+import { useLanguage } from '../../context/LanguageContext';
 
 const HalloweenContext = createContext({ state: freshHalloween(), active: false, error: '' });
 export const useKanataHalloween = () => useContext(HalloweenContext);
@@ -29,6 +30,7 @@ export function KanataHalloweenProvider({ children }: { children: React.ReactNod
 
 /** User artwork shares the creator's original 472px canvas; transforms apply to both layers. */
 export function HalloweenChibi({ actorId, img, name, className, style }: { actorId: string; img: string; name: string; className?: string; style?: React.CSSProperties }) {
+  const { t } = useLanguage();
     const { state, active } = useKanataHalloween();
     const [error, setError] = useState('');
     const assigned = Object.prototype.hasOwnProperty.call(state.costumes, actorId);
@@ -40,12 +42,13 @@ export function HalloweenChibi({ actorId, img, name, className, style }: { actor
     return <span className={`kanata-halloween-chibi ${className || ''}`} style={style}>
         <TokenImg value={img} alt={name} draggable={false} style={{ clipPath: costume && 'clip' in costume ? costume.clip : undefined }}/>
         {costume && <img className="kanata-halloween-costume" src={`${import.meta.env.BASE_URL}kanata-halloween/${costume.file}`} alt={costume.name} draggable={false}/>}
-        {error && <span role="alert" className="kanata-halloween-save-error">装扮未保存</span>}
+        {error && <span role="alert" className="kanata-halloween-save-error">{t('auto_9d3f52e1')}</span>}
     </span>;
 }
 export function HalloweenCandyArt({ id, size = 64 }: { id: string; size?: number }) {
+  const { t } = useLanguage();
     const candy = HALLOWEEN_CANDIES.find(c => c.id === id);
-    return <svg width={size} height={size} viewBox="0 0 80 80" role="img" aria-label={candy?.name || '糖果'}>
+    return <svg width={size} height={size} viewBox="0 0 80 80" role="img" aria-label={candy?.name || t('auto_94573a26')}>
         <g transform="rotate(-18 40 40)" stroke="#403842" strokeWidth="2.5" strokeLinejoin="round">
             <path d="m23 30-17-9 4 18-4 18 17-9m34-18 17-9-4 18 4 18-17-9" fill={candy?.color || '#ed9849'}/>
             <rect x="21" y="23" width="38" height="34" rx="13" fill={candy?.color || '#ed9849'}/>
@@ -63,6 +66,7 @@ export function HalloweenPumpkins() {
     </svg>)}</div>;
 }
 export function HalloweenActions({ actorId, name }: { actorId: string; name: string }) {
+  const { t } = useLanguage();
     const { state, active, error: readError } = useKanataHalloween();
     const [busy, setBusy] = useState(false), lock = useRef(false), [error, setError] = useState(''), [reward, setReward] = useState<string | null>(null);
     if (!active) return readError ? <p role="alert">{readError}</p> : null;
@@ -79,11 +83,11 @@ export function HalloweenActions({ actorId, name }: { actorId: string; name: str
         } catch (e) { setError((e as Error).message); }
         finally { lock.current = false; setBusy(false); }
     };
-    return <section className="kanata-halloween-actions" aria-label={`${name}的万圣节活动`}>
-        <div><button disabled={busy} onClick={() => void run('change')}>更换万圣节装扮</button>
-            {state.costumes[actorId] && <button disabled={busy} onClick={() => void run('remove')}>去除万圣节装扮</button>}</div>
-        {actorId !== 'user' && <button className="kanata-trick-or-treat" disabled={busy} onClick={() => void run('candy')}>不给糖就捣蛋！！</button>}
-        {reward && <div className="kanata-candy-reward" role="status"><HalloweenCandyArt id={reward}/><span>{name}递给你一颗<strong>{HALLOWEEN_CANDIES.find(c => c.id === reward)?.name}</strong><small>已收入收藏册 · 万圣节</small></span><button onClick={() => setReward(null)} aria-label="收好糖果">收好</button></div>}
+    return <section className="kanata-halloween-actions" aria-label={t('auto_cf980159').split('{name}').join(String(name))}>
+        <div><button disabled={busy} onClick={() => void run('change')}>{t('auto_4502be63')}</button>
+            {state.costumes[actorId] && <button disabled={busy} onClick={() => void run('remove')}>{t('auto_d09d8310')}</button>}</div>
+        {actorId !== 'user' && <button className="kanata-trick-or-treat" disabled={busy} onClick={() => void run('candy')}>{t('auto_3d44f097')}</button>}
+        {reward && <div className="kanata-candy-reward" role="status"><HalloweenCandyArt id={reward}/><span>{name}递给你一颗<strong>{HALLOWEEN_CANDIES.find(c => c.id === reward)?.name}</strong><small>{t('auto_106e4ddc')}</small></span><button onClick={() => setReward(null)} aria-label={t('auto_5f94d7d3')}>{t('auto_7aa3b798')}</button></div>}
         {error && <p role="alert">{error}</p>}
     </section>;
 }
@@ -102,6 +106,7 @@ export function halloweenScenes(npc: HalloweenNpc, name: string): Record<string,
     };
 }
 export function HalloweenDialogue({ npc, userName, onClose, replay = false }: { npc: HalloweenNpc; userName: string; onClose: () => void; replay?: boolean }) {
+  const { t } = useLanguage();
     const { active } = useKanataHalloween();
     const [node, setNode] = useState('start'), [line, setLine] = useState(0), [busy, setBusy] = useState(false), [error, setError] = useState(''), [reward, setReward] = useState<string | null>(null);
     const dialog = useRef<HTMLDialogElement>(null), lock = useRef(false);
@@ -139,11 +144,11 @@ export function HalloweenDialogue({ npc, userName, onClose, replay = false }: { 
         finally { setBusy(false); }
     };
     return createPortal(<dialog ref={dialog} className={`srf-dialog srf-${npc} kanata-halloween-dialog`} aria-label={`${npc === 'caian' ? '凯恩' : '艾文'}的万圣节对话`} onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
-        <SARDialogueBackdrop/><button className="kanata-halloween-close" onClick={onClose} disabled={busy} aria-label="关闭对话">×</button>
+        <SARDialogueBackdrop/><button className="kanata-halloween-close" onClick={onClose} disabled={busy} aria-label={t('auto_a5604cf6')}>×</button>
         <div className="srf-body"><div className="srf-stage"><SARDialogueCast speaker={npc}/></div><div className="srf-script">
             <SARDialogueMeta npc={npc} speaker={npc === 'caian' ? '凯恩' : '艾文'}/>
-            {reward ? <div className="kanata-dialogue-reward" role="status">{reward === 'halloween-dinosaur' ? <FishArt speciesId="halloween-dinosaur" size={112}/> : reward !== 'received' && <HalloweenCandyArt id={reward} size={80}/>}<p>{reward === 'halloween-dinosaur' ? '收到万圣小恐龙！' : reward === 'received' ? '这份心意已经收好啦。' : `收到${HALLOWEEN_CANDIES.find(c => c.id === reward)?.name}！`}</p><small>已收入收藏册{reward === 'halloween-dinosaur' ? '，也可以带去恐龙箱庭。' : ' · 万圣节'}</small><button onClick={onClose}>收好</button></div> : <>
-                <button autoFocus className="srf-bubble" onClick={() => void next()} disabled={busy || (last && !!scene.choices)} aria-label="继续对话"><span className="srf-line">{scene.lines[line]}</span><span className="srf-next">{busy ? '正在收好…' : last && scene.choices ? '选择回应' : '点击继续'}</span></button>
+            {reward ? <div className="kanata-dialogue-reward" role="status">{reward === 'halloween-dinosaur' ? <FishArt speciesId="halloween-dinosaur" size={112}/> : reward !== 'received' && <HalloweenCandyArt id={reward} size={80}/>}<p>{reward === 'halloween-dinosaur' ? t('auto_5bcef0b4') : reward === 'received' ? t('auto_477fb4e7') : `收到${HALLOWEEN_CANDIES.find(c => c.id === reward)?.name}！`}</p><small>已收入收藏册{reward === 'halloween-dinosaur' ? t('auto_62b78ec8') : t('auto_a3bca05c')}</small><button onClick={onClose}>{t('auto_7aa3b798')}</button></div> : <>
+                <button autoFocus className="srf-bubble" onClick={() => void next()} disabled={busy || (last && !!scene.choices)} aria-label={t('auto_88af8083')}><span className="srf-line">{scene.lines[line]}</span><span className="srf-next">{busy ? t('auto_c16ed287') : last && scene.choices ? t('auto_483ee733') : t('auto_49ed92fc')}</span></button>
                 {last && scene.choices && <div className="kanata-halloween-choices">{scene.choices.map(choice => <button key={choice.text} onClick={() => { setNode(choice.next); setLine(0); }}>{choice.text}</button>)}</div>}
             </>}{error && <p role="alert">{error}</p>}
         </div></div>

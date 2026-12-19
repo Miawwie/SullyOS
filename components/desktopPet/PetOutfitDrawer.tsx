@@ -5,6 +5,7 @@ import {useLocalBackHandler} from '../../hooks/useLocalBackHandler';
 import {loadPetRuntime, type QuickLookSummary} from '../../utils/desktopPet/runtime';
 import {lookSaveMessage,saveVectorPet} from '../../utils/desktopPet/saveLook';
 import OverflowRow from '../os/OverflowRow';
+import { useLanguage } from '../../context/LanguageContext';
 
 const STYLE_ORDER = ['甜美', '学院', '日常', '帅气', '幻想', '节日'];
 const COLLECTIONS = new Map([['新款', 'atelier'], ['男装', 'menswear']]);
@@ -19,6 +20,7 @@ export const PetOutfitDrawer: React.FC<{
     onApplied: (lookName: string, hasThumbnail: boolean) => void;
     onError: (msg: string) => void;
 }> = ({open, char, onClose, onApplied, onError}) => {
+  const { t } = useLanguage();
     const [catalog, setCatalog] = useState<{studio: QuickLookSummary[]; original: QuickLookSummary[]}>();
     const [style, setStyle] = useState<string>('全部');
     const [keepFace, setKeepFace] = useState(true);
@@ -165,12 +167,12 @@ export const PetOutfitDrawer: React.FC<{
                 if (e.target === e.currentTarget && !applying) onClose();
             }}
         >
-            <div role="dialog" aria-modal="true" aria-label={`为${char.name}挑选穿搭`} className="pet-sheet pet-fitting-room">
+            <div role="dialog" aria-modal="true" aria-label={t('auto_8ec66c68').split('{name}').join(String(char.name))} className="pet-sheet pet-fitting-room">
                 <header className="pet-sheet-head">
                     <div>
                         <h2>{char.name}的试衣间</h2>
                     </div>
-                    <button type="button" className="pet-icon-btn" disabled={!!applying} onClick={onClose} aria-label="关闭试衣橱窗">
+                    <button type="button" className="pet-icon-btn" disabled={!!applying} onClick={onClose} aria-label={t('auto_50124d0e')}>
                         <X size={18} weight="bold"/>
                     </button>
                 </header>
@@ -186,12 +188,12 @@ export const PetOutfitDrawer: React.FC<{
                             </button>
                         ))}
                         <button type="button" className="pet-shuffle" disabled={!!applying} onClick={() => void wear(undefined)}>
-                            <Sparkle size={14} weight="fill"/> {applying === '随机灵感穿搭' ? '搭配中…' : '随机抽一套'}
+                            <Sparkle size={14} weight="fill"/> {applying === '随机灵感穿搭' ? t('auto_ed47e3c5') : t('auto_805d2826')}
                         </button>
                     </div>
                     {base && (
                         <label className="pet-setting compact">
-                            <span>保留当前发型与五官</span>
+                            <span>{t('auto_bb53255d')}</span>
                             <input
                                 type="checkbox"
                                 className="pet-switch"
@@ -202,7 +204,7 @@ export const PetOutfitDrawer: React.FC<{
                     )}
                 </div>
 
-                <OverflowRow className="pet-chip-rail" wrapperClassName="shrink-0" role="tablist" aria-label="穿搭风格筛选">
+                <OverflowRow className="pet-chip-rail" wrapperClassName="shrink-0" role="tablist" aria-label={t('auto_2e2eade2')}>
                     {filters.map(tag => (
                         <button
                             type="button"
@@ -228,7 +230,7 @@ export const PetOutfitDrawer: React.FC<{
                             onClick={() => void wear(item.name)}
                         >
                             <img alt="" data-index={index} draggable={false}/>
-                            <strong>{applying === item.name ? '换装中…' : item.name}</strong>
+                            <strong>{applying === item.name ? t('auto_59c1fd34') : item.name}</strong>
                         </button>
                     ))}
                 </div>

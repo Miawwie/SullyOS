@@ -12,6 +12,7 @@ import {
   writeCanaryDotHidden,
 } from '../../utils/releaseChannel';
 import { joinCanary, leaveCanary, loadCanaryJoinContext, type LeaveStage } from '../../utils/releaseChannelSwitch';
+import { useLanguage } from '../../context/LanguageContext';
 
 /** canary 经典黄。 */
 const CANARY_YELLOW = '#FACC15';
@@ -84,6 +85,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
  * 在 canary 里一直显示；正式版上要先连点版本号解锁调试面板才出现。
  */
 const CanaryChannelControl: React.FC<{ unlocked: boolean }> = ({ unlocked }) => {
+  const { t } = useLanguage();
     const { requestConfirm, confirmDialog } = useConfirmDialog();
     const [busy, setBusy] = useState(false);
     const [glowing, setGlowing] = useState(false);
@@ -171,7 +173,7 @@ const CanaryChannelControl: React.FC<{ unlocked: boolean }> = ({ unlocked }) => 
 
     return (
         <div className="flex flex-col items-center gap-2 pt-1">
-            <div role="tablist" aria-label="版本通道" aria-busy={busy} className="relative grid grid-cols-2 w-60 h-10 p-1 rounded-full bg-slate-200/70 text-sm font-medium">
+            <div role="tablist" aria-label={t('auto_a8f7d156')} aria-busy={busy} className="relative grid grid-cols-2 w-60 h-10 p-1 rounded-full bg-slate-200/70 text-sm font-medium">
                 <span
                     aria-hidden
                     className="absolute top-1 bottom-1 left-1 rounded-full shadow-sm transition-all duration-300"
@@ -182,18 +184,16 @@ const CanaryChannelControl: React.FC<{ unlocked: boolean }> = ({ unlocked }) => 
                     }}
                 />
                 {tab('stable', leaveStage ? <>
-                    <span aria-hidden="true" className="inline-block h-4 w-4 shrink-0 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin" />
-                    切换中…
-                </> : '正式版')}
+                    <span aria-hidden="true" className="inline-block h-4 w-4 shrink-0 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin" />{t('auto_717bbfb3')}</> : '正式版')}
                 {tab('canary', <>
                     <CanaryBird size={18} mode={busy ? 'fly' : inCanary ? 'idle' : 'still'} />
-                    {busy && !inCanary ? '切换中…' : 'canary'}
+                    {busy && !inCanary ? t('auto_717bbfb3') : 'canary'}
                 </>)}
             </div>
             {inCanary && (
                 <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                    <span>右下角显示 canary 黄点</span>
-                    <Switch size="sm" aria-label="右下角显示 canary 黄点" checked={!dotHidden} onChange={next => {
+                    <span>{t('auto_08456815')}</span>
+                    <Switch size="sm" aria-label={t('auto_08456815')} checked={!dotHidden} onChange={next => {
                         writeCanaryDotHidden(!next);
                         setDotHidden(!next);
                     }} />
@@ -201,13 +201,13 @@ const CanaryChannelControl: React.FC<{ unlocked: boolean }> = ({ unlocked }) => 
             )}
             <div role="status" aria-live="polite" aria-atomic="true" className="max-w-xs text-center text-sm text-slate-700 dark:text-slate-200">
                 {leaveStage && <>
-                    {leaveStage === 'worker' ? '正在等主动消息 2.0 的 Worker 切回正式版…'
-                        : leaveStage === 'opening' ? '正在打开正式版…' : '正在准备切回正式版…'}
-                    {waiting && slow && <p>你可以继续等，也可以先回正式版，稍后再检查后台。</p>}
+                    {leaveStage === 'worker' ? t('auto_78d2d96d')
+                        : leaveStage === 'opening' ? t('auto_907d913b') : t('auto_3fb0dba1')}
+                    {waiting && slow && <p>{t('auto_3b0f677e')}</p>}
                 </>}
                 {note}
             </div>
-            {waiting && slow && <button type="button" className="min-h-12 rounded-lg px-4 text-sm font-medium underline" onClick={() => skipWait.current?.abort()}>先回正式版</button>}
+            {waiting && slow && <button type="button" className="min-h-12 rounded-lg px-4 text-sm font-medium underline" onClick={() => skipWait.current?.abort()}>{t('auto_8044b2aa')}</button>}
             {glowing && <CanaryJoinGlow />}
             {leaveStage && <CanaryLeaveFlight />}
             {confirmDialog}

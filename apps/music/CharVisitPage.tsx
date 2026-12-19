@@ -27,6 +27,7 @@ import { useLocalDateKey } from '../../hooks/useLocalDateKey';
 import { resolveCharTimeZone } from '../../utils/timezone';
 import { trackEvent } from '../../utils/analytics';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   charId: string;
@@ -60,9 +61,10 @@ const toPlaylistSong = (s: Song): CharPlaylistSong => ({
 });
 
 function MusicBio({ bio }: { bio?: string }) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
-  if (!bio) return <p className="text-[10px] mt-0.5" style={{ color: C.muted }}>还没写音乐简介</p>;
-  return <button type="button" aria-label={expanded ? '收起音乐简介' : '展开音乐简介'} aria-expanded={expanded}
+  if (!bio) return <p className="text-[10px] mt-0.5" style={{ color: C.muted }}>{t('auto_11d5fdb3')}</p>;
+  return <button type="button" aria-label={expanded ? t('auto_a37235e6') : t('auto_bba2c4c3')} aria-expanded={expanded}
     className="flex items-start gap-1 w-full py-1 text-left text-[11px]" style={{ color: C.muted }}
     onClick={() => { if (!expanded) trackEvent('展开角色音乐简介'); setExpanded(!expanded); }}>
     <span className={expanded ? 'min-w-0 whitespace-pre-wrap break-words' : 'min-w-0 truncate'}>{bio}</span>
@@ -71,6 +73,7 @@ function MusicBio({ bio }: { bio?: string }) {
 }
 
 const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
+  const { t } = useLanguage();
   const { characters, updateCharacter, userProfile, apiConfig, addToast } = useOS();
   const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
   const {
@@ -175,7 +178,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
     try {
       const newProfile = await CharMusicPersona.initialize(char, userProfile, apiConfig);
       updateCharacter(char.id, { musicProfile: newProfile });
-      addToast(`${char.name} 的音乐角落已开启`, 'success');
+      addToast(t('auto_1348b464').split('{name}').join(String(char.name)), 'success');
       trackEvent('生成角色的音乐人格');
     } catch (e: any) {
       addToast(`初始化失败：${e.message || '未知错误'}`, 'error');
@@ -198,7 +201,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
     try {
       const newProfile = await CharMusicPersona.initialize(char, userProfile, apiConfig);
       updateCharacter(char.id, { musicProfile: newProfile });
-      addToast(`${char.name} 的音乐人格已重新生成`, 'success');
+      addToast(t('auto_d674bfbd').split('{name}').join(String(char.name)), 'success');
       trackEvent('重新生成角色的音乐人格');
     } catch (e: any) {
       addToast(`重新生成失败：${e.message || '未知错误'}`, 'error');
@@ -227,7 +230,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
     updateCharacter(char.id, {
       musicProfile: { ...profile, playlists: nextPlaylists, updatedAt: Date.now() },
     });
-    addToast(`已移除 ${n} 首`, 'success');
+    addToast(t('auto_1c2d68e4').split('{n}').join(String(n)), 'success');
     trackEvent('删除角色歌单里选中的歌');
     exitSelectMode();
   };
@@ -275,7 +278,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
       // 去重 + 去空
       const uniqKeywords = Array.from(new Set(keywords.map(k => k.trim()).filter(Boolean)));
       if (uniqKeywords.length === 0) {
-        addToast('还没有足够的品味数据，先初始化一下吧', 'info');
+        addToast(t('auto_aca7074a'), 'info');
         return;
       }
 
@@ -303,7 +306,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
       }
 
       if (picked.length === 0) {
-        addToast('没搜到合适的歌', 'error');
+        addToast(t('auto_a949c10d'), 'error');
         return;
       }
       const updatedPl: CharPlaylist = {
@@ -318,10 +321,10 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
         updatedAt: Date.now(),
       };
       updateCharacter(char.id, { musicProfile: updatedProfile });
-      addToast(`已为《${pl.title}》填入 ${picked.length} 首歌`, 'success');
+      addToast(t('auto_60974c61').split('{title}').join(String(pl.title)).split('{length}').join(String(picked.length)), 'success');
       trackEvent('让角色按品味挑歌填满歌单');
     } catch (e: any) {
-      addToast(`填充失败：${e.message}`, 'error');
+      addToast(t('auto_696fe878').split('{message}').join(String(e.message)), 'error');
     } finally {
       setFillingPl(null);
     }
@@ -339,10 +342,8 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
   if (!char) {
     return (
       <div className="flex flex-col h-full relative" style={{ background: C.bg }}>
-        <MizuHeader title="拜访" onBack={onBack} />
-        <div className="flex-1 flex items-center justify-center text-sm" style={{ color: C.muted }}>
-          找不到这个角色。
-        </div>
+        <MizuHeader title={t('auto_e44ddb6f')} onBack={onBack} />
+        <div className="flex-1 flex items-center justify-center text-sm" style={{ color: C.muted }}>{t('auto_08824f68')}</div>
         {confirmDialog}
       </div>
     );
@@ -353,7 +354,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
       style={{ background: `linear-gradient(180deg, #ffffff 0%, ${C.bg} 50%, ${C.bgDeep} 100%)` }}>
       <BokehBg />
       <MizuHeader
-        title={`拜访 · ${char.name}`}
+        title={t('auto_2146defe').split('{name}').join(String(char.name))}
         onBack={onBack}
       />
 
@@ -407,9 +408,9 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
 
           {/* 统计行 */}
           <div className="grid grid-cols-3 gap-2 mt-3 text-center">
-            <StatCell label="歌单" value={profile?.playlists.length || 0} />
-            <StatCell label="喜欢" value={profile?.likedSongIds.length || 0} />
-            <StatCell label="最近听" value={profile?.recentPlays.length || 0} />
+            <StatCell label={t('auto_12debc4e')} value={profile?.playlists.length || 0} />
+            <StatCell label={t('auto_28aa475a')} value={profile?.likedSongIds.length || 0} />
+            <StatCell label={t('auto_0a8f9df8')} value={profile?.recentPlays.length || 0} />
           </div>
         </div>
 
@@ -419,16 +420,14 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
             <div className="text-xs mb-2" style={{ color: C.muted, fontFamily: `'Noto Serif', serif` }}>
               {char.name} 的音乐角落还是一片空白
             </div>
-            <div className="text-[10px] mb-3 italic" style={{ color: C.faint }}>
-              点开后会生成 ta 的曲风偏好、偏爱艺人和 3 个概念歌单（仅一次 LLM 调用）
-            </div>
+            <div className="text-[10px] mb-3 italic" style={{ color: C.faint }}>{t('auto_f707dba2')}</div>
             <button
               onClick={doInitialize}
               disabled={initializing}
               className="w-full py-2.5 rounded-xl text-xs text-white tracking-wider transition-all disabled:opacity-60"
               style={{ background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, boxShadow: `0 3px 18px ${C.glow}30` }}
             >
-              {initializing ? '敲门中…' : '敲敲门 · 生成音乐人格'}
+              {initializing ? t('auto_2cf38310') : t('auto_18b1434a')}
             </button>
           </div>
         )}
@@ -439,7 +438,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
             style={{ boxShadow: `0 4px 20px ${C.glow}15` }}>
             <div className="flex items-center gap-2 mb-2">
               <Sparkle size={8} color={C.sakura} delay={0} />
-              <span className="text-[10px] tracking-[0.25em] uppercase" style={{ color: C.muted }}>此刻在听</span>
+              <span className="text-[10px] tracking-[0.25em] uppercase" style={{ color: C.muted }}>{t('auto_62d235b3')}</span>
             </div>
             <div className="flex items-center gap-3">
               {profile.currentListening.albumPic ? (
@@ -470,7 +469,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
         {/* 偏爱艺人 */}
         {initialized && (profile?.signatureArtists?.length || 0) > 0 && (
           <div className="mx-4 mt-4">
-            <SectionTitle>钟爱的人</SectionTitle>
+            <SectionTitle>{t('auto_0817c59f')}</SectionTitle>
             <div className="flex items-center gap-2 overflow-x-auto pb-2 shizuku-scrollbar">
               {profile!.signatureArtists.map((a, i) => (
                 <div key={i} className="shrink-0 text-center">
@@ -515,7 +514,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                           {pl.description || '—'}
                         </div>
                         <div className="text-[9px] mt-0.5" style={{ color: C.faint }}>
-                          {pl.songs.length > 0 ? `${pl.songs.length} 首` : '（空歌单）'}
+                          {pl.songs.length > 0 ? t('auto_7013a196').split('{length}').join(String(pl.songs.length)) : t('auto_54638d75')}
                           {pl.mood && ` · ${pl.mood}`}
                         </div>
                       </div>
@@ -535,7 +534,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                               style={{ color: C.primary, border: `1px solid ${C.primary}30` }}
                             >
                               <MagnifyingGlass size={10} weight="bold" className="inline mr-1" />
-                              {isFilling ? '正在挑…' : '让 ta 挑几首'}
+                              {isFilling ? t('auto_a1df4168') : t('auto_075fc5d0')}
                             </button>
                           </div>
                         ) : (
@@ -548,9 +547,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                                     onClick={exitSelectMode}
                                     className="text-[11px] px-1 py-0.5"
                                     style={{ color: C.muted }}
-                                  >
-                                    取消
-                                  </button>
+                                  >{t('cancel')}</button>
                                   <span className="text-[10px]" style={{ color: C.faint }}>
                                     已选 {selectedSongIds.size} 首
                                   </span>
@@ -560,9 +557,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                                     className="text-[11px] px-1 py-0.5 flex items-center gap-1 disabled:opacity-40"
                                     style={{ color: C.vip }}
                                   >
-                                    <Trash size={12} weight="bold" />
-                                    删除
-                                  </button>
+                                    <Trash size={12} weight="bold" />{t('auto_3755f56f')}</button>
                                 </>
                               ) : (
                                 <>
@@ -571,9 +566,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                                     onClick={() => enterSelectMode(pl.id)}
                                     className="text-[11px] px-1 py-0.5"
                                     style={{ color: C.primary }}
-                                  >
-                                    选择
-                                  </button>
+                                  >{t('auto_70b20820')}</button>
                                 </>
                               )}
                             </div>
@@ -631,7 +624,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
         {/* 最近在听 */}
         {initialized && (profile?.recentPlays?.length || 0) > 0 && (
           <div className="mx-4 mt-4">
-            <SectionTitle>最近常听</SectionTitle>
+            <SectionTitle>{t('auto_0c2c1053')}</SectionTitle>
             <div className="space-y-1">
               {profile!.recentPlays.slice(0, 10).map((r, i) => (
                 <div key={`${r.song.id}-${r.at}-${i}`} className="flex items-center gap-2 p-2 rounded-lg">
@@ -663,12 +656,11 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
         {/* 评论 */}
         {initialized && (profile?.reviews?.length || 0) > 0 && (
           <div className="mx-4 mt-4">
-            <SectionTitle>写过的话</SectionTitle>
+            <SectionTitle>{t('auto_10c89555')}</SectionTitle>
             <div className="space-y-2">
               {profile!.reviews!.slice(0, 10).map(rv => (
                 <div key={rv.id} className="rounded-xl shizuku-glass p-3">
-                  <div className="text-[10px] mb-1" style={{ color: C.muted }}>
-                    对 <span className="font-medium" style={{ color: C.primary }}>{rv.targetTitle}</span>
+                  <div className="text-[10px] mb-1" style={{ color: C.muted }}>{t('auto_02b83ec7')}{' '}<span className="font-medium" style={{ color: C.primary }}>{rv.targetTitle}</span>
                   </div>
                   <div className="text-xs leading-relaxed" style={{ color: C.text, fontFamily: `'Noto Serif', serif` }}>
                     {rv.content}
@@ -709,9 +701,9 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                   background: `${C.sakura}14`,
                   border: `1px solid ${C.sakura}35`,
                 }}
-                title="清空后重新生成。"
+                title={t('auto_4fc87dad')}
               >
-                {initializing ? '重新敲门中…' : '重新生成音乐人格'}
+                {initializing ? t('auto_e8d5bbd5') : t('auto_497dcad1')}
               </button>
             </div>
           </div>
