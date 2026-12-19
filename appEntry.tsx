@@ -1,4 +1,5 @@
 import React from 'react';
+import { LanguageProvider } from './context/LanguageContext';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import DatabaseGuard from './components/DatabaseGuard';
@@ -92,11 +93,13 @@ if (!rootElement) {
 document.documentElement.dataset.releaseChannel = RELEASE_CHANNEL;
 const root = ReactDOM.createRoot(rootElement);
 root.render(
-  <React.StrictMode>
+  <LanguageProvider>
+    <React.StrictMode>
     {databaseReady
       ? <LegalConsentGate needed={legalConsentNeeded}><DatabaseGuard readiness={databaseReady}><App /></DatabaseGuard></LegalConsentGate>
       : <LegalDocumentPage doc={legalDocFromUrl!} />}
-  </React.StrictMode>
+      </React.StrictMode>
+  </LanguageProvider>
 );
 // canary 挂载稳住了就清掉启动计数，否则正式版会以为它打不开而自动退回（docs/canary-channel.md）。
 watchCanaryBootHealth(rootElement);
