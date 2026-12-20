@@ -14,6 +14,7 @@ import {
   type CloudOwnerConflict,
 } from '../utils/amsgOwnerReconcile';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 /** 启动后稍等再查，别跟开机那一波请求抢。 */
 const STARTUP_CHECK_DELAY_MS = 3000;
@@ -154,7 +155,7 @@ export default function AmsgOwnerConflictNotice() {
       <ConfirmDialog
         isOpen={!!confirmDelete}
         title={`删除本机的「${confirmDelete?.name ?? ''}」？`}
-        message="会删除这台设备上 ta 的聊天记录、记忆和设置，删除后无法恢复。"
+        message={tx('会删除这台设备上 ta 的聊天记录、记忆和设置，删除后无法恢复。')}
         confirmText={t('auto_3755f56f')}
         variant="danger"
         onConfirm={() => { if (confirmDelete) void deleteLocal(confirmDelete); }}

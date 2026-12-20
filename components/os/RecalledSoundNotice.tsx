@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ConfirmDialog from './ConfirmDialog';
 import { acknowledgeRecalledSoundNotice, hasRecalledSoundNotice, RECALLED_SOUND_EVENT } from '../../utils/recalledNotificationSound';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function RecalledSoundNotice() {
   const { t } = useLanguage();
@@ -14,6 +15,6 @@ export default function RecalledSoundNotice() {
     }, []);
     const close = () => { acknowledgeRecalledSoundNotice(); setOpen(false); };
     return <ConfirmDialog isOpen={open} title={t('auto_9b9ffa59')} confirmText={t('auto_cb63c62e')} cancelText={t('auto_6c14bd7f')}
-        message="这段提示音曾被误打包分享，现已停用。本次不会播放该音频；聊天使用时会恢复默认静音。其他装扮不受影响，你可以重新选择喜欢的提示音。"
+        message={tx('这段提示音曾被误打包分享，现已停用。本次不会播放该音频；聊天使用时会恢复默认静音。其他装扮不受影响，你可以重新选择喜欢的提示音。')}
         onConfirm={close} onCancel={close} />;
 }

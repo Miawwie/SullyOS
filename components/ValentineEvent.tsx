@@ -38,6 +38,7 @@ import { createQixiChatMessagePair } from '../utils/qixiChatCard';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { swallowLiftClick } from './novel/useSegmentMenuGesture';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 // ============================================================
 // 情人节立绘 Sprite 映射 (占位 emoji，等图片整理好后替换为图床URL)
@@ -603,9 +604,9 @@ export const ValentineSession: React.FC<ValentineSessionProps> = ({ charId, onCl
         if (!selectedCharId) return;
         if (phase !== 'error' && (char?.specialMomentRecords?.[VALENTINE_RECORD_KEY] || dialogueLines.length > 0)) {
             const ok = await requestConfirm({
-                title: '重新生成情人节特别心声？',
-                message: '将重新调用 AI 生成一段新的情人节对话，并覆盖已保存的情人节记录。',
-                confirmText: '确认重新生成',
+                title: tx('重新生成情人节特别心声？'),
+                message: tx('将重新调用 AI 生成一段新的情人节对话，并覆盖已保存的情人节记录。'),
+                confirmText: tx('确认重新生成'),
                 variant: 'warning',
             });
             if (!ok) return;
@@ -740,9 +741,7 @@ export const ValentineSession: React.FC<ValentineSessionProps> = ({ charId, onCl
                         <div className="absolute inset-0 w-20 h-20 rounded-full border-2 border-transparent border-t-pink-400 animate-spin" />
                     </div>
                     <div className="text-center">
-                        <p className="text-pink-300 text-sm font-light tracking-widest animate-pulse">
-                            {char?.name} 正在准备要对你说的话...
-                        </p>
+                        <p className="text-pink-300 text-sm font-light tracking-widest animate-pulse">{tx('{name} 正在准备要对你说的话...', { name: char?.name })}</p>
                         <p className="text-pink-500/30 text-[10px] mt-2 tracking-wider">VALENTINE'S DAY 2026</p>
                     </div>
                 </div>
@@ -1287,7 +1286,7 @@ export const SpecialMomentsApp: React.FC = () => {
         const seq = ++deleteAskSeq.current;
         setTarget(cId);
         const name = characters.find(c => c.id === cId)?.name || '';
-        const ok = await requestConfirm({ title, message: `将删除「${name}」的${what}此操作不可撤销。`, confirmText: '删除', variant: 'danger' });
+        const ok = await requestConfirm({ title, message: tx('将删除「{name}」的{what}此操作不可撤销。', { name, what }), confirmText: '删除', variant: 'danger' });
         if (ok) await onDelete(cId);
         else if (seq === deleteAskSeq.current) setTarget(null);
     };
@@ -1489,10 +1488,10 @@ export const SpecialMomentsApp: React.FC = () => {
                 <SpecialEventCard
                     theme={THEME_QIXI}
                     icon="✦"
-                    eyebrow="七 月 初 七"
+                    eyebrow={tx('七 月 初 七')}
                     title={t('auto_461b71ed')}
-                    subtitleActive="2026 七夕 — 掉进上下文夹层，寻找也正在寻找你的 TA"
-                    subtitlePast="2026 七夕 — 重温那场星月梦境"
+                    subtitleActive={tx('2026 七夕 — 掉进上下文夹层，寻找也正在寻找你的 TA')}
+                    subtitlePast={tx('2026 七夕 — 重温那场星月梦境')}
                     isPast={false}
                     characters={characters}
                     recordKey={QIXI_DEMO_RECORD_KEY}
@@ -1507,8 +1506,8 @@ export const SpecialMomentsApp: React.FC = () => {
                         icon="🌸"
                         eyebrow="5 · 2 · 0"
                         title={t('auto_d38e43bf')}
-                        subtitleActive="2026.5.20 — 和 TA 一起度过一个小小的下午"
-                        subtitlePast="2026.5.20 — 重温那个小小的下午"
+                        subtitleActive={tx('2026.5.20 — 和 TA 一起度过一个小小的下午')}
+                        subtitlePast={tx('2026.5.20 — 重温那个小小的下午')}
                         isPast={visibility.like520.past}
                         characters={characters}
                         recordKey={LIKE520_RECORD_KEY}
@@ -1524,8 +1523,8 @@ export const SpecialMomentsApp: React.FC = () => {
                         theme={THEME_WHITEDAY}
                         icon="🍫"
                         title={t('auto_19d579e2')}
-                        subtitleActive="2026 White Day — 和 TA 一起 DIY 一块专属巧克力"
-                        subtitlePast="2026.3.14 — 重温你们的专属巧克力"
+                        subtitleActive={tx('2026 White Day — 和 TA 一起 DIY 一块专属巧克力')}
+                        subtitlePast={tx('2026.3.14 — 重温你们的专属巧克力')}
                         isPast={visibility.whiteday.past}
                         characters={characters}
                         recordKey={WHITEDAY_RECORD_KEY}
@@ -1541,8 +1540,8 @@ export const SpecialMomentsApp: React.FC = () => {
                         theme={THEME_VALENTINE}
                         icon="💝"
                         title={t('auto_2b346dbd')}
-                        subtitleActive="2026 Valentine's Day — 听听 TA 想对你说什么"
-                        subtitlePast="2026.2.14 — 重温那天 TA 说的话"
+                        subtitleActive={tx('2026 Valentine\'s Day — 听听 TA 想对你说什么')}
+                        subtitlePast={tx('2026.2.14 — 重温那天 TA 说的话')}
                         isPast={visibility.valentine.past}
                         characters={characters}
                         recordKey={VALENTINE_RECORD_KEY}
@@ -1582,7 +1581,7 @@ export const QixiReplayChoiceModal: React.FC<{
             <div className="qixi-replay-modal__content">
                 <div className="qixi-replay-modal__eyebrow">QIXI · MEMORY FOUND</div>
                 <h3>{t('auto_b1001b30')}<br />{t('auto_5397ab3e')}</h3>
-                <p>{charName} 的上一次星线还在。你想沿原来的内容重看，还是重新召回记忆生成新的一次？</p>
+                <p>{tx('{charName} 的上一次星线还在。你想沿原来的内容重看，还是重新召回记忆生成新的一次？', { charName })}</p>
                 <div className="qixi-replay-modal__choices">
                     <button type="button" data-qixi-entry-choice="replay" onClick={onReplay}>
                         <span><b>{t('auto_45fe44cc')}</b><small>{t('auto_6dd92b5d')}</small></span><i>→</i>

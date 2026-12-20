@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ConfirmDialog from '../components/os/ConfirmDialog';
+import { tx } from '../context/LanguageContext';
 
 export interface ConfirmRequestOptions {
     title: string;
@@ -55,7 +56,7 @@ export function useConfirmDialog(options?: { portal?: boolean; zIndex?: number }
             isOpen={!!pending}
             title={pending?.title ?? ''}
             message={pending?.message ?? ''}
-            confirmText={pending?.confirmText ?? '确认'}
+            confirmText={pending?.confirmText ?? tx('确认')}
             cancelText={pending?.cancelText ?? '取消'}
             variant={pending?.variant ?? 'danger'}
             confirmDelaySeconds={pending?.confirmDelaySeconds}

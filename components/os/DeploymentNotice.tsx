@@ -3,6 +3,7 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import type { DeploymentSource } from '../../utils/deploymentSource';
 import './deployment-notice.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function DeploymentNotice({ source, onAccept }: {
   source: Exclude<DeploymentSource, 'official'>;
@@ -53,7 +54,7 @@ export default function DeploymentNotice({ source, onAccept }: {
         : t('auto_aba49e02')}</p>
       <p>{t('auto_f3b47bd1')}</p>
       <p className="deployment-notice-risk">{t('auto_d9b24eaa')}<strong className="text-red-700">{t('auto_66db133f')}</strong>{t('auto_6fc87a38')}<strong className="text-red-700">{t('auto_306a0ba8')}</strong>{t('auto_c2277dba')}</p>
-      <p>糯米机官方不为使用{source === 'unknown' ? t('auto_2ea30779') : t('auto_a3a723d0')}产生的任何问题负责。</p>
+      <p>{tx('糯米机官方不为使用')}{source === 'unknown' ? t('auto_2ea30779') : t('auto_a3a723d0')}{tx('产生的任何问题负责。')}</p>
     </div>
     <footer><button type="button" disabled={remaining > 0} onClick={confirm}>
       {remaining > 0 ? t('auto_05a0563d').split('{remaining}').join(String(remaining)) : t('auto_f526c899')}

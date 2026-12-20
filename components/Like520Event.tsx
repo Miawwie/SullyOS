@@ -31,6 +31,7 @@ import {
     Like520TucaoKey,
 } from '../utils/like520/prompts';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 // ============================================================
 // 日期判定 / 持久化 key
@@ -108,9 +109,9 @@ export interface ChibiResult {
 }
 
 const TUCAO_OPTIONS: { key: Like520TucaoKey; label: string }[] = [
-    { key: 'becamesmall', label: '你怎么变小了！' },
-    { key: 'cute', label: '你今天好可爱！' },
-    { key: 'yangcheng_meta', label: '这什么天杀的养成游戏' },
+    { key: 'becamesmall', label: tx('你怎么变小了！') },
+    { key: 'cute', label: tx('你今天好可爱！') },
+    { key: 'yangcheng_meta', label: tx('这什么天杀的养成游戏') },
 ];
 
 // ============================================================
@@ -271,9 +272,9 @@ export const CreatorIframe: React.FC<CreatorIframeProps> = ({ mode, charName, pr
                 const resolvedName = (typeof name === 'string' && name.trim()) ? name.trim() : target?.name;
                 const partName = resolvedName ? `「${resolvedName}」` : '这个自定义部件';
                 void requestConfirmRef.current({
-                    title: '删除自定义部件？',
-                    message: `确定从素材库永久删除${partName}吗？删除后捏人器里将无法再选用。`,
-                    confirmText: '确认删除',
+                    title: tx('删除自定义部件？'),
+                    message: tx('确定从素材库永久删除{partName}吗？删除后捏人器里将无法再选用。', { partName }),
+                    confirmText: tx('确认删除'),
                     variant: 'danger',
                 }).then(ok => {
                     if (!ok) return;
@@ -1530,9 +1531,9 @@ type Y520Stage =
 
 const SELF_REVEAL_HINT_LINES = ['（你下意识低头看了看自己——）'];
 const SELF_REVEAL_OPTIONS: { key: string; label: string }[] = [
-    { key: 'eh', label: '「诶？」' },
+    { key: 'eh', label: tx('「诶？」') },
     { key: 'silence', label: '「……」' },
-    { key: 'look', label: '（你仔细看了看）' },
+    { key: 'look', label: tx('（你仔细看了看）') },
 ];
 
 interface Y520SceneProps {
@@ -1800,10 +1801,10 @@ const Y520Scene: React.FC<Y520SceneProps> = ({ callA, charName, charAvatar, char
                 </div>
                 <div className="l520-stats">
                     {([
-                        { k: 'mood', label: '悦', cls: 'mood' },
-                        { k: 'love', label: '情', cls: 'love' },
-                        { k: 'food', label: '膳', cls: 'food' },
-                        { k: 'energy', label: '神', cls: 'energy' },
+                        { k: 'mood', label: tx('悦'), cls: 'mood' },
+                        { k: 'love', label: tx('情'), cls: 'love' },
+                        { k: 'food', label: tx('膳'), cls: 'food' },
+                        { k: 'energy', label: tx('神'), cls: 'energy' },
                     ] as const).map(s => (
                         <div key={s.k} className="l520-stat">
                             <span className="l520-stat-label">{s.label}</span>
@@ -3260,9 +3261,9 @@ export const Like520Session: React.FC<SessionProps> = ({ charId, onClose }) => {
         const pickMode = async (mode: SessionMode) => {
             if (mode === 'fresh') {
                 const ok = await requestConfirm({
-                    title: '重新开始 520 特别活动？',
-                    message: '将清掉当前角色已保存的 520 记录，重新捏人并生成一段新的下午记忆。',
-                    confirmText: '确认重来',
+                    title: tx('重新开始 520 特别活动？'),
+                    message: tx('将清掉当前角色已保存的 520 记录，重新捏人并生成一段新的下午记忆。'),
+                    confirmText: tx('确认重来'),
                     variant: 'danger',
                 });
                 if (!ok) return;

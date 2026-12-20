@@ -12,6 +12,7 @@ import { useChatViewportAnchor } from '../utils/useChatViewportAnchor';
 import { HelpAttachmentView, HelpStickerPicker } from './SullyHelpAttachments';
 import './SullyHelpDesk.css';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const categories = { app: '具体 App', system: '跨 App 系统', community: '社区规则' } as const;
 type Panel = 'catalog' | 'history' | null;
@@ -241,15 +242,15 @@ export function SullyHelpDesk({ knowledge }: { knowledge: ReturnType<typeof buil
             <h2>{panel === 'catalog' ? t('auto_77012bd4') : t('auto_b0490aef')}</h2>
             {panel === 'catalog' ? <>
                 <label className="s11-search"><MagnifyingGlass /><input aria-label={t('auto_7849115e')} value={filter} onChange={e => setFilter(e.target.value)} placeholder={t('auto_a5bab939')} /></label>
-                {filter.trim() ? <p>全部目录中找到 {catalogMatches.length} 个主题</p> : <div className="s11-tabs" role="group" aria-label={t('auto_aaab5fc5')}>{(Object.keys(categories) as (keyof typeof categories)[]).map(k =>
+                {filter.trim() ? <p>{tx('全部目录中找到 {length} 个主题', { length: catalogMatches.length })}</p> : <div className="s11-tabs" role="group" aria-label={t('auto_aaab5fc5')}>{(Object.keys(categories) as (keyof typeof categories)[]).map(k =>
                     <button key={k} aria-pressed={category === k} onClick={() => { setCategory(k); setFilter(''); }}>{categories[k]}</button>)}</div>}
                 <button className="s11-row" onClick={() => choose(automaticScope)}><Compass /><span>{t('auto_68aed66a')}</span><CaretRight /></button>
                 {catalogMatches.map(page => <button className="s11-catalog-row" key={page.title} onClick={() => choose({ category: page.category, topic: page.title })}>
-                    <span><strong>{helpTopicLabel(page.title)}</strong><small>{page.areas.map(a => a.label).join(' · ')}</small></span><em>{page.areas.length} 区</em><CaretRight />
+                    <span><strong>{helpTopicLabel(page.title)}</strong><small>{page.areas.map(a => a.label).join(' · ')}</small></span><em>{tx('{length} 区', { length: page.areas.length })}</em><CaretRight />
                 </button>)}
                 {!catalogMatches.length && <p>{t('auto_3a387371')}</p>}
             </> : <>
-                <p>20 分钟没有互动或开启新咨询后归档。点开记录可以续聊，11 号只读这段咨询最近 {HELP_HISTORY_LIMIT} 条。</p>
+                <p>{tx('20 分钟没有互动或开启新咨询后归档。点开记录可以续聊，11 号只读这段咨询最近 {HELP_HISTORY_LIMIT} 条。', { HELP_HISTORY_LIMIT })}</p>
                 {historyThreads.map(row => <button key={row.id} className="s11-catalog-row" onClick={() => {
                     activate({ id: recordConsultation(row), lastActive: Date.now() }); setDraft(''); setAttachment(undefined); choose(row.scope, row.characterId);
                 }}>

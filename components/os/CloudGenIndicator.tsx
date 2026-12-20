@@ -6,6 +6,7 @@ import { isCloudGenHintOff, openCloudGenSheet, subscribeCloudGenSheet } from '..
 import { loadCloudGenLander } from '../../utils/cloudGen/landers';
 import { trackCloudGenHint } from '../../utils/cloudGen/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** 人格模拟、梦境写好后的「… · 进入」用各自原来的胶囊（PersonaSimIndicator / DreamSimIndicator），这里只管日程的。 */
 const OWN_READY_PILL_PURPOSES: ReadonlySet<CloudGenPurpose> = new Set<CloudGenPurpose>(['persona-sim', 'dream']);
@@ -30,7 +31,7 @@ export const pickCloudGenPill = (
     const landed = records
         .filter((r) => r.status === 'landed' && !OWN_READY_PILL_PURPOSES.has(r.purpose) && !hintOff(r.purpose))
         .sort((a, b) => (b.settledAt ?? 0) - (a.settledAt ?? 0))[0];
-    if (landed) return { kind: 'landed', label: `${CLOUD_GEN_PURPOSE_META[landed.purpose].label}好了 · 进入`, record: landed };
+    if (landed) return { kind: 'landed', label: tx('{label}好了 · 进入', { label: CLOUD_GEN_PURPOSE_META[landed.purpose].label }), record: landed };
     // 上传那几秒里切走照样会断，所以没有 acceptedAt 的不提示「可以切出去」。
     const running = records.filter((r) => r.status === 'running' && r.acceptedAt && !hintOff(r.purpose));
     if (running.length === 0) return null;

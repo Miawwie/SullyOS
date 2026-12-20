@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { querySwVersion } from '../utils/swVersion';
 import { BUILD_LABEL } from '../utils/buildInfo';
+import { tx, useLanguage } from '../context/LanguageContext';
 
 /**
  * 构建版本指示器：右下角阶梯式堆三行
@@ -22,6 +23,7 @@ import { BUILD_LABEL } from '../utils/buildInfo';
  * 但构建 / SW 版本仍通过 Settings 底部的 VersionInfo 低调展示，方便用户报障。
  */
 const BuildBadge: React.FC = () => {
+  useLanguage();
     if (!__BUILD_BADGE_VISIBLE__) return null;
 
     const buildLabel = BUILD_LABEL;
@@ -41,7 +43,7 @@ const BuildBadge: React.FC = () => {
     const lines: Array<{ text: string; cls: string }> = [
         { text: `sw@${swVersion}`, cls: 'text-[9px] tracking-wider' },
         { text: buildLabel, cls: 'text-[9px] tracking-wider' },
-        { text: '开发中内容，不代表最终效果', cls: 'text-[8px] tracking-normal text-white/35' },
+        { text: tx('开发中内容，不代表最终效果'), cls: 'text-[8px] tracking-normal text-white/35' },
     ];
     const lastIdx = lines.length - 1;
 

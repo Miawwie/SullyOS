@@ -2,6 +2,7 @@ import React from 'react';
 import type { MemoryNode } from '../utils/memoryPalace/types';
 import { MemoryTimeText } from './MemoryTimeText';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 export function MemoryContentEditor({ node, value, onChange, enabled, className }: {
     node: MemoryNode; value: string; onChange: (value: string) => void; enabled: boolean; className?: string;
@@ -22,7 +23,7 @@ export function MemoryContentEditor({ node, value, onChange, enabled, className 
                 <div aria-label={t('auto_3a019c19')} aria-live="polite" style={{ whiteSpace: 'pre-wrap', color: '#374151' }}>
                     <MemoryTimeText enabled node={{ ...node, content: value }} />
                 </div>
-                <div style={{ color: '#6b7280', marginTop: 6, fontSize: 11 }}>固定参照日：{node.relativeTimeAnchor.dateKey}（原消息日期）</div>
+                <div style={{ color: '#6b7280', marginTop: 6, fontSize: 11 }}>{tx('固定参照日：{dateKey}（原消息日期）', { dateKey: node.relativeTimeAnchor.dateKey })}</div>
             </div>}
         </div>}
     </>;

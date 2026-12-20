@@ -47,7 +47,7 @@ const LanguageSettings: React.FC = () => {
             <button
               key={item.id}
               type="button"
-              onClick={() => setLanguage(item.id)}
+              onClick={() => { setLanguage(item.id); window.setTimeout(() => window.location.reload(), 150); }}
               aria-pressed={selected}
               className={`w-full flex items-center justify-between p-4 rounded-2xl border transition-all ${
                 selected

@@ -810,5 +810,373 @@
   "auto_0d1bb050": {
     "id": "Pengingat interaksi baru BiliBili",
     "en": "Bilibili New Interaction Reminder"
+  },
+  "auto_f3429b19": {
+    "id": "Ini akan menghapus riwayat obrolan, memori, dan pengaturan ta di perangkat ini. Tidak dapat dipulihkan setelah dihapus.",
+    "en": "This will delete ta's chat history, memories, and settings on this device. It cannot be recovered once deleted."
+  },
+  "auto_c4cf4079": {
+    "id": "—— Karakter, riwayat obrolan, memori, dan pengaturan semuanya hanya ada di",
+    "en": "—— Characters, chat history, memories, and settings exist only in"
+  },
+  "auto_3283f78a": {
+    "id": ", kami tidak dapat melihat atau membantu Anda memulihkannya.",
+    "en": ", we cannot see them or help you recover them."
+  },
+  "auto_6bd1eacf": {
+    "id": "Saat ini diingatkan setiap {interval} hari sekali, frekuensi dapat disesuaikan di 「Pengaturan → Cadangkan & Pulihkan」",
+    "en": "Currently reminding every {interval} days, frequency can be adjusted in 「Settings → Backup & Restore」"
+  },
+  "auto_ac83ebee": {
+    "id": "Konten dalam pengembangan, tidak mewakili hasil akhir",
+    "en": "Content under development, does not represent the final result"
+  },
+  "auto_6adaafb7": {
+    "id": "Kenapa kamu jadi kecil!",
+    "en": "Why did you get so small!"
+  },
+  "auto_f0c28f1a": {
+    "id": "Kamu sangat imut hari ini!",
+    "en": "You are so cute today!"
+  },
+  "auto_7641bf14": {
+    "id": "Game simulasi penbesaran apa sialan ini",
+    "en": "What kind of bloody raising game is this"
+  },
+  "auto_4a5e67bb": {
+    "id": "Hapus komponen kustom?",
+    "en": "Delete custom part?"
+  },
+  "auto_2f9a9783": {
+    "id": "Yakin ingin menghapus permanen {partName} dari pustaka materi? Komponen tidak akan dapat dipilih lagi di pembuat karakter setelah dihapus.",
+    "en": "Are you sure you want to permanently delete {partName} from the material library? It will no longer be selectable in the character creator once deleted."
+  },
+  "auto_caa4e74d": {
+    "id": "「Eh?」",
+    "en": "「Eh?」"
+  },
+  "auto_9c3d8e71": {
+    "id": "(Kamu mengamatinya dengan cermat)",
+    "en": "(You took a closer look)"
+  },
+  "auto_b7b700c7": {
+    "id": "Suka",
+    "en": "Joy"
+  },
+  "auto_1b09cd3d": {
+    "id": "Cinta",
+    "en": "Affection"
+  },
+  "auto_dc8cb829": {
+    "id": "Makan",
+    "en": "Diet"
+  },
+  "auto_87a94db4": {
+    "id": "Jiwa",
+    "en": "Soul"
+  },
+  "auto_2eb85d52": {
+    "id": "Mulai ulang Acara Spesial 520?",
+    "en": "Restart the 520 Special Event?"
+  },
+  "auto_3563a5ad": {
+    "id": "Ini akan menghapus catatan 520 yang disimpan karakter saat ini, membuat ulang karakter, dan menghasilkan memori sore yang baru.",
+    "en": "This will clear the currently saved 520 records of the character, recreate the character, and generate a new afternoon memory."
+  },
+  "auto_7c31e432": {
+    "id": "Konfirmasi Mulai Ulang",
+    "en": "Confirm Restart"
+  },
+  "auto_af02c40f": {
+    "id": "Tanggal Referensi Tetap: {dateKey} (Tanggal pesan asli)",
+    "en": "Fixed Reference Date: {dateKey} (Original message date)"
+  },
+  "auto_abff48c1": {
+    "id": "Fase Interupsi: {phaseLabel}",
+    "en": "Interruption Phase: {phaseLabel}"
+  },
+  "auto_b06b0bbd": {
+    "id": "Bagian Saat Ini: {current}",
+    "en": "Current Section: {current}"
+  },
+  "auto_21a3a185": {
+    "id": "Progres Entri:",
+    "en": "Entry Progress:"
+  },
+  "auto_38f9ea1e": {
+    "id": "Progres Materi:",
+    "en": "Material Progress:"
+  },
+  "auto_8e2ef9d2": {
+    "id": "File Saat Ini: {currentFile}",
+    "en": "Current File: {currentFile}"
+  },
+  "auto_a453509c": {
+    "id": "Waktu Mulai: {startedAt}",
+    "en": "Start Time: {startedAt}"
+  },
+  "auto_b4e06216": {
+    "id": "Progres Terakhir: {updatedAt}",
+    "en": "Last Progress: {updatedAt}"
+  },
+  "auto_81ce4e85": {
+    "id": "File Cadangan: {source}",
+    "en": "Backup File: {source}"
+  },
+  "auto_76898f62": {
+    "id": "Dalam Panggilan · {charName}",
+    "en": "In Call · {charName}"
+  },
+  "auto_9fbe4770": {
+    "id": "Bertemu · {charName}",
+    "en": "Meeting · {charName}"
+  },
+  "auto_0c8f0540": {
+    "id": "Memverifikasi memori jarak jauh menggunakan koneksi yang ada ({checked}/{total}). Tidak perlu masuk ke Supabase, Anda dapat terus mengobrol; proses akan dilanjutkan saat dibuka kembali.",
+    "en": "Verifying remote memories using existing connection ({checked}/{total}). No need to log in to Supabase, you can continue chatting; it will continue processing next time you open it."
+  },
+  "auto_dad3af04": {
+    "id": "{message}. Memori lokal dapat terus digunakan, dan batch yang telah dikonfirmasi akan disimpan.",
+    "en": "{message}. Local memory can continue to be used, and confirmed batches will be retained."
+  },
+  "auto_4bb07e85": {
+    "id": "Ditemukan {length} topik di semua direktori",
+    "en": "Found {length} topics in all directories"
+  },
+  "auto_9ad6d06d": {
+    "id": "Distrik {length}",
+    "en": "{length} District"
+  },
+  "auto_1acda2c2": {
+    "id": "Diarsipkan setelah 20 menit tidak ada interaksi atau konsultasi baru dimulai. Klik catatan untuk melanjutkan obrolan, No. 11 hanya membaca {HELP_HISTORY_LIMIT} entri terbaru dari konsultasi ini.",
+    "en": "Archived after 20 minutes of no interaction or new consultation started. Click the record to continue chatting, No. 11 only reads the latest {HELP_HISTORY_LIMIT} entries of this consultation."
+  },
+  "auto_2cc72624": {
+    "id": "Buat ulang ungkapan hati khusus Hari Kasih Sayang?",
+    "en": "Regenerate Valentine's Day special thoughts?"
+  },
+  "auto_38a7d1e1": {
+    "id": "Ini akan memanggil ulang AI untuk menghasilkan dialog Hari Kasih Sayang yang baru dan menimpa catatan Hari Kasih Sayang yang telah disimpan.",
+    "en": "This will re-invoke AI to generate a new Valentine's Day dialogue and overwrite the saved Valentine's Day record."
+  },
+  "auto_a1a0977a": {
+    "id": "{name} sedang menyiapkan apa yang ingin dia katakan kepadamu...",
+    "en": "{name} is preparing what to say to you..."
+  },
+  "auto_c8ad1c17": {
+    "id": "Akan menghapus {what} dari 「{name}」. Tindakan ini tidak dapat dibatalkan.",
+    "en": "This will delete the {what} of 「{name}」. This action cannot be undone."
+  },
+  "auto_385ec39c": {
+    "id": "QIXI FESTIVAL",
+    "en": "QIXI FESTIVAL"
+  },
+  "auto_b3baf15b": {
+    "id": "Qixi 2026 — Jatuh ke dalam lapisan konteks, mencari TA yang juga sedang mencarimu",
+    "en": "2026 Qixi Festival — Fall into the context layer and find TA who is also looking for you"
+  },
+  "auto_515ef715": {
+    "id": "Qixi 2026 — Kenang kembali mimpi bintang dan bulan itu",
+    "en": "2026 Qixi Festival — Relive that starry moonlit dream"
+  },
+  "auto_0bafe7c8": {
+    "id": "20.05.2026 — Habiskan sore yang santai bersama TA",
+    "en": "May 20, 2026 — Spend a little afternoon with TA"
+  },
+  "auto_ea0b69fa": {
+    "id": "20.05.2026 — Kenang kembali sore yang santai itu",
+    "en": "May 20, 2026 — Relive that little afternoon"
+  },
+  "auto_955f4ee1": {
+    "id": "White Day 2026 — DIY cokelat spesial bersama TA",
+    "en": "2026 White Day — DIY a special chocolate with TA"
+  },
+  "auto_83c17b29": {
+    "id": "14.03.2026 — Kenang kembali cokelat spesial kalian",
+    "en": "March 14, 2026 — Relive your exclusive chocolate"
+  },
+  "auto_07ac3dcb": {
+    "id": "Hari Valentine 2026 — Dengarkan apa yang ingin dikatakan TA kepadamu",
+    "en": "2026 Valentine's Day — Listen to what TA wants to tell you"
+  },
+  "auto_b0f81864": {
+    "id": "14.02.2026 — Kenang kembali apa yang dikatakan TA hari itu",
+    "en": "February 14, 2026 — Relive what TA said that day"
+  },
+  "auto_17e7d3fd": {
+    "id": "Garis bintang sebelumnya dari {charName} masih ada. Ingin melihat ulang konten aslinya, atau memanggil kembali memori untuk menghasilkan yang baru?",
+    "en": "{charName}'s previous starline is still here. Do you want to review the original content, or recall memories to generate a new one?"
+  },
+  "auto_51141ca9": {
+    "id": "Sepertinya ada hal yang ingin disampaikan?",
+    "en": "Looks like something is up?"
+  },
+  "auto_82ce313c": {
+    "id": "Ulangi kuis dan ganti satu set pertanyaan?",
+    "en": "Retake the quiz and change to a new set of questions?"
+  },
+  "auto_7e617d0a": {
+    "id": "Ini akan menghapus kuis saat ini, penilaian, dan riwayat kartu pos White Day yang disimpan, lalu membuat pertanyaan baru.",
+    "en": "This will clear the current quiz, evaluation, and saved White Day postcard records, and generate new questions."
+  },
+  "auto_b6fa721c": {
+    "id": "Konfirmasi Ulangi Kuis",
+    "en": "Confirm Retake"
+  },
+  "auto_59ec3c45": {
+    "id": "Jawab benar {QUIZ_PASS_SCORE}/{QUIZ_TOTAL} soal untuk membuka DIY cokelat · Bisa dicoba lagi jika kurang",
+    "en": "Answer {QUIZ_PASS_SCORE}/{QUIZ_TOTAL} questions correctly to unlock chocolate DIY · You can retry if insufficient"
+  },
+  "auto_7653a254": {
+    "id": "Soal {p} / {length}",
+    "en": "Question {p} / {length}"
+  },
+  "auto_1b0958d2": {
+    "id": "Menjawab benar {score} soal",
+    "en": "Answered {score} questions correctly"
+  },
+  "auto_f2e4703f": {
+    "id": "Sedikit lagi! Coba pikirkan baik-baik, jawab benar {QUIZ_PASS_SCORE} soal untuk mendekorasi cokelat～",
+    "en": "Almost there! Think carefully, answer {QUIZ_PASS_SCORE} questions correctly to decorate the chocolate～"
+  },
+  "auto_5fc6926a": {
+    "id": "Dengarkan penilaian {name} terhadap cokelat ini 👀",
+    "en": "Listen to {name}'s review of this chocolate 👀"
+  },
+  "auto_8ca91ed3": {
+    "id": "Tinjauan Kuis · {savedScore}/{length} Soal",
+    "en": "Quiz Review · {savedScore}/{length} Questions"
+  },
+  "auto_40c2c83e": {
+    "id": "Penilaian Akhir {name}",
+    "en": "{name}'s Final Review"
+  },
+  "auto_bfbe6519": {
+    "id": "Dekor ulang gambar?",
+    "en": "Redecorate the image?"
+  },
+  "auto_1109f2b3": {
+    "id": "Akan menghapus hasil gambar kartu pos yang disimpan dan kembali ke antarmuka dekorasi, riwayat kuis dan penilaian akan tetap disimpan.",
+    "en": "This will clear the saved postcard image and return to the decoration interface. Quiz and review records will be kept."
+  },
+  "auto_07aea92f": {
+    "id": "Konfirmasi Ulang",
+    "en": "Confirm Redo"
+  },
+  "auto_bd46bb5f": {
+    "id": "{label} Selesai · Masuk",
+    "en": "{label} Ready · Enter"
+  },
+  "auto_da08ffc8": {
+    "id": "Pihak resmi Nuomi Machine tidak bertanggung jawab",
+    "en": "Nuomi Machine official is not responsible"
+  },
+  "auto_d7934edc": {
+    "id": "atas segala masalah yang timbul dari penggunaan.",
+    "en": "for any issues arising from the use."
+  },
+  "auto_a823cc3f": {
+    "id": "Pilih hingga tiga partner di「Formasi」, lalu buka「Lepas Pet Desktop」. Pindah aplikasi pun, TA akan tetap menemanimu.",
+    "en": "Select up to three partners in 「Lineup」, then open 「Release Desktop Pet」. Switch apps, and TA will follow you."
+  },
+  "auto_4c6cc334": {
+    "id": "Pergi ke「Studio Karakter」untuk kustomisasi wajah, ganti gaya rambut, dan pakaikan baju buatanmu pada partner. Lalu buat animasi GIF di「Bengkel Ekspresi」.",
+    "en": "Go to 「Character Studio」 to customize faces, change hairstyles, and dress partners in clothes you draw. Then make GIFs in the 「Expression Workshop」."
+  },
+  "auto_9eb96391": {
+    "id": "Kirim partner berlibur ke kepulauan di「Perjalanan」. Saat mereka kembali, jangan lupa buka kartu pos yang dikirim TA dari tempat jauh.",
+    "en": "Send partners to island trips in 「Journey」. When they return, remember to open the postcards TA sent from afar."
+  },
+  "auto_7b225272": {
+    "id": "Main di Chat Grup",
+    "en": "Play in Group Chat"
+  },
+  "auto_47bb7819": {
+    "id": "Desktop sekarang bisa ditata dengan bebas",
+    "en": "Desktop can now be freely arranged"
+  },
+  "auto_753d4604": {
+    "id": "Catatan Perjalanan & Kehidupan",
+    "en": "Companion and Life Records"
+  },
+  "auto_76f90991": {
+    "id": "TA sekarang bisa mengelola Nuomi Machine-mu",
+    "en": "TA can now manage your Nuomi Machine"
+  },
+  "auto_73e5d4a6": {
+    "id": "Dan hal lainnya",
+    "en": "And these as well"
+  },
+  "auto_25fc2654": {
+    "id": "19 November · Pembaruan Kecil",
+    "en": "November 19 · Minor Update"
+  },
+  "auto_bbfa962e": {
+    "id": "Bingkai putih bawaan baru「Halo Perak」",
+    "en": "New built-in white frame 「Silver Halo」"
+  },
+  "auto_d9a24269": {
+    "id": "Ketuk avatar untuk melihat isi hati karakter",
+    "en": "Tap the avatar to see the character's inner thoughts"
+  },
+  "auto_1428ccdd": {
+    "id": "SULLYOS · PEMBARUAN TERBARU",
+    "en": "SULLYOS · RECENT UPDATES"
+  },
+  "auto_d0904f61": {
+    "id": "Ke Pengaturan Pesan Proaktif",
+    "en": "Go to Proactive Message Settings"
+  },
+  "auto_1c1ce66d": {
+    "id": "Lihat Daftar Terima Kasih",
+    "en": "View Acknowledgments"
+  },
+  "auto_b4029fd9": {
+    "id": "Beri dukungan",
+    "en": "Tip"
+  },
+  "auto_5a784dc0": {
+    "id": "Nada dering ini pernah dibagikan karena salah kemas, dan sekarang telah dinonaktifkan. Audio ini tidak akan diputar kali ini; saat mengobrol, audio akan kembali ke senyap default. Kostum lainnya tidak terpengaruh, Anda dapat memilih kembali nada dering favorit Anda.",
+    "en": "This prompt tone was mistakenly packaged and shared, and is now deactivated. It will not play this time; default mute will be restored during chat. Other outfits are unaffected, and you can reselect your preferred prompt tone."
+  },
+  "auto_4d2a157d": {
+    "id": "Gunung Salju · Cerah",
+    "en": "Snow Mountain · Sunny"
+  },
+  "auto_9ca73868": {
+    "id": "Pemandangan Jalan · Neon",
+    "en": "Street View · Neon"
+  },
+  "auto_7a4df9df": {
+    "id": "Sudah digunakan selama 2 jam terus-menerus, istirahatlah sebentar.",
+    "en": "You've been using it for 2 hours straight, take a break."
+  },
+  "auto_7b044dcb": {
+    "id": "Garis tipis sudut terpotong · Kontrol belah ketupat · Render beban rendah",
+    "en": "Cut-corner thin lines · Diamond control · Low-burden rendering"
+  },
+  "auto_567d0ef8": {
+    "id": "Rumah kaca terang · Penanda sisi · Punggung buku empat kolom",
+    "en": "Light greenhouse · Side bookmark · Four-column spine"
+  },
+  "auto_daf60a31": {
+    "id": "Halaman malam ungu hitam · Tab telinga kucing · Pusat jejak cakar",
+    "en": "Black-purple night court · Cat-ear tab · Paw-print hub"
+  },
+  "auto_1bbc8157": {
+    "id": "Judul bentang penuh · Kisi sudut siku-siku · Tanda edit",
+    "en": "Full-width title · Right-angle grid · Edit mark"
+  },
+  "auto_6e8a20ab": {
+    "id": "Merah muda krem & biru · Stempel garis segel · Kartu penanda permata",
+    "en": "Cream pink & blue · Seal line stamp · Gem card tag"
+  },
+  "auto_7c742feb": {
+    "id": "Bingkai bulat transparan · Aksen koral · Label ringan",
+    "en": "Clear round frame · Coral accent · Lightweight tag"
+  },
+  "auto_30b1005e": {
+    "id": "Desktop asli dengan karakter di tengah dan fitur melingkar",
+    "en": "Original desktop with centered character and surrounding features"
   }
 }

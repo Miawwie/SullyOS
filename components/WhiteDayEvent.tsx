@@ -26,6 +26,7 @@ import { pickDialogueApi } from '../utils/characterApi';
 import { dataUrlToBlob, isImageValue, putImageBlob, resolveRefToDataUrl } from '../utils/blobRef';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 // ============================================================
 // 美术资产配置（用户填入实际 PNG URL 后生效）
@@ -198,7 +199,7 @@ const WhiteDayPopup: React.FC<WhiteDayPopupProps> = ({ onView, onDismiss, onChec
                 {/* Header */}
                 <div className="pt-8 pb-4 px-6 text-center relative">
                     <div className="text-4xl mb-3 animate-bounce">🍫</div>
-                    <h2 className="text-lg font-extrabold text-slate-800">{sullyName || 'Sully'}好像有事找你？</h2>
+                    <h2 className="text-lg font-extrabold text-slate-800">{sullyName || 'Sully'}{tx('好像有事找你？')}</h2>
                     <p className="text-[11px] text-amber-400 mt-1.5 font-medium">2026 White Day Special</p>
                     <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">{t('auto_6520024d')}</p>
                 </div>
@@ -495,9 +496,9 @@ export const WhiteDaySession: React.FC<WhiteDaySessionProps> = ({ charId, onClos
 
     const confirmRestartQuiz = async () => {
         const ok = await requestConfirm({
-            title: '重新答题并换一套题目？',
-            message: '将清除当前的答题、评价与已保存的白色情人节明信片记录，并重新出题。',
-            confirmText: '确认重答',
+            title: tx('重新答题并换一套题目？'),
+            message: tx('将清除当前的答题、评价与已保存的白色情人节明信片记录，并重新出题。'),
+            confirmText: tx('确认重答'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -1482,9 +1483,7 @@ ${answerSummary}
                         </div>
                     )}
 
-                    <p className="text-xs text-amber-400 text-center mb-5">
-                        答对 {QUIZ_PASS_SCORE}/{QUIZ_TOTAL} 题解锁巧克力 DIY · 不够可以重试
-                    </p>
+                    <p className="text-xs text-amber-400 text-center mb-5">{tx('答对 {QUIZ_PASS_SCORE}/{QUIZ_TOTAL} 题解锁巧克力 DIY · 不够可以重试', { QUIZ_PASS_SCORE, QUIZ_TOTAL })}</p>
 
                     {quizData?.questions.map((q, qi) => (
                         <div key={qi} className="mb-6">
@@ -1547,9 +1546,9 @@ ${answerSummary}
                 sprite={currentSprite}
                 text={displayedText}
                 isAnimating={isAnimating}
-                subInfo={!isResultLine ? `第 ${reviewLineIndex + 1} / ${reviewData.reviews.length} 题` : undefined}
+                subInfo={!isResultLine ? tx('第 {p} / {length} 题', { p: reviewLineIndex + 1, length: reviewData.reviews.length }) : undefined}
                 onClick={handleReviewClick}
-                hintText="点击继续"
+                hintText={tx('点击继续')}
                 progressBar={{ value: progress, total: reviewData.reviews.length }}
                 questionText={questionText}
                 spriteScale={localSpriteScale}
@@ -1574,10 +1573,8 @@ ${answerSummary}
         return (
             <div className="fixed inset-0 z-[9997] bg-gradient-to-b from-amber-50 to-white flex flex-col items-center justify-center p-6 animate-fade-in">
                 <div className="text-5xl mb-4">😮‍💨</div>
-                <h2 className="text-xl font-bold text-amber-800 mb-2">答对了 {score} 题</h2>
-                <p className="text-sm text-amber-600 text-center mb-8">
-                    还差一点！再好好想想，答对 {QUIZ_PASS_SCORE} 题就能装饰巧克力了～
-                </p>
+                <h2 className="text-xl font-bold text-amber-800 mb-2">{tx('答对了 {score} 题', { score })}</h2>
+                <p className="text-sm text-amber-600 text-center mb-8">{tx('还差一点！再好好想想，答对 {QUIZ_PASS_SCORE} 题就能装饰巧克力了～', { QUIZ_PASS_SCORE })}</p>
                 <div className="flex flex-col gap-3 w-full max-w-xs">
                     <button
                         onClick={() => {
@@ -1772,9 +1769,7 @@ ${answerSummary}
                     <button
                         onClick={generateComment}
                         className="w-full py-2.5 rounded-2xl border border-rose-200 text-rose-500 text-xs bg-white active:bg-rose-50"
-                    >
-                        听听 {char?.name} 怎么评价这块巧克力 👀
-                    </button>
+                    >{tx('听听 {name} 怎么评价这块巧克力 👀', { name: char?.name })}</button>
                 </div>
             </div>
         );
@@ -1814,7 +1809,7 @@ ${answerSummary}
                         setPhase('export');
                     }
                 }}
-                hintText="点击继续"
+                hintText={tx('点击继续')}
             />
         );
     }
@@ -1984,7 +1979,7 @@ ${answerSummary}
                     {/* 测验题目和答案回顾 */}
                     {savedQuizData && savedReviewData && (
                         <div className="w-full max-w-[320px] mx-auto flex flex-col gap-3">
-                            <p className="text-xs font-bold text-amber-700 mb-1">答题回顾 · {savedScore}/{savedQuizData.questions.length} 题</p>
+                            <p className="text-xs font-bold text-amber-700 mb-1">{tx('答题回顾 · {savedScore}/{length} 题', { savedScore, length: savedQuizData.questions.length })}</p>
                             {savedQuizData.questions.map((q, i) => {
                                 const review = savedReviewData.reviews[i];
                                 const userIdx = savedAnswers[i] ?? -1;
@@ -2018,7 +2013,7 @@ ${answerSummary}
                             })}
                             {savedReviewData.finalDialogue && (
                                 <div className="bg-amber-50 rounded-2xl border border-amber-200 p-4">
-                                    <p className="text-[11px] text-amber-500 font-bold mb-1">{char?.name} 的最终评价</p>
+                                    <p className="text-[11px] text-amber-500 font-bold mb-1">{tx('{name} 的最终评价', { name: char?.name })}</p>
                                     <p className="text-sm text-amber-800 leading-relaxed">{savedReviewData.finalDialogue}</p>
                                 </div>
                             )}
@@ -2030,9 +2025,9 @@ ${answerSummary}
                         <button
                             onClick={async () => {
                                 const ok = await requestConfirm({
-                                    title: '重新装饰图片？',
-                                    message: '将清除已保存的明信片成品图并回到装饰界面，答题与评价记录会保留。',
-                                    confirmText: '确认重做',
+                                    title: tx('重新装饰图片？'),
+                                    message: tx('将清除已保存的明信片成品图并回到装饰界面，答题与评价记录会保留。'),
+                                    confirmText: tx('确认重做'),
                                     variant: 'warning',
                                 });
                                 if (!ok) return;

@@ -14,6 +14,7 @@ import React from 'react';
 import { daysSinceLastBackup, getBackupReminderState } from '../utils/backupReminder';
 import { IS_IOS_PACKAGE } from '../utils/iosPackage';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 interface BackupReminderPopupProps {
     /** 「知道了 / 稍后」——外层会 markBackupReminderShown 并关闭 */
@@ -55,18 +56,14 @@ export const BackupReminderPopup: React.FC<BackupReminderPopupProps> = ({ onDism
                         <p className="text-[13px] text-slate-700 leading-relaxed">
                             <strong>{t('auto_a8954242')}</strong>
                         </p>
-                        <p className="text-[12.5px] text-slate-600 leading-relaxed">{t('auto_ecb1f5c1')}<strong className="text-rose-500">{t('auto_d3199a20')}</strong>——
-                            角色、聊天记录、记忆、设置全都只存在{IS_IOS_PACKAGE ? t('auto_9292824e') : t('auto_cf0fb468')}，我们看不到、也帮不了你找回。
-                        </p>
+                        <p className="text-[12.5px] text-slate-600 leading-relaxed">{t('auto_ecb1f5c1')}<strong className="text-rose-500">{t('auto_d3199a20')}</strong>{tx('—— 角色、聊天记录、记忆、设置全都只存在')}{IS_IOS_PACKAGE ? t('auto_9292824e') : t('auto_cf0fb468')}{tx('，我们看不到、也帮不了你找回。')}</p>
                         <p className="text-[12.5px] text-slate-600 leading-relaxed">
                             {IS_IOS_PACKAGE ? t('auto_e5f5df2c') : t('auto_0ee21265')}
                             <strong className="text-rose-500">{t('auto_9e502c57')}</strong>。
                         </p>
                         <p className="text-[12px] text-slate-500 leading-relaxed">{t('auto_97214c0b')}</p>
                     </div>
-                    <p className="text-[10.5px] text-slate-400 text-center leading-relaxed">
-                        当前每 {interval} 天提醒一次，可在「设置 → 备份与恢复」里调整频率
-                    </p>
+                    <p className="text-[10.5px] text-slate-400 text-center leading-relaxed">{tx('当前每 {interval} 天提醒一次，可在「设置 → 备份与恢复」里调整频率', { interval })}</p>
                 </div>
 
                 {/* 按钮 */}

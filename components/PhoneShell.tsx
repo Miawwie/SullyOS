@@ -159,6 +159,7 @@ import { setAppPayloadWarmer, shouldUseIdleAppPreload } from './os/appPreload';
 import { errorDetails } from '../utils/errorSelfCheck';
 import { isBrowserBackGuardState, listenForAppBrowserBack } from '../utils/browserBackGuard';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 /*
 // Internal Error Boundary Component
@@ -369,16 +370,16 @@ const ImportRecoveryPopup: React.FC<{
             </div>
           )}
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[12px] text-amber-700 leading-relaxed">
-            <div>中断阶段：{phaseLabel}{marker.stage ? ` · ${marker.stage}` : ''}</div>
-            {marker.current && <div>当前部分：{marker.current}</div>}
-            {hasItemProgress && <div>条目进度：{marker.itemDone || 0}/{marker.itemTotal}</div>}
-            {hasAssetProgress && <div>素材进度：{marker.assetDone || 0}/{marker.assetTotal}</div>}
+            <div>{tx('中断阶段：{phaseLabel}', { phaseLabel })}{marker.stage ? ` · ${marker.stage}` : ''}</div>
+            {marker.current && <div>{tx('当前部分：{current}', { current: marker.current })}</div>}
+            {hasItemProgress && <div>{tx('条目进度：')}{marker.itemDone || 0}/{marker.itemTotal}</div>}
+            {hasAssetProgress && <div>{tx('素材进度：')}{marker.assetDone || 0}/{marker.assetTotal}</div>}
             {marker.currentFile && (
-              <div className="break-all">当前文件：{marker.currentFile}{currentFileSize ? ` · ${currentFileSize}` : ''}</div>
+              <div className="break-all">{tx('当前文件：{currentFile}', { currentFile: marker.currentFile })}{currentFileSize ? ` · ${currentFileSize}` : ''}</div>
             )}
-            {startedAt && <div>开始时间：{startedAt}</div>}
-            {updatedAt && <div>最后进度：{updatedAt}</div>}
-            {marker.source && <div className="break-all">备份文件：{marker.source}{sourceSize ? ` · ${sourceSize}` : ''}</div>}
+            {startedAt && <div>{tx('开始时间：{startedAt}', { startedAt })}</div>}
+            {updatedAt && <div>{tx('最后进度：{updatedAt}', { updatedAt })}</div>}
+            {marker.source && <div className="break-all">{tx('备份文件：{source}', { source: marker.source })}{sourceSize ? ` · ${sourceSize}` : ''}</div>}
           </div>
         </div>
 
@@ -1238,7 +1239,7 @@ const PhoneShell: React.FC = () => {
               style={{ top: 'calc(var(--chrome-top) - var(--sully-top-banners, 0px))' }}
             >
               <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-              <span>通话中 · {suspendedCall!.charName}</span>
+              <span>{tx('通话中 · {charName}', { charName: suspendedCall!.charName })}</span>
               <span className="opacity-70">{t('auto_5d6bf1b0')}</span>
             </button>
           )}
@@ -1248,7 +1249,7 @@ const PhoneShell: React.FC = () => {
               className="absolute left-0 w-full h-7 z-[55] flex items-center justify-center gap-2 bg-rose-400 text-white text-xs font-bold cursor-pointer active:bg-rose-500 transition-colors"
               style={{ top: `calc(var(--chrome-top) - var(--sully-top-banners, 0px)${showCallBanner ? ` + ${TOP_BANNER_REM}rem` : ''})` }}
             >
-              <span>见面中 · {suspendedDate!.charName}</span>
+              <span>{tx('见面中 · {charName}', { charName: suspendedDate!.charName })}</span>
               <span className="opacity-70">{t('auto_5d6bf1b0')}</span>
             </button>
           )}

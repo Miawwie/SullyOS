@@ -7,6 +7,7 @@ import { SESSION_SPACE_ID } from '../utils/userSpaces';
 import { readUpgrade, testConnection, upgradeKey, upgradeRemoteVectors } from '../utils/memoryPalace/supabaseVector';
 import { trackEvent } from '../utils/analytics';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 export default function RemoteVectorUpgradeNotice() {
   const { t } = useLanguage();
@@ -38,7 +39,7 @@ export default function RemoteVectorUpgradeNotice() {
                         show = true;
                         localStorage.setItem(seenKey, '1');
                     }
-                    if (show && !signal.aborted) setNotice({ message: `正在用已有连接核对远程记忆（${checked}/${total}）。无需登录 Supabase，可以继续聊天；下次打开会接着处理。` });
+                    if (show && !signal.aborted) setNotice({ message: tx('正在用已有连接核对远程记忆（{checked}/{total}）。无需登录 Supabase，可以继续聊天；下次打开会接着处理。', { checked, total }) });
                 });
                 if (signal.aborted) return;
                 trackEvent('远程记忆自动适配结果', { 结果: '完成' });
@@ -54,7 +55,7 @@ export default function RemoteVectorUpgradeNotice() {
                 const failureKey = SESSION_SPACE_ID + ':' + seenKey + ':failed';
                 if (!sessionStorage.getItem(failureKey) || retry) {
                     sessionStorage.setItem(failureKey, '1');
-                    setNotice({ failed: true, message: `${message}。本地记忆可继续使用，已确认的批次会保留。` });
+                    setNotice({ failed: true, message: tx('{message}。本地记忆可继续使用，已确认的批次会保留。', { message }) });
                 }
                 trackEvent('远程记忆自动适配结果', { 结果: '暂停' });
                 if (!/^HTTP 4(?!29)/.test(message)) {

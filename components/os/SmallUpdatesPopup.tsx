@@ -3,13 +3,14 @@ import { ArrowLeft, ArrowRight, X, MagnifyingGlassPlus } from '@phosphor-icons/r
 import { trackEvent } from '../../utils/analytics';
 import './SmallUpdatesPopup.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export const SMALL_UPDATES_KEY = 'sullyos_update_2026_09_small_updates_seen';
 const CHANGELOG = 'changelog-2026-09-small-updates';
 const TITLES = ['TO 的近期更新', '把 TA 拍进生活里', '上下文，哪里变多了？'];
 const PHOTOS = [
-    { src: 'camera-snow.webp', label: '雪山 · 晴天' },
-    { src: 'camera-neon.webp', label: '街景 · 霓虹' },
+    { src: 'camera-snow.webp', label: tx('雪山 · 晴天') },
+    { src: 'camera-neon.webp', label: tx('街景 · 霓虹') },
 ];
 
 /** 独立已读标记；切页和看图不算读完，明确关闭后才推进更新队列。 */

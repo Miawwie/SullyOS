@@ -12,6 +12,7 @@ import NovemberJournal from '../settings/receipts/NovemberJournal';
 import { NovemberWorkStats } from './NovemberWorkStats';
 import './SupportSafeDialog.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type NoticeActions = { onDone: () => void; onVisit: () => void };
 
@@ -81,13 +82,13 @@ export function HelpStickersUpdatePopup({ onDone, onVisit }: NoticeActions) {
         shown.current = true;
         trackEvent('弹出版本更新提醒', { 版本: 'changelog-2026-11-19-help-stickers' });
     }, []);
-    return <NovemberNotice noticeKey={HELP_STICKERS_UPDATE_KEY} eyebrow="11 月 19 日 · 小更新"
-        title={t('auto_6b8f90ac')} visitLabel="问 Sully-11"
-        additionalPages={[{ title: '新内置白框「银晕」', body: <section>
+    return <NovemberNotice noticeKey={HELP_STICKERS_UPDATE_KEY} eyebrow={tx('11 月 19 日 · 小更新')}
+        title={t('auto_6b8f90ac')} visitLabel={tx('问 Sully-11')}
+        additionalPages={[{ title: tx('新内置白框「银晕」'), body: <section>
             <img className="november-silver-halo-preview" src={silverHaloPreview} width="585" height="1266" alt={t('auto_6afff3b1')} />
             <p>{t('auto_21009df1')}</p>
             <p>{t('auto_a9ffcc61')}</p>
-        </section> }, { title: '点头像，看角色心声', body: <section>
+        </section> }, { title: tx('点头像，看角色心声'), body: <section>
             <p>{t('auto_acc99d56')}<strong>{t('auto_f9ae880a')}</strong>{t('auto_00e7a014')}<strong>{t('auto_c9ec39e8')}</strong>。</p>
             <p>{t('auto_01369023')}</p>
             <p>{t('auto_75bbb9ae')}</p>
@@ -111,7 +112,7 @@ export function HelpStickersUpdatePopup({ onDone, onVisit }: NoticeActions) {
 export function AmsgRecentUpdatePopup(props: NoticeActions) {
   const { t } = useLanguage();
     const showRelay = typeof location === 'undefined' || shouldOfferRelayNotice(location.href);
-    return <NovemberNotice {...props} noticeKey={AMSG_RECENT_UPDATE_KEY} eyebrow="SULLYOS · 近期更新" title={t('auto_dc179065')} visitLabel="去主动消息设置">
+    return <NovemberNotice {...props} noticeKey={AMSG_RECENT_UPDATE_KEY} eyebrow={tx('SULLYOS · 近期更新')} title={t('auto_dc179065')} visitLabel={tx('去主动消息设置')}>
         <section>
             <h3>{t('auto_42d57e26')}</h3>
             <p>{t('auto_0303c337')}</p>
@@ -148,10 +149,10 @@ export function SullySupportNotice({ onDone, onVisit, onDonate }: NoticeActions 
         shown.current = true;
     }, []);
     return <NovemberNotice support noticeKey={SULLY_SUPPORT_NOTICE_KEY} eyebrow="SULLYOS / NOV. 2026"
-        title={t('auto_0a15531d')} visitLabel="查看感谢名单"
+        title={t('auto_0a15531d')} visitLabel={tx('查看感谢名单')}
         onDone={() => { trackEvent('打赏报告提醒', { 操作: '关闭' }); onDone(); }}
         onVisit={() => { trackEvent('打赏报告提醒', { 操作: '查看名单' }); onVisit(); }}
-        secondary={{ label: '我要打赏', action: () => { trackEvent('打赏报告提醒', { 操作: '我要打赏' }); onDonate(); } }}>
+        secondary={{ label: tx('我要打赏'), action: () => { trackEvent('打赏报告提醒', { 操作: '我要打赏' }); onDonate(); } }}>
         <div className="november-receipt-art"><div><i>Feeding Receipt</i><p>{t('auto_5fd4d4c2')}</p></div><img src={receiptCat} alt={t('auto_d69e6cf4')} /></div>
         <NovemberWorkStats />
         <NovemberJournal />
