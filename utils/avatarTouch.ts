@@ -20,6 +20,7 @@ import {
 } from './avatarPerformance';
 import { voiceLanguagePromptLabel } from './voiceLanguage';
 import { AVATAR_TOUCH_ZONES, type AvatarTouchZone, type AvatarTouchPart } from './avatarTouchParts';
+import { tx } from '../context/LanguageContext';
 export * from './avatarTouchParts';
 
 export const DEFAULT_COMPANION_TOUCH_ZONES: AvatarTouchZone[] = ['head', 'face', 'hand', 'body'];
@@ -432,7 +433,7 @@ export const buildAvatarTouchReactionPackPrompt = (
     zone,
     Array.from({ length: reactionsPerZone }, (_, index) => {
       const base = {
-        text: `第${index + 1}句角色台词`,
+        text: tx('第{p}句角色台词', { p: index + 1 }),
         translation: voiceLanguage ? `第${index + 1}句${spokenLanguage}口语译文` : `第${index + 1}句角色台词`,
       };
       if (outputMode === 'text') return base;

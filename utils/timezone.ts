@@ -4,24 +4,25 @@
 // 夜间判断」都按这个时区折算，让 ta 真的活在自己的本地时间里。两者可任意组合。
 
 import { CharacterProfile } from '../types';
+import { tx } from '../context/LanguageContext';
 
 /** 常用时区清单（友好中文标签）。用 IANA id，自动处理夏令时。 */
 export const COMMON_TIMEZONES: { id: string; label: string }[] = [
-    { id: 'Asia/Shanghai', label: '北京 / 上海 (UTC+8)' },
-    { id: 'Asia/Tokyo', label: '东京 / 首尔 (UTC+9)' },
-    { id: 'Asia/Bangkok', label: '曼谷 / 河内 (UTC+7)' },
-    { id: 'Asia/Kolkata', label: '印度 (UTC+5:30)' },
-    { id: 'Asia/Dubai', label: '迪拜 (UTC+4)' },
-    { id: 'Europe/Moscow', label: '莫斯科 (UTC+3)' },
-    { id: 'Europe/Paris', label: '巴黎 / 柏林 / 罗马 (UTC+1/+2)' },
-    { id: 'Europe/London', label: '伦敦 (UTC+0/+1)' },
-    { id: 'America/Sao_Paulo', label: '圣保罗 (UTC-3)' },
-    { id: 'America/New_York', label: '纽约 / 多伦多 (UTC-5/-4)' },
-    { id: 'America/Chicago', label: '芝加哥 (UTC-6/-5)' },
-    { id: 'America/Denver', label: '丹佛 (UTC-7/-6)' },
-    { id: 'America/Los_Angeles', label: '洛杉矶 / 西雅图 (UTC-8/-7)' },
-    { id: 'Australia/Sydney', label: '悉尼 (UTC+10/+11)' },
-    { id: 'Pacific/Auckland', label: '奥克兰 (UTC+12/+13)' },
+    { id: 'Asia/Shanghai', label: tx('北京 / 上海 (UTC+8)') },
+    { id: 'Asia/Tokyo', label: tx('东京 / 首尔 (UTC+9)') },
+    { id: 'Asia/Bangkok', label: tx('曼谷 / 河内 (UTC+7)') },
+    { id: 'Asia/Kolkata', label: tx('印度 (UTC+5:30)') },
+    { id: 'Asia/Dubai', label: tx('迪拜 (UTC+4)') },
+    { id: 'Europe/Moscow', label: tx('莫斯科 (UTC+3)') },
+    { id: 'Europe/Paris', label: tx('巴黎 / 柏林 / 罗马 (UTC+1/+2)') },
+    { id: 'Europe/London', label: tx('伦敦 (UTC+0/+1)') },
+    { id: 'America/Sao_Paulo', label: tx('圣保罗 (UTC-3)') },
+    { id: 'America/New_York', label: tx('纽约 / 多伦多 (UTC-5/-4)') },
+    { id: 'America/Chicago', label: tx('芝加哥 (UTC-6/-5)') },
+    { id: 'America/Denver', label: tx('丹佛 (UTC-7/-6)') },
+    { id: 'America/Los_Angeles', label: tx('洛杉矶 / 西雅图 (UTC-8/-7)') },
+    { id: 'Australia/Sydney', label: tx('悉尼 (UTC+10/+11)') },
+    { id: 'Pacific/Auckland', label: tx('奥克兰 (UTC+12/+13)') },
 ];
 
 /** 取角色当前生效的时区 id；未开启自定义时区时返回 undefined（= 跟随本机）。 */

@@ -11,6 +11,7 @@
  */
 
 import { listMcdTools, McdToolDef } from './mcdMcpClient';
+import { tx } from '../context/LanguageContext';
 
 // ========== OpenAI tools schema ==========
 
@@ -24,13 +25,13 @@ export interface OpenAITool {
 }
 
 const CODE_LOOKUP_HINTS: Array<{ pattern: RegExp; hint: string }> = [
-    { pattern: /^list[-_]?nutrition[-_]?foods$/i, hint: '该工具入参为空, 直接调用即可拿到全部餐品的营养信息 (toon 紧凑格式)。' },
-    { pattern: /^query[-_]?meal[-_]?detail$/i, hint: '需先有 code。先调用 query-meals 拿到餐品 code (单数 string)，再传 code + storeCode + orderType 查套餐组成。**仅用于让用户看套餐里都有什么子单品**, 当前版本 v1.0.3 不支持更换套餐内单品, 不要试图用此工具的输出去拼 calculate-price 的 items, 套餐下单直接用顶层套餐 productCode 即可。' },
-    { pattern: /^query[-_]?meals$/i, hint: '查门店菜单。必填 storeCode + orderType (整数 1=到店 / 2=外送)。外送时还要传 beCode (来自 delivery-query-addresses)。返回的 meals 字典里, key 是 code, 后续 calculate-price/query-meal-detail 都用这个 code。' },
-    { pattern: /^calculate[-_]?price$/i, hint: '参数: { storeCode (必填), orderType (必填, **整数** 1=到店 / 2=外送), items: [{productCode, quantity}], beCode (仅 orderType=2 时, 来自 delivery-query-addresses) }。orderType 必须是整数 1 或 2，不要传字符串。到店时不要传 beCode。productCode 必须从 query-meals 返回的 meals 字典 key 拿，不要编。' },
-    { pattern: /^create[-_]?order$/i, hint: '下单前先调 calculate-price 拿 takeWayCode (到店必填)。参数: { storeCode, orderType (1/2), items: [{productCode, quantity}], takeWayCode (orderType=1 必填), addressId (orderType=2 必填), beCode (orderType=2 必填) }。' },
-    { pattern: /^delivery[-_]?query[-_]?addresses$/i, hint: '查询用户外送地址。入参 beType (整数, 麦乐送=2, 团餐=6)。返回的 addresses 数组每项都带 storeCode + beCode + addressId, 这些是后续 query-meals / calculate-price / create-order 的关键。' },
-    { pattern: /^query[-_]?nearby[-_]?stores$/i, hint: '查附近门店, 用于到店模式。searchType=1 收藏 / =2 按位置, beType 默认 1。返回数组里每项有 storeCode + beCode。' },
+    { pattern: /^list[-_]?nutrition[-_]?foods$/i, hint: tx('该工具入参为空, 直接调用即可拿到全部餐品的营养信息 (toon 紧凑格式)。') },
+    { pattern: /^query[-_]?meal[-_]?detail$/i, hint: tx('需先有 code。先调用 query-meals 拿到餐品 code (单数 string)，再传 code + storeCode + orderType 查套餐组成。**仅用于让用户看套餐里都有什么子单品**, 当前版本 v1.0.3 不支持更换套餐内单品, 不要试图用此工具的输出去拼 calculate-price 的 items, 套餐下单直接用顶层套餐 productCode 即可。') },
+    { pattern: /^query[-_]?meals$/i, hint: tx('查门店菜单。必填 storeCode + orderType (整数 1=到店 / 2=外送)。外送时还要传 beCode (来自 delivery-query-addresses)。返回的 meals 字典里, key 是 code, 后续 calculate-price/query-meal-detail 都用这个 code。') },
+    { pattern: /^calculate[-_]?price$/i, hint: tx('参数: { storeCode (必填), orderType (必填, **整数** 1=到店 / 2=外送), items: [{productCode, quantity}], beCode (仅 orderType=2 时, 来自 delivery-query-addresses) }。orderType 必须是整数 1 或 2，不要传字符串。到店时不要传 beCode。productCode 必须从 query-meals 返回的 meals 字典 key 拿，不要编。') },
+    { pattern: /^create[-_]?order$/i, hint: tx('下单前先调 calculate-price 拿 takeWayCode (到店必填)。参数: { storeCode, orderType (1/2), items: [{productCode, quantity}], takeWayCode (orderType=1 必填), addressId (orderType=2 必填), beCode (orderType=2 必填) }。') },
+    { pattern: /^delivery[-_]?query[-_]?addresses$/i, hint: tx('查询用户外送地址。入参 beType (整数, 麦乐送=2, 团餐=6)。返回的 addresses 数组每项都带 storeCode + beCode + addressId, 这些是后续 query-meals / calculate-price / create-order 的关键。') },
+    { pattern: /^query[-_]?nearby[-_]?stores$/i, hint: tx('查附近门店, 用于到店模式。searchType=1 收藏 / =2 按位置, beType 默认 1。返回数组里每项有 storeCode + beCode。') },
 ];
 
 const enrichToolDescription = (toolName: string, baseDesc: string): string => {
@@ -224,26 +225,26 @@ export const MCD_PROPOSE_TOOL = {
     type: 'function' as const,
     function: {
         name: 'propose_cart_items',
-        description: '当你想给用户推荐 1~N 件商品加进购物车时调用这工具。用户会在小程序聊天里看到一张"char 想加这些"小卡片, 每项带"+ 加进购物车"按钮自己决定。这不是真下单, 只是把推荐推到 UI; 你调完工具还可以继续用文字解释或聊天。\n\n**前置硬条件**: 必须等到 system prompt 里出现"当前门店在售 (前 N 项...)"清单后再调; 用户还在选模式 / 选地址门店阶段时, 菜单没加载, 任何 code 都是凭印象编的, 你的 propose 会被服务端直接拒, 反而拖慢节奏。这种时候用文字陪聊就好 ("等你选完店我帮你看")。',
+        description: tx('当你想给用户推荐 1~N 件商品加进购物车时调用这工具。用户会在小程序聊天里看到一张"char 想加这些"小卡片, 每项带"+ 加进购物车"按钮自己决定。这不是真下单, 只是把推荐推到 UI; 你调完工具还可以继续用文字解释或聊天。\n\n**前置硬条件**: 必须等到 system prompt 里出现"当前门店在售 (前 N 项...)"清单后再调; 用户还在选模式 / 选地址门店阶段时, 菜单没加载, 任何 code 都是凭印象编的, 你的 propose 会被服务端直接拒, 反而拖慢节奏。这种时候用文字陪聊就好 ("等你选完店我帮你看")。'),
         parameters: {
             type: 'object',
             properties: {
                 items: {
                     type: 'array',
-                    description: '推荐项列表 (1~6 件最佳)',
+                    description: tx('推荐项列表 (1~6 件最佳)'),
                     items: {
                         type: 'object',
                         properties: {
-                            code: { type: 'string', description: '商品 productCode, **必须**是当前 system prompt 里"当前门店在售"清单 = 号左边那串纯数字 (如 "9900010341", "920215")。**绝对不能**: ① 用商品名当 code (e.g. "板烧鸡腿堡" 是错的, 那是名字); ② 用其它门店 / 印象中的 code (上一笔订单 / 别店看到的, 这家不一定有, 算价会空); ③ 在菜单还没加载时硬编。优先选名字含套餐/单人餐/双人餐/全家桶/三/四件套 这种打包好的, 比单点划算。' },
-                            name: { type: 'string', description: '商品名 (跟菜单一致)' },
-                            qty: { type: 'integer', description: '推荐数量', minimum: 1, maximum: 10 },
-                            reason: { type: 'string', description: '一句话说为什么推这个 (热量/搭配/划算/口味), 30 字内' }
+                            code: { type: 'string', description: tx('商品 productCode, **必须**是当前 system prompt 里"当前门店在售"清单 = 号左边那串纯数字 (如 "9900010341", "920215")。**绝对不能**: ① 用商品名当 code (e.g. "板烧鸡腿堡" 是错的, 那是名字); ② 用其它门店 / 印象中的 code (上一笔订单 / 别店看到的, 这家不一定有, 算价会空); ③ 在菜单还没加载时硬编。优先选名字含套餐/单人餐/双人餐/全家桶/三/四件套 这种打包好的, 比单点划算。') },
+                            name: { type: 'string', description: tx('商品名 (跟菜单一致)') },
+                            qty: { type: 'integer', description: tx('推荐数量'), minimum: 1, maximum: 10 },
+                            reason: { type: 'string', description: tx('一句话说为什么推这个 (热量/搭配/划算/口味), 30 字内') }
                         },
                         required: ['code', 'name', 'qty']
                     },
                     minItems: 1
                 },
-                overall_note: { type: 'string', description: '整体推荐理由 (可选, 50 字内)' }
+                overall_note: { type: 'string', description: tx('整体推荐理由 (可选, 50 字内)') }
             },
             required: ['items']
         }

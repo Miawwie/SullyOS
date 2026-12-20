@@ -1,6 +1,7 @@
 import {parseWhiteboxSound} from './whiteboxSound';
 import {withCleanHomeShortcuts} from './homeShortcuts';
 import {carryCustomAppEntries,removeCustomWidgetPatch,sanitizeHomeWidgetPage,withoutCustomAppEntries,withoutCustomAppIcons,withoutCustomAppWidgets} from './launcherLayout';
+import { tx } from '../context/LanguageContext';
 export type BeautyShareSelection = Record<string, boolean>;
 export const DEFAULT_SHARE_SELECTION: BeautyShareSelection = {};
 /** optIn：分享时默认不带，要主动勾选才带出去。 */
@@ -31,15 +32,15 @@ function partsOf(pack:any):any {
 export function beautyShareContents(value: unknown):BeautyShareContent[] {
   const pack=value as any, parts=partsOf(pack), result:BeautyShareContent[]=[];
   if(pack?.type==='sully_appearance_preset'){
-    result.push({key:'theme',label:'桌面外观（主体）',required:true});
-    if(Object.keys(pack.customIcons||{}).length)result.push({key:'icons',label:'桌面图标'});
+    result.push({key:'theme',label:tx('桌面外观（主体）'),required:true});
+    if(Object.keys(pack.customIcons||{}).length)result.push({key:'icons',label:tx('桌面图标')});
     // 每份预设都列：预设里没存布局时，应用它等于回到默认布局，同样会换掉本机的
-    result.push({key:'desktop',label:'桌面布局与组件'});
+    result.push({key:'desktop',label:tx('桌面布局与组件')});
     const templates=templatesOf(pack.theme);
     const photos=photoConfigs({...pack.theme,homeWidgetPage:sanitizeHomeWidgetPage(pack.theme?.homeWidgetPage)}).length;
     if(templates.length)result.push({key:'templates',label:`自制组件模板（${templates.length} 个）：`+templates.map(item=>item.name||item.id).join('、')});
-    if(typeof pack.theme?.launcherWidgetCss==='string'&&pack.theme.launcherWidgetCss.trim())result.push({key:'widgetCss',label:'组件样式'});
-    if(photos)result.push({key:'photos',label:`照片组件里的照片（${photos} 张）`,optIn:true});
+    if(typeof pack.theme?.launcherWidgetCss==='string'&&pack.theme.launcherWidgetCss.trim())result.push({key:'widgetCss',label:tx('组件样式')});
+    if(photos)result.push({key:'photos',label:tx('照片组件里的照片（{photos} 张）', { photos }),optIn:true});
   }
   const css=parts.css||'';
   for(const key of Object.keys(labels)){

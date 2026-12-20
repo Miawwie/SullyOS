@@ -10,6 +10,7 @@ import { CompanionVoice } from './voice';
 import { startCompanionListening, type ListeningCallbacks, type ListeningDiagnostics } from './listening';
 import { startDoubaoListening } from './doubaoListening';
 import { speechEmotionNames } from './doubaoProtocol';
+import { tx } from '../../context/LanguageContext';
 
 export interface CompanionTestResult { summary: string; detail?: string }
 export type CompanionTestProgress = (message: string, diagnostics?: ListeningDiagnostics) => void;
@@ -36,7 +37,7 @@ export async function testCompanionDialogue(api: APIConfig, char: CharacterProfi
   const selected = resolveDialogueApi(api, char, api.companionDialogueApi);
   const detail = await probe(selected, { stream: selected.stream ?? true, max_tokens: dialogueMaxTokens(selected),
     messages: [{ role: 'user', content: '这是接口连通测试，请只回复一句简短的中文问候。' }] }, signal, char);
-  return { summary: '已收到对话模型回复', detail };
+  return { summary: tx('已收到对话模型回复'), detail };
 }
 
 export async function testCompanionImage(api: APIConfig | VisionApiConfig, signal: AbortSignal, char?: CharacterProfile, dialogue = false) {
@@ -45,7 +46,7 @@ export async function testCompanionImage(api: APIConfig | VisionApiConfig, signa
     { type: 'text', text: '请简短描述图片中的形状和颜色。' },
     { type: 'image_url', image_url: { url: companionTestImage() } },
   ] }] }, signal, char, undefined, !dialogue);
-  return { summary: '已收到图片描述，请核对是否为白底红色圆形', detail };
+  return { summary: tx('已收到图片描述，请核对是否为白底红色圆形'), detail };
 }
 
 export async function testCompanionVideo(api: CompanionVideoApiConfig, signal: AbortSignal, progress: (text: string) => void, char?: CharacterProfile) {
@@ -89,7 +90,7 @@ async function sendVideoTest(api: CompanionVideoApiConfig, signal: AbortSignal, 
     if (!checkMiniMax) throw error;
     throw new Error(`${error instanceof Error ? error.message : '视频请求失败'} · ${receipt()}`);
   }
-  return { summary: '已收到视频描述，请核对是否为红色圆形 → 蓝色方形', detail: [detail, receipt()].filter(Boolean).join('\n\n') };
+  return { summary: tx('已收到视频描述，请核对是否为红色圆形 → 蓝色方形'), detail: [detail, receipt()].filter(Boolean).join('\n\n') };
 }
 
 export async function testCompanionVoice(api: APIConfig, char: CharacterProfile, signal: AbortSignal, progress: (text: string) => void) {
@@ -104,7 +105,7 @@ export async function testCompanionVoice(api: APIConfig, char: CharacterProfile,
     }, { skipCache: true });
     signal.throwIfAborted();
     if (!audible) throw new Error('接口已结束，但未检测到音频播放，请检查音色、额度和浏览器音频权限');
-    return { summary: '已合成并完成播放', detail: '若仍听不到声音，请检查设备音量和输出设备。' };
+    return { summary: tx('已合成并完成播放'), detail: tx('若仍听不到声音，请检查设备音量和输出设备。') };
   } finally { signal.removeEventListener('abort', close); close(); }
 }
 
@@ -117,7 +118,7 @@ export function testCompanionStt(config: CompanionSttConfig, signal: AbortSignal
     const finish = (error?: unknown, text?: string) => {
       if (settled) return;
       settled = true; clearTimeout(timer); signal.removeEventListener('abort', cancel); stop?.();
-      if (error) reject(error); else resolve({ summary: '已收到最终识别文字', detail: text });
+      if (error) reject(error); else resolve({ summary: tx('已收到最终识别文字'), detail: text });
     };
     const cancel = () => finish(signal.reason ?? new DOMException('已取消', 'AbortError'));
     const timer = setTimeout(() => finish(new Error('30 秒内未得到确认文字；请检查麦克风输入、权限或识别服务，再试一次')), 30_000);

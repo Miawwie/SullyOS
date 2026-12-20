@@ -15,6 +15,7 @@ import { extractContent, safeResponseJson } from './safeApi';
 import { trackEvent } from './analytics';
 import { DB } from './db';
 import { loadSparkRetention, pruneSparkPosts } from './sparkRetention';
+import { tx } from '../context/LanguageContext';
 
 export type SparkHandles = Record<string, SubAccount[]>;
 /** 谁触发的刷新：Spark App 自己，还是桌面组件。也是埋点「来源」属性的取值依据。 */
@@ -258,7 +259,7 @@ export async function refreshSparkFeed({ apiConfig, characters, userProfile, ide
                 id: `post-${Date.now()}-${Math.random()}`,
                 authorName: item.authorName || 'Unknown',
                 authorAvatar: avatar,
-                title: typeof item.title === 'string' ? item.title : '无标题',
+                title: typeof item.title === 'string' ? item.title : tx('无标题'),
                 content: item.content || '...',
                 images,
                 likes: item.likes || 0,

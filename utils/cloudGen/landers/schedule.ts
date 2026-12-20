@@ -25,6 +25,7 @@ import {
 } from '../../scheduleGenerator';
 import type { CharacterProfile } from '../../../types';
 import type { CloudGenLander } from '../types';
+import { tx } from '../../../context/LanguageContext';
 
 const HEADER = '[cloud-gen:schedule]';
 
@@ -77,7 +78,7 @@ export const lander: CloudGenLander = {
     if (!schedule) {
       markScheduleGenerationFailed(char.id, context.date);
       // 按失败收尾：登记表留下 failed 记录，自动生成的 30 分钟退避刷新后也认得到。
-      return { failed: { code: 'invalid-output', message: '日程没能从模型输出里解析出来' } };
+      return { failed: { code: 'invalid-output', message: tx('日程没能从模型输出里解析出来') } };
     }
 
     if (typeof window !== 'undefined') {

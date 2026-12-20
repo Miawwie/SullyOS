@@ -20,6 +20,7 @@ import {
 import { personaSimStore } from '../../personaSimStore';
 import { dismissCloudGenJob, updateCloudGenJob } from '../registry';
 import type { CloudGenLander } from '../types';
+import { tx } from '../../../context/LanguageContext';
 
 /** 入口交任务时存进登记表的上下文；logId 在落地后补上，重开页面时指示条靠它显示「就绪」。 */
 export interface PersonaSimCloudContext {
@@ -40,7 +41,7 @@ export const lander: CloudGenLander = {
             script = validatePersonaScriptResponse(response);
         } catch (error) {
             // 内容本身不合格，重来多少次都一样：按失败收尾（results.ts 标失败并调 onFailed 走失败提示）。
-            return { failed: { code: 'invalid-output', message: error instanceof Error ? error.message : '演出生成失败' } };
+            return { failed: { code: 'invalid-output', message: error instanceof Error ? error.message : tx('演出生成失败') } };
         }
 
         const char = await DB.getCharacter(record.charId);

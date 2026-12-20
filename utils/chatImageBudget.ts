@@ -2,6 +2,7 @@ import type { Message } from '../types';
 import type { ConfirmRequestOptions } from '../hooks/useConfirmDialog';
 import { getBlobForRef, isBlobRef } from './blobRef';
 import { flattenContentPartsToText } from './promptMessageCleanup';
+import { tx } from '../context/LanguageContext';
 
 // 聊天请求里的图片体积管控，两道措施配合使用：
 //
@@ -27,9 +28,9 @@ export const CHAT_IMAGE_BUDGET_BYTES = 12 * 1024 * 1024;
 export const LARGE_IMAGE_ROUND_NOTICE_KEY = 'chat_large_image_round_notice_shown';
 
 export const LARGE_IMAGE_ROUND_NOTICE: ConfirmRequestOptions = {
-    title: '这一轮的图片有点大',
-    message: '这一轮发出的图片已超过 8 MB。太大的原图可能会被 API 拦截、受网络影响无法上传，或极大占用模型上下文。若回复出现问题，请尝试减少原图数量。',
-    confirmText: '知道了',
+    title: tx('这一轮的图片有点大'),
+    message: tx('这一轮发出的图片已超过 8 MB。太大的原图可能会被 API 拦截、受网络影响无法上传，或极大占用模型上下文。若回复出现问题，请尝试减少原图数量。'),
+    confirmText: tx('知道了'),
     cancelText: '',
     variant: 'info',
 };

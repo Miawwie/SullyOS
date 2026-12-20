@@ -11,6 +11,7 @@ import type { LauncherCustomWidget } from '../../types';
 import { WIDGETS_MAX, WIDGET_SLOTS_MAX, WIDGET_TEMPLATE_MAX_BYTES, WIDGET_TEXT_MAX_LENGTH } from './limits';
 import { HostApiError } from './protocol';
 import type { CustomAppWidget, InstalledCustomApp } from './types';
+import { tx } from '../../context/LanguageContext';
 
 /** 文字位的名字。 */
 const SLOT_NAME_PATTERN = /^[a-z][a-z0-9_]{0,31}$/;
@@ -265,7 +266,7 @@ export function customAppWidgetKinds(apps: ReadonlyArray<Pick<InstalledCustomApp
       const kind = customAppWidgetKind(app.id, widget.id);
       kinds[kind] = {
         kind, name: widget.name, app: `${KIND_PREFIX}${app.id}`, sizes,
-        description: app.source === 'reviewed' ? '自定义 App' : '自定义 App · 未经审核',
+        description: app.source === 'reviewed' ? tx('自定义 App') : tx('自定义 App · 未经审核'),
         ...(app.openable === false ? { inGallery: false } : {}),
       };
     }

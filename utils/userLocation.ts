@@ -7,6 +7,7 @@ import {
     userLocationPlaceName, validateUserLocationConfig, USER_LOCATION_LOOKUP_URL, USER_LOCATION_STORAGE_KEY,
     type LocationFix, type UserLocationConfig,
 } from './userLocationPrivacy';
+import { tx } from '../context/LanguageContext';
 
 export type UserLocationSnapshot = { description: string } & (
     { kind: 'private' | 'place'; location: string; uncertain?: boolean; attribution?: 'geoapify' }
@@ -49,7 +50,7 @@ function stillAllowed(config: UserLocationConfig, startRevision: number): boolea
 async function locate(signal: AbortSignal, deadline: number, force: boolean): Promise<UserLocationSnapshot | null> {
     let config: UserLocationConfig;
     try { config = loadUserLocationConfig(); }
-    catch { return { kind: 'unavailable', description: '隐私区域配置不可读取，本次不提供位置。' }; }
+    catch { return { kind: 'unavailable', description: tx('隐私区域配置不可读取，本次不提供位置。') }; }
     if (!config.enabled || !foreground() || signal.aborted) return null;
     const startRevision = revision;
     const allowed = () => !signal.aborted && Date.now() < deadline && stillAllowed(config, startRevision);
@@ -60,9 +61,9 @@ async function locate(signal: AbortSignal, deadline: number, force: boolean): Pr
         if (!isLocationFix(fix)) throw new Error('定位无效');
         const hit = matchUserPrivacyRegion(fix, config.regions);
         if (hit) return { kind: 'private', location: `${hit.region.name}附近`, uncertain: hit.uncertain, description: hit.uncertain
-            ? `现在可能在${hit.region.name}附近，具体地址已隐藏。`
-            : `现在在${hit.region.name}附近。` };
-        if (fix.accuracy > 1000) return { kind: 'unavailable', description: '设备定位精度不足，本次不提供具体位置。' };
+            ? tx('现在可能在{name}附近，具体地址已隐藏。', { name: hit.region.name })
+            : tx('现在在{name}附近。', { name: hit.region.name }) };
+        if (fix.accuracy > 1000) return { kind: 'unavailable', description: tx('设备定位精度不足，本次不提供具体位置。') };
         let place: string;
         const provider = config.provider || 'basic';
         if (!force && placeCache && placeCache.provider === provider && Date.now() - placeCache.at < (config.cacheMinutes ?? 10) * 60000 && locationDistanceMeters(placeCache.fix, fix) < 50) {
@@ -104,7 +105,7 @@ async function locate(signal: AbortSignal, deadline: number, force: boolean): Pr
             ? '设备定位有误差，不代表进入附近店铺，也不能确定楼层。'
             : '只能知道大概地区，不能确定具体建筑或店铺。';
         return allowed()
-            ? { kind: 'place', location: place, description: `现在大约在：${place}。${note}`, ...(provider === 'geoapify' ? {attribution:'geoapify' as const} : {}) } : null;
+            ? { kind: 'place', location: place, description: tx('现在大约在：{place}。{note}', { place, note }), ...(provider === 'geoapify' ? {attribution:'geoapify' as const} : {}) } : null;
     } catch (error) {
         // Browser/provider errors can contain coordinates. Do not log or persist the raw error.
         const providerName = config.provider === 'amap' ? '高德' : config.provider === 'geoapify' ? 'Geoapify' : '地区';
@@ -114,7 +115,7 @@ async function locate(signal: AbortSignal, deadline: number, force: boolean): Pr
             : error instanceof AmapLocationError || error instanceof GeoapifyLocationError ? error.message
             : `${providerName}地点查询未成功，请检查网络或稍后重试。`;
         return allowed() ? { kind: 'unavailable', failureHint,
-            description: '本次定位或地点查询未成功，当前位置未知。' } : null;
+            description: tx('本次定位或地点查询未成功，当前位置未知。') } : null;
     }
 }
 

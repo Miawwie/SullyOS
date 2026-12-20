@@ -1,8 +1,9 @@
 import {createLocalId} from './localId.js';
 import type {Home3DState,HomeRecord} from '../apps/room3d/types';
+import { tx } from '../context/LanguageContext';
 export function homeRecords(home?:Home3DState):HomeRecord[]{
  if(Array.isArray(home?.records))return home.records.filter(isHomeRecord);
- return (home?.activityLog??[]).filter(e=>e&&Number.isFinite(e.at)&&Math.abs(e.at)<8.64e15&&typeof e.label==='string'&&typeof e.roomName==='string').map((e,index)=>({id:`legacy-${e.at}-${index}`,at:e.at,kind:'action',source:'user',actor:'character',text:`开始${e.label}`,roomId:e.roomId,roomName:e.roomName}));
+ return (home?.activityLog??[]).filter(e=>e&&Number.isFinite(e.at)&&Math.abs(e.at)<8.64e15&&typeof e.label==='string'&&typeof e.roomName==='string').map((e,index)=>({id:`legacy-${e.at}-${index}`,at:e.at,kind:'action',source:'user',actor:'character',text:tx('开始{label}', { label: e.label }),roomId:e.roomId,roomName:e.roomName}));
 }
 export function isHomeRecord(e:unknown):e is HomeRecord{
  const v=e as HomeRecord;

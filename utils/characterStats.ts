@@ -7,6 +7,7 @@ import { readableContextMemories } from './contextMemories';
 import { cleanApiMessages, flattenImageContentParts } from './promptMessageCleanup';
 import { normalizeUserImpression } from './impression';
 import { isScheduleFeatureOn } from './scheduleFeature';
+import { tx } from '../context/LanguageContext';
 
 export const countContextCharacters = (text: string) => Array.from(text).length;
 /** Local heuristic only, not a provider tokenizer or billing count. */
@@ -41,8 +42,8 @@ export function buildCharacterStats(char: CharacterProfile, user: UserProfile, r
     });
     const memories = readableContextMemories(char);
     const memoryRows = [
-        ...memories.monthly.map(m => ({ title: `${m.date} · 月度总结`, content: m.summary })),
-        ...memories.daily.flatMap(group => group.entries.map(m => ({ title: `${m.date} · 日度记忆`, content: m.summary }))),
+        ...memories.monthly.map(m => ({ title: tx('{date} · 月度总结', { date: m.date }), content: m.summary })),
+        ...memories.daily.flatMap(group => group.entries.map(m => ({ title: tx('{date} · 日度记忆', { date: m.date }), content: m.summary }))),
     ];
     const profile = getCharacterUserProfile(user, char);
     const books = ContextBuilder.inspectWorldbooks(char, profile, history, 'chat.private');
@@ -51,13 +52,13 @@ export function buildCharacterStats(char: CharacterProfile, user: UserProfile, r
     const historyCharacters = [...sources.values()].reduce((sum, s) => sum + s.characters, 0);
     const imp = normalizeUserImpression(char.impression);
     const otherRows = [
-        { title: '角色身份与核心设定', content: [char.name, char.description || '无', char.systemPrompt || '你是一个温柔、拟人化的AI伴侣。'].join('\n') },
-        { title: '世界观', content: char.worldview || '' },
-        { title: '内在认知', content: (char.selfInsights || []).join('\n') },
-        { title: '用户画像', content: [profile.name, profile.bio || '无'].join('\n') },
-        { title: '印象档案', content: imp ? [imp.personality_core.summary, imp.personality_core.interaction_style, imp.personality_core.observed_traits.join(', '), imp.value_map.likes.join(', '), imp.behavior_profile.emotion_summary, imp.emotion_schema.triggers.positive.join(', '), imp.emotion_schema.triggers.negative.join(', '), imp.emotion_schema.stress_signals.join(', '), imp.emotion_schema.comfort_zone, ...(imp.observed_changes || []).map(c => typeof c === 'string' ? c : JSON.stringify(c))].filter(Boolean).join('\n') : '' },
-        { title: '宫殿门牌', content: char.memoryPalaceEnabled ? char.roomPlatesInjection || '' : '' },
-        { title: '情绪底色', content: isScheduleFeatureOn(char) && char.emotionConfig?.enabled ? char.buffInjection || '' : '' },
+        { title: tx('角色身份与核心设定'), content: [char.name, char.description || '无', char.systemPrompt || '你是一个温柔、拟人化的AI伴侣。'].join('\n') },
+        { title: tx('世界观'), content: char.worldview || '' },
+        { title: tx('内在认知'), content: (char.selfInsights || []).join('\n') },
+        { title: tx('用户画像'), content: [profile.name, profile.bio || '无'].join('\n') },
+        { title: tx('印象档案'), content: imp ? [imp.personality_core.summary, imp.personality_core.interaction_style, imp.personality_core.observed_traits.join(', '), imp.value_map.likes.join(', '), imp.behavior_profile.emotion_summary, imp.emotion_schema.triggers.positive.join(', '), imp.emotion_schema.triggers.negative.join(', '), imp.emotion_schema.stress_signals.join(', '), imp.emotion_schema.comfort_zone, ...(imp.observed_changes || []).map(c => typeof c === 'string' ? c : JSON.stringify(c))].filter(Boolean).join('\n') : '' },
+        { title: tx('宫殿门牌'), content: char.memoryPalaceEnabled ? char.roomPlatesInjection || '' : '' },
+        { title: tx('情绪底色'), content: isScheduleFeatureOn(char) && char.emotionConfig?.enabled ? char.buffInjection || '' : '' },
     ].filter(row => row.content.trim());
     const otherCharacters = otherRows.reduce((n, row) => n + countContextCharacters(row.content), 0);
     const texts = [...history.map(m => String(m.content || '')), ...memoryRows.map(m => m.content), ...books.filter(b => b.status === 'readable').map(b => b.content), ...otherRows.map(r => r.content)];

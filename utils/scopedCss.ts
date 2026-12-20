@@ -3,6 +3,7 @@
 // 注入端仍是原样 <style>，作用域白名单只为防止用户样式外溢污染整个应用。
 
 import {cssRuleSelectors,splitCssSelectors} from './cssRuleSelectors';
+import { tx } from '../context/LanguageContext';
 export type CssValidationResult = {
     isValid: boolean;
     errors: string[];
@@ -113,7 +114,7 @@ export const runCssRenderabilityCheck = (css: string, validation: CssValidationR
 
     try {
         if (countCssRules(css) === 0) {
-            return { ok: false, message: 'CSS 未生成有效规则，请确认语法和选择器。' };
+            return { ok: false, message: tx('CSS 未生成有效规则，请确认语法和选择器。') };
         }
     } catch (error: any) {
         return { ok: false, message: `CSS 渲染检查失败：${error?.message || '未知错误。'}` };

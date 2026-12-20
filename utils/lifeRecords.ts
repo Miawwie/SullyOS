@@ -10,6 +10,7 @@ import { addLocalDays, getLocalDateKey } from './localDate';
 import { formatMoney } from './format';
 import { isExpense, ledgerTotals, parseLedgerAmount, transactionType } from './bankLedger';
 import { DIET_METRIC_DEFS, normalizeVisibleDietMetrics } from './lifeAiParser';
+import { tx as i18nTx } from '../context/LanguageContext';
 
 /**
  * 生活记录（档案 App：生理期 / 药盒 / 记账 / 锻炼）
@@ -908,7 +909,7 @@ export const executeLifeDirectives = async (
                         recordedByName: char.name, duplicate: true, duplicateBy: dup.byName,
                     }),
                 }));
-                addToast(`${char.name} 想记「${summary}」，已有记录`, 'info');
+                addToast(i18nTx('{name} 想记「{summary}」，已有记录', { name: char.name, summary }), 'info');
                 continue;
             }
 
@@ -947,7 +948,7 @@ export const executeLifeDirectives = async (
                     dateStr: today, recordedByName: char.name, reviewStatus: 'active',
                 }),
             }));
-            addToast(`${char.name} 帮你记录了「${summary}」`, 'success');
+            addToast(i18nTx('{name} 帮你记录了「{summary}」', { name: char.name, summary }), 'success');
         } catch (e) {
             replyRun?.check();
             console.error('[LifeRecord] directive failed:', verb, e);

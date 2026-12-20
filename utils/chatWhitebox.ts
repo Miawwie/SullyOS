@@ -1,7 +1,8 @@
 import {SCHEDULE_CUSTOM_CSS_SELECTOR_GROUPS} from './scheduleAppearance';
 import {BUBBLE_HOOKS,VOICE_HOOKS} from './bubbleCss';
+import { tx } from '../context/LanguageContext';
 export const PSYCHE_SELECTOR_GROUPS = [{
-  label: '心象卡全部结构',
+  label: tx('心象卡全部结构'),
   selectors: ['.sully-psyche', '.sully-psyche-card', '.sully-psyche-title', '.sully-psyche-preview', '.sully-psyche-body'],
 }] as const;
 
@@ -10,7 +11,7 @@ const replySelectors = ['.sully-chat-reply', '.sully-chat-reply-name', '.sully-c
 
 export const BUBBLE_SELECTOR_GROUPS = [
   {
-    label: '两侧气泡',
+    label: tx('两侧气泡'),
     selectors: BUBBLE_HOOKS,
   },
   {
@@ -18,17 +19,17 @@ export const BUBBLE_SELECTOR_GROUPS = [
     selectors: VOICE_HOOKS,
   },
   {
-    label: '引用的外框、姓名与原文',
+    label: tx('引用的外框、姓名与原文'),
     selectors: replySelectors.flatMap(hook => [`.sully-bubble-ai ${hook}`, `.sully-bubble-user ${hook}`]),
   },
 ] as const;
 
 export const WHITEBOX_SELECTOR_GROUPS = [
   ...PSYCHE_SELECTOR_GROUPS,
-  {label:'引用的外框、姓名与原文', selectors:replySelectors},
-  {label:'App 卡片外壳、卡面与封面',selectors:['.sully-chat-card','.sully-chat-card-surface','.sully-chat-card-content','.sully-chat-card-face','.sully-chat-card-media','.sully-chat-card-banner']},
+  {label:tx('引用的外框、姓名与原文'), selectors:replySelectors},
+  {label:tx('App 卡片外壳、卡面与封面'),selectors:['.sully-chat-card','.sully-chat-card-surface','.sully-chat-card-content','.sully-chat-card-face','.sully-chat-card-media','.sully-chat-card-banner']},
   {
-    label: '整屏与顶栏',
+    label: tx('整屏与顶栏'),
     selectors: [
       '.sully-chat-root', '.sully-chat-messages', '.sully-chat-header', '.sully-chat-back', '.sully-chat-avatar',
       '.sully-chat-header-row', '.sully-chat-identity', '.sully-chat-info', '.sully-chat-name', '.sully-chat-status', '.sully-chat-buffs',
@@ -36,11 +37,11 @@ export const WHITEBOX_SELECTOR_GROUPS = [
     ],
   },
   {
-    label: '输入与功能面板',
+    label: tx('输入与功能面板'),
     selectors: ['.sully-chat-inputbar', '.sully-chat-composer', '.sully-chat-input-wrap', '.sully-chat-voice-button', '.sully-chat-emoji-button', '.sully-chat-textarea', '.sully-chat-actions-button', '.sully-chat-send-button', '.sully-chat-emoji-suggestions', '.sully-chat-auto-reply', '.sully-chat-panel', '.sully-chat-panel button', '.sully-chat-action-page', '.sully-chat-action-voice'],
   },
   {
-    label: '消息布局',
+    label: tx('消息布局'),
     selectors: [
       '.sully-chat-message', '.sully-chat-message-user', '.sully-chat-message-ai',
       '.sully-chat-message-group-first', '.sully-chat-message-group-last', '.sully-chat-message-module',
@@ -51,24 +52,24 @@ export const WHITEBOX_SELECTOR_GROUPS = [
     ],
   },
   {
-    label: '气泡、表情与语音',
+    label: tx('气泡、表情与语音'),
     selectors: [
       ...BUBBLE_SELECTOR_GROUPS[0].selectors, '.sully-emoji-msg', ...BUBBLE_SELECTOR_GROUPS[1].selectors,
     ],
   },
   {
-    label: '转账主卡、回执与详情',
+    label: tx('转账主卡、回执与详情'),
     selectors: ['card', 'receipt', 'header', 'icon', 'brand', 'watermark', 'amount', 'note', 'recipient', 'status', 'overlay', 'dialog', 'detail-header', 'detail-body', 'detail-amount', 'detail-note', 'compose', 'accept', 'return'].map(part => `.sully-chat-transfer-${part}`),
   },
   {
-    label: '正式文件附件',
+    label: tx('正式文件附件'),
     selectors: [
       '.sully-collaboration-file', '.sully-collaboration-file-icon', '.sully-collaboration-file-meta',
       '.sully-collaboration-file-name', '.sully-collaboration-file-detail', '.sully-collaboration-file-action',
     ],
   },
   {
-    label: '日程修改回执',
+    label: tx('日程修改回执'),
     selectors: SCHEDULE_CUSTOM_CSS_SELECTOR_GROUPS[2].selectors,
   },
 ] as const;

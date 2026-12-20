@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
 import type { Message } from '../types';
 import { DB } from './db';
+import { tx } from '../context/LanguageContext';
 
 export const DATE_MESSAGE_PAGE_SIZE = 50;
 const merge = (older: Message[], newer: Message[]) =>
@@ -35,7 +36,7 @@ export function useDateMessageHistory(charId: string | undefined, encounterId: s
             if (!older.length) setReachedEnd(page.length <= DATE_MESSAGE_PAGE_SIZE);
             setError('');
         } catch {
-            if (currentKey.current === key && generation.current === epoch) setError('见面记录读取失败，请重试');
+            if (currentKey.current === key && generation.current === epoch) setError(tx('见面记录读取失败，请重试'));
         }
     }, [key, charId, setMessages]);
     useEffect(() => {
@@ -56,7 +57,7 @@ export function useDateMessageHistory(charId: string | undefined, encounterId: s
             setMessages(merge(page.slice(-DATE_MESSAGE_PAGE_SIZE), rows.current));
             setReachedEnd(page.length <= DATE_MESSAGE_PAGE_SIZE);
         } catch {
-            if (currentKey.current === key && generation.current === epoch) setError('更早记录读取失败，请重试');
+            if (currentKey.current === key && generation.current === epoch) setError(tx('更早记录读取失败，请重试'));
         } finally {
             if (currentKey.current === key && generation.current === epoch) {
                 olderBusy.current = false; setLoading(false);

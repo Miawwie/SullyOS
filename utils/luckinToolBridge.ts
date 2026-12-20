@@ -20,6 +20,7 @@
  */
 
 import { listLuckinTools, LuckinToolDef } from './luckinMcpClient';
+import { tx } from '../context/LanguageContext';
 
 // ========== OpenAI tools schema ==========
 
@@ -104,7 +105,7 @@ export const luckinToolsToOpenAI = (tools: LuckinToolDef[]): OpenAITool[] => {
         type: 'function' as const,
         function: {
             name: t.name,
-            description: t.description || `瑞幸 MCP 工具 ${t.name}`,
+            description: t.description || tx('瑞幸 MCP 工具 {name}', { name: t.name }),
             parameters: sanitizeParameters(t.inputSchema),
         },
     }));
@@ -229,26 +230,26 @@ export const LUCKIN_PROPOSE_TOOL = {
     type: 'function' as const,
     function: {
         name: 'propose_cart_items',
-        description: '当你想给用户推荐 1~N 杯饮品/商品加进购物车时调用这工具。用户会在小程序聊天里看到一张"char 想加这些"小卡片, 每项带"+ 加进购物车"按钮自己决定。这不是真下单。\n\n**前置硬条件**: 必须等到 system prompt 里出现"当前已搜到的商品"清单后再调; 用户还没搜过商品时菜单是空的, 任何 code 都是凭印象编的, 会被拒。这种时候用文字陪聊, 或者建议用户搜个关键词。',
+        description: tx('当你想给用户推荐 1~N 杯饮品/商品加进购物车时调用这工具。用户会在小程序聊天里看到一张"char 想加这些"小卡片, 每项带"+ 加进购物车"按钮自己决定。这不是真下单。\n\n**前置硬条件**: 必须等到 system prompt 里出现"当前已搜到的商品"清单后再调; 用户还没搜过商品时菜单是空的, 任何 code 都是凭印象编的, 会被拒。这种时候用文字陪聊, 或者建议用户搜个关键词。'),
         parameters: {
             type: 'object',
             properties: {
                 items: {
                     type: 'array',
-                    description: '推荐项列表 (1~6 件最佳)',
+                    description: tx('推荐项列表 (1~6 件最佳)'),
                     items: {
                         type: 'object',
                         properties: {
-                            code: { type: 'string', description: '商品 skuCode, **必须**是当前 system prompt 里"当前已搜到的商品"清单 = 号左边那串 (形如 SP9636-00001)。**绝对不能**用商品名当 code。' },
-                            name: { type: 'string', description: '商品名 (跟菜单一致)' },
-                            qty: { type: 'integer', description: '推荐数量', minimum: 1, maximum: 10 },
-                            reason: { type: 'string', description: '一句话说为什么推这个 (口味/搭配/划算), 30 字内' }
+                            code: { type: 'string', description: tx('商品 skuCode, **必须**是当前 system prompt 里"当前已搜到的商品"清单 = 号左边那串 (形如 SP9636-00001)。**绝对不能**用商品名当 code。') },
+                            name: { type: 'string', description: tx('商品名 (跟菜单一致)') },
+                            qty: { type: 'integer', description: tx('推荐数量'), minimum: 1, maximum: 10 },
+                            reason: { type: 'string', description: tx('一句话说为什么推这个 (口味/搭配/划算), 30 字内') }
                         },
                         required: ['code', 'name', 'qty']
                     },
                     minItems: 1
                 },
-                overall_note: { type: 'string', description: '整体推荐理由 (可选, 50 字内)' }
+                overall_note: { type: 'string', description: tx('整体推荐理由 (可选, 50 字内)') }
             },
             required: ['items']
         }

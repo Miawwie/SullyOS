@@ -10182,5 +10182,545 @@
   "auto_7e1a6b77": {
     "id": "File: {name}",
     "en": "File: {name}"
+  },
+  "auto_bd061539": {
+    "id": "Sedang membaca model {name}…",
+    "en": "Reading model for {name}..."
+  },
+  "auto_47a2a3bd": {
+    "id": "{name} telah ditambahkan",
+    "en": "{name} added"
+  },
+  "auto_4137e2d1": {
+    "id": "Sedang membuat cadangan model {p}%…",
+    "en": "Generating model backup {p}%..."
+  },
+  "auto_372be4f7": {
+    "id": "Sedang memulihkan {characterName} ({p}/{length})…",
+    "en": "Restoring {characterName} ({p}/{length})..."
+  },
+  "auto_97c83655": {
+    "id": "{name} telah dipulihkan",
+    "en": "{name} restored"
+  },
+  "auto_497e32cf": {
+    "id": "Dialog karakter ke-{p}",
+    "en": "Character line #{p}"
+  },
+  "auto_7689564d": {
+    "id": "Tampilan Desktop (Utama)",
+    "en": "Desktop Appearance (Main)"
+  },
+  "auto_e2411b89": {
+    "id": "Ikon Desktop",
+    "en": "Desktop Icons"
+  },
+  "auto_9edb0f87": {
+    "id": "Tata Letak & Komponen Desktop",
+    "en": "Desktop Layout & Widgets"
+  },
+  "auto_3c44312c": {
+    "id": "Foto dalam komponen foto ({photos} foto)",
+    "en": "Photos in photo widget ({photos} photos)"
+  },
+  "auto_1351d613": {
+    "id": "Daftar putar {p}",
+    "en": "Playlist {p}"
+  },
+  "auto_c1e258e3": {
+    "id": "{date} · Ringkasan Bulanan",
+    "en": "{date} · Monthly Summary"
+  },
+  "auto_433829fd": {
+    "id": "{date} · Memori Harian",
+    "en": "{date} · Daily Memory"
+  },
+  "auto_37d2613b": {
+    "id": "Identitas & Pengaturan Inti Karakter",
+    "en": "Character Identity & Core Settings"
+  },
+  "auto_2063227d": {
+    "id": "Pandangan Dunia",
+    "en": "Worldview"
+  },
+  "auto_fc54dd0e": {
+    "id": "Kognisi Internal",
+    "en": "Internal Cognition"
+  },
+  "auto_822dcdf5": {
+    "id": "Profil Pengguna",
+    "en": "User Profile"
+  },
+  "auto_a279f7e3": {
+    "id": "Arsip Kesan",
+    "en": "Impression Archive"
+  },
+  "auto_022d0f82": {
+    "id": "Plakat Pintu Istana",
+    "en": "Palace Door Sign"
+  },
+  "auto_ee1b677f": {
+    "id": "Warna Dasar Emosi",
+    "en": "Emotional Undertone"
+  },
+  "auto_e74a45ca": {
+    "id": "Gambar putaran ini sedikit terlalu besar",
+    "en": "The images in this round are a bit large"
+  },
+  "auto_b086b18e": {
+    "id": "Ukuran total gambar yang dikirim pada putaran ini telah melebihi 8 MB. Gambar asli yang terlalu besar dapat diblokir oleh API, gagal diunggah karena masalah jaringan, atau sangat membebani konteks model. Jika terjadi masalah pada respons, coba kurangi jumlah gambar asli.",
+    "en": "The images sent in this round exceed 8 MB. Oversized original images may be blocked by the API, fail to upload due to network issues, or heavily consume model context. If you encounter issues with the response, please try reducing the number of original images."
+  },
+  "auto_1aa81cd8": {
+    "id": "Seluruh Struktur Kartu Mental",
+    "en": "All Mental Card Structures"
+  },
+  "auto_7f0fa7f2": {
+    "id": "Gelembung di Kedua Sisi",
+    "en": "Bubbles on Both Sides"
+  },
+  "auto_d6f9a188": {
+    "id": "Bingkai Kutipan, Nama, dan Teks Asli",
+    "en": "Quotation Frame, Name, and Original Text"
+  },
+  "auto_7c0621a3": {
+    "id": "Cangkang Kartu App, Kartu, dan Sampul",
+    "en": "App Card Shell, Card Face, and Cover"
+  },
+  "auto_89b25bc9": {
+    "id": "Seluruh Layar dan Bilah Atas",
+    "en": "Full Screen and Top Bar"
+  },
+  "auto_8695a649": {
+    "id": "Panel Input dan Fitur",
+    "en": "Input and Feature Panel"
+  },
+  "auto_35cd20e0": {
+    "id": "Tata Letak Pesan",
+    "en": "Message Layout"
+  },
+  "auto_3cf7c7c5": {
+    "id": "Gelembung, Ekspresi, dan Suara",
+    "en": "Bubbles, Expressions, and Voice"
+  },
+  "auto_4d398617": {
+    "id": "Kartu Utama Transfer, Tanda Terima, dan Detail",
+    "en": "Transfer Main Card, Receipt, and Details"
+  },
+  "auto_6d4fe740": {
+    "id": "Lampiran Dokumen Resmi",
+    "en": "Official Document Attachment"
+  },
+  "auto_d9c1d588": {
+    "id": "Tanda Terima Modifikasi Jadwal",
+    "en": "Schedule Modification Receipt"
+  },
+  "auto_49e2edb7": {
+    "id": "Gagal Menghasilkan Pertunjukan",
+    "en": "Failed to Generate Performance"
+  },
+  "auto_7d6ab2ad": {
+    "id": "Jadwal tidak dapat diurai dari output model",
+    "en": "Failed to parse schedule from model output"
+  },
+  "auto_288cd6a9": {
+    "id": "Gagal Menghasilkan di Cloud",
+    "en": "Cloud Generation Failed"
+  },
+  "auto_2c0d93f1": {
+    "id": "Tugas cloud telah selesai, tetapi hasilnya tidak dikembalikan",
+    "en": "Cloud task finished, but no result was returned"
+  },
+  "auto_efb7d5f8": {
+    "id": "Hasil cloud telah kedaluwarsa atau tidak ada",
+    "en": "Cloud result has expired or does not exist"
+  },
+  "auto_7405026d": {
+    "id": "Konten hasil cloud rusak",
+    "en": "Cloud result content is corrupted"
+  },
+  "auto_18d615e2": {
+    "id": "Simulasi Kepribadian",
+    "en": "Personality Simulation"
+  },
+  "auto_e84f7138": {
+    "id": "Respons model dialog telah diterima",
+    "en": "Dialogue model response received"
+  },
+  "auto_148e2e5e": {
+    "id": "Deskripsi gambar diterima, mohon konfirmasi apakah itu lingkaran merah dengan latar belakang putih",
+    "en": "Image description received, please verify if it is a red circle on a white background"
+  },
+  "auto_79fea221": {
+    "id": "Deskripsi video diterima, mohon konfirmasi apakah itu lingkaran merah → kotak biru",
+    "en": "Video description received, please verify if it is a red circle → blue square"
+  },
+  "auto_e37b18a3": {
+    "id": "Berhasil disintesis dan selesai diputar",
+    "en": "Synthesized and playback completed"
+  },
+  "auto_73ba1e5e": {
+    "id": "Jika suara masih tidak terdengar, periksa volume perangkat dan perangkat keluaran.",
+    "en": "If sound is still not heard, please check the device volume and output device."
+  },
+  "auto_cec90f64": {
+    "id": "Teks hasil pengenalan akhir telah diterima",
+    "en": "Final recognized text received"
+  },
+  "auto_40794c60": {
+    "id": "Kamera yang dipilih tidak ditemukan. Sambungkan perangkat lalu buka kembali",
+    "en": "Selected camera not found. Please connect the device and open again"
+  },
+  "auto_290959ba": {
+    "id": "Kamera mungkin sedang digunakan atau driver belum siap. Buka kembali",
+    "en": "Camera may be in use or driver not ready. Please open"
+  },
+  "auto_12470c75": {
+    "id": "Kamera yang dipilih tidak mendukung pengaturan pengambilan saat ini. Buka kembali",
+    "en": "Selected camera does not support current capture settings. Please open"
+  },
+  "auto_2e8357d0": {
+    "id": "Pulihkan layar menyala setelah kembali ke halaman web",
+    "en": "Restore screen wakefulness upon returning to the webpage"
+  },
+  "auto_cda053d8": {
+    "id": "Mengajukan permintaan agar layar tetap menyala",
+    "en": "Requesting to keep screen awake"
+  },
+  "auto_daeeb3cd": {
+    "id": "Sistem telah melepaskan status layar menyala, dapat dinonaktifkan lalu diaktifkan kembali",
+    "en": "System has released screen wake lock, can be toggled off and on again"
+  },
+  "auto_a99f4372": {
+    "id": "Layar tetap menyala",
+    "en": "Screen is kept awake"
+  },
+  "auto_63e0ca89": {
+    "id": "Sistem tidak mengizinkan layar tetap menyala, dapat dinonaktifkan lalu diaktifkan kembali",
+    "en": "System did not allow screen wake lock, can be toggled off and on again"
+  },
+  "auto_87ec3923": {
+    "id": "Mencegah layar padam otomatis saat halaman web berada di latar depan",
+    "en": "Prevent screen from auto-dimming when webpage is in the foreground"
+  },
+  "auto_731d721a": {
+    "id": "Browser saat ini tidak mendukung fungsi menjaga layar tetap menyala",
+    "en": "Current browser does not support keeping screen awake"
+  },
+  "auto_f112e3bb": {
+    "id": "Aplikasi Kustom · Belum Diverifikasi",
+    "en": "Custom App · Unverified"
+  },
+  "auto_e99a5b8e": {
+    "id": "Minum obat",
+    "en": "Take medicine"
+  },
+  "auto_075b60d7": {
+    "id": "Mulai {label}",
+    "en": "Start {label}"
+  },
+  "auto_401c2855": {
+    "id": "Status Aplikasi & Halaman",
+    "en": "App and Page Status"
+  },
+  "auto_d4b63a51": {
+    "id": "Bilah Atas & Navigasi",
+    "en": "Top & Navigation"
+  },
+  "auto_4f9bc4d7": {
+    "id": "Halaman Pemilihan Buku Harian",
+    "en": "Diary Selection Page"
+  },
+  "auto_ac71d877": {
+    "id": "Halaman Daftar Buku Harian",
+    "en": "Diary List Page"
+  },
+  "auto_d45a1ddd": {
+    "id": "Penulisan & Tampilan Dua Halaman",
+    "en": "Writing & Dual-Page"
+  },
+  "auto_250df7a1": {
+    "id": "Alat Bawah",
+    "en": "Bottom Tools"
+  },
+  "auto_c3f3f478": {
+    "id": "Lapisan Dekorasi Tema",
+    "en": "Theme Decoration Layer"
+  },
+  "auto_b2bf3c92": {
+    "id": "Pertahankan antarmuka buku harian tukar saat ini",
+    "en": "Keep current exchange diary interface"
+  },
+  "auto_061d1888": {
+    "id": "Amplop horizontal, cap pos, dan kartu indeks mesin tik",
+    "en": "Horizontal envelope, postmark, and typewriter index card"
+  },
+  "auto_bd888965": {
+    "id": "Sampul keras biru tua, astrolabe logam, dan polaroid besar",
+    "en": "Dark blue hardcover, metal astrolabe, and large polaroid"
+  },
+  "auto_56caf81d": {
+    "id": "Sudut sampul kulit, jilid longgar, dan indeks spesimen",
+    "en": "Leather corner protectors, loose-leaf binding, and specimen index"
+  },
+  "auto_9ad1950f": {
+    "id": "Jendela retro biru-ungu, sirkuit, dan pemeriksa objek",
+    "en": "Blue-purple retro window, circuitry, and object inspector"
+  },
+  "auto_c253e04e": {
+    "id": "{name} ingin mencatat 「{summary}」, sudah ada catatan",
+    "en": "{name} wants to record 「{summary}」, record already exists"
+  },
+  "auto_31b71396": {
+    "id": "{name} membantu Anda mencatat 「{summary}」",
+    "en": "{name} helped you record 「{summary}」"
+  },
+  "auto_8685bf2b": {
+    "id": "Alat MCP Luckin {name}",
+    "en": "Luckin MCP Tool {name}"
+  },
+  "auto_bb904852": {
+    "id": "Gunakan alat ini saat Anda ingin merekomendasikan 1~N minuman/produk kepada pengguna untuk ditambahkan ke keranjang belanja. Pengguna akan melihat kartu kecil \"char ingin menambahkan ini\" di obrolan mini program, dengan tombol \"+ Tambah ke Keranjang\" di setiap item bagi mereka untuk memutuskan sendiri. Ini bukan pesanan sungguhan.\n\n**Prasyarat Keras**: Harus menunggu daftar \"Produk yang saat ini dicari\" muncul di system prompt sebelum memanggil; jika pengguna belum mencari produk, menu akan kosong, dan kode apa pun yang dibuat berdasarkan ingatan akan ditolak. Dalam kasus seperti itu, gunakan obrolan teks, atau sarankan pengguna mencari kata kunci.",
+    "en": "Call this tool when you want to recommend 1~N drinks/items to the user to add to the cart. Users will see a small card \"char wants to add these\" in the mini-program chat, with a \"+ Add to Cart\" button on each item to decide for themselves. This is not a real order.\n\n**Hard Prerequisite**: Must wait for the \"Currently searched products\" list to appear in the system prompt before calling; if the user hasn't searched for products yet, the menu is empty, and any code made from memory will be rejected. In such cases, use text chat, or suggest the user search for a keyword."
+  },
+  "auto_64423dff": {
+    "id": "Daftar rekomendasi (terbaik 1~6 item)",
+    "en": "Recommended item list (1~6 items best)"
+  },
+  "auto_c8c2712d": {
+    "id": "skuCode produk, **harus** berupa rangkaian karakter di sebelah kiri tanda '=' pada daftar \"Produk yang saat ini dicari\" di system prompt saat ini (seperti SP9636-00001). **Sama sekali tidak boleh** menggunakan nama produk sebagai code.",
+    "en": "Product skuCode, **must** be the string to the left of the '=' sign in the current system prompt's \"Currently searched products\" list (e.g. SP9636-00001). **Never** use the product name as the code."
+  },
+  "auto_af2e6250": {
+    "id": "Nama produk (sesuai dengan menu)",
+    "en": "Product name (matches the menu)"
+  },
+  "auto_3112274a": {
+    "id": "Jumlah rekomendasi",
+    "en": "Recommended quantity"
+  },
+  "auto_828103e7": {
+    "id": "Alasan rekomendasi dalam satu kalimat (rasa/pasangan/hemat), dalam 30 karakter",
+    "en": "One sentence on why this is recommended (flavor/pairing/value), within 30 characters"
+  },
+  "auto_ca0722e1": {
+    "id": "Alasan rekomendasi keseluruhan (opsional, dalam 50 karakter)",
+    "en": "Overall recommendation reason (optional, within 50 chars)"
+  },
+  "auto_82f0ccf4": {
+    "id": "Alat ini tidak memerlukan parameter input, langsung panggil untuk mendapatkan informasi nutrisi dari semua menu (format ringkas toon).",
+    "en": "This tool requires no input parameters, call directly to get nutrition info for all meals (toon compact format)."
+  },
+  "auto_10060178": {
+    "id": "Memerlukan code terlebih dahulu. Panggil query-meals untuk mendapatkan code menu (string tunggal), lalu teruskan code + storeCode + orderType untuk memeriksa komposisi set menu. **Hanya digunakan agar pengguna dapat melihat item apa saja yang ada di dalam set menu**, versi saat ini v1.0.3 tidak mendukung penukaran item di dalam set menu, jangan mencoba menggunakan output alat ini untuk menyusun items dari calculate-price, untuk pemesanan set menu langsung gunakan productCode set menu di tingkat atas.",
+    "en": "Code is required first. Call query-meals to get the meal code (single string), then pass code + storeCode + orderType to check set composition. **Only used for users to view sub-items in a set**, current version v1.0.3 does not support swapping set items, do not attempt to use this tool's output to build items for calculate-price, use top-level set productCode directly for ordering sets."
+  },
+  "auto_6325740a": {
+    "id": "Periksa menu toko. Wajib diisi storeCode + orderType (bilangan bulat 1=Makan di Tempat / 2=Antar). Untuk pesan antar, perlu juga menyertakan beCode (dari delivery-query-addresses). Dalam kamus meals yang dikembalikan, key adalah code, yang akan digunakan untuk calculate-price/query-meal-detail selanjutnya.",
+    "en": "Check store menu. Required storeCode + orderType (integer 1=Dine-in / 2=Delivery). For delivery, beCode is also required (from delivery-query-addresses). In the returned meals dictionary, the key is the code, used in subsequent calculate-price/query-meal-detail."
+  },
+  "auto_d581e84f": {
+    "id": "Parameter: { storeCode (wajib), orderType (wajib, **bilangan bulat** 1=Makan di Tempat / 2=Antar), items: [{productCode, quantity}], beCode (hanya saat orderType=2, dari delivery-query-addresses) }. orderType harus berupa bilangan bulat 1 atau 2, jangan gunakan string. Jangan sertakan beCode untuk makan di tempat. productCode harus diambil dari key kamus meals yang dikembalikan oleh query-meals, jangan dibuat-buat.",
+    "en": "Parameters: { storeCode (required), orderType (required, **integer** 1=Dine-in / 2=Delivery), items: [{productCode, quantity}], beCode (only when orderType=2, from delivery-query-addresses) }. orderType must be an integer 1 or 2, do not pass string. Do not pass beCode for dine-in. productCode must be taken from the meals dictionary key returned by query-meals, do not fabricate."
+  },
+  "auto_9cf7a27d": {
+    "id": "Sebelum memesan, panggil calculate-price terlebih dahulu untuk mendapatkan takeWayCode (wajib untuk makan di tempat). Parameter: { storeCode, orderType (1/2), items: [{productCode, quantity}], takeWayCode (wajib jika orderType=1), addressId (wajib jika orderType=2), beCode (wajib jika orderType=2) }.",
+    "en": "Call calculate-price before ordering to get takeWayCode (required for dine-in). Parameters: { storeCode, orderType (1/2), items: [{productCode, quantity}], takeWayCode (required if orderType=1), addressId (required if orderType=2), beCode (required if orderType=2) }."
+  },
+  "auto_de90ee77": {
+    "id": "Cari alamat pengiriman pengguna. Parameter beType (bilangan bulat, McDelivery=2, Group Meal=6). Setiap item dalam array addresses yang dikembalikan menyertakan storeCode + beCode + addressId, yang merupakan kunci penting untuk query-meals / calculate-price / create-order selanjutnya.",
+    "en": "Query user delivery address. Parameter beType (integer, McDelivery=2, Group Meal=6). Each item in the returned addresses array includes storeCode + beCode + addressId, which are key for subsequent query-meals / calculate-price / create-order."
+  },
+  "auto_1cf1aa33": {
+    "id": "Cari toko terdekat, digunakan untuk mode makan di tempat. searchType=1 Favorit / =2 Berdasarkan Lokasi, beType default 1. Setiap item dalam array yang dikembalikan memiliki storeCode + beCode.",
+    "en": "Search nearby stores, used for dine-in mode. searchType=1 Favorites / =2 By Location, beType defaults to 1. Each item in the returned array has storeCode + beCode."
+  },
+  "auto_abd86d04": {
+    "id": "Panggil alat ini ketika Anda ingin merekomendasikan 1~N item kepada pengguna untuk dimasukkan ke keranjang belanja. Pengguna akan melihat kartu kecil \"char Ingin Menambahkan Ini\" di obrolan mini program, dengan tombol \"+ Tambahkan ke Keranjang\" di setiap item untuk mereka tentukan sendiri. Ini bukan pesanan sebenarnya, hanya mendorong rekomendasi ke UI; Anda masih dapat melanjutkan dengan penjelasan teks atau obrolan setelah memanggil alat.\n\n**Prasyarat Keras**: Harus menunggu daftar \"Saat ini tersedia di toko (N item pertama...)\" muncul di system prompt sebelum memanggil; ketika pengguna masih dalam tahap memilih mode / alamat / toko, menu belum dimuat, kode apa pun dibuat berdasarkan kesan, usulan Anda akan langsung ditolak oleh server, malah memperlambat ritme. Pada saat seperti itu, cukup temani mengobrol dengan teks (\"Saya akan bantu periksa setelah Anda selesai memilih toko\").",
+    "en": "Call this tool when you want to recommend 1~N items for the user to add to the cart. Users will see a small card \"char wants to add these\" in the mini-program chat, with a \"+ Add to cart\" button on each item to decide for themselves. This is not a real order, just pushing recommendations to the UI; you can still continue explaining or chatting with text after calling the tool.\n\n**Hard Prerequisite**: Must wait for the \"Currently available in store (first N items...)\" list to appear in the system prompt before calling; when the user is still choosing mode / address / store, the menu is not loaded, any code is fabricated from impression, your propose will be directly rejected by the server, slowing down the rhythm instead. In such cases, just chat with text (\"I'll help you check after you finish choosing a store\")."
+  },
+  "auto_f45d5f72": {
+    "id": "Produk productCode, **harus** berupa rangkaian angka murni di sebelah kiri tanda '=' pada daftar \"Saat ini tersedia di toko\" di system prompt saat ini (mis. \"9900010341\", \"920215\"). **Mutlak dilarang**: ① Menggunakan nama produk sebagai kode (mis. \"Spicy Chicken Burger\" salah, itu adalah nama); ② Menggunakan kode dari toko lain / berdasarkan ingatan (dilihat dari pesanan sebelumnya / toko lain, toko ini belum tentu punya, perhitungan harga akan kosong); ③ Mengarang saat menu belum dimuat. Utamakan yang namanya mengandung set/menu sendiri/menu berdua/family bucket/paket 3/4 item yang sudah dipaketkan, lebih hemat daripada memesan satuan.",
+    "en": "Product productCode, **must** be the string of pure numbers to the left of the '=' sign in the current system prompt's \"Currently available in store\" list (e.g. \"9900010341\", \"920215\"). **Strictly prohibited**: ① Using product name as code (e.g. \"Spicy Chicken Burger\" is wrong, that's a name); ② Using codes from other stores / from memory (seen in previous order / other store, this store may not have it, price calculation will be empty); ③ Fabricating when the menu is not loaded. Prioritize those whose names contain set/single meal/couple meal/family bucket/3 or 4-piece set, which is more cost-effective than ordering à la carte."
+  },
+  "auto_c8465d0c": {
+    "id": "Ucapkan dalam satu kalimat mengapa merekomendasikan ini (kalori/pasangan/hemat/rasa), dalam 30 karakter",
+    "en": "State in one sentence why recommending this (calories/pairing/value/taste), within 30 chars"
+  },
+  "auto_4402900c": {
+    "id": "Pertahankan antarmuka asli",
+    "en": "Keep original interface"
+  },
+  "auto_cd172225": {
+    "id": "Teks Putih · Bacaan Berkelanjutan",
+    "en": "Plain White Body · Continuous Reading"
+  },
+  "auto_34214fd7": {
+    "id": "Latar Kertas Hangat · Spasi Baris Longgar",
+    "en": "Warm Paper Background · Loose Line Spacing"
+  },
+  "auto_dac593a0": {
+    "id": "Halaman Gelap · Teks Lembut",
+    "en": "Dark Page · Soft Text"
+  },
+  "auto_b21f7503": {
+    "id": "Ikuti Warna Tema Karakter",
+    "en": "Follow Character Theme Color"
+  },
+  "auto_d5d2639e": {
+    "id": "Putih Hangat & Cokelat Karamel",
+    "en": "Warm White & Caramel Brown"
+  },
+  "auto_0cb8e733": {
+    "id": "Merah Muda Muda & Merah Beri",
+    "en": "Light Pink & Berry Red"
+  },
+  "auto_83688761": {
+    "id": "Hijau Kabut & Pirus Tua",
+    "en": "Mist Green & Deep Turquoise"
+  },
+  "auto_90b566f1": {
+    "id": "Ungu Lembut & Putih Bulan",
+    "en": "Soft Purple & Moonlight White"
+  },
+  "auto_2c198b69": {
+    "id": "Biru Tinta & Cahaya Hijau Dingin",
+    "en": "Ink Blue & Cool Cyan Light"
+  },
+  "auto_92e165e6": {
+    "id": "Kartu & Host",
+    "en": "Card & Host"
+  },
+  "auto_ebe7f588": {
+    "id": "Konten Jadwal",
+    "en": "Schedule Content"
+  },
+  "auto_5546f41c": {
+    "id": "Tanda Terima Modifikasi Obrolan",
+    "en": "In-chat Modification Receipt"
+  },
+  "auto_b29e12ea": {
+    "id": "CSS belum menghasilkan aturan yang valid, harap konfirmasi sintaks dan pemilih.",
+    "en": "CSS did not generate valid rules, please confirm syntax and selector."
+  },
+  "auto_070fc7da": {
+    "id": "Layanan Pelanggan Nomi · No. Pegawai 11",
+    "en": "Nuomi CS · Staff ID 11"
+  },
+  "auto_52a119a9": {
+    "id": "Tanggal tidak valid",
+    "en": "Invalid date"
+  },
+  "auto_62c35bfa": {
+    "id": "Mulai hari ini",
+    "en": "Starting today"
+  },
+  "auto_6e6c1c8e": {
+    "id": "Telah terkumpul {p} hari",
+    "en": "Accumulated {p} days"
+  },
+  "auto_6c0c8535": {
+    "id": "Adalah hari ini",
+    "en": "Is today"
+  },
+  "auto_f3f4caf4": {
+    "id": "Telah berlalu {p} hari",
+    "en": "{p} days have passed"
+  },
+  "auto_5cb3c98b": {
+    "id": "Beijing / Shanghai (UTC+8)",
+    "en": "Beijing / Shanghai (UTC+8)"
+  },
+  "auto_42a472ae": {
+    "id": "Tokyo / Seoul (UTC+9)",
+    "en": "Tokyo / Seoul (UTC+9)"
+  },
+  "auto_774f0be1": {
+    "id": "Bangkok / Hanoi (UTC+7)",
+    "en": "Bangkok / Hanoi (UTC+7)"
+  },
+  "auto_cdc492b3": {
+    "id": "India (UTC+5:30)",
+    "en": "India (UTC+5:30)"
+  },
+  "auto_f42d2701": {
+    "id": "Dubai (UTC+4)",
+    "en": "Dubai (UTC+4)"
+  },
+  "auto_865ac3b1": {
+    "id": "Moskow (UTC+3)",
+    "en": "Moscow (UTC+3)"
+  },
+  "auto_326932f0": {
+    "id": "Paris / Berlin / Roma (UTC+1/+2)",
+    "en": "Paris / Berlin / Rome (UTC+1/+2)"
+  },
+  "auto_23317cf3": {
+    "id": "London (UTC+0/+1)",
+    "en": "London (UTC+0/+1)"
+  },
+  "auto_cd98c3b7": {
+    "id": "Sao Paulo (UTC-3)",
+    "en": "Sao Paulo (UTC-3)"
+  },
+  "auto_289b5e99": {
+    "id": "New York / Toronto (UTC-5/-4)",
+    "en": "New York / Toronto (UTC-5/-4)"
+  },
+  "auto_bc5ba217": {
+    "id": "Chicago (UTC-6/-5)",
+    "en": "Chicago (UTC-6/-5)"
+  },
+  "auto_76c5fecf": {
+    "id": "Denver (UTC-7/-6)",
+    "en": "Denver (UTC-7/-6)"
+  },
+  "auto_2d6ac7c5": {
+    "id": "Los Angeles / Seattle (UTC-8/-7)",
+    "en": "Los Angeles / Seattle (UTC-8/-7)"
+  },
+  "auto_e2e4aea0": {
+    "id": "Sydney (UTC+10/+11)",
+    "en": "Sydney (UTC+10/+11)"
+  },
+  "auto_0609dfd8": {
+    "id": "Auckland (UTC+12/+13)",
+    "en": "Auckland (UTC+12/+13)"
+  },
+  "auto_7f86607b": {
+    "id": "Gagal membaca catatan sebelumnya, silakan coba lagi",
+    "en": "Failed to read earlier records, please try again"
+  },
+  "auto_787dcbd5": {
+    "id": "Konfigurasi zona privasi tidak dapat dibaca, lokasi tidak disediakan kali ini.",
+    "en": "Privacy zone configuration cannot be read, location not provided this time."
+  },
+  "auto_3ebefaeb": {
+    "id": "Kemungkinan sekarang berada di dekat {name}, alamat spesifik disembunyikan.",
+    "en": "Possibly near {name} now, specific address is hidden."
+  },
+  "auto_0aedc809": {
+    "id": "Sekarang berada di dekat {name}.",
+    "en": "Currently near {name}."
+  },
+  "auto_d46e8628": {
+    "id": "Akurasi lokasi perangkat tidak mencukupi, lokasi spesifik tidak disediakan kali ini.",
+    "en": "Device location accuracy is insufficient, specific location not provided this time."
+  },
+  "auto_c9b7b4a7": {
+    "id": "Saat ini berada di sekitar: {place}. {note}",
+    "en": "Currently approximately at: {place}. {note}"
+  },
+  "auto_89a43116": {
+    "id": "Penentuan posisi atau kueri lokasi gagal kali ini, lokasi saat ini tidak diketahui.",
+    "en": "Location or place query was unsuccessful this time, current location unknown."
+  },
+  "auto_8189ef34": {
+    "id": "Ding",
+    "en": "Ding"
+  },
+  "auto_94a9a327": {
+    "id": "Detak jantung",
+    "en": "Heartbeat"
   }
 }

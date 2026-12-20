@@ -8,6 +8,7 @@ import { parseLedgerAmount } from '../bankLedger';
 import { FRIEND_POST_TEXT_LIMIT } from '../friendFeedLimits';
 import { getLocalDateKey, isRecordableLifeDate, parseLocalDateKey } from '../localDate';
 import { sanitizeAppHtml } from './writeHtml';
+import { tx } from '../../context/LanguageContext';
 
 // 零宽空格类、改变文字方向的字符、除换行和制表符以外的控制字符。不剥掉的话确认框里看到的和写进去的对不上。
 // 零宽连接符和零宽非连接符（U+200D、U+200C）留着：组合表情和波斯语等文字靠它们拼字。
@@ -57,10 +58,10 @@ const readKeywords = (value: unknown): string[] => {
  * 记账（expense）不收：它要连带写银行流水，记账走 bank.transaction。饮水、生理期、待办、自定义打卡的内容不是一段文字，不收。
  */
 export const WRITE_LIFE_CATEGORIES = {
-  diet: { label: '饮食', kind: 'meal', field: 'text' },
-  exercise: { label: '锻炼', kind: 'session', field: 'activity' },
-  sleep: { label: '睡眠', kind: 'sleep_log', field: 'note' },
-  med: { label: '吃药', kind: 'taken', field: 'name' },
+  diet: { label: tx('饮食'), kind: 'meal', field: 'text' },
+  exercise: { label: tx('锻炼'), kind: 'session', field: 'activity' },
+  sleep: { label: tx('睡眠'), kind: 'sleep_log', field: 'note' },
+  med: { label: tx('吃药'), kind: 'taken', field: 'name' },
 } as const;
 export type WriteLifeCategory = keyof typeof WRITE_LIFE_CATEGORIES;
 

@@ -1,5 +1,6 @@
 import type { Anniversary, ContractPactKind, Task } from '../types';
 import { getCalendarDayDifference, getLocalDateKey, parseLocalDateKey } from './localDate';
+import { tx } from '../context/LanguageContext';
 
 export const TIME_CONTRACT_THEMES = ['system', 'cyber', 'soft', 'minimal'] as const;
 export type TimeContractTheme = typeof TIME_CONTRACT_THEMES[number];
@@ -53,12 +54,12 @@ export function describeAnniversary(anniversary: Anniversary, today: string): An
         if (date && date < today) date = annualAnniversaryDate(anniversary.date, year + 1);
     }
     const days = getCalendarDayDifference(today, date);
-    if (days === null) return { date: '', days: 0, state: 'past', label: '日期无效' };
+    if (days === null) return { date: '', days: 0, state: 'past', label: tx('日期无效') };
     if (anniversary.kind === 'elapsed' && days <= 0) {
-        return { date, days: Math.abs(days), state: 'elapsed', label: days === 0 ? '从今天开始' : `已累计 ${Math.abs(days)} 天` };
+        return { date, days: Math.abs(days), state: 'elapsed', label: days === 0 ? tx('从今天开始') : tx('已累计 {p} 天', { p: Math.abs(days) }) };
     }
-    if (days === 0) return { date, days, state: 'today', label: '就是今天' };
-    if (days < 0) return { date, days, state: 'past', label: `已过去 ${-days} 天` };
+    if (days === 0) return { date, days, state: 'today', label: tx('就是今天') };
+    if (days < 0) return { date, days, state: 'past', label: tx('已过去 {p} 天', { p: -days }) };
     return { date, days, state: 'future', label: `${anniversary.kind === 'elapsed' ? '距开始还有' : '还有'} ${days} 天` };
 }
 

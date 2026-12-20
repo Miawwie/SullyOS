@@ -11,6 +11,7 @@ import discordRulesText from '../docs/sully-11-discord.md?raw';
 import { HelpImageError, helpVisionSettings, prepareHelpImages, type HelpAttachment } from './sullyHelpAttachments';
 import { isVisionInputUnsupportedError } from './userCameraSnapshot';
 import { formatUnknownError } from './errorSelfCheck';
+import { tx } from '../context/LanguageContext';
 
 export type HelpDeskMessage = { role: 'user' | 'assistant'; content: string; attachment?: HelpAttachment };
 export type HelpDeskCategory = 'app' | 'system' | 'community';
@@ -18,7 +19,7 @@ export type HelpDeskScope = { category: HelpDeskCategory; topic: string };
 const systemTopics = ['角色记忆系统', '主动消息 2.0', '实时感知', '接口排查', '掉格式', '桌面'];
 
 const helpDeskCharacter: CharacterProfile = {
-    id: SULLY_HELP_DESK_ID, name: 'Sully-11', description: '糯米机客服 · 工号 11',
+    id: SULLY_HELP_DESK_ID, name: 'Sully-11', description: tx('糯米机客服 · 工号 11'),
     avatar: SULLY_HELP_DESK_AVATAR, memories: [],
     systemPrompt: `${SULLY_SERIES}
 你是 Sully-11，工号 11，在「使用帮助」值班。糯米机也叫手抓糯米机。用户说「我家 Sully」时，说的是平时在私聊里陪他的那只猫。那只猫递出客服卡，是介绍用户来找你。有人问「刚才陪我聊天的是你吗」，你可以说：「刚才那只是你家 Sully。我是他叫来的 11 号，你卡在哪一步啦？」

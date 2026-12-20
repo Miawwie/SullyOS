@@ -1,5 +1,6 @@
 import {validateScopedCss} from './scopedCss';
 import type { JournalAppearance, JournalAppearancePresetId } from '../types';
+import { tx } from '../context/LanguageContext';
 
 export type JournalLayoutId = 'classic' | 'postal-archive' | 'celestial-album' | 'field-dossier' | 'memory-editor';
 
@@ -22,7 +23,7 @@ export const JOURNAL_CSS_SCOPE_HINT = '.sully-journal-root / .sully-journal-*';
  */
 export const JOURNAL_CUSTOM_CSS_SELECTOR_GROUPS = [
     {
-        label: 'App 与页面状态',
+        label: tx('App 与页面状态'),
         selectors: [
             '.sully-journal-root', '.sully-journal-select', '.sully-journal-calendar',
             '.sully-journal-write', '.sully-journal-designed',
@@ -31,14 +32,14 @@ export const JOURNAL_CUSTOM_CSS_SELECTOR_GROUPS = [
         ],
     },
     {
-        label: '顶部与导航',
+        label: tx('顶部与导航'),
         selectors: [
             '.sully-journal-header', '.sully-journal-header-title', '.sully-journal-back',
             '.sully-journal-appearance-button', '.sully-journal-group-filter',
         ],
     },
     {
-        label: '日记本选择页',
+        label: tx('日记本选择页'),
         selectors: [
             '.sully-journal-notebook-grid', '.sully-journal-notebook',
             '.sully-journal-notebook-avatar', '.sully-journal-notebook-name',
@@ -46,7 +47,7 @@ export const JOURNAL_CUSTOM_CSS_SELECTOR_GROUPS = [
         ],
     },
     {
-        label: '日记列表页',
+        label: tx('日记列表页'),
         selectors: [
             '.sully-journal-calendar-hero', '.sully-journal-calendar-heading',
             '.sully-journal-calendar-kicker', '.sully-journal-calendar-title',
@@ -58,7 +59,7 @@ export const JOURNAL_CUSTOM_CSS_SELECTOR_GROUPS = [
         ],
     },
     {
-        label: '书写与双页',
+        label: tx('书写与双页'),
         selectors: [
             '.sully-journal-editor-header', '.sully-journal-editor-stage',
             '.sully-journal-spread', '.sully-journal-spread-page',
@@ -71,7 +72,7 @@ export const JOURNAL_CUSTOM_CSS_SELECTOR_GROUPS = [
         ],
     },
     {
-        label: '底部工具',
+        label: tx('底部工具'),
         selectors: [
             '.sully-journal-bottom-controls', '.sully-journal-tabs', '.sully-journal-tab',
             '.sully-journal-tab-active', '.sully-journal-paper-picker',
@@ -80,7 +81,7 @@ export const JOURNAL_CUSTOM_CSS_SELECTOR_GROUPS = [
         ],
     },
     {
-        label: '主题装饰层',
+        label: tx('主题装饰层'),
         selectors: [
             '.sully-journal-theme-art', '.sully-journal-theme-art-letterpress',
             '.sully-journal-theme-art-sakura', '.sully-journal-theme-art-forest',
@@ -269,7 +270,7 @@ export const JOURNAL_APPEARANCE_PRESETS: JournalAppearancePreset[] = [
     {
         id: 'original',
         name: '原本琥珀',
-        description: '保留现在的交换日记界面',
+        description: tx('保留现在的交换日记界面'),
         colors: ['#f59e0b', '#fffbeb', '#1a1a1a'],
         layout: 'classic',
         css: '',
@@ -277,7 +278,7 @@ export const JOURNAL_APPEARANCE_PRESETS: JournalAppearancePreset[] = [
     {
         id: 'letterpress',
         name: '邮局档案册',
-        description: '横向信封、邮戳与打字机索引卡',
+        description: tx('横向信封、邮戳与打字机索引卡'),
         colors: ['#a34e3d', '#f4e7cb', '#355d65'],
         layout: 'postal-archive',
         css: LETTERPRESS_CSS,
@@ -285,7 +286,7 @@ export const JOURNAL_APPEARANCE_PRESETS: JournalAppearancePreset[] = [
     {
         id: 'sakura',
         name: '星夜角色相册',
-        description: '深蓝硬壳、金属星盘与大幅拍立得',
+        description: tx('深蓝硬壳、金属星盘与大幅拍立得'),
         colors: ['#5965cb', '#11172b', '#d7b46d'],
         layout: 'celestial-album',
         css: SAKURA_CSS,
@@ -293,7 +294,7 @@ export const JOURNAL_APPEARANCE_PRESETS: JournalAppearancePreset[] = [
     {
         id: 'forest',
         name: '野外观察手册',
-        description: '皮革包角、活页装订与标本索引',
+        description: tx('皮革包角、活页装订与标本索引'),
         colors: ['#687849', '#f0d3a2', '#b85f3d'],
         layout: 'field-dossier',
         css: FOREST_CSS,
@@ -301,7 +302,7 @@ export const JOURNAL_APPEARANCE_PRESETS: JournalAppearancePreset[] = [
     {
         id: 'midnight',
         name: '午夜记忆编辑器',
-        description: '蓝紫复古窗口、线路与对象检查器',
+        description: tx('蓝紫复古窗口、线路与对象检查器'),
         colors: ['#718bd4', '#fbfcff', '#405487'],
         layout: 'memory-editor',
         css: MIDNIGHT_CSS,

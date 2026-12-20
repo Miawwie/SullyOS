@@ -11,6 +11,7 @@
 // - 内置音效用 WebAudio 现场合成（无音频文件、分享码里只存一个短 key，体积极小）；也支持自定义音频 URL。
 
 import { isRecalledNotificationSound, isRecalledSoundOwner, notifyRecalledSound } from './recalledNotificationSound';
+import { tx } from '../context/LanguageContext';
 
 export interface WhiteboxSound {
     /** 内置音效 key（见 BUILTIN_SOUNDS）、'none'（显式静音，用于角色覆盖全局）、或自定义音频直链 URL。 */
@@ -37,7 +38,7 @@ export const BUILTIN_SOUNDS: Record<string, BuiltinSound> = {
         ],
     },
     ding: {
-        label: '叮',
+        label: tx('叮'),
         notes: [
             { freq: 880, at: 0, dur: 0.45, type: 'sine', gain: 0.7 },
             { freq: 1760, at: 0, dur: 0.28, type: 'sine', gain: 0.18 },
@@ -59,7 +60,7 @@ export const BUILTIN_SOUNDS: Record<string, BuiltinSound> = {
         ],
     },
     heart: {
-        label: '心跳',
+        label: tx('心跳'),
         notes: [
             { freq: 174, at: 0, dur: 0.18, type: 'sine', gain: 0.9 },
             { freq: 174, at: 0.24, dur: 0.22, type: 'sine', gain: 0.7 },

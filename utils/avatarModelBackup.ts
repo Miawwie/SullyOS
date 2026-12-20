@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import type { CharacterProfile } from '../types';
 import { DB } from './db';
 import { live2DRuntimeCacheAssetIds } from './avatarModelStore';
+import { tx } from '../context/LanguageContext';
 
 export const AVATAR_MODEL_BACKUP_FORMAT = 'sully-avatar-models';
 export const AVATAR_MODEL_BACKUP_VERSION = 1;
@@ -183,7 +184,7 @@ export const createAvatarModelBackup = async (
 
   for (let index = 0; index < candidates.length; index++) {
     const { character, config, slot } = candidates[index];
-    onProgress?.({ phase: 'scan', done: index, total: candidates.length, label: `正在读取 ${character.name} 的模型…` });
+    onProgress?.({ phase: 'scan', done: index, total: candidates.length, label: tx('正在读取 {name} 的模型…', { name: character.name }) });
     const blob = await DB.getBlobAsset(config.assetId);
     if (!blob) continue;
     const path = modelPath(models.length, config.format);
@@ -197,7 +198,7 @@ export const createAvatarModelBackup = async (
       config: { ...config, byteLength: blob.size },
       slot,
     });
-    onProgress?.({ phase: 'scan', done: index + 1, total: candidates.length, label: `已加入 ${character.name}` });
+    onProgress?.({ phase: 'scan', done: index + 1, total: candidates.length, label: tx('已加入 {name}', { name: character.name }) });
   }
 
   if (!models.length) throw new Error('角色资料里有模型索引，但本地模型文件已经丢失。');
@@ -216,7 +217,7 @@ export const createAvatarModelBackup = async (
       phase: 'pack',
       done: Math.round(metadata.percent),
       total: 100,
-      label: `正在生成模型备份 ${Math.round(metadata.percent)}%…`,
+      label: tx('正在生成模型备份 {p}%…', { p: Math.round(metadata.percent) }),
     }),
   );
 };
@@ -258,7 +259,7 @@ export const restoreAvatarModelBackup = async (
       phase: 'restore',
       done: index,
       total: manifest.models.length,
-      label: `正在恢复 ${item.characterName}（${index + 1}/${manifest.models.length}）…`,
+      label: tx('正在恢复 {characterName}（{p}/{length}）…', { characterName: item.characterName, p: index + 1, length: manifest.models.length }),
     });
     const bytes = await zip.file(item.path)!.async('uint8array');
     if (bytes.byteLength !== item.byteLength) {
@@ -293,7 +294,7 @@ export const restoreAvatarModelBackup = async (
       phase: 'restore',
       done: index + 1,
       total: manifest.models.length,
-      label: `已恢复 ${target.name}`,
+      label: tx('已恢复 {name}', { name: target.name }),
     });
   }
 

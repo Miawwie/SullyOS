@@ -10,6 +10,7 @@
 import type { ApiCallMeta } from '../apiCallLog';
 import type { LlmApiType } from '../llmEndpoint';
 import type { CloudGenPurpose } from '../amsgCloudGenJob';
+import { tx } from '../../context/LanguageContext';
 
 export type { CloudGenPurpose } from '../amsgCloudGenJob';
 export { CLOUD_GEN_PURPOSES, isCloudGenPurpose } from '../amsgCloudGenJob';
@@ -36,8 +37,8 @@ export const isCloudGenStorageKey = (key: string): boolean =>
  */
 export const CLOUD_GEN_PURPOSE_META: Record<CloudGenPurpose, { label: '日程' | '人格模拟' | '梦境'; defaultNotify: boolean }> = {
   schedule: { label: '日程', defaultNotify: false },
-  'persona-sim': { label: '人格模拟', defaultNotify: true },
-  dream: { label: '梦境', defaultNotify: true },
+  'persona-sim': { label: tx('人格模拟'), defaultNotify: true },
+  dream: { label: tx('梦境'), defaultNotify: true },
 };
 
 /** 在飞登记表里的一条。持久化在 localStorage，关掉页面重开还在。 */

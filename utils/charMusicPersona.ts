@@ -15,6 +15,7 @@
 import { APIConfig, CharacterProfile, CharMusicProfile, CharPlaylist, UserProfile } from '../types';
 import { ContextBuilder } from './context';
 import { createOutputLimitError, isEmptyCompletionAtOutputLimit } from './outputLimit';
+import { tx } from '../context/LanguageContext';
 
 const callLlm = async (api: APIConfig, sys: string, user: string, char: CharacterProfile): Promise<string> => {
     const baseUrl = api.baseUrl.replace(/\/+$/, '');
@@ -269,7 +270,7 @@ export const CharMusicPersona = {
         const playlistsIn = (draft.playlists || []).slice(0, 3);
         const playlists: CharPlaylist[] = playlistsIn.map((p, i) => ({
             id: `pl-${now}-${i}`,
-            title: sanitizeStr(p?.title) || `歌单 ${i + 1}`,
+            title: sanitizeStr(p?.title) || tx('歌单 {p}', { p: i + 1 }),
             description: sanitizeStr(p?.description) || '',
             coverStyle: sanitizeStr(p?.coverStyle) || `gradient-0${(i % 6) + 1}`,
             songs: [],

@@ -21,6 +21,7 @@ import {
   updateCloudGenJob,
 } from './registry';
 import type { CloudGenResponse, CloudGenResultInfo } from './types';
+import { tx } from '../../context/LanguageContext';
 
 const HEADER = '[cloud-gen]';
 
@@ -110,7 +111,7 @@ export const applyCloudGenResult = async (payload: unknown, context?: AmsgResult
     const output = raw === null ? null : parseCloudGenOutput(raw);
     if (!output) {
       // 附件过期、缺失或内容坏了：结果再也取不回来，按失败收尾。读库或网络错误会在上面直接抛出，下次重来。
-      const error = { code: 'attachment-missing', message: raw === null ? '云端结果已过期或不存在' : '云端结果内容损坏' };
+      const error = { code: 'attachment-missing', message: raw === null ? tx('云端结果已过期或不存在') : tx('云端结果内容损坏') };
       console.warn(`${HEADER} ${purpose} 结果附件取不回来（job ${jobId}）`, error.message);
       return failJob(error);
     }
