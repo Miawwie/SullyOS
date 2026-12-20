@@ -1,4 +1,5 @@
 import type {CharacterProfile} from '../types';
+import { tx } from '../context/LanguageContext';
 
 export interface HomeRelation {known:boolean;blocked:boolean;affinity:number}
 /** Directional, ID-only, read-only. Nicknames and NPC names never resolve identities. */
@@ -17,6 +18,6 @@ export function homeSocialPair(a:CharacterProfile,b:CharacterProfile){
 /** Only the speaker's own structured view is available to their request. */
 export function homeSocialRelationPrompt(char:CharacterProfile,others:Array<{id:string;name:string}>){
  return others.filter(p=>p.id!==char.id&&p.id!=='user').map(p=>{
-  const r=homeRelation(char,p.id);return {id:p.id,name:p.name,relationship:r.blocked?'你已拉黑此人':r.known?'你通讯录中的熟人':'尚无明确熟人关系',...(r.known?{yourAffinity:r.affinity}:{})};
+  const r=homeRelation(char,p.id);return {id:p.id,name:p.name,relationship:r.blocked?tx('你已拉黑此人'):r.known?tx('你通讯录中的熟人'):tx('尚无明确熟人关系'),...(r.known?{yourAffinity:r.affinity}:{})};
  });
 }

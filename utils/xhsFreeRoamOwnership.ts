@@ -1,4 +1,5 @@
 import type { XhsActivityRecord, XhsOwnedPost } from '../types';
+import { tx } from '../context/LanguageContext';
 
 export interface PersistedOwnedXhsNote {
     noteId: string;
@@ -56,7 +57,7 @@ export const collectPersistedOwnedNotes = (
         seen.add(noteId);
         notes.push({
             noteId,
-            title: activity.content.title || '无标题',
+            title: activity.content.title || tx('无标题'),
             desc: activity.content.body || '',
             author,
             authorId: '',
@@ -85,7 +86,7 @@ export const collectOwnedPostsFromActivities = (
             id: `${activity.characterId}:${noteId}`,
             characterId: activity.characterId,
             noteId,
-            title: activity.content.title || '无标题',
+            title: activity.content.title || tx('无标题'),
             body: activity.content.body || '',
             tags: activity.content.tags,
             publishedAt: activity.timestamp,

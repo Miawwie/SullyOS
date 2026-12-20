@@ -1,13 +1,14 @@
 import type {PetState} from './state';
 import {LANDMARKS} from './islands';
+import { tx } from '../../context/LanguageContext';
 
 export const activities = {
-    hello:'出勤见面', pat:'被摸头', lift:'被拎起', release:'放回地面', dizzy:'被晃晕', pout:'炸毛',
-    sleepy:'犯困', wake:'睡醒', snack:'收到点心', duoGreet:'遇到另一只桌宠', observe:'闲时碎碎念',
-    dance:'跳舞', keyboard:'给键盘让路', work:'打工回来', study:'上完课',
+    hello:tx('出勤见面'), pat:tx('被摸头'), lift:tx('被拎起'), release:tx('放回地面'), dizzy:tx('被晃晕'), pout:tx('炸毛'),
+    sleepy:tx('犯困'), wake:tx('睡醒'), snack:tx('收到点心'), duoGreet:tx('遇到另一只桌宠'), observe:tx('闲时碎碎念'),
+    dance:tx('跳舞'), keyboard:tx('给键盘让路'), work:tx('打工回来'), study:tx('上完课'),
 };
 export const memories = {
-    afterSnack:'想起吃过的点心', afterWork:'想起做过的工作', afterStudy:'想起上过的课', afterTrip:'想起去过的地方',
+    afterSnack:tx('想起吃过的点心'), afterWork:tx('想起做过的工作'), afterStudy:tx('想起上过的课'), afterTrip:tx('想起去过的地方'),
 };
 export type Experience = {kind:keyof typeof memories; label:string; companion?:string};
 export type ReactionKind = keyof typeof activities;
@@ -38,17 +39,17 @@ export function cleanCorpus(value:unknown):Corpus {
 
 // A neutral offline line until the owner writes or generates this part of the pack.
 const fallback:Record<ReactionKind,string>={
-    hello:'我来啦。',pat:'被摸到了。',lift:'飞起来了！',release:'站稳了。',dizzy:'有点晕……',
-    pout:'脸都要被戳扁了。',sleepy:'眯一小会儿。',wake:'嗯？',snack:'收到点心了。',duoGreet:'你也来了。',
-    observe:'在这里歇一会儿。',dance:'♪',keyboard:'给你腾个位置。',work:'收工了。',study:'下课啦。',
+    hello:tx('我来啦。'),pat:tx('被摸到了。'),lift:tx('飞起来了！'),release:tx('站稳了。'),dizzy:tx('有点晕……'),
+    pout:tx('脸都要被戳扁了。'),sleepy:tx('眯一小会儿。'),wake:tx('嗯？'),snack:tx('收到点心了。'),duoGreet:tx('你也来了。'),
+    observe:tx('在这里歇一会儿。'),dance:'♪',keyboard:tx('给你腾个位置。'),work:tx('收工了。'),study:tx('下课啦。'),
 };
 export function recentExperiences(s:PetState,id:string){
     return s.journal.flatMap(e=>(e.trigger==='snack'||e.trigger==='task') && e.experience && memoryField(e.experience.kind) && typeof e.experience.label==='string' && (e.lines[0]?.charId===id || e.experience.companion===id)
         ? [{at:e.timestamp,...e.experience}] : []).sort((a,b)=>b.at-a.at).slice(0,6);
 }
 const idleLines = [
-    fallback.observe, '刚才那朵云，好像一块吐司。', '我把口袋里的饼干分你一半。',
-    '今天也给你留了靠窗的位置。', '要是现在吹来一阵风就好了。', '嘘，我在数星星。',
+    fallback.observe, tx('刚才那朵云，好像一块吐司。'), tx('我把口袋里的饼干分你一半。'),
+    tx('今天也给你留了靠窗的位置。'), tx('要是现在吹来一阵风就好了。'), tx('嘘，我在数星星。'),
 ];
 export function localReaction(s:PetState,id:string,kind:ReactionKind,random=Math.random,previous?:string):string {
     const bank=s.corpora?.[id];

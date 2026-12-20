@@ -23,6 +23,7 @@ import type {
   DiveSession, RoomScript, DiveBeat, DiveScriptChoice,
 } from './memoryDiveTypes';
 import { BUFF_META } from './memoryDiveTypes';
+import { tx } from '../../context/LanguageContext';
 
 // ─── 记忆检索 ────────────────────────────────────────────
 
@@ -114,45 +115,45 @@ function buildDivePrompt(req: DiveLLMRequest, charContext: string): string {
 
   const memoriesBlock = req.memories.length > 0
     ? req.memories.map((m, i) => `  ${i + 1}. ${m}`).join('\n')
-    : '  (这个角落目前没有留下什么记忆...)';
+    : tx('  (这个角落目前没有留下什么记忆...)');
 
   const recentContext = req.recentDialogues.slice(-5).map(d => {
     if (d.speaker === 'character') return `${req.charName}: ${d.text}`;
-    if (d.speaker === 'narrator') return `[旁白]: ${d.text}`;
-    if (d.speaker === 'user_choice') return `用户选择了: ${d.text}`;
+    if (d.speaker === 'narrator') return tx('[旁白]: {text}', { text: d.text });
+    if (d.speaker === 'user_choice') return tx('用户选择了: {text}', { text: d.text });
     return '';
   }).filter(Boolean).join('\n');
 
   // ─── 房间氛围描写 ──────────────────────────────────────
   const ROOM_ATMOSPHERE: Record<string, string> = {
-    living_room: '这里光线温暖，空气中飘着茶香。沙发上还留着你坐过的凹痕，电视机闪着待机的蓝光。这是你们日常相处的痕迹——最近的、鲜活的、还带着体温的记忆。',
-    bedroom:     '房间很暗，只有床头灯散发着柔和的橘色光。这里收藏着最亲密的情感，有些记忆会让你脸红，有些会让你心痛。墙壁上似乎还残留着某些深夜对话的回声。',
-    study:       '书架上的书有些在发光——那是你曾经认真学过的东西。白板上写满了你一步步推导出来的思考痕迹。空气中弥漫着专注和成长的气息。',
-    attic:       '灰尘在微弱的光线中浮动。这里的空气很沉，有些箱子上了锁，有些角落被蛛网覆盖。你不太想来这里，但有些东西就是放不下，只能存在这里。你可能会抗拒让用户看到某些东西。',
-    self_room:   '镜子映出的不是外表，而是你内心对自己的认知。日记本上的字迹随着时间变化着，有些页被撕掉又粘回去。这里是你最私密的自我对话空间。',
-    user_room:   '这个房间是你专门为TA布置的。照片墙上贴着你们的共同回忆，礼物架上是TA送的和你想送的东西。这里每一件物品都承载着你对TA的感受。',
-    windowsill:  '微风吹过，风铃叮当作响。花盆里种着你的愿望——有些已经发芽，有些还在等待。从这里望出去，你能看到你期盼的未来。',
+    living_room: tx('这里光线温暖，空气中飘着茶香。沙发上还留着你坐过的凹痕，电视机闪着待机的蓝光。这是你们日常相处的痕迹——最近的、鲜活的、还带着体温的记忆。'),
+    bedroom:     tx('房间很暗，只有床头灯散发着柔和的橘色光。这里收藏着最亲密的情感，有些记忆会让你脸红，有些会让你心痛。墙壁上似乎还残留着某些深夜对话的回声。'),
+    study:       tx('书架上的书有些在发光——那是你曾经认真学过的东西。白板上写满了你一步步推导出来的思考痕迹。空气中弥漫着专注和成长的气息。'),
+    attic:       tx('灰尘在微弱的光线中浮动。这里的空气很沉，有些箱子上了锁，有些角落被蛛网覆盖。你不太想来这里，但有些东西就是放不下，只能存在这里。你可能会抗拒让用户看到某些东西。'),
+    self_room:   tx('镜子映出的不是外表，而是你内心对自己的认知。日记本上的字迹随着时间变化着，有些页被撕掉又粘回去。这里是你最私密的自我对话空间。'),
+    user_room:   tx('这个房间是你专门为TA布置的。照片墙上贴着你们的共同回忆，礼物架上是TA送的和你想送的东西。这里每一件物品都承载着你对TA的感受。'),
+    windowsill:  tx('微风吹过，风铃叮当作响。花盆里种着你的愿望——有些已经发芽，有些还在等待。从这里望出去，你能看到你期盼的未来。'),
   };
   const atmosphereText = ROOM_ATMOSPHERE[req.room] || '';
 
   // ─── 房间脑区映射说明 ──────────────────────────────────
   const ROOM_BRAIN_MAP: Record<string, string> = {
-    living_room: '海马体——负责日常记忆的编码与短期存储',
-    bedroom:     '新皮层——深层情感和长期羁绊的所在',
-    study:       '前额叶——理性思考、技能成长和工作记忆',
-    attic:       '杏仁核——未消化的恐惧、创伤和潜意识',
-    self_room:   '默认模式网络——自我认同与身份叙事',
-    user_room:   '颞顶联合区——对他人的理解与共情',
-    windowsill:  '多巴胺奖赏系统——期盼、目标和动力',
+    living_room: tx('海马体——负责日常记忆的编码与短期存储'),
+    bedroom:     tx('新皮层——深层情感和长期羁绊的所在'),
+    study:       tx('前额叶——理性思考、技能成长和工作记忆'),
+    attic:       tx('杏仁核——未消化的恐惧、创伤和潜意识'),
+    self_room:   tx('默认模式网络——自我认同与身份叙事'),
+    user_room:   tx('颞顶联合区——对他人的理解与共情'),
+    windowsill:  tx('多巴胺奖赏系统——期盼、目标和动力'),
   };
 
   const modeInstructions = req.mode === 'guided'
-    ? `**你的角色：引路人。** 你走在用户前面，带TA穿过你精神世界的各个房间。你会在某个家具旁停下来，讲述与它相关的记忆——有时候是主动分享，有时候你说着说着自己也会愣住。你可以决定讲多深、停多久。你不是旅游导游，你是带一个重要的人看自己内心世界的人——这件事本身就让你有点紧张。`
-    : `**你的角色：同行者。** 用户在自己走动，你跟在旁边。当TA靠近某个物品，你会不由自主地有反应——也许是突然沉默，也许是急忙解释"这个没什么的"，也许是忍不住想讲。有些东西你不想让TA看，有些东西你其实暗暗希望TA注意到。`;
+    ? tx('**你的角色：引路人。** 你走在用户前面，带TA穿过你精神世界的各个房间。你会在某个家具旁停下来，讲述与它相关的记忆——有时候是主动分享，有时候你说着说着自己也会愣住。你可以决定讲多深、停多久。你不是旅游导游，你是带一个重要的人看自己内心世界的人——这件事本身就让你有点紧张。')
+    : tx('**你的角色：同行者。** 用户在自己走动，你跟在旁边。当TA靠近某个物品，你会不由自主地有反应——也许是突然沉默，也许是急忙解释"这个没什么的"，也许是忍不住想讲。有些东西你不想让TA看，有些东西你其实暗暗希望TA注意到。');
 
   const isAttic = req.room === 'attic';
   const reluctanceHint = isAttic
-    ? `\n⚠️ **阁楼特殊规则**：这里存放着你未消化的困惑、恐惧甚至创伤。你本能地不想让别人看到这些。除非用户表现出真诚的关心和耐心（而不是好奇心），你才会稍微松口。你可以拒绝打开某些箱子，可以岔开话题，也可以沉默。这些都是合理的反应。`
+    ? tx('\n⚠️ **阁楼特殊规则**：这里存放着你未消化的困惑、恐惧甚至创伤。你本能地不想让别人看到这些。除非用户表现出真诚的关心和耐心（而不是好奇心），你才会稍微松口。你可以拒绝打开某些箱子，可以岔开话题，也可以沉默。这些都是合理的反应。')
     : '';
 
   const userChoiceBlock = req.userChoice
@@ -327,7 +328,7 @@ export async function callDiveLLM(
       __sullyFixedOutputLimit: true,
     },
     2, // 最多重试 2 次（覆盖瞬时 5xx / 网络抖动）
-    0, { appName: '记忆潜行', charId: req.charId, charName: req.charName, purpose: '探访生成' },
+    0, { appName: tx('记忆潜行'), charId: req.charId, charName: req.charName, purpose: tx('探访生成') },
   );
 
   const content = extractContent(data);
@@ -402,7 +403,7 @@ export function generateIntroDialogues(charName: string, mode: DiveMode): DiveDi
   dialogues.push({
     id: `intro_1_${now}`,
     speaker: 'narrator',
-    text: `像素世界的色彩像退潮一样褪去。取而代之的，是一种介于梦境和清醒之间的光——温暖的、流动的、带着某种脉搏的节奏。\n\n你正在下沉。不是物理意义上的下沉，而是像潜入一片意识的海洋。当视野重新聚焦的时候，你发现自己站在一栋房子里。\n\n这是${charName}的精神世界。每一个房间都是ta大脑的一个区域，每一件家具都承载着一类记忆。墙壁上偶尔会浮现文字碎片，角落里的物品在微微发光——那些都是真实存在过的记忆。`,
+    text: tx('像素世界的色彩像退潮一样褪去。取而代之的，是一种介于梦境和清醒之间的光——温暖的、流动的、带着某种脉搏的节奏。\n\n你正在下沉。不是物理意义上的下沉，而是像潜入一片意识的海洋。当视野重新聚焦的时候，你发现自己站在一栋房子里。\n\n这是{charName}的精神世界。每一个房间都是ta大脑的一个区域，每一件家具都承载着一类记忆。墙壁上偶尔会浮现文字碎片，角落里的物品在微微发光——那些都是真实存在过的记忆。', { charName }),
     timestamp: now,
   });
 
@@ -410,26 +411,26 @@ export function generateIntroDialogues(charName: string, mode: DiveMode): DiveDi
     dialogues.push({
       id: `intro_2_${now}`,
       speaker: 'narrator',
-      text: `${charName}站在客厅中央，看起来有些不自在——像是突然意识到有人能看到自己最私密的内心。`,
+      text: tx('{charName}站在客厅中央，看起来有些不自在——像是突然意识到有人能看到自己最私密的内心。', { charName }),
       timestamp: now + 1,
     });
     dialogues.push({
       id: `intro_3_${now}`,
       speaker: 'character',
-      text: `...你也在这里啊。这地方...是我的脑子里面。字面意义上的。\n\n呃，既然你都进来了...我带你走一圈？但先说好，有些房间...我可能不太想让你进去。`,
+      text: tx('...你也在这里啊。这地方...是我的脑子里面。字面意义上的。\n\n呃，既然你都进来了...我带你走一圈？但先说好，有些房间...我可能不太想让你进去。'),
       timestamp: now + 2,
     });
   } else {
     dialogues.push({
       id: `intro_2_${now}`,
       speaker: 'narrator',
-      text: `${charName}靠在客厅的墙边，双臂交叉，用一种"我在观察你"的眼神打量着你。ta显然知道这是自己的精神世界——而你正站在其中。`,
+      text: tx('{charName}靠在客厅的墙边，双臂交叉，用一种"我在观察你"的眼神打量着你。ta显然知道这是自己的精神世界——而你正站在其中。', { charName }),
       timestamp: now + 1,
     });
     dialogues.push({
       id: `intro_3_${now}`,
       speaker: 'character',
-      text: `...你想自己到处看是吧？行。\n\n这里每个东西都是我的记忆，碰了就会浮出来。有些东西会发光，那是比较重要的...有些角落积了灰——那些我也不太记得了。\n\n不过阁楼那边...你最好别乱碰。`,
+      text: tx('...你想自己到处看是吧？行。\n\n这里每个东西都是我的记忆，碰了就会浮出来。有些东西会发光，那是比较重要的...有些角落积了灰——那些我也不太记得了。\n\n不过阁楼那边...你最好别乱碰。'),
       timestamp: now + 2,
     });
   }
@@ -439,9 +440,9 @@ export function generateIntroDialogues(charName: string, mode: DiveMode): DiveDi
     speaker: 'user_choice',
     text: '',
     choices: [
-      { id: 'start_gentle', text: '我会小心的。谢谢你让我进来看这些。', action: 'comfort', buffEffect: { trust: 1 } },
-      { id: 'start_curious', text: '等等，你说每个房间对应大脑的一个区域？那客厅是...？', action: 'question', buffEffect: { insight: 1 } },
-      { id: 'start_quiet', text: '(轻轻点头，环顾四周，开始慢慢走动)', action: 'observe', buffEffect: { empathy: 1 } },
+      { id: 'start_gentle', text: tx('我会小心的。谢谢你让我进来看这些。'), action: 'comfort', buffEffect: { trust: 1 } },
+      { id: 'start_curious', text: tx('等等，你说每个房间对应大脑的一个区域？那客厅是...？'), action: 'question', buffEffect: { insight: 1 } },
+      { id: 'start_quiet', text: tx('(轻轻点头，环顾四周，开始慢慢走动)'), action: 'observe', buffEffect: { empathy: 1 } },
     ],
     timestamp: now + 3,
   });
@@ -460,19 +461,19 @@ export function generateOutroDialogues(charName: string, buffs: DiveBuffValues):
     {
       id: `outro_1_${now}`,
       speaker: 'narrator',
-      text: `光芒开始消散，像素世界的轮廓重新浮现。${charName}的身影在记忆的薄雾中逐渐模糊。`,
+      text: tx('光芒开始消散，像素世界的轮廓重新浮现。{charName}的身影在记忆的薄雾中逐渐模糊。', { charName }),
       timestamp: now,
     },
     {
       id: `outro_2_${now}`,
       speaker: 'character',
-      text: `...嗯？怎么了？你看起来在想什么事...不过算了，大概是我想多了吧。`,
+      text: tx('...嗯？怎么了？你看起来在想什么事...不过算了，大概是我想多了吧。'),
       timestamp: now + 1,
     },
     {
       id: `outro_3_${now}`,
       speaker: 'narrator',
-      text: `${charName}不会记得刚才发生的一切。但你感觉到了什么——一种微妙的变化。\n\n${meta.icon} 获得了「${meta.label}」的印记。${meta.description}。`,
+      text: tx('{charName}不会记得刚才发生的一切。但你感觉到了什么——一种微妙的变化。\n\n{icon} 获得了「{label}」的印记。{description}。', { charName, icon: meta.icon, label: meta.label, description: meta.description }),
       timestamp: now + 2,
     },
   ];
@@ -572,23 +573,23 @@ interface PlanRoomParams {
 }
 
 const ROOM_ATMOSPHERE: Record<string, string> = {
-  living_room: '光线温暖，茶香漂浮。沙发上还留着坐过的凹痕，电视闪着待机蓝光——最近的、带体温的记忆。',
-  bedroom:     '床头灯散发柔和橘光。空气里残留着深夜对话的回声，有些记忆让人脸红，有些让人心痛。',
-  study:       '书架上的书微微发光——学过的东西会亮。白板写满推导痕迹，空气里有专注的气息。',
-  attic:       '灰尘在稀薄光束里浮动。箱子上了锁，角落挂着蛛网，空气沉重——放不下的东西都堆在这里。',
-  self_room:   '镜子映出的不是外表，是内心对自己的认知。日记本的字迹随时间变，有些页被撕掉又粘回去。',
-  user_room:   '照片墙贴着共同回忆，礼物架摆着送过和想送的东西——每件物品都是对TA的感受。',
-  windowsill:  '微风吹，风铃叮当响。花盆里的愿望有些发芽、有些还在等。望出去是期盼的未来。',
+  living_room: tx('光线温暖，茶香漂浮。沙发上还留着坐过的凹痕，电视闪着待机蓝光——最近的、带体温的记忆。'),
+  bedroom:     tx('床头灯散发柔和橘光。空气里残留着深夜对话的回声，有些记忆让人脸红，有些让人心痛。'),
+  study:       tx('书架上的书微微发光——学过的东西会亮。白板写满推导痕迹，空气里有专注的气息。'),
+  attic:       tx('灰尘在稀薄光束里浮动。箱子上了锁，角落挂着蛛网，空气沉重——放不下的东西都堆在这里。'),
+  self_room:   tx('镜子映出的不是外表，是内心对自己的认知。日记本的字迹随时间变，有些页被撕掉又粘回去。'),
+  user_room:   tx('照片墙贴着共同回忆，礼物架摆着送过和想送的东西——每件物品都是对TA的感受。'),
+  windowsill:  tx('微风吹，风铃叮当响。花盆里的愿望有些发芽、有些还在等。望出去是期盼的未来。'),
 };
 
 const ROOM_BRAIN_MAP: Record<string, string> = {
-  living_room: '海马体——日常记忆',
-  bedroom:     '新皮层——深层情感',
-  study:       '前额叶——理性与技能',
-  attic:       '杏仁核——未消化的创伤',
-  self_room:   '默认模式网络——自我认同',
-  user_room:   '颞顶联合区——对他人的感受',
-  windowsill:  '多巴胺系统——期盼',
+  living_room: tx('海马体——日常记忆'),
+  bedroom:     tx('新皮层——深层情感'),
+  study:       tx('前额叶——理性与技能'),
+  attic:       tx('杏仁核——未消化的创伤'),
+  self_room:   tx('默认模式网络——自我认同'),
+  user_room:   tx('颞顶联合区——对他人的感受'),
+  windowsill:  tx('多巴胺系统——期盼'),
 };
 
 function buildRoomScriptPrompt(
@@ -600,18 +601,18 @@ function buildRoomScriptPrompt(
   const beats = params.beatCount ?? 3;
   const memoriesBlock = memories.length > 0
     ? memories.map((m, i) => `  ${i + 1}. ${m}`).join('\n')
-    : '  (这个房间几乎没有留下什么记忆...写成"想不起来"的茫然感也可以)';
+    : tx('  (这个房间几乎没有留下什么记忆...写成"想不起来"的茫然感也可以)');
 
   const recentCtx = params.recentDialogues.slice(-4).map(d => {
     if (d.speaker === 'character') return `${params.charName}: ${d.text}`;
-    if (d.speaker === 'narrator') return `[旁白] ${d.text}`;
-    if (d.speaker === 'user_choice') return `用户选了: ${d.text}`;
+    if (d.speaker === 'narrator') return tx('[旁白] {text}', { text: d.text });
+    if (d.speaker === 'user_choice') return tx('用户选了: {text}', { text: d.text });
     return '';
   }).filter(Boolean).join('\n');
 
   const isAttic = params.room === 'attic';
   const reluctanceHint = isAttic
-    ? '\n⚠️ 阁楼规则：这是未消化的困惑/创伤区。角色本能抗拒分享，可能欲言又止、转移话题或沉默。用户真诚关心才可能让角色松口。'
+    ? tx('\n⚠️ 阁楼规则：这是未消化的困惑/创伤区。角色本能抗拒分享，可能欲言又止、转移话题或沉默。用户真诚关心才可能让角色松口。')
     : '';
 
   const prevMoodBlock = params.previousMoodHint
@@ -636,7 +637,7 @@ function buildRoomScriptPrompt(
     : '';
 
   const spatialHint = params.previousRoom
-    ? `\n（你们是刚从${roomDisplayName(params.previousRoom, params.userName)}走过来的，动作/语言可以带一点点"穿过门/换个空间"的自然过渡，但不要生硬报幕。）`
+    ? tx('\n（你们是刚从{p}走过来的，动作/语言可以带一点点"穿过门/换个空间"的自然过渡，但不要生硬报幕。）', { p: roomDisplayName(params.previousRoom, params.userName) })
     : '';
 
   return `${charContext}
@@ -875,7 +876,7 @@ export async function planRoomVisit(
       }),
       __sullyFixedOutputLimit: true,
     },
-    2, 0, { appName: '记忆潜行', charId: params.charId, charName: params.charName, purpose: '剧本生成' },
+    2, 0, { appName: tx('记忆潜行'), charId: params.charId, charName: params.charName, purpose: tx('剧本生成') },
   );
 
   const content = extractContent(data);
@@ -926,12 +927,12 @@ function buildDiveEmotionPrompt(p: EmitDiveEmotionParams): string {
   const currentBuffs = char.activeBuffs || [];
   const currentBuffStr = currentBuffs.length > 0
     ? JSON.stringify(currentBuffs, null, 2)
-    : '（当前无 buff，情绪平稳）';
+    : tx('（当前无 buff，情绪平稳）');
 
   const dialogueLines = p.diveDialogues.map(d => {
     if (d.speaker === 'character') return `[${char.name}]: ${d.text}`;
-    if (d.speaker === 'narrator') return `[旁白]: ${d.text}`;
-    if (d.speaker === 'user_choice') return d.text ? `[用户选择]: ${d.text}` : '';
+    if (d.speaker === 'narrator') return tx('[旁白]: {text}', { text: d.text });
+    if (d.speaker === 'user_choice') return d.text ? tx('[用户选择]: {text}', { text: d.text }) : '';
     return '';
   }).filter(Boolean).join('\n');
 
@@ -1033,7 +1034,7 @@ export async function emitDiveEmotion(params: EmitDiveEmotionParams): Promise<vo
           stream: false,
         }),
       },
-      2, 0, { appName: '记忆潜行', charId: params.charProfile.id, charName: params.charProfile.name, purpose: '情绪结算' },
+      2, 0, { appName: tx('记忆潜行'), charId: params.charProfile.id, charName: params.charProfile.name, purpose: tx('情绪结算') },
     );
 
     const raw = data?.choices?.[0]?.message?.content || '';
@@ -1098,24 +1099,24 @@ export async function emitDiveEmotion(params: EmitDiveEmotionParams): Promise<vo
 export function fallbackRoomScript(charName: string, room: MemoryRoom): RoomScript {
   const meta = ROOM_META[room];
   return {
-    introNarrator: `你们站在${meta.name}里。${charName}的呼吸浅浅的，像在分辨空气中有没有危险。`,
+    introNarrator: tx('你们站在{name}里。{charName}的呼吸浅浅的，像在分辨空气中有没有危险。', { name: meta.name, charName }),
     beats: [{
-      charLine: `...这里的记忆好像有点模糊。我想说什么，又不太确定了。`,
+      charLine: tx('...这里的记忆好像有点模糊。我想说什么，又不太确定了。'),
       choices: [
         {
           id: `fbc1_${Date.now()}`,
-          text: '没关系，不用勉强',
+          text: tx('没关系，不用勉强'),
           action: 'comfort',
-          reaction: `谢谢。那我们就安静一会儿。`,
+          reaction: tx('谢谢。那我们就安静一会儿。'),
         },
         {
           id: `fbc2_${Date.now()}`,
-          text: '那我们换个房间看看？',
+          text: tx('那我们换个房间看看？'),
           action: 'leave',
-          reaction: `嗯……也好。我带你走。`,
+          reaction: tx('嗯……也好。我带你走。'),
         },
       ],
     }],
-    closingNarrator: `薄雾缓缓合拢，这个房间暂时沉入了沉默。`,
+    closingNarrator: tx('薄雾缓缓合拢，这个房间暂时沉入了沉默。'),
   };
 }

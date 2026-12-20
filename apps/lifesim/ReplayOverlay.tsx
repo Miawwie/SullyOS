@@ -13,14 +13,15 @@ import { formatLifeSimActionDescription } from '../../utils/lifeSimTone';
 import { isImageValue } from '../../utils/blobRef';
 import TokenImg from '../../components/os/TokenImg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const TONE_STYLES: Record<string, { accent: string; label: string }> = {
-    vengeful: { accent: '#b85050', label: '复仇' },
+    vengeful: { accent: '#b85050', label: tx('复仇') },
     romantic: { accent: '#c06090', label: '浪漫' },
-    scheming: { accent: '#8b6bb8', label: '阴谋' },
-    chaotic:  { accent: '#c07040', label: '混乱' },
-    peaceful: { accent: '#5b9b6b', label: '平和' },
-    amused:   { accent: '#b89840', label: '有趣' },
+    scheming: { accent: '#8b6bb8', label: tx('阴谋') },
+    chaotic:  { accent: '#c07040', label: tx('混乱') },
+    peaceful: { accent: '#5b9b6b', label: tx('平和') },
+    amused:   { accent: '#b89840', label: tx('有趣') },
     anxious:  { accent: '#5070b0', label: '焦虑' },
 };
 
@@ -120,7 +121,7 @@ const NarrativeReplayOverlay: React.FC<{
                                     </span>
                                 )}
                             </div>
-                            <p style={{ fontSize: 9, color: '#aaa', fontFamily: 'monospace' }}>第 {action.turnNumber} 回合</p>
+                            <p style={{ fontSize: 9, color: '#aaa', fontFamily: 'monospace' }}>{tx('第 {turnNumber} 回合', { turnNumber: action.turnNumber })}</p>
                         </div>
                     </div>
 

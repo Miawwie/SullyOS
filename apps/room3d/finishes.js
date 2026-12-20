@@ -1,8 +1,9 @@
 import {ROOM_HALF} from './dimensions.js';
 import {ROOM_EDGES} from './building.js';
 import {boundary,neighbor,OPPOSITE,roomBoundarySegments,subtractIntervals} from './topology.js';
-export const FLOOR_STYLES={original:'原木拼板',wood:'细木地板',tile:'方砖',marble:'黑白石材拼花',checker:'双色格',stone:'错缝石砖',parquet:'拼花木地板',solid:'素色'};
-export const WALL_STYLES={solid:'素色墙',stripe:'细条纹',halloween:'万圣节条纹护墙',dot:'小圆点',panel:'半墙护板',timber:'竖木护墙',tile:'厨房小方砖',spa:'温泉石裙墙',framed:'木框奶油墙'};
+import { tx } from '../../context/LanguageContext';
+export const FLOOR_STYLES={original:tx('原木拼板'),wood:tx('细木地板'),tile:tx('方砖'),marble:tx('黑白石材拼花'),checker:tx('双色格'),stone:tx('错缝石砖'),parquet:tx('拼花木地板'),solid:tx('素色')};
+export const WALL_STYLES={solid:tx('素色墙'),stripe:tx('细条纹'),halloween:tx('万圣节条纹护墙'),dot:tx('小圆点'),panel:tx('半墙护板'),timber:tx('竖木护墙'),tile:tx('厨房小方砖'),spa:tx('温泉石裙墙'),framed:tx('木框奶油墙')};
 export function validateFinishes(room){
  if(room.floorStyle!=null&&!Object.prototype.hasOwnProperty.call(FLOOR_STYLES,room.floorStyle)||room.wallStyle!=null&&!Object.prototype.hasOwnProperty.call(WALL_STYLES,room.wallStyle))throw Error('地板或壁纸样式不正确');
 }

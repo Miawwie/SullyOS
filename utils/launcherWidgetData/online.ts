@@ -4,6 +4,7 @@
  */
 import type { SocialPost } from '../../types';
 import type { WeatherForecast } from '../realtimeWorldCore';
+import { tx } from '../../context/LanguageContext';
 
 // ==================== 天气 ====================
 
@@ -42,10 +43,10 @@ export const isWeatherCacheStale = (fetchedAt: number, now: number) => now - fet
 /** 「刚刚 / x 分钟前 / x 小时前」，缓存过期时标在抬头上。 */
 export function weatherAgeLabel(fetchedAt: number, now: number): string {
     const minutes = Math.max(0, Math.floor((now - fetchedAt) / 60_000));
-    if (minutes < 1) return '刚刚';
-    if (minutes < 60) return `${minutes} 分钟前`;
+    if (minutes < 1) return tx('刚刚');
+    if (minutes < 60) return tx('{minutes} 分钟前', { minutes });
     const hours = Math.floor(minutes / 60);
-    return hours < 24 ? `${hours} 小时前` : `${Math.floor(hours / 24)} 天前`;
+    return hours < 24 ? tx('{hours} 小时前', { hours }) : tx('{p} 天前', { p: Math.floor(hours / 24) });
 }
 
 export type WeatherIconKind = 'sun' | 'moon' | 'partly' | 'partlyNight' | 'cloud' | 'rain' | 'storm' | 'snow' | 'fog';
@@ -80,7 +81,7 @@ export function pickHourly(forecast: Pick<WeatherForecast, 'hourly' | 'utcOffset
         .map(slot => ({ ...slot, label: `${new Date(slot.time + forecast.utcOffsetSec * 1000).getUTCHours()}时` }));
 }
 
-const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const WEEKDAYS = [tx('周日'), tx('周一'), tx('周二'), tx('周三'), tx('周四'), tx('周五'), tx('周六')];
 
 /**
  * 从今天（城市当地）起的逐日预报，最多 count 天，每天带「今天 / 周X」和温度条的位置：
@@ -114,7 +115,7 @@ export function previewWeather(now: number): WeatherForecast {
     const lows = [15, 14, 16, 13, 12], highs = [23, 25, 21, 19, 22];
     const dailyIcons = ['02d', '01d', '10d', '04d', '01d'];
     return {
-        city: '上海', temp: 21, description: '多云', icon: '02d', high: 23, low: 15,
+        city: '上海', temp: 21, description: tx('多云'), icon: '02d', high: 23, low: 15,
         hourly: temps.map((temp, index) => ({ time: start + index * hour, temp, icon: icons[index] })),
         daily: lows.map((low, index) => ({ date: cityDateKey(now + index * 24 * hour, offset), low, high: highs[index], icon: dailyIcons[index] })),
         utcOffsetSec: offset,
@@ -188,7 +189,7 @@ export function formatSparkLikes(likes: number): string {
 }
 
 export const PREVIEW_SPARK_POSTS: SparkHotPost[] = [
-    { id: 'p1', title: '楼下新开的面包店，排队排到街角', emoji: '🥐', likes: 8642, timestamp: 0 },
-    { id: 'p2', title: '下雨天就该窝在家里听歌', emoji: '🌧️', likes: 5120, timestamp: 0 },
-    { id: 'p3', title: '第一次自己修好了自行车', emoji: '🚲', likes: 2033, timestamp: 0 },
+    { id: 'p1', title: tx('楼下新开的面包店，排队排到街角'), emoji: '🥐', likes: 8642, timestamp: 0 },
+    { id: 'p2', title: tx('下雨天就该窝在家里听歌'), emoji: '🌧️', likes: 5120, timestamp: 0 },
+    { id: 'p3', title: tx('第一次自己修好了自行车'), emoji: '🚲', likes: 2033, timestamp: 0 },
 ];

@@ -1,10 +1,11 @@
 import type {CharacterProfile, DailySchedule, ScheduleSlot} from '../types';
 import {UNPLANNED_MIDNIGHT_SLOT} from './scheduleFeature';
+import { tx } from '../context/LanguageContext';
 
 export function homePositionLabel(slot: ScheduleSlot, char?: Pick<CharacterProfile, 'home3D'> | null): string {
     const position = slot.homePosition;
     if (position?.kind === 'away') return `外出${slot.location && slot.location !== '外出' ? ` · ${slot.location}` : ''}`;
-    if (position?.kind === 'home') return char?.home3D?.rooms.find(room => room.id === position.roomId)?.name ?? '房间已变更，待补全';
+    if (position?.kind === 'home') return char?.home3D?.rooms.find(room => room.id === position.roomId)?.name ?? tx('房间已变更，待补全');
     return '';
 }
 

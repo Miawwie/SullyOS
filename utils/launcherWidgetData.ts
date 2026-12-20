@@ -7,6 +7,7 @@ import { ledgerTotals } from './bankLedger';
 import { formatMoney } from './format';
 import { addLocalDays, getLocalDateKey } from './localDate';
 import { describeAnniversary, type AnniversaryDescription } from './timeContract';
+import { tx as i18nTx } from '../context/LanguageContext';
 
 /**
  * 实例对应的角色：设置里指定的角色还在就用它；否则跟随当前聊天角色；再否则第一个角色。
@@ -29,7 +30,7 @@ export const widgetBadgeText = (count: number): string => count > 99 ? '99+' : S
 const pad2 = (n: number) => String(n).padStart(2, '0');
 export const formatHHmm = (date: Date): string => `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 
-const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const WEEKDAYS = [i18nTx('周日'), i18nTx('周一'), i18nTx('周二'), i18nTx('周三'), i18nTx('周四'), i18nTx('周五'), i18nTx('周六')];
 export const formatWeekday = (date: Date): string => WEEKDAYS[date.getDay()];
 
 /** 消息时间：今天显示 HH:mm，今年更早的显示 M/D，往年的带上年份。按设备时间。 */
@@ -78,18 +79,18 @@ export function scheduleCurrentAndNext(slots: readonly ScheduleSlot[], index: nu
 // ---- 静态预览的示例数据 ----
 // 美化分享的预览走 renderToStaticMarkup，不跑 effect，组件要用这些同步排出像样的内容。
 
-export const PREVIEW_MESSAGE_TEXT = '今天也有想和你分享的小事。';
+export const PREVIEW_MESSAGE_TEXT = i18nTx('今天也有想和你分享的小事。');
 export const previewMessage = () => ({ text: PREVIEW_MESSAGE_TEXT, timestamp: Date.now() - 5 * 60_000 });
 export const PREVIEW_UNREAD = 2;
 const PREVIEW_SLOTS: ScheduleSlot[] = [
-    { startTime: '14:00', activity: '在咖啡馆看书', emoji: '📖', location: '街角咖啡馆' },
-    { startTime: '19:30', activity: '整理今天的照片', emoji: '📷' },
+    { startTime: '14:00', activity: i18nTx('在咖啡馆看书'), emoji: '📖', location: i18nTx('街角咖啡馆') },
+    { startTime: '19:30', activity: i18nTx('整理今天的照片'), emoji: '📷' },
 ];
 export const PREVIEW_SCHEDULE = { current: PREVIEW_SLOTS[0], next: PREVIEW_SLOTS[1] };
-export const PREVIEW_MOOD: Pick<CharacterBuff, 'label' | 'emoji'> = { label: '心情不错', emoji: '☀️' };
+export const PREVIEW_MOOD: Pick<CharacterBuff, 'label' | 'emoji'> = { label: i18nTx('心情不错'), emoji: '☀️' };
 export const PREVIEW_LEDGER: WidgetMonthLedger = { currency: '¥', expense: 1286.5, income: 3200, balance: 1913.5 };
 export function previewAnniversary(todayKey: string = getLocalDateKey()): AnniversaryPick {
-    const anniversary = { id: 'preview', title: '第一次见面', date: addLocalDays(todayKey, 12), charId: '' };
+    const anniversary = { id: 'preview', title: i18nTx('第一次见面'), date: addLocalDays(todayKey, 12), charId: '' };
     return { anniversary, ...describeAnniversary(anniversary, todayKey) };
 }
 

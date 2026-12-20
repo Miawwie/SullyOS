@@ -2,6 +2,7 @@ import type { CharacterProfile, VRCardMeta } from '../../types';
 import { DB } from '../db';
 import { logMarketEvent, mutateFishingMarket, readFishingMarketState, speciesById, type FishingTrip } from './fishingMarket';
 import { AIVEN_FISH_SALE_REPLIES } from './fishingSale';
+import { tx } from '../../context/LanguageContext';
 
 export function fishingTripCard(trip: FishingTrip) {
     const c = trip.catch, result = trip.result!;
@@ -16,7 +17,7 @@ export function fishingTripCard(trip: FishingTrip) {
         '角色反应（主观表达）：' + result.reaction,
         ...(trip.sale && reply ? [
             ...(result.saleWords ? ['交鱼时的原话：' + JSON.stringify(result.saleWords)] : []),
-            `艾文的成交回应（${reply.expression}）：${JSON.stringify(reply.text)}`,
+            tx('艾文的成交回应（{expression}）：{p}', { expression: reply.expression, p: JSON.stringify(reply.text) }),
         ] : []),
         result.shareToUser ? '角色选择另外私聊分享；是否送达以聊天中的实际消息为准。' : '角色没有选择私聊分享。'].join('\n');
     return { activity, metadata, content };
@@ -33,9 +34,9 @@ export function flushFishingDeliveries(characters: CharacterProfile[]): Promise<
             if (!announcement || announcement.published) continue;
             const author = characters.find(c => c.id === entry.actorId);
             if (!author) continue;
-            const text = `${author.name}首次解锁了水域图鉴「${speciesById(entry.speciesId)!.name}」！`;
+            const text = tx('{name}首次解锁了水域图鉴「{name2}」！', { name: author.name, name2: speciesById(entry.speciesId)!.name });
             try {
-                await DB.appendVRGuestbookMessages([{ id: announcement.id, authorId: 'sar-discovery', authorName: '彼方播报', kind: 'collection-unlock', content: text, createdAt: entry.firstObtainedAt }]);
+                await DB.appendVRGuestbookMessages([{ id: announcement.id, authorId: 'sar-discovery', authorName: tx('彼方播报'), kind: 'collection-unlock', content: text, createdAt: entry.firstObtainedAt }]);
                 await mutateFishingMarket(s => {
                     const next = s.ledger.some(e => e.id === announcement.id) ? s : logMarketEvent(s, '彼方公共留言簿播报：' + text, characters.filter(c => c.vrState?.enabled).map(c => c.id), undefined, entry.firstObtainedAt);
                     if (next !== s) next.ledger[next.ledger.length - 1].id = announcement.id;

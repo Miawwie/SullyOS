@@ -1,5 +1,6 @@
 import type { CafeZine } from '../../types';
 import { DB } from '../db';
+import { tx } from '../../context/LanguageContext';
 
 function escapeText(text: string) {
     return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -14,7 +15,7 @@ export function pendingShiftOwners(issue: CafeZine, available: Set<string>) {
 export function deliverShiftCard(issue: CafeZine, ownerCharId: string) {
     const shift = issue.shift!;
     const members = shift.cast.filter((s) => s.ownerCharId === ownerCharId).map((s) => s.name).join('、');
-    const caption = '咖啡厅经营游戏 · 团子值班手记';
+    const caption = tx('咖啡厅经营游戏 · 团子值班手记');
     const context = '你在游戏里分配的虚拟店员「' + members + '」今天参演。本卡记录游戏内的小剧场。';
     const preview = [caption, context, shift.title, shift.body].join('\n');
     return DB.saveMessageOnce('bank-cafe-shift:' + issue.dateStr, {

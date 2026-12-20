@@ -9,6 +9,7 @@ import {createPetContact} from './petContact.js';
 import {createPetPortraits} from './petPortraits.js';
 import {applyFurnitureColorPreset,setFurniturePrimaryColor,resetFurnitureColors} from './furniturePaint.js';
 import './petSystem.css';
+import { tx } from '../../context/LanguageContext';
 export function mountPetSystem({host,scene,home,catalog,templates,actors,contactBridge,beforeOpen,changed,invalidate,context,onEvent,showEntry=true,getHour}){
  const life=createPetLife({home,catalog,actors,changed,onEvent,getHour}),layer=new THREE.Group(),models=new Map(),portraits=createPetPortraits();scene.add(layer);
  const button=document.createElement('button');button.className='h3-pets-entry';button.innerHTML=petIcon('paw')+'<span>宠物</span>';button.onclick=()=>open();if(showEntry)host.append(button);
@@ -38,7 +39,7 @@ export function mountPetSystem({host,scene,home,catalog,templates,actors,contact
    const squash=sleep?.97:hop?1+hop*.07:1;v.scale.set(.75/Math.sqrt(squash),.75*squash,.75/Math.sqrt(squash));
    const pose=[root.visible,...root.position.toArray(),root.rotation.y,...v.position.toArray(),v.rotation.x,v.rotation.z,...v.scale.toArray()].join();if(root.userData.shadowPose!==pose){root.userData.shadowPose=pose;shadowDirty=true;}
   }
-  placeHeld();const state=contact.inspect(),label=state?.phase==='held'?'抱稳啦，点地面可以抱着走':state?.phase==='approach'?'走到小伙伴身边':state?.phase==='stroke'?'蹲下来，轻轻摸摸':state?.phase==='lower'?'慢慢放到地上':'抱到怀里';
+  placeHeld();const state=contact.inspect(),label=state?.phase==='held'?tx('抱稳啦，点地面可以抱着走'):state?.phase==='approach'?tx('走到小伙伴身边'):state?.phase==='stroke'?tx('蹲下来，轻轻摸摸'):state?.phase==='lower'?tx('慢慢放到地上'):tx('抱到怀里');
   contactHud.hidden=!state||ctx.overview||ctx.edit;
   const markup=state?`<span>${label}</span><button ${state.phase==='held'?'data-drop':'data-cancel'}>${state.phase==='held'?'放下来':'取消'}</button>`:'';if(contactHudMarkup!==markup){contactHud.innerHTML=markup;contactHudMarkup=markup;}
   return moving;
@@ -59,8 +60,8 @@ export function mountPetSystem({host,scene,home,catalog,templates,actors,contact
  function interactionOptions(id){
   const p=life.data.pets.find(p=>p.id===id);if(!p)return [];
   const r=life.runtime.get(id),held=contact.inspect()?.petId===id&&contact.inspect()?.phase==='held';
-  const care=PET_CARE.map(([kind,label,,icon])=>({action:'pet-interact',id,kind,label:kind==='carry'&&held?'放下来':label,icon,reason:(r?.manual||contact.busy)&&!(held&&kind==='carry')?'等当前互动结束，或先把小伙伴放下':''}));
-  return [{action:'pet-panel',id,label:'宠物面板',icon:'book'},care[0],care[5],care[1],care[2],care[3],care[4]];
+  const care=PET_CARE.map(([kind,label,,icon])=>({action:'pet-interact',id,kind,label:kind==='carry'&&held?tx('放下来'):label,icon,reason:(r?.manual||contact.busy)&&!(held&&kind==='carry')?tx('等当前互动结束，或先把小伙伴放下'):''}));
+  return [{action:'pet-panel',id,label:tx('宠物面板'),icon:'book'},care[0],care[5],care[1],care[2],care[3],care[4]];
  }
  function close(){removeConfirm=null;overlay.hidden=true;previousFocus?.focus?.();}
  function open(id=null,source=null){removeConfirm=null;beforeOpen?.();previousFocus=document.activeElement;selected=id;sourceId=source;error='';tab='pets';detailTab='care';overlay.hidden=false;render();overlay.querySelector('button')?.focus();}
@@ -106,8 +107,8 @@ export function mountPetSystem({host,scene,home,catalog,templates,actors,contact
  function refresh(){
   if(pending&&life.runtime.get(pending.id)!==pending.runtime){
    const result=pending.runtime.result,completed=!!result;
-   const gains=result?Object.entries(PET_NEEDS).map(([k,label])=>[label,Math.round(result.needs[k])]).concat([['亲密度',Math.round(result.bond)]]).filter(([,v])=>v>0):[];
-   feedback={id:pending.id,text:completed?`${pending.runtime.kind==='carry'?'抱抱':PET_CARE.find(([id])=>id===pending.runtime.kind)?.[1]}完成${gains.length?' · '+gains.map(([label,v])=>`${label} +${v}`).join(' · '):' · 它收到了你的陪伴。'}`:'这次互动停下了，可以再试一次。'};pending=null;
+   const gains=result?Object.entries(PET_NEEDS).map(([k,label])=>[label,Math.round(result.needs[k])]).concat([[tx('亲密度'),Math.round(result.bond)]]).filter(([,v])=>v>0):[];
+   feedback={id:pending.id,text:completed?`${pending.runtime.kind==='carry'?'抱抱':PET_CARE.find(([id])=>id===pending.runtime.kind)?.[1]}完成${gains.length?' · '+gains.map(([label,v])=>`${label} +${v}`).join(' · '):' · 它收到了你的陪伴。'}`:tx('这次互动停下了，可以再试一次。')};pending=null;
   }
   if(overlay.hidden)return;
   for(const node of overlay.querySelectorAll('[data-roster-status]')){const p=life.data.pets.find(p=>p.id===node.dataset.rosterStatus);if(p)node.textContent=petMood(p);}
@@ -118,7 +119,7 @@ export function mountPetSystem({host,scene,home,catalog,templates,actors,contact
   set('[data-pet-status]',paused?'安心等你回来':PET_ACTIONS[r?.kind]||'发呆');set('[data-pet-mood]',petMood(p));
   const stage=overlay.querySelector('.pet-stage');if(stage)stage.dataset.petMotion=paused||ctx.reducedMotion||!here?'idle':r?.kind||'idle';
   const bond=Math.round(p.relations.user||0);set('[data-bond-label]',bondLabel(bond));set('[data-bond-value]',`${bond} / 100`);const bondMeter=overlay.querySelector('[data-pet-bond]');if(bondMeter)bondMeter.value=bond;
-  for(const b of overlay.querySelectorAll('[data-pet-action=interact]')){const held=contact.inspect()?.petId===p.id&&contact.inspect()?.phase==='held';b.disabled=(!here&&b.dataset.kind!=='approach')||paused||((!!r?.manual||contact.busy)&&!(held&&b.dataset.kind==='carry'));if(b.dataset.kind==='carry')b.querySelector('strong').textContent=held?'放下来':'抱起来';b.setAttribute('aria-pressed',String(!!r?.manual&&r.kind===b.dataset.kind));}
+  for(const b of overlay.querySelectorAll('[data-pet-action=interact]')){const held=contact.inspect()?.petId===p.id&&contact.inspect()?.phase==='held';b.disabled=(!here&&b.dataset.kind!=='approach')||paused||((!!r?.manual||contact.busy)&&!(held&&b.dataset.kind==='carry'));if(b.dataset.kind==='carry')b.querySelector('strong').textContent=held?tx('放下来'):tx('抱起来');b.setAttribute('aria-pressed',String(!!r?.manual&&r.kind===b.dataset.kind));}
   const contactState=contact.inspect(),holding=contactState?.petId===p.id&&contactState.phase==='held';
   set('[data-pet-feedback]',holding?'抱稳啦，关掉面板，点地面可以抱着走。':paused?'活动暂停，回来后继续。':r?.manual?`${PET_CARE.find(([id])=>id===r.kind)?.[1]}中${r.path.length?' · 正蹦跳着靠近你':' · 等它享受这一刻'}`:feedback?.id===p.id?feedback.text:here?'选一个动作，看看它的反应。':'点叫过来，让它来这个房间陪你。');
   const progress=overlay.querySelector('[data-action-progress]');if(progress){progress.hidden=!r?.manual||holding;if(r?.manual){if(r.path.length||contactState?.phase==='approach')progress.removeAttribute('value');else progress.value=Math.min(1,r.phase/r.duration);}}

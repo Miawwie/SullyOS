@@ -1,4 +1,5 @@
 import type {HomeRecord} from '../apps/room3d/types';
+import { tx } from '../context/LanguageContext';
 
 /** Membership is captured when an event happens, never inferred from room names
  * or from the set of characters currently loaded in OSContext. */
@@ -56,6 +57,6 @@ export function homeSharedRecipients(records:HomeRecord[]):string[]{
  * the existing action-compaction rules. */
 export function homeSharedEventText(record:HomeRecord):string{
  const who=record.actorName||record.actorId||'角色';
- if(record.kind==='message')return `[${record.roomName}] ${who}说：${record.text}`;
+ if(record.kind==='message')return tx('[{roomName}] {who}说：{text}', { roomName: record.roomName, who, text: record.text });
  return `[${record.roomName}] ${record.text.startsWith(who)?record.text:who+'：'+record.text}`;
 }

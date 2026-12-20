@@ -29,6 +29,7 @@ import {
     type SARSimulationRun,
 } from '../../utils/vrWorld/sarSimulation';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type CabinetView = 'assemble' | 'cards' | 'card' | 'note' | 'session';
 type CabinetShelf = 'mine' | 'characters';
@@ -77,7 +78,7 @@ const ModulePicker: React.FC<{
     return (
         <div className="sarc-picker-backdrop" role="dialog" aria-modal="true" aria-label={t('auto_dddffd92').split('{cn}').join(String(poolLabel(pool).cn))} onClick={onClose}>
             <section className="sarc-picker" onClick={event => event.stopPropagation()}>
-                <header><div><small>{poolLabel(pool).en} COLLECTION</small><h2>装载{poolLabel(pool).cn}</h2></div><button type="button" onClick={onClose} aria-label={t('auto_c1461771')}><X size={16} /></button></header>
+                <header><div><small>{poolLabel(pool).en} COLLECTION</small><h2>{tx('装载{cn}', { cn: poolLabel(pool).cn })}</h2></div><button type="button" onClick={onClose} aria-label={t('auto_c1461771')}><X size={16} /></button></header>
                 {modules.length ? (
                     <div className="sarc-picker__list">
                         {modules.map(module => (
@@ -89,7 +90,7 @@ const ModulePicker: React.FC<{
                         ))}
                     </div>
                 ) : (
-                    <div className="sarc-picker__empty"><div><i /><b /></div><h3>{t('auto_fef41abe')}</h3><p>先去扭蛋机抽取一枚{poolLabel(pool).cn}，再回来装入槽位。</p></div>
+                    <div className="sarc-picker__empty"><div><i /><b /></div><h3>{t('auto_fef41abe')}</h3><p>{tx('先去扭蛋机抽取一枚{cn}，再回来装入槽位。', { cn: poolLabel(pool).cn })}</p></div>
                 )}
             </section>
         </div>
@@ -121,7 +122,7 @@ const IdentityCardView: React.FC<{
             <button type="button" className="sarc-card-another" onClick={onAssemble}>{t('auto_8e2d5b93')}</button>
             <button type="button" className="sarc-card-another" disabled={deleting} onClick={() => setConfirmDelete(true)}>{card.deletionPending ? t('auto_88aff06b') : t('auto_4bf0d4ac')}</button>
             {confirmDelete && <div className="sarc-delete-backdrop"><section role="alertdialog" aria-modal="true" aria-label={t('auto_f8fd3cbb')} className="sarc-delete-dialog">
-                <h3>删除「{card.profile.title}」？</h3><p>{t('auto_18bb673e')}</p>
+                <h3>{tx('删除「{title}」？', { title: card.profile.title })}</h3><p>{t('auto_18bb673e')}</p>
                 <button type="button" className="sarc-card-another" disabled={deleting} onClick={() => setConfirmDelete(false)}>{t('cancel')}</button>
                 <button type="button" className="sarc-card-another" disabled={deleting} onClick={async () => { setDeleting(true); try { await onDelete(); } finally { setDeleting(false); } }}>{deleting ? t('auto_91647936') : t('auto_8be4218d')}</button>
             </section></div>}
@@ -180,12 +181,12 @@ const CabinetRecordsView: React.FC<{
                 <span className="sarc-library-book-text"><small>{worldline.worldName}</small><strong>{card.profile.title}</strong><em>{card.profile.logline || card.profile.steelSeal}</em><i>{status}{cardRuns.length > 0 && ' · ' + cardRuns.length + ' 卷'}</i></span>
                 <span aria-hidden="true">↗</span>
             </button>;
-        })}</div> : <div className="sarc-library-empty"><BookOpen size={32} weight="light"/><h3>{t('auto_45f013be')}</h3><p>点右上角「铸造」，为{selectedChar?.name || t('auto_6b26695e')}选好两枚芯片，写下第一个开场。</p></div>)
+        })}</div> : <div className="sarc-library-empty"><BookOpen size={32} weight="light"/><h3>{t('auto_45f013be')}</h3><p>{tx('点右上角「铸造」，为')}{selectedChar?.name || t('auto_6b26695e')}{tx('选好两枚芯片，写下第一个开场。')}</p></div>)
         : notesLoading ? <div className="sarc-library-empty" role="status"><CircleNotch className="animate-spin" size={24}/><p>{t('auto_326dcdd9')}</p></div>
         : notesError ? <div className="sarc-library-empty" role="alert"><h3>{t('auto_f8f72705')}</h3><p>{notesError}</p><button type="button" className="sarc-library-retry" onClick={onRetryNotes}>{t('auto_92b5321b')}</button></div>
         : selectedNotes.length ? <div className="sarc-character-notes">{selectedNotes.slice(page * 6, (page + 1) * 6).map(note => <button type="button" key={note.id} onClick={() => onOpenNote(note)}>
-            <header><span>{shortDate(note.createdAt)} · 给 {note.targetName}</span></header><h3>{note.title}</h3><p>{note.variantTitle} × {note.storyTitle}</p><blockquote>“{note.highlight}”</blockquote>
-        </button>)}</div> : <div className="sarc-library-empty"><Eye size={32} weight="light"/><h3>{t('auto_86f046d2')}</h3><p>{selectedChar?.name || t('auto_6b26695e')}在自由活动中玩过芯片后，记录会收在这里。</p></div>}
+            <header><span>{tx('{p} · 给 {targetName}', { p: shortDate(note.createdAt), targetName: note.targetName })}</span></header><h3>{note.title}</h3><p>{note.variantTitle} × {note.storyTitle}</p><blockquote>“{note.highlight}”</blockquote>
+        </button>)}</div> : <div className="sarc-library-empty"><Eye size={32} weight="light"/><h3>{t('auto_86f046d2')}</h3><p>{selectedChar?.name || t('auto_6b26695e')}{tx('在自由活动中玩过芯片后，记录会收在这里。')}</p></div>}
         <SARPageNav page={page} pages={pages} onChange={setRecordPage} label={t('auto_1700ecb2')}/>
     </main>;
 };
@@ -202,15 +203,15 @@ const CharacterNoteView: React.FC<{ note: CharacterCabinetNoteRecord; actor?: Ch
         if ((!remove && !actor) || busy || request.current) return;
         const confirmed = remove
             ? await requestConfirm({
-                title: '删除这篇随笔？',
-                message: '将一并删除这篇随笔和聊天里对应的彼方活动卡，无法恢复。',
-                confirmText: '确认删除',
+                title: tx('删除这篇随笔？'),
+                message: tx('将一并删除这篇随笔和聊天里对应的彼方活动卡，无法恢复。'),
+                confirmText: tx('确认删除'),
                 variant: 'danger',
             })
             : await requestConfirm({
-                title: '重新生成随笔？',
-                message: '将根据这次经历重新书写随笔，并覆盖当前已保存的随笔内容。',
-                confirmText: '重新生成',
+                title: tx('重新生成随笔？'),
+                message: tx('将根据这次经历重新书写随笔，并覆盖当前已保存的随笔内容。'),
+                confirmText: tx('重新生成'),
                 variant: 'warning',
             });
         if (!confirmed) return;
@@ -238,18 +239,18 @@ const CharacterNoteView: React.FC<{ note: CharacterCabinetNoteRecord; actor?: Ch
         <article>
             <header>
                 <CharacterPortrait char={actor || { name: note.actorName, avatar: '' }} large />
-                <div><small>{shortDate(note.createdAt)} · CHARACTER CABINET NOTE</small><h2>{note.title}</h2><p>{note.actorName} 给 {note.targetName} 装上的一次临时异界事故</p></div>
+                <div><small>{shortDate(note.createdAt)} · CHARACTER CABINET NOTE</small><h2>{note.title}</h2><p>{tx('{actorName} 给 {targetName} 装上的一次临时异界事故', { actorName: note.actorName, targetName: note.targetName })}</p></div>
             </header>
             <div className="sarc-note-view__chips"><span><small>{t('auto_a4be82a9')}</small><b>{note.variantTitle}</b></span><i>×</i><span><small>{t('auto_a94f376d')}</small><b>{note.storyTitle}</b></span></div>
             <blockquote>{note.highlight}</blockquote>
             <section><small>WHAT HAPPENED</small><h3>{t('auto_7413994c')}</h3><p>{note.story}</p></section>
-            <section className="is-handwritten"><small>PRIVATE MARGIN NOTES</small><h3>{note.actorName} 留在柜子里的随笔</h3><p>{note.notes}</p></section>
+            <section className="is-handwritten"><small>PRIVATE MARGIN NOTES</small><h3>{tx('{actorName} 留在柜子里的随笔', { actorName: note.actorName })}</h3><p>{note.notes}</p></section>
             <div className="flex items-center gap-4 flex-wrap">
                 <button type="button" className="sarc-library-retry" disabled={busy || !actor} onClick={() => void edit(false)}>{busy ? t('auto_1cac8ac7') : t('auto_dc23a448')}</button>
                 <button type="button" className="px-2 py-2 text-sm" disabled={busy} onClick={() => void edit(true)}>{t('auto_6c3a113e')}</button>
             </div>
             {error && <p role="alert">{error}</p>}
-            <footer>这篇记录来自 {note.actorName} 自己的彼方自由活动，不属于与你的五十轮推演史册。</footer>
+            <footer>{tx('这篇记录来自 {actorName} 自己的彼方自由活动，不属于与你的五十轮推演史册。', { actorName: note.actorName })}</footer>
         </article>
         {confirmDialog}
     </main>

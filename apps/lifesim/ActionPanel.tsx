@@ -10,12 +10,13 @@ import {
 import { NPCAvatar, IconFight, IconParty, IconRomance, IconGossip, IconRivalry, IconAlliance } from '../../utils/styledIcons';
 import { trackEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const EVENT_TYPES: { type: SimEventType; label: string; Icon: React.FC<{ size?: number }> }[] = [
     { type: 'fight', label: '吵架', Icon: IconFight },
-    { type: 'party', label: '联谊', Icon: IconParty },
+    { type: 'party', label: tx('联谊'), Icon: IconParty },
     { type: 'romance', label: '暧昧', Icon: IconRomance },
-    { type: 'gossip', label: '说闲话', Icon: IconGossip },
+    { type: 'gossip', label: tx('说闲话'), Icon: IconGossip },
     { type: 'rivalry', label: '竞争', Icon: IconRivalry },
     { type: 'alliance', label: '结盟', Icon: IconAlliance },
 ];
@@ -214,9 +215,7 @@ const ActionPanel: React.FC<{
                             </div>
 
                             {showMissing && missingFields.length > 0 && (
-                                <p role="alert" style={{ fontSize: 10, color: '#c0504d', fontWeight: 700 }}>
-                                    还没填完：{missingFields.join('、')}
-                                </p>
+                                <p role="alert" style={{ fontSize: 10, color: '#c0504d', fontWeight: 700 }}>{tx('还没填完：{p}', { p: missingFields.join('、') })}</p>
                             )}
                             <button onClick={handleAdd}
                                 className="retro-btn retro-btn-primary w-full flex items-center justify-center gap-1"

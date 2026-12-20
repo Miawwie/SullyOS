@@ -4,6 +4,7 @@ import type {PetState} from './state';
 import {DB} from '../db';
 import {releasedPets,parsePetRecord,PET_STATE_KEY} from './petRecord';
 import {resolveLocalObservation} from './localObservation';
+import { tx } from '../../context/LanguageContext';
 
 // All readers notified together share one immutable view. Do not keep a
 // snapshot across tasks or share it with read/write transactions.
@@ -64,7 +65,7 @@ export function usePetReader(read:()=>Promise<PetState|null>){
     const [state,setState]=useState<PetState|null>(null),[error,setError]=useState('');
     useEffect(()=>{
         let revision=0;
-        const refresh=()=>{const current=++revision;void read().then(value=>{if(current===revision){setState(value);setError('');}},()=>{if(current===revision)setError('无法读取桌宠存档');});};
+        const refresh=()=>{const current=++revision;void read().then(value=>{if(current===revision){setState(value);setError('');}},()=>{if(current===revision)setError(tx('无法读取桌宠存档'));});};
         readers++;
         pageChannel();
         window.addEventListener(eventName,refresh);

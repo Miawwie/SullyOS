@@ -1,5 +1,6 @@
 import type {Home3DState} from '../apps/room3d/types';
-const species:Record<string,string>={pet_cat:'猫',pet_dog:'狗',pet_bird:'小鸟',pet_snake:'蛇',pet_slime:'史莱姆',pet_turtle:'乌龟',pet_shark:'鲨鱼'};
+import { tx } from '../context/LanguageContext';
+const species:Record<string,string>={pet_cat:'猫',pet_dog:tx('狗'),pet_bird:tx('小鸟'),pet_snake:tx('蛇'),pet_slime:tx('史莱姆'),pet_turtle:tx('乌龟'),pet_shark:tx('鲨鱼')};
 export function buildHomePetContext(home?:Home3DState):string{
  const pets=(Array.isArray(home?.petLife?.pets)?home.petLife.pets:[]).filter(p=>p&&typeof p.name==='string'&&species[p.assetId]);
  if(!pets.length)return '';

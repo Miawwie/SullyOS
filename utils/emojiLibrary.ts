@@ -9,6 +9,7 @@ import { safeFetchJson, extractContent, extractJson } from './safeApi';
 import { emojiExtension, packManifest } from './emojiExport';
 import { processImageToBlob } from './file';
 import { normalizeLlmBaseUrl } from './llmEndpoint';
+import { tx as i18nTx } from '../context/LanguageContext';
 
 export type ImportSticker = { name: string; group: string } & (
     | { read: () => Promise<Blob>; url?: never; fromPack?: boolean }
@@ -34,7 +35,7 @@ const formats: Record<string, string> = {
     svg: 'image/svg+xml',
 };
 const extension = (name: string) => name.split('.').pop()?.toLowerCase() || '';
-const base = (name: string) => name.replace(/\.[^.]+$/, '').trim() || '表情';
+const base = (name: string) => name.replace(/\.[^.]+$/, '').trim() || i18nTx('表情');
 
 
 export async function openStickerFiles(files: File[]): Promise<StickerFiles> {
@@ -144,7 +145,7 @@ export async function localStickerBlob(url: string): Promise<Blob | undefined> {
 }
 
 export function planStickerName(baseName: string, hash: string, taken: ReadonlyMap<string, string>) {
-    let name = baseName.trim() || '表情',
+    let name = baseName.trim() || i18nTx('表情'),
         suffix = 2;
     const stem = name;
     while (taken.has(name) && taken.get(name) !== hash) name = stem + ' ' + suffix++;
@@ -177,7 +178,7 @@ export async function importSticker(
     // Workshop saves without a recipient are for the user's own pet. Re-check
     // the folder inside the write transaction in case another tab shared it.
     const personalWorkshop = !!workshop && !exclusiveCharacterId;
-    const privateError = '表情分组已更改，请重新加入我的表情';
+    const privateError = i18nTx('表情分组已更改，请重新加入我的表情');
     if (personalWorkshop && !isPrivateStickerGroup(group)) throw new Error(privateError);
     let image: Blob | undefined;
     if (item.url === undefined) {
@@ -199,8 +200,8 @@ export async function importSticker(
             const table = tx.objectStore('emojis'),
                 cats = tx.objectStore('emoji_categories');
             let result: { name: string; duplicate: boolean };
-            let message = '图片写入失败';
-            const stem = item.name.trim() || '表情';
+            let message = i18nTx('图片写入失败');
+            const stem = item.name.trim() || i18nTx('表情');
             const findName = (suffix: number) => {
                 const name = suffix === 1 ? stem : stem + ' ' + suffix;
                 const request = table.get(name);
@@ -230,7 +231,7 @@ export async function importSticker(
                     const target = cats.get(group.id);
                     target.onsuccess = () => {
                         if (!target.result && !newGroup) {
-                            message = '目标分组已删除';
+                            message = i18nTx('目标分组已删除');
                             tx.abort();
                             return;
                         }
@@ -246,7 +247,7 @@ export async function importSticker(
                     const target: EmojiCategory = lookup.result || group;
                     if (personalWorkshop ? !isPrivateStickerGroup(target) || (!lookup.result && !newGroup)
                         : target.personalOnly || target.allowedCharacterIds?.length !== 1 || target.allowedCharacterIds[0] !== exclusiveCharacterId) {
-                        message = personalWorkshop ? privateError : '分组可用角色已变化，请检查专属表情分组';
+                        message = personalWorkshop ? privateError : i18nTx('分组可用角色已变化，请检查专属表情分组');
                         tx.abort();
                     } else findName(1);
                 };
@@ -358,7 +359,7 @@ export async function suggestStickerNames(
         },
         0,
         120_000,
-        { appId: 'chat', appName: '消息', purpose: '表情看图起名' }
+        { appId: 'chat', appName: i18nTx('消息'), purpose: i18nTx('表情看图起名') }
     );
     const payload = extractJson(extractContent(response), { silent: true });
     const entries: unknown = Array.isArray(payload) ? payload : payload?.items;

@@ -4,6 +4,7 @@ import type { CharacterGroup, CharacterProfile } from '../../types';
 import TokenImg from '../../components/os/TokenImg';
 import './sar-pagination.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export function SARPageNav({ page, pages, onChange, label = '列表', showSinglePage = false }: {
     page: number; pages: number; onChange: (page: number) => void; label?: string; showSinglePage?: boolean;
@@ -33,7 +34,7 @@ export function SARCharacterPicker({ characters, groups = [], selectedId, onSele
     return <section className="sar-character-picker" aria-label={t('auto_d328e9a3')}>
         <div className="sar-character-picker-filters">
             <label><span className="sr-only">{t('auto_25772234')}</span><select aria-label={t('auto_25772234')} value={group} onChange={event => { setGroup(event.target.value); setPage(0); }}>
-                <option value="all">全部角色 · {characters.length}</option>
+                <option value="all">{tx('全部角色 · {length}', { length: characters.length })}</option>
                 {groups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
                 <option value="ungrouped">{t('auto_8de957a7')}</option>
             </select></label>

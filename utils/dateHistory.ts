@@ -1,5 +1,6 @@
 import type { Message } from '../types';
 import { stripDateVoiceTranslations } from './dateVoiceText';
+import { tx } from '../context/LanguageContext';
 
 export type DateHistoryView = 'encounter' | 'date';
 export type DateHistorySortOrder = 'newest' | 'oldest';
@@ -148,11 +149,11 @@ const exportedContent = (message: Message): string => {
         const description = typeof message.metadata?.visionDescription === 'string'
             ? message.metadata.visionDescription.trim()
             : '';
-        return description ? `[图片：${description}]` : '[图片]';
+        return description ? tx('[图片：{description}]', { description }) : '[图片]';
     }
-    if (message.type === 'emoji') return message.content?.trim() ? `[表情] ${message.content.trim()}` : '[表情]';
-    if (message.type === 'voice') return message.content?.trim() ? `[语音] ${message.content.trim()}` : '[语音]';
-    return stripDateVoiceTranslations(message.content || '') || '(无内容)';
+    if (message.type === 'emoji') return message.content?.trim() ? tx('[表情] {p}', { p: message.content.trim() }) : tx('[表情]');
+    if (message.type === 'voice') return message.content?.trim() ? tx('[语音] {p}', { p: message.content.trim() }) : tx('[语音]');
+    return stripDateVoiceTranslations(message.content || '') || tx('(无内容)');
 };
 
 export function formatDateHistoryExport(
@@ -161,7 +162,7 @@ export function formatDateHistoryExport(
     view: DateHistoryView,
 ): string {
     const lines: string[] = [
-        `见面记录 · ${characterName}`,
+        tx('见面记录 · {characterName}', { characterName }),
         `整理方式：${view === 'encounter' ? '按次' : '按日期'}`,
         `导出时间：${formatDateHistoryTime(Date.now(), true)}`,
         '',
@@ -186,5 +187,5 @@ export function formatDateHistoryExport(
 
 export function makeDateHistoryFileName(characterName: string, scope: string): string {
     const safeName = characterName.replace(/[\\/:*?"<>|]/g, '_').trim() || '角色';
-    return `${safeName}_见面记录_${scope}_${getLocalDateKey(Date.now())}.txt`;
+    return tx('{safeName}_见面记录_{scope}_{p}.txt', { safeName, scope, p: getLocalDateKey(Date.now()) });
 }

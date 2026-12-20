@@ -10,6 +10,7 @@ import { isExpense } from '../bankLedger';
 import { sumMoney } from '../format';
 import { addLocalDays, getLocalDateKey, getVirtualDayKey, parseLocalDateKey } from '../localDate';
 import { nowInTimeZone, resolveCharTimeZone } from '../timezone';
+import { tx as i18nTx } from '../../context/LanguageContext';
 
 // ---- 今日预算 ----
 
@@ -100,11 +101,11 @@ export function pickHotNewsRows(items: readonly HotNewsItem[], count: number): W
 /** 「刚刚更新」「x 分钟前更新」「x 小时前更新」「x 天前更新」。 */
 export function updatedAgoText(fetchedAt: number, now: number = Date.now()): string {
     const minutes = Math.floor(Math.max(0, now - fetchedAt) / 60_000);
-    if (minutes < 1) return '刚刚更新';
-    if (minutes < 60) return `${minutes} 分钟前更新`;
+    if (minutes < 1) return i18nTx('刚刚更新');
+    if (minutes < 60) return i18nTx('{minutes} 分钟前更新', { minutes });
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours} 小时前更新`;
-    return `${Math.floor(hours / 24)} 天前更新`;
+    if (hours < 24) return i18nTx('{hours} 小时前更新', { hours });
+    return i18nTx('{p} 天前更新', { p: Math.floor(hours / 24) });
 }
 
 // ---- 小屋 ----
@@ -116,7 +117,7 @@ export const roomDayKey = (char: Pick<CharacterProfile, 'customTimezoneEnabled' 
 export type WidgetRoomTodoItem = RoomTodo['items'][number];
 
 export const ROOM_NOTE_TYPE_LABELS: Record<RoomNote['type'], string> = {
-    thought: '想法', lyric: '歌词', gossip: '八卦', doodle: '涂鸦', search: '搜索记录',
+    thought: '想法', lyric: i18nTx('歌词'), gossip: '八卦', doodle: i18nTx('涂鸦'), search: i18nTx('搜索记录'),
 };
 
 export type WidgetRoomNote = Pick<RoomNote, 'content' | 'type' | 'timestamp'>;
@@ -151,7 +152,7 @@ export const PREVIEW_GOALS: WidgetGoal[] = [
     { id: 'g4', name: '生日礼物', icon: '🎁', currentAmount: 520, targetAmount: 520, isCompleted: true },
 ];
 export const previewDiary = (todayKey: string = getLocalDateKey()): WidgetDiary =>
-    ({ date: todayKey, opening: '今天下了一整天的雨，窝在窗边把那本书看完了。', replied: true });
+    ({ date: todayKey, opening: i18nTx('今天下了一整天的雨，窝在窗边把那本书看完了。'), replied: true });
 export function previewTasks(todayKey: string = getLocalDateKey()): WidgetTask[] {
     const row = (id: string, title: string, date: string): WidgetTask =>
         ({ id, title, supervisorId: '', date, overdue: !!date && date < todayKey });
@@ -166,24 +167,24 @@ export function previewTasks(todayKey: string = getLocalDateKey()): WidgetTask[]
 export const previewHotNews = (now: number = Date.now()): WidgetHotNews => ({
     fetchedAt: now - 2 * 3_600_000,
     rows: pickHotNewsRows([
-        { title: '初雪落在了城市上空', source: '微博' },
-        { title: '年度书单陆续公布', source: '知乎' },
-        { title: '流星雨今晚迎来极大', source: '百度' },
-        { title: '新番定档消息汇总', source: 'B站' },
-        { title: '冬日热饮推荐', source: '抖音' },
-        { title: '周末短途旅行去哪儿', source: '微博' },
-        { title: '手账排版小技巧', source: '知乎' },
-        { title: '猫咪冬天为什么爱钻被窝', source: '百度' },
+        { title: i18nTx('初雪落在了城市上空'), source: '微博' },
+        { title: i18nTx('年度书单陆续公布'), source: '知乎' },
+        { title: i18nTx('流星雨今晚迎来极大'), source: '百度' },
+        { title: i18nTx('新番定档消息汇总'), source: 'B站' },
+        { title: i18nTx('冬日热饮推荐'), source: '抖音' },
+        { title: i18nTx('周末短途旅行去哪儿'), source: '微博' },
+        { title: i18nTx('手账排版小技巧'), source: '知乎' },
+        { title: i18nTx('猫咪冬天为什么爱钻被窝'), source: '百度' },
     ], 8),
 });
 export const PREVIEW_LISTENING: Pick<CharCurrentListening, 'songName' | 'artists' | 'vibe'> =
-    { songName: '晴天', artists: '周杰伦', vibe: '下雨的午后适合这首。' };
+    { songName: i18nTx('晴天'), artists: i18nTx('周杰伦'), vibe: i18nTx('下雨的午后适合这首。') };
 export const PREVIEW_ROOM_TODO: WidgetRoomTodoItem[] = [
-    { text: '给窗台的花浇水', done: true },
-    { text: '把上周的照片洗出来', done: false },
-    { text: '试着做一次松饼', done: false },
-    { text: '早点睡', done: false },
+    { text: i18nTx('给窗台的花浇水'), done: true },
+    { text: i18nTx('把上周的照片洗出来'), done: false },
+    { text: i18nTx('试着做一次松饼'), done: false },
+    { text: i18nTx('早点睡'), done: false },
 ];
 export const previewRoomNote = (now: number = Date.now()): WidgetRoomNote =>
     ({ content: '今天路过面包店，想起你说喜欢可颂。', type: 'thought', timestamp: now - 40 * 60_000 });
-export const PREVIEW_GALLERY_REVIEW = '那天的晚霞，红得像要烧起来。';
+export const PREVIEW_GALLERY_REVIEW = i18nTx('那天的晚霞，红得像要烧起来。');

@@ -1,8 +1,9 @@
 import {ROOM_HALF,ROOM_SCALE} from './dimensions.js';
+import { tx } from '../../context/LanguageContext';
 // Building segments share the furniture editor's placement and history system.
 export const BUILDING_LENGTH=1.2;
 export const BUILDING_ASSETS=[
- ['wall_high','高墙',4.65],['wall_low','矮墙',.94],['wall_fence','栅栏',.94],
+ ['wall_high',tx('高墙'),4.65],['wall_low',tx('矮墙'),.94],['wall_fence',tx('栅栏'),.94],
 ].map(([id,name,height])=>({id,name,building:true,surface:'floor',size:[BUILDING_LENGTH,height,.24],default:[0,.15,-.8],boxes:[[-.6,0,-.12,.6,height,.12]]}));
 export const buildingScale=item=>(item.length??BUILDING_LENGTH)/BUILDING_LENGTH;
 export const ROOM_EDGES={front:{axis:'z',at:ROOM_HALF.z,half:ROOM_HALF.x,rotation:0},back:{axis:'z',at:-ROOM_HALF.z,half:ROOM_HALF.x,rotation:0},left:{axis:'x',at:-ROOM_HALF.x,half:ROOM_HALF.z,rotation:90},right:{axis:'x',at:ROOM_HALF.x,half:ROOM_HALF.z,rotation:90}};

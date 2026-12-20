@@ -1,5 +1,6 @@
 import {MIRROR_GROOM_SECONDS} from './chibi/mirrorGrooming';
 import {clearance,gamingPoint} from './gaming.js';
+import { tx } from '../../context/LanguageContext';
 
 // Reviewed mirror faces, in furniture-local coordinates. This registry also
 // survives asset re-export; neither names nor storage categories grant actions.
@@ -29,9 +30,9 @@ export function mirrorActivities(room,catalog,{headWidth=1.5,canStand=()=>true,b
    if(!pose&&canStand(candidate.position)&&!clearance(room,catalog,candidate,[],headWidth+.12,profile))pose=candidate;
   }
   const fallback=gamingPoint(item,[spec.x,0,front+1.1]);
-  const base={itemId:item.id,roomId:owner(item),seat:null,...pose||{position:[fallback[0],.18,fallback[2]],rotation},hands:[[-.39,.52,.12],[.39,.52,.12]],reason:pose?'':'镜子前太挤啦，留一点站立和转身的空间'};
+  const base={itemId:item.id,roomId:owner(item),seat:null,...pose||{position:[fallback[0],.18,fallback[2]],rotation},hands:[[-.39,.52,.12],[.39,.52,.12]],reason:pose?'':tx('镜子前太挤啦，留一点站立和转身的空间')};
   const dependencies=parent?[parent.id]:[];
-  results.push({...base,kind:'mirror-admire',label:'臭美',...(body2?{duration:MIRROR_GROOM_SECONDS}:{}),dependencies});
+  results.push({...base,kind:'mirror-admire',label:tx('臭美'),...(body2?{duration:MIRROR_GROOM_SECONDS}:{}),dependencies});
   const wardrobe=room.items.find(i=>!i.stored&&owner(i)===owner(item)&&isWardrobe(asset(i.assetId)));
   if(wardrobe){
    const depth=asset(wardrobe.assetId).size[2]/2;let wardrobePose=null;
@@ -39,7 +40,7 @@ export function mirrorActivities(room,catalog,{headWidth=1.5,canStand=()=>true,b
     const p=gamingPoint(wardrobe,[shift,0,depth+distance]),candidate={position:[p[0],.18,p[2]],rotation:wardrobe.rotation*Math.PI/180+Math.PI};
     if(!wardrobePose&&canStand(candidate.position)&&!clearance(room,catalog,candidate,[],headWidth+.12,profile))wardrobePose=candidate;
    }
-   results.push({...base,kind:'mirror-outfit',label:'穿搭',wardrobeId:wardrobe.id,wardrobePose,reason:base.reason||(!wardrobePose?'衣柜前没有安全的落脚位置，请留一点空间':''),dependencies:[...dependencies,wardrobe.id]});
+   results.push({...base,kind:'mirror-outfit',label:tx('穿搭'),wardrobeId:wardrobe.id,wardrobePose,reason:base.reason||(!wardrobePose?tx('衣柜前没有安全的落脚位置，请留一点空间'):''),dependencies:[...dependencies,wardrobe.id]});
   }
  }
  return results;

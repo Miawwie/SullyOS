@@ -16,6 +16,7 @@ import {
 import { drawSARModuleWithPayment, ensureSARCommerce, newSARPurchaseId, readSARCommerce, SAR_EXTRA_DRAW_PRICE } from '../../utils/vrWorld/sarCommerce';
 import { FISHING_MARKET_STORAGE_KEY } from '../../utils/vrWorld/fishingMarket';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const ACCENT_COLORS: Record<SARModuleAccent, string> = {
     blue: '#79b8ef',
@@ -32,8 +33,8 @@ type GachaPhase = 'idle' | 'drawing' | 'capsule' | 'opening' | 'revealed';
 type GachaView = 'machine' | 'collection';
 
 const poolCopy = (pool: SARModulePool) => pool === 'variant'
-    ? { cn: '异界异格', en: 'ISEKAI VARIANT', prompt: '这一次，TA 会成为谁？', hint: '抽取一枚可以装载给任意角色的异世界身份', count: 25 }
-    : { cn: '异界坐标', en: 'WORLD COORDINATE', prompt: '从最危险的那一刻醒来', hint: '抽取一条从剧情中后段直接开场的高压世界线', count: 24 };
+    ? { cn: '异界异格', en: 'ISEKAI VARIANT', prompt: '这一次，TA 会成为谁？', hint: tx('抽取一枚可以装载给任意角色的异世界身份'), count: 25 }
+    : { cn: '异界坐标', en: 'WORLD COORDINATE', prompt: '从最危险的那一刻醒来', hint: tx('抽取一条从剧情中后段直接开场的高压世界线'), count: 24 };
 
 const cssVars = (module: SARModuleDefinition): React.CSSProperties => ({
     '--sar-card-accent': ACCENT_COLORS[module.accent],
@@ -160,7 +161,7 @@ const SARCollection: React.FC<{
         <div className="sarg-collection" ref={scrollRef}>
             <div className="sarg-collection__intro">
                 <div><small>ISEKAI ARCHIVE</small><h2>{t('auto_b5a4b8ec')}</h2></div>
-                <div className="sarg-collection__count"><b>{owned}</b><span> / {poolCopy(pool).count}<br />共 {totalCopies} 枚</span></div>
+                <div className="sarg-collection__count"><b>{owned}</b><span> / {poolCopy(pool).count}<br />{tx('共 {totalCopies} 枚', { totalCopies })}</span></div>
             </div>
             <PoolSwitch pool={pool} state={state} onChange={next => { changePage(0); onPoolChange(next); }} />
             <SARPageNav page={shownPage} pages={pages} onChange={changePage} label={t('auto_c1bebd4a')}/>
@@ -172,7 +173,7 @@ const SARCollection: React.FC<{
                 <div className="sarg-empty">
                     <div className="sarg-empty__mark"><i /><i /></div>
                     <h3>{t('auto_01e03903')}</h3>
-                    <p>从{poolCopy(pool).cn}池完成一次抽取，新的异世界模块会被送到这里。</p>
+                    <p>{tx('从{cn}池完成一次抽取，新的异世界模块会被送到这里。', { cn: poolCopy(pool).cn })}</p>
                 </div>
             )}
         </div>

@@ -1,10 +1,11 @@
 import type {PhotoFrame} from './photoFrame';
+import { tx } from '../../context/LanguageContext';
 
 export const photoFonts={
- classic:{label:'经典衬线',family:'Georgia, "Songti SC", SimSun, serif'},
- system:{label:'跟随系统 / 自定义字体',family:'system-ui, sans-serif'},
- rounded:{label:'圆润无衬线',family:'Quicksand, "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif'},
- handwritten:{label:'楷体手写',family:'"Kaiti SC", KaiTi, STKaiti, cursive'},
+ classic:{label:tx('经典衬线'),family:'Georgia, "Songti SC", SimSun, serif'},
+ system:{label:tx('跟随系统 / 自定义字体'),family:'system-ui, sans-serif'},
+ rounded:{label:tx('圆润无衬线'),family:'Quicksand, "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif'},
+ handwritten:{label:tx('楷体手写'),family:'"Kaiti SC", KaiTi, STKaiti, cursive'},
 } as const;
 export interface PhotoLettering {title:string;footer:string;font:keyof typeof photoFonts}
 export type PhotoLetteringLibrary=Partial<Record<PhotoFrame,PhotoLettering>>;

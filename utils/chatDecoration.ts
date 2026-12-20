@@ -18,6 +18,7 @@ import {mergeAvatarFrameCss} from './avatarFrameTarget';
 import {keepBubbleFrames} from './bubbleAvatarFrames';
 import {PRESET_THEMES} from '../components/chat/ChatConstants';
 import {replaceWorkshopCss,workshopBlock} from './decorationWorkshop';
+import { tx } from '../context/LanguageContext';
 
 // Explicit allowlist: presets never carry API keys, character prompts, history or system settings.
 export const MAX_DECORATION_CSS_LENGTH = 8 * 1024 * 1024;
@@ -84,7 +85,7 @@ export function resolveDecorationTheme(theme:OSTheme,char?:CharacterProfile):OST
  }
  return effective;
 }
-export const PART_LABELS={profile:'角色名片',collaboration:'协同工作（全局）',layout:'布局',bubbles:'气泡',background:'背景',sound:'声音',date:'见面界面',story:'剧情界面（全局）',css:'白框 CSS',psyche:'心象卡片',schedule:'日程表（全局）',journal:'交换日记'} as const;
+export const PART_LABELS={profile:tx('角色名片'),collaboration:tx('协同工作（全局）'),layout:'布局',bubbles:'气泡',background:'背景',sound:'声音',date:tx('见面界面'),story:tx('剧情界面（全局）'),css:tx('白框 CSS'),psyche:tx('心象卡片'),schedule:tx('日程表（全局）'),journal:'交换日记'} as const;
 export type DecorationPart=keyof typeof PART_LABELS;
 export interface DecorationPreset{format:'sullyos-chat-decoration';version:1;name:string;parts:{profile?:ChatProfileAppearance;collaboration?:CollaborationAppearance;date?:MeetingAppearance;story?:MeetingAppearance;journal?:JournalAppearance;schedule?:ScheduleCardAppearance;psyche?:PsycheAppearance;layout?:DecorationLayout;bubbles?:ChatTheme;background?:{image:string|null;style:OSTheme['chatBackgroundStyle']};sound?:{src:string;volume?:number}|null;css?:string}}
 function resource(value:unknown):string{

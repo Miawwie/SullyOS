@@ -2,6 +2,7 @@ import React from 'react';
 import { WarningCircle, X } from '@phosphor-icons/react';
 import { trackEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const ResetCityDialog: React.FC<{
     participantCount: number;
@@ -51,9 +52,7 @@ const ResetCityDialog: React.FC<{
 
                 <div style={{ padding: 12 }}>
                     <p style={{ fontSize: 12, fontWeight: 700, color: '#4d475c', lineHeight: 1.5 }}>{t('auto_781efd3e')}</p>
-                    <p style={{ fontSize: 10, color: '#7d778a', lineHeight: 1.6, marginTop: 6 }}>
-                        当前参与角色 {participantCount} 个，已记录主线 {mainPlotCount} 条。
-                    </p>
+                    <p style={{ fontSize: 10, color: '#7d778a', lineHeight: 1.6, marginTop: 6 }}>{tx('当前参与角色 {participantCount} 个，已记录主线 {mainPlotCount} 条。', { participantCount, mainPlotCount })}</p>
 
                     <div className="retro-inset" style={{ padding: '7px 9px', marginTop: 8 }}>
                         <p style={{ fontSize: 9, color: '#7d746d', lineHeight: 1.6 }}>{t('auto_12792957')}</p>

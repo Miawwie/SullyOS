@@ -6,6 +6,7 @@
  * 就能收到并回应；下一轮 A 又能看到 B 的回复。NPC 也能在群里冒泡。
  */
 import type { WorldProfile, WorldThread, WorldChatMessage, WorldCharBeat } from '../../types';
+import { tx } from '../../context/LanguageContext';
 
 export const GROUP_THREAD_ID = 'group_main';
 /** 每条线程截留的消息数（手机 UI 可完整翻阅；prompt 只取尾部一小段） */
@@ -27,7 +28,7 @@ export function ensureThreads(world: WorldProfile): WorldThread[] {
         world.threads.push(group);
     } else {
         group.memberIds = [...world.memberIds];
-        group.name = group.name || `${world.name}·大家的群`;
+        group.name = group.name || tx('{name}·大家的群', { name: world.name });
     }
     return world.threads;
 }
@@ -183,10 +184,10 @@ export function groupThreadOf(world: WorldProfile): WorldThread | null {
  */
 export function formatThreadForPrompt(thread: WorldThread, selfId: string, limit: number, currentRound: number): string {
     const msgs = thread.messages.slice(-limit);
-    if (msgs.length === 0) return '（还没有消息）';
+    if (msgs.length === 0) return tx('（还没有消息）');
     return msgs.map(m => {
         const who = m.fromId === selfId ? '你' : m.fromName;
-        const tag = m.round === currentRound ? '【刚刚】' : `[${m.storyTime}]`;
+        const tag = m.round === currentRound ? tx('【刚刚】') : `[${m.storyTime}]`;
         return `${tag} ${who}：${m.text}`;
     }).join('\n');
 }

@@ -4,6 +4,7 @@
 
 import { VRWorldNovel, VRNovelSegment, VRNovelAnnotation } from '../../types';
 import { VR_SEGMENT_TARGET_CHARS, VR_NOVEL_FEED_CHARS } from './constants';
+import { tx } from '../../context/LanguageContext';
 
 const genId = (prefix: string) =>
     `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -60,7 +61,7 @@ export function buildNovel(title: string, raw: string, opts?: { author?: string;
     const now = Date.now();
     return {
         id: genId('vrnovel'),
-        title: title.trim() || '无题',
+        title: title.trim() || tx('无题'),
         author: opts?.author?.trim() || undefined,
         summary: opts?.summary?.trim() || undefined,
         segments,
@@ -128,7 +129,7 @@ export async function buildNovelAsync(
     const now = Date.now();
     return {
         id: genId('vrnovel'),
-        title: title.trim() || '无题',
+        title: title.trim() || tx('无题'),
         author: opts?.author?.trim() || undefined,
         summary: opts?.summary?.trim() || undefined,
         segments,

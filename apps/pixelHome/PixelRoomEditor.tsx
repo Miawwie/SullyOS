@@ -20,6 +20,7 @@ import { trackEvent } from '../../utils/analytics';
 import TokenImg from '../../components/os/TokenImg';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   charId: string;
@@ -488,9 +489,9 @@ const PixelRoomEditor: React.FC<Props> = ({ charId, charName, charSprite, userNa
     const target = furniture.find(f => f.slotId === slotId);
     const assetName = target?.assetId ? assets.find(a => a.id === target.assetId)?.name : '';
     const ok = await requestConfirm({
-      title: assetName ? `删除「${assetName}」？` : '删除这件家具？',
-      message: '将从当前房间移除这件自由放置的家具（仓库里的原素材会保留）。',
-      confirmText: '确认删除',
+      title: assetName ? tx('删除「{assetName}」？', { assetName }) : tx('删除这件家具？'),
+      message: tx('将从当前房间移除这件自由放置的家具（仓库里的原素材会保留）。'),
+      confirmText: tx('确认删除'),
       variant: 'danger',
     });
     if (!ok) return;
@@ -502,9 +503,9 @@ const PixelRoomEditor: React.FC<Props> = ({ charId, charName, charSprite, userNa
   const resetFurnitureSlot = useCallback(async (slotId: string) => {
     const slotName = slotDefs.find(s => s.id === slotId)?.name || '该槽位';
     const ok = await requestConfirm({
-      title: `还原「${slotName}」？`,
-      message: '将清空该默认槽位中放置的家具素材，恢复为空槽位。',
-      confirmText: '确认还原',
+      title: tx('还原「{slotName}」？', { slotName }),
+      message: tx('将清空该默认槽位中放置的家具素材，恢复为空槽位。'),
+      confirmText: tx('确认还原'),
       variant: 'warning',
     });
     if (!ok) return;
@@ -518,9 +519,9 @@ const PixelRoomEditor: React.FC<Props> = ({ charId, charName, charSprite, userNa
     const total = userCount + filledDefaults;
     if (total === 0) return;
     const ok = await requestConfirm({
-      title: `清空房间里的 ${total} 件家具？`,
-      message: `自由放置的 ${userCount} 件会被删除，默认槽位的 ${filledDefaults} 件会恢复为空，无法撤销。`,
-      confirmText: '确认清空',
+      title: tx('清空房间里的 {total} 件家具？', { total }),
+      message: tx('自由放置的 {userCount} 件会被删除，默认槽位的 {filledDefaults} 件会恢复为空，无法撤销。', { userCount, filledDefaults }),
+      confirmText: tx('确认清空'),
       variant: 'danger',
     });
     if (!ok) return;
@@ -619,9 +620,9 @@ const PixelRoomEditor: React.FC<Props> = ({ charId, charName, charSprite, userNa
   const resetTexture = useCallback(async (target: 'wall' | 'floor') => {
     const label = target === 'wall' ? '墙纸' : '地砖';
     const ok = await requestConfirm({
-      title: `移除当前自定义${label}？`,
+      title: tx('移除当前自定义{label}？', { label }),
       message: `将恢复${target === 'wall' ? '默认墙面' : '默认地板'}纹理。`,
-      confirmText: '确认还原',
+      confirmText: tx('确认还原'),
       variant: 'warning',
     });
     if (!ok) return;
@@ -1048,9 +1049,7 @@ const PixelRoomEditor: React.FC<Props> = ({ charId, charName, charSprite, userNa
         {showMemory && (
           <div className="p-2.5 bg-slate-900/80 rounded-xl border border-slate-700/50">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">
-                {roomDisplayName}的记忆 ({memories.length})
-              </span>
+              <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">{tx('{roomDisplayName}的记忆 ({length})', { roomDisplayName, length: memories.length })}</span>
               <button onClick={loadMemories} className="text-[9px] text-slate-400 hover:text-slate-200">{t('auto_38108eaa')}</button>
             </div>
             {memoryLoading ? (
@@ -1080,7 +1079,7 @@ const PixelRoomEditor: React.FC<Props> = ({ charId, charName, charSprite, userNa
                           {mem.tags.slice(0, 2).map(t => (
                             <span key={t} className="text-[8px] text-slate-500">#{t}</span>
                           ))}
-                          <span className="text-[8px] text-slate-600 ml-auto">{age}天前</span>
+                          <span className="text-[8px] text-slate-600 ml-auto">{tx('{age}天前', { age })}</span>
                         </div>
                       </div>
                     </div>

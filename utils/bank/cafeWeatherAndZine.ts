@@ -4,14 +4,15 @@ import { addLocalDays } from '../localDate';
 import { roundMoney, sumMoney } from '../format';
 import { generateDailyOrders } from './cafeRecipeEngine';
 import { closeCafeLedger, dailyReceiptReward, printShift } from './cafeShift';
+import { tx as i18nTx } from '../../context/LanguageContext';
 
 export const weatherNames = {
-    sunny_max: '大晴',
-    sunny: '晴朗',
-    cloudy: '多云',
+    sunny_max: i18nTx('大晴'),
+    sunny: i18nTx('晴朗'),
+    cloudy: i18nTx('多云'),
     drizzle: '小雨',
-    storm_live: '暴风雨夜场',
-    fog_unlogged: '迷雾',
+    storm_live: i18nTx('暴风雨夜场'),
+    fog_unlogged: i18nTx('迷雾'),
 };
 export function computeCafeWeather(
     txs: BankTransaction[],
@@ -80,17 +81,17 @@ export function depositGoal(
 }
 
 export function buildReceiptReaction(tx: BankTransaction) {
-    if (!isExpense(tx)) return '收到！团子把进账的小票仔细压平了。';
+    if (!isExpense(tx)) return i18nTx('收到！团子把进账的小票仔细压平了。');
     const lines: [RegExp, string][] = [
-        [/房租|水电|医疗|看病|药|学费|bills|health|education/, '照顾生活也是正经事，这张票我帮你收好。'],
-        [/奶茶|咖啡|饮/, '杯底最后一颗珍珠，也在今天的小票上报到了。'],
-        [/谷|周边|徽章/, '团子给新收藏让出了橱窗正中间。'],
-        [/车|交通|transport/, '车票夹在围裙口袋里，下一站是小店。'],
-        [/餐|饭|面|food/, '吃饱再开工，团子在餐叉旁盖了个章。'],
+        [/房租|水电|医疗|看病|药|学费|bills|health|education/, i18nTx('照顾生活也是正经事，这张票我帮你收好。')],
+        [/奶茶|咖啡|饮/, i18nTx('杯底最后一颗珍珠，也在今天的小票上报到了。')],
+        [/谷|周边|徽章/, i18nTx('团子给新收藏让出了橱窗正中间。')],
+        [/车|交通|transport/, i18nTx('车票夹在围裙口袋里，下一站是小店。')],
+        [/餐|饭|面|food/, i18nTx('吃饱再开工，团子在餐叉旁盖了个章。')],
     ];
     return (
         lines.find(([pattern]) => pattern.test(tx.category + ' ' + tx.note))?.[1] ||
-        '又记下生活的一小角，团子替你盖好了章。'
+        i18nTx('又记下生活的一小角，团子替你盖好了章。')
     );
 }
 export function retainZines(zines: CafeZine[]) {
@@ -101,14 +102,14 @@ export function retainZines(zines: CafeZine[]) {
 export const relationKey = (a: string, b: string) => JSON.stringify([a, b].sort());
 export function relationName(value: number) {
     return value < 12
-        ? '互抢草莓'
+        ? i18nTx('互抢草莓')
         : value < 32
-          ? '塑料同事'
+          ? i18nTx('塑料同事')
           : value < 56
-            ? '午睡搭子'
+            ? i18nTx('午睡搭子')
             : value < 80
-              ? '默契拍档'
-              : '形影不离';
+              ? i18nTx('默契拍档')
+              : i18nTx('形影不离');
 }
 
 export function openCafeDay(
@@ -166,12 +167,12 @@ export function openCafeDay(
         }
     }
     const headlines = {
-        sunny_max: '晴光落在糖霜上',
-        sunny: '窗边加开一席',
-        cloudy: '云层下的试味会',
-        drizzle: '雨滴替手冲计时',
-        storm_live: '团子抢救蛋糕，贝斯手撑住了遮阳棚',
-        fog_unlogged: '雾里亮起第一盏灯',
+        sunny_max: i18nTx('晴光落在糖霜上'),
+        sunny: i18nTx('窗边加开一席'),
+        cloudy: i18nTx('云层下的试味会'),
+        drizzle: i18nTx('雨滴替手冲计时'),
+        storm_live: i18nTx('团子抢救蛋糕，贝斯手撑住了遮阳棚'),
+        fog_unlogged: i18nTx('雾里亮起第一盏灯'),
     };
     const note = txs
         .filter((t) => t.dateStr === today)
@@ -185,14 +186,14 @@ export function openCafeDay(
               '今天是「' +
               relationName(relations[relationKey(staff[0].id, staff[1].id)] || 0) +
               '」，一起守着最后一颗草莓。'
-            : '当班团子把围裙系好，在窗上写下今日招牌。';
+            : i18nTx('当班团子把围裙系好，在窗上写下今日招牌。');
     const weatherStory: Record<keyof typeof weatherNames, string> = {
-        sunny_max: '窗框的影子刚好给餐盘画了一圈金边。',
-        sunny: '第一炉刚出炉，门口的客人已经翻开了手账。',
-        cloudy: '云把日头藏起来，橱窗里的草莓反倒更红了。',
-        drizzle: '屋檐的雨滴打着拍子，吧台借它给手冲计时。',
-        storm_live: '一阵风卷起遮阳棚，贝斯手举起琴包挡雨。团子抱着蛋糕跑回来，奶油尖还好端端的。',
-        fog_unlogged: '玻璃窗外雾蒙蒙，收银夹还空着，第一张小票随时可以入场。',
+        sunny_max: i18nTx('窗框的影子刚好给餐盘画了一圈金边。'),
+        sunny: i18nTx('第一炉刚出炉，门口的客人已经翻开了手账。'),
+        cloudy: i18nTx('云把日头藏起来，橱窗里的草莓反倒更红了。'),
+        drizzle: i18nTx('屋檐的雨滴打着拍子，吧台借它给手冲计时。'),
+        storm_live: i18nTx('一阵风卷起遮阳棚，贝斯手举起琴包挡雨。团子抱着蛋糕跑回来，奶油尖还好端端的。'),
+        fog_unlogged: i18nTx('玻璃窗外雾蒙蒙，收银夹还空着，第一张小票随时可以入场。'),
     };
     const issue: CafeZine = {
         ...old,

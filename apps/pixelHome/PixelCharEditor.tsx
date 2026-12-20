@@ -17,6 +17,7 @@ import {
 import { processImage } from '../../utils/file';
 import { trackEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   initial?: PixelCharConfig | null;
@@ -161,9 +162,9 @@ const PixelCharEditor: React.FC<Props> = ({ initial, target = 'char', targetLabe
   }, [config, previewUri, onSave]);
 
   const styleItems = useMemo(() => ({
-    frontHair: Array.from({ length: FRONT_HAIR_COUNT }, (_, i) => ({ value: i + 1, label: FRONT_HAIR_NAMES[i] || `前发${i + 1}` })),
-    backHair: Array.from({ length: BACK_HAIR_COUNT }, (_, i) => ({ value: i + 1, label: BACK_HAIR_NAMES[i] || `后发${i + 1}` })),
-    eyes: Array.from({ length: EYE_COUNT }, (_, i) => ({ value: i + 1, label: EYE_NAMES[i] || `眼型${i + 1}` })),
+    frontHair: Array.from({ length: FRONT_HAIR_COUNT }, (_, i) => ({ value: i + 1, label: FRONT_HAIR_NAMES[i] || tx('前发{p}', { p: i + 1 }) })),
+    backHair: Array.from({ length: BACK_HAIR_COUNT }, (_, i) => ({ value: i + 1, label: BACK_HAIR_NAMES[i] || tx('后发{p}', { p: i + 1 }) })),
+    eyes: Array.from({ length: EYE_COUNT }, (_, i) => ({ value: i + 1, label: EYE_NAMES[i] || tx('眼型{p}', { p: i + 1 }) })),
   }), []);
 
   const canvasW = ASSET_SIZE.w * PAINT_SCALE;
@@ -254,7 +255,7 @@ const PixelCharEditor: React.FC<Props> = ({ initial, target = 'char', targetLabe
           </div>
         )}
         {uploadError && (
-          <span className="text-[10px] text-red-400">上传失败：{uploadError}</span>
+          <span className="text-[10px] text-red-400">{tx('上传失败：{uploadError}', { uploadError })}</span>
         )}
         <input ref={uploadRef} type="file" accept="image/png,image/webp,image/jpeg,image/gif" className="hidden"
           onChange={e => { if (e.target.files?.[0]) { handleUploadSprite(e.target.files[0]); e.target.value = ''; } }} />

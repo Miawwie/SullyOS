@@ -13,6 +13,7 @@ import { DinoIcon } from './dinosaur/DinoIcon';
 import './SARFamiliarityEffects.css';
 import './sar-artifacts.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface SARFamiliarityEffectsProps {
     effect: FamiliarityEffect;
@@ -30,7 +31,7 @@ export interface SARFamiliarityEffectsProps {
 
 interface PhotoActor { id: string; name: string; chibi?: string; npc?: FamiliarityNpc; x: number; y: number; scale: number }
 interface PhotoDraft { actors: PhotoActor[]; background: string; panX: number; panY: number; zoom: number; date?: string }
-const BACKGROUNDS = [{ id: 'lounge', label: '沙发旁', position: '50% 49%' }, { id: 'desk', label: '管理员柜台', position: '50% 20%' }, { id: 'water', label: '水边', position: '50% 94%' }];
+const BACKGROUNDS = [{ id: 'lounge', label: tx('沙发旁'), position: '50% 49%' }, { id: 'desk', label: tx('管理员柜台'), position: '50% 20%' }, { id: 'water', label: tx('水边'), position: '50% 94%' }];
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 const number = (value: unknown, fallback: number) => typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 function dateLabel(draft: Record<string, unknown>) { return typeof draft.date === 'string' ? draft.date : new Date().toLocaleDateString('zh-CN'); }

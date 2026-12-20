@@ -9,6 +9,7 @@ import { getElapsedDescription } from '../../utils/lifeSimOfflineSim';
 import { WarningCircle } from '@phosphor-icons/react';
 import { EventIcon, NPCAvatar } from '../../utils/styledIcons';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const OfflineRecapOverlay: React.FC<{
     recap: OfflineRecapEvent[];
@@ -31,7 +32,7 @@ const OfflineRecapOverlay: React.FC<{
                 <div className="bg-gradient-to-b from-indigo-900 to-purple-950 px-5 pt-6 pb-4 text-center flex-shrink-0">
                     <p className="text-purple-300/60 text-[10px] tracking-widest mb-1">{t('auto_05016e33')}</p>
                     <p className="text-purple-100 text-xl font-bold">{t('auto_63d1a788')}</p>
-                    <p className="text-purple-300/70 text-xs mt-1">{elapsedDesc}过去了</p>
+                    <p className="text-purple-300/70 text-xs mt-1">{tx('{elapsedDesc}过去了', { elapsedDesc })}</p>
                 </div>
 
                 {/* 事件列表 */}
@@ -59,7 +60,7 @@ const OfflineRecapOverlay: React.FC<{
                         );
                     })}
                     {recap.length > 20 && (
-                        <p className="text-white/30 text-center text-[10px]">...还有{recap.length - 20}件事没来得及报道</p>
+                        <p className="text-white/30 text-center text-[10px]">{tx('...还有{p}件事没来得及报道', { p: recap.length - 20 })}</p>
                     )}
                 </div>
 

@@ -4,6 +4,7 @@ import { CheckCircle, X } from '@phosphor-icons/react';
 import { NPCAvatar } from '../../utils/styledIcons';
 import { trackEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const PERSONALITY_OPTIONS = [
     '社牛', '社恐', '卷王', '摸鱼', '文青', '话题女王', '职场精英', '暖男/暖女',
@@ -14,7 +15,7 @@ const PERSONALITY_OPTIONS = [
 const GENDER_OPTIONS: { value: SimGender; label: string }[] = [
     { value: 'male', label: '男' },
     { value: 'female', label: '女' },
-    { value: 'nonbinary', label: '非二元' },
+    { value: 'nonbinary', label: tx('非二元') },
 ];
 
 const NPCEditorPanel: React.FC<{

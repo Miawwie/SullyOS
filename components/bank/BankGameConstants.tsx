@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { ShopRecipe, ShopStaff, RoomLayout, DollhouseRoom, DollhouseState } from '../../types';
+import { tx } from '../../context/LanguageContext';
 
 // Pixel Art Assets (Twemoji CDN for consistent cross-platform rendering)
 export const BANK_ASSETS = {
@@ -43,7 +44,7 @@ export const ROOM_LAYOUTS: RoomLayout[] = [
         id: 'layout-cafe',
         name: '咖啡吧台',
         icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/2615.png',
-        description: '经典咖啡店格局，带吧台和窗户',
+        description: tx('经典咖啡店格局，带吧台和窗户'),
         apCost: 0,
         floorWidthRatio: 1,
         floorDepthRatio: 1,
@@ -54,7 +55,7 @@ export const ROOM_LAYOUTS: RoomLayout[] = [
         id: 'layout-kitchen',
         name: '后厨',
         icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f373.png',
-        description: '宽敞的厨房空间',
+        description: tx('宽敞的厨房空间'),
         apCost: 100,
         floorWidthRatio: 1,
         floorDepthRatio: 0.8,
@@ -65,7 +66,7 @@ export const ROOM_LAYOUTS: RoomLayout[] = [
         id: 'layout-lounge',
         name: '休息室',
         icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f6cb.png',
-        description: '温馨的休息区，适合放沙发',
+        description: tx('温馨的休息区，适合放沙发'),
         apCost: 150,
         floorWidthRatio: 1,
         floorDepthRatio: 1,
@@ -76,7 +77,7 @@ export const ROOM_LAYOUTS: RoomLayout[] = [
         id: 'layout-storage',
         name: '储藏室',
         icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f4e6.png',
-        description: '小型储物间',
+        description: tx('小型储物间'),
         apCost: 80,
         floorWidthRatio: 0.7,
         floorDepthRatio: 0.7,
@@ -87,7 +88,7 @@ export const ROOM_LAYOUTS: RoomLayout[] = [
         id: 'layout-vip',
         name: 'VIP包间',
         icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/2728.png',
-        description: '高级包间，适合放高端装饰',
+        description: tx('高级包间，适合放高端装饰'),
         apCost: 300,
         floorWidthRatio: 1,
         floorDepthRatio: 1,
@@ -98,7 +99,7 @@ export const ROOM_LAYOUTS: RoomLayout[] = [
         id: 'layout-garden',
         name: '空中花园',
         icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f33f.png',
-        description: '二楼露天阳台风格',
+        description: tx('二楼露天阳台风格'),
         apCost: 250,
         floorWidthRatio: 1,
         floorDepthRatio: 1,

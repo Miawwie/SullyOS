@@ -2,6 +2,7 @@ import type {CharacterProfile} from '../types';
 import type {FriendComment, FriendFeedState, FriendPost} from './friendFeed';
 import {createLocalId} from './localId.js';
 import {friendAccounts, resolveFriendFeedSettings} from './friendFeedSettings';
+import { tx } from '../context/LanguageContext';
 
 export interface FriendAccountRef {id:string; ownerId:string; accountId:string}
 export interface FriendAccountGraph {
@@ -105,7 +106,7 @@ export function friendAccountName(feed:FriendFeedState,account:FriendAccountRef,
     const settings=resolveFriendFeedSettings(feed.settings);
     const char=account.ownerId==='user'?{id:'user',name:userName}:characters.find(c=>c.id===account.ownerId);
     const configured=char&&friendAccounts(settings,char).find(a=>a.id===account.accountId);
-    return configured?.name||feed.posts.flatMap(p=>[p,...p.comments]).find(c=>c.authorId===account.ownerId&&(c.accountId||'main')===account.accountId)?.authorName||'已停用账号';
+    return configured?.name||feed.posts.flatMap(p=>[p,...p.comments]).find(c=>c.authorId===account.ownerId&&(c.accountId||'main')===account.accountId)?.authorName||tx('已停用账号');
 }
 /** Actor knowledge is separate from routing. No owner key or local alias ID escapes when unknown. */
 export function projectFriendComment(feed:FriendFeedState,viewerId:string,row:FriendComment):FriendComment {

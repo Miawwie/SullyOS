@@ -16,6 +16,7 @@ import {isFriendFeedSource, type FriendFeedSource} from './friendFeedSource';
 import {friendFeedWidgetDigest} from './launcherWidgetData/archive';
 import {isWeiboCommentPage, isFriendSourceReply, type WeiboCommentPage, type FriendSourceReply} from './friendFeedSourceComments';
 import {enqueueFriendNotices, followedAuthors, syncedPostEnabled, type FriendNotice, type FriendWeiboBinding, type FriendWeiboStream} from './friendFeedActivity';
+import { tx as i18nTx } from '../context/LanguageContext';
 
 export const FRIEND_FEED_KEY = 'friend_feed_v1';
 export const FRIEND_FEED_CHANGED = 'friend-feed-changed';
@@ -95,7 +96,7 @@ export function normalizePublicFriendFeed(state: FriendFeedState, characters: Pi
     const members = characters.map(c => c.id);
     const settings = resolveFriendFeedSettings(state.settings);
     const old = state.circles[0];
-    state.circles = [{id: PUBLIC_FRIEND_FEED, name: '公共广场', description: '熟悉的人，偶遇的新朋友。',
+    state.circles = [{id: PUBLIC_FRIEND_FEED, name: '公共广场', description: i18nTx('熟悉的人，偶遇的新朋友。'),
         memberIds: members, createdAt: old?.createdAt || Date.now(), realContentEnabled: settings.realContentEnabled}];
     for (const post of state.posts) {post.circleId = PUBLIC_FRIEND_FEED; post.audienceIds = members;}
 }

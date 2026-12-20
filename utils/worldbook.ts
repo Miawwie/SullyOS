@@ -7,6 +7,7 @@ import type {
 } from '../types';
 import type { AmsgProactiveKind } from './amsgFireSkipResult';
 import { isWorldbookSceneAllowed, sanitizeWorldbookScenes, type WorldbookSceneId } from './worldbookScenes';
+import { tx } from '../context/LanguageContext';
 
 export type WorldbookLike = Worldbook | MountedWorldbook;
 
@@ -37,23 +38,23 @@ export interface WorldbookSystemSections {
 }
 
 export const WORLDBOOK_POSITION_LABELS: Record<WorldbookPosition, string> = {
-    0: '角色设定前',
-    1: '角色设定后',
-    2: '作者注释顶部',
-    3: '作者注释底部',
-    4: '聊天记录指定深度',
-    5: '示例消息前',
-    6: '示例消息后',
+    0: tx('角色设定前'),
+    1: tx('角色设定后'),
+    2: tx('作者注释顶部'),
+    3: tx('作者注释底部'),
+    4: tx('聊天记录指定深度'),
+    5: tx('示例消息前'),
+    6: tx('示例消息后'),
 };
 
 export const WORLDBOOK_POSITION_DESCRIPTIONS: Record<WorldbookPosition, string> = {
-    0: '适合放全局规则、基础背景；会出现在角色身份与性格设定之前。',
-    1: '适合一般世界观、人物与地点设定；这是旧版世界书一直使用的默认位置。',
-    2: '适合放写作方向、语气或节奏要求；位于作者注释内容顶部。',
-    3: '适合放作者注释后的补充与强调；比顶部内容更靠后。',
-    4: '适合临时状态、近期事件或强提醒；按深度和角色插入聊天记录。',
-    5: '适合放阅读示例对话前需要先知道的说明。',
-    6: '适合放示例对话结束后的补充说明。',
+    0: tx('适合放全局规则、基础背景；会出现在角色身份与性格设定之前。'),
+    1: tx('适合一般世界观、人物与地点设定；这是旧版世界书一直使用的默认位置。'),
+    2: tx('适合放写作方向、语气或节奏要求；位于作者注释内容顶部。'),
+    3: tx('适合放作者注释后的补充与强调；比顶部内容更靠后。'),
+    4: tx('适合临时状态、近期事件或强提醒；按深度和角色插入聊天记录。'),
+    5: tx('适合放阅读示例对话前需要先知道的说明。'),
+    6: tx('适合放示例对话结束后的补充说明。'),
 };
 
 export const WORLDBOOK_ROLE_LABELS: Record<WorldbookDepthRole, string> = {
@@ -62,7 +63,7 @@ export const WORLDBOOK_ROLE_LABELS: Record<WorldbookDepthRole, string> = {
     2: 'Assistant',
 };
 
-export const WORLDBOOK_DEFAULT_CATEGORY = '未分类设定 (General)';
+export const WORLDBOOK_DEFAULT_CATEGORY = tx('未分类设定 (General)');
 export const WORLDBOOK_UNGROUPED_KEY = '__ungrouped__';
 
 export interface WorldbookPackage<T extends WorldbookLike = Worldbook> {
@@ -544,7 +545,7 @@ export const formatWorldbookSection = (
     let lastLegacyCategory = '';
     for (const entry of entries) {
         if (entry.book.sourceUid !== undefined) continue;
-        const category = entry.book.category || '通用设定 (General)';
+        const category = entry.book.category || tx('通用设定 (General)');
         if (category !== lastLegacyCategory) {
             categoryRuns.push([]);
             lastLegacyCategory = category;
@@ -559,7 +560,7 @@ export const formatWorldbookSection = (
         let block = '';
         // SillyTavern comments are editor-only and are not part of the prompt.
         if (entry.book.sourceUid === undefined) {
-            const category = entry.book.category || '通用设定 (General)';
+            const category = entry.book.category || tx('通用设定 (General)');
             if (category !== lastLegacyCategory) {
                 run += 1;
                 output += guard(categoryRuns[run], `${hasDeferred ? ROLL_CATEGORY : ''}#### [${category}]\n`);

@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react';
 import type { BubbleStyle, ChatTheme } from '../types';
+import { tx } from '../context/LanguageContext';
 
 // Event artwork only; stable paths keep already-applied gifts working.
-export const ANNIVERSARY_ARTIST = '哈基米欠我钱';
+export const ANNIVERSARY_ARTIST = tx('哈基米欠我钱');
 export const ANNIVERSARY_WALLPAPERS = [
   { id: 'stripes', name: '奶油星星', url: './anniversary/cake-stripes.jpg' },
   { id: 'lattice', name: '糖霜格纹', url: './anniversary/cake-lattice.jpg' },

@@ -1,4 +1,5 @@
 import { SimAction, UserProfile } from '../types';
+import { tx } from '../context/LanguageContext';
 
 export function buildLifeSimSessionSummaryPrompt(
     user: UserProfile,
@@ -7,7 +8,7 @@ export function buildLifeSimSessionSummaryPrompt(
 ): string {
     const mainPlots = actionLog.filter(action => action.storyKind === 'main_plot');
     const recentBeats = mainPlots.slice(-8).map((action, index) => {
-        const title = action.headline || `节点 ${index + 1}`;
+        const title = action.headline || tx('节点 {p}', { p: index + 1 });
         const result = action.immediateResult || action.description;
         return `- ${title}: ${result}`;
     }).join('\n');
@@ -36,10 +37,10 @@ export function buildFallbackLifeSimSessionSummary(
 ): string {
     const mainPlots = actionLog.filter(action => action.storyKind === 'main_plot');
     const beats = mainPlots.slice(-3).map(action => action.headline || action.description).filter(Boolean);
-    const cast = participantNames.length > 0 ? `${participantNames.join('、')} 和 ${userName}` : userName;
+    const cast = participantNames.length > 0 ? tx('{p} 和 {userName}', { p: participantNames.join('、'), userName }) : userName;
 
     if (beats.length === 0) {
-        return `${cast} 一起围观了这座城的日常鸡飞狗跳，虽然没有拉出完整主线，但几段暧昧、站队和小型风波已经把气氛炒热。`;
+        return tx('{cast} 一起围观了这座城的日常鸡飞狗跳，虽然没有拉出完整主线，但几段暧昧、站队和小型风波已经把气氛炒热。', { cast });
     }
 
     return `${cast} 一起把这局《都市人生》推成了 ${beats.join('、')} 这条世界线，整座城从吃瓜围观一路滚到站队升级，最后所有人都被卷进同一场 drama 里。`.slice(0, 300);

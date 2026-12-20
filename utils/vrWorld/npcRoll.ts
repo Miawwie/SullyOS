@@ -1,3 +1,4 @@
+import { tx } from '../../context/LanguageContext';
 /**
  * 程序化 roll 一个 NPC 立绘 —— 复用捏脸器（character_creator.html）的随机+导出能力。
  *
@@ -47,7 +48,7 @@ export function rollNpcChibi(timeoutMs = 18000): Promise<RolledNpc | null> {
 }
 
 /** 给 NPC 随机起个名字（剧本缺角时用）。 */
-const NPC_NAMES = ['路人甲', '路人乙', '路人丙', '阿岛', '小汀', '客串者', '无名氏', '替补演员', '幕后人', '群演 A', '群演 B'];
+const NPC_NAMES = [tx('路人甲'), tx('路人乙'), tx('路人丙'), tx('阿岛'), tx('小汀'), tx('客串者'), tx('无名氏'), tx('替补演员'), tx('幕后人'), tx('群演 A'), tx('群演 B')];
 export function randomNpcName(used: string[]): string {
     const pool = NPC_NAMES.filter(n => !used.includes(n));
     if (pool.length > 0) return pool[Math.floor(Math.random() * pool.length)];

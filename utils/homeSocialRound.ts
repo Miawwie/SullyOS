@@ -6,6 +6,7 @@ import {generateHomeReply,type HomeConversationContext} from './homeConversation
 import {makeHomeRecord,homeRecords} from './homeRecords';
 import {waitForHomeSecretOrigin} from './homeSecrets';
 import type {SecretNoteOrigin} from './secretNote';
+import { tx } from '../context/LanguageContext';
 
 /** One bounded round, current speaker's context only. Retry skips committed speakers. */
 export async function runHomeSocialRound(args:{editor:HomeEditor;owner:CharacterProfile;user:UserProfile;api:APIConfig;inputId:string;signal:AbortSignal;context?:HomeConversationContext;onStage:(text:string)=>void;commit:(records:HomeRecord[])=>void}){
@@ -27,7 +28,7 @@ export async function runHomeSocialRound(args:{editor:HomeEditor;owner:Character
   try{
   const result=await generateHomeReply({secretOrigin,char:person.id===owner.id?{...char,home3D:editor.getState()}:char,user,api,scene,records:requestRecords,liveSceneEvents:live,signal,context,onStage:stage=>onStage(person.name+' · '+stage)});
   valid();if(records().some(r=>r.replyTo===inputId&&r.actorId===person.id&&r.source==='model'))continue;
-  const reply=makeHomeRecord({kind:result.silent?'presence':'message',source:'model',actor:'character',actorId:person.id,actorName:char.name,text:result.silent?'保持安静，没有开口。':result.text,roomId:scene.roomId,roomName:scene.roomName,replyTo:inputId,sharedScene:{homeOwnerId:owner.id,participantIds:ids}});
+  const reply=makeHomeRecord({kind:result.silent?'presence':'message',source:'model',actor:'character',actorId:person.id,actorName:char.name,text:result.silent?tx('保持安静，没有开口。'):result.text,roomId:scene.roomId,roomName:scene.roomName,replyTo:inputId,sharedScene:{homeOwnerId:owner.id,participantIds:ids}});
   commit([...records(),reply]);
   saved=true;void waitForHomeSecretOrigin(person.id,[input,reply],signal).then(resolveOrigin);
   if(!result.silent)editor.showHomeBubble?.(person.id,result.text);

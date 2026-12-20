@@ -4,10 +4,11 @@ import {openDB} from '../db';
 import {defaultUserProfile} from '../defaultProfiles';
 import {loadPetRuntime,type Project} from './runtime';
 import {isSelfPet} from './self';
+import { tx as i18nTx } from '../../context/LanguageContext';
 
 class LookSaveError extends Error {}
 export function lookSaveMessage(error:unknown){
-    return error instanceof LookSaveError ? error.message : '穿搭载入失败，请重试';
+    return error instanceof LookSaveError ? error.message : i18nTx('穿搭载入失败，请重试');
 }
 
 async function writeLook(id:string,slot:VectorPetStudioSlot){
@@ -34,7 +35,7 @@ export async function saveVectorPet(id:string,project:Project){
         img=await runtime.exportPetThumbnail(project,{optional:true});
     }catch(error){
         const missing=(error as {code?:string})?.code==='missing-artwork';
-        trackEvent('保存桌宠造型',{结果:'失败',原因:missing?'缺少贴图':'造型渲染'});
+        trackEvent('保存桌宠造型',{结果:'失败',原因:missing?i18nTx('缺少贴图'):i18nTx('造型渲染')});
         throw new LookSaveError(missing?'缺少自制贴图，请先恢复对应的媒体备份':'造型载入失败，请检查网络或部件后重试');
     }
     const slot:VectorPetStudioSlot={project,updatedAt:Date.now(),...(img?{img}:{})};
@@ -42,11 +43,11 @@ export async function saveVectorPet(id:string,project:Project){
         await writeLook(id,slot);
     }catch(error){
         const full=(error as {name?:string})?.name==='QuotaExceededError';
-        trackEvent('保存桌宠造型',{结果:'失败',原因:error instanceof LookSaveError?'角色不存在':full?'空间不足':'本地写入'});
+        trackEvent('保存桌宠造型',{结果:'失败',原因:error instanceof LookSaveError?i18nTx('角色不存在'):full?i18nTx('空间不足'):i18nTx('本地写入')});
         if(error instanceof LookSaveError)throw error;
         throw new LookSaveError(full?'本机存储空间不足，请腾出空间后再保存':'造型未能写入本机，请检查浏览器存储后重试');
     }
     window.dispatchEvent(new CustomEvent('desktop-pet-costume',{detail:{id,slot}}));
-    trackEvent('保存桌宠造型',img?{结果:'成功'}:{结果:'已保存无缩略图',原因:'缩略图生成'});
+    trackEvent('保存桌宠造型',img?{结果:'成功'}:{结果:i18nTx('已保存无缩略图'),原因:i18nTx('缩略图生成')});
     return slot;
 }

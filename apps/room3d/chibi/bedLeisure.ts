@@ -5,8 +5,9 @@ import {contactSolver} from './socialContact';
 import {BLANK_SCALE} from './blankBody';
 import {BLANK_FINGERS} from './blankFingers';
 import {furniturePalm} from './furnitureMotion';
+import { tx } from '../../../context/LanguageContext';
 
-export const BED_LEISURE=[['bed-talk','躺着说话'],['bed-phone','躺着玩手机'],['bed-side','侧躺']] as const;
+export const BED_LEISURE=[['bed-talk',tx('躺着说话')],['bed-phone',tx('躺着玩手机')],['bed-side',tx('侧躺')]] as const;
 export type BedLeisure=typeof BED_LEISURE[number][0];
 export const isBedLeisure=(value:unknown):value is BedLeisure=>BED_LEISURE.some(([id])=>id===value);
 

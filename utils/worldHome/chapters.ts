@@ -15,6 +15,7 @@
 import type { APIConfig, CharacterProfile, WorldProfile, WorldEpisode, WorldChapter, WorldCharBeat } from '../../types';
 import { safeFetchJson } from '../safeApi';
 import { extractJson, SEGMENTS_PER_DAY } from './prompts';
+import { tx } from '../../context/LanguageContext';
 
 /** 一天四段（早/中/晚/凌晨，见 prompts.SEGMENTS_PER_DAY），20 天结一卷。 */
 export { SEGMENTS_PER_DAY };
@@ -38,7 +39,7 @@ function digestBeat(b: WorldCharBeat): string {
     const parts = [`${b.charName}（${b.location}・${b.mood}）`];
     if (b.timeline?.length) parts.push(b.timeline.map(tl => `${tl.time}${tl.place}：${tl.event}${tl.shared ? '' : '〔瞒〕'}`).join('；'));
     if (b.narrative) parts.push(`内心：${b.narrative.slice(0, 220)}`);
-    if (b.dialogues?.length) parts.push(b.dialogues.map(d => `对${d.with}说「${d.lines.join('/')}」`).join('；'));
+    if (b.dialogues?.length) parts.push(b.dialogues.map(d => tx('对{with}说「{p}」', { with: d.with, p: d.lines.join('/') })).join('；'));
     if (b.relationshipDeltas?.length) parts.push(b.relationshipDeltas.map(r => `对${r.withName} ${r.delta > 0 ? '+' : ''}${r.delta}${r.reason ? `(${r.reason})` : ''}`).join('；'));
     return parts.join(' ｜ ');
 }
@@ -150,7 +151,7 @@ export async function summarizeChapter(args: {
                 messages: [{ role: 'user', content: buildChapterSummaryPrompt({ world, members, fromLabel, toLabel, digest, prevSynopsis }) }],
                 temperature: 0.8, stream: false,
             }),
-        }, 2, 0, { appName: '家园', purpose: `结卷总结 · ${world.name} 第${index}卷` });
+        }, 2, 0, { appName: '家园', purpose: tx('结卷总结 · {name} 第{index}卷', { name: world.name, index }) });
         const parsed = parseChapterSummary(data.choices?.[0]?.message?.content || '', members);
         // 每个角色这一卷「最后一天」的 beat：取窗口内 round 最大的那条 episode 里各自的 beat
         const lastEp = episodes.slice().sort((a, b) => b.round - a.round)[0];

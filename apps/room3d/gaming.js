@@ -3,17 +3,18 @@ import {ROOM_HALF} from './dimensions.js';
 import {boxes,placementError,snapToSupport,uid} from './model.js';
 import {seatTransform,roomSeats} from './seating.js';
 import {boundaryBoxes,insideFloors} from './topology.js';
-export const GAMING_ACTIONS={computer:'玩电脑',stream:'开直播',race:'玩赛车',rhythm:'玩圆环音游'};
+import { tx } from '../../context/LanguageContext';
+export const GAMING_ACTIONS={computer:tx('玩电脑'),stream:tx('开直播'),race:tx('玩赛车'),rhythm:tx('玩圆环音游')};
 const asset=(catalog,id)=>catalog.find(a=>a.id===id);
 export function gamingPoint(item,p){const a=item.rotation*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [item.x+c*p[0]+s*p[2],item.y+p[1],item.z-s*p[0]+c*p[2]];}
 const overlap=(a,b)=>a[0]<b[3]-.015&&a[3]>b[0]+.015&&a[1]<b[4]-.015&&a[4]>b[1]+.015&&a[2]<b[5]-.015&&a[5]>b[2]+.015;
 export function clearance(room,catalog,pose,excluded,headWidth,profile={}){
  const [x,y,z]=pose.position,a=pose.rotation,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hx=c*headWidth/2+s*.43,hz=s*headWidth/2+c*.43;
- const rect=[x-hx,z-hz,x+hx,z+hz];if(room.floorCells?!insideFloors(rect,room.floorCells):rect[0]<-ROOM_HALF.x+.14||rect[2]>ROOM_HALF.x-.14||rect[1]<-ROOM_HALF.z+.15||rect[3]>ROOM_HALF.z-.15)return '给脑袋留一点空间，离墙远些';
+ const rect=[x-hx,z-hz,x+hx,z+hz];if(room.floorCells?!insideFloors(rect,room.floorCells):rect[0]<-ROOM_HALF.x+.14||rect[2]>ROOM_HALF.x-.14||rect[1]<-ROOM_HALF.z+.15||rect[3]>ROOM_HALF.z-.15)return tx('给脑袋留一点空间，离墙远些');
  const bottom=profile.headBottom??y+.60,top=profile.headTop??y+1.62;
  const volumes=[[x-.25,y+.025,z-(profile.bodyHalfDepth??.25),x+.25,profile.headBottom??y+.53,z+(profile.bodyHalfDepth??.25)],[x-hx,bottom,z-hz,x+hx,top,z+hz]];
  const obstacles=[...boundaryBoxes(room,catalog),...room.items.filter(i=>!i.stored&&!excluded.includes(i.id)&&!(pose.kind==='rhythm'?['rug']:['rug','ceiling']).includes(asset(catalog,i.assetId)?.surface)).flatMap(i=>boxes(i,asset(catalog,i.assetId)))];
- if(obstacles.some(b=>volumes.some(v=>overlap(v,b))))return '座位或头部空间被挡住了';
+ if(obstacles.some(b=>volumes.some(v=>overlap(v,b))))return tx('座位或头部空间被挡住了');
  return '';
 }
 export function gamingActivities(room,catalog,{headWidth=1.5,body2=false,shoulderHeight=1.652,armReach=.678}={}){
@@ -30,7 +31,7 @@ export function gamingActivities(room,catalog,{headWidth=1.5,body2=false,shoulde
     specs.push({kind,mouseHand:mouse?gamingPoint(mouse,[0,.06,0]):undefined,position:p,rotation:(item.rotation+180)*Math.PI/180,hands,needsChair:true,missing:kind==='computer'?!keyboard||!screen:!keyboard||!mic||!camera,dependencies:props.filter(p=>[keyboard?.id,screen?.id,mic?.id,camera?.id].includes(p.id)).map(p=>p.id)});
    }
   }else if(a?.activity){const d=a.activity;specs=(d.stations||[d]).map(st=>({kind:d.kind,stationId:st.id,label:st.label,position:gamingPoint(item,st.position),rotation:(item.rotation+st.rotation)*Math.PI/180,hands:st.hands.map(p=>gamingPoint(item,p)),beats:st.beats?.map(b=>({...b,position:gamingPoint(item,b.position),targets:b.targets.map(p=>gamingPoint(item,p))})),needsChair:d.kind==='race',dependencies:[]}));}
-  for(const spec of specs){let reason=spec.missing?(spec.kind==='stream'?'桌上需要键盘、麦克风和摄像头':'桌上需要键盘和显示器'):'',seat=null;
+  for(const spec of specs){let reason=spec.missing?(spec.kind==='stream'?tx('桌上需要键盘、麦克风和摄像头'):tx('桌上需要键盘和显示器')):'',seat=null;
    if(spec.needsChair){const candidates=roomSeats(room,catalog).filter(s=>asset(catalog,room.items.find(i=>i.id===s.itemId)?.assetId)?.id==='gaming_chair').map(s=>({s,t:seatTransform(room,catalog,s)}));
     const match=candidates.find(({t})=>Math.hypot(t.position[0]-spec.position[0],t.position[2]-spec.position[2])<.18&&Math.cos(t.rotation-spec.rotation)>.98);
     if(match){seat=match.s;spec.position=match.t.position;spec.rotation=match.t.rotation;}else reason||='需要把电脑椅朝向设备摆好';
@@ -39,14 +40,14 @@ export function gamingActivities(room,catalog,{headWidth=1.5,body2=false,shoulde
    if(body2&&spec.kind==='rhythm'){const closer=.18+Math.max(0,shoulderHeight-1.65)*.30;spec.position[0]+=Math.sin(spec.rotation)*closer;spec.position[2]+=Math.cos(spec.rotation)*closer;}
    if(!reason)reason=clearance(room,catalog,spec,seat?[seat.itemId]:[],headWidth,body2&&spec.kind==='rhythm'?{bodyHalfDepth:.20,headBottom:spec.position[1]+shoulderHeight+.10,headTop:spec.position[1]+shoulderHeight+1}:{});
    const hands=spec.hands.map(p=>inversePose(spec,p)).sort((a,b)=>a[0]-b[0]);
-   if(!reason&&!spec.beats&&hands.some(p=>Math.abs(p[0])>.72||p[1]<.16||p[1]>.85||p[2]<.05||p[2]>.83))reason='把键盘或座椅靠近一点，让小手够得到';
+   if(!reason&&!spec.beats&&hands.some(p=>Math.abs(p[0])>.72||p[1]<.16||p[1]>.85||p[2]<.05||p[2]>.83))reason=tx('把键盘或座椅靠近一点，让小手够得到');
    const rhythm=spec.beats?.map(b=>{
     const offset=inversePose(spec,b.position),apex={...spec,position:b.position},targets=b.targets.map(p=>inversePose(apex,p));
     const beatHands=[[-.415,.51,.10],[.415,.51,.10]];
     targets.forEach(p=>{beatHands[p[0]<-.001?0:1]=p;});
-    if(!reason&&targets.some(p=>Math.abs(p[0])>.80||p[1]<.16||p[1]>.90||p[2]<.05||p[2]>.83))reason='按钮太远了，小手够不到';
+    if(!reason&&targets.some(p=>Math.abs(p[0])>.80||p[1]<.16||p[1]>.90||p[2]<.05||p[2]>.83))reason=tx('按钮太远了，小手够不到');
     // Check the entire upward/forward trajectory, not just the standing spot.
-    if(!reason&&!body2)for(const f of [.25,.5,.75,1]){const position=spec.position.map((v,k)=>v+(b.position[k]-v)*f);const blocked=clearance(room,catalog,{...spec,position},[],headWidth);if(blocked){reason='跳起来的空间被挡住了，给机台前方留空';break;}}
+    if(!reason&&!body2)for(const f of [.25,.5,.75,1]){const position=spec.position.map((v,k)=>v+(b.position[k]-v)*f);const blocked=clearance(room,catalog,{...spec,position},[],headWidth);if(blocked){reason=tx('跳起来的空间被挡住了，给机台前方留空');break;}}
     return {offset,hands:beatHands,keys:b.keys};
    });
    let rhythmStanding,wheel;

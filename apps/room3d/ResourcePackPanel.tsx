@@ -4,6 +4,7 @@ import {useLocalBackHandler} from '../../hooks/useLocalBackHandler';
 import {downloadResourcePack,pauseResourcePack,resourcePacks,resourcePackStatus,subscribeResourcePacks,packImageURL,isPackResource,resourcePackTransfers,subscribePackTransfers,type ResourcePack} from './resourcePacks';
 import './resourcePacks.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const statusReads=new Map<string,Promise<boolean>>();
 function installedStatus(id:string){
@@ -33,7 +34,7 @@ function DownloadDialog({pack,update,onClose}:{pack:ResourcePack;update:boolean;
   <h2>{update?t('auto_8a31dae9'):t('auto_49d1ec45')}</h2>
   <p>{pack.name} · {(pack.bytes/1_000_000).toFixed(2)} MB</p>
   <p>{t('auto_b54ecb72')}</p>
-  {downloading&&<><progress aria-label={t('auto_f3cd4cf4')} value={progress[pack.id]} max={pack.bytes}/><p role="status">正在下载 {Math.floor(progress[pack.id]/pack.bytes*100)}%</p></>}
+  {downloading&&<><progress aria-label={t('auto_f3cd4cf4')} value={progress[pack.id]} max={pack.bytes}/><p role="status">{tx('正在下载 {p}%', { p: Math.floor(progress[pack.id]/pack.bytes*100) })}</p></>}
   {error&&<p role="alert">{error}</p>}
   <div className="home-resource-actions"><button onClick={cancel}>{downloading?t('auto_7115f2e2'):update?t('auto_479fcc1c'):t('cancel')}</button><button disabled={busy} onClick={()=>void confirm()}>{busy?t('auto_65188d08'):t('auto_f526c899')}</button></div>
  </dialog>;

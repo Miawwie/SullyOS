@@ -12,6 +12,7 @@ import { extractJson, safeResponseJson } from '../safeApi';
 import { injectMemoryPalace } from '../memoryPalace/pipeline';
 import type { CharacterProfile, UserProfile, Message } from '../../types';
 
+import { aiLanguageDirective } from '../../context/LanguageContext';
 // ============================================================
 // 类型
 // ============================================================
@@ -85,7 +86,7 @@ const TUCAO_LABELS: Record<Like520TucaoKey, string> = {
 // ============================================================
 
 export function buildCallAPrompt(userName: string, recentMsgs: string): string {
-    return `### 特别活动：520（2026.5.20）
+    return (`### 特别活动：520（2026.5.20）
 
 今天是 5 月 20 日，"520" 谐音"我爱你"。但这不是常规告白活动——
 
@@ -605,7 +606,7 @@ dialogue / opening / 各种文本内容里，**绝对不要使用英文双引号
     "description": "END 下方那一行"
   }
 }
-\`\`\``;
+\`\`\`` + aiLanguageDirective());
 }
 
 export function buildCallBPrompt(
@@ -620,7 +621,7 @@ export function buildCallBPrompt(
     const tucaoText = TUCAO_LABELS[chosenTucao];
     const myTucaoResponse = callA.tucao_responses[chosenTucao].join(' / ');
 
-    return `### 特别活动：520（2026.5.20） — 收尾段
+    return (`### 特别活动：520（2026.5.20） — 收尾段
 
 你和 ${userName} 刚刚一起度过了一个下午。在那个下午里你"变小了"——但你自己从来不觉得变小，那只是 ${userName} 一直以来在你眼里的样子被错位泄露出来。
 
@@ -865,7 +866,7 @@ letter 和 wake_up 里**绝对不要用英文双引号 \`"\` 引用片段**—�
   "wake_up": ["醒来对白第一句", "第二句", "…"],
   "letter": "信的完整内容（内部引用片段用「」不用 \\""）"
 }
-\`\`\``;
+\`\`\`` + aiLanguageDirective());
 }
 
 // ============================================================

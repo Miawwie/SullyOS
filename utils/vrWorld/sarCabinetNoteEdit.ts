@@ -6,6 +6,7 @@ import { extractContent, safeFetchJson } from '../safeApi';
 import { resolveDialogueApi } from '../characterApi';
 import { normalizeLlmBaseUrl } from '../llmEndpoint';
 import { getVRApi } from './vrApi';
+import { tx as i18nTx } from '../../context/LanguageContext';
 
 export async function rewriteCabinetNote(actor: CharacterProfile, user: UserProfile, globalApi: APIConfig, note: SARCharacterCabinetNoteMeta, signal: AbortSignal) {
     const vr = await getVRApi();
@@ -19,7 +20,7 @@ export async function rewriteCabinetNote(actor: CharacterProfile, user: UserProf
         method: 'POST', signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (api.apiKey || 'sk-none') },
         body: JSON.stringify({ model: api.model, messages, temperature: api.temperature ?? 0.9, stream: false }),
-    }, 0, 0, { appId: 'vrworld', appName: '彼方', charId: actor.id, charName: actor.name, purpose: '重写芯片随笔' });
+    }, 0, 0, { appId: 'vrworld', appName: '彼方', charId: actor.id, charName: actor.name, purpose: i18nTx('重写芯片随笔') });
     const text = extractContent(data);
     if (!text) throw new Error('模型没有返回随笔正文，请重试。');
     return text;
@@ -35,7 +36,7 @@ export async function saveCabinetNoteRevision(messageId: number, before: SARChar
         req.onsuccess = () => {
             const message = req.result as Message | undefined;
             const note = message?.metadata?.sarCabinetNote;
-            const tail = note && `随笔：${note.notes}\n高光：${note.highlight}`;
+            const tail = note && i18nTx('随笔：{notes}\n高光：{highlight}', { notes: note.notes, highlight: note.highlight });
             if (!message || !note || !tail || message.charId !== before.actorId || note.id !== before.id
                 || note.notes !== before.notes || !message.content.endsWith(tail)) { tx.abort(); return; }
             store.put({ ...message, content: message.content.slice(0, -tail.length) + `随笔：${text}\n高光：${note.highlight}`,

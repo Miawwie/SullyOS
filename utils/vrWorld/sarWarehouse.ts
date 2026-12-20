@@ -2,6 +2,7 @@ import { speciesById, type FishingMarketState } from './fishingMarket';
 import { getSARModuleById as getChip } from './sarGacha';
 import { getSARModuleById as getModule } from './sarModuleShop';
 import { HALLOWEEN_CANDIES } from './kanataHalloween';
+import { tx } from '../../context/LanguageContext';
 
 export type SARWarehouseItem = { id: string; title: string; kind: 'chip' | 'module' | 'catch' | 'souvenir' | 'coupon' | 'candy'; count: number; detail: string; status: string; speciesId?: string; halloweenHat?: boolean };
 /** Current ownership is authoritative; acquisition origin never grants duplicate ownership. */
@@ -28,7 +29,7 @@ export const sarWarehouseItems = (state: FishingMarketState, actorId: string, no
         for (const candy of HALLOWEEN_CANDIES) { const count = state.kanataHalloween?.candies[candy.id] || 0; if (count) items.push({ id:candy.id,title:candy.name,kind:'candy',count,detail:candy.description,status:'万圣节糖果' }); }
         for(const s of state.sarFamiliarity?.souvenirs||[]) items.push({id:s.id,title:s.title,kind:'souvenir',count:1,detail:s.description,status:'SAR 纪念物'});
         const coupons=state.sarFamiliarity?.coupons.filter(c=>!c.usedBy)||[];
-        for(const percent of new Set(coupons.map(c=>c.percent))) items.push({id:`sar-coupon-${percent}`,title:`模块商店${(100-percent)/10}折券`,kind:'coupon',count:coupons.filter(c=>c.percent===percent).length,detail:'购买模块时自动使用最佳单项优惠，不与限时折扣叠加。',status:'待使用'});
+        for(const percent of new Set(coupons.map(c=>c.percent))) items.push({id:`sar-coupon-${percent}`,title:tx('模块商店{p}折券', { p: (100-percent)/10 }),kind:'coupon',count:coupons.filter(c=>c.percent===percent).length,detail:tx('购买模块时自动使用最佳单项优惠，不与限时折扣叠加。'),status:'待使用'});
     }
     return items;
 };

@@ -44,7 +44,8 @@ function valid(key, zh, t) {
   if (!t || typeof t.id !== 'string' || typeof t.en !== 'string') return 'format';
   if (!t.id.trim() || !t.en.trim()) return 'kosong';
   if (ph(t.id) !== ph(zh) || ph(t.en) !== ph(zh)) return 'placeholder berbeda';
-  if (!args['allow-cjk'] && (HAS_CJK.test(t.id) || HAS_CJK.test(t.en)) && !/「|」/.test(zh)) return 'masih ada teks Mandarin';
+  const stripPlaceholders = (s) => s.replace(/\{[^{}]*\}/g, '');
+  if (!args['allow-cjk'] && (HAS_CJK.test(stripPlaceholders(t.id)) || HAS_CJK.test(stripPlaceholders(t.en))) && !/「|」/.test(zh)) return 'masih ada teks Mandarin';
   return null;
 }
 

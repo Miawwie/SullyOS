@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { SimStoryAttachment } from '../../types';
 import { BookOpen, FileText, ImageSquare, Package, X } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const KIND_META = {
-    image: { label: '插图', Icon: ImageSquare },
-    item: { label: '道具', Icon: Package },
-    fanfic: { label: '同人文', Icon: BookOpen },
-    evidence: { label: '附件', Icon: FileText },
+    image: { label: tx('插图'), Icon: ImageSquare },
+    item: { label: tx('道具'), Icon: Package },
+    fanfic: { label: tx('同人文'), Icon: BookOpen },
+    evidence: { label: tx('附件'), Icon: FileText },
 } as const;
 
 const RARITY_COLORS = {

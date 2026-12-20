@@ -2,6 +2,7 @@ import type { UserProfile } from '../types';
 import type { QixiJourneyBeat } from './qixiReunion';
 import type { QixiMemoryBundle } from './qixiMemoryBundle';
 import { parseQixiJsonObject } from './qixiJson';
+import { tx } from '../context/LanguageContext';
 
 export type QixiMagpieOwner = 'user' | 'char';
 
@@ -47,7 +48,7 @@ const makeMagpie = (
         evidenceId: evidence.id,
         name: artifact?.label || evidence.object || `记忆 ${index + 1}`,
         memory: evidence.fact,
-        visualHint: artifact?.kind || '一小段发光文字',
+        visualHint: artifact?.kind || tx('一小段发光文字'),
         owner,
     };
 };
@@ -63,7 +64,7 @@ export function createQixiBridgeFallback(memoryBundle: QixiMemoryBundle, userNam
         source: 'fallback',
         userMagpies,
         charMagpies,
-        finalMagpie: { name: userName, line: '不会真是那个人吧。', visualHint: '对岸最后亮起的名字' },
+        finalMagpie: { name: userName, line: tx('不会真是那个人吧。'), visualHint: tx('对岸最后亮起的名字') },
         nodes: [...userMagpies, ...charMagpies],
     };
 }
@@ -81,7 +82,7 @@ export function normalizeQixiBridgeBundle(
             evidenceId: compact(node.evidenceId, 32) || null,
             name: compact(node.name, 48) || compact(node.artifactLabel, 48) || `记忆 ${index + 1}`,
             memory: compact(node.memory, 120) || compact(node.memoryLine, 120),
-            visualHint: compact(node.visualHint, 48) || compact(node.artifactLabel, 48) || '发光文字',
+            visualHint: compact(node.visualHint, 48) || compact(node.artifactLabel, 48) || tx('发光文字'),
             owner: index % 2 === 0 ? 'user' : 'char',
         }));
         const userMagpies = migrated.filter(item => item.owner === 'user');
@@ -90,7 +91,7 @@ export function normalizeQixiBridgeBundle(
             source: value?.source || 'fallback',
             userMagpies: userMagpies.length ? userMagpies : migrated.slice(0, 1),
             charMagpies: charMagpies.length ? charMagpies : migrated.slice(1, 2),
-            finalMagpie: { name: userName, line: '这次可别让我认错。', visualHint: '对岸最后亮起的名字' },
+            finalMagpie: { name: userName, line: tx('这次可别让我认错。'), visualHint: tx('对岸最后亮起的名字') },
             nodes: migrated,
         };
     }
@@ -141,7 +142,7 @@ export function parseQixiBridge(raw: string, _memoryBundle: QixiMemoryBundle, us
 
 export function buildQixiBridgePrompt(memoryBundle: QixiMemoryBundle, journey: QixiJourneyBeat[], userName: string): string {
     const evidence = memoryBundle.evidence.map(item => `${item.id}｜${item.object}｜${item.fact}`).join('\n');
-    const visited = journey.map(item => `${item.sceneName}｜共享内容：${item.sharedObject}｜Char 的另一层操作：${item.charAction}`).join('\n');
+    const visited = journey.map(item => tx('{sceneName}｜共享内容：{sharedObject}｜Char 的另一层操作：{charAction}', { sceneName: item.sceneName, sharedObject: item.sharedObject, charAction: item.charAction })).join('\n');
     return `### 七夕活动 Part 2：生成记忆鹊
 
 这是探索结束后、最终见到 Char 之前的最后一段互动。记忆本身不是桥；User 或 Char 想起一段真实记忆时，那段记忆会唤来一只鹊。鹊飞过星河留下像针线一样细的轨迹，双方从两岸共同把路织到中央。

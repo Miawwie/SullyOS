@@ -1,10 +1,11 @@
 import {furniturePartColor} from './furniturePaint.js';
 import {PALETTE} from './model.js';
+import { tx } from '../../context/LanguageContext';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function paintPanel(item,asset,defaultColor,partsOpen=false){
  const parts=asset.colorParts||[],primary=parts.find(p=>asset.paintMaterials?.includes(p.material));
  const color=primary?furniturePartColor(item,asset,primary):item.color||defaultColor||PALETTE[0];
- const partFields=parts.filter(p=>!asset.petSpecies||!asset.paintMaterials.includes(p.material)).map(p=>`<label class="h3-custom-color">${esc(p.label)}<input aria-label="${esc(p.label)}颜色" type="color" data-material-color="${esc(p.material)}" value="${esc(furniturePartColor(item,asset,p))}"></label>`).join('');
+ const partFields=parts.filter(p=>!asset.petSpecies||!asset.paintMaterials.includes(p.material)).map(p=>tx('<label class="h3-custom-color">{p}<input aria-label="{p}颜色" type="color" data-material-color="{p2}" value="{p3}"></label>', { p: esc(p.label), p2: esc(p.material), p3: esc(furniturePartColor(item,asset,p)) })).join('');
  const presets=(asset.colorPresets||[]).map(p=>`<button data-action="color-preset" data-value="${esc(p.id)}" aria-pressed="${parts.every(part=>furniturePartColor(item,asset,part).toLowerCase()===p.colors[part.material]?.toLowerCase())}"><span class="h3-preset-dots" aria-hidden="true">${Object.values(p.colors).slice(0,3).map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</span>${esc(p.label)}</button>`).join('');
  const swatches=PALETTE.map(c=>`<button aria-label="换色 ${c}" aria-pressed="${color.toLowerCase()===c.toLowerCase()}" style="background:${c}" data-action="color" data-value="${c}"></button>`).join('');
  const details=asset.petSpecies?`<details class="h3-part-colors"${partsOpen?' open':''}><summary>自定义部位颜色</summary>${partFields}</details>`:partFields;

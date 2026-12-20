@@ -7,6 +7,7 @@
 
 import type { RoomSlotDef } from './types';
 import type { MemoryRoom } from '../../utils/memoryPalace/types';
+import { tx } from '../../context/LanguageContext';
 
 export const ROOM_SLOTS: Record<MemoryRoom, RoomSlotDef[]> = {
   // ─── 客厅 → hippocampus，日常闲聊 ─────────────────
@@ -76,13 +77,13 @@ export const ROOM_SLOTS: Record<MemoryRoom, RoomSlotDef[]> = {
 // ─── 房间元信息 ─────────────────────────────────────
 
 export const ROOM_META: Record<MemoryRoom, { name: string; emoji: string; color: string; description: string }> = {
-  living_room: { name: '客厅',     emoji: '🛋️', color: '#f59e0b', description: '日常闲聊与近期记忆' },
-  bedroom:     { name: '卧室',     emoji: '🛏️', color: '#8b5cf6', description: '亲密情感与核心记忆' },
-  study:       { name: '书房',     emoji: '📚', color: '#3b82f6', description: '知识积累与技能成长' },
-  attic:       { name: '阁楼',     emoji: '🕸️', color: '#6b7280', description: '未消化的困惑与创伤' },
-  self_room:   { name: '个人房间', emoji: '🪞', color: '#ec4899', description: '自我认同与身份探索' },
-  user_room:   { name: '用户房',   emoji: '🎁', color: '#10b981', description: '关于你的一切记忆' },
-  windowsill:  { name: '露台',     emoji: '🌱', color: '#06b6d4', description: '期盼、愿望与未来' },
+  living_room: { name: '客厅',     emoji: '🛋️', color: '#f59e0b', description: tx('日常闲聊与近期记忆') },
+  bedroom:     { name: '卧室',     emoji: '🛏️', color: '#8b5cf6', description: tx('亲密情感与核心记忆') },
+  study:       { name: '书房',     emoji: '📚', color: '#3b82f6', description: tx('知识积累与技能成长') },
+  attic:       { name: '阁楼',     emoji: '🕸️', color: '#6b7280', description: tx('未消化的困惑与创伤') },
+  self_room:   { name: '个人房间', emoji: '🪞', color: '#ec4899', description: tx('自我认同与身份探索') },
+  user_room:   { name: '用户房',   emoji: '🎁', color: '#10b981', description: tx('关于你的一切记忆') },
+  windowsill:  { name: '露台',     emoji: '🌱', color: '#06b6d4', description: tx('期盼、愿望与未来') },
 };
 
 /**
@@ -90,7 +91,7 @@ export const ROOM_META: Record<MemoryRoom, { name: string; emoji: string; color:
  * 单一来源，供地图 / 编辑器 / 潜行模式 / dive prompt 统一调用。
  */
 export function roomDisplayName(room: MemoryRoom, userName?: string): string {
-  if (room === 'user_room' && userName) return `${userName}的房`;
+  if (room === 'user_room' && userName) return tx('{userName}的房', { userName });
   return ROOM_META[room].name;
 }
 

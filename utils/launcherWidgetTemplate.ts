@@ -14,35 +14,36 @@
  */
 import type { LauncherCustomWidget } from '../types';
 import { formatWidgetSize, parseWidgetSize, type WidgetSize } from './launcherWidgetKinds';
+import { tx } from '../context/LanguageContext';
 
 /** 占位符词表，唯一出处：制作提示词、文档和预览示例值都从这里取。 */
 export const WIDGET_TEMPLATE_FIELDS: ReadonlyArray<{ key: string; label: string; sample: string }> = [
-    { key: 'time.hhmm', label: '现在的时间，时:分', sample: '21:30' },
-    { key: 'date.month', label: '今天是几月（数字）', sample: '11' },
-    { key: 'date.day', label: '今天是几号（数字）', sample: '30' },
-    { key: 'date.weekday', label: '今天星期几', sample: '周日' },
-    { key: 'user.name', label: '用户的名字', sample: '小明' },
-    { key: 'char.name', label: '组件指定的角色的名字', sample: 'Noir' },
-    { key: 'char.avatar', label: '角色头像的图片地址，只能写在 src 属性或 url() 里', sample: '' },
-    { key: 'chat.lastMessage', label: '和这个角色的最近一条消息', sample: '今天也辛苦啦，早点休息。' },
-    { key: 'chat.lastTime', label: '最近一条消息的时间', sample: '21:18' },
-    { key: 'chat.unread', label: '这个角色的未读消息条数', sample: '2' },
-    { key: 'schedule.time', label: '角色当前日程的开始时间', sample: '21:00' },
-    { key: 'schedule.activity', label: '角色当前在做的事', sample: '整理今天拍的照片' },
-    { key: 'schedule.emoji', label: '当前日程的表情符号', sample: '📷' },
-    { key: 'schedule.location', label: '当前日程的地点', sample: '书房' },
-    { key: 'schedule.nextTime', label: '下一项日程的开始时间', sample: '23:00' },
-    { key: 'schedule.nextActivity', label: '下一项日程要做的事', sample: '睡前读几页书' },
-    { key: 'mood.label', label: '角色此刻的心情', sample: '有点困' },
-    { key: 'mood.emoji', label: '心情对应的表情符号', sample: '😪' },
-    { key: 'bank.currency', label: '记账用的货币符号', sample: '¥' },
-    { key: 'bank.expense', label: '本月支出', sample: '1,280.00' },
-    { key: 'bank.income', label: '本月收入', sample: '5,000.00' },
-    { key: 'bank.balance', label: '本月结余（收入减支出）', sample: '3,720.00' },
-    { key: 'anniversary.title', label: '纪念日的名称', sample: '在一起' },
-    { key: 'anniversary.days', label: '距离纪念日还有几天，或已经过了几天', sample: '128' },
-    { key: 'anniversary.date', label: '纪念日的日期；每年重复时为下一次日期，累计天数时为开始日', sample: '2026-07-25' },
-    { key: 'anniversary.state', label: '纪念日状态：future 还没到 / today 就是今天 / past 已过去 / elapsed 正在累计 / 空表示没有纪念日', sample: 'past' },
+    { key: 'time.hhmm', label: tx('现在的时间，时:分'), sample: '21:30' },
+    { key: 'date.month', label: tx('今天是几月（数字）'), sample: '11' },
+    { key: 'date.day', label: tx('今天是几号（数字）'), sample: '30' },
+    { key: 'date.weekday', label: tx('今天星期几'), sample: tx('周日') },
+    { key: 'user.name', label: tx('用户的名字'), sample: '小明' },
+    { key: 'char.name', label: tx('组件指定的角色的名字'), sample: 'Noir' },
+    { key: 'char.avatar', label: tx('角色头像的图片地址，只能写在 src 属性或 url() 里'), sample: '' },
+    { key: 'chat.lastMessage', label: tx('和这个角色的最近一条消息'), sample: tx('今天也辛苦啦，早点休息。') },
+    { key: 'chat.lastTime', label: tx('最近一条消息的时间'), sample: '21:18' },
+    { key: 'chat.unread', label: tx('这个角色的未读消息条数'), sample: '2' },
+    { key: 'schedule.time', label: tx('角色当前日程的开始时间'), sample: '21:00' },
+    { key: 'schedule.activity', label: tx('角色当前在做的事'), sample: tx('整理今天拍的照片') },
+    { key: 'schedule.emoji', label: tx('当前日程的表情符号'), sample: '📷' },
+    { key: 'schedule.location', label: tx('当前日程的地点'), sample: '书房' },
+    { key: 'schedule.nextTime', label: tx('下一项日程的开始时间'), sample: '23:00' },
+    { key: 'schedule.nextActivity', label: tx('下一项日程要做的事'), sample: tx('睡前读几页书') },
+    { key: 'mood.label', label: tx('角色此刻的心情'), sample: tx('有点困') },
+    { key: 'mood.emoji', label: tx('心情对应的表情符号'), sample: '😪' },
+    { key: 'bank.currency', label: tx('记账用的货币符号'), sample: '¥' },
+    { key: 'bank.expense', label: tx('本月支出'), sample: '1,280.00' },
+    { key: 'bank.income', label: tx('本月收入'), sample: '5,000.00' },
+    { key: 'bank.balance', label: tx('本月结余（收入减支出）'), sample: '3,720.00' },
+    { key: 'anniversary.title', label: tx('纪念日的名称'), sample: tx('在一起') },
+    { key: 'anniversary.days', label: tx('距离纪念日还有几天，或已经过了几天'), sample: '128' },
+    { key: 'anniversary.date', label: tx('纪念日的日期；每年重复时为下一次日期，累计天数时为开始日'), sample: '2026-07-25' },
+    { key: 'anniversary.state', label: tx('纪念日状态：future 还没到 / today 就是今天 / past 已过去 / elapsed 正在累计 / 空表示没有纪念日'), sample: 'past' },
 ];
 
 const FIELD_KEYS: ReadonlySet<string> = new Set(WIDGET_TEMPLATE_FIELDS.map(field => field.key));
@@ -203,21 +204,21 @@ function checkHtml(html: string): string | null {
         if (index >= 0) {
             const hit = BANNED_TAGS[index];
             const display = WIDGET_TEMPLATE_BANNED_TAGS[index];
-            if (hit === 'style') return 'html 里不能有 <style> 标签。样式请写在 css 字段里。';
+            if (hit === 'style') return tx('html 里不能有 <style> 标签。样式请写在 css 字段里。');
             if (SVG_ANIMATION_TAGS.has(hit)) {
-                return `html 里不能有 <${display}> 标签。SVG 动画元素能在运行时改写链接地址，模板组件里不能用，请删掉它；要做动画请在 css 里写。`;
+                return tx('html 里不能有 <{display}> 标签。SVG 动画元素能在运行时改写链接地址，模板组件里不能用，请删掉它；要做动画请在 css 里写。', { display });
             }
-            return `html 里不能有 <${display}> 标签。模板组件不能运行脚本、嵌入其他页面或加载外部资源，请删掉这个标签。`;
+            return tx('html 里不能有 <{display}> 标签。模板组件不能运行脚本、嵌入其他页面或加载外部资源，请删掉这个标签。', { display });
         }
     }
     if (/(?:^|[\s"'/])on[a-z]+\s*=/i.test(html)) {
-        return 'html 里不能有 onclick、onerror 这类 on 开头的事件属性。模板组件不运行脚本，点击后打开哪个 App 请用 open 字段设置。';
+        return tx('html 里不能有 onclick、onerror 这类 on 开头的事件属性。模板组件不运行脚本，点击后打开哪个 App 请用 open 字段设置。');
     }
-    if (/(?:^|[\s"'/])srcdoc\s*=/i.test(html)) return 'html 里不能有 srcdoc 属性。';
+    if (/(?:^|[\s"'/])srcdoc\s*=/i.test(html)) return tx('html 里不能有 srcdoc 属性。');
     // 先解码实体再去掉空白，挡住 `&#106;avascript:`、`java\nscript:` 这类写法
     const scheme = squash(decodeEntities(html));
     if (scheme.includes('javascript:') || scheme.includes('vbscript:')) {
-        return 'html 里不能出现 javascript: 或 vbscript: 地址。模板组件不运行脚本，请删掉它。';
+        return tx('html 里不能出现 javascript: 或 vbscript: 地址。模板组件不运行脚本，请删掉它。');
     }
     for (const match of html.matchAll(URL_ATTR)) {
         const attr = match[1].toLowerCase();
@@ -236,13 +237,13 @@ function checkHtml(html: string): string | null {
     }
     // 占位符的值会在引号里转义；不带引号的属性值能被值里的空格拆出新属性
     if (/=\s*\{\{/.test(html)) {
-        return 'html 里把占位符放进属性时要加双引号，例如 src="{{char.avatar}}"。';
+        return tx('html 里把占位符放进属性时要加双引号，例如 src="{{char.avatar}}"。');
     }
     // 值进了 style 属性就成了 CSS，转义管不住分号；只放行 url() 里的图片占位符
     for (const match of html.matchAll(STYLE_ATTR)) {
         const rest = decodeEntities(match[1] ?? match[2] ?? match[3] ?? '').replace(STYLE_URL_PLACEHOLDER, '');
         if (rest.includes('{{')) {
-            return 'html 的 style 属性里只能用 url({{char.avatar}}) 这一种占位符写法。要按数据换样式，请把占位符放进 class 或 data- 属性，再在 css 里写对应的选择器。';
+            return tx('html 的 style 属性里只能用 url({{char.avatar}}) 这一种占位符写法。要按数据换样式，请把占位符放进 class 或 data- 属性，再在 css 里写对应的选择器。');
         }
     }
     const unknown = placeholdersIn(html).filter(key => !FIELD_KEYS.has(key));
@@ -282,19 +283,19 @@ export function findUnsafeCss(css: string): UnsafeCssIssue | null {
 }
 
 function checkCss(css: string): string | null {
-    if (/<\/style/i.test(css)) return 'css 里不能出现 </style。';
+    if (/<\/style/i.test(css)) return tx('css 里不能出现 </style。');
     const placeholders = placeholdersIn(css);
     if (placeholders.length) {
-        return `css 里不能用占位符（发现了 ${quoteList(placeholders)}）。占位符只在 html 里替换；要按数据换样式，请把占位符放进 html 的 class 或 data- 属性，再在 css 里写对应的选择器。`;
+        return tx('css 里不能用占位符（发现了 {p}）。占位符只在 html 里替换；要按数据换样式，请把占位符放进 html 的 class 或 data- 属性，再在 css 里写对应的选择器。', { p: quoteList(placeholders) });
     }
     const issue = findUnsafeCss(css);
     if (!issue) return null;
     switch (issue.kind) {
-        case 'import': return 'css 里不能用 @import。模板组件不能加载外部样式，请把需要的样式直接写进来。';
-        case 'expression': return 'css 里不能用 expression()。';
-        case 'javascript': return 'css 里不能出现 javascript: 地址。';
-        case 'image-set': return 'css 里不能用 image-set()，请直接写 url(data:...)。';
-        default: return `css 里 url(${issue.url.slice(0, 60)}) 不能用。模板组件不能联网，url() 里只能放 data: 开头的内嵌图片或字体，或者 #id 这样的片段引用。`;
+        case 'import': return tx('css 里不能用 @import。模板组件不能加载外部样式，请把需要的样式直接写进来。');
+        case 'expression': return tx('css 里不能用 expression()。');
+        case 'javascript': return tx('css 里不能出现 javascript: 地址。');
+        case 'image-set': return tx('css 里不能用 image-set()，请直接写 url(data:...)。');
+        default: return tx('css 里 url({p}) 不能用。模板组件不能联网，url() 里只能放 data: 开头的内嵌图片或字体，或者 #id 这样的片段引用。', { p: issue.url.slice(0, 60) });
     }
 }
 

@@ -32,6 +32,7 @@ import {useHomeCompanion} from './useHomeCompanion';
 import {useHomeSocialLife} from './useHomeSocialLife';
 import {HomeSpeechBubble} from './HomeSpeechBubble';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function Home3DView({value,onChange,onBack,character,user,api,conversationContext,onDefinition,onFigures,parts:previewParts,hair:inputHair,suspended=false,covered=false,residents=[],onEditor,presentation='home'}:{presentation?:'home'|'homely';value?:Home3DState;onChange:(value:Home3DState)=>void;onBack:()=>void;character?:CharacterProfile;user?:UserProfile;api?:APIConfig;conversationContext?:HomeConversationContext;onDefinition?:()=>void;onFigures?:()=>void;parts?:Parts;hair?:HairSettings;suspended?:boolean;covered?:boolean;residents?:HomeResidentOption[];onEditor?:(editor:HomeEditor)=>void}){
   const { t } = useLanguage();
@@ -41,7 +42,7 @@ export default function Home3DView({value,onChange,onBack,character,user,api,con
  const host=useRef<HTMLDivElement>(null),save=useRef(onChange),back=useRef(onBack),initial=useRef(value);
  const [editor,setEditor]=useState<HomeEditor>(),[parts,setParts]=useState<Parts>(),[residentError,setResidentError]=useState('');
  const userAvatar=useBlobRefUrl(user?.avatar),characterAvatar=useBlobRefUrl(character?.avatar);
- useEffect(()=>{editor?.setResidentPortraits([{id:character?.id??'resident',label:character?.name??'小人',avatar:characterAvatar},...residents.map(r=>({id:r.id,label:r.label,avatar:r.id==='user'?userAvatar:r.avatar}))]);},[editor,character?.id,character?.name,characterAvatar,userAvatar,residents]);
+ useEffect(()=>{editor?.setResidentPortraits([{id:character?.id??'resident',label:character?.name??tx('小人'),avatar:characterAvatar},...residents.map(r=>({id:r.id,label:r.label,avatar:r.id==='user'?userAvatar:r.avatar}))]);},[editor,character?.id,character?.name,characterAvatar,userAvatar,residents]);
  useEffect(()=>{if(editor&&!suspended&&!entryTracked.current){entryTracked.current=true;trackHomeEntry(presentation);}},[editor,suspended,presentation]);
  const [bodyOverride,setBodyOverride]=useState<'blank'|'classic'>(),[mainReady,setMainReady]=useState(false);
  const {away,currentSchedule}=useHomeSchedule(editor,character,mainReady,suspended);
@@ -87,13 +88,13 @@ export default function Home3DView({value,onChange,onBack,character,user,api,con
    <div ref={host} className="h-full w-full" />
    {editor&&!homely&&<HomeQualityTip editor={editor} active={!suspended&&!lifePanel&&!phoneOpen&&!photoActive}/>}
    {editor&&!suspended&&<>{!covered&&(!homely||lifePanel!=='chat')&&<HomeSpeechBubble editor={editor}/>}<HomePresenceBubbles editor={editor} character={character} enabled={mainReady&&!lifePanel&&!phoneOpen&&!covered} canInvite={!!api&&!!user} onInitiative={setInitiative}/></>}
-   {away&&!editor?.getHomeScene().present&&<p className="home-away-note" role="status">{character?.name}现在不在家哦……</p>}
-   {editor&&!suspended&&!homely&&<><HomeSocialPanel targetId={interactionTarget} initialSettings={lifePanel==='visits'} externalOpen={lifePanel==='interact'||lifePanel==='visits'} onClose={()=>setLifePanel(null)} editor={editor} primary={{id:character?.id??'resident',label:character?.name??'小人'}} options={residents.filter(r=>r.id!==character?.id)} body={residentHair.bodyShape??'classic'} onBody={value=>{setMainReady(false);setBodyOverride(value);}} mainReady={mainReady} hair={residentHair}/></>}
+   {away&&!editor?.getHomeScene().present&&<p className="home-away-note" role="status">{tx('{name}现在不在家哦……', { name: character?.name })}</p>}
+   {editor&&!suspended&&!homely&&<><HomeSocialPanel targetId={interactionTarget} initialSettings={lifePanel==='visits'} externalOpen={lifePanel==='interact'||lifePanel==='visits'} onClose={()=>setLifePanel(null)} editor={editor} primary={{id:character?.id??'resident',label:character?.name??tx('小人')}} options={residents.filter(r=>r.id!==character?.id)} body={residentHair.bodyShape??'classic'} onBody={value=>{setMainReady(false);setBodyOverride(value);}} mainReady={mainReady} hair={residentHair}/></>}
    {editor&&<HomeLifePanel presentation={homely?'homely':'home'} onBusyChange={setHomeBusy} active={!suspended&&!photoActive} initiative={initiative} editor={editor} character={character} user={user} api={api} conversationContext={conversationContext} panel={suspended||homely&&phoneOpen?null:lifePanel} onPanel={openLifePanel} onDefinition={onDefinition} onFigures={openFigures}/>}
    {editor&&character&&!suspended&&<HomePhone onPhotoChange={setPhotoActive} editor={editor} characterId={character.id} onBusyChange={setPhoneBusy} onOpenChange={setPhoneOpen}/>}
    {character&&<HomeSecretsReveal key={character.id} charId={character.id} active={!suspended} ready={mainReady&&!phoneOpen}/>}
    {editor&&homely&&!suspended&&!phoneOpen&&<HomelyHud editor={editor} name={character?.name||'TA'} schedule={currentSchedule} ready={mainReady} panel={lifePanel} onPanel={openLifePanel} onFigures={openFigures} music={<HomelyMusic editor={editor} active={!photoActive&&!homeBusy&&!phoneBusy}/>}/>}
-   {editor&&!suspended&&(!homely||lifePanel!=='chat')&&(homeBusy||phoneBusy)&&<div className="home-life-hint" role="status">{character?.name||t('auto_6b26695e')}正在回应…</div>}
+   {editor&&!suspended&&(!homely||lifePanel!=='chat')&&(homeBusy||phoneBusy)&&<div className="home-life-hint" role="status">{character?.name||t('auto_6b26695e')}{tx('正在回应…')}</div>}
    {savedState&&<CreatorRollBridge request={creatorReady&&extraItems?1:0} savedState={savedState} extraItems={extraItems} onReady={()=>setCreatorReady(true)} onResult={result=>{setResidentAssets(selectedHairAssets(result.state));decodeParts(result,residentHair).then(setParts).catch(e=>setResidentError(formatUnknownError(e,'部件解码失败')));}} onError={setResidentError}/>}
    {(residentError||character&&!savedState)&&<p role="status" style={{position:'absolute',top:100,left:18,right:18,fontSize:12,pointerEvents:'none',color:'#665274'}}>{residentError||t('auto_5fe69ef8')}</p>}
    {error&&<div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#e8dde7] p-8 text-center text-sm text-purple-900"><p>{error}</p><button className="rounded-full bg-white px-5 py-3" onClick={onBack}>{t('back')}</button></div>}

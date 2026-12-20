@@ -36,6 +36,7 @@ import {
   pickNextRoom, roomCharPos, userPos, jitterPos,
 } from './memoryDiveNav';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   charId: string;
@@ -467,7 +468,7 @@ const MemoryDiveMode: React.FC<Props> = ({
       items.push({
         id: `close_fallback_${now}`,
         speaker: 'narrator',
-        text: '薄雾在身后合拢，你们准备离开这里。',
+        text: tx('薄雾在身后合拢，你们准备离开这里。'),
         timestamp: now,
       });
     }
@@ -563,7 +564,7 @@ const MemoryDiveMode: React.FC<Props> = ({
     }
 
     // 设置转场加载文案
-    setLoadingText(`走向${roomDisplayName(roomId, userName)}`);
+    setLoadingText(tx('走向{p}', { p: roomDisplayName(roomId, userName) }));
 
     setTransitionState('out');
     await new Promise(res => window.setTimeout(res, TRANSITION_HALF_MS));
@@ -679,9 +680,7 @@ const MemoryDiveMode: React.FC<Props> = ({
         <div className="max-w-sm w-full space-y-6 text-center">
           <div className="text-3xl">✨</div>
           <h2 className="text-lg font-bold text-slate-100">{t('auto_5aa18101')}</h2>
-          <div className="text-xs text-slate-400">
-            探索了 {showResult.visitedRooms.length} 个房间 · {showResult.totalDialogues} 段对话
-          </div>
+          <div className="text-xs text-slate-400">{tx('探索了 {length} 个房间 · {totalDialogues} 段对话', { length: showResult.visitedRooms.length, totalDialogues: showResult.totalDialogues })}</div>
           {showResult.buffs.length > 0 && (
             <div className="space-y-2">
               <div className="text-[10px] text-slate-500 uppercase tracking-widest">{t('auto_17cc4e27')}</div>
@@ -697,8 +696,7 @@ const MemoryDiveMode: React.FC<Props> = ({
               ))}
             </div>
           )}
-          <p className="text-[10px] text-slate-500 italic">
-            {charName}眨了眨眼，看起来什么都不记得了。<br/>{t('auto_7a5c35c6')}</p>
+          <p className="text-[10px] text-slate-500 italic">{tx('{charName}眨了眨眼，看起来什么都不记得了。', { charName })}<br/>{t('auto_7a5c35c6')}</p>
           <button onClick={handleFinalExit}
             className="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold transition-all active:scale-95">{t('auto_77d6d572')}</button>
         </div>

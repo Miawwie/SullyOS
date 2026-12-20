@@ -1,5 +1,6 @@
 import {walkingMap} from './navigation.js';
 import {ROOM_HALF,ROOM_STEP} from './dimensions.js';
+import { tx } from '../../context/LanguageContext';
 
 // Compare connected walking space, allowing a small toy or tabletop prop to use
 // a little space without treating it like a sofa. Existing blocked layouts can
@@ -37,12 +38,12 @@ export function furnishingSpaceError(before,after,catalog,options={}){
   if(!changedLevels.has(room.level))continue;
   const next=roomSpace(after,room,catalog,options);
   const old=oldRoom?roomSpace(before,oldRoom,catalog,options):null;
-  if(next.points.size<4&&(!old||old.points.size>=4))return `「${room.name}」需要给小人留出站立和互动空间，请挪开一些落地家具`;
+  if(next.points.size<4&&(!old||old.points.size>=4))return tx('「{name}」需要给小人留出站立和互动空间，请挪开一些落地家具', { name: room.name });
   if(!old)continue;
   const membership=new Map(next.groups.flatMap((g,n)=>g.map(k=>[k,n])));
   for(const group of old.groups){
    const counts=new Map();for(const key of group){const id=membership.get(key);if(id!==undefined)counts.set(id,(counts.get(id)||0)+1);}
-   if([...counts.values()].filter(n=>n>=4).length>1)return `「${room.name}」的走路通道被挡住了，请换个位置，给走动和互动留出空间`;
+   if([...counts.values()].filter(n=>n>=4).length>1)return tx('「{name}」的走路通道被挡住了，请换个位置，给走动和互动留出空间', { name: room.name });
   }
  }
  return '';

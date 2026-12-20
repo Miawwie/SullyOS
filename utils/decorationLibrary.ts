@@ -6,6 +6,7 @@ import {decorationCategories} from './beautyCategories';
 import {decorationSourceKey, rememberBeautySource} from './beautyUsage';
 import {validateDecoration, type DecorationPreset} from './chatDecoration';
 import type {BeautyShare} from './beautyShareContract';
+import { tx } from '../context/LanguageContext';
 async function localPreset(preset:DecorationPreset):Promise<DecorationPreset>{
  const next=validateDecoration(preset);
  if(next.parts.collaboration)next.parts.collaboration.customCss=await localizeCssImages(next.parts.collaboration.customCss);
@@ -36,7 +37,7 @@ export async function readDecorationOrigin(key:string):Promise<DecorationOrigin>
  if(origin)return JSON.parse(origin);
  return {kind:'legacy'};
 }
-export const originLabel=(origin:DecorationOrigin)=>origin.kind==='self'?'自制':origin.kind==='remix'?'二改':origin.kind==='imported'?(origin.share?'码导入':'文件导入'):origin.kind==='builtin'?'内置':'旧版预设';
+export const originLabel=(origin:DecorationOrigin)=>origin.kind==='self'?tx('自制'):origin.kind==='remix'?tx('二改'):origin.kind==='imported'?(origin.share?tx('码导入'):tx('文件导入')):origin.kind==='builtin'?tx('内置'):tx('旧版预设');
 export function canEditDecoration(origin:DecorationOrigin){return origin.allowRemix!==false;}
 export function canUpdateDecorationOriginal(origin:DecorationOrigin){return ['self','remix','legacy'].includes(origin.kind)&&canEditDecoration(origin);}
 export function combineDecorationOrigins(origins:DecorationOrigin[]):DecorationOrigin{

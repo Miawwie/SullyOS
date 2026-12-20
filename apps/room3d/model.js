@@ -7,6 +7,7 @@ import {ROOM_HALF,ROOM_SIZE_VERSION,MAX_BUILDING_LENGTH,migrateRoomSize} from '.
 import {buildingScale} from './building.js';
 import {snapToWall,wallCandidates,wallPlacementError} from './wallMount.js';
 import {validateBoundaries,insideFloors,boundaryBoxes,boundary,neighbor,OPPOSITE} from './topology.js';
+import { tx } from '../../context/LanguageContext';
 export const clone=value=>JSON.parse(JSON.stringify(value));
 export const STEP=.2;
 export const DIRECTIONS={left:[-1,0,0],right:[1,0,0],front:[0,1,0],back:[0,-1,0],up:[0,0,1],down:[0,0,-1]};
@@ -95,12 +96,12 @@ export function validateHome(raw,catalog){
 }
 export const isWaterablePlant=a=>a?.surface==='floor'&&a.waterable===true;
 export function furnitureType(a){return a.holdable?'plush':a.category==='pets'?'pets':a.building?'building':isWaterablePlant(a)?'plants':a.seats?.length||['chair','sofa','petal_sofa'].includes(a.id)?'seating':a.support?'table':a.surface==='rug'?'rug':a.surface==='tabletop'?'tabletop':['left','back','wall'].includes(a.surface)?'wall':a.surface==='ceiling'?'ceiling':'floor'}
-export const TYPE_LABELS={all:'全部',gaming:'电竞',kitchen:'厨房',bathroom:'浴室',bedroom:'卧室',pets:'宠物',plush:'玩偶',seating:'座椅',rug:'地毯',table:'桌台',tabletop:'桌上小物',plants:'绿植',floor:'落地',wall:'墙饰',ceiling:'吊挂',building:'墙体 / 栅栏',doors:'门'};
+export const TYPE_LABELS={all:'全部',gaming:tx('电竞'),kitchen:'厨房',bathroom:tx('浴室'),bedroom:'卧室',pets:'宠物',plush:tx('玩偶'),seating:tx('座椅'),rug:'地毯',table:'桌台',tabletop:tx('桌上小物'),plants:tx('绿植'),floor:tx('落地'),wall:tx('墙饰'),ceiling:tx('吊挂'),building:tx('墙体 / 栅栏'),doors:tx('门')};
 export function supportSurfaces(asset){const s=asset?.support;return s?[s,...s.areas??[]].sort((a,b)=>b.height-a.height):[];}
 function supportError(i,room,catalog){
  const parent=room.items.find(p=>p.id===i.supportId&&!p.stored),a=catalog.find(a=>a.id===i.assetId),surfaces=supportSurfaces(catalog.find(a=>a.id===parent?.assetId));
- if(!parent||!surfaces.length)return '请把小物件放到桌台上';
- const matching=surfaces.filter(s=>Math.abs(i.y-parent.y-s.height)<=.025);if(!matching.length)return '小物件需要贴着台面';
+ if(!parent||!surfaces.length)return tx('请把小物件放到桌台上');
+ const matching=surfaces.filter(s=>Math.abs(i.y-parent.y-s.height)<=.025);if(!matching.length)return tx('小物件需要贴着台面');
  const angle=-parent.rotation*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle);
  let points=[];
  if(a.contact){const f=a.contact,t=i.rotation*Math.PI/180;for(const x of [-f.width/2,f.width/2])for(const z of [-f.depth/2,f.depth/2]){const px=x+(f.center?.[0]??0),pz=z+(f.center?.[1]??0);points.push([i.x+Math.cos(t)*px+Math.sin(t)*pz,i.z-Math.sin(t)*px+Math.cos(t)*pz]);}}
@@ -112,7 +113,7 @@ function supportError(i,room,catalog){
   if(surfaces.some(high=>high.height>s.height+.025&&high.shape==='rect'&&maxX>(high.center?.[0]??0)-high.width/2&&minX<(high.center?.[0]??0)+high.width/2&&maxZ>(high.center?.[1]??0)-high.depth/2&&minZ<(high.center?.[1]??0)+high.depth/2))continue;
   return '';
  }
- return '小物件要完整放在同一层台面内';
+ return tx('小物件要完整放在同一层台面内');
 }
 export function snapToSupport(i,room,catalog){
  if(catalog.find(a=>a.id===i.assetId)?.surface!=='tabletop')return i;
@@ -173,33 +174,33 @@ export function boxes(item,asset){
  });
 }
 export function placementError(item,room,catalog){
- const a=catalog.find(a=>a.id===item.assetId);if(!a)return '找不到这件家具';
- if(a.building&&item.length!=null&&(!Number.isFinite(item.length)||item.length<.4||item.length>MAX_BUILDING_LENGTH))return '墙段长度需要在 0.4 到 10 之间';
+ const a=catalog.find(a=>a.id===item.assetId);if(!a)return tx('找不到这件家具');
+ if(a.building&&item.length!=null&&(!Number.isFinite(item.length)||item.length<.4||item.length>MAX_BUILDING_LENGTH))return tx('墙段长度需要在 0.4 到 10 之间');
  if(a.surface==='tabletop'){const why=supportError(item,room,catalog);if(why)return why}
  if(a.surface==='wall'){const why=wallPlacementError(item,a,room,catalog);if(why)return why}
  const turned=item.rotation%180!==0,width=a.size[0]*(a.building?buildingScale(item):1),halfX=(turned?a.size[2]:width)/2,halfZ=(turned?width:a.size[2])/2;
  if(a.surface==='floor'||a.surface==='rug'){
   const bounds=a.building?[ROOM_HALF.x+.121,ROOM_HALF.z+.121]:[ROOM_HALF.x-.09,ROOM_HALF.z-.10];
   const outside=room.floorCells&&!a.building?!insideFloors([item.x-halfX,item.z-halfZ,item.x+halfX,item.z+halfZ],room.floorCells):Math.abs(item.x)+halfX>bounds[0]||Math.abs(item.z)+halfZ>bounds[1];
-  if(outside)return a.building?'墙段不能超出房屋四周，请缩短或移动':'家具要完整放在地板内';
+  if(outside)return a.building?tx('墙段不能超出房屋四周，请缩短或移动'):tx('家具要完整放在地板内');
  }
- if(a.surface==='back'&&(Math.abs(item.x)+a.size[0]/2>ROOM_HALF.x-.12||item.y<.15||item.y+a.size[1]>4.92))return '请放在后墙范围内';
- if(a.surface==='left'&&(Math.abs(item.z)+a.size[2]/2>ROOM_HALF.z-.15||item.y<.15||item.y+a.size[1]>4.92))return '请放在左墙范围内';
+ if(a.surface==='back'&&(Math.abs(item.x)+a.size[0]/2>ROOM_HALF.x-.12||item.y<.15||item.y+a.size[1]>4.92))return tx('请放在后墙范围内');
+ if(a.surface==='left'&&(Math.abs(item.z)+a.size[2]/2>ROOM_HALF.z-.15||item.y<.15||item.y+a.size[1]>4.92))return tx('请放在左墙范围内');
  const mine=boxes(item,a);
- if(!a.building&&a.surface!=='rug')for(const u of mine)for(const v of room.obstacles??[]){if(u[0]<v[3]-.045&&u[3]>v[0]+.045&&u[1]<v[4]-.045&&u[4]>v[1]+.045&&u[2]<v[5]-.045&&u[5]>v[2]+.045)return '这里会碰到墙体或门框';}
+ if(!a.building&&a.surface!=='rug')for(const u of mine)for(const v of room.obstacles??[]){if(u[0]<v[3]-.045&&u[3]>v[0]+.045&&u[1]<v[4]-.045&&u[4]>v[1]+.045&&u[2]<v[5]-.045&&u[5]>v[2]+.045)return tx('这里会碰到墙体或门框');}
  for(const other of room.items){
   if(other.id===item.id||other.stored||other.id===item.supportId||other.supportId===item.id)continue;const b=catalog.find(a=>a.id===other.assetId);if(!b)continue;
   // Allow corner / T junctions, but do not silently stack parallel segments.
   if(a.building&&b.building){
    if(item.rotation%180!==other.rotation%180)continue;
    const along=item.rotation%180===0?0:2,across=along===0?2:0,u=mine[0],v=boxes(other,b)[0];
-   if(Math.min(u[along+3],v[along+3])-Math.max(u[along],v[along])>.24&&Math.min(u[across+3],v[across+3])-Math.max(u[across],v[across])>.04)return '这里已有墙段，选中它可以切换类型';
+   if(Math.min(u[along+3],v[along+3])-Math.max(u[along],v[along])>.24&&Math.min(u[across+3],v[across+3])-Math.max(u[across],v[across])>.04)return tx('这里已有墙段，选中它可以切换类型');
    continue;
   }
   const bTurn=other.rotation%180!==0,bWidth=b.size[0]*(b.building?buildingScale(other):1),bX=(bTurn?b.size[2]:bWidth)/2,bZ=(bTurn?bWidth:b.size[2])/2;
   if(Math.abs(item.x-other.x)>=halfX+bX||Math.abs(item.z-other.z)>=halfZ+bZ||item.y>=other.y+b.size[1]||other.y>=item.y+a.size[1])continue;
   const otherBoxes=boxes(other,b);for(const u of mine)for(const v of otherBoxes){
-   if(u[0]<v[3]-.045&&u[3]>v[0]+.045&&u[1]<v[4]-.045&&u[4]>v[1]+.045&&u[2]<v[5]-.045&&u[5]>v[2]+.045)return `这里会碰到${b.name}`;
+   if(u[0]<v[3]-.045&&u[3]>v[0]+.045&&u[1]<v[4]-.045&&u[4]>v[1]+.045&&u[2]<v[5]-.045&&u[5]>v[2]+.045)return tx('这里会碰到{name}', { name: b.name });
   }
  }
  return '';

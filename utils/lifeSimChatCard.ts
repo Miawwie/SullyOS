@@ -1,4 +1,5 @@
 import { SimAction } from '../types';
+import { tx } from '../context/LanguageContext';
 
 export interface LifeSimResetCardData {
     type: 'lifesim_reset_card';
@@ -25,7 +26,7 @@ export function createLifeSimResetCardData(input: {
 }): LifeSimResetCardData {
     return {
         type: 'lifesim_reset_card',
-        title: '都市人生 - 城市小结',
+        title: tx('都市人生 - 城市小结'),
         summary: input.summary,
         headline: input.headline,
         userName: input.userName,
@@ -39,9 +40,9 @@ export function createLifeSimResetCardData(input: {
 
 export function formatLifeSimResetCardForContext(card: LifeSimResetCardData, currentCharName?: string): string {
     const others = card.participantNames.filter(name => name && name !== currentCharName);
-    const joined = others.length > 0 ? `${others.join('、')} 和 ${card.userName}` : card.userName;
-    const headline = card.headline ? `这一局最像主线标题的是《${card.headline}》。` : '';
-    return `[都市人生结算卡] 你和 ${joined} 一起玩了《都市人生》。${headline}整局共推进了 ${card.turnCount} 回合，主线节点 ${card.mainPlotCount} 个。最终小结：${card.summary}`;
+    const joined = others.length > 0 ? tx('{p} 和 {userName}', { p: others.join('、'), userName: card.userName }) : card.userName;
+    const headline = card.headline ? tx('这一局最像主线标题的是《{headline}》。', { headline: card.headline }) : '';
+    return tx('[都市人生结算卡] 你和 {joined} 一起玩了《都市人生》。{headline}整局共推进了 {turnCount} 回合，主线节点 {mainPlotCount} 个。最终小结：{summary}', { joined, headline, turnCount: card.turnCount, mainPlotCount: card.mainPlotCount, summary: card.summary });
 }
 
 export function tryParseLifeSimResetCard(raw: any): LifeSimResetCardData | null {

@@ -17,6 +17,7 @@ import { KanataTitleEditor } from './KanataTitleEditor';
 import './sar-hub.css';
 import './sar-collection-theme.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export type SARHubPanel = 'settings' | 'warehouse';
 const WAREHOUSE_PAGE_SIZE = 12;
@@ -117,17 +118,17 @@ export function SARHubPanels({ panel, onClose, npcEnabled, onChangeNpc, caianMet
                 {npcEnabled && <KanataTitleEditor key={owner.id} ownerId={owner.id} unlocked={!!market?.sarFamiliarity?.unlocks.includes('titles') || !!userProfile.vrState?.title || characters.some(c=>!!c.vrState?.title)} earnedTitles={market?.sarFamiliarity?.titles}/>}
                 {error ? <p role="alert" className="sar-hub-error">{error}</p> : !market ? <p role="status" className="sar-hub-muted">{t('auto_dec90d66')}</p> : <>
                     <div className="sar-hub-wallet"><div><span><Coins size={17}/>{t('auto_efacb204')}</span><p><strong data-testid="sar-wallet-balance">{market.accounts[owner.id].toLocaleString()}</strong><small>{t('auto_90b358fe')}</small></p></div><Package size={48} weight="light" aria-hidden="true"/></div>
-                    <p className="sar-hub-allowance">今日还可回收 {remainingSARBuyback(market.buybackBudgets, owner.id)} / {SAR_DAILY_BUYBACK} 鳞币</p>
+                    <p className="sar-hub-allowance">{tx('今日还可回收 {p} / {SAR_DAILY_BUYBACK} 鳞币', { p: remainingSARBuyback(market.buybackBudgets, owner.id), SAR_DAILY_BUYBACK })}</p>
                     <nav className="sar-hub-filters" aria-label={t('auto_6e36047c')}>{([['all', '全部'], ['chip', '芯片'], ['module', '模块'], ['catch', '收藏'], ['souvenir', '纪念'], ['coupon','优惠券'], ['candy','糖果']] as const).filter(([value])=>npcEnabled || value !== 'souvenir').map(([value, label]) => <button type="button" key={value} aria-pressed={filter === value} onClick={() => { setFilter(value); setSelectedId(null); setItemPage(0); }}>{label}</button>)}</nav>
                     <div className="sar-hub-inventory-bar">
-                        <div className="sar-hub-inventory-count" role="status"><strong>共 {shown.length} 条</strong><span>每页 {WAREHOUSE_PAGE_SIZE} 条</span></div>
+                        <div className="sar-hub-inventory-count" role="status"><strong>{tx('共 {length} 条', { length: shown.length })}</strong><span>{tx('每页 {WAREHOUSE_PAGE_SIZE} 条', { WAREHOUSE_PAGE_SIZE })}</span></div>
                         {shown.length > 0 && <SARPageNav page={page} pages={itemPages} showSinglePage onChange={next => { setItemPage(next); setSelectedId(null); warehouseRef.current?.scrollTo({ top: 0 }); }} label={t('auto_f7660cf7')}/>}
                     </div>
                     {shown.length ? <div className="sar-hub-items">{visibleItems.map(item => <button type="button" className="sar-hub-item" key={item.id} aria-pressed={selectedId === item.id} onClick={() => setSelectedId(selectedId === item.id ? null : item.id)} aria-label={t('auto_9a086f7c').split('{title}').join(String(item.title)).split('{count}').join(String(item.count)).split('{status}').join(String(item.status))}>
                         <span className={`sar-hub-item-art is-${item.kind}`}>{item.speciesId ? <FishArt speciesId={item.speciesId} halloweenHat={item.halloweenHat} size={84}/> : item.kind === 'candy' ? <HalloweenCandyArt id={item.id}/> : item.kind === 'chip' ? <Stack size={35} weight="duotone"/> : item.kind === 'souvenir' ? <IdentificationCard size={35} weight="duotone"/> : item.kind === 'coupon' ? <Ticket size={35} weight="duotone"/> : <Cpu size={35} weight="duotone"/>}<b>×{item.count}</b></span><strong>{item.title}</strong><small>{item.status}</small>
                     </button>)}</div> : <div className="sar-hub-empty"><Package size={38} weight="light"/><h3>{filter === 'all' ? t('auto_ee811a9d') : t('auto_504e9f69')}</h3><p>{owner.id === 'user' ? t('auto_0edd3e49') : t('auto_23241e30').split('{name}').join(String(owner.name))}</p></div>}
-                    {selected && !keepsake && <aside className="sar-hub-item-detail" aria-live="polite"><button type="button" aria-label={t('auto_15381399')} onClick={() => setSelectedId(null)}><X size={17}/></button><h3>{selected.title}</h3><p>{selected.detail}</p><small>{selected.count} 件 · {selected.status}</small></aside>}
-                    {runtime && <p className="sar-hub-equipped"><Cpu size={16}/><span>正在装载「{runtime.moduleTitle}」<small>{runtime.phase === 'active' ? t('auto_4e04ed9a').split('{remainingTurns}').join(String(runtime.remainingTurns)) : t('auto_b40c9da8')}</small></span></p>}
+                    {selected && !keepsake && <aside className="sar-hub-item-detail" aria-live="polite"><button type="button" aria-label={t('auto_15381399')} onClick={() => setSelectedId(null)}><X size={17}/></button><h3>{selected.title}</h3><p>{selected.detail}</p><small>{tx('{count} 件 · {status}', { count: selected.count, status: selected.status })}</small></aside>}
+                    {runtime && <p className="sar-hub-equipped"><Cpu size={16}/><span>{tx('正在装载「{moduleTitle}」', { moduleTitle: runtime.moduleTitle })}<small>{runtime.phase === 'active' ? t('auto_4e04ed9a').split('{remainingTurns}').join(String(runtime.remainingTurns)) : t('auto_b40c9da8')}</small></span></p>}
                 </>}
             </main>}
             </>}

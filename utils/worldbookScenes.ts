@@ -8,6 +8,7 @@
  * 这份文件只依赖类型，以后可能被打进 Cloudflare worker bundle，不要引入 DOM / IDB / 浏览器模块。
  */
 import type { WorldbookEntryConfig } from '../types';
+import { tx } from '../context/LanguageContext';
 
 export interface WorldbookSceneSub {
     id: string;
@@ -24,82 +25,82 @@ export interface WorldbookSceneCategory {
     subs: readonly WorldbookSceneSub[];
 }
 
-export const WORLDBOOK_SCENE_APP_MANAGED_HINT = '请在对应应用内勾选调整';
+export const WORLDBOOK_SCENE_APP_MANAGED_HINT = tx('请在对应应用内勾选调整');
 /** 一个开关都没开时的摘要：见面·剧情这类由应用自己选书的场景，手动勾选了仍会用到，所以不说「哪里都不生效」。 */
-export const WORLDBOOK_SCENE_NONE_TEXT = '仅应用内勾选时生效';
+export const WORLDBOOK_SCENE_NONE_TEXT = tx('仅应用内勾选时生效');
 
 export const WORLDBOOK_SCENE_CATEGORIES = [
     {
-        id: 'chat', label: '线上私聊', subs: [
-            { id: 'chat.private', label: '私聊' },
+        id: 'chat', label: tx('线上私聊'), subs: [
+            { id: 'chat.private', label: tx('私聊') },
             { id: 'chat.collaboration', label: '协同工作' },
-            { id: 'chat.qqBridge', label: 'QQ 桥', hidden: true },
+            { id: 'chat.qqBridge', label: tx('QQ 桥'), hidden: true },
         ],
     },
     {
-        id: 'proactive', label: '角色主动找你', subs: [
-            { id: 'proactive.scheduled', label: '定时主动消息' },
-            { id: 'proactive.self', label: '角色自己约的下一条' },
-            { id: 'proactive.away', label: '离开后消息' },
-            { id: 'proactive.dateLeave', label: '见面离开提醒' },
+        id: 'proactive', label: tx('角色主动找你'), subs: [
+            { id: 'proactive.scheduled', label: tx('定时主动消息') },
+            { id: 'proactive.self', label: tx('角色自己约的下一条') },
+            { id: 'proactive.away', label: tx('离开后消息') },
+            { id: 'proactive.dateLeave', label: tx('见面离开提醒') },
         ],
     },
     {
-        id: 'group', label: '多人', subs: [
+        id: 'group', label: tx('多人'), subs: [
             { id: 'group.groupChat', label: '群聊' },
-            { id: 'group.charPrivate', label: '角色间私聊' },
+            { id: 'group.charPrivate', label: tx('角色间私聊') },
         ],
     },
     {
-        id: 'offline', label: '线下在场', subs: [
-            { id: 'offline.date', label: '见面' },
-            { id: 'offline.call', label: '通话' },
-            { id: 'offline.outing', label: '同行' },
-            { id: 'offline.home3d', label: '3D 小屋' },
-            { id: 'offline.companion', label: '桌面陪伴' },
-            { id: 'offline.desktopPet', label: '随行桌宠' },
+        id: 'offline', label: tx('线下在场'), subs: [
+            { id: 'offline.date', label: tx('见面') },
+            { id: 'offline.call', label: tx('通话') },
+            { id: 'offline.outing', label: tx('同行') },
+            { id: 'offline.home3d', label: tx('3D 小屋') },
+            { id: 'offline.companion', label: tx('桌面陪伴') },
+            { id: 'offline.desktopPet', label: tx('随行桌宠') },
             { id: 'offline.room', label: '小小窝' },
         ],
     },
     {
-        id: 'apps', label: '其他 App 玩法', subs: [
-            { id: 'apps.storyTheater', label: '见面·剧情', appManaged: true },
-            { id: 'apps.trpg', label: '跑团' },
+        id: 'apps', label: tx('其他 App 玩法'), subs: [
+            { id: 'apps.storyTheater', label: tx('见面·剧情'), appManaged: true },
+            { id: 'apps.trpg', label: tx('跑团') },
             { id: 'apps.spark', label: 'Spark' },
             { id: 'apps.friendFeed', label: '哔哔' },
             { id: 'apps.checkPhone', label: '查手机' },
-            { id: 'apps.personaSim', label: '人格模拟' },
-            { id: 'apps.dream', label: '梦境' },
+            { id: 'apps.personaSim', label: tx('人格模拟') },
+            { id: 'apps.dream', label: tx('梦境') },
             { id: 'apps.schedule', label: '日程' },
-            { id: 'apps.scheduleTheater', label: '日程小剧场' },
-            { id: 'apps.timeContract', label: '时光契约' },
+            { id: 'apps.scheduleTheater', label: tx('日程小剧场') },
+            { id: 'apps.timeContract', label: tx('时光契约') },
             { id: 'apps.journal', label: '交换日记' },
             { id: 'apps.study', label: '自习室' },
-            { id: 'apps.songwriting', label: '写歌' },
-            { id: 'apps.guidebook', label: '攻略本' },
-            { id: 'apps.novel', label: '笔友会' },
-            { id: 'apps.lifeSim', label: '都市人生' },
-            { id: 'apps.freeRoam', label: '自由活动' },
-            { id: 'apps.vrFreeRoam', label: '彼方·自由活动' },
-            { id: 'apps.vrTheater', label: '彼方·剧院' },
-            { id: 'apps.vrChipNote', label: '彼方·芯片随笔' },
+            { id: 'apps.songwriting', label: tx('写歌') },
+            { id: 'apps.guidebook', label: tx('攻略本') },
+            { id: 'apps.novel', label: tx('笔友会') },
+            { id: 'apps.lifeSim', label: tx('都市人生') },
+            { id: 'apps.freeRoam', label: tx('自由活动') },
+            { id: 'apps.vrFreeRoam', label: tx('彼方·自由活动') },
+            { id: 'apps.vrTheater', label: tx('彼方·剧院') },
+            { id: 'apps.vrChipNote', label: tx('彼方·芯片随笔') },
             { id: 'apps.worldHome', label: '家园' },
-            { id: 'apps.memoryDive', label: '记忆潜行' },
-            { id: 'apps.like520', label: '特别时光·520' },
-            { id: 'apps.qixi', label: '特别时光·七夕' },
-            { id: 'apps.valentine', label: '特别时光·情人节' },
-            { id: 'apps.whiteDay', label: '特别时光·白色情人节' },
-            { id: 'apps.customApps', label: '自定义 App' },
-            { id: 'apps.bank', label: '存钱罐', hidden: true },
-            { id: 'apps.handbook', label: '手账', hidden: true },
+            { id: 'apps.memoryDive', label: tx('记忆潜行') },
+            { id: 'apps.like520', label: tx('特别时光·520') },
+            { id: 'apps.qixi', label: tx('特别时光·七夕') },
+            { id: 'apps.valentine', label: tx('特别时光·情人节') },
+            { id: 'apps.whiteDay', label: tx('特别时光·白色情人节') },
+            { id: 'apps.customApps', label: tx('自定义 App') },
+            { id: 'apps.bank', label: tx('存钱罐'), hidden: true },
+            { id: 'apps.handbook', label: tx('手账'), hidden: true },
         ],
     },
     {
-        id: 'memory', label: '记忆与整理', subs: [
-            { id: 'memory.summary', label: '记忆总结与归档' },
+        id: 'memory', label: tx('记忆与整理'), subs: [
+            { id: 'memory.summary', label: tx('记忆总结与归档') },
             { id: 'memory.impression', label: '用户印象' },
-            { id: 'memory.style', label: '写作风格分析' },
-            { id: 'memory.palace', label: '记忆宫殿整理' },
+            { id: 'memory.style', label: tx('写作风格分析') },
+            { id: 'memory.palace', label: tx('记忆宫殿整理') },
         ],
     },
 ] as const satisfies readonly WorldbookSceneCategory[];
@@ -170,7 +171,7 @@ export const getWorldbookSceneRows = (categoryId: WorldbookSceneCategoryId): Wor
     }));
     const hidden = category.subs.filter(sub => sub.hidden);
     if (hidden.length) rows.push({
-        key: `${category.id}.other`, label: '其他', summaryLabel: `${category.label}·其他`,
+        key: `${category.id}.other`, label: '其他', summaryLabel: tx('{label}·其他', { label: category.label }),
         sceneIds: hidden.map(sub => sub.id as WorldbookSceneId), appManaged: false,
     });
     return rows;
@@ -259,7 +260,7 @@ export const getWorldbookSceneCategoryState = (
  * 其余 some。分类整类开着且不多时列分类名，零散开了一两个时列场景名，再多只报个数。
  */
 export const summarizeWorldbookScenes = (scenes: WorldbookScenes): { kind: 'all' | 'some' | 'none'; text: string } => {
-    if (scenes == null) return { kind: 'all', text: '全部场景' };
+    if (scenes == null) return { kind: 'all', text: tx('全部场景') };
     const onRows = CATEGORIES.flatMap(category => switchRows(category.id).filter(row => isWorldbookSceneRowOn(scenes, row)));
     if (onRows.length === 0) return { kind: 'none', text: WORLDBOOK_SCENE_NONE_TEXT };
     const states = CATEGORIES.map(category => ({
@@ -269,5 +270,5 @@ export const summarizeWorldbookScenes = (scenes: WorldbookScenes): { kind: 'all'
     const fullLabels = states.filter(item => item.state === 'all').map(item => item.category.label);
     if (!states.some(item => item.state === 'some') && fullLabels.length <= 2) return { kind: 'some', text: fullLabels.join('、') };
     if (onRows.length <= 2) return { kind: 'some', text: onRows.map(row => row.summaryLabel).join('、') };
-    return { kind: 'some', text: `已选 ${onRows.length} 个场景` };
+    return { kind: 'some', text: tx('已选 {length} 个场景', { length: onRows.length }) };
 };

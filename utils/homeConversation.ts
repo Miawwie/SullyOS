@@ -22,6 +22,7 @@ import {prepareFriendFeedMainTask, consumeFriendFeedMainReply} from './friendFee
 import {releaseFriendFeedEmotionTask,acknowledgeFriendFeedNotices} from './friendFeedEmotion';
 import type {HomeReply} from './homeReplyParser';
 import {MIN_FIXED_OUTPUT_TOKENS} from './outputLimit';
+import { tx } from '../context/LanguageContext';
 export {parseHomeReply} from './homeReplyParser';
 export type {HomeReply} from './homeReplyParser';
 export function buildHomeScenePrompt(user:UserProfile,scene:HomeScene){
@@ -111,7 +112,7 @@ async function buildHomeConversationRequest({char,user,api,scene,records,signal,
   historyMsgs:rows,contextLimit:Math.max(1,rows.length),contextHighWaterMark:range.hwm,
   recallEntryPoint:'home_3d',realtimeConfig:context?.realtimeConfig,musicSnapshot:context?.musicSnapshot,
   onPreparationStage:event=>{
-   const label={vision:'识图准备',memory:'记忆召回',prompt:'组装提示词',collaboration:'读取协同文件柜',tasks:'读取任务与回执'}[event.stage];
+   const label={vision:tx('识图准备'),memory:tx('记忆召回'),prompt:'组装提示词',collaboration:tx('读取协同文件柜'),tasks:tx('读取任务与回执')}[event.stage];
    if(event.status==='start')onStage?.(label);
    if(event.status==='end')timingLog.info(label+'：结束',{ms:event.ms});else timingLog.info(label+'：开始');
   },
@@ -151,7 +152,7 @@ export async function generateHomeReply(args:HomeReplyRequest):Promise<HomeReply
  const request=fetch(`${api.baseUrl.replace(/\/+$/,'')}/chat/completions`,{
   method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${api.apiKey||'sk-none'}`},signal,
   body:JSON.stringify({model:api.model,messages,temperature:api.temperature??.8,max_tokens:MIN_FIXED_OUTPUT_TOKENS,stream:false}),
-  __sullyMeta:{appName:'3D家园',charId:char.id,charName:char.name,purpose:'家园交流'},
+  __sullyMeta:{appName:tx('3D家园'),charId:char.id,charName:char.name,purpose:tx('家园交流')},
  } as RequestInit);
  void evaluateHomeReplyEmotion(args,payload.fullMessages);
  const response=await awaitHomeStage(signal,()=>request);

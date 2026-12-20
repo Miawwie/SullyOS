@@ -9,6 +9,7 @@ import { BIFANG_BASE, migratePostOfficeBase } from './bifangConfig';
 import { formatUnknownError } from '../errorSelfCheck';
 import { summarizeHtmlErrorBody } from '../networkFailureDiagnosis';
 import { packageHas } from '../iosPackage';
+import { tx } from '../../context/LanguageContext';
 
 const DEFAULT_BASE = BIFANG_BASE;
 const BASE_KEY = 'vr_po_base';
@@ -45,13 +46,13 @@ export const getDeviceId = (): string => {
  * 同名 → 同笔名（便于多次往来的连续感），但圈子里的人看不出是谁。
  */
 const PEN_POOL = [
-    '山雀', '渡口', '夜航船', '北纬以北', '苔痕', '停摆的钟', '未寄出', '远洋来信',
-    '拾光', '梧桐巷口', '十一月', '旧船票', '薄雾', '信天翁', '空瓶', '逆旅',
-    '檐下雨', '无人岛', '回声', '草垛', '末班车', '潮汐表', '蝉蜕', '星图边角',
+    tx('山雀'), tx('渡口'), tx('夜航船'), tx('北纬以北'), tx('苔痕'), tx('停摆的钟'), tx('未寄出'), tx('远洋来信'),
+    tx('拾光'), tx('梧桐巷口'), tx('十一月'), tx('旧船票'), tx('薄雾'), tx('信天翁'), tx('空瓶'), tx('逆旅'),
+    tx('檐下雨'), tx('无人岛'), tx('回声'), tx('草垛'), tx('末班车'), tx('潮汐表'), tx('蝉蜕'), tx('星图边角'),
 ];
 export function maskPen(name: string): string {
     const n = (name || '').trim();
-    if (!n) return '匿名旅人';
+    if (!n) return tx('匿名旅人');
     let h = 0;
     for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
     return PEN_POOL[h % PEN_POOL.length];

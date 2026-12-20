@@ -5,6 +5,7 @@ import type { CharacterProfile, DreamScript } from '../types';
 import type { ApiCallMeta } from './apiCallLog';
 import { extractContent, safeResponseJson } from './safeApi';
 import { isOutputLimitReason, readFinishReason } from './outputLimit';
+import { tx } from '../context/LanguageContext';
 
 export interface DreamApiConfig { apiKey: string; baseUrl: string; model: string; }
 
@@ -15,7 +16,7 @@ export interface DreamApiConfig { apiKey: string; baseUrl: string; model: string
 export const DREAM_REQUEST_PARAMS = { temperature: 1.0, max_tokens: 8192 };
 
 export const dreamApiMeta = (char: Pick<CharacterProfile, 'id' | 'name'>): ApiCallMeta =>
-    ({ appId: 'dreamtheater', appName: '潜意识剧场', charId: char.id, charName: char.name, purpose: '梦境剧本生成' });
+    ({ appId: 'dreamtheater', appName: tx('潜意识剧场'), charId: char.id, charName: char.name, purpose: tx('梦境剧本生成') });
 
 export function parseDream(raw: string): DreamScript | null {
     if (!raw) return null;

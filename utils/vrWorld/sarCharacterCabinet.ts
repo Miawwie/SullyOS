@@ -1,5 +1,6 @@
 import type { CharacterProfile, SARCharacterCabinetNoteMeta, UserProfile } from '../../types';
 import { getSARModules, type SARModuleDefinition } from './sarGacha';
+import { tx } from '../../context/LanguageContext';
 
 export type SARCharacterCabinetTarget = {
     id: string;
@@ -106,18 +107,18 @@ export function parseSARCharacterCabinetOutput(raw: string): SARCharacterCabinet
             const notes = clean(parsed.notes ?? parsed.diary ?? parsed.commentary, 4000);
             if (!story && !notes) continue;
             return {
-                title: clean(parsed.title, 80) || '一次失控的芯片实验',
-                activity: clean(parsed.activity ?? parsed.summary, 240) || '在 SAR 活动空间玩了一轮临时芯片推演。',
+                title: clean(parsed.title, 80) || tx('一次失控的芯片实验'),
+                activity: clean(parsed.activity ?? parsed.summary, 240) || tx('在 SAR 活动空间玩了一轮临时芯片推演。'),
                 story: story || notes,
-                notes: notes || '……总之，下次按下启动键之前，我会先确认说明书没有把关键副作用写在最末页。',
+                notes: notes || tx('……总之，下次按下启动键之前，我会先确认说明书没有把关键副作用写在最末页。'),
                 highlight: clean(parsed.highlight ?? parsed.quote ?? parsed.punchline, 300) || (story || notes).slice(0, 120),
             };
         } catch { /* 尝试下一个候选 */ }
     }
     const fallback = clean(raw.replace(/<think>[\s\S]*?<\/think>/gi, ''), 5000);
     return fallback ? {
-        title: '一次没有按格式归档的实验',
-        activity: '在 SAR 活动空间留下了一篇临时芯片随笔。',
+        title: tx('一次没有按格式归档的实验'),
+        activity: tx('在 SAR 活动空间留下了一篇临时芯片随笔。'),
         story: fallback,
         notes: fallback,
         highlight: fallback.slice(0, 120),

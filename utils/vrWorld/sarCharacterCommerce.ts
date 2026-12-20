@@ -3,6 +3,7 @@ import { getSARModuleById } from './sarModuleShop';
 import { sarEconomyDay, SAR_CHARACTER_DAILY_SPEND, SAR_CHARACTER_RESERVE } from './sarEconomy';
 import type { SARStorage } from './sarCommerceStorage';
 import { rememberSARCollections } from './sarCollectionJournal';
+import { tx } from '../../context/LanguageContext';
 
 export const characterModuleCount = (state: FishingMarketState, actorId: string, moduleId: string) => {
     const count = state.sarCharacterModules?.[actorId]?.[moduleId] ?? 0;
@@ -33,7 +34,7 @@ export const acquireCharacterModule = async (actor: MarketActor, moduleId: strin
         if (characterModuleAllowance(state, actor, now) < module.price) throw new Error('角色今天的零用预算不足，先逛逛也可以');
         return { ...state, accounts: { ...state.accounts, [actor.id]: state.accounts[actor.id] - module.price },
             sarCharacterModules: { ...state.sarCharacterModules, [actor.id]: { ...state.sarCharacterModules?.[actor.id], [moduleId]: 1 } },
-            ledger: [...state.ledger, { id: requestId, at: now, text: `${actor.name}用自己的 ${module.price} 鳞币买下「${module.title}」，已放进自己的仓库。`, participants: [actor.id], deliveredTo: [],
+            ledger: [...state.ledger, { id: requestId, at: now, text: tx('{name}用自己的 {price} 鳞币买下「{title}」，已放进自己的仓库。', { name: actor.name, price: module.price, title: module.title }), participants: [actor.id], deliveredTo: [],
                 sarPurchase: { kind: 'module', itemId: moduleId, paid: module.price } }],
         };
     }, storage);

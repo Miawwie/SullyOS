@@ -1,10 +1,11 @@
 import {ROOM_EDGES,buildingEdge,BUILDING_LENGTH} from './building.js';
 export {ROOM_STEP} from './dimensions.js';
 import {ROOM_STEP} from './dimensions.js';
+import { tx } from '../../context/LanguageContext';
 export const OPPOSITE={left:'right',right:'left',front:'back',back:'front'};
-export const EDGE_NAMES={back:'后侧',left:'左侧',right:'右侧',front:'前侧'};
-export const WALL_VIEWS={cutaway:'默认',dollhouse:'娃娃屋',hidden:'无墙'};
-export const DOOR_KINDS={door:'平开门',arch:'拱门',sliding:'推拉门',ribbon:'蝴蝶结心窗门',oak:'浅木镶板门',walnut:'深木镶板门',lattice:'木格推拉门'};
+export const EDGE_NAMES={back:tx('后侧'),left:tx('左侧'),right:tx('右侧'),front:tx('前侧')};
+export const WALL_VIEWS={cutaway:'默认',dollhouse:tx('娃娃屋'),hidden:tx('无墙')};
+export const DOOR_KINDS={door:tx('平开门'),arch:tx('拱门'),sliding:tx('推拉门'),ribbon:tx('蝴蝶结心窗门'),oak:tx('浅木镶板门'),walnut:tx('深木镶板门'),lattice:tx('木格推拉门')};
 export const MIN_DOOR_WIDTH=1.8;
 export function neighbor(home,room,edge){const e=ROOM_EDGES[edge];return home.rooms.find(r=>r.level===room.level&&r.x===room.x+(e.axis==='x'?Math.sign(e.at):0)&&r.z===room.z+(e.axis==='z'?Math.sign(e.at):0));}
 export function roomOffset(room,anchor){return [(room.x-anchor.x)*ROOM_STEP.x,(room.z-anchor.z)*ROOM_STEP.z];}

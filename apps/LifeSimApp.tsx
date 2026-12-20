@@ -65,6 +65,7 @@ import LifeSimSettingsPanel from './lifesim/LifeSimSettingsPanel';
 import NPCEditorPanel from './lifesim/NPCEditorPanel';
 import ResetCityDialog from './lifesim/ResetCityDialog';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 // ── 常量 ────────────────────────────────────────────────────────
 
@@ -530,7 +531,7 @@ const LifeSimApp: React.FC = () => {
                     id: genId(), turnNumber: s.turnNumber,
                     actor: char.name, actorAvatar: char.avatar, actorId: char.id,
                     type: 'DO_NOTHING',
-                    description: `${char.name}（因为某些原因）什么都没做，静静地看着局面发展。`,
+                    description: tx('{name}（因为某些原因）什么都没做，静静地看着局面发展。', { name: char.name }),
                     immediateResult: '……', storyKind: 'character_drama', timestamp: Date.now(),
                 };
                 s.actionLog = [...s.actionLog, fallbackAction];
@@ -1067,7 +1068,7 @@ const LifeSimApp: React.FC = () => {
             {/* ── 地图窗口 ── */}
             <div className="flex-shrink-0 mx-2 mt-2 retro-window">
                 <div className="retro-titlebar">
-                    <span>cityview.exe — {si.zh}季 Y{gameState.year ?? 1}</span>
+                    <span>{tx('cityview.exe — {zh}季 Y', { zh: si.zh })}{gameState.year ?? 1}</span>
                     <span className="retro-dots">
                         <span className="retro-dot" style={{ background: '#fbbf24' }}>─</span>
                         <span className="retro-dot" style={{ background: '#86efac' }}>□</span>

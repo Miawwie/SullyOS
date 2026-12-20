@@ -20,6 +20,7 @@ import {
     type SARSimulationRun,
 } from '../../utils/vrWorld/sarSimulation';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export const SAR_SESSION_THEME_KEY = 'vr_sar_session_theme_v1';
 export type SARSessionTheme = 'light' | 'dark';
@@ -274,7 +275,7 @@ export const SARSimulationSession: React.FC<{
                         <article className="sars-narration"><p>{card.profile.openingScene}</p></article>
                         <article className="sars-message is-assistant"><header>{card.charName}</header><p>{card.profile.openingLine}</p></article>
                         {loading?<div className="sars-loading"><CircleNotch size={17} className="animate-spin"/>{t('auto_0cfdf991')}</div>:messages.map(message=>isSARDeletedReply(message)
-                            ? <div key={message.id} className="sars-deleted-reply"><span>{messageScene(message)} · 回复已删除</span><button type="button" disabled={sending||!char} onClick={()=>void send(message.id)}>{t('auto_05ac3754')}</button></div>
+                            ? <div key={message.id} className="sars-deleted-reply"><span>{tx('{p} · 回复已删除', { p: messageScene(message) })}</span><button type="button" disabled={sending||!char} onClick={()=>void send(message.id)}>{t('auto_05ac3754')}</button></div>
                             : <React.Fragment key={message.id}>
                             {message.role==='assistant'&&getSARWorldNarration(message)&&<article className="sars-narration" aria-label={t('auto_979de78b')}><p>{getSARWorldNarration(message)}</p></article>}
                             <article className={`sars-message is-${message.role}`} data-sar-message-id={message.id}><header>{message.role==='user'?userProfile.name:card.charName}<span>{messageScene(message)}</span>{(message.role==='assistant'||message.role==='user')&&<button type="button" className="sars-reply-menu" aria-label={messageScene(message)+(message.role==='user'?'我的消息操作':'回复操作')} disabled={sending} onClick={()=>setReplyAction({message,mode:'menu'})}>{message.role==='user'?<span>{t('auto_c9c77517')}</span>:<DotsThree size={19}/>}</button>}</header><p>{message.content}</p></article>
@@ -293,18 +294,18 @@ export const SARSimulationSession: React.FC<{
                     {hasNewText&&<button type="button" className="sars-new-text" onClick={latest}><ArrowDown size={14}/>{t('auto_9ef3113d')}</button>}
                     {error&&<p role="alert" className="sars-error">{error}</p>}
                     {archiveAction&&<output className="sars-action-status" role="status">{archiveAction}</output>}
-                    {pendingReply&&<p className="sars-action-status">{messageScene(pendingReply)}等待重新生成，沿用当时的输入。</p>}
+                    {pendingReply&&<p className="sars-action-status">{tx('{p}等待重新生成，沿用当时的输入。', { p: messageScene(pendingReply) })}</p>}
                     {active||pendingReply?<div className="sars-compose-row">
                         <textarea ref={draftRef} rows={1} aria-label={t('auto_194c01dc')} value={draft} maxLength={4000} disabled={sending||!char||!!pendingReply} placeholder={pendingReply?t('auto_d568448c'):char?t('auto_26ddb7ed'):t('auto_2a1a5ace')} onChange={event=>setDraft(event.target.value)}/>
                         <button type="button" aria-label={pendingReply?t('auto_4aa23063'):t('auto_1214d633')} disabled={(!draft.trim()&&!pendingReply)||sending||!char} onClick={()=>void send()}>{sending?<CircleNotch size={19} className="animate-spin"/>:<ArrowUp size={21} weight="bold"/>}</button>
-                    </div>:<div className="sars-readonly">已封存 · {run.interactionsUsed} 次互动</div>}
+                    </div>:<div className="sars-readonly">{tx('已封存 · {interactionsUsed} 次互动', { interactionsUsed: run.interactionsUsed })}</div>}
                 </footer>
             </div>
             {page==='details'&&<section className="sars-details">
                 <div className="sars-reading-column">
                     <div className="sars-progress"><span>{t('auto_6c74eddb')}</span><strong>{run.interactionsUsed}<small> / {run.maxInteractions}</small></strong></div>
                     <p className="sars-detail-note">{active?t('auto_40f1271e'):t('auto_8471d63f')}</p>
-                    <button type="button" className="sars-setting-row" onClick={()=>setTheme(value=>value==='light'?'dark':'light')} aria-label={theme==='light'?t('auto_481a804a'):t('auto_1c49a630')}><span>{theme==='light'?<Moon size={18}/>:<Sun size={18}/>}阅读外观</span><span>{theme==='light'?t('auto_80ec9e2b'):t('auto_30b2c979')}</span></button>
+                    <button type="button" className="sars-setting-row" onClick={()=>setTheme(value=>value==='light'?'dark':'light')} aria-label={theme==='light'?t('auto_481a804a'):t('auto_1c49a630')}><span>{theme==='light'?<Moon size={18}/>:<Sun size={18}/>}{tx('阅读外观')}</span><span>{theme==='light'?t('auto_80ec9e2b'):t('auto_30b2c979')}</span></button>
                     <SARIdentityDetails card={card} />
                     {active&&<div className="sars-end-section"><button type="button" disabled={sending} onClick={()=>setArchiveConfirm(true)}><Archive size={17}/>{t('auto_b811840e')}</button><p>{t('auto_22ea9bad')}</p></div>}
                     {error&&<p role="alert" className="sars-error">{error}</p>}
@@ -328,7 +329,7 @@ export const SARSimulationSession: React.FC<{
                 </>:<><p>{t('auto_81157b86')}</p><button type="button" className="sars-reply-submit" disabled={sending} onClick={()=>void saveReply(true)}>{t('auto_56567b38')}</button></>}
                 {error&&<p role="alert" className="sars-error">{error}</p>}
             </section></div>}
-            {archiveConfirm&&<div className="sars-confirm" role="alertdialog" aria-modal="true" aria-label={t('auto_4f9f0f86')}><section><button type="button" className="sars-confirm-close" aria-label={t('auto_94967081')} onClick={()=>setArchiveConfirm(false)}><X size={18}/></button><h2>{t('auto_ab26e8bf')}</h2><p>已完成 {run.interactionsUsed} 次互动。原文会完整保留，封存后当前无法直接续写。</p><div><button type="button" onClick={()=>setArchiveConfirm(false)}>{t('auto_7bb8ce24')}</button><button type="button" onClick={()=>{archive();setPage('story');}}>{t('auto_3a5768af')}</button></div></section></div>}
+            {archiveConfirm&&<div className="sars-confirm" role="alertdialog" aria-modal="true" aria-label={t('auto_4f9f0f86')}><section><button type="button" className="sars-confirm-close" aria-label={t('auto_94967081')} onClick={()=>setArchiveConfirm(false)}><X size={18}/></button><h2>{t('auto_ab26e8bf')}</h2><p>{tx('已完成 {interactionsUsed} 次互动。原文会完整保留，封存后当前无法直接续写。', { interactionsUsed: run.interactionsUsed })}</p><div><button type="button" onClick={()=>setArchiveConfirm(false)}>{t('auto_7bb8ce24')}</button><button type="button" onClick={()=>{archive();setPage('story');}}>{t('auto_3a5768af')}</button></div></section></div>}
         </main>
     );
 };

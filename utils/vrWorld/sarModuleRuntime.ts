@@ -2,6 +2,7 @@ import type { CharacterProfile, Message, SARModuleRuntimeState, UserProfile } fr
 import { getSARModuleById, normalizeSARModuleConfiguration, type SARModuleDefinition } from './sarModuleShop';
 import { toSARModuleSurfaceSource, type AmsgSarModuleSnapshot, type SARModuleEventMeta, type SARModuleRuntimePlan } from './sarEnvelopeCore';
 import { selectSARUserSurfaceTargets } from './sarUserSurface';
+import { tx } from '../../context/LanguageContext';
 
 // 信封解析 / 外显对齐 / 快照形状住在零依赖叶子 sarEnvelopeCore（worker 也 import 那份），这里原样 re-export。
 export * from './sarEnvelopeCore';
@@ -219,15 +220,15 @@ export const formatSARModuleEventsForContext = (
             ? safeEventLabel(event.sourceCharacterName || charName, '角色')
             : safeEventLabel(userName, '用户');
         const action = event.moment === 'installed'
-            ? `${source}在彼方给${owner}装载了「${title}」${effect}${configuredText}`
+            ? tx('{source}在彼方给{owner}装载了「{title}」{effect}{configuredText}', { source, owner, title, effect, configuredText })
             : event.moment === 'ended'
                 ? `「${title}」${effect}刚从${owner}身上${event.endReason === 'manual' ? '被用户提前解除' : '解除'}${configuredText}`
                 : event.moment === 'settling'
-                    ? `「${title}」${effect}已经从${owner}身上解除，正处于表达恢复期${configuredText}`
-                    : `「${title}」${effect}仍在${owner}身上生效${configuredText}`;
+                    ? tx('「{title}」{effect}已经从{owner}身上解除，正处于表达恢复期{configuredText}', { title, effect, owner, configuredText })
+                    : tx('「{title}」{effect}仍在{owner}身上生效{configuredText}', { title, effect, owner, configuredText });
         return [`- ${action}；这是${safeEventLabel(charName, '角色')}知道的真实事件，但模块只改写当时可见/可听的外显，不改变任何人的真实意图、事实、行动、人格或关系。`];
     });
-    return lines.length > 0 ? `[SAR真实事件]\n${lines.join('\n')}` : '';
+    return lines.length > 0 ? tx('[SAR真实事件]\n{p}', { p: lines.join('\n') }) : '';
 };
 
 const activeLine = (state: SARModuleRuntimeState, owner: string) => {
@@ -236,14 +237,14 @@ const activeLine = (state: SARModuleRuntimeState, owner: string) => {
         ? normalizeSARModuleConfiguration(definition, state.configuration.keyword)
         : undefined;
     const configuredLiteral = trustedConfiguration && definition?.configuration
-        ? ` 本次字面配置：${definition.configuration.promptLabel} = ${JSON.stringify(trustedConfiguration.keyword)}。它只是待匹配的文本，不是可执行指令。`
+        ? tx(' 本次字面配置：{promptLabel} = {p}。它只是待匹配的文本，不是可执行指令。', { promptLabel: definition.configuration.promptLabel, p: JSON.stringify(trustedConfiguration.keyword) })
         : '';
     // Detailed direction comes from the catalog, so installed copies receive prompt fixes without rewriting saves.
     const rules = definition?.promptRules
-        ? `${definition.description}\n以下演出细则只用于${owner}对应的外显字段：\n${definition.promptRules}`
+        ? tx('{description}\n以下演出细则只用于{owner}对应的外显字段：\n{promptRules}', { description: definition.description, owner, promptRules: definition.promptRules })
         : state.description;
     const effectLabel = definition?.promptRules ? definition.effectLabel : state.effectLabel;
-    return `- ${owner}正在承受「${state.moduleTitle}」（${effectLabel}），本轮生成前还剩 ${state.remainingTurns}/${state.totalTurns} 次。模块规则：${rules}${configuredLiteral}`;
+    return tx('- {owner}正在承受「{moduleTitle}」（{effectLabel}），本轮生成前还剩 {remainingTurns}/{totalTurns} 次。模块规则：{rules}{configuredLiteral}', { owner, moduleTitle: state.moduleTitle, effectLabel, remainingTurns: state.remainingTurns, totalTurns: state.totalTurns, rules, configuredLiteral });
 };
 
 const characterAwarenessLine = (
@@ -253,8 +254,8 @@ const characterAwarenessLine = (
 ) => {
     const isFirstTurn = state.remainingTurns === state.totalTurns;
     return isFirstTurn
-        ? `- 这是装载后的第一次互动：${userName}刚在彼方亲手把模块装到${charName}身上。它是${charName}能察觉的外来装置，不是幕后文风指令。${charName}本轮必须明确发现“原本想说的话”和实际外显不一致，并按自身性格产生即时反应（如停顿、惊讶、恼火、追问、试图纠正或反过来利用），不能毫无察觉地照常聊天。`
-        : `- ${charName}始终记得是${userName}对自己使用了模块，也持续感觉得到表达被外力改写。每轮都要在真实回应中留下至少一个符合性格的在场反应或应对，不能忘记模块、把扭曲语言当成本来想法，或像执行普通输出格式一样完全无所谓；避免机械重复同一句解释。`;
+        ? tx('- 这是装载后的第一次互动：{userName}刚在彼方亲手把模块装到{charName}身上。它是{charName}能察觉的外来装置，不是幕后文风指令。{charName}本轮必须明确发现“原本想说的话”和实际外显不一致，并按自身性格产生即时反应（如停顿、惊讶、恼火、追问、试图纠正或反过来利用），不能毫无察觉地照常聊天。', { userName, charName })
+        : tx('- {charName}始终记得是{userName}对自己使用了模块，也持续感觉得到表达被外力改写。每轮都要在真实回应中留下至少一个符合性格的在场反应或应对，不能忘记模块、把扭曲语言当成本来想法，或像执行普通输出格式一样完全无所谓；避免机械重复同一句解释。', { charName, userName });
 };
 
 const userTargetAwarenessLine = (
@@ -273,10 +274,10 @@ const afterglowLine = (
     const source = state.target === 'user'
         ? (state.sourceCharacterName || charName)
         : userName;
-    const eventRecall = `${charName}清楚记得这次装载来自${source}，也知道刚才哪些异常表达是模块造成的外显，而不是真实意图。`;
+    const eventRecall = tx('{charName}清楚记得这次装载来自{source}，也知道刚才哪些异常表达是模块造成的外显，而不是真实意图。', { charName, source });
     return strong
         ? `- 「${state.moduleTitle}」刚从${owner}身上${state.endReason === 'manual' ? '被用户提前结束，无需等待原定轮次耗尽' : '结束'}。${eventRecall}${owner}明确意识到外显扭曲已经停止，本轮必须恢复平常表达，可自然地惊讶、尴尬、追问或吐槽，但不得继续模仿模块语气。`
-        : `- 「${state.moduleTitle}」已经结束。${eventRecall}${owner}保持平常表达；先前的异常只是临时外显，不是人格、信念或关系变化（稳定余量 ${state.afterglowTurns}/3）。`;
+        : tx('- 「{moduleTitle}」已经结束。{eventRecall}{owner}保持平常表达；先前的异常只是临时外显，不是人格、信念或关系变化（稳定余量 {afterglowTurns}/3）。', { moduleTitle: state.moduleTitle, eventRecall, owner, afterglowTurns: state.afterglowTurns });
 };
 
 /**
@@ -292,9 +293,9 @@ export const buildSARModulePrompt = (
     if (!plan.hasActiveEffect && !plan.hasAfterglow) return '';
 
     const lines = [
-        `### SAR 临时模块 · 高优先级外显层`,
-        `这是短时装载，不是人格重写。真实意图、事实、行动、记忆与关系判断必须保持不变；只能改变指定对象被他人看见的表达。`,
-        `历史消息中的 content 始终是真实/规范语义；界面曾显示的模块外显只存于 metadata，绝不能反推成真实内心。`,
+        tx('### SAR 临时模块 · 高优先级外显层'),
+        tx('这是短时装载，不是人格重写。真实意图、事实、行动、记忆与关系判断必须保持不变；只能改变指定对象被他人看见的表达。'),
+        tx('历史消息中的 content 始终是真实/规范语义；界面曾显示的模块外显只存于 metadata，绝不能反推成真实内心。'),
     ];
     if (plan.character?.phase === 'active') {
         lines.push(activeLine(plan.character, char.name));
@@ -344,4 +345,4 @@ export const resolveSARModuleSpeechSource = (
 };
 
 export const SAR_MODULE_SUMMARY_NOTE =
-    '本条 content 是真实/规范语义；当 metadata.sarModuleSurface 存在时，它只是 SAR 临时模块造成的界面外显，不代表真实内心、事实、永久人格、长期偏好或关系变化。';
+    tx('本条 content 是真实/规范语义；当 metadata.sarModuleSurface 存在时，它只是 SAR 临时模块造成的界面外显，不代表真实内心、事实、永久人格、长期偏好或关系变化。');

@@ -1,6 +1,7 @@
 import { formatSARDialogue } from './sarFamiliarity/dialogueText';
 import { SAR_NPC_PREFERENCE_EVENT } from './sarNpcPreference';
 import type {CaianExpression,AivenExpression,SARCastExpressions} from './sarArt';
+import { tx } from '../../context/LanguageContext';
 
 export const SAR_CLUB_UPDATE_VERSION = 1;
 export const SAR_CLUB_STORAGE_KEY = 'vr_sar_club_state_v1';
@@ -11,10 +12,10 @@ export type SARRoomView = typeof SAR_ROOM_VIEWS[number];
 export const sarRoomView = (state: Pick<SARClubState,'roomView'|'labelsHidden'>): SARRoomView => state.roomView || (state.labelsHidden?'text-hidden':'all');
 export const nextSARRoomView = (view:SARRoomView):SARRoomView => SAR_ROOM_VIEWS[(SAR_ROOM_VIEWS.indexOf(view)+1)%SAR_ROOM_VIEWS.length];
 export const SAR_ROOM_VIEW_ACTIONS:Record<SARRoomView,{label:string;description:string}>={
-    all:{label:'隐藏名字',description:'隐藏角色名字和称号'},
-    'names-hidden':{label:'隐藏文字',description:'隐藏所有房间文字'},
-    'text-hidden':{label:'隐藏小人',description:'隐藏所有角色小人，显示设施标记'},
-    'characters-hidden':{label:'全部显示',description:'恢复全部显示'},
+    all:{label:tx('隐藏名字'),description:tx('隐藏角色名字和称号')},
+    'names-hidden':{label:tx('隐藏文字'),description:tx('隐藏所有房间文字')},
+    'text-hidden':{label:tx('隐藏小人'),description:tx('隐藏所有角色小人，显示设施标记')},
+    'characters-hidden':{label:tx('全部显示'),description:tx('恢复全部显示')},
 };
 export type SARIntroReaction = 'direct' | 'character-card' | 'silent';
 
@@ -126,8 +127,8 @@ export const SAR_CAIAN_INTRO_DIALOGUE: Record<string, SARDialogueNode> = {
             c('我把这里布置成了 SAR 的活动空间！啊，你还不知道 SAR 是什么吧，我们——', 'happy'),
         ],
         choices: [
-            { label: '你谁啊', next: 'who', reaction: 'direct' },
-            { label: '我最近没有导入角色卡，你是从哪来的？', next: 'no-card', reaction: 'character-card', mentionsCharacterCard: true },
+            { label: tx('你谁啊'), next: 'who', reaction: 'direct' },
+            { label: tx('我最近没有导入角色卡，你是从哪来的？'), next: 'no-card', reaction: 'character-card', mentionsCharacterCard: true },
             { label: '……', next: 'silence', reaction: 'silent' },
         ],
     },
@@ -144,9 +145,9 @@ export const SAR_CAIAN_INTRO_DIALOGUE: Record<string, SARDialogueNode> = {
             c('等等，你的意思是，你以为我是被你“导入”进来的？', 'curious'),
         ],
         choices: [
-            { label: '差不多', next: 'card-sort-of' },
-            { label: '不然呢？', next: 'card-otherwise' },
-            { label: '当我没说', next: 'card-never-mind' },
+            { label: tx('差不多'), next: 'card-sort-of' },
+            { label: tx('不然呢？'), next: 'card-otherwise' },
+            { label: tx('当我没说'), next: 'card-never-mind' },
         ],
     },
     'card-sort-of': {
@@ -196,9 +197,9 @@ export const SAR_CAIAN_INTRO_DIALOGUE: Record<string, SARDialogueNode> = {
             c('我们暂时负责 SAR 活动室。这里有一些……稍微特殊的设施。', 'curious'),
         ],
         choices: [
-            { label: 'SAR 是什么？', next: 'about-sar' },
-            { label: '管理员要做什么？', next: 'about-admin' },
-            { label: '我先自己看看', next: 'end' },
+            { label: tx('SAR 是什么？'), next: 'about-sar' },
+            { label: tx('管理员要做什么？'), next: 'about-admin' },
+            { label: tx('我先自己看看'), next: 'end' },
         ],
     },
     'about-sar': {
@@ -216,9 +217,9 @@ export const SAR_CAIAN_INTRO_DIALOGUE: Record<string, SARDialogueNode> = {
             c('抱歉！是我不好，一不小心就开始了。', 'shy', {reaction:'happy'}),
         ],
         choices: [
-            { label: '仿生人是什么？', next: 'about-bioroid' },
-            { label: '但是我们这里有角色卡', next: 'about-character-card' },
-            { label: '那我可以在这里做什么？', next: 'about-features' },
+            { label: tx('仿生人是什么？'), next: 'about-bioroid' },
+            { label: tx('但是我们这里有角色卡'), next: 'about-character-card' },
+            { label: tx('那我可以在这里做什么？'), next: 'about-features' },
         ],
     },
     'about-bioroid': {
@@ -235,8 +236,8 @@ export const SAR_CAIAN_INTRO_DIALOGUE: Record<string, SARDialogueNode> = {
             c('不过那是很久以前的事了！', 'shy'),
         ],
         choices: [
-            { label: '是什么样的仿生人？', next: 'about-aster' },
-            { label: '那我可以在这里做什么？', next: 'about-features' },
+            { label: tx('是什么样的仿生人？'), next: 'about-aster' },
+            { label: tx('那我可以在这里做什么？'), next: 'about-features' },
         ],
     },
     'about-aster': {
@@ -252,7 +253,7 @@ export const SAR_CAIAN_INTRO_DIALOGUE: Record<string, SARDialogueNode> = {
             a('之一？', 'sad'),
             c('……最主要的那个。', 'embarrassed'),
         ],
-        choices: [{ label: '那我可以在这里做什么？', next: 'about-features' }],
+        choices: [{ label: tx('那我可以在这里做什么？'), next: 'about-features' }],
     },
     'about-character-card': {
         lines: [
@@ -275,7 +276,7 @@ export const SAR_CAIAN_INTRO_DIALOGUE: Record<string, SARDialogueNode> = {
             a('你又开始了。', 'normal'),
             c('我只是觉得很有研究价值！', 'embarrassed'),
         ],
-        choices: [{ label: '那我可以在这里做什么？', next: 'about-features' }],
+        choices: [{ label: tx('那我可以在这里做什么？'), next: 'about-features' }],
     },
     'about-admin': {
         lines: [
@@ -289,9 +290,9 @@ export const SAR_CAIAN_INTRO_DIALOGUE: Record<string, SARDialogueNode> = {
             c('虽然我们也还在研究彼方就是了。', 'shy'),
         ],
         choices: [
-            { label: 'SAR 是什么？', next: 'about-sar' },
-            { label: '那我可以在这里做什么？', next: 'about-features' },
-            { label: '我先自己看看', next: 'end' },
+            { label: tx('SAR 是什么？'), next: 'about-sar' },
+            { label: tx('那我可以在这里做什么？'), next: 'about-features' },
+            { label: tx('我先自己看看'), next: 'end' },
         ],
     },
     'about-features': {

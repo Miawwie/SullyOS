@@ -23,6 +23,7 @@ import HomeScheduleTip from './HomeScheduleTip';
 import {waitForHomeSecretOrigin} from '../../utils/homeSecrets';
 import type {SecretNoteOrigin} from '../../utils/secretNote';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function HomeLifePanel({editor,character,user,api,conversationContext,panel,onPanel,onDefinition,onFigures,initiative,active=true,onBusyChange,presentation='home'}:{presentation?:'home'|'homely';onBusyChange?:(busy:boolean)=>void;active?:boolean;initiative?:HomeInitiativeRequest;editor:HomeEditor;character?:CharacterProfile;user?:UserProfile;api?:APIConfig;conversationContext?:HomeConversationContext;panel:string|null;onPanel:(name:string|null)=>void;onDefinition?:()=>void;onFigures?:()=>void}){
   const { t } = useLanguage();
@@ -137,11 +138,11 @@ export default function HomeLifePanel({editor,character,user,api,conversationCon
    </div>:panel==='more'?<div className="home-menu-grid island-menu-grid">
     {[
      {label:'宠物',tone:'mint',note:'照顾伙伴、装扮与小记',Icon:PawPrint,run:()=>{onPanel(null);trackHomeFeature('pets');editor.openPets();}},
-     ...(presentation==='home'?[{label:'邀请与串门',tone:'sky',note:'一起住、约个时间来玩',Icon:Users,run:()=>onPanel('visits')}]:[]),
-     {label:'布置房间',tone:'butter',note:'家具与装修',Icon:PaintBrush,run:()=>{onPanel(null);trackHomeFeature('edit');editor.openPanel('decorate');}},
+     ...(presentation==='home'?[{label:tx('邀请与串门'),tone:'sky',note:'一起住、约个时间来玩',Icon:Users,run:()=>onPanel('visits')}]:[]),
+     {label:tx('布置房间'),tone:'butter',note:'家具与装修',Icon:PaintBrush,run:()=>{onPanel(null);trackHomeFeature('edit');editor.openPanel('decorate');}},
      ...(onFigures?[{label:'手办柜',tone:'rose',note:'双方形象',Icon:House,run:()=>{onPanel(null);onFigures();}}]:[]),
-     ...(onDefinition?[{label:'家园设定',tone:'sky',note:'我们的共同空间',Icon:BookOpen,run:()=>{onPanel(null);onDefinition();}}]:[]),
-     {label:'家园设置',tone:'peach',note:'配色与画面',Icon:SlidersHorizontal,run:()=>{onPanel(null);editor.openPanel('settings');}},
+     ...(onDefinition?[{label:tx('家园设定'),tone:'sky',note:'我们的共同空间',Icon:BookOpen,run:()=>{onPanel(null);onDefinition();}}]:[]),
+     {label:tx('家园设置'),tone:'peach',note:'配色与画面',Icon:SlidersHorizontal,run:()=>{onPanel(null);editor.openPanel('settings');}},
     ].map(({label,tone,note,Icon,run})=><button key={label} type="button" className="island-menu-card" data-tone={tone} onClick={run} aria-label={label+' '+note}><Icon size={26}/><strong>{label}</strong><small>{note}</small></button>)}
     <div className="home-autonomy island-autonomy"><Switch aria-label={t('auto_baab97d6')} checked={home?.autonomy!==false} onChange={checked=>{editor.setAutonomy(checked);refresh(n=>n+1);}}/><div>{t('auto_baab97d6')}<small>{t('auto_2726fc1e')}</small></div></div>
 

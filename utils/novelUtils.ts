@@ -3,6 +3,7 @@ import { CharacterProfile, NovelBook, NovelSegment, UserProfile } from '../types
 import { ContextBuilder } from './context';
 import { safeResponseJson } from './safeApi';
 import { injectMemoryPalace } from './memoryPalace/pipeline';
+import { tx } from '../context/LanguageContext';
 
 // --- Visual Themes ---
 export const NOVEL_THEMES = [
@@ -21,7 +22,7 @@ export interface GenerationOptions {
 
 // --- INTELLIGENT TAGGING SYSTEM ---
 export const extractWritingTags = (char: CharacterProfile): string[] => {
-    if (!char) return ['风格未定'];
+    if (!char) return [tx('风格未定')];
 
     const tags = new Set<string>();
     // Only the dedicated writing profile describes the author. User impressions,
@@ -42,7 +43,7 @@ export const extractWritingTags = (char: CharacterProfile): string[] => {
     // 未命中标签也不凭空猜测角色风格。
     let result = Array.from(tags);
     if (result.length === 0) {
-        result = [char.writerPersona?.trim() ? '自定义风格' : '待分析'];
+        result = [char.writerPersona?.trim() ? tx('自定义风格') : tx('待分析')];
     }
     
     // 稳定排序：基于角色名 + 标签名生成固定顺序，避免每次渲染都变化
@@ -78,20 +79,12 @@ const writerIdentityBoundary = (char: CharacterProfile, user: UserProfile): stri
 
 // --- Helper: Writer Persona Analysis (Simple) ---
 export const analyzeWriterPersonaSimple = (char: CharacterProfile): string => {
-    if (!char) return '未知风格';
-    return `### ${char.name} 的创作人格档案 (Simple)
-**核心性格**: 尚未进行写作风格分析，以角色核心设定中明确属于本人的特质为准。
-**笔触**: 随角色本人设定和当前创作内容决定，不预设固定风格。
-**审美**: 未分析，不使用用户的喜好代替。
-**禁忌**: 仅遵循明确属于角色本人的创作偏好，不把用户印象或其他人物设定当成作者特征。`;
+    if (!char) return tx('未知风格');
+    return tx('### {name} 的创作人格档案 (Simple)\n**核心性格**: 尚未进行写作风格分析，以角色核心设定中明确属于本人的特质为准。\n**笔触**: 随角色本人设定和当前创作内容决定，不预设固定风格。\n**审美**: 未分析，不使用用户的喜好代替。\n**禁忌**: 仅遵循明确属于角色本人的创作偏好，不把用户印象或其他人物设定当成作者特征。', { name: char.name });
 };
 
 // --- Helper: Extract Writing Taboos ---
-export const extractWritingTaboos = (char: CharacterProfile): string => `
-## ${char.name} 的写作偏好与禁忌
-以角色核心设定及创作档案中明确属于作者本人的偏好为准；没有依据时不额外强加禁忌。
-用户的喜好、雷区和习惯仅用于共创互动，不自动变成作者本人的价值观或写作限制。
-`;
+export const extractWritingTaboos = (char: CharacterProfile): string => tx('\n## {name} 的写作偏好与禁忌\n以角色核心设定及创作档案中明确属于作者本人的偏好为准；没有依据时不额外强加禁忌。\n用户的喜好、雷区和习惯仅用于共创互动，不自动变成作者本人的价值观或写作限制。\n', { name: char.name });
 
 // --- Helper: Writer Persona Analysis (Deep) ---
 export const generateWriterPersonaDeep = async (
@@ -110,88 +103,7 @@ export const generateWriterPersonaDeep = async (
         }
     }
     
-    const analysisPrompt = `本次任务是人物写作风格分析，不是继续角色扮演。请作为写作教练，根据提供的分区资料分析「${char.name}」本人写小说时的风格。
-
-### 分析任务
-
-请从以下**8个维度**分析这个角色的写作风格：
-
-#### 1. 写作能力 (Skill Level)
-他/她实际上擅长写作吗？还是只是想写？
-- 新手：经常用错词，逻辑混乱，但有热情
-- 业余：能写通顺，但技巧生硬
-- 熟练：有自己的风格，技巧自然
-- 大师：行云流水，深谙叙事之道
-
-#### 2. 语言风格 (Language)
-他/她说话/写作时用什么语言？
-- 大白话：口语化，"就是那种感觉你懂吧"
-- 书面语：规范、优雅
-- 诗意：比喻、意象丰富
-- 学术：专业术语，逻辑严密
-
-#### 3. 表现手法 (Technique)
-他/她倾向写实还是写意？
-- 写实：精确描写，像纪录片
-- 印象派：捕捉感觉，模糊但有氛围
-- 象征派：用隐喻，一切都有深意
-
-#### 4. 叙事重心 (Focus)
-他/她写作时最关注什么？
-- 动作：打斗、追逐、机械操作
-- 情感：内心戏、人际关系
-- 对话：角色互动、语言交锋
-- 氛围：环境、意境、美学
-
-#### 5. 偏好与禁忌 (Preference)
-他/她喜欢写什么？讨厌写什么？
-- 喜欢的题材/场景
-- 避之不及的俗套
-
-#### 6. 角色理解 (Character View)
-他/她怎么看待自己笔下的【小说主角】（Fictional Protagonist）？
-(注意：是指小说里的人物，不是指正在和他对话的用户)
-- 是英雄？受害者？工具人？
-- 会不会对主角的行为有自己的意见？
-
-#### 7. 剧情态度 (Plot Opinion)
-他/她对当前剧情有什么看法？
-- 认为合理吗？
-- 会不会想改变走向？
-- 有没有更想写的支线？
-
-#### 8. 互动倾向 (Collaboration Style)
-他/她会怎么和共创搭档（用户）互动？
-- 会吐槽搭档写得不对吗？
-- 会用专业术语"互殴"吗？
-- 还是默默接受搭档的设定？
-- 态度是冷漠、热情、傲娇还是温柔？(参考性格特质)
-
----
-
-**输出格式**（严格遵守, 不要用markdown标记）：
-
-写作能力: (新手/业余/熟练/大师) - 一句话说明理由
-
-语言风格: (大白话/书面语/诗意/学术) - 举例说明
-
-表现手法: (写实/印象派/象征派) - 具体描述
-
-叙事重心: (动作/情感/对话/氛围) - 为什么
-
-偏好题材: (列举3个) | 禁忌俗套: (列举3个)
-
-主角看法: (他/她怎么看待小说主角？一句话)
-
-剧情态度: (对当前剧情的看法，30字)
-
-互动模式: (与用户的互动风格？)
-
-专业术语: (如果这个角色有特定领域的专业知识，列举3-5个术语；没有则写"无")
-
----
-
-**字数要求**：总共400-600字。`;
+    const analysisPrompt = tx('本次任务是人物写作风格分析，不是继续角色扮演。请作为写作教练，根据提供的分区资料分析「{name}」本人写小说时的风格。\n\n### 分析任务\n\n请从以下**8个维度**分析这个角色的写作风格：\n\n#### 1. 写作能力 (Skill Level)\n他/她实际上擅长写作吗？还是只是想写？\n- 新手：经常用错词，逻辑混乱，但有热情\n- 业余：能写通顺，但技巧生硬\n- 熟练：有自己的风格，技巧自然\n- 大师：行云流水，深谙叙事之道\n\n#### 2. 语言风格 (Language)\n他/她说话/写作时用什么语言？\n- 大白话：口语化，"就是那种感觉你懂吧"\n- 书面语：规范、优雅\n- 诗意：比喻、意象丰富\n- 学术：专业术语，逻辑严密\n\n#### 3. 表现手法 (Technique)\n他/她倾向写实还是写意？\n- 写实：精确描写，像纪录片\n- 印象派：捕捉感觉，模糊但有氛围\n- 象征派：用隐喻，一切都有深意\n\n#### 4. 叙事重心 (Focus)\n他/她写作时最关注什么？\n- 动作：打斗、追逐、机械操作\n- 情感：内心戏、人际关系\n- 对话：角色互动、语言交锋\n- 氛围：环境、意境、美学\n\n#### 5. 偏好与禁忌 (Preference)\n他/她喜欢写什么？讨厌写什么？\n- 喜欢的题材/场景\n- 避之不及的俗套\n\n#### 6. 角色理解 (Character View)\n他/她怎么看待自己笔下的【小说主角】（Fictional Protagonist）？\n(注意：是指小说里的人物，不是指正在和他对话的用户)\n- 是英雄？受害者？工具人？\n- 会不会对主角的行为有自己的意见？\n\n#### 7. 剧情态度 (Plot Opinion)\n他/她对当前剧情有什么看法？\n- 认为合理吗？\n- 会不会想改变走向？\n- 有没有更想写的支线？\n\n#### 8. 互动倾向 (Collaboration Style)\n他/她会怎么和共创搭档（用户）互动？\n- 会吐槽搭档写得不对吗？\n- 会用专业术语"互殴"吗？\n- 还是默默接受搭档的设定？\n- 态度是冷漠、热情、傲娇还是温柔？(参考性格特质)\n\n---\n\n**输出格式**（严格遵守, 不要用markdown标记）：\n\n写作能力: (新手/业余/熟练/大师) - 一句话说明理由\n\n语言风格: (大白话/书面语/诗意/学术) - 举例说明\n\n表现手法: (写实/印象派/象征派) - 具体描述\n\n叙事重心: (动作/情感/对话/氛围) - 为什么\n\n偏好题材: (列举3个) | 禁忌俗套: (列举3个)\n\n主角看法: (他/她怎么看待小说主角？一句话)\n\n剧情态度: (对当前剧情的看法，30字)\n\n互动模式: (与用户的互动风格？)\n\n专业术语: (如果这个角色有特定领域的专业知识，列举3-5个术语；没有则写"无")\n\n---\n\n**字数要求**：总共400-600字。', { name: char.name });
 
     // 召回结果只挂在本次请求的副本上：角色对象上不存召回，也不能读别处留下的旧值。
     const recallChar = { ...char, memoryPalaceInjection: '', roomPlatesInjection: '' };
@@ -217,10 +129,10 @@ export const generateWriterPersonaDeep = async (
             }),
             __sullyMeta: {
                 appId: 'novel',
-                appName: '一起写小说',
+                appName: tx('一起写小说'),
                 charId: char.id,
                 charName: char.name,
-                purpose: '生成写手文风设定',
+                purpose: tx('生成写手文风设定'),
             },
         } as RequestInit);
         
@@ -254,12 +166,7 @@ ${rawPersona}
     }
 };
 
-export const getFewShotExamples = (_char: CharacterProfile) => `
-**通用表达参考（不代表作者性格）**：
-避免没有剧情依据的机械量化，例如「他的眼泪流了8滴，呼吸频率降低了15%」。
-可以用具体动作承载情绪，例如「他在门口停下，握住门把，又松开」。
-这只是表达方法示例；实际语气、节奏和详略仍按作者本人的设定与创作档案决定。
-`;
+export const getFewShotExamples = (_char: CharacterProfile) => tx('\n**通用表达参考（不代表作者性格）**：\n避免没有剧情依据的机械量化，例如「他的眼泪流了8滴，呼吸频率降低了15%」。\n可以用具体动作承载情绪，例如「他在门口停下，握住门把，又松开」。\n这只是表达方法示例；实际语气、节奏和详略仍按作者本人的设定与创作档案决定。\n');
 
 // --- Prompt Builder ---
 export const buildPrompt = (
@@ -278,12 +185,7 @@ export const buildPrompt = (
     const extractedTaboos = extractWritingTaboos(char); 
     const protagonistContext = activeBook?.protagonists.map(p => `- ${p.name} (${p.role}): ${p.description}`).join('\n') || '无';
     
-    const bookInfo = `
-小说：《${activeBook?.title}》
-世界观：${activeBook?.worldSetting}
-主要角色：
-${protagonistContext}
-`;
+    const bookInfo = tx('\n小说：《{title}》\n世界观：{worldSetting}\n主要角色：\n{protagonistContext}\n', { title: activeBook?.title, worldSetting: activeBook?.worldSetting, protagonistContext });
     
     const systemPrompt = `
 
@@ -353,9 +255,7 @@ ${userText || '[用户未输入，请根据上文自然续写]'}
 ---
 `;
 
-    let tasks = `### [创作任务]
-请按以下结构输出JSON。
-`;
+    let tasks = tx('### [创作任务]\n请按以下结构输出JSON。\n');
 
     let jsonStructure = [];
 

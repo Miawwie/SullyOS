@@ -3,6 +3,7 @@ import {extraStamp,extraCard} from './islandScenes';
 import {portraitPrint} from './portraitPrint';
 import {at,dust,fade,flecks,inks,line,oval,path,rect,repeat,round,star} from './postcardInk';
 import {islandPanorama,landscapeSlots} from './islandPanoramas';
+import { tx } from '../../context/LanguageContext';
 export {landscapeSlots};
 export const POSTCARDS = [
   {
@@ -10,16 +11,16 @@ export const POSTCARDS = [
     archiveNo: 'NO.01 · EAST COAST',
     title: 'Async 晚霞电车站',
     subtitle: '东岸 · 本地回环温泉乡',
-    codeTag: 'await · 下一班',
+    codeTag: tx('await · 下一班'),
     date: '2026.12.11',
     coord: '35.30°N · 139.5°E',
     stampCode: '200ms',
     stampInk: '#C46858',
     tapeColor: '#FAD8C5',
     tapePattern: 'dots',
-    souvenir: 'await 站硬纸车票',
-    note: '晚班电车晚点了三分钟，海风把发梢吹得软软的。趁橘子色还没褪，给你留了这张海面。',
-    note02: '站牌写着 await，海面反光很安静。等下一班的时候，顺手替你收好了一张硬纸车票。',
+    souvenir: tx('await 站硬纸车票'),
+    note: tx('晚班电车晚点了三分钟，海风把发梢吹得软软的。趁橘子色还没褪，给你留了这张海面。'),
+    note02: tx('站牌写着 await，海面反光很安静。等下一班的时候，顺手替你收好了一张硬纸车票。'),
     poseSingle: { pose: 'wave', t: 0.42 },
     poseDual: [
       { body: '01', pose: 'wave',    t: 0.42, x: 274, y: 224, w: 122, h: 150, shadowX: 335, shadowY: 374 },
@@ -32,16 +33,16 @@ export const POSTCARDS = [
     archiveNo: 'NO.02 · LOCALHOST',
     title: '127.0.0.1 汤屋',
     subtitle: '东岸 · 本地回环温泉乡',
-    codeTag: '200 OK · 暖泉',
+    codeTag: tx('200 OK · 暖泉'),
     date: '2026.12.11',
     coord: '127.0°E · 0.1°N',
     stampCode: '200 OK',
     stampInk: '#4F847B',
     tapeColor: '#CBEAE1',
     tapePattern: 'stripe',
-    souvenir: '印着 200 OK 的桧木浴牌',
-    note: '本地回环的泉水暖呼呼的！头上顶的小毛巾差点掉进池子里，还好稳稳接住啦。',
-    note02: '早上的山雾很轻，水汽里隐约漂着小括号一样的白烟。泡完浑身轻松，下次一起。',
+    souvenir: tx('印着 200 OK 的桧木浴牌'),
+    note: tx('本地回环的泉水暖呼呼的！头上顶的小毛巾差点掉进池子里，还好稳稳接住啦。'),
+    note02: tx('早上的山雾很轻，水汽里隐约漂着小括号一样的白烟。泡完浑身轻松，下次一起。'),
     poseSingle: { pose: 'hideChat', t: 0.45 },
     poseDual: [
       { body: '01', pose: 'hideChat', t: 0.45, x: 164, y: 236, w: 142, h: 174, towel: { x: 235, y: 237 } },
@@ -54,16 +55,16 @@ export const POSTCARDS = [
     archiveNo: 'NO.03 · COLD-BOOT',
     title: 'Sleep Mode 极光营',
     subtitle: '北境 · 冷启动云海极光',
-    codeTag: 'Zzz · 休眠雪原',
+    codeTag: tx('Zzz · 休眠雪原'),
     date: '2026.12.11',
     coord: '64.1°N · Zzz Camp',
     stampCode: 'SLEEP',
     stampInk: '#4A6E94',
     tapeColor: '#D6E4F7',
     tapePattern: 'check',
-    souvenir: '装满极光碎屑的玻璃瓶',
-    note: '系统休眠以后的雪原原来这么亮！极光像会呼吸的薄荷丝带，帐篷里的热可可还没凉。',
-    note02: '雪夜有点冷，但篝火和帐篷都暖着。把最亮的那一缕极光折好寄给你。',
+    souvenir: tx('装满极光碎屑的玻璃瓶'),
+    note: tx('系统休眠以后的雪原原来这么亮！极光像会呼吸的薄荷丝带，帐篷里的热可可还没凉。'),
+    note02: tx('雪夜有点冷，但篝火和帐篷都暖着。把最亮的那一缕极光折好寄给你。'),
     defaultDual: true,
     poseSingle: { pose: 'stretch', t: 0.52 },
     poseDual: [
@@ -77,16 +78,16 @@ export const POSTCARDS = [
     archiveNo: 'NO.04 · UTF-8 HARBOR',
     title: 'UTF-8 提灯街',
     subtitle: '南港 · 字符灯火夜市',
-    codeTag: 'U+2605 · 提灯坂',
+    codeTag: tx('U+2605 · 提灯坂'),
     date: '2026.12.11',
     coord: 'U+2605 · Harbor',
     stampCode: 'UTF-8',
     stampInk: '#B8544E',
     tapeColor: '#FAD7DF',
     tapePattern: 'stripe',
-    souvenir: '手绘朱漆迷你纸灯笼',
-    note: '顺着满街暖橙灯笼一直往下走就是海港！街口烤的团子超级香，先替你尝了一串～',
-    note02: '天刚擦黑，整条石阶的灯笼同时亮起来了。没有乱码，每一盏灯都写着温柔的字。',
+    souvenir: tx('手绘朱漆迷你纸灯笼'),
+    note: tx('顺着满街暖橙灯笼一直往下走就是海港！街口烤的团子超级香，先替你尝了一串～'),
+    note02: tx('天刚擦黑，整条石阶的灯笼同时亮起来了。没有乱码，每一盏灯都写着温柔的字。'),
     poseSingle: { pose: 'snack', t: 0.45 },
     poseDual: [
       { body: '01', pose: 'snack', t: 0.45, x: 178, y: 230, w: 120, h: 148, shadowX: 238, shadowY: 377 },
@@ -117,15 +118,7 @@ export function renderArchiveStampSVG(card, uid) {
       <text x="56" y="81" text-anchor="middle" font-size="8.2" font-weight="800" fill="${c}" font-family="ui-monospace,Consolas,monospace" letter-spacing="0.8">AWAIT · 200ms</text>
     `,
     // 传统双环圆印章（温泉水波）
-    localhost_onsen: `
-      <circle cx="56" cy="56" r="44" fill="none" stroke="${c}" stroke-width="2.4"/>
-      <circle cx="56" cy="56" r="38" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="2 2"/>
-      <path d="M28 60 Q28 74 56 74 Q84 74 84 60 Z" fill="${c}" opacity="0.22"/>
-      <path d="M32 61 Q44 56 56 61 T80 61" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M43 52 Q39 42 45 34 M56 51 Q52 40 58 31 M69 52 Q65 42 71 34" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round"/>
-      <text x="56" y="25" text-anchor="middle" font-size="7.2" font-weight="800" fill="${c}" font-family="ui-monospace,monospace" letter-spacing="0.8">127.0.0.1</text>
-      <text x="56" y="86" text-anchor="middle" font-size="7.8" font-weight="800" fill="${c}" font-family="ui-monospace,monospace" letter-spacing="1">200 OK · 暖泉</text>
-    `,
+    localhost_onsen: tx('\n      <circle cx="56" cy="56" r="44" fill="none" stroke="{c}" stroke-width="2.4"/>\n      <circle cx="56" cy="56" r="38" fill="none" stroke="{c}" stroke-width="1" stroke-dasharray="2 2"/>\n      <path d="M28 60 Q28 74 56 74 Q84 74 84 60 Z" fill="{c}" opacity="0.22"/>\n      <path d="M32 61 Q44 56 56 61 T80 61" fill="none" stroke="{c}" stroke-width="1.8" stroke-linecap="round"/>\n      <path d="M43 52 Q39 42 45 34 M56 51 Q52 40 58 31 M69 52 Q65 42 71 34" fill="none" stroke="{c}" stroke-width="2.1" stroke-linecap="round"/>\n      <text x="56" y="25" text-anchor="middle" font-size="7.2" font-weight="800" fill="{c}" font-family="ui-monospace,monospace" letter-spacing="0.8">127.0.0.1</text>\n      <text x="56" y="86" text-anchor="middle" font-size="7.8" font-weight="800" fill="{c}" font-family="ui-monospace,monospace" letter-spacing="1">200 OK · 暖泉</text>\n    ', { c }),
     // 菱形/六角雪峰极光章
     sleep_aurora: `
       <polygon points="56,10 98,34 98,78 56,102 14,78 14,34" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>
@@ -137,15 +130,7 @@ export function renderArchiveStampSVG(card, uid) {
       <text x="56" y="84" text-anchor="middle" font-size="7.8" font-weight="800" fill="${c}" font-family="ui-monospace,monospace" letter-spacing="1.2">SLEEP · ZZZ</text>
     `,
     // 竖版复古邮戳票框章（灯笼）
-    utf8_alley: `
-      <rect x="18" y="12" width="76" height="88" rx="9" fill="none" stroke="${c}" stroke-width="2.4"/>
-      <rect x="23" y="17" width="66" height="78" rx="6" fill="none" stroke="${c}" stroke-width="0.9" stroke-dasharray="3 2"/>
-      <ellipse cx="56" cy="49" rx="17" ry="20" fill="${c}" opacity="0.88"/>
-      <path d="M40 43 Q56 48 72 43 M40 55 Q56 60 72 55" fill="none" stroke="#FCF9F2" stroke-width="1.3"/>
-      <rect x="49" y="27" width="14" height="3.5" rx="1" fill="${c}"/>
-      <line x1="56" y1="69" x2="56" y2="77" stroke="${c}" stroke-width="2" stroke-linecap="round"/>
-      <text x="56" y="89" text-anchor="middle" font-size="8.2" font-weight="800" fill="${c}" font-family="ui-monospace,monospace" letter-spacing="1">UTF-8 · 提灯</text>
-    `,
+    utf8_alley: tx('\n      <rect x="18" y="12" width="76" height="88" rx="9" fill="none" stroke="{c}" stroke-width="2.4"/>\n      <rect x="23" y="17" width="66" height="78" rx="6" fill="none" stroke="{c}" stroke-width="0.9" stroke-dasharray="3 2"/>\n      <ellipse cx="56" cy="49" rx="17" ry="20" fill="{c}" opacity="0.88"/>\n      <path d="M40 43 Q56 48 72 43 M40 55 Q56 60 72 55" fill="none" stroke="#FCF9F2" stroke-width="1.3"/>\n      <rect x="49" y="27" width="14" height="3.5" rx="1" fill="{c}"/>\n      <line x1="56" y1="69" x2="56" y2="77" stroke="{c}" stroke-width="2" stroke-linecap="round"/>\n      <text x="56" y="89" text-anchor="middle" font-size="8.2" font-weight="800" fill="{c}" font-family="ui-monospace,monospace" letter-spacing="1">UTF-8 · 提灯</text>\n    ', { c }),
   }[card.id] || extraStamp(card);
 
   return `

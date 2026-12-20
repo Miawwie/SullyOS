@@ -9,6 +9,7 @@ import { FishArt } from './FishArt';
 import { SARArtifactPreview } from './SARArtifactArt';
 import './sar-exclusive-keepsakes.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export function SARExclusiveKeepsakes({ market, backRef, onDetailChange }: { market: FishingMarketState; onDetailChange: (title:string|null)=>void; backRef: React.MutableRefObject<(() => boolean) | null> }) {
   const { t } = useLanguage();
@@ -38,10 +39,10 @@ export function SARExclusiveKeepsakes({ market, backRef, onDetailChange }: { mar
             </article> : <>
                 <div className="sar-exclusive-intro"><BookmarkSimple size={29} weight="light"/><div><h3>{t('auto_64e96bd7')}</h3><p>{t('auto_079b91dc')}</p></div></div>
                 <nav className="sar-exclusive-filters" aria-label={t('auto_1d43ca10')}>{(['all', 'caian', 'aiven'] as const).map(value => <button type="button" key={value} aria-pressed={filter === value} onClick={() => { setFilter(value); setPage(0); }}>{value === 'all' ? t('auto_778fc8f9') : SAR_NPC_NAMES[value]}</button>)}</nav>
-                <div className="sar-exclusive-count">已收好 {matches.length} 份纪念</div>
+                <div className="sar-exclusive-count">{tx('已收好 {length} 份纪念', { length: matches.length })}</div>
                 <div className="sar-exclusive-items">{matches.slice(currentPage * 12, (currentPage + 1) * 12).map(item => <button type="button" className="sar-exclusive-item" key={item.id} onClick={() => setSelectedId(item.id)}>
                     <span className="sar-exclusive-art">{item.speciesId ? <FishArt speciesId={item.speciesId} size={72}/> : <SARArtifactPreview kind={item.artifactKind || 'memory-card'}/>}</span>
-                    <span><small>{SAR_NPC_NAMES[item.npc]} · 专属赠礼</small><strong>{item.title}</strong><span>{item.source}</span></span>
+                    <span><small>{tx('{p} · 专属赠礼', { p: SAR_NPC_NAMES[item.npc] })}</small><strong>{item.title}</strong><span>{item.source}</span></span>
                 </button>)}</div>
                 {!matches.length && <div className="sar-hub-empty"><BookmarkSimple size={40} weight="light"/><h3>{t('auto_76ae776a')}</h3><p>{t('auto_db46478b')}</p></div>}
                 <SARPageNav page={currentPage} pages={pages} onChange={setPage} label={t('auto_e69b5189')}/>

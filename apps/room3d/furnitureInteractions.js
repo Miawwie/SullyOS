@@ -5,6 +5,7 @@ import {roomPlants} from './watering.js';
 import {roomPlush} from './plush.js';
 import {kitchenActions} from './kitchenActivities.js';
 import {mirrorActivities,isMirrorAction} from './mirror.js';
+import { tx } from '../../context/LanguageContext';
 
 // Describe real, existing actions. No name-based guesses and no saved UI state.
 export function furnitureInteractions(room,catalog,itemId,{activities=[],seat=null,held=null,active=null,fridgeOpen=false,clearance,body2=false,transitioning=false}={}){
@@ -22,7 +23,7 @@ export function furnitureInteractions(room,catalog,itemId,{activities=[],seat=nu
  const allActivities=[...activities,...[...mirrorActivities(room,catalog,clearance),...bathroomActivities(room,catalog)].filter(v=>!activities.some(a=>a.itemId===v.itemId&&a.kind===v.kind))];
  const matched=allActivities.filter(v=>v.itemId===itemId||!isMirrorAction(v.kind)&&(v.seat?.itemId===itemId||v.dependencies?.includes(itemId)));
  for(const v of matched){
-  const chair=room.items.find(i=>i.id===v.seat?.itemId),side={left:'左边',right:'右边',front:'前边',back:'后边'}[chair?.dockSlot];
+  const chair=room.items.find(i=>i.id===v.seat?.itemId),side={left:tx('左边'),right:tx('右边'),front:tx('前边'),back:tx('后边')}[chair?.dockSlot];
   const label=v.kind==='eat'?(side?side+'吃饭':'吃饭 · '+(activities.filter(a=>a.kind==='eat'&&a.itemId===v.itemId).indexOf(v)+1)+'号位'):v.label;
   add(isBathAction(v.kind)?'chibi-bath':isMirrorAction(v.kind)?'chibi-mirror':'chibi-game',label,{id:v.itemId,kind:v.kind,station:v.stationId||''},v.reason||'');
  }

@@ -1,4 +1,5 @@
-const labels = {eyes:'眼睛', brows:'眉毛', nose:'鼻子', mouth:'嘴巴', effects:'脸部特效'} as const;
+import { tx } from '../../context/LanguageContext';
+const labels = {eyes:tx('眼睛'), brows:tx('眉毛'), nose:tx('鼻子'), mouth:tx('嘴巴'), effects:tx('脸部特效')} as const;
 export type FaceFeature = keyof typeof labels;
 const keys = Object.keys(labels) as FaceFeature[];
 

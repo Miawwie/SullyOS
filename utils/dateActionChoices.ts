@@ -1,26 +1,18 @@
 import type { Message } from '../types';
+import { tx } from '../context/LanguageContext';
 
 export const DATE_ACTION_KINDS = [
-    { id: 'daily', label: '日常推进' },
-    { id: 'plot', label: '申请变数' },
-    { id: 'joke', label: '插科打诨' },
-    { id: 'oppose', label: '排斥反对' },
+    { id: 'daily', label: tx('日常推进') },
+    { id: 'plot', label: tx('申请变数') },
+    { id: 'joke', label: tx('插科打诨') },
+    { id: 'oppose', label: tx('排斥反对') },
 ] as const;
 export type DateActionKind = typeof DATE_ACTION_KINDS[number]['id'];
 export interface DateActionChoice { kind: DateActionKind; text: string }
 
 export function buildDateActionChoicesPrompt(enabled?: boolean): string {
     if (enabled !== true) return '';
-    return `\n### 可选行动建议（独立于角色正文）
-写完本轮角色正文后，在回复最末尾追加以下独立块，每类恰好一条、各占一行。结合刚写出的场景，给用户可选择、修改和补充的具体回应草稿，每条约 10～60 字。
-⟦ACTIONS⟧
-daily｜平实地接话或做一件生活小事，不硬推剧情。
-plot｜（请求一个贴合当前场景的小变数，为接下来的互动带来新变化。）
-joke｜贴合人物关系的打趣、接梗或轻松岔话。
-oppose｜针对当前情境表达不同意见、拒绝、质疑或保持距离，不强行辱骂。
-⟦/ACTIONS⟧
-以上四行描述的是方向，实际输出须替换成当前场景下可直接编辑的草稿，不能照抄方向说明。plot 必须用整句中文括号写成用户对叙事的申请，不把变数写成已经发生的事实。
-建议是用户尚未选择的可能回应，不是角色台词、用户已做的行动或双方共同经历。不要在角色正文中响应这些建议。普通建议只写用户一方可说的话或可做的事，不代写角色接下来会怎样；排斥反对也不能反过来写成默许。不要给建议加情绪、语音或译文标签。正文仍遵守原有立绘与语音格式。\n`;
+    return tx('\n### 可选行动建议（独立于角色正文）\n写完本轮角色正文后，在回复最末尾追加以下独立块，每类恰好一条、各占一行。结合刚写出的场景，给用户可选择、修改和补充的具体回应草稿，每条约 10～60 字。\n⟦ACTIONS⟧\ndaily｜平实地接话或做一件生活小事，不硬推剧情。\nplot｜（请求一个贴合当前场景的小变数，为接下来的互动带来新变化。）\njoke｜贴合人物关系的打趣、接梗或轻松岔话。\noppose｜针对当前情境表达不同意见、拒绝、质疑或保持距离，不强行辱骂。\n⟦/ACTIONS⟧\n以上四行描述的是方向，实际输出须替换成当前场景下可直接编辑的草稿，不能照抄方向说明。plot 必须用整句中文括号写成用户对叙事的申请，不把变数写成已经发生的事实。\n建议是用户尚未选择的可能回应，不是角色台词、用户已做的行动或双方共同经历。不要在角色正文中响应这些建议。普通建议只写用户一方可说的话或可做的事，不代写角色接下来会怎样；排斥反对也不能反过来写成默许。不要给建议加情绪、语音或译文标签。正文仍遵守原有立绘与语音格式。\n');
 }
 
 /** Only explicit blocks are consumed; ordinary prose is never guessed to be a choice. */

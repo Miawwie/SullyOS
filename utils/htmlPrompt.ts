@@ -1,3 +1,4 @@
+import { aiLanguageDirective } from '../context/LanguageContext';
 // HTML 模块模式 — 内置提示词 + [html]...[/html] 解析工具
 //
 // 设计目标：
@@ -5,7 +6,7 @@
 // 2) 客户端把这些块从普通文本气泡里剥离，单独渲染为 html_card 消息（沙盒 iframe）；
 // 3) 上下文 / 归档 总结里只看到剥离 HTML 后的纯文字摘要，不浪费 token。
 
-const BUILTIN_HTML_PROMPT = `
+const BUILTIN_HTML_PROMPT = (`
 
 # 核心能力：HTML 模块生成
 
@@ -79,7 +80,7 @@ const BUILTIN_HTML_PROMPT = `
 [html]<div style="width:260px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#ffe4ec,#fff0f5);font-family:system-ui;color:#5a3a4a;"><div style="font-size:11px;letter-spacing:2px;opacity:0.6;">INVITATION</div><div style="font-size:20px;font-weight:700;margin-top:4px;">想和你一起去看电影</div><div style="font-size:13px;margin-top:8px;line-height:1.6;">本周六晚 19:30<br/>万象城 IMAX 3 号厅</div><div style="margin-top:12px;font-size:12px;opacity:0.7;">— 期待你的回复</div></div>[/html]
 
 那要不？😳
-`;
+` + aiLanguageDirective());
 
 export function buildHtmlPrompt(custom?: string): string {
   const c = (custom || '').trim();

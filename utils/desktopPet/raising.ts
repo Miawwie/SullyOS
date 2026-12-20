@@ -4,16 +4,17 @@ import type {Experience} from './localReactions';
 import {travelStories} from './travelStories';
 import {LANDMARKS} from './islands';
 import {record,snacks,type Pet,type PetState} from './state';
+import { tx } from '../../context/LanguageContext';
 
 export const courses=['料理与手作课','馆藏与见闻课','表达与待客课'] as const;
 export const skillNames=['手艺','见闻','亲和'] as const;
 export const jobs=[
-    {name:'便利店打工',skill:2,level:1,pay:18,min:15,question:'客人还在挑点心。',options:['介绍今日推荐','安静包好礼盒']},
-    {name:'街角巡逻',skill:1,level:1,pay:5,min:5,question:'街角的小猫绕着路牌转。',options:['替它指路','陪它走一段']},
-    {name:'旧书店理架',skill:1,level:1,pay:14,min:10,question:'书页里掉出一张旧书签。',options:['夹回原页','做一张索引']},
-    {name:'手作甜品铺',skill:0,level:2,pay:28,min:18,question:'最后一盘饼干刚出炉。',options:['撒上糖霜','装进纸袋']},
-    {name:'猫咖值班',skill:2,level:2,pay:30,min:20,question:'窗边的小猫醒了。',options:['端来温奶','陪玩毛线']},
-    {name:'深夜小电台',skill:1,level:3,pay:38,min:24,question:'收到最后一封点歌信。',options:['念出寄语','放首安可曲']},
+    {name:'便利店打工',skill:2,level:1,pay:18,min:15,question:tx('客人还在挑点心。'),options:[tx('介绍今日推荐'),tx('安静包好礼盒')]},
+    {name:'街角巡逻',skill:1,level:1,pay:5,min:5,question:tx('街角的小猫绕着路牌转。'),options:[tx('替它指路'),tx('陪它走一段')]},
+    {name:'旧书店理架',skill:1,level:1,pay:14,min:10,question:tx('书页里掉出一张旧书签。'),options:[tx('夹回原页'),tx('做一张索引')]},
+    {name:'手作甜品铺',skill:0,level:2,pay:28,min:18,question:tx('最后一盘饼干刚出炉。'),options:[tx('撒上糖霜'),tx('装进纸袋')]},
+    {name:'猫咖值班',skill:2,level:2,pay:30,min:20,question:tx('窗边的小猫醒了。'),options:[tx('端来温奶'),tx('陪玩毛线')]},
+    {name:'深夜小电台',skill:1,level:3,pay:38,min:24,question:tx('收到最后一封点歌信。'),options:[tx('念出寄语'),tx('放首安可曲')]},
 ] as const;
 export const gearNames=['折纸地图','复古胶片机','迷你折叠帐篷','便携茶杯','手提纸灯笼','双人野餐布'] as const;
 export const gearCosts=[8,24,18,12,16,22];
@@ -60,7 +61,7 @@ export const skills=(p:Pet)=>[0,1,2].map(i=>Math.min(5,1+Math.floor((p.xp?.[i]||
 export const bagOf=(p:Pet):Bag=>p.bag||{food:7};
 export function titles(p:Pet){
     const list=['初来乍到'];
-    skills(p).forEach((level,i)=>{if(level>=2)list.push(['点心学徒','群岛向导','人气店员'][i]);});
+    skills(p).forEach((level,i)=>{if(level>=2)list.push([tx('点心学徒'),tx('群岛向导'),tx('人气店员')][i]);});
     if((p.visited?.length||0)>0)list.push('海风来客');
     if((p.visited?.length||0)>=12)list.push('群岛邮差');
     return list;
@@ -156,9 +157,9 @@ export function settleOuting(s:PetState,id:string,now:number){
         const job=jobs[o.index],score=o.score+o.roll*32;
         const result=score>=108?0:score>=70?1:2;
         const pay=Math.round(job.pay*[1.4,1,.7][result]);s.coins+=pay;gain(p,job.skill,result===0?1.5:1);
-        text=label+' · '+['大成功','顺利','摸鱼'][result]+'，工钱 +'+pay+'。';
+        text=label+' · '+[tx('大成功'),tx('顺利'),tx('摸鱼')][result]+'，工钱 +'+pay+'。';
         if(o.event)text+=' '+job.options[o.choice??o.fallback]+'。';
-        if(result===0||result===2){const token=result===0?'金色工牌':'摸鱼小票';(p.keepsakes??={})[token]=(p.keepsakes[token]||0)+1;}
+        if(result===0||result===2){const token=result===0?tx('金色工牌'):tx('摸鱼小票');(p.keepsakes??={})[token]=(p.keepsakes[token]||0)+1;}
     }
     if(o.kind==='travel'){
         const ids=o.mate?[id,o.mate]:[id];

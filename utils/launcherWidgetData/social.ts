@@ -5,6 +5,7 @@
 import type { CharacterProfile, DateState, GroupProfile, PhoneEvidence, UserImpression } from '../../types';
 import type { Anticipation } from '../memoryPalace/types';
 import { getCalendarDayDifference, getLocalDateKey } from '../localDate';
+import { tx } from '../../context/LanguageContext';
 
 /** 印象里组件用得到的几项。没有印象，或印象里一项能显示的都没有时返回 null。 */
 export interface ImpressionView { mbti: string; summary: string; traits: string[]; updatedAt?: number }
@@ -36,7 +37,7 @@ export function relativeDaysText(timestamp: number, todayKey: string): string {
     if (diff === null) return '';
     if (diff <= 0) return '今天';
     if (diff === 1) return '昨天';
-    return `${diff} 天前`;
+    return tx('{diff} 天前', { diff });
 }
 
 export interface UnreadEntry { id: string; name: string; avatar: string; count: number }
@@ -70,7 +71,7 @@ export function resolveWidgetGroup<T extends Pick<GroupProfile, 'id'>>(groups: r
 export const latestPhoneRecords = (records: readonly PhoneEvidence[] | undefined, count: number): PhoneEvidence[] =>
     [...(records || [])].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, count);
 
-const PHONE_TYPE_LABELS: Record<string, string> = { chat: '聊天', order: '购物', social: '朋友圈', delivery: '外卖' };
+const PHONE_TYPE_LABELS: Record<string, string> = { chat: tx('聊天'), order: tx('购物'), social: tx('朋友圈'), delivery: tx('外卖') };
 export const phoneRecordTypeLabel = (type: string): string => PHONE_TYPE_LABELS[type] || '';
 
 /**
@@ -96,11 +97,11 @@ export function dateSpriteFor(
 
 export const PREVIEW_IMPRESSION: ImpressionView = {
     mbti: 'INFP',
-    summary: '嘴上说随便，其实什么都记在心里，是个很会照顾人的家伙。',
-    traits: ['细心', '有点嘴硬', '爱分享'],
+    summary: tx('嘴上说随便，其实什么都记在心里，是个很会照顾人的家伙。'),
+    traits: [tx('细心'), tx('有点嘴硬'), tx('爱分享')],
     updatedAt: Date.now() - 2 * 86_400_000,
 };
-export const PREVIEW_ANTICIPATIONS = ['周末一起去看海', '你答应要带的那家甜品', '下次见面听你讲新的故事'];
+export const PREVIEW_ANTICIPATIONS = [tx('周末一起去看海'), tx('你答应要带的那家甜品'), tx('下次见面听你讲新的故事')];
 /** 示例里第一条消息在 127 天前的中午，相识第 128 天。 */
 export const PREVIEW_CHAT_DAYS = { count: 3456, firstAt: (() => { const at = new Date(); at.setDate(at.getDate() - 127); at.setHours(12, 0, 0, 0); return at.getTime(); })() };
 export const PREVIEW_UNREAD_ENTRIES: UnreadEntry[] = [
@@ -108,14 +109,14 @@ export const PREVIEW_UNREAD_ENTRIES: UnreadEntry[] = [
     { id: 'preview-b', name: '阿澈', avatar: '', count: 1 },
 ];
 export interface WidgetCallInfo { endedAt: number; durationSec: number; mode: 'voice' | 'video'; keepsake: string }
-export const PREVIEW_CALL: WidgetCallInfo = { endedAt: Date.now() - 3 * 3600_000, durationSec: 754, mode: 'voice', keepsake: '说好了明天早点睡。' };
+export const PREVIEW_CALL: WidgetCallInfo = { endedAt: Date.now() - 3 * 3600_000, durationSec: 754, mode: 'voice', keepsake: tx('说好了明天早点睡。') };
 export interface WidgetGroupMessage { sender: string; text: string; timestamp: number }
-export const PREVIEW_GROUP = { name: '周末小分队', message: { sender: '小雨', text: '明天几点集合呀？我带零食！', timestamp: Date.now() - 20 * 60_000 } };
+export const PREVIEW_GROUP = { name: '周末小分队', message: { sender: '小雨', text: tx('明天几点集合呀？我带零食！'), timestamp: Date.now() - 20 * 60_000 } };
 export const PREVIEW_PHONE_RECORDS: PhoneEvidence[] = [
-    { id: 'p1', type: 'chat', title: '和室友的聊天', detail: '「今晚谁去买夜宵？」', timestamp: Date.now() - 30 * 60_000 },
-    { id: 'p2', type: 'order', title: '购物车', detail: '一盒草莓大福', timestamp: Date.now() - 3 * 3600_000 },
-    { id: 'p3', type: 'social', title: '朋友圈', detail: '发了一张晚霞', timestamp: Date.now() - 26 * 3600_000 },
+    { id: 'p1', type: 'chat', title: tx('和室友的聊天'), detail: tx('「今晚谁去买夜宵？」'), timestamp: Date.now() - 30 * 60_000 },
+    { id: 'p2', type: 'order', title: tx('购物车'), detail: tx('一盒草莓大福'), timestamp: Date.now() - 3 * 3600_000 },
+    { id: 'p3', type: 'social', title: tx('朋友圈'), detail: tx('发了一张晚霞'), timestamp: Date.now() - 26 * 3600_000 },
 ];
 export const PREVIEW_PHONE_CONTACTS = 12;
 export const PREVIEW_LAST_DATE_DAYS_AGO = 3;
-export const PREVIEW_USER_CARD = { name: '我', avatar: '', bio: '今天也在认真生活。' };
+export const PREVIEW_USER_CARD = { name: '我', avatar: '', bio: tx('今天也在认真生活。') };

@@ -13,6 +13,7 @@ import './sar-familiarity-dialog.css';
 import './kanata-halloween.css';
 import { trackHalloweenFeature } from '../../utils/octoberAnalytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const HalloweenContext = createContext({ state: freshHalloween(), active: false, error: '' });
 export const useKanataHalloween = () => useContext(HalloweenContext);
@@ -87,7 +88,7 @@ export function HalloweenActions({ actorId, name }: { actorId: string; name: str
         <div><button disabled={busy} onClick={() => void run('change')}>{t('auto_4502be63')}</button>
             {state.costumes[actorId] && <button disabled={busy} onClick={() => void run('remove')}>{t('auto_d09d8310')}</button>}</div>
         {actorId !== 'user' && <button className="kanata-trick-or-treat" disabled={busy} onClick={() => void run('candy')}>{t('auto_3d44f097')}</button>}
-        {reward && <div className="kanata-candy-reward" role="status"><HalloweenCandyArt id={reward}/><span>{name}递给你一颗<strong>{HALLOWEEN_CANDIES.find(c => c.id === reward)?.name}</strong><small>{t('auto_106e4ddc')}</small></span><button onClick={() => setReward(null)} aria-label={t('auto_5f94d7d3')}>{t('auto_7aa3b798')}</button></div>}
+        {reward && <div className="kanata-candy-reward" role="status"><HalloweenCandyArt id={reward}/><span>{tx('{name}递给你一颗', { name })}<strong>{HALLOWEEN_CANDIES.find(c => c.id === reward)?.name}</strong><small>{t('auto_106e4ddc')}</small></span><button onClick={() => setReward(null)} aria-label={t('auto_5f94d7d3')}>{t('auto_7aa3b798')}</button></div>}
         {error && <p role="alert">{error}</p>}
     </section>;
 }
@@ -95,13 +96,13 @@ export function HalloweenActions({ actorId, name }: { actorId: string; name: str
 type Scene = { lines: string[]; choices?: { text: string; next: string }[]; end?: 'reward' | 'withdraw' };
 export function halloweenScenes(npc: HalloweenNpc, name: string): Record<string, Scene> {
     return npc === 'caian' ? {
-        start: { lines: ['万圣夜快乐！！', '发现了吗？大家都穿着可爱的衣服！'], choices: [{ text: '我不喜欢', next: 'dislike' }, { text: '好耶！', next: 'end' }, { text: '不给糖就捣蛋！', next: 'end' }] },
-        dislike: { lines: ['诶？？不过万圣节吗？'], choices: [{ text: '嗯', next: 'withdraw' }, { text: '开玩笑的', next: 'end' }] },
+        start: { lines: ['万圣夜快乐！！', '发现了吗？大家都穿着可爱的衣服！'], choices: [{ text: tx('我不喜欢'), next: 'dislike' }, { text: tx('好耶！'), next: 'end' }, { text: tx('不给糖就捣蛋！'), next: 'end' }] },
+        dislike: { lines: ['诶？？不过万圣节吗？'], choices: [{ text: tx('嗯'), next: 'withdraw' }, { text: tx('开玩笑的'), next: 'end' }] },
         withdraw: { lines: [`那我把活动撤下了哦！既然${name}不喜欢的话，我们应该尊重重要成员的意见！`], end: 'withdraw' },
         end: { lines: ['这是你的糖果，拿好哦！'], end: 'reward' },
     } : {
-        start: { lines: ['……', '……幽灵不会说话'], choices: [{ text: '不给糖就捣蛋！', next: 'end' }, { text: '……', next: 'end' }, { text: '为什么你们的立绘没有万圣节装扮？', next: 'portrait' }] },
-        portrait: { lines: ['……………………', '据说真正的管理员没有档期', '不能再说了'], choices: [{ text: '继续', next: 'end' }] },
+        start: { lines: ['……', '……幽灵不会说话'], choices: [{ text: tx('不给糖就捣蛋！'), next: 'end' }, { text: '……', next: 'end' }, { text: tx('为什么你们的立绘没有万圣节装扮？'), next: 'portrait' }] },
+        portrait: { lines: ['……………………', '据说真正的管理员没有档期', '不能再说了'], choices: [{ text: tx('继续'), next: 'end' }] },
         end: { lines: ['……你或许会喜欢'], end: 'reward' },
     };
 }
@@ -147,7 +148,7 @@ export function HalloweenDialogue({ npc, userName, onClose, replay = false }: { 
         <SARDialogueBackdrop/><button className="kanata-halloween-close" onClick={onClose} disabled={busy} aria-label={t('auto_a5604cf6')}>×</button>
         <div className="srf-body"><div className="srf-stage"><SARDialogueCast speaker={npc}/></div><div className="srf-script">
             <SARDialogueMeta npc={npc} speaker={npc === 'caian' ? '凯恩' : '艾文'}/>
-            {reward ? <div className="kanata-dialogue-reward" role="status">{reward === 'halloween-dinosaur' ? <FishArt speciesId="halloween-dinosaur" size={112}/> : reward !== 'received' && <HalloweenCandyArt id={reward} size={80}/>}<p>{reward === 'halloween-dinosaur' ? t('auto_5bcef0b4') : reward === 'received' ? t('auto_477fb4e7') : `收到${HALLOWEEN_CANDIES.find(c => c.id === reward)?.name}！`}</p><small>已收入收藏册{reward === 'halloween-dinosaur' ? t('auto_62b78ec8') : t('auto_a3bca05c')}</small><button onClick={onClose}>{t('auto_7aa3b798')}</button></div> : <>
+            {reward ? <div className="kanata-dialogue-reward" role="status">{reward === 'halloween-dinosaur' ? <FishArt speciesId="halloween-dinosaur" size={112}/> : reward !== 'received' && <HalloweenCandyArt id={reward} size={80}/>}<p>{reward === 'halloween-dinosaur' ? t('auto_5bcef0b4') : reward === 'received' ? t('auto_477fb4e7') : `收到${HALLOWEEN_CANDIES.find(c => c.id === reward)?.name}！`}</p><small>{tx('已收入收藏册')}{reward === 'halloween-dinosaur' ? t('auto_62b78ec8') : t('auto_a3bca05c')}</small><button onClick={onClose}>{t('auto_7aa3b798')}</button></div> : <>
                 <button autoFocus className="srf-bubble" onClick={() => void next()} disabled={busy || (last && !!scene.choices)} aria-label={t('auto_88af8083')}><span className="srf-line">{scene.lines[line]}</span><span className="srf-next">{busy ? t('auto_c16ed287') : last && scene.choices ? t('auto_483ee733') : t('auto_49ed92fc')}</span></button>
                 {last && scene.choices && <div className="kanata-halloween-choices">{scene.choices.map(choice => <button key={choice.text} onClick={() => { setNode(choice.next); setLine(0); }}>{choice.text}</button>)}</div>}
             </>}{error && <p role="alert">{error}</p>}

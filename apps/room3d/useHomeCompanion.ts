@@ -7,6 +7,7 @@ import type {HomeEditor} from './editor.js';
 import {chooseCompanionAction,quietCompanion,type CompanionMemory} from '../../utils/homeCompanion';
 import {loadCompanionPolicy} from '../../utils/homeCompanionPolicy';
 import {ROOM_PLATES_UPDATED_EVENT} from '../../utils/memoryPalace/db';
+import { tx } from '../../context/LanguageContext';
 export function useHomeCompanion(editor:HomeEditor|undefined,char:CharacterProfile|undefined,user:UserProfile|undefined,api:APIConfig|undefined,ready:boolean,suspended:boolean){
  const emotion=useHomeEmotion(char,api,ready&&!suspended);
  const latest=useRef({char,user,api});latest.current={char,user,api};
@@ -31,7 +32,7 @@ export function useHomeCompanion(editor:HomeEditor|undefined,char:CharacterProfi
    const snapshot=editor.getCompanionSnapshot?.();if(!snapshot){report('编辑器尚未提供状态');return;}debug.snapshot=snapshot;
    const now=Date.now(),effective=emotionCompanionPolicy(policy,emotion.current,now),action=chooseCompanionAction(snapshot,effective,memory,now,Math.random());if(!action){report(companionWaitReason(snapshot,memory.nextAt,now));return;}
    const started=editor.performCompanionAction?.(action,effective.warmth);debug.attempts++;if(started)debug.started++;else debug.failed++;
-   const after=editor.getCompanionSnapshot?.();debug.snapshot=after||snapshot;debug.recent.unshift({at:now,action,result:(!started&&after?.lastResult==='已启动（不代表已完成）')?'执行条件未满足':after?.lastResult||(started?'已启动（不代表已完成）':'执行条件未满足')});debug.recent=debug.recent.slice(0,8);
+   const after=editor.getCompanionSnapshot?.();debug.snapshot=after||snapshot;debug.recent.unshift({at:now,action,result:(!started&&after?.lastResult==='已启动（不代表已完成）')?tx('执行条件未满足'):after?.lastResult||(started?'已启动（不代表已完成）':tx('执行条件未满足'))});debug.recent=debug.recent.slice(0,8);
    const pace={quiet:1.6,normal:1,lively:.6}[editor.getState?.().activityFrequency||'normal']||1;
    memory.nextAt=now+(started?(action==='stand'?3000:action==='react'?12000:emotionCooldown(emotion.current,now)*pace):3000);if(started)memory.lastAction=action;
    if(started&&action==='react'){memory.reactionId=snapshot.reactionId;memory.reactionAt=now;}

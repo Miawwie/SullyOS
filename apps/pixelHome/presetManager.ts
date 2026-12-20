@@ -13,6 +13,7 @@ import { PixelLayoutDB, PixelAssetDB } from './pixelHomeDb';
 import { confirmExportSafety } from '../../utils/exportGuard';
 import { shareOrDownloadFile } from '../../utils/shareExport';
 import { readShareText } from '../../utils/pngShare';
+import { tx } from '../../context/LanguageContext';
 
 // ─── 导出 ────────────────────────────────────────────
 
@@ -85,7 +86,7 @@ export async function downloadPreset(
     content: json,
     fileName: `pixel_home_${presetName.replace(/\s+/g, '_')}_${Date.now()}.json`,
     mimeType: 'application/json;charset=utf-8',
-    shareTitle: `像素小屋预设：${presetName}`,
+    shareTitle: tx('像素小屋预设：{presetName}', { presetName }),
   });
 }
 
@@ -108,7 +109,7 @@ export async function importPreset(
 
     // 验证格式
     if (!preset.version || !preset.rooms || !Array.isArray(preset.rooms)) {
-      return { success: false, roomsImported: 0, assetsImported: 0, error: '无效的预设文件格式' };
+      return { success: false, roomsImported: 0, assetsImported: 0, error: tx('无效的预设文件格式') };
     }
 
     // 导入资产（跳过已存在的）
@@ -156,7 +157,7 @@ export async function importPreset(
 
     return { success: true, roomsImported, assetsImported };
   } catch (err: any) {
-    return { success: false, roomsImported: 0, assetsImported: 0, error: err.message || '解析失败' };
+    return { success: false, roomsImported: 0, assetsImported: 0, error: err.message || tx('解析失败') };
   }
 }
 

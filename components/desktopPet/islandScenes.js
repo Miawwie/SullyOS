@@ -1,15 +1,16 @@
 import {linelessGlyph} from './mapArt';
 import {REGIONS,LANDMARKS} from '../../utils/desktopPet/islands';
+import { tx } from '../../context/LanguageContext';
 
 const notes={
- cliff_404:'顺着海鸟走到路的尽头，灯塔还亮着。替你捡了枚听得见浪声的贝壳。',
- binary_maple:'山路每过一棵枫树就分成两条，我挑了落叶多的那一边。',
- cache_bookshop:'书阁最上层那本旧诗集里，还留着去年秋天的银杏。',
- gc_teahouse:'店主扫完落叶才开第一壶茶。杯底的小月亮也跟着晃。',
- cdn_torii:'穿过最后一座鸟居，云海刚好让出一条路，风铃响了三声。',
- git_bridge:'两股溪水在雪桥下合流。我沿着只有一行脚印的桥面走了回来。',
- idb_oasis:'沙丘背面藏着一弯蓝水，月亮和泉水一起躺在明信片里。',
- ping_tower:'塔上的灯一层层亮起来，我试着叫你的名字，回声很快就到了。',
+ cliff_404:tx('顺着海鸟走到路的尽头，灯塔还亮着。替你捡了枚听得见浪声的贝壳。'),
+ binary_maple:tx('山路每过一棵枫树就分成两条，我挑了落叶多的那一边。'),
+ cache_bookshop:tx('书阁最上层那本旧诗集里，还留着去年秋天的银杏。'),
+ gc_teahouse:tx('店主扫完落叶才开第一壶茶。杯底的小月亮也跟着晃。'),
+ cdn_torii:tx('穿过最后一座鸟居，云海刚好让出一条路，风铃响了三声。'),
+ git_bridge:tx('两股溪水在雪桥下合流。我沿着只有一行脚印的桥面走了回来。'),
+ idb_oasis:tx('沙丘背面藏着一弯蓝水，月亮和泉水一起躺在明信片里。'),
+ ping_tower:tx('塔上的灯一层层亮起来，我试着叫你的名字，回声很快就到了。'),
 };
 export function extraCard(id){
  const spot=LANDMARKS.find(s=>s.id===id),r=REGIONS.find(r=>r.id===spot.region);

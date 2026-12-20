@@ -34,6 +34,7 @@ import {
 } from './prompts';
 import { ensureThreads, applyBeatToThreads, applyNpcGroupLines, applyNpcDms, npcInboxes } from './threads';
 import { shouldCloseChapter, summarizeChapter, SIM_CHAPTER_CLOCKS } from './chapters';
+import { tx } from '../../context/LanguageContext';
 
 interface MemoryConfigLike {
     embedding?: { baseUrl?: string; apiKey?: string; model?: string; dimensions?: number };
@@ -111,9 +112,9 @@ export function buildSummary(storyTime: string, beats: WorldCharBeat[], npcHooks
         const sharedEvents = (b.timeline || []).filter(tl => tl.shared).map(tl => tl.event);
         return sharedEvents.length > 0
             ? `${b.charName}（${b.location}）：${sharedEvents.join('→')}`
-            : `${b.charName} 主要在${b.location}`;
+            : tx('{charName} 主要在{location}', { charName: b.charName, location: b.location });
     });
-    const hookPart = npcHooks.length > 0 ? ` ／镇上：${npcHooks.join('；')}` : '';
+    const hookPart = npcHooks.length > 0 ? tx(' ／镇上：{p}', { p: npcHooks.join('；') }) : '';
     return `${storyTime}：${parts.join(' ／ ')}${hookPart}`.slice(0, 1200);
 }
 
@@ -162,7 +163,7 @@ export function collectSeeds(world: WorldProfile, beat: WorldCharBeat, round: nu
     }
     for (const tl of beat.timeline || []) {
         if (tl.shared) continue;
-        const text = `${tl.time} 在${tl.place}：${tl.event}`;
+        const text = tx('{time} 在{place}：{event}', { time: tl.time, place: tl.place, event: tl.event });
         // 已被显式 secrets 覆盖（粗匹配事件文本）就不重复
         if ([...texts].some(t => t.includes(tl.event.slice(0, 20)) || tl.event.includes(t.slice(0, 20)))) continue;
         world.seeds.push({
@@ -193,8 +194,8 @@ function buildExposures(world: WorldProfile, charId: string, charName: string): 
 /** 单个角色的 world_card 文本（注入本人的 1v1 聊天与记忆——本人的视角，含自己瞒的事）。 */
 function buildCardContent(world: WorldProfile, storyTime: string, beat: WorldCharBeat): string {
     const lines = [
-        `「家园 · ${world.name}」${storyTime}`,
-        `${beat.charName} 在${beat.location}（${beat.mood}）`,
+        tx('「家园 · {name}」{storyTime}', { name: world.name, storyTime }),
+        tx('{charName} 在{location}（{mood}）', { charName: beat.charName, location: beat.location, mood: beat.mood }),
     ];
     if (beat.timeline?.length) {
         lines.push('这半天的行程：');
@@ -292,7 +293,7 @@ async function buildFullDayScheduleBlock(world: WorldProfile, char: CharacterPro
         const lines = s.slots
             .map(x => `- ${x.startTime} ${x.activity}${x.location ? `（${x.location}）` : ''}`)
             .join('\n');
-        return `\n\n## 你今天的日程表（既定安排）\n${lines}\n（演绎这半天时以此为参照，行为别和既定安排无故冲突；世界里的事件可以合理打断日程，但要有交代。）`;
+        return tx('\n\n## 你今天的日程表（既定安排）\n{lines}\n（演绎这半天时以此为参照，行为别和既定安排无故冲突；世界里的事件可以合理打断日程，但要有交代。）', { lines });
     } catch {
         return '';
     }
@@ -431,7 +432,7 @@ export async function runWorldEpisode(deps: WorldEpisodeDeps): Promise<WorldEpis
                         messages: [{ role: 'system', content: systemPrompt }, ...payload.cleanedApiMessages, { role: 'user', content: turn }],
                         temperature: 0.9, stream: false,
                     }),
-                }, 2, 0, { appName: '家园', charId: char.id, charName: char.name, purpose: `演绎 · ${world.name}` });
+                }, 2, 0, { appName: '家园', charId: char.id, charName: char.name, purpose: tx('演绎 · {name}', { name: world.name }) });
                 const beat = parseCharBeat(data.choices?.[0]?.message?.content || '', char, memberNames, world.npcs.map(n => n.name));
                 // 落库前剔除和最近动态重复的 post（上一轮 + 本轮已演绎角色）
                 dropDuplicatePosts(beat, collectRecentPosts(lastBeats, beats));
@@ -465,7 +466,7 @@ export async function runWorldEpisode(deps: WorldEpisodeDeps): Promise<WorldEpis
                         messages: [{ role: 'user', content: buildNpcTurn({ world, members, storyTime, lastSummary, chapterAtmosphere: latestChapter?.atmosphere, inboxes: npcInboxes(world), recentPosts: recentPostsForNpc }) }],
                         temperature: 0.9, stream: false,
                     }),
-                }, 2, 0, { appName: '家园', purpose: `NPC世界引擎 · ${world.name}` });
+                }, 2, 0, { appName: '家园', purpose: tx('NPC世界引擎 · {name}', { name: world.name }) });
                 const parsed = parseNpcScene(npcData.choices?.[0]?.message?.content || '');
                 npcScene = parsed.scene || undefined;
                 npcHooks = parsed.hooks;
@@ -650,7 +651,7 @@ export async function rerollWorldCharBeat(
         const otherBeats = episode.beats.filter(b => b.charId !== charId);
         const others = memberNames.filter(n => n !== char.name);
         const recallQueryHint = others.length > 0
-            ? `此刻在「${world.name}」共同生活的人：${others.join('、')}。\n我对${others.join('、')}的印象、我和${others.join('、')}之间的关系与过往。`
+            ? tx('此刻在「{name}」共同生活的人：{p}。\n我对{p}的印象、我和{p}之间的关系与过往。', { name: world.name, p: others.join('、') })
             : undefined;
         const historyMsgs = (await loadCharacterContextMessages(char)).filter(m => {
             const meta = m.metadata as WorldCardMeta | undefined;
@@ -692,7 +693,7 @@ export async function rerollWorldCharBeat(
                 messages: [{ role: 'system', content: systemPrompt }, ...payload.cleanedApiMessages, { role: 'user', content: turn }],
                 temperature: 0.95, stream: false,
             }),
-        }, 2, 0, { appName: '家园', charId: char.id, charName: char.name, purpose: `重演 · ${world.name}` });
+        }, 2, 0, { appName: '家园', charId: char.id, charName: char.name, purpose: tx('重演 · {name}', { name: world.name }) });
         const beat = parseCharBeat(data.choices?.[0]?.message?.content || '', char, memberNames, world.npcs.map(n => n.name));
         // 重演这一拍同样剔除和最近动态重复的 post
         dropDuplicatePosts(beat, collectRecentPosts(prevEp?.beats || [], otherBeats));

@@ -14,11 +14,12 @@
 import { validateScopedCss, type CssValidationResult } from './scopedCss';
 import { BUILTIN_WIDGET_KINDS, formatWidgetSize } from './launcherWidgetKinds';
 import { findUnsafeCss, type UnsafeCssIssue } from './launcherWidgetTemplate';
+import { tx } from '../context/LanguageContext';
 
 /** 每条选择器必须以 `.sully-widget` 或 `.sully-widget-<部件>` 开头；`.sully-widgetx` 这类只是前缀相同的类名不算。 */
 export const LAUNCHER_WIDGET_CSS_SCOPE_REGEX = /^\.sully-widget(?:-[\w-]+)?(?![\w-])/;
 
-export const LAUNCHER_WIDGET_CSS_SCOPE_HINT = '`.sully-widget` 或 `.sully-widget-*`';
+export const LAUNCHER_WIDGET_CSS_SCOPE_HINT = tx('`.sully-widget` 或 `.sully-widget-*`');
 
 /** 和日程卡自定义 CSS 的上限一致。 */
 const MAX_LAUNCHER_WIDGET_CSS_LENGTH = 1024 * 1024;
@@ -39,29 +40,29 @@ const builtinSizes = [...new Set(Object.values(BUILTIN_WIDGET_KINDS)
 
 /** 可用选择器分组，形状和 SCHEDULE_CUSTOM_CSS_SELECTOR_GROUPS 相同。种类和尺寸从内置种类表生成。 */
 export const LAUNCHER_WIDGET_CSS_SELECTOR_GROUPS: ReadonlyArray<{ label: string; selectors: readonly string[] }> = [
-    { label: '组件格子（每个桌面组件的最外层，本身透明）', selectors: ['.sully-widget'] },
+    { label: tx('组件格子（每个桌面组件的最外层，本身透明）'), selectors: ['.sully-widget'] },
     {
-        label: '按组件种类定位（自制模板组件的种类是 custom:<模板 id>）',
+        label: tx('按组件种类定位（自制模板组件的种类是 custom:<模板 id>）'),
         selectors: [...builtinKinds.map(kind => `.sully-widget[data-widget-kind="${kind}"]`), '.sully-widget[data-widget-kind^="custom:"]'],
     },
-    { label: '按尺寸定位（宽x高，单位是格）', selectors: builtinSizes.map(size => `.sully-widget[data-widget-size="${size}"]`) },
+    { label: tx('按尺寸定位（宽x高，单位是格）'), selectors: builtinSizes.map(size => `.sully-widget[data-widget-size="${size}"]`) },
     {
-        label: '信息组件的卡片（卡片同样带 data-widget-kind 和 data-widget-size；data-widget-look 是跟随桌面的外观：纸感、动森、毛玻璃、减弱模糊）',
+        label: tx('信息组件的卡片（卡片同样带 data-widget-kind 和 data-widget-size；data-widget-look 是跟随桌面的外观：纸感、动森、毛玻璃、减弱模糊）'),
         selectors: ['.sully-widget-card', ...LAUNCHER_WIDGET_LOOKS.map(look => `.sully-widget-card[data-widget-look="${look}"]`)],
     },
-    { label: '信息组件的部件', selectors: LAUNCHER_WIDGET_PART_CLASSES },
-    { label: '模板组件的外框（模板内容在隔离框里，样式改不到）', selectors: ['.sully-widget-template'] },
+    { label: tx('信息组件的部件'), selectors: LAUNCHER_WIDGET_PART_CLASSES },
+    { label: tx('模板组件的外框（模板内容在隔离框里，样式改不到）'), selectors: ['.sully-widget-template'] },
 ];
 
 const invalid = (message: string): CssValidationResult => ({ isValid: false, errors: [message], errorLines: [], importantCount: 0 });
 
 function unsafeCssMessage(issue: UnsafeCssIssue): string {
     switch (issue.kind) {
-        case 'import': return '组件样式里不能用 @import。组件样式不能加载外部资源，请把需要的样式直接写进来。';
-        case 'expression': return '组件样式里不能用 expression()。';
-        case 'javascript': return '组件样式里不能出现 javascript: 地址。';
-        case 'image-set': return '组件样式里不能用 image-set()，请直接写 url(data:...)。';
-        default: return `组件样式里 url(${issue.url.slice(0, 60)}) 不能用。组件样式不能联网，url() 里只能放 data: 开头的内嵌图片或字体，或者 #id 这样的片段引用。`;
+        case 'import': return tx('组件样式里不能用 @import。组件样式不能加载外部资源，请把需要的样式直接写进来。');
+        case 'expression': return tx('组件样式里不能用 expression()。');
+        case 'javascript': return tx('组件样式里不能出现 javascript: 地址。');
+        case 'image-set': return tx('组件样式里不能用 image-set()，请直接写 url(data:...)。');
+        default: return tx('组件样式里 url({p}) 不能用。组件样式不能联网，url() 里只能放 data: 开头的内嵌图片或字体，或者 #id 这样的片段引用。', { p: issue.url.slice(0, 60) });
     }
 }
 

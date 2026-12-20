@@ -1,10 +1,11 @@
 import * as T from 'three';
 import {approvedGarments,type ApprovedWardrobe,type WardrobeSlot} from './approvedWardrobe';
 import {bodyBaseY,bodyHeightY} from './bodyHeight';
+import { tx } from '../../../context/LanguageContext';
 
 export const fitLimits={scale:[25,200,100],width:[75,140,100],depth:[75,150,100],length:[70,135,100],hemOpening:[0,100,0],neckline:[0,100,0],sleeveLength:[75,120,100],sleeveWidth:[75,150,100],sleeveUpperWidth:[75,150,100],sleeveLowerWidth:[75,150,100],sleeveOpening:[0,100,0],clearance:[-8,8,0],sleeveClearance:[-8,8,0],offsetX:[-50,50,0],offsetY:[-50,50,0],offsetZ:[-50,50,0],rotateX:[-180,180,0],rotateY:[-180,180,0],rotateZ:[-180,180,0]} as const;
 export type FitKey=keyof typeof fitLimits;
-export const maskRegions={torso:'躯干',upperArms:'上臂',forearms:'前臂',hips:'腰胯',thighs:'大腿',calves:'小腿',feet:'脚部'} as const;
+export const maskRegions={torso:tx('躯干'),upperArms:tx('上臂'),forearms:tx('前臂'),hips:tx('腰胯'),thighs:tx('大腿'),calves:tx('小腿'),feet:tx('脚部')} as const;
 export type MaskRegion=keyof typeof maskRegions;
 export type GarmentFit=Record<FitKey,number>&{autoHide:boolean;hide:MaskRegion[];hemOpeningByBottom?:Record<string,number>};
 export type WardrobeFits=Record<string,Partial<GarmentFit>>;

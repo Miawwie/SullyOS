@@ -1,11 +1,12 @@
 import {MathUtils,Quaternion,Vector3} from 'three';
 import clips from './meshyMotions.json';
+import { tx } from '../../../context/LanguageContext';
 export {clips as meshyMotions};
 export type MeshyMotion=keyof typeof clips;
 export const meshySelections=[
- ['01','sleep','睡觉'],['04','sit-alternate','坐姿替补'],['06','dress-once','穿衣后一次'],
- ['07','coffee-drink','泡咖啡 · 喝一口'],['08','wave-alternate-1','挥手替补一'],
- ['09','wave-alternate-2','挥手替补二'],['10','walk','行走'],['13','yoga','瑜伽垫 · 卷腹'],
+ ['01','sleep','睡觉'],['04','sit-alternate',tx('坐姿替补')],['06','dress-once',tx('穿衣后一次')],
+ ['07','coffee-drink',tx('泡咖啡 · 喝一口')],['08','wave-alternate-1',tx('挥手替补一')],
+ ['09','wave-alternate-2',tx('挥手替补二')],['10','walk',tx('行走')],['13','yoga',tx('瑜伽垫 · 卷腹')],
 ] as const;
 /** Root displacements are normalized to bind hip height; target bone lengths stay intact. */
 export function createMeshySampler(id:MeshyMotion){

@@ -18,6 +18,7 @@ import { shareOrDownloadFile } from './shareExport';
 import { isOutputLimitReason } from './outputLimit';
 import { IS_IOS_PACKAGE } from './iosPackage';
 import { hasReliableMessageTimestamp } from './storyTheaterTimeline';
+import { tx } from '../context/LanguageContext';
 
 export type StoryApiRole = 'system' | 'user' | 'assistant';
 export function hasStoryTheaterParticipant(entry: StoryTheaterEntry, characters: CharacterProfile[]): boolean {
@@ -141,7 +142,7 @@ export const storyTheaterThreadId = (entryId: string): string => `story-theater:
 
 const formatStoryExportTime = (timestamp: number): string => {
     const date = new Date(timestamp);
-    if (!Number.isFinite(date.getTime())) return '未知时间';
+    if (!Number.isFinite(date.getTime())) return tx('未知时间');
     const pad = (value: number) => String(value).padStart(2, '0');
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
@@ -154,28 +155,28 @@ export const formatStoryTheaterExport = (
     messages: Message[],
     exportedAt: number = Date.now(),
 ): string => {
-    const title = entry.title.trim() || '未命名剧情';
+    const title = entry.title.trim() || tx('未命名剧情');
     const userLabel = identityName.trim() || '你';
     const lines = [
-        `剧情记录 · ${title}`,
+        tx('剧情记录 · {title}', { title }),
         `模式：${entry.writesToCharacterMemory ? '真实时间陪伴' : '虚构剧场'}`,
-        `你：${userLabel}`,
+        tx('你：{userLabel}', { userLabel }),
         `角色：${actorNames.filter(Boolean).join('、') || '暂无'}`,
-        `导出时间：${formatStoryExportTime(exportedAt)}`,
+        tx('导出时间：{p}', { p: formatStoryExportTime(exportedAt) }),
     ];
     if (entry.premise.trim()) lines.push(`剧情简介：${entry.premise.trim()}`);
     lines.push('', '===== 完整原文 =====');
 
     for (const message of [...messages].sort((a, b) => a.id - b.id)) {
-        const speaker = message.role === 'user' ? userLabel : message.role === 'assistant' ? '剧场正文' : '系统';
+        const speaker = message.role === 'user' ? userLabel : message.role === 'assistant' ? tx('剧场正文') : '系统';
         lines.push('', `[${formatStoryExportTime(message.timestamp)}] ${speaker}`, message.content?.trim() || '（无内容）');
     }
     return `\uFEFF${lines.join('\n')}`;
 };
 
 export const makeStoryTheaterFileName = (title: string, now: number = Date.now()): string => {
-    const safeTitle = title.replace(/[\\/:*?"<>|]/g, '_').trim() || '未命名剧情';
-    return `${safeTitle}_剧情记录_${formatStoryExportTime(now).slice(0, 10)}.txt`;
+    const safeTitle = title.replace(/[\\/:*?"<>|]/g, '_').trim() || tx('未命名剧情');
+    return tx('{safeTitle}_剧情记录_{p}.txt', { safeTitle, p: formatStoryExportTime(now).slice(0, 10) });
 };
 
 export const createStoryTheaterDraft = (now: number = Date.now()): StoryTheaterEntry => ({
@@ -559,7 +560,7 @@ export const parseStoryTheaterPreset = (rawText: string, sourceFileName: string,
     if (rawText.length > 5 * 1024 * 1024) throw new Error('预设超过 5 MB，请先移除内嵌素材或脚本数据');
     let data: Record<string, any>;
     try { data = JSON.parse(rawText); } catch { throw new Error('不是有效的 JSON 预设'); }
-    const fileBase = sourceFileName.replace(/\.json$/i, '').trim() || '导入预设';
+    const fileBase = sourceFileName.replace(/\.json$/i, '').trim() || tx('导入预设');
     if (data.schema !== 'sullyos.story-preset') throw new Error('只接受糯米机剧情预设（schema: sullyos.story-preset）');
     const document = normalizeDocument(data, fileBase);
     return { id: makeStoryTheaterId(), name: document.name, sourceFileName, format: 'sullyos-story-preset', document, createdAt: now, updatedAt: now };
@@ -582,7 +583,7 @@ export const createBlankStoryPreset = (name = '新剧情预设', now = Date.now(
 });
 
 export const duplicateStoryPreset = (preset: StoryTheaterPreset, now = Date.now()): StoryTheaterPreset => {
-    const name = `${preset.name} · 副本`;
+    const name = tx('{name} · 副本', { name: preset.name });
     return { ...preset, id: makeStoryTheaterId(), name, builtIn: false, sourceFileName: undefined, document: { ...preset.document, name, prompts: preset.document.prompts.map(prompt => ({ ...prompt })) }, createdAt: now, updatedAt: now };
 };
 
@@ -603,15 +604,15 @@ export interface StoryPresetPromptGroup {
 }
 
 const STORY_PRESET_GROUP_SPECS = [
-    { key: 'startup', label: '顶部启动框架', description: '破甲、虚构框架、续航与主叙事底座', start: 'nmj-v64-section-startup-start', end: 'nmj-v64-section-startup-end' },
-    { key: 'input', label: '输入处理', description: '长片意识、转述、回放与即时接戏', start: 'nmj-v64-section-input-start', end: 'nmj-v64-section-input-end' },
-    { key: 'sources', label: '角色与世界', description: '角色卡、世界书、你的身份、场景、示例与历史', start: 'nmj-v64-section-sources-start', end: 'nmj-v64-section-sources-end', protected: true },
-    { key: 'story', label: '人物与剧情', description: '人物发动机、证据门、推进、对白与纠偏', start: 'nmj-v64-section-story-start', end: 'nmj-v64-section-story-end' },
-    { key: 'tone', label: '文风与张力', description: '文风、场景张力、相处场景与叠加仲裁', start: 'nmj-v64-section-style-start', end: 'nmj-v64-section-arbitration-end' },
-    { key: 'camera', label: '镜头与关系', description: '人称、执笔权与多角色 U→C 关系温度', start: 'nmj-v64-section-camera-start', end: 'nmj-v65-section-affinity-end' },
-    { key: 'output', label: '语言与输出', description: '语言、篇幅、场景条、幕后与余波、世界线', start: 'nmj-v64-section-language-start', end: 'nmj-v64-section-output-end' },
-    { key: 'extras', label: '幕间与选项', description: '小剧场、边角频道与回复方向', start: 'nmj-v64-section-theater-start', end: 'nmj-v64-section-choices-end' },
-    { key: 'exit', label: '出口与收尾', description: '出口检查、核心续写与定义增强', start: 'nmj-v64-section-exit-start', end: 'enhanceDefinitions' },
+    { key: 'startup', label: tx('顶部启动框架'), description: tx('破甲、虚构框架、续航与主叙事底座'), start: 'nmj-v64-section-startup-start', end: 'nmj-v64-section-startup-end' },
+    { key: 'input', label: tx('输入处理'), description: tx('长片意识、转述、回放与即时接戏'), start: 'nmj-v64-section-input-start', end: 'nmj-v64-section-input-end' },
+    { key: 'sources', label: tx('角色与世界'), description: tx('角色卡、世界书、你的身份、场景、示例与历史'), start: 'nmj-v64-section-sources-start', end: 'nmj-v64-section-sources-end', protected: true },
+    { key: 'story', label: tx('人物与剧情'), description: tx('人物发动机、证据门、推进、对白与纠偏'), start: 'nmj-v64-section-story-start', end: 'nmj-v64-section-story-end' },
+    { key: 'tone', label: tx('文风与张力'), description: tx('文风、场景张力、相处场景与叠加仲裁'), start: 'nmj-v64-section-style-start', end: 'nmj-v64-section-arbitration-end' },
+    { key: 'camera', label: tx('镜头与关系'), description: tx('人称、执笔权与多角色 U→C 关系温度'), start: 'nmj-v64-section-camera-start', end: 'nmj-v65-section-affinity-end' },
+    { key: 'output', label: tx('语言与输出'), description: tx('语言、篇幅、场景条、幕后与余波、世界线'), start: 'nmj-v64-section-language-start', end: 'nmj-v64-section-output-end' },
+    { key: 'extras', label: tx('幕间与选项'), description: tx('小剧场、边角频道与回复方向'), start: 'nmj-v64-section-theater-start', end: 'nmj-v64-section-choices-end' },
+    { key: 'exit', label: tx('出口与收尾'), description: tx('出口检查、核心续写与定义增强'), start: 'nmj-v64-section-exit-start', end: 'enhanceDefinitions' },
 ] as const;
 
 export const isStoryPresetSectionMarker = (prompt: StoryTheaterPresetPrompt): boolean => Boolean(prompt.section) || /^nmj-v6[45]-section-.+-(start|end)$/.test(prompt.id);
@@ -648,7 +649,7 @@ export const getStoryPresetPromptGroups = (document: StoryTheaterPresetDocument)
         if (endIndex < 0 || prompts.slice(startIndex + 1, endIndex).some(prompt => prompt.section) || Array.from({ length: endIndex - startIndex + 1 }, (_, offset) => startIndex + offset).some(index => claimed.has(index))) continue;
         const indexes = Array.from({ length: endIndex - startIndex + 1 }, (_, offset) => startIndex + offset);
         indexes.forEach(index => claimed.add(index));
-        groups.push({ key: `section:${section.id}`, label: section.name, description: '自定义分组 · 可添加提示词、调整顺序', promptIds: indexes.map(index => prompts[index].id), startIndex, endIndex, protected: false, customSectionId: section.id });
+        groups.push({ key: `section:${section.id}`, label: section.name, description: tx('自定义分组 · 可添加提示词、调整顺序'), promptIds: indexes.map(index => prompts[index].id), startIndex, endIndex, protected: false, customSectionId: section.id });
     }
     let cursor = 0;
     while (cursor < prompts.length) {
@@ -658,8 +659,8 @@ export const getStoryPresetPromptGroups = (document: StoryTheaterPresetDocument)
         const endIndex = cursor;
         groups.push({
             key: `custom:${prompts[startIndex]?.id || startIndex}`,
-            label: '自定义条目',
-            description: '没有归入内置区间的自定义提示词',
+            label: tx('自定义条目'),
+            description: tx('没有归入内置区间的自定义提示词'),
             promptIds: prompts.slice(startIndex, endIndex + 1).map(prompt => prompt.id),
             startIndex,
             endIndex,
@@ -763,11 +764,11 @@ export const buildStoryBackstageAftermathReminder = (document: StoryTheaterPrese
     const debtsEnabled = legacyDebts?.enabled === true || Boolean(backstageEnabled && backstage?.content.includes('<shot_debts>'));
     if (!backstageEnabled && !debtsEnabled) return '';
     return [
-        '### 本轮组合模块：幕后与余波',
-        '幕后暗格与镜头债在糯米机中属于同一个折叠模块，不得拆成相隔很远的两个结尾区，也不得重复生成。',
-        backstageEnabled ? '- 正文结束后输出一组完整且闭合的 <backstage>；心境、秘密与稀有真话都按已启用预设执行。' : '',
-        debtsEnabled ? '- 紧接 </backstage>（若暗格关闭则紧接正文）输出一组完整且闭合的 <shot_debts>；之后才输出世界线、小剧场、选项和关系温度。' : '',
-        '- 两组原始标签仍分别保留用于稳定解析，但界面只显示一个“幕后与余波”折叠区。',
+        tx('### 本轮组合模块：幕后与余波'),
+        tx('幕后暗格与镜头债在糯米机中属于同一个折叠模块，不得拆成相隔很远的两个结尾区，也不得重复生成。'),
+        backstageEnabled ? tx('- 正文结束后输出一组完整且闭合的 <backstage>；心境、秘密与稀有真话都按已启用预设执行。') : '',
+        debtsEnabled ? tx('- 紧接 </backstage>（若暗格关闭则紧接正文）输出一组完整且闭合的 <shot_debts>；之后才输出世界线、小剧场、选项和关系温度。') : '',
+        tx('- 两组原始标签仍分别保留用于稳定解析，但界面只显示一个“幕后与余波”折叠区。'),
     ].filter(Boolean).join('\n');
 };
 
@@ -978,14 +979,14 @@ export const buildStoryIdentityGuard = (
     identityName: string,
     characterNames: string[],
 ): string => {
-    const identity = identityName.trim() && identityName.trim() !== '你' ? identityName.trim() : '当前用户侧角色（未命名）';
-    const cast = characterNames.filter(Boolean).join('、') || '暂无其他角色';
+    const identity = identityName.trim() && identityName.trim() !== '你' ? identityName.trim() : tx('当前用户侧角色（未命名）');
+    const cast = characterNames.filter(Boolean).join('、') || tx('暂无其他角色');
     const mode = resolveStoryNarrationMode(document);
     const perspectiveRule = mode === 'third'
-        ? `- 当前启用第三人称有限。<story_text> 的旁白必须用「${identity}」已确立的姓名、称谓、合适代词或自然省略主语；旁白中的“你／你的”必须改掉。角色对白里对「${identity}」说“你”是正常称呼，不要误改。`
+        ? tx('- 当前启用第三人称有限。<story_text> 的旁白必须用「{identity}」已确立的姓名、称谓、合适代词或自然省略主语；旁白中的“你／你的”必须改掉。角色对白里对「{identity}」说“你”是正常称呼，不要误改。', { identity })
         : mode === 'second'
-            ? `- 当前启用第二人称有限。<story_text> 旁白中的“你／你的”固定指「${identity}」，绝不指生成回复的一方或任一其他角色。`
-            : '- 当前预设使用自定义人称；服从预设明确写出的叙述规则，但仍遵守下面的身份绑定。';
+            ? tx('- 当前启用第二人称有限。<story_text> 旁白中的“你／你的”固定指「{identity}」，绝不指生成回复的一方或任一其他角色。', { identity })
+            : tx('- 当前预设使用自定义人称；服从预设明确写出的叙述规则，但仍遵守下面的身份绑定。');
     return [
         '### 糯米机运行时身份与人称锚点（覆盖旧楼层的写法，不覆盖角色卡事实）',
         `- 用户侧剧情身份：${identity}。本轮参与角色：${cast}。关系协议中的 U 只指「${identity}」，C 才指名单中的各个角色。`,
@@ -1171,10 +1172,10 @@ export const buildStoryWorldbookScanMessages = (
 };
 
 export const buildBareTheaterActorContext = (char: CharacterProfile): string => [
-    `### 剧情角色：${char.name}`,
-    `- 名字：${char.name}`,
+    tx('### 剧情角色：{name}', { name: char.name }),
+    tx('- 名字：{name}', { name: char.name }),
     `- 核心指令：\n${char.systemPrompt || '无额外核心指令'}`,
-    char.worldview?.trim() ? `- 世界观：\n${char.worldview.trim()}` : '',
+    char.worldview?.trim() ? tx('- 世界观：\n{p}', { p: char.worldview.trim() }) : '',
 ].filter(Boolean).join('\n');
 
 export const buildStoryActorMemoryEnvelope = (
@@ -1185,12 +1186,12 @@ export const buildStoryActorMemoryEnvelope = (
 ): string => {
     const content = recalled.trim();
     if (!content) return '';
-    const owner = characterName.trim() || '当前角色';
-    const originalUser = originalUserName.trim() || '原本的你';
+    const owner = characterName.trim() || tx('当前角色');
+    const originalUser = originalUserName.trim() || tx('原本的你');
     const currentIdentity = currentIdentityName.trim() || originalUser;
     const identityReminder = currentIdentity === originalUser
-        ? `- 本剧情当前用户侧身份仍是「${originalUser}」；记忆原文里的“你”继续指这个身份。`
-        : `- 本剧情当前用户侧执笔身份是「${currentIdentity}」，不得因此把旧记忆里的“你”从「${originalUser}」改绑到当前身份。`;
+        ? tx('- 本剧情当前用户侧身份仍是「{originalUser}」；记忆原文里的“你”继续指这个身份。', { originalUser })
+        : tx('- 本剧情当前用户侧执笔身份是「{currentIdentity}」，不得因此把旧记忆里的“你”从「{originalUser}」改绑到当前身份。', { currentIdentity, originalUser });
 
     return [
         `### ${owner} 的专属既有记忆`,
@@ -1234,30 +1235,30 @@ export const storyTheaterMemoryRecipientIds = (entry: StoryTheaterEntry): string
 };
 
 const DISPLAY_BLOCK_META: Record<string, { kind: StoryDisplayBlockKind; title?: string }> = {
-    scene_header: { kind: 'scene', title: '这一幕' },
+    scene_header: { kind: 'scene', title: tx('这一幕') },
     story_text: { kind: 'story' },
-    backstage: { kind: 'backstage', title: '幕后层' },
-    mind_weather: { kind: 'backstage', title: '内心气象' },
-    worldline: { kind: 'worldline', title: '世界线' },
-    world_line: { kind: 'worldline', title: '世界线' },
-    shot_debts: { kind: 'debts', title: '尚未偿还的镜头' },
-    mini_theater: { kind: 'theater', title: '幕间剧场' },
-    reply_choices: { kind: 'choices', title: '可以这样推进' },
-    affinity_panel: { kind: 'affinity', title: '关系变化' },
+    backstage: { kind: 'backstage', title: tx('幕后层') },
+    mind_weather: { kind: 'backstage', title: tx('内心气象') },
+    worldline: { kind: 'worldline', title: tx('世界线') },
+    world_line: { kind: 'worldline', title: tx('世界线') },
+    shot_debts: { kind: 'debts', title: tx('尚未偿还的镜头') },
+    mini_theater: { kind: 'theater', title: tx('幕间剧场') },
+    reply_choices: { kind: 'choices', title: tx('可以这样推进') },
+    affinity_panel: { kind: 'affinity', title: tx('关系变化') },
 };
 
 const DISPLAY_TAG_LABELS: Record<string, string> = {
-    time: '时间', place: '地点', situation: '场面', owner: '主体', surface: '表层反应', undertow: '潜流',
-    secret: '秘密', hidden: '隐藏事实', true_monologue: '真正的独白', voice: '心声', red: '危险信号',
-    fracture: '裂纹', surge: '情绪峰值', world_line_title: '世界线', worldline_title: '世界线', world_event: '事件',
-    scope: '影响范围', change: '变化', debt_title: '镜头债', debt: '未结事项', origin: '起因', unpaid: '尚未偿还',
-    trigger: '触发条件', mt_title: '幕间', mt_system: '旁白', mt_ai: '人物', mt_user: '右侧', name: '人物',
-    choice: '备选', label: '方向', reply: '推进', relation_note: '关系天气', u_note: '你的说明', c_note: '变化原因',
-    c_score: '关系温度', u_score: '你的关系温度', u_affinity: '你的关系备注', u_delta: '你的变化', c_delta: '本轮变化', relation_fragment: '关系碎片',
+    time: '时间', place: '地点', situation: '场面', owner: tx('主体'), surface: tx('表层反应'), undertow: tx('潜流'),
+    secret: '秘密', hidden: tx('隐藏事实'), true_monologue: '真正的独白', voice: '心声', red: tx('危险信号'),
+    fracture: tx('裂纹'), surge: tx('情绪峰值'), world_line_title: tx('世界线'), worldline_title: tx('世界线'), world_event: '事件',
+    scope: '影响范围', change: tx('变化'), debt_title: tx('镜头债'), debt: tx('未结事项'), origin: tx('起因'), unpaid: tx('尚未偿还'),
+    trigger: tx('触发条件'), mt_title: tx('幕间'), mt_system: '旁白', mt_ai: '人物', mt_user: tx('右侧'), name: '人物',
+    choice: tx('备选'), label: tx('方向'), reply: '推进', relation_note: tx('关系天气'), u_note: tx('你的说明'), c_note: tx('变化原因'),
+    c_score: '关系温度', u_score: '你的关系温度', u_affinity: tx('你的关系备注'), u_delta: tx('你的变化'), c_delta: tx('本轮变化'), relation_fragment: tx('关系碎片'),
     character_id: '角色 ID', character_name: '人物',
-    c_to_u_score: '角色对你的温度', c_to_u_delta: '角色本轮变化', c_to_u_note: '角色变化依据',
-    u_to_c_score: '你对角色的温度', u_to_c_delta: '你本轮的变化', u_to_c_note: '你的变化原因', awareness_state: '察觉状态',
-    trust: '信任', security: '安全感', possessive_pull: '占有拉力', emotional_pressure: '情绪压强', repair_will: '修复意愿', state_note: '关系合力',
+    c_to_u_score: '角色对你的温度', c_to_u_delta: tx('角色本轮变化'), c_to_u_note: tx('角色变化依据'),
+    u_to_c_score: '你对角色的温度', u_to_c_delta: tx('你本轮的变化'), u_to_c_note: tx('你的变化原因'), awareness_state: tx('察觉状态'),
+    trust: '信任', security: '安全感', possessive_pull: '占有拉力', emotional_pressure: '情绪压强', repair_will: '修复意愿', state_note: tx('关系合力'),
 };
 
 const HIDDEN_STORY_DISPLAY_TAGS = new Set(['u_score', 'u_delta', 'u_note']);
@@ -1293,7 +1294,7 @@ const firstStoryTagValue = (source: string, tag: string): string => {
  */
 export const parseStoryMiniTheater = (fragment: string): StoryMiniTheaterDisplay => {
     const source = decodeStoryEntities(String(fragment || '')).replace(/\r\n?/g, '\n');
-    const title = firstStoryTagValue(source, 'mt_title') || '幕间频道';
+    const title = firstStoryTagValue(source, 'mt_title') || tx('幕间频道');
     const systems = [...source.matchAll(/<mt_system\b[^>]*>([\s\S]*?)(?:<\/mt_system\s*>|(?=<(?:mt_ai|mt_user|mt_title)\b)|$)/gi)]
         .map(match => cleanStoryMarkupText(match[1]))
         .filter(Boolean);
@@ -1303,7 +1304,7 @@ export const parseStoryMiniTheater = (fragment: string): StoryMiniTheaterDisplay
     while ((match = messagePattern.exec(source)) !== null) {
         const side = match[1].toLowerCase() === 'mt_user' ? 'right' : 'left';
         const body = match[2];
-        const name = firstStoryTagValue(body, 'name') || (side === 'right' ? '右侧' : '左侧');
+        const name = firstStoryTagValue(body, 'name') || (side === 'right' ? tx('右侧') : tx('左侧'));
         const taggedText = firstStoryTagValue(body, 'text');
         const fallbackText = cleanStoryMarkupText(body).replace(name, '').trim();
         const text = taggedText || fallbackText;
@@ -1374,8 +1375,8 @@ export const parseStoryDisplayBlocks = (content: string): StoryDisplayBlock[] =>
     const pushTheater = (fragment: string, title?: string) => {
         const theater = parseStoryMiniTheater(fragment);
         const text = [
-            theater.title ? `幕间：${theater.title}` : '',
-            theater.system ? `旁白：${theater.system}` : '',
+            theater.title ? tx('幕间：{title}', { title: theater.title }) : '',
+            theater.system ? tx('旁白：{system}', { system: theater.system }) : '',
             ...theater.messages.map(message => `${message.name}：${message.text}`),
         ].filter(Boolean).join('\n');
         if (text) blocks.push({ kind: 'theater', ...(title ? { title } : {}), text, theater });
@@ -1416,7 +1417,7 @@ export const formatActorRecentMessages = (
     const currentIdentity = currentIdentityName?.trim() || originalUser;
     const withTimestamps = options?.includeTimestamps === true && char.timeAwarenessEnabled !== false;
     const rows = messages.map(message => {
-        const speaker = message.role === 'user' ? `记忆中的你（${originalUser}）` : message.role === 'assistant' ? char.name : '系统';
+        const speaker = message.role === 'user' ? tx('记忆中的你（{originalUser}）', { originalUser }) : message.role === 'assistant' ? char.name : '系统';
         const clean = String(message.content || '')
             .replace(/<scene_header\b[^>]*>[\s\S]*?<\/scene_header\s*>/gi, '')
             .replace(/data:[^\s]+/gi, '[媒体]')
@@ -1429,8 +1430,8 @@ export const formatActorRecentMessages = (
     });
     const identityReminder = currentIdentity === originalUser
         ? ''
-        : `\n当前执笔身份是「${currentIdentity}」；不得把下列“记忆中的你”重新解释成当前身份。`;
-    return `### ${char.name} 最近携带的专属原文上下文（${messages.length} 条）\n以下记录只属于「${char.name}」与原互动对象「${originalUser}」，不得并入其他角色的经历。${identityReminder}\n${rows.join('\n')}`;
+        : tx('\n当前执笔身份是「{currentIdentity}」；不得把下列“记忆中的你”重新解释成当前身份。', { currentIdentity });
+    return tx('### {name} 最近携带的专属原文上下文（{length} 条）\n以下记录只属于「{name}」与原互动对象「{originalUser}」，不得并入其他角色的经历。{identityReminder}\n{p}', { name: char.name, length: messages.length, originalUser, identityReminder, p: rows.join('\n') });
 };
 
 export const buildStoryHistory = (messages: Message[]): StoryApiMessage[] => messages
@@ -1480,11 +1481,11 @@ export const describeEmptyStoryCompletion = (data: unknown): string => {
     const choice = record?.choices?.[0];
     const finishReason = String(choice?.finish_reason || choice?.finishReason || '').trim();
     const providerDetail = storyApiDetail(record?.error) || storyApiDetail(record?.message);
-    if (providerDetail) return `没有生成正文：${providerDetail.slice(0, 500)}`;
+    if (providerDetail) return tx('没有生成正文：{p}', { p: providerDetail.slice(0, 500) });
     if (isOutputLimitReason(finishReason)) {
-        return '没有生成正文：模型在写出正文前已用完输出额度（finish_reason=length）。请提高“最大输出”，或降低模型思考量后重试';
+        return tx('没有生成正文：模型在写出正文前已用完输出额度（finish_reason=length）。请提高“最大输出”，或降低模型思考量后重试');
     }
-    if (finishReason === 'content_filter') return '没有生成正文：上游内容过滤拦截了本次回复（finish_reason=content_filter）';
+    if (finishReason === 'content_filter') return tx('没有生成正文：上游内容过滤拦截了本次回复（finish_reason=content_filter）');
     return `没有生成正文${finishReason ? `（finish_reason=${finishReason}）` : '：上游返回了空内容'}，请重试`;
 };
 
@@ -1511,13 +1512,13 @@ export const createStoryTheaterMirrorMessage = (
 });
 
 export const makeStoryPresetFileName = (name: string): string => {
-    const safeName = name.replace(/[\\/:*?"<>|]/g, '_').trim().slice(0, 80) || '剧情预设';
+    const safeName = name.replace(/[\\/:*?"<>|]/g, '_').trim().slice(0, 80) || tx('剧情预设');
     return `${safeName}.json`;
 };
 
 export const downloadStoryPreset = async (preset: StoryTheaterPreset): Promise<'shared' | 'downloaded' | 'cancelled'> => (
     shareOrDownloadFile({
-        card: { kind: 'story', title: preset.name || '剧情预设' },
+        card: { kind: 'story', title: preset.name || tx('剧情预设') },
         content: JSON.stringify(preset.document, null, 2),
         fileName: makeStoryPresetFileName(preset.name),
         mimeType: 'application/json',

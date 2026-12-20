@@ -1,5 +1,6 @@
 import type { BankFullState, CharacterProfile, ShopStaff } from '../../types';
 import { BUILTIN_SULLY_ID } from '../sullyIdentity';
+import { tx } from '../../context/LanguageContext';
 
 export const pixelCat = {
     bodyColor: 'sesame', pattern: 'solid', ears: 'cat', face: 'violet_cat', fantasyBack: 'none', staffProp: 'bowtie',
@@ -13,7 +14,7 @@ export function initialBankState(today: string): BankFullState {
         },
         shop: {
             actionPoints: 100,
-            shopName: '咖啡馆',
+            shopName: tx('咖啡馆'),
             shopLevel: 1,
             appeal: 100,
             background: '',
@@ -31,7 +32,7 @@ export function initialBankState(today: string): BankFullState {
                     hireDate: Date.now(),
                     x: 50,
                     y: 50,
-                    personality: 'Sully的专属宠物，负责看店',
+                    personality: tx('Sully的专属宠物，负责看店'),
                     isPet: true,
                 },
             ],

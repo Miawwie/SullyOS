@@ -10,6 +10,7 @@ import { getSARModuleById, readSARGachaState, type SARModuleDefinition } from '.
 import { getVRApi, logVRApiCall } from './vrApi';
 import { latestSARDirectorState, normalizeSARDirectorState, SAR_NARRATIVE_RULES, type SARDirectorState } from './sarNarrative';
 import { parseMarketReplyJson } from './marketReplyJson';
+import { tx } from '../../context/LanguageContext';
 
 export const SAR_SIMULATION_STORAGE_KEY = 'vr_sar_simulations_v1';
 export const SAR_SIMULATION_MAX_INTERACTIONS = 50;
@@ -256,7 +257,7 @@ const migrateLegacyRecord = (record: any): { card: SARIdentityCard; run: SARSimu
     const blueprint = record.blueprint;
     const now = Number(record.createdAt) || Date.now();
     const updatedAt = Number(record.updatedAt) || now;
-    const variantTitle = getSARModuleById(record.variantId)?.title || '旧版人格异格';
+    const variantTitle = getSARModuleById(record.variantId)?.title || tx('旧版人格异格');
     const cardId = `sar_card_legacy_${record.id}`;
     return {
         card: {
@@ -269,18 +270,18 @@ const migrateLegacyRecord = (record: any): { card: SARIdentityCard; run: SARSimu
             updatedAt,
             legacy: true,
             profile: {
-                title: cleanText(blueprint.title, 80) || '旧版异格档案',
-                logline: cleanText(blueprint.logline, 240) || '由旧版推演蓝图迁移而来的异格身份。',
-                identity: cleanText(blueprint.characterState, 900) || '旧版档案未记录完整身份信息。',
-                lifePatch: cleanText(blueprint.characterState, 800) || '旧版档案未单独记录人生补丁。',
-                relationship: cleanText(blueprint.memoryPerformance, 700) || '沿用旧版关系记忆表现。',
-                memoryStance: cleanText(blueprint.memoryPerformance, 600) || '沿用旧版关系记忆表现。',
-                steelSeal: `旧版档案未单独铸造钢印；继续推演时以「${variantTitle}」作为不可绕过的人格约束。`,
-                patchCost: '旧版档案未单独记录补丁代价。',
-                behaviorShift: cleanText(blueprint.characterState, 700) || '沿用旧版角色偏移。',
-                openingScene: cleanText(blueprint.openingScene, 1800) || '旧版档案没有可恢复的开场。',
+                title: cleanText(blueprint.title, 80) || tx('旧版异格档案'),
+                logline: cleanText(blueprint.logline, 240) || tx('由旧版推演蓝图迁移而来的异格身份。'),
+                identity: cleanText(blueprint.characterState, 900) || tx('旧版档案未记录完整身份信息。'),
+                lifePatch: cleanText(blueprint.characterState, 800) || tx('旧版档案未单独记录人生补丁。'),
+                relationship: cleanText(blueprint.memoryPerformance, 700) || tx('沿用旧版关系记忆表现。'),
+                memoryStance: cleanText(blueprint.memoryPerformance, 600) || tx('沿用旧版关系记忆表现。'),
+                steelSeal: tx('旧版档案未单独铸造钢印；继续推演时以「{variantTitle}」作为不可绕过的人格约束。', { variantTitle }),
+                patchCost: tx('旧版档案未单独记录补丁代价。'),
+                behaviorShift: cleanText(blueprint.characterState, 700) || tx('沿用旧版角色偏移。'),
+                openingScene: cleanText(blueprint.openingScene, 1800) || tx('旧版档案没有可恢复的开场。'),
                 openingLine: cleanText(blueprint.openingLine, 500) || '……',
-                playerPrompt: cleanText(blueprint.playerPrompt, 300) || '回应眼前的异格。',
+                playerPrompt: cleanText(blueprint.playerPrompt, 300) || tx('回应眼前的异格。'),
             },
         },
         run: {
@@ -444,7 +445,7 @@ const archiveDate = (timestamp?: number) => timestamp
     ? new Date(timestamp).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
     : '未记录';
 
-const archiveMode = (message: Message) => message.metadata?.sarMode === 'online' ? '线上文字' : '线下同场';
+const archiveMode = (message: Message) => message.metadata?.sarMode === 'online' ? tx('线上文字') : tx('线下同场');
 
 const archiveTurn = (message: Message) => String(Number(message.metadata?.sarTurn) || 0).padStart(2, '0');
 
@@ -452,7 +453,7 @@ export const getSARArchiveFilename = (card: SARIdentityCard, run: SARSimulationR
     const safe = `${card.profile.title}-${card.charName}`
         .replace(/[\\/:*?"<>|\s]+/g, '-')
         .replace(/^-+|-+$/g, '')
-        .slice(0, 72) || 'SAR-异界档案';
+        .slice(0, 72) || tx('SAR-异界档案');
     return `${safe}-${run.interactionsUsed}of${run.maxInteractions}.md`;
 };
 
@@ -465,7 +466,7 @@ export const buildSARArchiveMarkdown = (
 ) => {
     const worldline = resolveSARWorldlineProfile(card);
     const userMask = resolveSARUserMaskProfile(card);
-    const outcome = run.archiveReason === 'completed' ? '完成五十轮并返航' : '提前紧急封存';
+    const outcome = run.archiveReason === 'completed' ? tx('完成五十轮并返航') : tx('提前紧急封存');
     const transcript = messages.filter(message => !isSARDeletedReply(message)).map(message => {
         const turn = archiveTurn(message);
         const mode = archiveMode(message);
@@ -652,8 +653,8 @@ async function prepareSARDoorplateContext(
 export const resolveSARWorldlineProfile = (card: SARIdentityCard): SARWorldlineProfile => {
     const profile = card.profile;
     const story = getSARModuleById(card.storyId);
-    const storyTitle = story?.title || '失控异世界';
-    const storySummary = story?.summary || '陌生世界正在崩塌，你们已经被卷入无法旁观的事件。';
+    const storyTitle = story?.title || tx('失控异世界');
+    const storySummary = story?.summary || tx('陌生世界正在崩塌，你们已经被卷入无法旁观的事件。');
     const explicit = [
         profile.worldName,
         profile.worldPremise,
@@ -666,14 +667,14 @@ export const resolveSARWorldlineProfile = (card: SARIdentityCard): SARWorldlineP
     ].every(value => Boolean(value?.trim()));
     return {
         worldName: profile.worldName?.trim() || storyTitle,
-        worldPremise: profile.worldPremise?.trim() || `${storySummary} ${card.charName}以「${profile.identity}」的身份活在这里，而你也已经成为这条世界线的一部分。`,
-        arrivalPoint: profile.arrivalPoint?.trim() || `以这张卡的开场与已有记录为前情；你和${card.charName}的经历从这里自然接续，不补造必须完成的任务。`,
-        activeCrisis: profile.activeCrisis?.trim() || `${storySummary} 从你和${card.charName}此刻能感知的变化接续，不要求你先理解背景。`,
-        sharedObjective: profile.sharedObjective?.trim() || `这是${card.charName}正在关心的事；你可以参与，也可以选择自己的生活。`,
-        countdown: profile.countdown?.trim() || '本段经历在五十次互动内收束；故事里的时间随实际行动流逝。',
-        hiddenTruth: profile.hiddenTruth?.trim() || `你们对彼此在这条世界线中的身份与立场掌握着不完全相同的版本。`,
-        climaxChoice: profile.climaxChoice?.trim() || `角色的人格钢印与「${profile.patchCost}」可能产生张力；是否触及这件事取决于实际经历，不预设用户的选择。`,
-        relationshipAnchor: `现实层只保留关系门牌「${profile.relationship}」。它可以影响信任、距离与选择的重量，但不得引用或补写任何现实具体事件。`,
+        worldPremise: profile.worldPremise?.trim() || tx('{storySummary} {charName}以「{identity}」的身份活在这里，而你也已经成为这条世界线的一部分。', { storySummary, charName: card.charName, identity: profile.identity }),
+        arrivalPoint: profile.arrivalPoint?.trim() || tx('以这张卡的开场与已有记录为前情；你和{charName}的经历从这里自然接续，不补造必须完成的任务。', { charName: card.charName }),
+        activeCrisis: profile.activeCrisis?.trim() || tx('{storySummary} 从你和{charName}此刻能感知的变化接续，不要求你先理解背景。', { storySummary, charName: card.charName }),
+        sharedObjective: profile.sharedObjective?.trim() || tx('这是{charName}正在关心的事；你可以参与，也可以选择自己的生活。', { charName: card.charName }),
+        countdown: profile.countdown?.trim() || tx('本段经历在五十次互动内收束；故事里的时间随实际行动流逝。'),
+        hiddenTruth: profile.hiddenTruth?.trim() || tx('你们对彼此在这条世界线中的身份与立场掌握着不完全相同的版本。'),
+        climaxChoice: profile.climaxChoice?.trim() || tx('角色的人格钢印与「{patchCost}」可能产生张力；是否触及这件事取决于实际经历，不预设用户的选择。', { patchCost: profile.patchCost }),
+        relationshipAnchor: tx('现实层只保留关系门牌「{relationship}」。它可以影响信任、距离与选择的重量，但不得引用或补写任何现实具体事件。', { relationship: profile.relationship }),
         retrofitted: !explicit,
     };
 };
@@ -687,11 +688,11 @@ export const resolveSARUserMaskProfile = (card: SARIdentityCard): SARUserMaskPro
     );
     const worldline = resolveSARWorldlineProfile(card);
     return {
-        title: card.profile.userMaskTitle?.trim() || '无名越界者',
+        title: card.profile.userMaskTitle?.trim() || tx('无名越界者'),
         identity: card.profile.userIdentity?.trim()
-            || `你是来到「${worldline.worldName}」的越界者，与${card.charName}处于同一段经历。你的能力、阵营与公开身份可以在行动中逐步确定，是否参与其事务由你决定。`,
+            || tx('你是来到「{worldName}」的越界者，与{charName}处于同一段经历。你的能力、阵营与公开身份可以在行动中逐步确定，是否参与其事务由你决定。', { worldName: worldline.worldName, charName: card.charName }),
         lifePatch: card.profile.userLifePatch?.trim()
-            || '现实中的 User 设定不在这里生效；只保留双方原有的关系距离，所有异界经历从本世界线内部成立。',
+            || tx('现实中的 User 设定不在这里生效；只保留双方原有的关系距离，所有异界经历从本世界线内部成立。'),
         retrofitted: !explicit,
     };
 };
@@ -705,14 +706,14 @@ export type SARSimulationPhase = {
 /** Stable phase IDs retain old archives; stages shape the available space, not compulsory plot beats. */
 export const getSARSimulationPhase = (interactionsUsed: number): SARSimulationPhase => {
     const turn = Math.max(1, Math.min(SAR_SIMULATION_MAX_INTERACTIONS, interactionsUsed + 1));
-    if (turn <= 3) return { id: 'hot-drop', label: '身临其境', directive: '承接已经发生的开场，从眼前的人、动作和后果建立参与入口。沿用模块应有的气氛，允许日常开场，不要求立即答题或接受任务。' };
-    if (turn <= 12) return { id: 'cascade', label: '相处与变化', directive: '跟随用户当下关注的事，让角色和其他人有自己的生活。按合理故事时间接续已有事件；轻量变化和安静陪伴都成立，不必每轮增添阻碍。' };
-    if (turn <= 24) return { id: 'reversal', label: '渐渐深入', directive: '用户主动探索时再揭露相应线索；偏好关系或日常时深化这些经历。秘密可以继续保留，不因到了某轮而强制反转身份、阵营或关系。' };
-    if (turn <= 38) return { id: 'climax', label: '故事展开', directive: '承接用户实际参与的事件和关系，让已有因果发展。高潮只是可能性，允许平静片段；不强迫高成本决定，不将忽略主线视为失败。' };
-    if (turn <= 44) return { id: 'cost', label: '经历回响', directive: '让真正发生过的选择产生有依据的后续，保持人格钢印与补丁代价。开始减少新分支，珍惜当前互动，不为收束而制造伤害或任务压力。' };
-    if (turn <= 47) return { id: 'return', label: '归期渐近', directive: '用轻微、可感知的返航征兆说明本段相处即将结束。给用户告别或继续眼前活动的空间；未参与的主线可以留在世界中，不要求清完任务。' };
-    if (turn <= 49) return { id: 'ending', label: '临近尾声', directive: '收束实际经历和关系，角色可以主动告别或整理自己的事。不新增必须完成的主线，第 49 轮说明返航机制已就绪，不代替用户决定立场、感受或去留。' };
-    return { id: 'arrival', label: '此段落定', directive: '这是第 50 轮，让这段共同经历自然结束。沿用已建立的坐标返航机制回到现实；用户未选择走入出口时，可由场景淡出与连接关闭完成封存，不代写用户行动、台词或最终决定。主线可以未解决，但当前片段应有落点，不以新任务或“未完待续”催促。' };
+    if (turn <= 3) return { id: 'hot-drop', label: tx('身临其境'), directive: tx('承接已经发生的开场，从眼前的人、动作和后果建立参与入口。沿用模块应有的气氛，允许日常开场，不要求立即答题或接受任务。') };
+    if (turn <= 12) return { id: 'cascade', label: tx('相处与变化'), directive: tx('跟随用户当下关注的事，让角色和其他人有自己的生活。按合理故事时间接续已有事件；轻量变化和安静陪伴都成立，不必每轮增添阻碍。') };
+    if (turn <= 24) return { id: 'reversal', label: tx('渐渐深入'), directive: tx('用户主动探索时再揭露相应线索；偏好关系或日常时深化这些经历。秘密可以继续保留，不因到了某轮而强制反转身份、阵营或关系。') };
+    if (turn <= 38) return { id: 'climax', label: tx('故事展开'), directive: tx('承接用户实际参与的事件和关系，让已有因果发展。高潮只是可能性，允许平静片段；不强迫高成本决定，不将忽略主线视为失败。') };
+    if (turn <= 44) return { id: 'cost', label: tx('经历回响'), directive: tx('让真正发生过的选择产生有依据的后续，保持人格钢印与补丁代价。开始减少新分支，珍惜当前互动，不为收束而制造伤害或任务压力。') };
+    if (turn <= 47) return { id: 'return', label: tx('归期渐近'), directive: tx('用轻微、可感知的返航征兆说明本段相处即将结束。给用户告别或继续眼前活动的空间；未参与的主线可以留在世界中，不要求清完任务。') };
+    if (turn <= 49) return { id: 'ending', label: tx('临近尾声'), directive: tx('收束实际经历和关系，角色可以主动告别或整理自己的事。不新增必须完成的主线，第 49 轮说明返航机制已就绪，不代替用户决定立场、感受或去留。') };
+    return { id: 'arrival', label: tx('此段落定'), directive: tx('这是第 50 轮，让这段共同经历自然结束。沿用已建立的坐标返航机制回到现实；用户未选择走入出口时，可由场景淡出与连接关闭完成封存，不代写用户行动、台词或最终决定。主线可以未解决，但当前片段应有落点，不以新任务或“未完待续”催促。') };
 };
 
 export const buildSARIdentityForgeRequest = (
@@ -861,7 +862,7 @@ export async function forgeSARIdentityCard(input: ForgeSARIdentityInput): Promis
     if (!api?.baseUrl || !api.model) throw new Error('请先在「彼方 → API」配置可用模型');
 
     const longTermContext = await prepareSARDoorplateContext(char, userProfile, true);
-    const systemPrompt = `${longTermContext}\n\n【SAR 异世界异格铸造】\n你必须理解角色本人，并把现实 User 基础设定改写成一张异界面具。现实关系只读取门牌，不存在可调用的事件记忆；当前输出是供设备保存的结构化异界身份卡，不是主聊天回复。禁止调用工具、发送 HTML、替用户说话或夹带 JSON 之外的文字。`;
+    const systemPrompt = tx('{longTermContext}\n\n【SAR 异世界异格铸造】\n你必须理解角色本人，并把现实 User 基础设定改写成一张异界面具。现实关系只读取门牌，不存在可调用的事件记忆；当前输出是供设备保存的结构化异界身份卡，不是主聊天回复。禁止调用工具、发送 HTML、替用户说话或夹带 JSON 之外的文字。', { longTermContext });
     const baseUrl = api.baseUrl.replace(/\/+$/, '');
     const callStart = Date.now();
     let data: any;
@@ -880,7 +881,7 @@ export async function forgeSARIdentityCard(input: ForgeSARIdentityInput): Promis
                 stream: false,
             }),
             __sullyFixedOutputLimit: true,
-        }, 2, 0, { appName: '彼方', charId: char.id, charName: char.name, purpose: 'SAR 异世界异格铸造' });
+        }, 2, 0, { appName: '彼方', charId: char.id, charName: char.name, purpose: tx('SAR 异世界异格铸造') });
         void logVRApiCall({ ts: callStart, charId: char.id, charName: char.name, room: 'sar-cabinet', model: api.model, baseUrl, ok: true, ms: Date.now() - callStart });
     } catch (error: any) {
         void logVRApiCall({ ts: callStart, charId: char.id, charName: char.name, room: 'sar-cabinet', model: api.model, baseUrl, ok: false, ms: Date.now() - callStart, error: (error?.message || String(error)).slice(0, 160) });
@@ -966,7 +967,7 @@ async function generateSARSimulationTurn(input: RunSARSimulationTurnInput) {
         .filter(message => message.role === 'user' || message.role === 'assistant')
         .map(message => {
             // 旧通讯保留原意；缺少模式的老记录不推断为手机消息。
-            const recordLabel = message.metadata?.sarMode === 'online' ? '既有通讯记录' : '既有剧情记录';
+            const recordLabel = message.metadata?.sarMode === 'online' ? tx('既有通讯记录') : tx('既有剧情记录');
             return {
                 role: message.role,
                 content: message.role === 'assistant'
@@ -995,7 +996,7 @@ async function generateSARSimulationTurn(input: RunSARSimulationTurnInput) {
             appName: '彼方',
             charId: char.id,
             charName: char.name,
-            purpose: `SAR 正式推演 ${promptRun.interactionsUsed + 1}/${run.maxInteractions}`,
+            purpose: tx('SAR 正式推演 {p}/{maxInteractions}', { p: promptRun.interactionsUsed + 1, maxInteractions: run.maxInteractions }),
         }, api.stream === true && onDelta ? {
             // 结构完整闭合前不直接显示，避免半截标签或导演事实泄露给玩家。
             onDelta: () => onDelta(''),

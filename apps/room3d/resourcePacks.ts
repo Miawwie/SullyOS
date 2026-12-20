@@ -1,4 +1,5 @@
 import manifest from './resourcePacks.generated.json';
+import { tx as i18nTx } from '../../context/LanguageContext';
 
 export interface PackFile {path:string;bytes:number;sha256:string;dependencies:string[]}
 export interface ResourcePack {id:string;name:string;description:string;revision:string;bytes:number;files:PackFile[]}
@@ -72,7 +73,7 @@ export function hydratePackImages(container:HTMLElement){
  for(const img of container.querySelectorAll<HTMLImageElement>('img[data-pack-src]')){
   const src=img.dataset.packSrc!;
   if(!isPackResource(src)){img.src=src;continue;}
-  packImageURL(src).then(value=>{if(stopped)value.release();else{releases.push(value.release);img.src=value.url;}}).catch(()=>{img.alt='预览暂不可用';});
+  packImageURL(src).then(value=>{if(stopped)value.release();else{releases.push(value.release);img.src=value.url;}}).catch(()=>{img.alt=i18nTx('预览暂不可用');});
  }
  return()=>{stopped=true;releases.forEach(release=>release());};
 }

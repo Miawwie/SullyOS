@@ -37,16 +37,17 @@ export function screenSummary(app:AppID,state:PetState,chars:CharacterProfile[],
             }
         }
     }
-    const detail=app===AppID.Settings?'调整系统设置':app===AppID.Chat?'私聊对象 '+activeName:
+    const detail=app===AppID.Settings?tx('调整系统设置'):app===AppID.Chat?'私聊对象 '+activeName:
         app===AppID.CheckPhone?(scene || '在挑选手机'):scene || '';
     const song=music?.playing && music.current && chars.every(c=>canCharSeeUserListening(c,{songName:music.current!.name},music.listeningTogetherWith.includes(c.id)))?music.current.name:'';
     return cleanSummary([label,detail,excerpt,'停留约'+Math.floor((Date.now()-entered)/60000)+'分钟',
-        '设备时间 '+time.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),time.getHours()<5?'深夜':'',
+        '设备时间 '+time.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),time.getHours()<5?tx('深夜'):'',
         ...chars.map(c=>c.name+'当地 '+nowInTimeZone(resolveCharTimeZone(c)).getHours()+'点'),song && '在听 '+song].filter(Boolean).join(' · ')).slice(0,400);
 }
 import type {Slot} from './preset';
 export type {Slot} from './preset';
 import {readSlot} from './preset';
+import { tx } from '../../context/LanguageContext';
 export {readSlot,saveSlot} from './preset';
 export function effectivePetApi(slot:Slot|null,presets:ApiPreset[],global:APIConfig,char:CharacterProfile){
     const preset=slot?.presetId && presets.find(p=>p.id===slot.presetId);
@@ -89,7 +90,7 @@ export async function comment(lead:CharacterProfile,user:UserProfile,api:APIConf
     if(isSelfPet(lead.id))throw Error('自己的桌宠不能借眼看屏幕');
     const config=effectivePetApi(await readSlot(),presets,api,lead);
     if(!config.baseUrl || !config.model)throw Error('请先配置对话 API');
-    const meta={appId:AppID.DesktopPet,appName:'随行桌宠',charId:lead.id,charName:lead.name,purpose:'桌宠界面吐槽'};
+    const meta={appId:AppID.DesktopPet,appName:tx('随行桌宠'),charId:lead.id,charName:lead.name,purpose:tx('桌宠界面吐槽')};
     let material=view.text;
     let image=view.image;
     if(!valid())throw Error('页面已变化');
@@ -100,7 +101,7 @@ export async function comment(lead:CharacterProfile,user:UserProfile,api:APIConf
         image=undefined;
     }
     if(!valid())throw Error('页面已变化');
-    const scene=automatic?'用户允许你偶尔借看当前页。这次恰好瞥见，用户没有主动叫你，也无需催回消息。':'用户请你看一眼当前页。';
+    const scene=automatic?tx('用户允许你偶尔借看当前页。这次恰好瞥见，用户没有主动叫你，也无需催回消息。'):tx('用户请你看一眼当前页。');
     const rules=[
         '你是角色本人，临时借桌宠的眼睛看用户手机上的这一屏。保持你与用户私聊时的称呼、语气、关系和分寸。',
         '以你的兴趣、性格和最近聊过的事为起点，挑一处真正会吸引你的细节，直接对用户说一句。可以会心一笑、认出熟悉的东西、想加入、惊讶、欣赏、心疼、害羞或淡淡接话。无需套用某种情绪、播报页面、扮演宠物或每次都追问。',

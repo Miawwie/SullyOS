@@ -10,6 +10,7 @@ import { trackEvent } from '../../utils/analytics';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import TokenImg from '../../components/os/TokenImg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const LifeSimSettingsPanel: React.FC<{
     characters: CharacterProfile[];
@@ -144,7 +145,7 @@ const LifeSimSettingsPanel: React.FC<{
                             slotName="模拟人生"
                             value={useIndependent ? independentApi : undefined}
                             onCommit={(next) => onSaveApiSettings(next)}
-                            followButtonLabel="恢复跟随全局主 API"
+                            followButtonLabel={tx('恢复跟随全局主 API')}
                             helperText={t('auto_ce301c23')}
                             meta={{ appId: 'lifesim', appName: '模拟人生' }}
                         />

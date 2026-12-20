@@ -1,4 +1,5 @@
 import { SimStoryAttachment, SimStoryAttachmentDraft } from '../types';
+import { tx } from '../context/LanguageContext';
 
 const RARITY_ACCENTS = {
     common: ['#7f8c9b', '#d8dee8'],
@@ -55,7 +56,7 @@ function buildImageCardSvg(draft: SimStoryAttachmentDraft): string {
 function ensureDetail(draft: SimStoryAttachmentDraft): string | undefined {
     if (draft.detail) return draft.detail;
     if (draft.kind === 'fanfic') {
-        return `${draft.title}\n\n${draft.summary}\n\n有人把这一段写得比真相还像真相，读完只会更想继续吃瓜。`;
+        return tx('{title}\n\n{summary}\n\n有人把这一段写得比真相还像真相，读完只会更想继续吃瓜。', { title: draft.title, summary: draft.summary });
     }
     if (draft.kind === 'item' || draft.kind === 'evidence') {
         return `${draft.title}\n\n${draft.summary}`;

@@ -1,4 +1,5 @@
 import {Vector3} from 'three';
+import { tx } from '../../context/LanguageContext';
 
 export type HomelyTouchZone='head'|'cheek'|'body'|'arm';
 export type HomelyTouch={zone:HomelyTouchZone;side:1|-1};
@@ -21,7 +22,7 @@ export function classifyHomelyTouch(point:Vector3,base:Vector3,crown:Vector3,arm
  return {zone:'body',side};
 }
 
-export const homelyTouchText:Record<HomelyTouchZone,string>={head:'唔…',cheek:'欸？',body:'嗯？',arm:'在呢。'};
+export const homelyTouchText:Record<HomelyTouchZone,string>={head:tx('唔…'),cheek:tx('欸？'),body:tx('嗯？'),arm:tx('在呢。')};
 /** Additive rotations only; feet and furniture contacts stay in the base pose. */
 export function homelyTouchPose(seconds:number,touch:HomelyTouch,handsBusy=false,reducedMotion=false):Record<string,[number,number,number]> {
  if(seconds<=0||seconds>=.85||reducedMotion)return {};

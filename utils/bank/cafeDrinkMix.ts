@@ -1,4 +1,5 @@
 import type { BankPatisserieCreation, DrinkCraftConfig } from '../../types';
+import { tx } from '../../context/LanguageContext';
 
 export type DrinkCategory = 'coffee' | 'drink';
 type Layers = BankPatisserieCreation['layers'];
@@ -107,25 +108,25 @@ export const DRINK_PALETTE_PRESETS: DrinkPalettePreset[] = [
 ];
 
 export const ICE_OPTIONS: Array<{ id: NonNullable<DrinkCraftConfig['ice']>; label: string }> = [
-    { id: 'none', label: '去冰' },
-    { id: 'less', label: '少冰' },
-    { id: 'regular', label: '正常冰' },
-    { id: 'extra', label: '满杯冰' },
+    { id: 'none', label: tx('去冰') },
+    { id: 'less', label: tx('少冰') },
+    { id: 'regular', label: tx('正常冰') },
+    { id: 'extra', label: tx('满杯冰') },
 ];
 
 export const SWEETNESS_OPTIONS: Array<{ id: NonNullable<DrinkCraftConfig['sweetness']>; label: string }> = [
-    { id: 'zero', label: '无糖' },
-    { id: 'light', label: '微甜' },
-    { id: 'regular', label: '七分甜' },
-    { id: 'extra', label: '全糖' },
+    { id: 'zero', label: tx('无糖') },
+    { id: 'light', label: tx('微甜') },
+    { id: 'regular', label: tx('七分甜') },
+    { id: 'extra', label: tx('全糖') },
 ];
 
 export const LATTE_ART_OPTIONS: Array<{ id: NonNullable<DrinkCraftConfig['latteArt']>; label: string }> = [
-    { id: 'none', label: '原色奶面' },
-    { id: 'heart', label: '郁金香心' },
-    { id: 'cat', label: '墨镜黑猫' },
-    { id: 'swan', label: '优雅天鹅' },
-    { id: 'mochi', label: '胖团子脸' },
+    { id: 'none', label: tx('原色奶面') },
+    { id: 'heart', label: tx('郁金香心') },
+    { id: 'cat', label: tx('墨镜黑猫') },
+    { id: 'swan', label: tx('优雅天鹅') },
+    { id: 'mochi', label: tx('胖团子脸') },
 ];
 
 export function savedMix(dish?: Pick<BankPatisserieCreation, 'stirred' | 'stirAmount'>) {
@@ -272,15 +273,15 @@ export function judgeDrink(
 
     if (craft?.ice === 'none' && craft?.sweetness === 'zero') {
         const stoicLines = [
-            '去冰又无糖，连团子尝了一口都开始反省昨晚偷吃曲奇的罪过。自律打工人特批满分！',
-            '苦得清澈、凉得克制，这杯喝下去能直接把周一的瞌睡虫吓退三里地。',
+            tx('去冰又无糖，连团子尝了一口都开始反省昨晚偷吃曲奇的罪过。自律打工人特批满分！'),
+            tx('苦得清澈、凉得克制，这杯喝下去能直接把周一的瞌睡虫吓退三里地。'),
         ];
         return {
             total,
             swirl,
             manners,
             nerve,
-            title: '自律打工人清醒水',
+            title: tx('自律打工人清醒水'),
             line: stoicLines[seed % stoicLines.length],
         };
     }
@@ -289,21 +290,21 @@ export function judgeDrink(
         const dirtyLines =
             category === 'coffee'
                 ? [
-                      '教科书级分界线！热油脂压在冰厚乳上还没来得及打招呼，必须大口闷才能喝出冷热双响。',
-                      '上下两层还在客客气气用敬语，谁先拿吸管乱搅谁就输了！',
-                      '这层琥珀挂壁慢得像团子起床，层次控看了当场起立鼓掌。',
+                      tx('教科书级分界线！热油脂压在冰厚乳上还没来得及打招呼，必须大口闷才能喝出冷热双响。'),
+                      tx('上下两层还在客客气气用敬语，谁先拿吸管乱搅谁就输了！'),
+                      tx('这层琥珀挂壁慢得像团子起床，层次控看了当场起立鼓掌。'),
                   ]
                 : [
-                      '楼上和楼下分得明明白白，我宣布这杯得收两份吸管观光费。',
-                      '底浆稳如泰山、顶茶清透如镜，端上桌前千万憋住呼吸别晃散了！',
-                      '三段颜色叠得像把晚霞装进了玻璃杯，拍照限时三十秒！',
+                      tx('楼上和楼下分得明明白白，我宣布这杯得收两份吸管观光费。'),
+                      tx('底浆稳如泰山、顶茶清透如镜，端上桌前千万憋住呼吸别晃散了！'),
+                      tx('三段颜色叠得像把晚霞装进了玻璃杯，拍照限时三十秒！'),
                   ];
         return {
             total,
             swirl,
             manners,
             nerve,
-            title: category === 'coffee' ? '冷热分界 · 净澈Dirty' : '三段晴空 · 净澈分层',
+            title: category === 'coffee' ? tx('冷热分界 · 净澈Dirty') : tx('三段晴空 · 净澈分层'),
             line: dirtyLines[seed % dirtyLines.length],
         };
     }
@@ -312,40 +313,40 @@ export function judgeDrink(
         const shakenLines =
             (craft?.fizz || 0) >= 50
                 ? [
-                      '气泡和冰块在雪克杯里蹦完迪了，开盖这声「呲——」简直是夏天的冲锋号！',
-                      '摇得小气泡直往鼻尖蹦，团子偷抿了一口泡沫，尾巴都麻了三秒钟。',
+                      tx('气泡和冰块在雪克杯里蹦完迪了，开盖这声「呲——」简直是夏天的冲锋号！'),
+                      tx('摇得小气泡直往鼻尖蹦，团子偷抿了一口泡沫，尾巴都麻了三秒钟。'),
                   ]
                 : category === 'coffee'
                   ? [
-                        '浓缩和鲜奶已经被摇成丝绸被子了，顶上那圈绵密泡沫刚好够我印个猫爪。',
-                        '我问哪一层最好喝，整杯咖啡异口同声说「再来一杯」！',
+                        tx('浓缩和鲜奶已经被摇成丝绸被子了，顶上那圈绵密泡沫刚好够我印个猫爪。'),
+                        tx('我问哪一层最好喝，整杯咖啡异口同声说「再来一杯」！'),
                     ]
                   : [
-                        '雪克摇得团子眼冒金星，但果香和茶底彻底拜了把子，每一口都甜度均匀！',
-                        '果汁们开完圆桌会议全票通过：这杯不用挑角度，闭着眼吨吨吨都好喝。',
+                        tx('雪克摇得团子眼冒金星，但果香和茶底彻底拜了把子，每一口都甜度均匀！'),
+                        tx('果汁们开完圆桌会议全票通过：这杯不用挑角度，闭着眼吨吨吨都好喝。'),
                     ];
         return {
             total,
             swirl,
             manners,
             nerve,
-            title: (craft?.fizz || 0) >= 50 ? '雪克狂欢 · 绵密金泡' : '全杯同心 · 丝绒雪克',
+            title: (craft?.fizz || 0) >= 50 ? tx('雪克狂欢 · 绵密金泡') : tx('全杯同心 · 丝绒雪克'),
             line: shakenLines[seed % shakenLines.length],
         };
     }
 
     const swirledLines = [
-        '刚刚有一朵云顺着你的吧匙游过去了！捞不出来，算本店镇店非卖品。',
-        '这道挂壁弧度跟我的尾巴尖一模一样，本团子盖章认证是大师级手腕！',
-        '半融不融的流纹最勾人，喝第一口是茶香，第二口突然撞见藏在云里的甜浆。',
-        '吧匙收得恰到好处——再多搅半圈就平庸了，停在这里刚刚好够发九宫格！',
+        tx('刚刚有一朵云顺着你的吧匙游过去了！捞不出来，算本店镇店非卖品。'),
+        tx('这道挂壁弧度跟我的尾巴尖一模一样，本团子盖章认证是大师级手腕！'),
+        tx('半融不融的流纹最勾人，喝第一口是茶香，第二口突然撞见藏在云里的甜浆。'),
+        tx('吧匙收得恰到好处——再多搅半圈就平庸了，停在这里刚刚好够发九宫格！'),
     ];
     return {
         total,
         swirl,
         manners,
         nerve,
-        title: '吧匙留痕 · 云纹恰好经过',
+        title: tx('吧匙留痕 · 云纹恰好经过'),
         line: swirledLines[seed % swirledLines.length],
     };
 }

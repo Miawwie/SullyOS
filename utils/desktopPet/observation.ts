@@ -1,6 +1,7 @@
 import {AppID} from '../../types';
 import {isSelfPet} from './self';
 import {isPetReleased} from './petRecord';
+import { tx } from '../../context/LanguageContext';
 
 export const observationMinutes=[3,8,15,30] as const;
 export type Observation={
@@ -16,7 +17,7 @@ export function observerIds(spec?:Observation):string[]{
     // A stale local grant must never let the user's own pet borrow the screen.
     return [...new Set(ids.filter(id=>typeof id==='string'&&id.trim()&&!isSelfPet(id)))].slice(0,3);
 }
-export const observationModes={manual:'仅手动',interval:'定时',random:'随机'};
+export const observationModes={manual:tx('仅手动'),interval:tx('定时'),random:tx('随机')};
 export function autoApp(app:AppID){
     return Object.values(AppID).includes(app) && ![AppID.DesktopPet,AppID.Settings,AppID.CharCreatorDev].includes(app);
 }

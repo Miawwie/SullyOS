@@ -9,6 +9,7 @@ import {connectedWeiboProfile, friendAccounts, resolveFriendFeedSettings,type We
 import {formatUnknownError} from './errorSelfCheck';
 import {summarizeHtmlErrorBody} from './networkFailureDiagnosis';
 import {packageHas} from './iosPackage';
+import { tx } from '../context/LanguageContext';
 const KEY='sully:weibo-session:v2', LEGACY_KEY='sully:weibo-session:v1';
 const CONNECTION_LIFETIME=24*60*60*1000;
 export const WEIBO_CONNECTION_CHANGED='sully:weibo-connection-changed';
@@ -22,7 +23,7 @@ export interface WeiboFollowAccount {uid:string;name:string;description:string;a
 export interface WeiboProfile {uid:string;name:string;description:string;avatar?:string}
 export interface WeiboSyncResult {received:number;added:number;existing:number;hidden:number;posts?:FriendFeedSource[];nextCursor?:string|null}
 export function weiboSyncMessage(result:WeiboSyncResult) {
-    if(!result.received)return '微博本次返回 0 条动态，没有新增内容';
+    if(!result.received)return tx('微博本次返回 0 条动态，没有新增内容');
     return `已读取 ${result.received} 条微博，新增 ${result.added} 条`
         +(result.existing?`，已有 ${result.existing} 条`:'')+(result.hidden?`，${result.hidden} 条此前已删除，未恢复`:'');
 }
@@ -221,7 +222,7 @@ async function syncWeiboIdentity(signal?:AbortSignal) {
 export async function syncWeiboHome(circleId:string,signal?:AbortSignal) {
     const connection=readWeiboConnection();if(!connection)throw Error('请先连接微博');
     let profileError:string|undefined;
-    try{await syncWeiboIdentity(signal);}catch(e){if(signal?.aborted)throw e;profileError=e instanceof Error?e.message:'账号资料读取失败';}
+    try{await syncWeiboIdentity(signal);}catch(e){if(signal?.aborted)throw e;profileError=e instanceof Error?e.message:tx('账号资料读取失败');}
     if(readWeiboConnection()?.id!==connection.id)throw Error('微博连接已切换，请重新同步');
     await setWeiboStream(circleId,true);
     if(signal?.aborted)throw signal.reason;

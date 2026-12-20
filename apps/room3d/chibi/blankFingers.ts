@@ -1,13 +1,14 @@
 import * as T from 'three';
+import { tx } from '../../../context/LanguageContext';
 
 // Centers of the five authored digits, in unscaled right-facing bind coordinates.
 // Short chibi fingers use two joints each; the thumb has its own diagonal axis.
 export const BLANK_FINGERS=[
- {name:'thumb',label:'拇指',start:[.313,.079,.023],tip:[.333,.077,.050],radius:.008},
- {name:'index',label:'食指',start:[.337,.086,.025],tip:[.370,.086,.032],radius:.0075},
- {name:'middle',label:'中指',start:[.342,.086,.008],tip:[.378,.086,.010],radius:.0078},
- {name:'ring',label:'无名指',start:[.340,.086,-.009],tip:[.373,.086,-.013],radius:.0076},
- {name:'pinky',label:'小指',start:[.333,.085,-.024],tip:[.360,.085,-.033],radius:.0072},
+ {name:'thumb',label:tx('拇指'),start:[.313,.079,.023],tip:[.333,.077,.050],radius:.008},
+ {name:'index',label:tx('食指'),start:[.337,.086,.025],tip:[.370,.086,.032],radius:.0075},
+ {name:'middle',label:tx('中指'),start:[.342,.086,.008],tip:[.378,.086,.010],radius:.0078},
+ {name:'ring',label:tx('无名指'),start:[.340,.086,-.009],tip:[.373,.086,-.013],radius:.0076},
+ {name:'pinky',label:tx('小指'),start:[.333,.085,-.024],tip:[.360,.085,-.033],radius:.0072},
 ] as const;
 export type HandSide='L'|'R';
 

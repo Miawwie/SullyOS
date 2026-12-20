@@ -11,6 +11,7 @@ import { readExpressionEdits, subscribeExpressionEdits, type ExpressionEdit } fr
 import { SARExpressionExport } from './SARExpressionReview';
 import './sar-familiarity-roster.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const PROFILES = {
     caian: { name: '凯恩', roman: 'Caian', number: '01', role: 'SAR 社长', occupation: '彼方兼职管理员',
@@ -80,7 +81,7 @@ export function SARFamiliarityRoster({ onOpenScene }: { onOpenScene: (npc: Famil
             <div className={`sar-roster-hero is-${npc}`}>
                 <div className="sar-roster-identity"><small>{t('auto_d577d3fa')}</small><h3>{profile.name}</h3><span className="sar-roster-roman">{profile.roman}</span><p>{t('auto_342fd28f')}</p><p>{profile.role}<br/>{profile.occupation}</p></div>
                 <div className="sar-roster-portrait"><SARPortrait who={npc} expression="normal"/></div>
-                <div className="sar-roster-familiarity"><span>{t('auto_9f047706')}</span><div className="sar-roster-stars" role="img" aria-label={t('auto_f0ac0c16').split('{stars}').join(String(progress.stars))}>{[1, 2, 3, 4, 5].map(star => <Star key={star} size={19} weight={progress.stars >= star ? 'fill' : 'regular'} className={progress.stars >= star ? 'is-lit' : ''}/>)}</div><small>{completedCount} 段回忆</small></div>
+                <div className="sar-roster-familiarity"><span>{t('auto_9f047706')}</span><div className="sar-roster-stars" role="img" aria-label={t('auto_f0ac0c16').split('{stars}').join(String(progress.stars))}>{[1, 2, 3, 4, 5].map(star => <Star key={star} size={19} weight={progress.stars >= star ? 'fill' : 'regular'} className={progress.stars >= star ? 'is-lit' : ''}/>)}</div><small>{tx('{completedCount} 段回忆', { completedCount })}</small></div>
             </div>
             <nav className="sar-roster-detail-tabs" aria-label={t('auto_ed5747d8')}><button type="button" aria-pressed={tab === 'profile'} onClick={() => setTab('profile')}>{t('auto_1a86c16f')}</button><button type="button" aria-pressed={tab === 'memories'} onClick={() => setTab('memories')}>{t('auto_aec50b8b')}{' '}<span>{completedCount}</span></button></nav>
             {error ? <p role="alert" className="sar-roster-error">{error}</p> : tab === 'profile' ? <article className="sar-roster-biography" key={npc}>
@@ -89,7 +90,7 @@ export function SARFamiliarityRoster({ onOpenScene }: { onOpenScene: (npc: Famil
             </article> : <div className="sar-roster-memories" key={npc}>
                 {reviewEnabled?<div className="sar-roster-review-note"><p>{t('auto_6b8305b0')}</p><SARExpressionExport edits={edits}/>{reviewError&&<p role="alert">{reviewError}</p>}</div>:<p className="sar-roster-hint">{t('auto_f739ffd3')}</p>}
                 <section><h4>{t('auto_4cceb9bd')}{' '}<span>{events.filter(scene => progress.completed[scene.id]).length} / 3</span></h4>{events.map(row)}<div className="sar-roster-coming"><LockKey size={13}/><span>{t('auto_7d065898')}</span></div></section>
-                <section><h4>{t('auto_6f5810ca')}</h4>{ranks.map(rank => { const topics = scenes.filter(scene => scene.kind === 'topic' && scene.rank === rank); return <details className="sar-roster-topic-group" key={rank} open={rank === Math.min(3, progress.stars + 1)}><summary tabIndex={0}><span>{rankNames[rank - 1]}星篇章</span><small>{topics.filter(scene => progress.completed[scene.id]).length} / {topics.length}</small><CaretDown size={14}/></summary>{topics.map(row)}</details>; })}</section>
+                <section><h4>{t('auto_6f5810ca')}</h4>{ranks.map(rank => { const topics = scenes.filter(scene => scene.kind === 'topic' && scene.rank === rank); return <details className="sar-roster-topic-group" key={rank} open={rank === Math.min(3, progress.stars + 1)}><summary tabIndex={0}><span>{tx('{p}星篇章', { p: rankNames[rank - 1] })}</span><small>{topics.filter(scene => progress.completed[scene.id]).length} / {topics.length}</small><CaretDown size={14}/></summary>{topics.map(row)}</details>; })}</section>
                 <section><h4>{t('auto_2e16fa1f')}{' '}<span>{eggs.filter(scene => progress.completed[scene.id]).length} / {eggs.length}</span></h4>{eggs.length ? eggs.map(row) : <p className="sar-roster-hint">{t('auto_109760a4')}</p>}</section>
             </div>}
         </main>

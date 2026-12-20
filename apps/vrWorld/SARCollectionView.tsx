@@ -11,6 +11,7 @@ import type { FamiliarityNpc } from '../../utils/vrWorld/sarFamiliarity/types';
 import { HalloweenCandyArt, HalloweenDialogue } from './KanataHalloween';
 import { HALLOWEEN_COSTUMES, type HalloweenNpc } from '../../utils/vrWorld/kanataHalloween';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const Icons = { fish: Fish, dinosaur: PawPrint, chip: Stack, module: Cpu, halloween: BookOpen };
 const PAGE_SIZE = 12;
@@ -90,15 +91,15 @@ export function SARCollectionView({ market, owner, actors, onOwnerChange, onClos
                 <div className="sar-collection-entry-status">{selected.collected ? <Check size={15}/> : <BookOpen size={15}/>}<span>{selected.collected ? t('auto_53d03f52') : t('auto_a3236f56')} · {selected.tag}</span></div>
                 <p>{selected.description}</p><div className="sar-collection-source"><strong>{t('auto_118db737')}</strong><p>{selected.source}</p></div>
                 {selected.collected && selected.id.startsWith('halloween-memory-') && <button type="button" className="sar-hub-setting-action" onClick={() => setHalloweenReplay(selected.id.endsWith('caian') ? 'caian' : 'aiven')}>{t('auto_5ec618cf')}</button>}
-                {selected.collected && <p className="sar-collection-owned">当前持有 {selected.owned} 件{selected.owned === 0 ? t('auto_160fc13b') : ''}</p>}
+                {selected.collected && <p className="sar-collection-owned">{tx('当前持有 {owned} 件', { owned: selected.owned })}{selected.owned === 0 ? t('auto_160fc13b') : ''}</p>}
             </article> : !category ? <>
-                <div className="sar-collection-total"><BookOpen size={29} weight="light"/><div><p><strong>{collected}</strong><span>/ {entries.length} 种</span></p><small>{t('auto_d91b7a54')}</small></div></div>
+                <div className="sar-collection-total"><BookOpen size={29} weight="light"/><div><p><strong>{collected}</strong><span>{tx('/ {length} 种', { length: entries.length })}</span></p><small>{t('auto_d91b7a54')}</small></div></div>
                 <div className="sar-collection-categories">{progress.map(item => { const Icon = Icons[item.id]; return <button type="button" key={item.id} aria-label={t('auto_c4438b03').split('{title}').join(String(item.title)).split('{collected}').join(String(item.collected)).split('{total}').join(String(item.total))} onClick={() => setCategory(item.id)}>
                     <span className={`sar-collection-category-icon is-${item.id}`}><Icon size={29} weight="duotone"/></span><div><span><strong>{item.title}</strong><small>{item.collected} / {item.total}</small></span><p>{item.description}</p><i role="progressbar" aria-label={t('auto_0c387094').split('{title}').join(String(item.title))} aria-valuemin={0} aria-valuemax={item.total} aria-valuenow={item.collected}><b style={{ width: `${item.total ? item.collected / item.total * 100 : 0}%` }}/></i></div><CaretRight size={16}/>
                 </button>; })}</div>
                 <p className="sar-hub-muted sar-collection-footnote">{t('auto_5f2dcd1f')}</p>
             </> : <>
-                <div className="sar-collection-category-progress"><strong>{current?.collected}<small> / {current?.total} 种已收录</small></strong>{category === 'chip' && <span>变体 {chipProgress('变体芯片')} · 故事 {chipProgress('故事芯片')}</span>}</div>
+                <div className="sar-collection-category-progress"><strong>{current?.collected}<small>{' '}{tx('/ {total} 种已收录', { total: current?.total })}</small></strong>{category === 'chip' && <span>{tx('变体')}{' '}{chipProgress('变体芯片')}{' '}{tx('· 故事')}{' '}{chipProgress('故事芯片')}</span>}</div>
                 {category === 'chip' && owner.id !== 'user' && <p className="sar-hub-muted">{t('auto_b1ab2435')}</p>}
                 <div className="sar-collection-controls"><label><MagnifyingGlass size={16}/><input aria-label={t('auto_93c51a5e')} placeholder={t('auto_de933091')} value={query} onChange={event => setQuery(event.target.value)}/></label><select aria-label={t('auto_52e25dd4')} value={filter} onChange={event => setFilter(event.target.value as typeof filter)}><option value="all">{t('auto_778fc8f9')}</option><option value="collected">{t('auto_53d03f52')}</option><option value="missing">{t('auto_d2070deb')}</option></select></div>
                 {shown.length ? <div className="sar-hub-items">{shown.map(entry => <button type="button" key={entry.id} className={`sar-hub-item sar-collection-item ${entry.collected ? 'is-collected' : 'is-missing'}`} onClick={() => setSelectedId(entry.id)} aria-label={`${entry.title} · ${entry.collected ? '已收录' : '尚未收录'}`}>

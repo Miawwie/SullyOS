@@ -10,6 +10,7 @@ import {
     type LauncherWidgetKind,
     type WidgetSize,
 } from './launcherWidgetKinds';
+import { tx } from '../context/LanguageContext';
 
 /** 组件库里的一种组件，连同它在当前方向下能选的尺寸（至少一个）。 */
 export interface GalleryWidget {
@@ -31,7 +32,7 @@ export interface GalleryPage {
 }
 
 export const GALLERY_SYSTEM_NAME = '系统';
-export const GALLERY_CUSTOM_NAME = '自制';
+export const GALLERY_CUSTOM_NAME = tx('自制');
 
 /**
  * 按 App 分好组的组件库清单。

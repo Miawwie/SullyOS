@@ -2,6 +2,7 @@ import { VALID_EMOTIONS } from './minimaxTts';
 import { normalizeVoiceTags } from './sanitize';
 import { voiceLanguagePromptLabel } from './voiceLanguage';
 
+import { aiLanguageDirective } from '../context/LanguageContext';
 /** 从 AI 回复中提取 <语音 emotion="…">…</语音> 标签内容 + emotion（兼容繁体 語音、无属性）
  *  先跑 normalizeVoiceTags 自愈（未闭合/孤儿闭合/全角符号/属性写歪）——通话是 LLM 原文直达，
  *  没有落库 sanitize 兜底，掉格式的标签会直接被念出来。 */
@@ -19,7 +20,7 @@ export const extractVoiceTag = (text: string): { display: string; speech: string
 export function callVoiceTranslationPrompt(voiceLang?: string, compact = false) {
   const langLabel = voiceLang ? voiceLanguagePromptLabel(voiceLang) : '';
   if (compact && voiceLang) return `先写中文台词，再用 <语音>…</语音> 写同一句话的${langLabel}口语译文。只朗读译文。`;
-  return voiceLang ? `### 语音语种翻译
+  return voiceLang ? (`### 语音语种翻译
 
 用户开启了语音语种功能，选择的语种是：${langLabel}（${voiceLang}）。
 
@@ -38,5 +39,5 @@ export function callVoiceTranslationPrompt(voiceLang?: string, compact = false) 
 - <语音> 里的翻译要自然口语化，不要机翻味，要符合你的角色性格
 - <语音> 里只写会被朗读的文字；演出标记继续遵守上方「当前引擎规则」，不要混用其它引擎语法，也不要写中文舞台旁白
 - 每条消息只有一个 <语音> 标签，emotion 属性可选；情绪不强就别加
-- 中文部分和 <语音> 部分表达的意思要一致` : '';
+- 中文部分和 <语音> 部分表达的意思要一致` + aiLanguageDirective()) : '';
 }

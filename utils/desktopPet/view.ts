@@ -2,6 +2,7 @@ import {blocked,cleanSummary} from './commentary';
 import {isSelfPet} from './self';
 import type {AppID} from '../../types';
 import type {PetState} from './state';
+import { tx } from '../../context/LanguageContext';
 
 export type PetViewMode='text'|'image';
 const omit='.pet-stage,[data-pet-private],[data-app-lock-screen],input,textarea,[contenteditable]:not([contenteditable="false"]),script,style,noscript,iframe';
@@ -93,5 +94,5 @@ export async function capturePetView(charId:string,mode:PetViewMode,app:AppID,st
         },
     });
     if(!valid())throw Error('页面已变化');
-    return {text:'本次用户分享了当前可见的一帧。',image:canvas.toDataURL('image/jpeg',.84)};
+    return {text:tx('本次用户分享了当前可见的一帧。'),image:canvas.toDataURL('image/jpeg',.84)};
 }

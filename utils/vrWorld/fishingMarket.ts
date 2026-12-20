@@ -8,6 +8,7 @@ import type { DinosaurGarden, DinoOrigin } from './dinosaurTypes';
 import { readDinosaurGarden } from './dinosaurStorage';
 import { AIVEN_FISH_SALE_REPLIES, validAivenFishSale, type AivenFishSale } from './fishingSale';
 import { marketEncounterText, realizeMarketEncounter, validMarketEncounter, validMarketEncounterResult, validMarketPersona, type MarketNPCPersona, type MarketEncounter, type MarketEncounterResult } from './marketEncounters';
+import { tx } from '../../context/LanguageContext';
 
 // A leaf module: importing the backup adapter must not pull in DB/prompt execution.
 export const FISHING_MARKET_STORAGE_KEY = 'vr_fishing_market_v1';
@@ -86,35 +87,35 @@ export interface FishingMarketState {
     lastPulseAt?: number; research: Record<string, number>;
 }
 export const WEATHER_LABELS: Record<FishingWeatherKind, string> = {
-    clear: '晴朗', cloudy: '多云', rain: '有雨', storm: '雷暴', fog: '起雾', snow: '降雪',
+    clear: tx('晴朗'), cloudy: tx('多云'), rain: tx('有雨'), storm: tx('雷暴'), fog: tx('起雾'), snow: tx('降雪'),
 };
 export const FISH_CATALOG: FishSpecies[] = [
-    { id: 'glass-minnow', name: '玻璃米鱼', icon: '◇', category: 'fish', rarity: 'common', basePrice: 8, difficulty: .18, weathers: ['clear', 'cloudy'], blurb: '逆光时几乎只剩下一道骨影。' },
-    { id: 'cloud-carp', name: '云纹鲤', icon: '≈', category: 'fish', rarity: 'common', basePrice: 10, difficulty: .22, weathers: ['cloudy', 'fog'], blurb: '鳞片像被揉散的云。' },
-    { id: 'rain-drum', name: '雨鼓鱼', icon: '◌', category: 'fish', rarity: 'common', basePrice: 12, difficulty: .28, weathers: ['rain', 'storm'], blurb: '雨点打在水面时，会从腹腔回一声。' },
-    { id: 'sunneedle', name: '日针鱼', icon: '⌁', category: 'fish', rarity: 'uncommon', basePrice: 18, difficulty: .38, weathers: ['clear'], blurb: '细长而烫手，喜欢追逐水里的光斑。' },
-    { id: 'moss-eel', name: '苔衣鳗', icon: '∿', category: 'fish', rarity: 'uncommon', basePrice: 22, difficulty: .42, weathers: ['rain', 'fog'], blurb: '从旧石缝里钻出来，身上带着一小片岸。' },
-    { id: 'thunder-ray', name: '低压鳐', icon: '⌇', category: 'fish', rarity: 'rare', basePrice: 38, difficulty: .58, weathers: ['storm'], blurb: '雷声越近，它越贴近水面。' },
-    { id: 'snow-lantern', name: '雪灯鱼', icon: '✧', category: 'fish', rarity: 'rare', basePrice: 36, difficulty: .55, weathers: ['snow'], blurb: '腹部微亮，像没来得及熄灭的小灯。' },
-    { id: 'moon-envelope', name: '月皮信使', icon: '◒', category: 'fish', rarity: 'epic', basePrice: 54, difficulty: .72, weathers: ['clear', 'fog'], blurb: '鳍下夹着一片没有收件人的银色薄膜。' },
-    { id: 'static-whale', name: '静电幼鲸', icon: '◜', category: 'fish', rarity: 'epic', basePrice: 62, difficulty: .78, weathers: ['storm', 'cloudy'], blurb: '其实只有手掌大，叫声却会让终端雪花一瞬。' },
-    { id: 'tyrannosaurus', name: '霸王龙', icon: '暴', category: 'time-relic', rarity: 'relic', basePrice: 80, difficulty: .9, weathers: ['storm', 'clear'], blurb: '艾文捏的小霸王龙，圆肚子和短手都很认真。' },
-    { id: 'triceratops', name: '三角龙', icon: '角', category: 'time-relic', rarity: 'relic', basePrice: 70, difficulty: .84, weathers: ['cloudy', 'rain'], blurb: '从水里冒出三只角，比鱼线更困惑。' },
-    { id: 'stegosaurus', name: '剑龙', icon: '剑', category: 'time-relic', rarity: 'relic', basePrice: 68, difficulty: .82, weathers: ['clear', 'fog'], blurb: '背板卡住了水面的一小段晚霞。' },
-    { id: 'brachiosaurus', name: '腕龙', icon: '腕', category: 'time-relic', rarity: 'relic', basePrice: 86, difficulty: .92, weathers: ['fog', 'cloudy'], blurb: '一根长脖子的小模型，脖子上还留着指腹的痕迹。' },
-    { id: 'velociraptor', name: '迅猛龙', icon: '迅', category: 'time-relic', rarity: 'relic', basePrice: 74, difficulty: .94, weathers: ['storm', 'rain'], blurb: '不是被钓上来的，更像顺着线追了上来。' },
-    { id: 'spinosaurus', name: '棘龙', icon: '棘', category: 'time-relic', rarity: 'relic', basePrice: 82, difficulty: .93, weathers: ['rain', 'storm'], blurb: '理论上，它才是来钓鱼的那个。' },
-    { id: 'ankylosaurus', name: '甲龙', icon: '甲', category: 'time-relic', rarity: 'relic', basePrice: 72, difficulty: .86, weathers: ['clear', 'cloudy'], blurb: '圆滚滚的橡皮泥小甲龙，尾锤像一颗栗子。' },
-    { id: 'parasaurolophus', name: '副栉龙', icon: '栉', category: 'time-relic', rarity: 'relic', basePrice: 68, difficulty: .8, weathers: ['fog', 'rain'], blurb: '有点荒谬。它还对鱼漂吹了一声。' },
-    { id: 'pteranodon', name: '无齿翼龙', icon: '翼', category: 'time-relic', rarity: 'relic', basePrice: 78, difficulty: .9, weathers: ['clear', 'storm'], blurb: '从水下被钓到半空，过程学术上很柔软。' },
-    { id: 'plesiosaur', name: '蛇颈龙', icon: '颈', category: 'time-relic', rarity: 'relic', basePrice: 90, difficulty: .96, weathers: ['rain', 'fog'], blurb: '含量正在稳步下降——艾文坚持这么说。' },
-    { id: 'dinosaur-egg', name: '恐龙蛋', icon: '蛋', category: 'time-relic', rarity: 'relic', basePrice: 56, difficulty: .74, weathers: ['clear', 'cloudy', 'rain'], blurb: '橡皮泥惊喜蛋，交给研究台后可以揭晓里面的小模型。' },
-    { id: 'dinosaur-fossil', name: '恐龙骨架', icon: '骨', category: 'time-relic', rarity: 'relic', basePrice: 62, difficulty: .76, weathers: ['fog', 'snow'], blurb: '罕见的橡皮泥骨架模型，骨头也是一根根捏的。' },
+    { id: 'glass-minnow', name: '玻璃米鱼', icon: '◇', category: 'fish', rarity: 'common', basePrice: 8, difficulty: .18, weathers: ['clear', 'cloudy'], blurb: tx('逆光时几乎只剩下一道骨影。') },
+    { id: 'cloud-carp', name: '云纹鲤', icon: '≈', category: 'fish', rarity: 'common', basePrice: 10, difficulty: .22, weathers: ['cloudy', 'fog'], blurb: tx('鳞片像被揉散的云。') },
+    { id: 'rain-drum', name: '雨鼓鱼', icon: '◌', category: 'fish', rarity: 'common', basePrice: 12, difficulty: .28, weathers: ['rain', 'storm'], blurb: tx('雨点打在水面时，会从腹腔回一声。') },
+    { id: 'sunneedle', name: '日针鱼', icon: '⌁', category: 'fish', rarity: 'uncommon', basePrice: 18, difficulty: .38, weathers: ['clear'], blurb: tx('细长而烫手，喜欢追逐水里的光斑。') },
+    { id: 'moss-eel', name: '苔衣鳗', icon: '∿', category: 'fish', rarity: 'uncommon', basePrice: 22, difficulty: .42, weathers: ['rain', 'fog'], blurb: tx('从旧石缝里钻出来，身上带着一小片岸。') },
+    { id: 'thunder-ray', name: '低压鳐', icon: '⌇', category: 'fish', rarity: 'rare', basePrice: 38, difficulty: .58, weathers: ['storm'], blurb: tx('雷声越近，它越贴近水面。') },
+    { id: 'snow-lantern', name: '雪灯鱼', icon: '✧', category: 'fish', rarity: 'rare', basePrice: 36, difficulty: .55, weathers: ['snow'], blurb: tx('腹部微亮，像没来得及熄灭的小灯。') },
+    { id: 'moon-envelope', name: '月皮信使', icon: '◒', category: 'fish', rarity: 'epic', basePrice: 54, difficulty: .72, weathers: ['clear', 'fog'], blurb: tx('鳍下夹着一片没有收件人的银色薄膜。') },
+    { id: 'static-whale', name: '静电幼鲸', icon: '◜', category: 'fish', rarity: 'epic', basePrice: 62, difficulty: .78, weathers: ['storm', 'cloudy'], blurb: tx('其实只有手掌大，叫声却会让终端雪花一瞬。') },
+    { id: 'tyrannosaurus', name: '霸王龙', icon: tx('暴'), category: 'time-relic', rarity: 'relic', basePrice: 80, difficulty: .9, weathers: ['storm', 'clear'], blurb: tx('艾文捏的小霸王龙，圆肚子和短手都很认真。') },
+    { id: 'triceratops', name: '三角龙', icon: tx('角'), category: 'time-relic', rarity: 'relic', basePrice: 70, difficulty: .84, weathers: ['cloudy', 'rain'], blurb: tx('从水里冒出三只角，比鱼线更困惑。') },
+    { id: 'stegosaurus', name: '剑龙', icon: tx('剑'), category: 'time-relic', rarity: 'relic', basePrice: 68, difficulty: .82, weathers: ['clear', 'fog'], blurb: tx('背板卡住了水面的一小段晚霞。') },
+    { id: 'brachiosaurus', name: '腕龙', icon: tx('腕'), category: 'time-relic', rarity: 'relic', basePrice: 86, difficulty: .92, weathers: ['fog', 'cloudy'], blurb: tx('一根长脖子的小模型，脖子上还留着指腹的痕迹。') },
+    { id: 'velociraptor', name: '迅猛龙', icon: tx('迅'), category: 'time-relic', rarity: 'relic', basePrice: 74, difficulty: .94, weathers: ['storm', 'rain'], blurb: tx('不是被钓上来的，更像顺着线追了上来。') },
+    { id: 'spinosaurus', name: '棘龙', icon: tx('棘'), category: 'time-relic', rarity: 'relic', basePrice: 82, difficulty: .93, weathers: ['rain', 'storm'], blurb: tx('理论上，它才是来钓鱼的那个。') },
+    { id: 'ankylosaurus', name: '甲龙', icon: tx('甲'), category: 'time-relic', rarity: 'relic', basePrice: 72, difficulty: .86, weathers: ['clear', 'cloudy'], blurb: tx('圆滚滚的橡皮泥小甲龙，尾锤像一颗栗子。') },
+    { id: 'parasaurolophus', name: '副栉龙', icon: tx('栉'), category: 'time-relic', rarity: 'relic', basePrice: 68, difficulty: .8, weathers: ['fog', 'rain'], blurb: tx('有点荒谬。它还对鱼漂吹了一声。') },
+    { id: 'pteranodon', name: '无齿翼龙', icon: tx('翼'), category: 'time-relic', rarity: 'relic', basePrice: 78, difficulty: .9, weathers: ['clear', 'storm'], blurb: tx('从水下被钓到半空，过程学术上很柔软。') },
+    { id: 'plesiosaur', name: '蛇颈龙', icon: tx('颈'), category: 'time-relic', rarity: 'relic', basePrice: 90, difficulty: .96, weathers: ['rain', 'fog'], blurb: tx('含量正在稳步下降——艾文坚持这么说。') },
+    { id: 'dinosaur-egg', name: '恐龙蛋', icon: tx('蛋'), category: 'time-relic', rarity: 'relic', basePrice: 56, difficulty: .74, weathers: ['clear', 'cloudy', 'rain'], blurb: tx('橡皮泥惊喜蛋，交给研究台后可以揭晓里面的小模型。') },
+    { id: 'dinosaur-fossil', name: '恐龙骨架', icon: tx('骨'), category: 'time-relic', rarity: 'relic', basePrice: 62, difficulty: .76, weathers: ['fog', 'snow'], blurb: tx('罕见的橡皮泥骨架模型，骨头也是一根根捏的。') },
 ];
 
 
-export const STORY_CATCH_CATALOG: FishSpecies[] = [{ id: 'aiven-chimera', name: '？？？', icon: '？', category: 'time-relic', rarity: 'relic', basePrice: 80, difficulty: 1, weathers: [], blurb: '艾文从异常的物品堆里找出的专属混合恐龙：霸王龙的身体、三角龙的角、剑龙的背板和腕龙的长脖子。' },
-    { id: 'halloween-dinosaur', name: '万圣小恐龙', icon: '🦖', category: 'time-relic', rarity: 'relic', basePrice: 80, difficulty: 1, weathers: [], blurb: '万圣夜，艾文送来的黑紫色小恐龙。背着一对小恶魔翅膀，乖乖地等你带它回家。' }];
+export const STORY_CATCH_CATALOG: FishSpecies[] = [{ id: 'aiven-chimera', name: '？？？', icon: '？', category: 'time-relic', rarity: 'relic', basePrice: 80, difficulty: 1, weathers: [], blurb: tx('艾文从异常的物品堆里找出的专属混合恐龙：霸王龙的身体、三角龙的角、剑龙的背板和腕龙的长脖子。') },
+    { id: 'halloween-dinosaur', name: '万圣小恐龙', icon: '🦖', category: 'time-relic', rarity: 'relic', basePrice: 80, difficulty: 1, weathers: [], blurb: tx('万圣夜，艾文送来的黑紫色小恐龙。背着一对小恶魔翅膀，乖乖地等你带它回家。') }];
 export const speciesById = (id: string) => [...FISH_CATALOG, ...STORY_CATCH_CATALOG].find(species => species.id === id);
 export const marketId = (p: string) => p + '_' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
 const money = (n: number) => {
@@ -204,7 +205,7 @@ export const listMarketActors = (user: UserProfile, characters: CharacterProfile
 ];
 /** Ownership stays keyed by ID; collection labels follow the current profile after a rename. */
 export const marketActorName = (actors: MarketActor[], actorId: string | undefined, savedName?: string): string =>
-    actors.find(actor => actor.id === actorId)?.name || (actorId === 'user' ? '我' : savedName || '未记录姓名');
+    actors.find(actor => actor.id === actorId)?.name || (actorId === 'user' ? '我' : savedName || tx('未记录姓名'));
 export const ensureActorAccounts = (state: FishingMarketState, actors: MarketActor[]): FishingMarketState => {
     const accounts = { ...state.accounts };
     for (const a of actors) {
@@ -236,7 +237,7 @@ export const weatherFromDescription = (description: string): FishingWeatherKind 
 export const simulatedFishingWeather = (seed: number, at = Date.now()): FishingWeather => {
     const r = marketRandom(marketHash(seed + ':' + localDate(at) + ':weather'))();
     const kind: FishingWeatherKind = r < .28 ? 'clear' : r < .52 ? 'cloudy' : r < .72 ? 'rain' : r < .8 ? 'storm' : r < .92 ? 'fog' : 'snow';
-    return { kind, label: WEATHER_LABELS[kind], detail: '彼方今日天气', source: 'simulated' };
+    return { kind, label: WEATHER_LABELS[kind], detail: tx('彼方今日天气'), source: 'simulated' };
 };
 export const resolveFishingWeather = async (config: RealtimeConfig | undefined, seed: number): Promise<FishingWeather> => {
     if (config?.weatherEnabled) {
@@ -249,7 +250,7 @@ export const resolveFishingWeather = async (config: RealtimeConfig | undefined, 
             }
         } catch { /* daily local fallback */ }
     }
-    return { ...simulatedFishingWeather(seed), detail: config?.weatherEnabled ? '真实天气暂不可用 · 使用彼方今日天气' : '未开启天气感知 · 使用彼方今日天气' };
+    return { ...simulatedFishingWeather(seed), detail: config?.weatherEnabled ? tx('真实天气暂不可用 · 使用彼方今日天气') : tx('未开启天气感知 · 使用彼方今日天气') };
 };
 const rarityWeight: Record<FishingRarity, number> = { common: 52, uncommon: 26, rare: 12, epic: 5, relic: .62 };
 export const rollFishingCatch = (owner: Pick<MarketActor, 'id' | 'name'>, weather: FishingWeather, random = Math.random, now = Date.now()): FishingCatch => {

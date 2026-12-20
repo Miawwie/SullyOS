@@ -1,5 +1,6 @@
 import type {FriendFeedImage} from './friendFeedSource';
 import {isWeiboImageUrl} from './friendFeedSource';
+import { tx } from '../context/LanguageContext';
 
 export const FRIEND_POST_IMAGE_LIMIT = 9;
 export interface FriendImageCard {caption:string;description:string}
@@ -19,5 +20,5 @@ export const publicFriendPhotos = (images?: FriendFeedImage[]) => images?.map(({
 export const friendPostMediaCount=(post:Parameters<typeof friendPostImages>[0]&{imageCards?:FriendImageCard[]})=>friendPostImages(post).length+(post.imageCards?.length||0);
 export function friendPostImageHint(post: Parameters<typeof friendPostImages>[0]&{imageCards?:FriendImageCard[]}) {
     const count=friendPostImages(post).length;
-    return [count ? `有 ${count} 张真实配图；本次普通浏览仅提供文字，不能猜测未提供的图片内容。` : '',friendImageCardsText(post.imageCards)].filter(Boolean).join('\n')||undefined;
+    return [count ? tx('有 {count} 张真实配图；本次普通浏览仅提供文字，不能猜测未提供的图片内容。', { count }) : '',friendImageCardsText(post.imageCards)].filter(Boolean).join('\n')||undefined;
 }

@@ -37,15 +37,16 @@ import {
     installSARModuleOnUser,
 } from '../../utils/vrWorld/sarModuleRuntime';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const SAFE_TOP = 'var(--chrome-top, var(--safe-top, 0px))';
 const SAFE_BOTTOM = 'var(--safe-bottom,0px)';
 
 const categoryMeta: Record<SARModuleCategory, { label: string; code: string; color: string; glow: string; mark: string }> = {
-    voice: { label: '译码', code: 'VOC', color: '#9bd7ce', glow: 'rgba(83,193,181,.22)', mark: '⌁' },
-    bond: { label: '关系', code: 'BND', color: '#e2b6c5', glow: 'rgba(216,123,160,.2)', mark: '◇' },
-    genre: { label: '剧目', code: 'GEN', color: '#b9b0e8', glow: 'rgba(142,123,220,.22)', mark: '✦' },
-    stage: { label: '演出', code: 'SYS', color: '#d9c995', glow: 'rgba(210,180,91,.2)', mark: '◈' },
+    voice: { label: tx('译码'), code: 'VOC', color: '#9bd7ce', glow: 'rgba(83,193,181,.22)', mark: '⌁' },
+    bond: { label: tx('关系'), code: 'BND', color: '#e2b6c5', glow: 'rgba(216,123,160,.2)', mark: '◇' },
+    genre: { label: tx('剧目'), code: 'GEN', color: '#b9b0e8', glow: 'rgba(142,123,220,.22)', mark: '✦' },
+    stage: { label: tx('演出'), code: 'SYS', color: '#d9c995', glow: 'rgba(210,180,91,.2)', mark: '◈' },
 };
 
 const ModuleGlyph: React.FC<{ module: SARModuleDefinition; large?: boolean }> = ({ module, large = false }) => {
@@ -140,12 +141,12 @@ const ModuleDetail: React.FC<{
                     <span>{t('auto_36ef8306')}</span>
                     {module.supportsUserTarget && <span>{t('auto_453e3df8')}</span>}
                 </div>
-                {!inventoryMode && quote.source !== 'regular' && <div className="sar-module-discount" role="status"><Ticket size={14}/><div><b>{quote.label}</b><span>{t('auto_2b85c472')}{' '}<del>{quote.originalPrice}</del> → {quote.price} 鳞币 · {quote.source === 'coupon' ? t('auto_b269b80f') : `有效至 ${new Date(quote.expiresAt!).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`}<br/>{t('auto_86224fbe')}</span></div></div>}
+                {!inventoryMode && quote.source !== 'regular' && <div className="sar-module-discount" role="status"><Ticket size={14}/><div><b>{quote.label}</b><span>{t('auto_2b85c472')}{' '}<del>{quote.originalPrice}</del>{' '}{tx('→ {price} 鳞币 ·', { price: quote.price })}{' '}{quote.source === 'coupon' ? t('auto_b269b80f') : `有效至 ${new Date(quote.expiresAt!).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`}<br/>{t('auto_86224fbe')}</span></div></div>}
                 <button type="button" className="sar-module-buy" disabled={busy||(!inventoryMode&&balance<quote.price)} onClick={inventoryMode ? onInstall : onPurchase}>
                     <span>{inventoryMode ? <><MagicWand size={17} weight="fill" />{targetName ? t('auto_58926faf').split('{targetName}').join(String(targetName)) : t('auto_2f9c2949')}</> : <><ShoppingBag size={17} weight="fill" />{busy?t('auto_9ca32f98'):balance<quote.price?t('auto_ab1693cf'):t('auto_79662e38')}</>}</span>
                     <span>{inventoryMode ? t('auto_13183985') : t('auto_abdb3aae').split('{price}').join(String(quote.price))}</span>
                 </button>
-                <div className="sar-module-detail__owned">当前持有 {owned} 枚 · {inventoryMode ? t('auto_e3acbdef') : t('auto_e046bfa7').split('{balance}').join(String(balance))}</div>
+                <div className="sar-module-detail__owned">{tx('当前持有 {owned} 枚 ·', { owned })}{' '}{inventoryMode ? t('auto_e3acbdef') : t('auto_e046bfa7').split('{balance}').join(String(balance))}</div>
                 {error&&<p role="alert" className="sar-module-detail__owned">{error}</p>}
             </section>
         </div>
@@ -413,9 +414,9 @@ export const SARModuleShopOverlay: React.FC<{
                         </div>
                         <div>
                             <small>CAPTURED FROM {capturedTarget.vrState?.currentRoom?.toUpperCase() || 'KANATA'}</small>
-                            <h2>抓住了 {capturedTarget.name}</h2>
+                            <h2>{tx('抓住了 {name}', { name: capturedTarget.name })}</h2>
                             <p>{t('auto_2e48f476')}</p>
-                            {capturedTarget.vrState?.sarModule && <p className="sar-module-captured__state">当前已有「{capturedTarget.vrState.sarModule.moduleTitle}」，新模块会替换旧状态。</p>}
+                            {capturedTarget.vrState?.sarModule && <p className="sar-module-captured__state">{tx('当前已有「{moduleTitle}」，新模块会替换旧状态。', { moduleTitle: capturedTarget.vrState.sarModule.moduleTitle })}</p>}
                         </div>
                     </div>
                 ) : (
@@ -457,8 +458,8 @@ export const SARModuleShopOverlay: React.FC<{
             {paymentError&&!selected&&<p role="alert" style={{position:'absolute',bottom:100,left:16,right:16,zIndex:5,color:'#efb6a3',fontSize:13}}>{paymentError}</p>}
             {!capturedTarget && view === 'market' && (
                 <div className="sar-module-roll">
-                    <div className="sar-module-roll__copy"><b>今天还可重排 {state.market.rollsRemaining} 次</b><span>{t('auto_4255e0e1')}</span></div>
-                    <button type="button" disabled={state.market.rollsRemaining <= 0||paying||!ready} onClick={()=>void roll()}><ArrowClockwise size={15} />重排货架 {state.market.rollsRemaining}/3</button>
+                    <div className="sar-module-roll__copy"><b>{tx('今天还可重排 {rollsRemaining} 次', { rollsRemaining: state.market.rollsRemaining })}</b><span>{t('auto_4255e0e1')}</span></div>
+                    <button type="button" disabled={state.market.rollsRemaining <= 0||paying||!ready} onClick={()=>void roll()}><ArrowClockwise size={15} />{tx('重排货架 {rollsRemaining}/3', { rollsRemaining: state.market.rollsRemaining })}</button>
                 </div>
             )}
             {selected && (
@@ -478,7 +479,7 @@ export const SARModuleShopOverlay: React.FC<{
                 />
             )}
             {receipt && (
-                <div className="sar-module-receipt" role="status"><Check size={25} weight="bold" /><b>{receipt.title} 已封装</b><p>模块袋现有 {receipt.count} 枚</p></div>
+                <div className="sar-module-receipt" role="status"><Check size={25} weight="bold" /><b>{tx('{title} 已封装', { title: receipt.title })}</b><p>{tx('模块袋现有 {count} 枚', { count: receipt.count })}</p></div>
             )}
             {installing && (
                 <div className="sar-module-install" role="dialog" aria-modal="true" aria-label={t('auto_1a59d65e')}>
@@ -495,19 +496,17 @@ export const SARModuleShopOverlay: React.FC<{
                                 </div>
                                 {installPhase === 'loading' ? (
                                     <>
-                                        <h3>正在装载「{installing.title}」</h3>
-                                        <p>{installTarget?.name} 正在接收临时表达协议。<br />{t('auto_93df65c8')}</p>
+                                        <h3>{tx('正在装载「{title}」', { title: installing.title })}</h3>
+                                        <p>{tx('{name} 正在接收临时表达协议。', { name: installTarget?.name })}<br />{t('auto_93df65c8')}</p>
                                     </>
                                 ) : (
                                     <>
                                         <Check size={24} weight="bold" color="#a9e2d9" />
                                         <h3>{t('auto_ce9d1cb6')}</h3>
-                                        <p>「{installing.title}」已交给 {installTarget?.name}。<br />{t('auto_6ffd206f')}</p>
+                                        <p>{tx('「{title}」已交给 {name}。', { title: installing.title, name: installTarget?.name })}<br />{t('auto_6ffd206f')}</p>
                                         {reverseInstall && (
                                             <div className="sar-module-reverse">
-                                                <b>{reverseInstall.charName} 趁机靠近了你。</b><br />
-                                                对方为你装载了「{reverseInstall.moduleTitle}」；用户端持续 5 次成功互动。
-                                            </div>
+                                                <b>{tx('{charName} 趁机靠近了你。', { charName: reverseInstall.charName })}</b><br />{tx('对方为你装载了「{moduleTitle}」；用户端持续 5 次成功互动。', { moduleTitle: reverseInstall.moduleTitle })}</div>
                                         )}
                                         <div className="sar-module-install__actions">
                                             <button type="button" onClick={capturedTarget ? onClose : closeInstall}>{capturedTarget ? t('auto_5ce67695') : t('auto_1ef748d7')}</button>
@@ -576,7 +575,7 @@ export const SARModuleShopOverlay: React.FC<{
                                                 <small>{t('auto_22f8eaf0')}</small>
                                             </label>
                                         )}
-                                        {installTarget?.vrState?.sarModule && <p className="sar-module-install__warning">该角色已有「{installTarget.vrState.sarModule.moduleTitle}」。继续将封存旧模块状态并替换。</p>}
+                                        {installTarget?.vrState?.sarModule && <p className="sar-module-install__warning">{tx('该角色已有「{moduleTitle}」。继续将封存旧模块状态并替换。', { moduleTitle: installTarget.vrState.sarModule.moduleTitle })}</p>}
                                         <div className="sar-module-install__actions">
                                             <button type="button" onClick={capturedTarget ? closeInstall : () => setInstallPhase('select')}>{capturedTarget ? t('auto_9f56a790') : t('auto_364bc327')}</button>
                                             <button

@@ -6,6 +6,7 @@
  */
 
 import type { MemoryRoom } from '../../utils/memoryPalace/types';
+import { tx } from '../../context/LanguageContext';
 
 // ─── 探索模式 ────────────────────────────────────────────
 
@@ -57,10 +58,10 @@ export interface DiveBuff {
 }
 
 export const BUFF_META: Record<BuffType, { label: string; icon: string; description: string }> = {
-  empathy: { label: '共情', icon: '💗', description: '你认真倾听了TA的记忆' },
-  trust:   { label: '信任', icon: '🤝', description: '你尊重了TA的边界' },
-  insight: { label: '洞察', icon: '🔍', description: '你发现了隐藏的细节' },
-  bond:    { label: '羁绊', icon: '✨', description: '你们一起重温了珍贵的回忆' },
+  empathy: { label: tx('共情'), icon: '💗', description: tx('你认真倾听了TA的记忆') },
+  trust:   { label: '信任', icon: '🤝', description: tx('你尊重了TA的边界') },
+  insight: { label: tx('洞察'), icon: '🔍', description: tx('你发现了隐藏的细节') },
+  bond:    { label: tx('羁绊'), icon: '✨', description: tx('你们一起重温了珍贵的回忆') },
 };
 
 // ─── 房间探索状态 ────────────────────────────────────────

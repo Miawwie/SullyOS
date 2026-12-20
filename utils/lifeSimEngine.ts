@@ -9,6 +9,7 @@ import {
     SimSeason, SimWeather, SimTimeOfDay, SimProfession, SimFestival,
     SimGender,
 } from '../types';
+import { tx } from '../context/LanguageContext';
 
 const genId = () => Math.random().toString(36).slice(2, 10);
 
@@ -18,47 +19,47 @@ const NPC_EMOJIS = ['👩‍💻','👨‍💼','👩‍🎨','🧑‍🍳','�
                     '🕶️','💅','🎧','📱','💼','🎬','🎸','☕','🍸','✨'];
 
 const NPC_NAMES = [
-    '苏然','林夜','沈默','陆北','顾言','叶青','许晚','秦川','白露','温笛',
-    '程漫','江行','宋雨','韩城','方瑾','钟离','楚安','裴南','何时','唐绪',
-    '黎明','萧然','周也','孟晚','赵雪','冯遥','魏岚','傅远','曲星','贺年',
+    tx('苏然'),tx('林夜'),tx('沈默'),tx('陆北'),tx('顾言'),tx('叶青'),tx('许晚'),tx('秦川'),tx('白露'),tx('温笛'),
+    tx('程漫'),tx('江行'),tx('宋雨'),tx('韩城'),tx('方瑾'),tx('钟离'),tx('楚安'),tx('裴南'),tx('何时'),tx('唐绪'),
+    tx('黎明'),tx('萧然'),tx('周也'),tx('孟晚'),tx('赵雪'),tx('冯遥'),tx('魏岚'),tx('傅远'),tx('曲星'),tx('贺年'),
 ];
 
 const PERSONALITIES = [
-    ['社牛','爱玩','话多'],
-    ['社恐','宅','敏感'],
-    ['卷王','上进','焦虑'],
-    ['摸鱼','佛系','随缘'],
-    ['文青','矫情','有品味'],
-    ['话题女王','八卦','消息灵通'],
-    ['职场精英','高冷','目标明确'],
-    ['暖男/暖女','热心','老好人'],
-    ['叛逆','独立','不按常理出牌'],
-    ['精致','自恋','外貌协会'],
+    [tx('社牛'),tx('爱玩'),tx('话多')],
+    [tx('社恐'),tx('宅'),tx('敏感')],
+    [tx('卷王'),tx('上进'),'焦虑'],
+    [tx('摸鱼'),tx('佛系'),tx('随缘')],
+    [tx('文青'),tx('矫情'),tx('有品味')],
+    [tx('话题女王'),'八卦',tx('消息灵通')],
+    [tx('职场精英'),tx('高冷'),tx('目标明确')],
+    [tx('暖男/暖女'),tx('热心'),tx('老好人')],
+    [tx('叛逆'),tx('独立'),tx('不按常理出牌')],
+    [tx('精致'),tx('自恋'),tx('外貌协会')],
 ];
 
 const FAMILY_EMOJIS = ['🏢','🏙️','🏬','🏨','🌃','🌆','🏗️','🌇','🎪','🏛️'];
-const FAMILY_NAMES = ['星河公寓','云顶阁','都会花园','摩登大厦','城市之光','天际线','霓虹坊'];
+const FAMILY_NAMES = [tx('星河公寓'),tx('云顶阁'),tx('都会花园'),tx('摩登大厦'),tx('城市之光'),tx('天际线'),tx('霓虹坊')];
 
 const PROFESSIONS: SimProfession[] = [
     'programmer','designer','finance','influencer','lawyer','freelancer','barista','musician',
     'internet_troll','fanfic_writer','fan_artist','college_student','tired_worker','old_fashioned','fashion_designer',
 ];
 const PROFESSION_LABELS: Record<SimProfession, { zh: string; emoji: string; color: string }> = {
-    programmer:      { zh: '码农', emoji: '💻', color: '#22d3ee' },
-    designer:        { zh: '设计师', emoji: '🎨', color: '#f472b6' },
-    finance:         { zh: '金融', emoji: '📊', color: '#a78bfa' },
-    influencer:      { zh: '网红', emoji: '📱', color: '#fb923c' },
-    lawyer:          { zh: '律师', emoji: '⚖️', color: '#fbbf24' },
-    freelancer:      { zh: '自由职业', emoji: '☕', color: '#34d399' },
-    barista:         { zh: '咖啡师', emoji: '🧋', color: '#a3845c' },
-    musician:        { zh: '音乐人', emoji: '🎸', color: '#c084fc' },
-    internet_troll:  { zh: '互联网喷子', emoji: '🔥', color: '#ef4444' },
-    fanfic_writer:   { zh: '同人文作者', emoji: '✍️', color: '#818cf8' },
-    fan_artist:      { zh: '同人画师', emoji: '🖌️', color: '#f0abfc' },
-    college_student: { zh: '大学生', emoji: '🎓', color: '#60a5fa' },
-    tired_worker:    { zh: '疲惫社畜', emoji: '😮‍💨', color: '#78716c' },
-    old_fashioned:   { zh: '老古板', emoji: '🧐', color: '#a8a29e' },
-    fashion_designer:{ zh: '服装设计师', emoji: '👗', color: '#e879f9' },
+    programmer:      { zh: tx('码农'), emoji: '💻', color: '#22d3ee' },
+    designer:        { zh: tx('设计师'), emoji: '🎨', color: '#f472b6' },
+    finance:         { zh: tx('金融'), emoji: '📊', color: '#a78bfa' },
+    influencer:      { zh: tx('网红'), emoji: '📱', color: '#fb923c' },
+    lawyer:          { zh: tx('律师'), emoji: '⚖️', color: '#fbbf24' },
+    freelancer:      { zh: tx('自由职业'), emoji: '☕', color: '#34d399' },
+    barista:         { zh: tx('咖啡师'), emoji: '🧋', color: '#a3845c' },
+    musician:        { zh: tx('音乐人'), emoji: '🎸', color: '#c084fc' },
+    internet_troll:  { zh: tx('互联网喷子'), emoji: '🔥', color: '#ef4444' },
+    fanfic_writer:   { zh: tx('同人文作者'), emoji: '✍️', color: '#818cf8' },
+    fan_artist:      { zh: tx('同人画师'), emoji: '🖌️', color: '#f0abfc' },
+    college_student: { zh: tx('大学生'), emoji: '🎓', color: '#60a5fa' },
+    tired_worker:    { zh: tx('疲惫社畜'), emoji: '😮‍💨', color: '#78716c' },
+    old_fashioned:   { zh: tx('老古板'), emoji: '🧐', color: '#a8a29e' },
+    fashion_designer:{ zh: tx('服装设计师'), emoji: '👗', color: '#e879f9' },
 };
 
 // ── NPC 角色原型（archetype）─────────────────────────────────
@@ -73,142 +74,142 @@ interface NPCArchetype {
 const NPC_ARCHETYPES: NPCArchetype[] = [
     {
         profession: 'internet_troll',
-        personalityPool: [['社牛','暴躁','话多'], ['叛逆','嘴毒','爱杠'], ['傲娇','毒舌','表面嫌弃']],
+        personalityPool: [[tx('社牛'),'暴躁',tx('话多')], [tx('叛逆'),tx('嘴毒'),tx('爱杠')], [tx('傲娇'),tx('毒舌'),tx('表面嫌弃')]],
         bioTemplates: [
-            '键盘侠出身，在各大论坛留下无数战绩，现实中其实有点社恐。',
-            '退休水军，如今在小区群里发挥余热，谁都喷过一遍。',
-            '前豆瓣鹅组资深成员，擅长花式阴阳怪气。',
+            tx('键盘侠出身，在各大论坛留下无数战绩，现实中其实有点社恐。'),
+            tx('退休水军，如今在小区群里发挥余热，谁都喷过一遍。'),
+            tx('前豆瓣鹅组资深成员，擅长花式阴阳怪气。'),
         ],
         backstoryTemplates: [
-            '曾因一条微博和半个互联网对线三天，账号被封了七个。搬进公寓后发现隔壁住着当年的论战对手。',
-            '大学时是校园BBS的风云人物，毕业后把战场转移到微博和知乎。最近被公司优化，有大把时间上网冲浪。',
-            '自称"互联网考古学家"，手机里存了三百多张截图等着秋后算账。在公寓群里经常"友善"地提醒大家注意素质。',
+            tx('曾因一条微博和半个互联网对线三天，账号被封了七个。搬进公寓后发现隔壁住着当年的论战对手。'),
+            tx('大学时是校园BBS的风云人物，毕业后把战场转移到微博和知乎。最近被公司优化，有大把时间上网冲浪。'),
+            tx('自称"互联网考古学家"，手机里存了三百多张截图等着秋后算账。在公寓群里经常"友善"地提醒大家注意素质。'),
         ],
     },
     {
         profession: 'fanfic_writer',
-        personalityPool: [['文青','敏感','脑洞大'], ['社恐','宅','有品味'], ['话多','热情','不按常理出牌']],
+        personalityPool: [[tx('文青'),tx('敏感'),tx('脑洞大')], [tx('社恐'),tx('宅'),tx('有品味')], [tx('话多'),'热情',tx('不按常理出牌')]],
         bioTemplates: [
-            '日更三千字的同人文写手，AO3和LOFTER双平台运营。',
-            '擅长刀人的BE作者，写完自己先哭。白天上班族，晚上产粮机器。',
-            '多CP战士，墙头众多但每个都爱得真诚。梦想出一本同人志。',
+            tx('日更三千字的同人文写手，AO3和LOFTER双平台运营。'),
+            tx('擅长刀人的BE作者，写完自己先哭。白天上班族，晚上产粮机器。'),
+            tx('多CP战士，墙头众多但每个都爱得真诚。梦想出一本同人志。'),
         ],
         backstoryTemplates: [
-            '高中在贴吧写的第一篇同人文意外爆火，从此走上不归路。搬来是因为旧房东嫌TA半夜敲键盘太吵。',
-            '写的一篇文被原作者翻牌，至今是人生高光时刻。正在筹备线下同好聚会。',
-            '和画师室友是网上认识的，为了一起搞创作才合租。最近正在肝十万字长篇。',
+            tx('高中在贴吧写的第一篇同人文意外爆火，从此走上不归路。搬来是因为旧房东嫌TA半夜敲键盘太吵。'),
+            tx('写的一篇文被原作者翻牌，至今是人生高光时刻。正在筹备线下同好聚会。'),
+            tx('和画师室友是网上认识的，为了一起搞创作才合租。最近正在肝十万字长篇。'),
         ],
     },
     {
         profession: 'fan_artist',
-        personalityPool: [['精致','有品味','独立'], ['社恐','宅','敏感'], ['叛逆','不按常理出牌','有品味']],
+        personalityPool: [[tx('精致'),tx('有品味'),tx('独立')], [tx('社恐'),tx('宅'),tx('敏感')], [tx('叛逆'),tx('不按常理出牌'),tx('有品味')]],
         bioTemplates: [
-            '半夜两点还在赶稿的同人画师，iPad是生命。约稿排到半年后。',
-            '擅长画甜饼的太太，笔下人物自带滤镜。偶尔接商稿补贴生活。',
-            '从涂鸦到板绘自学成才，风格独特辨识度极高。梦想开画展。',
+            tx('半夜两点还在赶稿的同人画师，iPad是生命。约稿排到半年后。'),
+            tx('擅长画甜饼的太太，笔下人物自带滤镜。偶尔接商稿补贴生活。'),
+            tx('从涂鸦到板绘自学成才，风格独特辨识度极高。梦想开画展。'),
         ],
         backstoryTemplates: [
-            '美院毕业后在二次元圈混得风生水起。父母至今以为TA在正经画画。',
-            '一张同人图在推特上被转了两万次，从此打开新世界。和文手室友是灵魂伙伴。',
-            '曾因画风之争和另一个画师在超话大战三百回合。搬进公寓后发现对方就住楼上。',
+            tx('美院毕业后在二次元圈混得风生水起。父母至今以为TA在正经画画。'),
+            tx('一张同人图在推特上被转了两万次，从此打开新世界。和文手室友是灵魂伙伴。'),
+            tx('曾因画风之争和另一个画师在超话大战三百回合。搬进公寓后发现对方就住楼上。'),
         ],
     },
     {
         profession: 'college_student',
-        personalityPool: [['社牛','爱玩','好奇'], ['卷王','上进','焦虑'], ['摸鱼','佛系','随缘']],
+        personalityPool: [[tx('社牛'),tx('爱玩'),'好奇'], [tx('卷王'),tx('上进'),'焦虑'], [tx('摸鱼'),tx('佛系'),tx('随缘')]],
         bioTemplates: [
-            '大三学生，在考研和摆烂之间反复横跳。室友觉得TA是隐藏学霸。',
-            '刚转来的交换生，对一切充满好奇。社交能力惊人但考试成谜。',
-            '研二在读，课题做不下去就来楼下串门。论文deadline是永远的痛。',
+            tx('大三学生，在考研和摆烂之间反复横跳。室友觉得TA是隐藏学霸。'),
+            tx('刚转来的交换生，对一切充满好奇。社交能力惊人但考试成谜。'),
+            tx('研二在读，课题做不下去就来楼下串门。论文deadline是永远的痛。'),
         ],
         backstoryTemplates: [
-            '高考超常发挥考进985，发现身边的人都比自己强。租了单间想安静学习，结果天天被邻居热闹吸引。',
-            '社团参加了八个，绩点在及格线徘徊。父母以为TA在认真读书，其实每天参加各种局。',
-            '被导师催论文催到搬出宿舍，发现公寓比宿舍还热闹。论文进度为零，八卦储量为满。',
+            tx('高考超常发挥考进985，发现身边的人都比自己强。租了单间想安静学习，结果天天被邻居热闹吸引。'),
+            tx('社团参加了八个，绩点在及格线徘徊。父母以为TA在认真读书，其实每天参加各种局。'),
+            tx('被导师催论文催到搬出宿舍，发现公寓比宿舍还热闹。论文进度为零，八卦储量为满。'),
         ],
     },
     {
         profession: 'tired_worker',
-        personalityPool: [['佛系','丧','敏感'], ['社恐','宅','焦虑'], ['上进','焦虑','卷王']],
+        personalityPool: [[tx('佛系'),tx('丧'),tx('敏感')], [tx('社恐'),tx('宅'),'焦虑'], [tx('上进'),'焦虑',tx('卷王')]],
         bioTemplates: [
-            '996是日常，每天地铁通勤两小时。最大愿望是睡到自然醒。',
-            '互联网大厂螺丝钉，工牌上的微笑是最后的体面。周末只想躺平。',
-            '从大厂跳到创业公司又跳回大厂，发现哪里都一样累。养了只猫当精神支柱。',
+            tx('996是日常，每天地铁通勤两小时。最大愿望是睡到自然醒。'),
+            tx('互联网大厂螺丝钉，工牌上的微笑是最后的体面。周末只想躺平。'),
+            tx('从大厂跳到创业公司又跳回大厂，发现哪里都一样累。养了只猫当精神支柱。'),
         ],
         backstoryTemplates: [
-            '曾是充满理想的应届生，三年社畜磨平了棱角。搬来是因为离公司近，能多睡半小时。',
-            '上份工作太拼进了医院，辞职后因为房贷不得不立刻找下家。在公寓里是最安静的存在。',
-            '工作之余在B站吐槽职场意外火了。白天社畜晚上UP主，比以前更累了。',
+            tx('曾是充满理想的应届生，三年社畜磨平了棱角。搬来是因为离公司近，能多睡半小时。'),
+            tx('上份工作太拼进了医院，辞职后因为房贷不得不立刻找下家。在公寓里是最安静的存在。'),
+            tx('工作之余在B站吐槽职场意外火了。白天社畜晚上UP主，比以前更累了。'),
         ],
     },
     {
         profession: 'old_fashioned',
-        personalityPool: [['严肃','固执','讲原则'], ['高冷','独立','要强'], ['唠叨','热心','老好人']],
+        personalityPool: [[tx('严肃'),tx('固执'),tx('讲原则')], [tx('高冷'),tx('独立'),tx('要强')], [tx('唠叨'),tx('热心'),tx('老好人')]],
         bioTemplates: [
-            '坚持看报纸的最后一代人，觉得年轻人不靠谱。但谁有困难都帮。',
-            '退休教师，自封"楼长"。作息规律到能当钟表。',
-            '前国企中层，说话永远端着。最看不惯年轻人熬夜和点外卖。',
+            tx('坚持看报纸的最后一代人，觉得年轻人不靠谱。但谁有困难都帮。'),
+            tx('退休教师，自封"楼长"。作息规律到能当钟表。'),
+            tx('前国企中层，说话永远端着。最看不惯年轻人熬夜和点外卖。'),
         ],
         backstoryTemplates: [
-            '在这栋楼住最久，见证无数住户来去。嘴上说受不了年轻人吵闹，每次有人搬走都偷偷难过。',
-            '老伴去世后独居，每天最大乐趣是楼下和老人下棋。对隔壁年轻人又好奇又嫌弃。',
-            '子女都在外地，逢年过节才回来。在公寓群最爱发早安图和养生链接。年轻人嘴上嫌烦，其实都挺喜欢TA。',
+            tx('在这栋楼住最久，见证无数住户来去。嘴上说受不了年轻人吵闹，每次有人搬走都偷偷难过。'),
+            tx('老伴去世后独居，每天最大乐趣是楼下和老人下棋。对隔壁年轻人又好奇又嫌弃。'),
+            tx('子女都在外地，逢年过节才回来。在公寓群最爱发早安图和养生链接。年轻人嘴上嫌烦，其实都挺喜欢TA。'),
         ],
     },
     {
         profession: 'programmer',
-        personalityPool: [['宅','社恐','理性'], ['卷王','上进','焦虑'], ['摸鱼','佛系','话少']],
+        personalityPool: [[tx('宅'),tx('社恐'),tx('理性')], [tx('卷王'),tx('上进'),'焦虑'], [tx('摸鱼'),tx('佛系'),tx('话少')]],
         bioTemplates: [
-            '写代码比说话流利，GitHub绿得像草原。冰箱里永远只有可乐和外卖。',
-            '全栈工程师，从前端写到运维。头发是唯一软肋。',
-            '35岁危机提前到来的码农，正在偷偷学新技术准备跳槽。',
+            tx('写代码比说话流利，GitHub绿得像草原。冰箱里永远只有可乐和外卖。'),
+            tx('全栈工程师，从前端写到运维。头发是唯一软肋。'),
+            tx('35岁危机提前到来的码农，正在偷偷学新技术准备跳槽。'),
         ],
         backstoryTemplates: [
-            '从小就拆电脑，大学自学编程拿了ACM银牌。工作后发现写业务代码和竞赛完全不同。',
-            '创业失败两次，现在老实在大厂搬砖。偶尔半夜打开side project看看，叹口气关掉。',
-            '上次因需求变更和产品经理在会议室吵了一架，现在是公寓里"社恐但吵架很厉害的人"。',
+            tx('从小就拆电脑，大学自学编程拿了ACM银牌。工作后发现写业务代码和竞赛完全不同。'),
+            tx('创业失败两次，现在老实在大厂搬砖。偶尔半夜打开side project看看，叹口气关掉。'),
+            tx('上次因需求变更和产品经理在会议室吵了一架，现在是公寓里"社恐但吵架很厉害的人"。'),
         ],
     },
     {
         profession: 'fashion_designer',
-        personalityPool: [['精致','自恋','外貌协会'], ['叛逆','独立','有品味'], ['话多','热情','不按常理出牌']],
+        personalityPool: [[tx('精致'),tx('自恋'),tx('外貌协会')], [tx('叛逆'),tx('独立'),tx('有品味')], [tx('话多'),'热情',tx('不按常理出牌')]],
         bioTemplates: [
-            '独立设计师，小红书上有死忠粉。衣柜比卧室大。',
-            '从快时尚跳出做独立品牌，审美在线但余额不在线。',
-            '海归设计师，巴黎学的高定回来做淘宝店。但每天穿得像走红毯。',
+            tx('独立设计师，小红书上有死忠粉。衣柜比卧室大。'),
+            tx('从快时尚跳出做独立品牌，审美在线但余额不在线。'),
+            tx('海归设计师，巴黎学的高定回来做淘宝店。但每天穿得像走红毯。'),
         ],
         backstoryTemplates: [
-            '从小爱把妈妈衣服剪了重缝，被打无数次。现在妈妈成了TA最大粉丝。',
-            '在某时装周后台实习过，回来后对公寓所有人的穿搭都看不下去。自愿当造型顾问。',
-            '为省钱租了最小的房间，预算全砸在面料上。工作台从卧室延伸到客厅，室友习惯了满地布料。',
+            tx('从小爱把妈妈衣服剪了重缝，被打无数次。现在妈妈成了TA最大粉丝。'),
+            tx('在某时装周后台实习过，回来后对公寓所有人的穿搭都看不下去。自愿当造型顾问。'),
+            tx('为省钱租了最小的房间，预算全砸在面料上。工作台从卧室延伸到客厅，室友习惯了满地布料。'),
         ],
     },
     {
         profession: 'influencer',
-        personalityPool: [['社牛','话多','自恋'], ['精致','外貌协会','上进'], ['话题女王','八卦','消息灵通']],
+        personalityPool: [[tx('社牛'),tx('话多'),tx('自恋')], [tx('精致'),tx('外貌协会'),tx('上进')], [tx('话题女王'),'八卦',tx('消息灵通')]],
         bioTemplates: [
-            '小红书十万粉博主，每顿饭先拍照。生活的每刻都是素材。',
-            '从素人到网红只用一条视频，但维持流量需要每天营业。',
-            '直播带货新手，正在搭建自己的IP。室友经常被拉去当群演。',
+            tx('小红书十万粉博主，每顿饭先拍照。生活的每刻都是素材。'),
+            tx('从素人到网红只用一条视频，但维持流量需要每天营业。'),
+            tx('直播带货新手，正在搭建自己的IP。室友经常被拉去当群演。'),
         ],
         backstoryTemplates: [
-            '辞掉稳定工作全职自媒体，父母以为TA还在上班。每天最紧张的是看后台数据。',
-            '一条吐槽视频上了热搜，从此开启网红之路。把公共区域变成拍摄场地，引发了小型内战。',
-            '曾在直播间翻车掉了两万粉。现在做内容如履薄冰，但表面永远元气满满。',
+            tx('辞掉稳定工作全职自媒体，父母以为TA还在上班。每天最紧张的是看后台数据。'),
+            tx('一条吐槽视频上了热搜，从此开启网红之路。把公共区域变成拍摄场地，引发了小型内战。'),
+            tx('曾在直播间翻车掉了两万粉。现在做内容如履薄冰，但表面永远元气满满。'),
         ],
     },
     {
         profession: 'barista',
-        personalityPool: [['文青','有品味','独立'], ['佛系','随缘','暖男/暖女'], ['社牛','热心','话多']],
+        personalityPool: [[tx('文青'),tx('有品味'),tx('独立')], [tx('佛系'),tx('随缘'),tx('暖男/暖女')], [tx('社牛'),tx('热心'),tx('话多')]],
         bioTemplates: [
-            '咖啡鉴赏师，能从拿铁判断豆子产地。梦想开精品咖啡馆。',
-            '前白领转行做咖啡师，觉得拉花比做PPT有意义。',
-            '在楼下咖啡店工作，是公寓所有人的"续命恩人"。',
+            tx('咖啡鉴赏师，能从拿铁判断豆子产地。梦想开精品咖啡馆。'),
+            tx('前白领转行做咖啡师，觉得拉花比做PPT有意义。'),
+            tx('在楼下咖啡店工作，是公寓所有人的"续命恩人"。'),
         ],
         backstoryTemplates: [
-            '辞掉高薪金融工作学咖啡，所有人觉得TA疯了。两年后拿下SCA认证。',
-            '在楼下咖啡店打工，是公寓消息最灵通的人。谁吵架谁暗恋，TA比当事人都清楚。',
-            '在意大利学了半年咖啡，回来发现国内精品咖啡已经卷得不行。正在攒钱开店。',
+            tx('辞掉高薪金融工作学咖啡，所有人觉得TA疯了。两年后拿下SCA认证。'),
+            tx('在楼下咖啡店打工，是公寓消息最灵通的人。谁吵架谁暗恋，TA比当事人都清楚。'),
+            tx('在意大利学了半年咖啡，回来发现国内精品咖啡已经卷得不行。正在攒钱开店。'),
         ],
     },
 ];
@@ -308,43 +309,43 @@ function rollRelationships(npcs: SimNPC[], families: SimFamily[]): void {
 // ── 四季系统 ──────────────────────────────────────────────────
 
 export const SEASON_INFO: Record<SimSeason, { zh: string; emoji: string; color: string; skyGrad: [string,string] }> = {
-    spring: { zh: '春', emoji: '🌸', color: '#c4b5fd', skyGrad: ['#1e1b4b','#312e81'] },
-    summer: { zh: '夏', emoji: '🌆', color: '#fbbf24', skyGrad: ['#0c0a3e','#1e1b4b'] },
-    fall:   { zh: '秋', emoji: '🍁', color: '#f97316', skyGrad: ['#1c1917','#292524'] },
-    winter: { zh: '冬', emoji: '🌃', color: '#94a3b8', skyGrad: ['#0f172a','#1e293b'] },
+    spring: { zh: tx('春'), emoji: '🌸', color: '#c4b5fd', skyGrad: ['#1e1b4b','#312e81'] },
+    summer: { zh: tx('夏'), emoji: '🌆', color: '#fbbf24', skyGrad: ['#0c0a3e','#1e1b4b'] },
+    fall:   { zh: tx('秋'), emoji: '🍁', color: '#f97316', skyGrad: ['#1c1917','#292524'] },
+    winter: { zh: tx('冬'), emoji: '🌃', color: '#94a3b8', skyGrad: ['#0f172a','#1e293b'] },
 };
 
 export const TIME_INFO: Record<SimTimeOfDay, { zh: string; emoji: string }> = {
-    dawn:      { zh: '黎明', emoji: '🌅' },
-    morning:   { zh: '上午', emoji: '🌤️' },
-    afternoon: { zh: '下午', emoji: '☀️' },
-    evening:   { zh: '傍晚', emoji: '🌇' },
-    night:     { zh: '夜晚', emoji: '🌙' },
+    dawn:      { zh: tx('黎明'), emoji: '🌅' },
+    morning:   { zh: tx('上午'), emoji: '🌤️' },
+    afternoon: { zh: tx('下午'), emoji: '☀️' },
+    evening:   { zh: tx('傍晚'), emoji: '🌇' },
+    night:     { zh: tx('夜晚'), emoji: '🌙' },
 };
 
 const TIME_ORDER: SimTimeOfDay[] = ['dawn','morning','afternoon','evening','night'];
 
 export const WEATHER_INFO: Record<SimWeather, { zh: string; emoji: string }> = {
-    sunny:  { zh: '晴天', emoji: '☀️' },
-    cloudy: { zh: '多云', emoji: '⛅' },
+    sunny:  { zh: tx('晴天'), emoji: '☀️' },
+    cloudy: { zh: tx('多云'), emoji: '⛅' },
     rainy:  { zh: '小雨', emoji: '🌧️' },
-    stormy: { zh: '暴风雨', emoji: '⛈️' },
-    snowy:  { zh: '飘雪', emoji: '🌨️' },
-    windy:  { zh: '大风', emoji: '🌬️' },
+    stormy: { zh: tx('暴风雨'), emoji: '⛈️' },
+    snowy:  { zh: tx('飘雪'), emoji: '🌨️' },
+    windy:  { zh: tx('大风'), emoji: '🌬️' },
 };
 
 // ── 节日历法 ──────────────────────────────────────────────────
 
 export const FESTIVALS: SimFestival[] = [
-    { name: '新年倒计时', season: 'spring', day: 1,  emoji: '🎆', description: '新年了！全城烟花绽放，朋友圈刷爆。', moodBonus: 20, relBonus: 15, chaosChange: -10 },
-    { name: '音乐节', season: 'spring', day: 8,  emoji: '🎵', description: '城市音乐节开幕，live house场场爆满。', moodBonus: 15, relBonus: 10, chaosChange: -5 },
-    { name: '创业路演', season: 'spring', day: 20, emoji: '💡', description: '创业圈路演日，社交名片疯狂交换中。', moodBonus: 10, relBonus: 5, chaosChange: 0 },
-    { name: '泳池派对', season: 'summer', day: 6,  emoji: '🏖️', description: '天台泳池派对！全公寓的人都来了。', moodBonus: 10, relBonus: 8, chaosChange: -3 },
-    { name: '啤酒节', season: 'summer', day: 20, emoji: '🍻', description: '夏夜啤酒节！大家喝高了什么都敢说。', moodBonus: 25, relBonus: 15, chaosChange: 8 },
-    { name: '双十一', season: 'fall',   day: 14, emoji: '🛒', description: '购物狂欢节！所有人都在比拼购物车。', moodBonus: 15, relBonus: 10, chaosChange: -5 },
-    { name: '万圣夜', season: 'fall',   day: 21, emoji: '🎃', description: '万圣节变装派对，面具下暧昧升温。', moodBonus: 12, relBonus: 18, chaosChange: 5 },
-    { name: '跨年演唱会', season: 'winter', day: 10, emoji: '🎤', description: '冬日跨年演唱会，灯光和温暖交织。', moodBonus: 8, relBonus: 5, chaosChange: -3 },
-    { name: '年终盛典', season: 'winter', day: 27, emoji: '🎊', description: '年末盛典！老板发红包，同事们嗨翻。', moodBonus: 25, relBonus: 20, chaosChange: -20 },
+    { name: '新年倒计时', season: 'spring', day: 1,  emoji: '🎆', description: tx('新年了！全城烟花绽放，朋友圈刷爆。'), moodBonus: 20, relBonus: 15, chaosChange: -10 },
+    { name: '音乐节', season: 'spring', day: 8,  emoji: '🎵', description: tx('城市音乐节开幕，live house场场爆满。'), moodBonus: 15, relBonus: 10, chaosChange: -5 },
+    { name: '创业路演', season: 'spring', day: 20, emoji: '💡', description: tx('创业圈路演日，社交名片疯狂交换中。'), moodBonus: 10, relBonus: 5, chaosChange: 0 },
+    { name: '泳池派对', season: 'summer', day: 6,  emoji: '🏖️', description: tx('天台泳池派对！全公寓的人都来了。'), moodBonus: 10, relBonus: 8, chaosChange: -3 },
+    { name: '啤酒节', season: 'summer', day: 20, emoji: '🍻', description: tx('夏夜啤酒节！大家喝高了什么都敢说。'), moodBonus: 25, relBonus: 15, chaosChange: 8 },
+    { name: '双十一', season: 'fall',   day: 14, emoji: '🛒', description: tx('购物狂欢节！所有人都在比拼购物车。'), moodBonus: 15, relBonus: 10, chaosChange: -5 },
+    { name: '万圣夜', season: 'fall',   day: 21, emoji: '🎃', description: tx('万圣节变装派对，面具下暧昧升温。'), moodBonus: 12, relBonus: 18, chaosChange: 5 },
+    { name: '跨年演唱会', season: 'winter', day: 10, emoji: '🎤', description: tx('冬日跨年演唱会，灯光和温暖交织。'), moodBonus: 8, relBonus: 5, chaosChange: -3 },
+    { name: '年终盛典', season: 'winter', day: 27, emoji: '🎊', description: tx('年末盛典！老板发红包，同事们嗨翻。'), moodBonus: 25, relBonus: 20, chaosChange: -20 },
 ];
 
 // ── 向后兼容存根 ──────────────────────────────────────────────
@@ -364,7 +365,7 @@ export function applyActivityResult(
     _activity: any,
     _isFestival: boolean
 ): { newState: LifeSimState; resultDesc: string } {
-    return { newState: deepClone(state), resultDesc: '活动系统已移除。' };
+    return { newState: deepClone(state), resultDesc: tx('活动系统已移除。') };
 }
 
 /** @deprecated 世界库存系统已移除，保留存根供旧代码兼容 */
@@ -372,7 +373,7 @@ export function sellWorldInventory(
     state: LifeSimState,
     _isFestivalDay: boolean
 ): { newState: LifeSimState; goldEarned: number; desc: string } {
-    return { newState: deepClone(state), goldEarned: 0, desc: '库存系统已移除。' };
+    return { newState: deepClone(state), goldEarned: 0, desc: tx('库存系统已移除。') };
 }
 
 // ── 天气生成 ──────────────────────────────────────────────────
@@ -445,7 +446,7 @@ export function createNewLifeSimState(): LifeSimState {
         for (const n of shuffled) {
             if (!usedNames.has(n)) { usedNames.add(n); return n; }
         }
-        return `小人${genId().slice(0,3)}`;
+        return tx('小人{p}', { p: genId().slice(0,3) });
     };
 
     // 从原型池中随机抽取6个不同原型
@@ -551,13 +552,13 @@ export function getProfessionInfo(p: SimProfession) {
 /** 计算两个NPC的性格兼容性 (-1 to 1) */
 function personalityCompatibility(a: SimNPC, b: SimNPC): number {
     const conflictPairs = [
-        ['暴躁', '暴躁'], ['暴躁', '傲娇'], ['暴躁', '要强'],
+        ['暴躁', '暴躁'], ['暴躁', tx('傲娇')], ['暴躁', tx('要强')],
         ['冲动', '冲动'], ['冲动', '腹黑'],
-        ['严肃', '懒散'], ['完美主义', '懒散'],
+        [tx('严肃'), tx('懒散')], [tx('完美主义'), tx('懒散')],
     ];
     const synergyPairs = [
-        ['善良', '单纯'], ['温柔', '单纯'], ['热情', '活泼'],
-        ['随和', '善良'], ['乐天', '活泼'], ['理性', '严肃'],
+        [tx('善良'), tx('单纯')], [tx('温柔'), tx('单纯')], ['热情', '活泼'],
+        [tx('随和'), tx('善良')], [tx('乐天'), '活泼'], [tx('理性'), tx('严肃')],
         ['腹黑', '腹黑'],
     ];
     let score = 0;
@@ -692,7 +693,7 @@ export function applyAddNPC(
 ): ActionResult {
     const s = deepClone(state);
     const family = s.families.find(f => f.id === targetFamilyId);
-    if (!family) return { newState: s, immediateResult: '公寓不存在，什么都没发生。' };
+    if (!family) return { newState: s, immediateResult: tx('公寓不存在，什么都没发生。') };
 
     npc.familyId = targetFamilyId;
     s.npcs.push(npc);
@@ -719,13 +720,13 @@ export function applyAddNPC(
     let pendingDesc: string | undefined;
 
     if (avgRel < -20) {
-        result = `${npc.emoji}${npc.name}（${profInfo.emoji}${profInfo.zh}）搬进了${family.name}，但气场完全不对，室友们的表情很微妙……`;
+        result = tx('{emoji}{name}（{emoji2}{zh}）搬进了{name2}，但气场完全不对，室友们的表情很微妙……', { emoji: npc.emoji, name: npc.name, emoji2: profInfo.emoji, zh: profInfo.zh, name2: family.name });
         const eff: SimPendingEffect = {
             id: genId(),
             triggerTurn: s.turnNumber + 3,
             npcId: npc.id,
             familyId: targetFamilyId,
-            description: `${npc.name}和${family.name}室友的矛盾持续积累，快要爆发了`,
+            description: tx('{name}和{name2}室友的矛盾持续积累，快要爆发了', { name: npc.name, name2: family.name }),
             effectCode: 'fight_break',
             effectValue: -20,
         };
@@ -733,10 +734,10 @@ export function applyAddNPC(
         s.chaosLevel = clamp(s.chaosLevel + 10, 0, 100);
         pendingDesc = eff.description;
     } else if (avgRel > 30) {
-        result = `${npc.emoji}${npc.name}（${profInfo.emoji}${profInfo.zh}）搬进了${family.name}，大家聊得很来，直接约了周末聚餐！`;
+        result = tx('{emoji}{name}（{emoji2}{zh}）搬进了{name2}，大家聊得很来，直接约了周末聚餐！', { emoji: npc.emoji, name: npc.name, emoji2: profInfo.emoji, zh: profInfo.zh, name2: family.name });
         npc.mood = clamp(npc.mood + 10);
     } else {
-        result = `${npc.emoji}${npc.name}（${profInfo.emoji}${profInfo.zh}）搬进了${family.name}，室友们在客厅偷偷打量中……`;
+        result = tx('{emoji}{name}（{emoji2}{zh}）搬进了{name2}，室友们在客厅偷偷打量中……', { emoji: npc.emoji, name: npc.name, emoji2: profInfo.emoji, zh: profInfo.zh, name2: family.name });
     }
 
     return { newState: s, immediateResult: result, pendingDesc };
@@ -749,7 +750,7 @@ export function applyMoveNPC(
 ): ActionResult {
     const s = deepClone(state);
     const npc = s.npcs.find(n => n.id === npcId);
-    if (!npc) return { newState: s, immediateResult: '找不到这个NPC。' };
+    if (!npc) return { newState: s, immediateResult: tx('找不到这个NPC。') };
 
     const oldFamilyId = npc.familyId;
     const oldFamily = oldFamilyId ? s.families.find(f => f.id === oldFamilyId) : null;
@@ -782,9 +783,9 @@ export function applyMoveNPC(
         s.chaosLevel = clamp(s.chaosLevel + 5, 0, 100);
     }
 
-    const from = oldFamily ? oldFamily.name : '独居';
-    const to = newFamily ? newFamily.name : '独居';
-    return { newState: s, immediateResult: `${npc.emoji}${npc.name}从${from}搬到了${to}。` };
+    const from = oldFamily ? oldFamily.name : tx('独居');
+    const to = newFamily ? newFamily.name : tx('独居');
+    return { newState: s, immediateResult: tx('{emoji}{name}从{from}搬到了{to}。', { emoji: npc.emoji, name: npc.name, from, to }) };
 }
 
 export function applyGoSolo(
@@ -794,13 +795,13 @@ export function applyGoSolo(
 ): ActionResult {
     const s = deepClone(state);
     const npc = s.npcs.find(n => n.id === npcId);
-    if (!npc) return { newState: s, immediateResult: '找不到这个NPC。' };
+    if (!npc) return { newState: s, immediateResult: tx('找不到这个NPC。') };
 
     const oldFamily = npc.familyId ? s.families.find(f => f.id === npc.familyId) : null;
     if (oldFamily) oldFamily.memberIds = oldFamily.memberIds.filter(id => id !== npcId);
 
     const newFamilyId = genId();
-    const familyName = newFamilyName || `${npc.name}的单人公寓`;
+    const familyName = newFamilyName || tx('{name}的单人公寓', { name: npc.name });
     const SOLO_POSITIONS = [
         { x: 12, y: 55 }, { x: 85, y: 20 }, { x: 50, y: 12 },
         { x: 88, y: 68 }, { x: 8, y: 72 }, { x: 60, y: 82 },
@@ -1281,7 +1282,7 @@ export function settlePendingEffects(state: LifeSimState): { newState: LifeSimSt
                 case 'npc_runaway': {
                     const npc = eff.npcId ? s.npcs.find(n => n.id === eff.npcId) : null;
                     if (npc && npc.familyId) {
-                        const oldFamilyName = s.families.find(f => f.id === npc.familyId)?.name ?? '原公寓';
+                        const oldFamilyName = s.families.find(f => f.id === npc.familyId)?.name ?? tx('原公寓');
                         const newFamId = makeNPCRunaway(s, npc);
                         let extraMsg = '';
                         // 30% chance: if they have a crush, the crush follows
@@ -1302,7 +1303,7 @@ export function settlePendingEffects(state: LifeSimState): { newState: LifeSimSt
                                     newFam.relationships[npc.id][crushId] = 60;
                                     newFam.relationships[crushId][npc.id] = 60;
                                 }
-                                extraMsg = `${crush.name}追随${npc.name}一起离开了！`;
+                                extraMsg = tx('{name}追随{name2}一起离开了！', { name: crush.name, name2: npc.name });
                             }
                         }
                         events.push(`🏃 ${npc.name}搬离了${oldFamilyName}，开始独居！${extraMsg}`);
@@ -1421,7 +1422,7 @@ export function advanceTurn(state: LifeSimState): LifeSimState {
 
 export function checkGameOver(state: LifeSimState): { over: boolean; reason?: string } {
     // Chaos no longer ends the game — only empty world does
-    if (state.npcs.length <= 0) return { over: true, reason: '所有人都搬走了，这座城市空无一人……' };
+    if (state.npcs.length <= 0) return { over: true, reason: tx('所有人都搬走了，这座城市空无一人……') };
     return { over: false };
 }
 
@@ -1429,9 +1430,9 @@ export function checkGameOver(state: LifeSimState): { over: boolean; reason?: st
 
 export function getFamilyAtmosphere(state: LifeSimState, familyId: string): string {
     const family = getFamily(state, familyId);
-    if (!family || family.memberIds.length === 0) return '无人';
+    if (!family || family.memberIds.length === 0) return tx('无人');
     const members = getFamilyMembers(state, familyId);
-    if (members.length <= 1) return '独居';
+    if (members.length <= 1) return tx('独居');
     let totalRel = 0; let relCount = 0;
     for (const a of members) {
         for (const b of members) {
@@ -1439,37 +1440,37 @@ export function getFamilyAtmosphere(state: LifeSimState, familyId: string): stri
         }
     }
     const avg = relCount > 0 ? totalRel / relCount : 0;
-    if (avg > 50) return '室友情深 🤝';
-    if (avg > 20) return '相安无事 😐';
-    if (avg > -10) return '暗流涌动 😬';
-    if (avg > -40) return '互看不顺 😤';
-    return '快要翻脸 💢';
+    if (avg > 50) return tx('室友情深 🤝');
+    if (avg > 20) return tx('相安无事 😐');
+    if (avg > -10) return tx('暗流涌动 😬');
+    if (avg > -40) return tx('互看不顺 😤');
+    return tx('快要翻脸 💢');
 }
 
 export function getChaosLabel(chaos: number): { label: string; color: string } {
-    if (chaos < 20) return { label: '岁月静好', color: 'text-green-500' };
-    if (chaos < 40) return { label: '有点drama', color: 'text-yellow-500' };
-    if (chaos < 60) return { label: '全员修罗场', color: 'text-orange-500' };
-    if (chaos < 80) return { label: '社死现场', color: 'text-red-500' };
-    return { label: '都市废墟', color: 'text-purple-600' };
+    if (chaos < 20) return { label: tx('岁月静好'), color: 'text-green-500' };
+    if (chaos < 40) return { label: tx('有点drama'), color: 'text-yellow-500' };
+    if (chaos < 60) return { label: tx('全员修罗场'), color: 'text-orange-500' };
+    if (chaos < 80) return { label: tx('社死现场'), color: 'text-red-500' };
+    return { label: tx('都市废墟'), color: 'text-purple-600' };
 }
 
 export function getRelLabel(val: number): { label: string; color: string } {
-    if (val > 60) return { label: '亲密', color: 'text-pink-500' };
-    if (val > 30) return { label: '友好', color: 'text-green-500' };
-    if (val > 0)  return { label: '普通', color: 'text-gray-400' };
-    if (val > -30) return { label: '不合', color: 'text-yellow-500' };
-    if (val > -60) return { label: '敌视', color: 'text-orange-500' };
-    return { label: '死敌', color: 'text-red-600' };
+    if (val > 60) return { label: tx('亲密'), color: 'text-pink-500' };
+    if (val > 30) return { label: tx('友好'), color: 'text-green-500' };
+    if (val > 0)  return { label: tx('普通'), color: 'text-gray-400' };
+    if (val > -30) return { label: tx('不合'), color: 'text-yellow-500' };
+    if (val > -60) return { label: tx('敌视'), color: 'text-orange-500' };
+    return { label: tx('死敌'), color: 'text-red-600' };
 }
 
 export function getMoodLabel(mood: number): { label: string; emoji: string } {
-    if (mood > 60) return { label: '心情很好', emoji: '😄' };
-    if (mood > 30) return { label: '还不错', emoji: '🙂' };
-    if (mood > 0)  return { label: '一般', emoji: '😐' };
-    if (mood > -30) return { label: '不太好', emoji: '😕' };
-    if (mood > -60) return { label: '很差', emoji: '😤' };
-    return { label: '崩溃边缘', emoji: '😡' };
+    if (mood > 60) return { label: tx('心情很好'), emoji: '😄' };
+    if (mood > 30) return { label: tx('还不错'), emoji: '🙂' };
+    if (mood > 0)  return { label: tx('一般'), emoji: '😐' };
+    if (mood > -30) return { label: tx('不太好'), emoji: '😕' };
+    if (mood > -60) return { label: tx('很差'), emoji: '😤' };
+    return { label: tx('崩溃边缘'), emoji: '😡' };
 }
 
 /** 获取今日节日（如果有的话）*/

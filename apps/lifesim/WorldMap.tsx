@@ -13,6 +13,7 @@ import {
 import { getTileSet, houseForFamily, TileSet } from '../../utils/tinyTownTiles';
 import { NPCAvatar, IconRaindrop, IconSnowflake, IconLightning, IconFlame, IconExplosion, IconCrush } from '../../utils/styledIcons';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const WorldMap: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
   const { t } = useLanguage();
@@ -279,9 +280,7 @@ const WorldMap: React.FC<{ gameState: LifeSimState }> = ({ gameState }) => {
                                 </div>
                                 <div>
                                     <p style={{ fontSize: 11, fontWeight: 700, color: '#444' }}>{zoomedFamily.name}</p>
-                                    <p style={{ fontSize: 9, color: '#999' }}>
-                                        {getFamilyAtmosphere(gameState, zoomedFamily.id)} · {zoomedMembers.length}位住户
-                                    </p>
+                                    <p style={{ fontSize: 9, color: '#999' }}>{tx('{p} · {length}位住户', { p: getFamilyAtmosphere(gameState, zoomedFamily.id), length: zoomedMembers.length })}</p>
                                 </div>
                             </div>
                             <button onClick={() => { setZoomedFamilyId(null); setSelectedFamilyId(null); }}

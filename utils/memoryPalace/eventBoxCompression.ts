@@ -41,6 +41,7 @@ import {
     mergeDateRanges,
     normalizeMemoryDateRange,
 } from './memoryDate';
+import { aiLanguageDirective } from '../../context/LanguageContext';
 export { hasSummaryReasoningLeak } from '../summaryReasoning';
 
 const VALID_ROOMS: MemoryRoom[] = [
@@ -186,7 +187,7 @@ async function callCompressionLLM(
         : `\n## 关于这件事的零散记忆碎片：\n`;
     const sarMemoryBoundary = buildSARMemoryBoundaryInstruction(`${oldSummaryContent || ''}\n${livesText}`);
 
-    const systemPrompt = `你是 ${charName}。下面这些记忆都属于一件事：「${box.name}」。
+    const systemPrompt = (`你是 ${charName}。下面这些记忆都属于一件事：「${box.name}」。
 请把它们整合成一段连贯的、第一人称（「我」）的回忆。
 
 **要求（严格遵守）**：
@@ -214,7 +215,7 @@ ${sarMemoryBoundary ? `\n${sarMemoryBoundary}` : ''}
   "room": "...",
   "importance": 7,
   "mood": "..."
-}`;
+}` + aiLanguageDirective());
 
     const userMsg = `${oldSummaryBlock}\n${livesText}`;
 

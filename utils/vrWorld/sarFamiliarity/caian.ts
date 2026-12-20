@@ -1,6 +1,7 @@
 import { formatSARDialogue } from './dialogueText';
 import type { AivenExpression, CaianExpression } from '../sarArt';
 import type { FamiliarityDailyLines, FamiliarityLine, FamiliarityScene } from './types';
+import { tx } from '../../../context/LanguageContext';
 
 // Authored lines from 凯恩熟悉度_V2.docx. Stage directions become effects, not dialogue.
 const c = (text: string, expression: CaianExpression = 'normal', sentenceExpressions?: CaianExpression[]): FamiliarityLine => ({ speaker: 'caian', text: formatSARDialogue(text), expression, ...(sentenceExpressions ? { sentenceExpressions } : {}) });
@@ -10,7 +11,7 @@ const n = (text: string): FamiliarityLine => ({ speaker: 'narrator', text });
 export const CAIAN_SCENES: FamiliarityScene[] = [
     {
         id: "C1-01", npc: 'caian', rank: 1, kind: "topic",
-        title: "彼方也太方便了吧", start: "start",
+        title: tx('彼方也太方便了吧'), start: "start",
         nodes: {
             // Source paragraphs 7–7.
             "start": {
@@ -18,8 +19,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("不同地方的人居然真的能跑到同一个空间里。意味着异世界联机终于不用担心服务器了！", "happy"),
                 ],
                 choices: [
-                    {"label":"确实","next":"answer-1"},
-                    {"label":"你重点错了","next":"answer-2"},
+                    {"label":tx('确实'),"next":"answer-1"},
+                    {"label":tx('你重点错了'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 10–10.
@@ -38,7 +39,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-02", npc: 'caian', rank: 1, kind: "topic",
-        title: "游戏库存病", start: "start",
+        title: tx('游戏库存病'), start: "start",
         nodes: {
             // Source paragraphs 13–13.
             "start": {
@@ -46,9 +47,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你有没有那种游戏？明明买都买了，结果在仓库里落灰，然后一次都没打开。", "curious"),
                 ],
                 choices: [
-                    {"label":"有","next":"answer-1"},
+                    {"label":tx('有'),"next":"answer-1"},
                     {"label":"没有","next":"answer-2"},
-                    {"label":"你有吧","next":"answer-3"},
+                    {"label":tx('你有吧'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 17–17.
@@ -74,7 +75,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-03", npc: 'caian', rank: 1, kind: "topic",
-        title: "抽卡之前", start: "start",
+        title: tx('抽卡之前'), start: "start",
         nodes: {
             // Source paragraphs 22–22.
             "start": {
@@ -82,8 +83,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("扭蛋机每次都会让人觉得“就一次”。", "normal"),
                 ],
                 choices: [
-                    {"label":"你抽了几次","next":"answer-1"},
-                    {"label":"管理员也会沉迷？","next":"answer-2"},
+                    {"label":tx('你抽了几次'),"next":"answer-1"},
+                    {"label":tx('管理员也会沉迷？'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 25–25.
@@ -102,7 +103,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-04", npc: 'caian', rank: 1, kind: "topic",
-        title: "管理员特权", start: "start",
+        title: tx('管理员特权'), start: "start",
         nodes: {
             // Source paragraphs 28–28.
             "start": {
@@ -110,7 +111,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("管理员是不是应该有一点特权？……打扫活动室以外的。", "curious"),
                 ],
                 choices: [
-                    {"label":"比如？","next":"answer-1"},
+                    {"label":tx('比如？'),"next":"answer-1"},
                     {"label":"没有","next":"answer-2"},
                 ],
             },
@@ -130,7 +131,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-05", npc: 'caian', rank: 1, kind: "topic",
-        title: "活动室 BGM", start: "start",
+        title: tx('活动室 BGM'), start: "start",
         nodes: {
             // Source paragraphs 34–34.
             "start": {
@@ -138,9 +139,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("这里是不是应该有 BGM？抽到好东西再突然——锵！！", "normal", ["normal","happy"]),
                 ],
                 choices: [
-                    {"label":"好蠢","next":"answer-1"},
-                    {"label":"确实","next":"answer-2"},
-                    {"label":"锵！！","next":"answer-3"},
+                    {"label":tx('好蠢'),"next":"answer-1"},
+                    {"label":tx('确实'),"next":"answer-2"},
+                    {"label":tx('锵！！'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 38–38.
@@ -165,7 +166,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-06", npc: 'caian', rank: 1, kind: "topic",
-        title: "橡皮泥恐龙", start: "start",
+        title: tx('橡皮泥恐龙'), start: "start",
         nodes: {
             // Source paragraphs 42–42.
             "start": {
@@ -173,9 +174,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我现在理解艾文为什么喜欢橡皮泥恐龙了。摆起来真的很容易上瘾。", "normal", ["normal","happy"]),
                 ],
                 choices: [
-                    {"label":"你也摆一个？","next":"answer-1"},
-                    {"label":"不许碰我的！","next":"answer-2"},
-                    {"label":"我的恐龙正在炒外汇","next":"answer-3"},
+                    {"label":tx('你也摆一个？'),"next":"answer-1"},
+                    {"label":tx('不许碰我的！'),"next":"answer-2"},
+                    {"label":tx('我的恐龙正在炒外汇'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 46–46.
@@ -203,7 +204,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-07", npc: 'caian', rank: 1, kind: "topic",
-        title: "模块试用", start: "start",
+        title: tx('模块试用'), start: "start",
         nodes: {
             // Source paragraphs 50–50.
             "start": {
@@ -212,8 +213,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 ],
                 choices: [
                     {"label":"……","next":"answer-1"},
-                    {"label":"很适合你","next":"answer-2"},
-                    {"label":"（恶役大小姐笑）","next":"answer-3"},
+                    {"label":tx('很适合你'),"next":"answer-2"},
+                    {"label":tx('（恶役大小姐笑）'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 54–54.
@@ -238,7 +239,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-08", npc: 'caian', rank: 1, kind: "topic",
-        title: "猫语销冠", start: "start",
+        title: tx('猫语销冠'), start: "start",
         nodes: {
             // Source paragraphs 58–58.
             "start": {
@@ -246,9 +247,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("猫科语法包又是销量第一。为什么大家最后都想让朋友说“喵”？", "normal"),
                 ],
                 choices: [
-                    {"label":"因为可爱","next":"answer-1"},
-                    {"label":"因为想欺负人","next":"answer-2"},
-                    {"label":"你也喵一个","next":"answer-3"},
+                    {"label":tx('因为可爱'),"next":"answer-1"},
+                    {"label":tx('因为想欺负人'),"next":"answer-2"},
+                    {"label":tx('你也喵一个'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 62–62.
@@ -273,7 +274,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-09", npc: 'caian', rank: 1, kind: "topic",
-        title: "跨世界番剧", start: "start",
+        title: tx('跨世界番剧'), start: "start",
         nodes: {
             // Source paragraphs 66–66.
             "start": {
@@ -281,8 +282,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你们那边也有机甲、魔法少女、异世界题材？", "curious"),
                 ],
                 choices: [
-                    {"label":"多得很","next":"answer-1"},
-                    {"label":"你最喜欢哪种","next":"answer-2"},
+                    {"label":tx('多得很'),"next":"answer-1"},
+                    {"label":tx('你最喜欢哪种'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 69–69.
@@ -303,7 +304,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-10", npc: 'caian', rank: 1, kind: "topic",
-        title: "今天干嘛", start: "start",
+        title: tx('今天干嘛'), start: "start",
         nodes: {
             // Source paragraphs 72–72.
             "start": {
@@ -311,10 +312,10 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("今天准备干嘛？", "curious"),
                 ],
                 choices: [
-                    {"label":"钓鱼","next":"answer-1"},
-                    {"label":"看模块","next":"answer-2"},
-                    {"label":"抽人格推演","next":"answer-3"},
-                    {"label":"什么都不干","next":"answer-4"},
+                    {"label":tx('钓鱼'),"next":"answer-1"},
+                    {"label":tx('看模块'),"next":"answer-2"},
+                    {"label":tx('抽人格推演'),"next":"answer-3"},
+                    {"label":tx('什么都不干'),"next":"answer-4"},
                 ],
             },
             // Source paragraphs 77–77.
@@ -345,7 +346,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-SPECIAL", npc: 'caian', rank: 1, kind: "event",
-        title: "管理员证", start: "start",
+        title: tx('管理员证'), start: "start",
         nodes: {
             // Source paragraphs 82–84.
             "start": {
@@ -355,9 +356,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("看！", "happy"),
                 ],
                 choices: [
-                    {"label":"让我看看！","next":"photo"},
-                    {"label":"恭喜！","next":"congratulate"},
-                    {"label":"原来我一直在和实习生说话？！","next":"trainee"},
+                    {"label":tx('让我看看！'),"next":"photo"},
+                    {"label":tx('恭喜！'),"next":"congratulate"},
+                    {"label":tx('原来我一直在和实习生说话？！'),"next":"trainee"},
                 ],
             },
             // Source paragraphs 89–91.
@@ -368,11 +369,11 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我本人比这个精神多了。", "normal"),
                 ],
                 choices: [
-                    {"label":"挺可爱的","next":"cute"},
-                    {"label":"好呆","next":"dork"},
-                    {"label":"你不就长这样？","next":"looks-same"},
+                    {"label":tx('挺可爱的'),"next":"cute"},
+                    {"label":tx('好呆'),"next":"dork"},
+                    {"label":tx('你不就长这样？'),"next":"looks-same"},
                 ],
-                effect: {"kind":"admin-card","title":"正式管理员证","text":"Caian / SAR 彼方活动室","items":["管理员：Caian","状态：正式管理员"]},
+                effect: {"kind":"admin-card","title":tx('正式管理员证'),"text":tx('Caian / SAR 彼方活动室'),"items":[tx('管理员：Caian'),tx('状态：正式管理员')]},
             },
             // Source paragraphs 96–97.
             "cute": {
@@ -406,9 +407,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("是正式管理员！", "happy"),
                 ],
                 choices: [
-                    {"label":"听起来也没什么区别","next":"no-difference"},
-                    {"label":"凯恩管理员","next":"administrator"},
-                    {"label":"今天可以全场免费吗","next":"free"},
+                    {"label":tx('听起来也没什么区别'),"next":"no-difference"},
+                    {"label":tx('凯恩管理员'),"next":"administrator"},
+                    {"label":tx('今天可以全场免费吗'),"next":"free"},
                 ],
             },
             // Source paragraphs 112–115.
@@ -443,9 +444,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("是见习管理员！", "embarrassed"),
                 ],
                 choices: [
-                    {"label":"有区别吗？","next":"difference"},
-                    {"label":"实习生管理员","next":"intern-admin"},
-                    {"label":"好的，前实习生","next":"former-intern"},
+                    {"label":tx('有区别吗？'),"next":"difference"},
+                    {"label":tx('实习生管理员'),"next":"intern-admin"},
+                    {"label":tx('好的，前实习生'),"next":"former-intern"},
                 ],
             },
             // Source paragraphs 133–135.
@@ -481,9 +482,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("管理员证第一次正式使用，要不要留个记录？", "normal2"),
                 ],
                 choices: [
-                    {"label":"什么记录？","next":"record-explanation"},
-                    {"label":"好啊","next":"accept"},
-                    {"label":"不要","next":"decline"},
+                    {"label":tx('什么记录？'),"next":"record-explanation"},
+                    {"label":tx('好啊'),"next":"accept"},
+                    {"label":tx('不要'),"next":"decline"},
                 ],
             },
             // Source paragraphs 154–156.
@@ -494,8 +495,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("就只是觉得想给你点什么头衔？", "normal2"),
                 ],
                 choices: [
-                    {"label":"好啊","next":"accept"},
-                    {"label":"不要","next":"decline"},
+                    {"label":tx('好啊'),"next":"accept"},
+                    {"label":tx('不要'),"next":"decline"},
                 ],
             },
             // Source paragraphs 158–158.
@@ -517,8 +518,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "member-card": {
                 lines: [],
                 next: "registered",
-                effect: {"kind":"membership-card","title":"SAR成员 #0001","text":"正式上任后的第一位访客。","items":["成员：（User名）","记录人：Caian"],"interactive":true},
-                rewards: [{"kind":"souvenir","id":"caian-membership","title":"SAR 成员 #0001","description":"成员：（User名）\n记录人：Caian\n备注：正式上任后的第一位访客。"}],
+                effect: {"kind":"membership-card","title":tx('SAR成员 #0001'),"text":tx('正式上任后的第一位访客。'),"items":[tx('成员：（User名）'),tx('记录人：Caian')],"interactive":true},
+                rewards: [{"kind":"souvenir","id":"caian-membership","title":tx('SAR 成员 #0001'),"description":tx('成员：（User名）\n记录人：Caian\n备注：正式上任后的第一位访客。')}],
             },
             // Source paragraphs 172–173.
             "registered": {
@@ -539,7 +540,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C-SULLY", npc: 'caian', rank: 1, kind: "encounter",
-        title: "那个头像，绝对是他！", start: "start",
+        title: tx('那个头像，绝对是他！'), start: "start",
         condition: "sully-in-sar",
         nodes: {
             "start": {
@@ -549,9 +550,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("不过它好像不认识我？", "curious"),
                 ],
                 choices: [
-                    {"label":"那是我的猫！","next":"my-cat"},
-                    {"label":"你们认识？","next":"know-him"},
-                    {"label":"你吃了塞博蘑菇","next":"mushroom"},
+                    {"label":tx('那是我的猫！'),"next":"my-cat"},
+                    {"label":tx('你们认识？'),"next":"know-him"},
+                    {"label":tx('你吃了塞博蘑菇'),"next":"mushroom"},
                 ],
             },
             "my-cat": {
@@ -584,7 +585,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-01", npc: 'caian', rank: 2, kind: "topic",
-        title: "最近在玩什么", start: "start",
+        title: tx('最近在玩什么'), start: "start",
         nodes: {
             // Source paragraphs 181–181.
             "start": {
@@ -592,9 +593,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你最近在玩什么游戏？", "curious"),
                 ],
                 choices: [
-                    {"label":"有沉迷的","next":"answer-1"},
-                    {"label":"没什么想玩的","next":"answer-2"},
-                    {"label":"没时间","next":"answer-3"},
+                    {"label":tx('有沉迷的'),"next":"answer-1"},
+                    {"label":tx('没什么想玩的'),"next":"answer-2"},
+                    {"label":tx('没时间'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 185–185.
@@ -619,7 +620,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-02", npc: 'caian', rank: 2, kind: "topic",
-        title: "沉没意志", start: "start",
+        title: tx('沉没意志'), start: "start",
         nodes: {
             // Source paragraphs 189–189.
             "start": {
@@ -627,9 +628,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你玩过《沉没意志》吗？", "curious"),
                 ],
                 choices: [
-                    {"label":"玩过","next":"answer-1"},
+                    {"label":tx('玩过'),"next":"answer-1"},
                     {"label":"没有","next":"answer-2"},
-                    {"label":"你又要安利了","next":"answer-3"},
+                    {"label":tx('你又要安利了'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 193–193.
@@ -663,7 +664,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-03", npc: 'caian', rank: 2, kind: "topic",
-        title: "游戏里的废话", start: "start",
+        title: tx('游戏里的废话'), start: "start",
         nodes: {
             // Source paragraphs 198–198.
             "start": {
@@ -671,9 +672,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我很喜欢游戏里那些完全没用的对话。", "normal"),
                 ],
                 choices: [
-                    {"label":"我也喜欢","next":"answer-1"},
-                    {"label":"我会跳过","next":"answer-2"},
-                    {"label":"所以你也天天说废话？","next":"answer-3"},
+                    {"label":tx('我也喜欢'),"next":"answer-1"},
+                    {"label":tx('我会跳过'),"next":"answer-2"},
+                    {"label":tx('所以你也天天说废话？'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 202–202.
@@ -698,7 +699,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-04", npc: 'caian', rank: 2, kind: "topic",
-        title: "旧存档", start: "start",
+        title: tx('旧存档'), start: "start",
         nodes: {
             // Source paragraphs 206–206.
             "start": {
@@ -706,8 +707,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你会删旧存档吗？", "curious"),
                 ],
                 choices: [
-                    {"label":"不删","next":"answer-1"},
-                    {"label":"会删","next":"answer-2"},
+                    {"label":tx('不删'),"next":"answer-1"},
+                    {"label":tx('会删'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 209–209.
@@ -726,7 +727,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-05", npc: 'caian', rank: 2, kind: "topic",
-        title: "舍不得推进主线", start: "start",
+        title: tx('舍不得推进主线'), start: "start",
         nodes: {
             // Source paragraphs 212–212.
             "start": {
@@ -734,9 +735,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你有没有明知道下一步是主线，却故意不去的时候？", "curious"),
                 ],
                 choices: [
-                    {"label":"有","next":"answer-1"},
+                    {"label":tx('有'),"next":"answer-1"},
                     {"label":"没有","next":"answer-2"},
-                    {"label":"先清支线","next":"answer-3"},
+                    {"label":tx('先清支线'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 216–216.
@@ -762,7 +763,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-06", npc: 'caian', rank: 2, kind: "topic",
-        title: "你和你的 Char", start: "start",
+        title: tx('你和你的 Char'), start: "start",
         nodes: {
             // Source paragraphs 220–220.
             "start": {
@@ -770,9 +771,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我发现你和你的彼方朋友们的信件挺有意思的。", "normal"),
                 ],
                 choices: [
-                    {"label":"哪里有意思","next":"answer-1"},
-                    {"label":"你观察我们？","next":"answer-2"},
-                    {"label":"不许研究！","next":"answer-3"},
+                    {"label":tx('哪里有意思'),"next":"answer-1"},
+                    {"label":tx('你观察我们？'),"next":"answer-2"},
+                    {"label":tx('不许研究！'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 224–224.
@@ -798,7 +799,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-07", npc: 'caian', rank: 2, kind: "topic",
-        title: "天气接口", start: "start",
+        title: tx('天气接口'), start: "start",
         nodes: {
             // Source paragraphs 228–228.
             "start": {
@@ -806,8 +807,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我现在很喜欢看你那边的天气。", "normal"),
                 ],
                 choices: [
-                    {"label":"为什么","next":"answer-1"},
-                    {"label":"你偷窥我天气！！","next":"answer-2"},
+                    {"label":tx('为什么'),"next":"answer-1"},
+                    {"label":tx('你偷窥我天气！！'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 231–231.
@@ -826,7 +827,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-08", npc: 'caian', rank: 2, kind: "topic",
-        title: "给你推荐模块", start: "start",
+        title: tx('给你推荐模块'), start: "start",
         nodes: {
             // Source paragraphs 234–234.
             "start": {
@@ -834,9 +835,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("如果让我给你推荐一个模块……", "normal"),
                 ],
                 choices: [
-                    {"label":"推荐吧","next":"answer-1"},
-                    {"label":"喵","next":"answer-2"},
-                    {"label":"你自己先用","next":"answer-3"},
+                    {"label":tx('推荐吧'),"next":"answer-1"},
+                    {"label":tx('喵'),"next":"answer-2"},
+                    {"label":tx('你自己先用'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 238–238.
@@ -861,7 +862,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-09", npc: 'caian', rank: 2, kind: "topic",
-        title: "如果你写我的角色卡", start: "start",
+        title: tx('如果你写我的角色卡'), start: "start",
         nodes: {
             // Source paragraphs 242–242.
             "start": {
@@ -869,9 +870,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("如果让你给我写角色卡，你会先写什么性格特质？", "curious"),
                 ],
                 choices: [
-                    {"label":"很吵","next":"answer-1"},
-                    {"label":"热血宅宅","next":"answer-2"},
-                    {"label":"管理员","next":"answer-3"},
+                    {"label":tx('很吵'),"next":"answer-1"},
+                    {"label":tx('热血宅宅'),"next":"answer-2"},
+                    {"label":tx('管理员'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 246–246.
@@ -897,7 +898,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-10", npc: 'caian', rank: 2, kind: "topic",
-        title: "你最近来得挺勤", start: "start",
+        title: tx('你最近来得挺勤'), start: "start",
         nodes: {
             // Source paragraphs 250–250.
             "start": {
@@ -905,9 +906,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你最近来得挺勤的。", "normal"),
                 ],
                 choices: [
-                    {"label":"因为好玩","next":"answer-1"},
-                    {"label":"因为来看你","next":"answer-2"},
-                    {"label":"那我走了","next":"answer-3"},
+                    {"label":tx('因为好玩'),"next":"answer-1"},
+                    {"label":tx('因为来看你'),"next":"answer-2"},
+                    {"label":tx('那我走了'),"next":"answer-3"},
                 ],
             },
             // Source paragraphs 254–254.
@@ -933,7 +934,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C2-SPECIAL", npc: 'caian', rank: 2, kind: "event",
-        title: "这个答案对我而言很有意义", start: "start",
+        title: tx('这个答案对我而言很有意义'), start: "start",
         nodes: {
             // Source paragraphs 260–263.
             "start": {
@@ -944,9 +945,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("别紧张！这不是测试，也没有标准答案。", "happy", ["happy","normal2"]),
                 ],
                 choices: [
-                    {"label":"好！","next":"yes"},
-                    {"label":"这什么，二星好感事件？","next":"two-stars"},
-                    {"label":"不要","next":"no"},
+                    {"label":tx('好！'),"next":"yes"},
+                    {"label":tx('这什么，二星好感事件？'),"next":"two-stars"},
+                    {"label":tx('不要'),"next":"no"},
                 ],
             },
             // Source paragraphs 269–271.
@@ -977,9 +978,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你只是单纯想这么说试试，对吧？", "avoidant"),
                 ],
                 choices: [
-                    {"label":"被你发现了","next":"caught"},
-                    {"label":"我是认真的","next":"serious-no"},
-                    {"label":"不好说","next":"hard-to-say"},
+                    {"label":tx('被你发现了'),"next":"caught"},
+                    {"label":tx('我是认真的'),"next":"serious-no"},
+                    {"label":tx('不好说'),"next":"hard-to-say"},
                 ],
             },
             // Source paragraphs 290–291.
@@ -1016,9 +1017,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你第一反应会是什么？", "normal2"),
                 ],
                 choices: [
-                    {"label":"TA 不想说话","next":"refusal"},
-                    {"label":"系统可能坏了","next":"malfunction"},
-                    {"label":"我得去肘击一下","next":"elbow"},
+                    {"label":tx('TA 不想说话'),"next":"refusal"},
+                    {"label":tx('系统可能坏了'),"next":"malfunction"},
+                    {"label":tx('我得去肘击一下'),"next":"elbow"},
                 ],
             },
             // Source paragraphs 312–314.
@@ -1048,9 +1049,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你要肘击谁？！", "embarrassed"),
                 ],
                 choices: [
-                    {"label":"人格","next":"elbow-persona"},
+                    {"label":tx('人格'),"next":"elbow-persona"},
                     {"label":"系统","next":"elbow-system"},
-                    {"label":"不知道，先肘一下","next":"elbow-anyway"},
+                    {"label":tx('不知道，先肘一下'),"next":"elbow-anyway"},
                 ],
             },
             // Source paragraphs 333–334.
@@ -1086,9 +1087,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你会怎么做？", "warm"),
                 ],
                 choices: [
-                    {"label":"先恢复再说","next":"restore"},
-                    {"label":"什么都不动","next":"leave-alone"},
-                    {"label":"我会害怕替 TA 决定","next":"afraid"},
+                    {"label":tx('先恢复再说'),"next":"restore"},
+                    {"label":tx('什么都不动'),"next":"leave-alone"},
+                    {"label":tx('我会害怕替 TA 决定'),"next":"afraid"},
                 ],
             },
             // Source paragraphs 355–359.
@@ -1136,8 +1137,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我觉得这才是最麻烦的地方。", "avoidant"),
                 ],
                 choices: [
-                    {"label":"你似乎在想某件具体的事","next":"specific-case"},
-                    {"label":"这是 SAR 一直在研究的问题？","next":"sar-purpose"},
+                    {"label":tx('你似乎在想某件具体的事'),"next":"specific-case"},
+                    {"label":tx('这是 SAR 一直在研究的问题？'),"next":"sar-purpose"},
                     {"label":"Zzzzzzz……","next":"sleeping"},
                 ],
             },
@@ -1188,9 +1189,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("可我不知道那意味着什么。", "Enduring Pain"),
                 ],
                 choices: [
-                    {"label":"你已经有答案了吧","next":"already-answer"},
-                    {"label":"你一直没有拆掉模块？","next":"never-removed"},
-                    {"label":"我也不知道怎么办","next":"dont-know"},
+                    {"label":tx('你已经有答案了吧'),"next":"already-answer"},
+                    {"label":tx('你一直没有拆掉模块？'),"next":"never-removed"},
+                    {"label":tx('我也不知道怎么办'),"next":"dont-know"},
                 ],
             },
             // Source paragraphs 434–436.
@@ -1232,9 +1233,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("等一下！这不就是 SAR 讨论会吗？！", "happy"),
                 ],
                 choices: [
-                    {"label":"啊？","next":"what"},
-                    {"label":"你现在才发现？","next":"just-realized"},
-                    {"label":"所以呢？","next":"so"},
+                    {"label":tx('啊？'),"next":"what"},
+                    {"label":tx('你现在才发现？'),"next":"just-realized"},
+                    {"label":tx('所以呢？'),"next":"so"},
                 ],
             },
             // Source paragraphs 465–468.
@@ -1291,9 +1292,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我只是在想怎么写得正式一点！", "embarrassed"),
                 ],
                 choices: [
-                    {"label":"未得出结论","next":"no-conclusion","flags":{"meetingConclusion":"未得出结论"}},
-                    {"label":"建议肘击系统","next":"elbow-conclusion","flags":{"meetingConclusion":"肘击系统？（被驳回）"}},
-                    {"label":"下次再议","next":"discuss-later","flags":{"meetingConclusion":"下次再议"}},
+                    {"label":tx('未得出结论'),"next":"no-conclusion","flags":{"meetingConclusion":tx('未得出结论')}},
+                    {"label":tx('建议肘击系统'),"next":"elbow-conclusion","flags":{"meetingConclusion":tx('肘击系统？（被驳回）')}},
+                    {"label":tx('下次再议'),"next":"discuss-later","flags":{"meetingConclusion":tx('下次再议')}},
                 ],
             },
             // Source paragraphs 512–514.
@@ -1326,8 +1327,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "meeting-record": {
                 lines: [],
                 next: "photo-invitation",
-                effect: {"kind":"meeting-record","title":"SAR / MEETING LOG 001","text":"议题：人工人格的沉默是否能够被视为一种自主选择\n参与者：Caian、Aiven（列席）、（User名）\n结论：{{meetingConclusion}}\n备注：讨论仍然有意义"},
-                rewards: [{"kind":"souvenir","id":"caian-meeting","title":"SAR / MEETING LOG 001","description":"议题：人工人格的沉默是否能够被视为一种自主选择\n参与者：Caian、Aiven（列席）、（User名）\n结论：{{meetingConclusion}}\n备注：讨论仍然有意义"}],
+                effect: {"kind":"meeting-record","title":"SAR / MEETING LOG 001","text":tx('议题：人工人格的沉默是否能够被视为一种自主选择\n参与者：Caian、Aiven（列席）、（User名）\n结论：{{meetingConclusion}}\n备注：讨论仍然有意义')},
+                rewards: [{"kind":"souvenir","id":"caian-meeting","title":"SAR / MEETING LOG 001","description":tx('议题：人工人格的沉默是否能够被视为一种自主选择\n参与者：Caian、Aiven（列席）、（User名）\n结论：{{meetingConclusion}}\n备注：讨论仍然有意义')}],
             },
             // Source paragraphs 544–554.
             "photo-invitation": {
@@ -1344,9 +1345,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("第一次诶！！", "normal"),
                 ],
                 choices: [
-                    {"label":"拍吧！","next":"take-photo"},
-                    {"label":"艾文，一起嘛","next":"aiven-join"},
-                    {"label":"算了，不拍了","next":"no-photo"},
+                    {"label":tx('拍吧！'),"next":"take-photo"},
+                    {"label":tx('艾文，一起嘛'),"next":"aiven-join"},
+                    {"label":tx('算了，不拍了'),"next":"no-photo"},
                 ],
             },
             // Source paragraphs 560–562.
@@ -1393,13 +1394,13 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "photo-studio": {
                 lines: [],
                 next: "photo-reward",
-                effect: {"kind":"photo-studio","title":"第一次 SAR 会议","text":"没有得到答案。不过是一次很好的会议！","items":["Caian","Aiven","（User名）"],"interactive":true},
-                rewards: [{"kind":"souvenir","id":"caian-photo","title":"第一次 SAR 会议","description":"Caian 笑得非常明显。\nAiven 看着镜头，表情和平时没有太大区别。\n（User名）也在照片里。\n照片背面后来多了一行凯恩的字：\n「没有得到答案。不过是一次很好的会议！」"}],
+                effect: {"kind":"photo-studio","title":tx('第一次 SAR 会议'),"text":tx('没有得到答案。不过是一次很好的会议！'),"items":["Caian","Aiven",tx('（User名）')],"interactive":true},
+                rewards: [{"kind":"souvenir","id":"caian-photo","title":tx('第一次 SAR 会议'),"description":tx('Caian 笑得非常明显。\nAiven 看着镜头，表情和平时没有太大区别。\n（User名）也在照片里。\n照片背面后来多了一行凯恩的字：\n「没有得到答案。不过是一次很好的会议！」')}],
             },
             "photo-reward": {
                 lines: [],
                 next: "ending",
-                effect: {"kind":"notice","title":"获得纪念照片「第一次 SAR 会议」","text":"Caian 笑得非常明显。\nAiven 看着镜头，表情和平时没有太大区别。\n（User名）也在照片里。\n照片背面后来多了一行凯恩的字：\n「没有得到答案。不过是一次很好的会议！」"},
+                effect: {"kind":"notice","title":tx('获得纪念照片「第一次 SAR 会议」'),"text":tx('Caian 笑得非常明显。\nAiven 看着镜头，表情和平时没有太大区别。\n（User名）也在照片里。\n照片背面后来多了一行凯恩的字：\n「没有得到答案。不过是一次很好的会议！」')},
             },
             // Source paragraphs 604–604.
             "ending": {
@@ -1411,7 +1412,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-01", npc: 'caian', rank: 3, kind: "topic",
-        title: "以前其实很宅", start: "start",
+        title: tx('以前其实很宅'), start: "start",
         nodes: {
             // Source paragraphs 609–609.
             "start": {
@@ -1419,8 +1420,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你是不是默认我一直都这么吵了？", "curious"),
                 ],
                 choices: [
-                    {"label":"是啊","next":"answer-1"},
-                    {"label":"艾文说你以前很安静","next":"answer-2"},
+                    {"label":tx('是啊'),"next":"answer-1"},
+                    {"label":tx('艾文说你以前很安静'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 612–612.
@@ -1440,7 +1441,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-02", npc: 'caian', rank: 3, kind: "topic",
-        title: "Aster 的游戏", start: "start",
+        title: tx('Aster 的游戏'), start: "start",
         nodes: {
             // Source paragraphs 615–615.
             "start": {
@@ -1448,8 +1449,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("Aster 以前动作游戏很菜。我教会她以后，她开始嫌我菜。", "aboutaster"),
                 ],
                 choices: [
-                    {"label":"活该","next":"answer-1"},
-                    {"label":"她学得很快？","next":"answer-2"},
+                    {"label":tx('活该'),"next":"answer-1"},
+                    {"label":tx('她学得很快？'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 618–618.
@@ -1468,7 +1469,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-03", npc: 'caian', rank: 3, kind: "topic",
-        title: "充电线", start: "start",
+        title: tx('充电线'), start: "start",
         nodes: {
             // Source paragraphs 621–621.
             "start": {
@@ -1476,8 +1477,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我现在会把充电线收好。", "normal"),
                 ],
                 choices: [
-                    {"label":"终于学会了","next":"answer-1"},
-                    {"label":"因为 Aster？","next":"answer-2"},
+                    {"label":tx('终于学会了'),"next":"answer-1"},
+                    {"label":tx('因为 Aster？'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 624–624.
@@ -1496,7 +1497,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-04", npc: 'caian', rank: 3, kind: "topic",
-        title: "今天不强行热血", start: "start",
+        title: tx('今天不强行热血'), start: "start",
         nodes: {
             // Source paragraphs 627–627.
             "start": {
@@ -1504,8 +1505,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你今天好像没平时有精神。", "normal"),
                 ],
                 choices: [
-                    {"label":"有一点","next":"answer-1"},
-                    {"label":"没事","next":"answer-2"},
+                    {"label":tx('有一点'),"next":"answer-1"},
+                    {"label":tx('没事'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 630–630.
@@ -1524,7 +1525,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-05", npc: 'caian', rank: 3, kind: "topic",
-        title: "已经有点知道你会怎么选", start: "start",
+        title: tx('已经有点知道你会怎么选'), start: "start",
         nodes: {
             // Source paragraphs 633–633.
             "start": {
@@ -1532,8 +1533,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我发现我已经有点知道你会选哪个选项了。", "normal"),
                 ],
                 choices: [
-                    {"label":"那你猜","next":"answer-1"},
-                    {"label":"别擅自了解我","next":"answer-2"},
+                    {"label":tx('那你猜'),"next":"answer-1"},
+                    {"label":tx('别擅自了解我'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 636–636.
@@ -1552,7 +1553,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-06", npc: 'caian', rank: 3, kind: "topic",
-        title: "管理员证照片后续", start: "start",
+        title: tx('管理员证照片后续'), start: "start",
         nodes: {
             // Source paragraphs 639–639.
             "start": {
@@ -1561,7 +1562,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 ],
                 choices: [
                     {"label":"记得","next":"answer-1"},
-                    {"label":"忘了","next":"answer-2"},
+                    {"label":tx('忘了'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 642–642.
@@ -1580,7 +1581,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-07", npc: 'caian', rank: 3, kind: "topic",
-        title: "如果我消失几天", start: "start",
+        title: tx('如果我消失几天'), start: "start",
         nodes: {
             // Source paragraphs 645–645.
             "start": {
@@ -1588,8 +1589,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("如果我哪天几天没来活动室，你会发现吗？", "curious"),
                 ],
                 choices: [
-                    {"label":"会","next":"answer-1"},
-                    {"label":"不一定","next":"answer-2"},
+                    {"label":tx('会'),"next":"answer-1"},
+                    {"label":tx('不一定'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 648–648.
@@ -1608,7 +1609,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-08", npc: 'caian', rank: 3, kind: "topic",
-        title: "活动室像不像家", start: "start",
+        title: tx('活动室像不像家'), start: "start",
         nodes: {
             // Source paragraphs 651–651.
             "start": {
@@ -1616,8 +1617,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你觉得这里现在像不像一个固定会回来的地方？", "curious"),
                 ],
                 choices: [
-                    {"label":"有点","next":"answer-1"},
-                    {"label":"还差得远","next":"answer-2"},
+                    {"label":tx('有点'),"next":"answer-1"},
+                    {"label":tx('还差得远'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 654–654.
@@ -1636,7 +1637,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-09", npc: 'caian', rank: 3, kind: "topic",
-        title: "没用的小事", start: "start",
+        title: tx('没用的小事'), start: "start",
         nodes: {
             // Source paragraphs 657–657.
             "start": {
@@ -1644,8 +1645,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你会记住别人那些完全没用的小事吗？", "curious"),
                 ],
                 choices: [
-                    {"label":"会","next":"answer-1"},
-                    {"label":"不会","next":"answer-2"},
+                    {"label":tx('会'),"next":"answer-1"},
+                    {"label":tx('不会'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 660–660.
@@ -1664,7 +1665,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-10", npc: 'caian', rank: 3, kind: "topic",
-        title: "今天只说废话", start: "start",
+        title: tx('今天只说废话'), start: "start",
         nodes: {
             // Source paragraphs 663–663.
             "start": {
@@ -1672,8 +1673,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("今天我打算！不讲企划、不讲 SAR，也不安利游戏。", "normal"),
                 ],
                 choices: [
-                    {"label":"那讲什么","next":"answer-1"},
-                    {"label":"你做得到吗","next":"answer-2"},
+                    {"label":tx('那讲什么'),"next":"answer-1"},
+                    {"label":tx('你做得到吗'),"next":"answer-2"},
                 ],
             },
             // Source paragraphs 666–666.
@@ -1692,7 +1693,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C3-SPECIAL", npc: 'caian', rank: 3, kind: "event",
-        title: "以前的我也很好", start: "start",
+        title: tx('以前的我也很好'), start: "start",
         nodes: {
             // Source paragraphs 670–671.
             "start": {
@@ -1701,9 +1702,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你今天也来了啊。", "normal"),
                 ],
                 choices: [
-                    {"label":"你赶我？","next":"chase-away"},
-                    {"label":"来待一会儿","next":"stay"},
-                    {"label":"你今天怎么这么安静？","next":"quiet"},
+                    {"label":tx('你赶我？'),"next":"chase-away"},
+                    {"label":tx('来待一会儿'),"next":"stay"},
+                    {"label":tx('你今天怎么这么安静？'),"next":"quiet"},
                 ],
             },
             // Source paragraphs 676–678.
@@ -1729,9 +1730,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我平时有那么吵吗？", "curious"),
                 ],
                 choices: [
-                    {"label":"有","next":"loud"},
-                    {"label":"超级吵","next":"super-loud"},
-                    {"label":"还好","next":"not-really"},
+                    {"label":tx('有'),"next":"loud"},
+                    {"label":tx('超级吵'),"next":"super-loud"},
+                    {"label":tx('还好'),"next":"not-really"},
                 ],
             },
             // Source paragraphs 690–690.
@@ -1764,9 +1765,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你应该已经从艾文那里听说过一点吧。", "normal2"),
                 ],
                 choices: [
-                    {"label":"听说你以前很宅","next":"homebody"},
-                    {"label":"听说你以前很安静","next":"used-to-be-quiet"},
-                    {"label":"他什么都没说","next":"said-nothing"},
+                    {"label":tx('听说你以前很宅'),"next":"homebody"},
+                    {"label":tx('听说你以前很安静'),"next":"used-to-be-quiet"},
+                    {"label":tx('他什么都没说'),"next":"said-nothing"},
                 ],
             },
             // Source paragraphs 707–708.
@@ -1808,9 +1809,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("现在想起来，其实还挺开心的。", "happy"),
                 ],
                 choices: [
-                    {"label":"不会觉得那时候太封闭了吗？","next":"closed-off"},
-                    {"label":"听起来挺舒服的","next":"comfortable"},
-                    {"label":"Aster 是你以前最好的朋友？","next":"best-friend"},
+                    {"label":tx('不会觉得那时候太封闭了吗？'),"next":"closed-off"},
+                    {"label":tx('听起来挺舒服的'),"next":"comfortable"},
+                    {"label":tx('Aster 是你以前最好的朋友？'),"next":"best-friend"},
                 ],
             },
             // Source paragraphs 735–739.
@@ -1858,9 +1859,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("然后我想调侃一下自己，缓和气氛，结果没人听懂我在说什么！更尴尬了……", "shy"),
                 ],
                 choices: [
-                    {"label":"完全看不出来","next":"cant-tell"},
-                    {"label":"你演我？","next":"acting"},
-                    {"label":"笨蛋社长养成史","next":"president-growth"},
+                    {"label":tx('完全看不出来'),"next":"cant-tell"},
+                    {"label":tx('你演我？'),"next":"acting"},
+                    {"label":tx('笨蛋社长养成史'),"next":"president-growth"},
                 ],
             },
             // Source paragraphs 766–767.
@@ -1897,9 +1898,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("现在想想，多少有点虚张声势。", "normal2"),
                 ],
                 choices: [
-                    {"label":"有一点","next":"a-little"},
-                    {"label":"我觉得挺帅的","next":"cool"},
-                    {"label":"原来你自己也知道","next":"you-knew"},
+                    {"label":tx('有一点'),"next":"a-little"},
+                    {"label":tx('我觉得挺帅的'),"next":"cool"},
+                    {"label":tx('原来你自己也知道'),"next":"you-knew"},
                 ],
             },
             // Source paragraphs 788–789.
@@ -1942,9 +1943,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("……而是就这么单纯地认识了，然后慢慢变熟的朋友。", "shy"),
                 ],
                 choices: [
-                    {"label":"原来我们是朋友了？","next":"are-we-friends"},
-                    {"label":"嗯，我们是朋友","next":"friends"},
-                    {"label":"这什么，三星好感事件？","next":"three-stars"},
+                    {"label":tx('原来我们是朋友了？'),"next":"are-we-friends"},
+                    {"label":tx('嗯，我们是朋友'),"next":"friends"},
+                    {"label":tx('这什么，三星好感事件？'),"next":"three-stars"},
                 ],
             },
             // Source paragraphs 816–818.
@@ -1955,8 +1956,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("这也太尴尬了吧！给我忘掉！", "shy"),
                 ],
                 choices: [
-                    {"label":"是啦","next":"yes-friends"},
-                    {"label":"再观察一下","next":"observation"},
+                    {"label":tx('是啦'),"next":"yes-friends"},
+                    {"label":tx('再观察一下'),"next":"observation"},
                 ],
             },
             // Source paragraphs 823–823.
@@ -2016,10 +2017,10 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("它们不能互相抵消，也没必要。", "warm"),
                 ],
                 choices: [
-                    {"label":"你现在这样也很好","next":"good-now"},
-                    {"label":"以前的凯恩我也挺想认识","next":"meet-old-you"},
-                    {"label":"你真的想了很多","next":"thought-a-lot"},
-                    {"label":"噫惹","next":"ew"},
+                    {"label":tx('你现在这样也很好'),"next":"good-now"},
+                    {"label":tx('以前的凯恩我也挺想认识'),"next":"meet-old-you"},
+                    {"label":tx('你真的想了很多'),"next":"thought-a-lot"},
+                    {"label":tx('噫惹'),"next":"ew"},
                 ],
             },
             // Source paragraphs 866–870.
@@ -2063,8 +2064,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("把刚才那段忘掉！", "embarrassed"),
                 ],
                 choices: [
-                    {"label":"不要","next":"wont-forget"},
-                    {"label":"已经记住了","next":"remembered"},
+                    {"label":tx('不要'),"next":"wont-forget"},
+                    {"label":tx('已经记住了'),"next":"remembered"},
                 ],
             },
             // Source paragraphs 893–893.
@@ -2091,9 +2092,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("找到了！", "happy"),
                 ],
                 choices: [
-                    {"label":"什么？","next":"what-card"},
-                    {"label":"黑历史？","next":"dark-history"},
-                    {"label":"看起来好旧","next":"looks-old"},
+                    {"label":tx('什么？'),"next":"what-card"},
+                    {"label":tx('黑历史？'),"next":"dark-history"},
+                    {"label":tx('看起来好旧'),"next":"looks-old"},
                 ],
             },
             // Source paragraphs 907–908.
@@ -2128,9 +2129,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("还有一些绝对不能给你看的东西。", "avoidant"),
                 ],
                 choices: [
-                    {"label":"我要看！","next":"want-see"},
-                    {"label":"什么不能看的？","next":"cant-see"},
-                    {"label":"原来你真的会留旧存档","next":"keep-saves"},
+                    {"label":tx('我要看！'),"next":"want-see"},
+                    {"label":tx('什么不能看的？'),"next":"cant-see"},
+                    {"label":tx('原来你真的会留旧存档'),"next":"keep-saves"},
                 ],
             },
             // Source paragraphs 928–929.
@@ -2176,12 +2177,12 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("给你。", "normal2"),
                 ],
                 choices: [
-                    {"label":"给我干嘛？","next":"why-give"},
-                    {"label":"定情信物？","next":"love-token"},
-                    {"label":"里面不会有病毒吧","next":"virus"},
+                    {"label":tx('给我干嘛？'),"next":"why-give"},
+                    {"label":tx('定情信物？'),"next":"love-token"},
+                    {"label":tx('里面不会有病毒吧'),"next":"virus"},
                 ],
                 effectLine: 1,
-                effect: {"kind":"memory-card","title":"空白存档卡","text":"这个型号的备用卡，已经认真格式化过。"},
+                effect: {"kind":"memory-card","title":tx('空白存档卡'),"text":tx('这个型号的备用卡，已经认真格式化过。')},
             },
             // Source paragraphs 951–954.
             "why-give": {
@@ -2215,8 +2216,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "reward": {
                 lines: [],
                 next: "label",
-                effect: {"kind":"memory-card","title":"获得特殊物品：空白存档卡","text":"凯恩以前常用型号的旧式数据卡。\n被认真格式化过，目前什么也没有。\n卡片背面贴着一张歪了一点的标签：\n「（User名） / 彼方」\n似乎是准备留给以后，再慢慢装满的。"},
-                rewards: [{"kind":"souvenir","id":"caian-memory-card","title":"凯恩的备用存档卡","description":"凯恩以前常用型号的旧式数据卡。\n被认真格式化过，目前什么也没有。\n卡片背面贴着一张歪了一点的标签：\n「（User名） / 彼方」\n似乎是准备留给以后，再慢慢装满的。"}],
+                effect: {"kind":"memory-card","title":tx('获得特殊物品：空白存档卡'),"text":tx('凯恩以前常用型号的旧式数据卡。\n被认真格式化过，目前什么也没有。\n卡片背面贴着一张歪了一点的标签：\n「（User名） / 彼方」\n似乎是准备留给以后，再慢慢装满的。')},
+                rewards: [{"kind":"souvenir","id":"caian-memory-card","title":tx('凯恩的备用存档卡'),"description":tx('凯恩以前常用型号的旧式数据卡。\n被认真格式化过，目前什么也没有。\n卡片背面贴着一张歪了一点的标签：\n「（User名） / 彼方」\n似乎是准备留给以后，再慢慢装满的。')}],
             },
             // Source paragraphs 977–977.
             "label": {
@@ -2224,9 +2225,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("标签有点歪…就这样吧！", "shy"),
                 ],
                 choices: [
-                    {"label":"你贴的？","next":"you-labeled"},
-                    {"label":"我撕！","next":"tear-off"},
-                    {"label":"好","next":"okay"},
+                    {"label":tx('你贴的？'),"next":"you-labeled"},
+                    {"label":tx('我撕！'),"next":"tear-off"},
+                    {"label":tx('好'),"next":"okay"},
                 ],
             },
             // Source paragraphs 983–984.
@@ -2270,69 +2271,69 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
 export const CAIAN_DAILY: FamiliarityDailyLines = {
     "time": {
         "morning": [
-            "早上好！"
+            tx('早上好！')
         ],
         "noon": [
-            "中午好！"
+            tx('中午好！')
         ],
         "evening": [
-            "晚上好！"
+            tx('晚上好！')
         ],
         "night": [
-            "夜深了哦。"
+            tx('夜深了哦。')
         ]
     },
     "weather": {
         "clear": [
-            "今天天气不错呢！",
-            "太阳还不错吧？",
-            "今天是晴天呢。"
+            tx('今天天气不错呢！'),
+            tx('太阳还不错吧？'),
+            tx('今天是晴天呢。')
         ],
         "rain": [
-            "今天要出门的话，记得带伞哦",
-            "今天在下雨吧？",
-            "下雨了！"
+            tx('今天要出门的话，记得带伞哦'),
+            tx('今天在下雨吧？'),
+            tx('下雨了！')
         ],
         "cloudy": [
-            "偶尔这样的天气也不错呢。",
-            "可能会下雨哦？"
+            tx('偶尔这样的天气也不错呢。'),
+            tx('可能会下雨哦？')
         ]
     },
     "weekday": [
         [
-            "明天又是周一了哦……",
-            "今天就好好休息吧！",
-            "周末怎么每次都过得这么快？！"
+            tx('明天又是周一了哦……'),
+            tx('今天就好好休息吧！'),
+            tx('周末怎么每次都过得这么快？！')
         ],
         [
-            "加油哦！",
-            "鼓起勇气面对周一吧！",
-            "今天又要上学了……"
+            tx('加油哦！'),
+            tx('鼓起勇气面对周一吧！'),
+            tx('今天又要上学了……')
         ],
         [
-            "今天过得还好吗？",
-            "艾文今天在学校还是老样子哦",
-            "周二了耶"
+            tx('今天过得还好吗？'),
+            tx('艾文今天在学校还是老样子哦'),
+            tx('周二了耶')
         ],
         [
-            "坚持一下又要到周末了！",
-            "我这周末应该也在彼方研究模块吧",
-            "今天你过得如何？"
+            tx('坚持一下又要到周末了！'),
+            tx('我这周末应该也在彼方研究模块吧'),
+            tx('今天你过得如何？')
         ],
         [
-            "最近要不要试着放松一下?",
-            "感觉偶尔犒劳一下自己会不错！",
-            "今天晚上吃什么呢？"
+            tx('最近要不要试着放松一下?'),
+            tx('感觉偶尔犒劳一下自己会不错！'),
+            tx('今天晚上吃什么呢？')
         ],
         [
-            "可以放松了！",
-            "周末有计划吗？",
-            "我今天准备通宵！"
+            tx('可以放松了！'),
+            tx('周末有计划吗？'),
+            tx('我今天准备通宵！')
         ],
         [
-            "周末到啦！",
-            "今天准备做点什么？",
-            "我今天没有课！活动室时间增加！"
+            tx('周末到啦！'),
+            tx('今天准备做点什么？'),
+            tx('我今天没有课！活动室时间增加！')
         ]
     ]
 };

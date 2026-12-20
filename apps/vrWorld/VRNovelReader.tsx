@@ -9,6 +9,7 @@ import { VR_ANNOTATIONS_UPDATED } from '../../utils/vrWorld/libraryAnnotations';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const VR_TOP = 'var(--chrome-top)';
 const VR_SAFE_BOTTOM = 'var(--safe-bottom)';
@@ -309,8 +310,8 @@ export const VRNovelReader: React.FC<{
         setMenuAnnotation(null);
         const author = nameOf(target.authorId) || target.authorName;
         const confirmed = await requestConfirm({
-            title: `删除 ${author} 的这条批注？`,
-            message: '删除后书页里的这条批注会被移除；若对应动态卡片仍在，卡片上的这条批注摘要也会同步移除。',
+            title: tx('删除 {author} 的这条批注？', { author }),
+            message: tx('删除后书页里的这条批注会被移除；若对应动态卡片仍在，卡片上的这条批注摘要也会同步移除。'),
             confirmText: '删除',
             cancelText: '取消',
             variant: 'danger',
@@ -379,9 +380,7 @@ export const VRNovelReader: React.FC<{
                         style={{ background: 'linear-gradient(180deg,#1b1f33 0%,#121524 100%)', border: '1px solid rgba(255,255,255,.14)' }}
                         onClick={e => e.stopPropagation()}
                     >
-                        <div className="text-[14px] font-semibold text-white">
-                            编辑 {nameOf(editingAnnotation.authorId) || editingAnnotation.authorName} 的批注
-                        </div>
+                        <div className="text-[14px] font-semibold text-white">{tx('编辑')}{' '}{nameOf(editingAnnotation.authorId) || editingAnnotation.authorName}{' '}{tx('的批注')}</div>
                         <p className="mt-1 text-[11px] text-white/50">{t('auto_4dccd6f2')}</p>
                         <textarea
                             autoFocus

@@ -1,8 +1,9 @@
 import {normalizePetHat} from './petWardrobe.js';
+import { tx } from '../../context/LanguageContext';
 export const PET_CAPACITY=7;
-export const PET_TRAITS={clingy:'黏人',independent:'独立',greedy:'贪吃',playful:'爱玩',shy:'胆小',lazy:'慵懒'};
-export const PET_NEEDS={food:'饱食',energy:'精力',social:'亲近',fun:'趣味'};
-export const PET_ACTIONS={idle:'发呆',wander:'四处看看',eat:'吃东西',sleep:'睡觉',play:'玩耍',approach:'靠近',attention:'撒娇',carry:'抱在怀里',pet:'被摸摸',feed:'吃零食',rest:'休息'};
+export const PET_TRAITS={clingy:tx('黏人'),independent:tx('独立'),greedy:tx('贪吃'),playful:tx('爱玩'),shy:tx('胆小'),lazy:tx('慵懒')};
+export const PET_NEEDS={food:tx('饱食'),energy:tx('精力'),social:tx('亲近'),fun:tx('趣味')};
+export const PET_ACTIONS={idle:'发呆',wander:tx('四处看看'),eat:tx('吃东西'),sleep:'睡觉',play:'玩耍',approach:tx('靠近'),attention:tx('撒娇'),carry:tx('抱在怀里'),pet:tx('被摸摸'),feed:tx('吃零食'),rest:'休息'};
 const clamp=v=>Math.max(0,Math.min(100,v));
 const number=(v,f)=>Number.isFinite(v)?v:f;
 export function normalizePetLife(raw,home,catalog){

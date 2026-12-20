@@ -14,6 +14,7 @@ import BackButton from '../../components/os/BackButton';
 import {UserCircle,CheckCircle} from '@phosphor-icons/react';
 import {homelyPaletteStyle} from '../../components/os/homelyPalette';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function Home3DSetupEntry(props: React.ComponentProps<typeof Home3DEntry>) {
   const { t } = useLanguage();
@@ -76,11 +77,11 @@ export default function Home3DSetupEntry(props: React.ComponentProps<typeof Home
     if (!charReady || !userReady || !hasRooms || needsSchedule === null || needsSchedule && !skipSchedule) {
         gate = <section className="home-definition" style={homelyStyle}><div className="home-definition-content">
             <BackButton onClick={() => {if (!busy) props.onBack();}} />
-            <p className="home-definition-eyebrow">入住 · {!charReady || !userReady?t('auto_3c946155'):t('auto_56f90f19')}</p>
+            <p className="home-definition-eyebrow">{tx('入住 ·')}{' '}{!charReady || !userReady?t('auto_3c946155'):t('auto_56f90f19')}</p>
             <h1>{!charReady || !userReady ? t('auto_cb0ce4ba') : t('auto_eb657151')}</h1>
             {!charReady || !userReady ? <><p className="home-definition-intro">{homely?t('auto_537d34a6'):t('auto_40e60779')}</p>
                 <div className="home-resident-choices">{[{id:'char' as const,name:char.name,ready:charReady,img:char.chibiStudio?.home3D?.img??char.sprites?.chibi},{id:'user' as const,name:userProfile.name||'你',ready:userReady,img:userProfile.chibiStudio?.home3D?.img??userProfile.vrState?.chibi?.img}].filter(owner=>!homely||owner.id==='char').map(owner=><button key={owner.id} onClick={()=>setFigureOwner(owner.id)} aria-label={`${owner.id==='char'?char.name:'你'}的形象 · ${owner.ready?'已准备好，可修改':'去捏人'}`}><span className="home-resident-preview">{owner.img?<TokenImg value={owner.img}/>:<UserCircle size={76} weight="thin"/>}</span><strong>{owner.name}</strong><span>{owner.ready?<><CheckCircle/>{t('auto_d42e79d5')}</>:t('auto_61ea92e1')}</span></button>)}</div><p className="home-onboarding-footnote">{homely?t('auto_95ed40ae'):t('auto_6ffbe355')}</p></> : !hasRooms || needsSchedule === null ? <p>{t('auto_49bc26e5')}</p> : <>
-                <p className="home-definition-intro">{char.name}的旧日程还没标房间。补全后，在家和外出都会同步到这里。</p>
+                <p className="home-definition-intro">{tx('{name}的旧日程还没标房间。补全后，在家和外出都会同步到这里。', { name: char.name })}</p>
                 <p className="home-onboarding-footnote">{t('auto_6a1c7657')}</p>
                 <button className="home-definition-submit" disabled={busy} onClick={() => void regenerate()}>{busy ? t('auto_e6225aea') : t('auto_9c82a73d')}</button>
                 <button className={button} disabled={busy} onClick={() => setSkipSchedule(true)}>{t('auto_d0d583f9')}</button></>}

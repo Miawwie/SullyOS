@@ -7,6 +7,7 @@ import { exportExpressionEdits, resetExpressionEdit, writeExpressionEdit, type E
 import { SARPortrait } from './SARNpcArt';
 import './sar-expression-review.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const LABELS: Record<SARExpression,string> = {normal:'平常',happy:'开心',curious:'好奇',embarrassed:'尴尬',serious:'认真',shy:'害羞',aboutaster:'回忆 Aster','Enduring Pain':'忍痛',avoidant:'回避',normal2:'平常 2',warm:'温柔',interested:'感兴趣',sad:'低落',sleeping:'困倦'};
 
@@ -50,14 +51,14 @@ export function SARExpressionReview({scene,nodeId,lineIndex,sentence,text,speake
         <div className="sar-expression-review-scroll">
             <div className="sar-expression-navigation"><button type="button" onClick={onBack} disabled={!canBack}><ArrowLeft size={15}/>{t('auto_9127a914')}</button><select aria-label={t('auto_c2549e9e')} value={hasLine?`${nodeId}:${lineIndex}:${sentence}`:''} onChange={e=>{const value=options.find(o=>o.key===e.target.value);if(value)onJump(value.node,value.line,value.sentence);}}><option value="" disabled>{t('auto_9b641e4d')}</option>{options.map((o,i)=><option key={o.key} value={o.key}>{i+1}. {o.label}</option>)}</select></div>
             <p className="sar-expression-current">{text}</p>
-            <small className="sar-expression-address">{scene.id} / {nodeId} · 第 {lineIndex+1} 行，第 {sentence+1} 句</small>
+            <small className="sar-expression-address">{tx('{id} / {nodeId} · 第 {p} 行，第 {p2} 句', { id: scene.id, nodeId, p: lineIndex+1, p2: sentence+1 })}</small>
             <nav aria-label={t('auto_ba51fcf7')}>{(['caian','aiven'] as const).map(npc=><button type="button" key={npc} aria-label={t('auto_968aac48').split('{p}').join(String(SAR_NPC_NAMES[npc]))} aria-pressed={target===npc} onClick={()=>setTarget(npc)}>{SAR_NPC_NAMES[npc]}</button>)}</nav>
             {!canEdit&&<small>{t('auto_cf560102')}</small>}
             <div className="sar-expression-options">{SAR_EXPRESSIONS[target].map(expression=><button key={expression} type="button" aria-label={t('auto_68e8335e').split('{expression}').join(String(expression))} aria-pressed={selected===expression} disabled={!canEdit} onClick={()=>change(expression)}><div><SARPortrait who={target} expression={expression}/></div><span>{LABELS[expression]}</span><small>{expression}</small></button>)}</div>
             <div className="sar-expression-reset"><small>{changed?t('auto_2a5f853f'):'当前：'+LABELS[selected]}</small><button type="button" disabled={!changed} onClick={reset}><ArrowCounterClockwise size={14}/>{t('auto_46bb7f1d')}</button></div>
             {!hasLine&&<small>{t('auto_c407bdca')}</small>}
             {error&&<p className="sar-expression-error" role="alert">{error}</p>}
-            {!!choices?.length&&<details className="sar-expression-choices"><summary>选择回应 · {choices.length}</summary><div role="group" aria-label={t('auto_1e35ca8a')}>{choices.map((choice,i)=><button type="button" key={i} onClick={choice.onSelect}>{choice.label}</button>)}</div></details>}
+            {!!choices?.length&&<details className="sar-expression-choices"><summary>{tx('选择回应 · {length}', { length: choices.length })}</summary><div role="group" aria-label={t('auto_1e35ca8a')}>{choices.map((choice,i)=><button type="button" key={i} onClick={choice.onSelect}>{choice.label}</button>)}</div></details>}
             <SARExpressionExport edits={edits}/>
             <p className="sar-expression-footnote">{t('auto_eaea466d')}</p>
         </div>

@@ -1,5 +1,6 @@
 import type { DecorationPreset } from './chatDecoration';
-export const BEAUTY_CATEGORIES = [['all', '全部'], ['appearance', '桌面主题'], ['chat', '全部聊天'], ['whitebox', '白框'], ['bubbles', '气泡'], ['avatar', '头像框'], ['background', '聊天背景'], ['psyche', '心象'], ['profile', '角色名片'], ['sound', '提示音'], ['collaboration', '协同工作'], ['date', '见面界面'], ['story', '剧情界面'], ['schedule', '日程表'], ['journal', '交换日记']] as const;
+import { tx } from '../context/LanguageContext';
+export const BEAUTY_CATEGORIES = [['all', '全部'], ['appearance', tx('桌面主题')], ['chat', tx('全部聊天')], ['whitebox', '白框'], ['bubbles', '气泡'], ['avatar', tx('头像框')], ['background', tx('聊天背景')], ['psyche', '心象'], ['profile', tx('角色名片')], ['sound', tx('提示音')], ['collaboration', '协同工作'], ['date', tx('见面界面')], ['story', tx('剧情界面')], ['schedule', tx('日程表')], ['journal', '交换日记']] as const;
 export type BeautyCategory = typeof BEAUTY_CATEGORIES[number][0];
 /** Classify structured content only. Never try to split or infer the scope of arbitrary CSS. */
 export function decorationCategories(preset: DecorationPreset): BeautyCategory[] {
@@ -27,7 +28,7 @@ export function decorationContents(preset: DecorationPreset): string {
   if (p.background || p.css?.includes('/* sully-composer:background */')) labels.push('聊天背景');
   if (p.sound !== undefined) labels.push('提示音');
   if (p.css?.replace(/\/\* sully-composer:(avatar|background) \*\/[\s\S]*?\/\* end-sully-composer:\1 \*\//g,'').trim()) labels.push('白框 / 自定义样式（以预览为准）');
-  return labels.join(' · ') || '作者提供的聊天样式';
+  return labels.join(' · ') || tx('作者提供的聊天样式');
 }
 
 export const APP_BEAUTY_CATEGORIES=['appearance','schedule','journal'] as const;

@@ -14,6 +14,7 @@ import {isSARActivityOccupant} from '../../utils/vrWorld/participation';
 import {acknowledgeSARUpdateNotice,hasReadSARUpdateNotice,type SARUpdateNotice} from '../../utils/vrWorld/sarUpdateNotices';
 import {SARUpdateDialogue} from './SARUpdateDialogue';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 const FacilityIcons={board:ClipboardText,modules:Cpu,cabinet:Stack,gacha:Gift,water:Fish,garden:PawPrint};
 
 interface Props {
@@ -96,7 +97,7 @@ export default function SARClubRoom({onOpenGacha,onOpenCabinet,onOpenModuleShop,
             </div>
         </div>
         {occupants.length>0&&<div className="sar-room-roster">
-            <button type="button" aria-expanded={roster} onClick={()=>setRoster(r=>!r)}>在场 {occupants.length} 人{overflow.length>0?t('auto_207c8356').split('{length}').join(String(overflow.length)):''}</button>
+            <button type="button" aria-expanded={roster} onClick={()=>setRoster(r=>!r)}>{tx('在场 {length} 人', { length: occupants.length })}{overflow.length>0?t('auto_207c8356').split('{length}').join(String(overflow.length)):''}</button>
             {roster&&<div className="sar-room-roster__list">{occupants.map(char=><button key={char.id} type="button" onClick={()=>{if(char.id!=='user')onSelectCharacter?.(char);}}>
                 <span>{char.name}</span><small>{char.vrState?.sarActivity==='fishing'?t('auto_617b72a2'):t('auto_dd55de78')}{overflow.includes(char.id)?t('auto_c7382e28'):''}</small>
             </button>)}</div>}

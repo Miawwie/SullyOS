@@ -9,6 +9,7 @@ import TokenImg from '../os/TokenImg';
 import { VR_DEFAULT_INTERVAL_MIN } from '../../utils/vrWorld/constants';
 import { CaretLeft, CaretRight, PencilSimple, ArrowsClockwise, Sparkle, X, FileArrowUp } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // ============================================================
 // QQ捏人工坊（神经链接）—— 手办展示柜
@@ -41,9 +42,9 @@ interface SlotMeta {
 }
 
 const SLOTS: SlotMeta[] = [
-    { id: 'room', label: '小小窝', en: 'ROOM', desc: '站在房间里的立绘', accent: '#f4a3ca' },
-    { id: 'vr', label: '彼方', en: 'VR WORLD', desc: '彼方房间里的小人', accent: '#8f9bf4' },
-    { id: 'like520', label: '特别时光', en: '520 EVENT', desc: '520 活动的大头贴', accent: '#f4b78f' },
+    { id: 'room', label: '小小窝', en: 'ROOM', desc: tx('站在房间里的立绘'), accent: '#f4a3ca' },
+    { id: 'vr', label: '彼方', en: 'VR WORLD', desc: tx('彼方房间里的小人'), accent: '#8f9bf4' },
+    { id: 'like520', label: tx('特别时光'), en: '520 EVENT', desc: tx('520 活动的大头贴'), accent: '#f4b78f' },
 ];
 
 const StudioStyle: React.FC = () => (
@@ -170,7 +171,7 @@ export const ChibiShelfPanel: React.FC<{ charId: string; onOpen: () => void }> =
                 <div className="relative px-4 pt-4 pb-1 flex items-baseline gap-2">
                     <span className="font-serif text-[15px] font-bold text-white tracking-wide">{t('auto_6c45de3e')}</span>
                     <span className="text-[9px] tracking-[3px] text-indigo-300/60 font-medium">FIGURE STUDIO</span>
-                    <span className="ml-auto text-[10px] text-indigo-200/50">{dressed}/3 已上架</span>
+                    <span className="ml-auto text-[10px] text-indigo-200/50">{tx('{dressed}/3 已上架', { dressed })}</span>
                 </div>
                 {/* 三格迷你展台 */}
                 <div className="relative grid grid-cols-3 gap-2 px-3 pb-4 pt-1">
@@ -376,7 +377,7 @@ const ChibiStudio: React.FC<{ charId: string; onClose: () => void }> = ({ charId
                 <div className="flex items-center gap-2 px-4 pb-2 shrink-0 text-white"
                     style={{ background: 'linear-gradient(180deg,#241b3f 0%,#120d24 100%)', paddingTop: STUDIO_TOP }}>
                     <button onClick={() => setEditing(null)} className="p-1.5 -ml-1.5 rounded-full active:bg-white/10"><CaretLeft size={20} weight="bold" /></button>
-                    <span className="text-[14px] font-bold">捏 {char.name} 的{slotMeta.label}形象</span>
+                    <span className="text-[14px] font-bold">{tx('捏 {name} 的{label}形象', { name: char.name, label: slotMeta.label })}</span>
                 </div>
                 <div className="flex-1 min-h-0">
                     <CreatorIframe
@@ -447,7 +448,7 @@ const ChibiStudio: React.FC<{ charId: string; onClose: () => void }> = ({ charId
                             style={{ background: 'linear-gradient(180deg,#2b2150 0%,#171130 100%)', paddingBottom: STUDIO_SHEET_BOTTOM }}
                             onClick={e => e.stopPropagation()}>
                             <div className="flex items-center mb-2">
-                                <span className="text-[14px] font-bold text-white">以「{meta.label}」这只为准？</span>
+                                <span className="text-[14px] font-bold text-white">{tx('以「{label}」这只为准？', { label: meta.label })}</span>
                                 <button onClick={() => !syncing && setSyncConfirm(null)} className="ml-auto p-1 text-indigo-300/60"><X size={18} /></button>
                             </div>
                             <p className="text-[11px] text-indigo-200/60 leading-relaxed mb-4">{t('auto_dae84888')}</p>

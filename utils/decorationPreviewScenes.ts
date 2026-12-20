@@ -2,6 +2,7 @@ import type {DecorationPreset} from './chatDecoration';
 import {cssRuleSelectors,maskCssComments,splitCssSelectors} from './cssRuleSelectors';
 import {BUBBLE_CSS_SCOPE} from './bubbleCss';
 import {CHAT_PREVIEW_SCENES,type ChatPreviewScene} from './chatPreviewFixtures';
+import { tx } from '../context/LanguageContext';
 
 export type DecorationThumbnailPart = 'bubbles'|'background'|'psyche'|'profile'|'avatar'|'schedule'|'journal'|'date'|'story'|'collaboration';
 /** Only unambiguous single-part works get an isolated catalog thumbnail. */
@@ -23,11 +24,11 @@ export function decorationThumbnailPart(value:unknown):DecorationThumbnailPart|u
 /** Limit the menu to the preset's parts and explicit CSS targets, not the fixture catalog. */
 export function decorationPreviewScenes(value: unknown, scope: 'preset'|'all' = 'preset'): ChatPreviewScene[] {
   if((value as Partial<DecorationPreset>|null)?.parts?.collaboration)return [{id:'collaboration',label:'协同工作',messages:[]}];
-  if((value as Partial<DecorationPreset>|null)?.parts?.date)return [{id:'date-reading',label:'见面界面',messages:[]}];
-  if((value as Partial<DecorationPreset>|null)?.parts?.story)return [{id:'story-reading',label:'剧情界面',messages:[]}];
+  if((value as Partial<DecorationPreset>|null)?.parts?.date)return [{id:'date-reading',label:tx('见面界面'),messages:[]}];
+  if((value as Partial<DecorationPreset>|null)?.parts?.story)return [{id:'story-reading',label:tx('剧情界面'),messages:[]}];
   // The composer checks the whole conversation, including content that keeps default styling.
   if((value as Partial<DecorationPreset>|null)?.parts?.journal)return [{id:'journal-app',label:'交换日记',messages:[]}];
-  const scheduleScene={id:'schedule-card',label:'日程表',messages:[]};
+  const scheduleScene={id:'schedule-card',label:tx('日程表'),messages:[]};
   const hasSchedule=!!(value as Partial<DecorationPreset>|null)?.parts?.schedule;
   const profileScenes=['当前','设定','日程'].map((label,i)=>({id:'profile-'+['current','settings','schedule'][i],label:'名片 · '+label,messages:[]}));
   const withProfile=!!(value as Partial<DecorationPreset>|null)?.parts?.profile;

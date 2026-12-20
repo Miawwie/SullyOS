@@ -1,0 +1,11 @@
+Terjemahkan teks antarmuka (UI), dialog, dan narasi aplikasi "Sully OS" dari Mandarin Sederhana ke Bahasa Indonesia (id) dan Inggris (en).
+Aturan:
+- Natural, sesuai konteks aplikasi (companion/sim/chat karakter). Jangan harfiah kata per kata.
+- Pertahankan persis: setiap {placeholder}, emoji, tanda baca khas, baris baru (\n), tanda kutip 「」, HTML/markup.
+- Nama produk, nama model AI, protokol, istilah teknis (API, URL, token, JSON, Live2D, VRM, MCP) tetap.
+- Nama karakter/tempat milik cerita biarkan (boleh pinyin/aslinya) dan konsisten.
+- Istilah konsisten: 设置=Pengaturan/Settings, 保存=Simpan/Save, 取消=Batal/Cancel, 备份=Cadangkan/Backup, 恢复=Pulihkan/Restore, 删除=Hapus/Delete, 搜索=Cari/Search, 角色=Karakter/Character.
+- Panjang wajar untuk tombol dan label.
+Masukan: objek JSON {"key": "中文"}. Keluaran: HANYA objek JSON {"key": {"id": "...", "en": "..."}} dengan key yang sama persis. Tanpa pagar markdown.
+
+Isi chunk menyusul di bawah ini. Balas hanya JSON.

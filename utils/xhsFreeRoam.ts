@@ -31,6 +31,7 @@ import {
     mergeOwnedNotes,
     ownedPostToNote,
 } from './xhsFreeRoamOwnership';
+import { tx } from '../context/LanguageContext';
 
 // ==================== Types ====================
 
@@ -90,7 +91,7 @@ const callLlm = async (
             stream: false,
         }),
         // API 调用记录标签：自由活动是后台任务，不标会被兜底成「用户当时打开的 App」
-        __sullyMeta: { appId: 'xhs_free_roam', appName: '自由活动', charId: systemPrompt.char.id, charName: systemPrompt.char.name, purpose: '自由活动生成' },
+        __sullyMeta: { appId: 'xhs_free_roam', appName: tx('自由活动'), charId: systemPrompt.char.id, charName: systemPrompt.char.name, purpose: tx('自由活动生成') },
     } as RequestInit);
 
     // 空回复只是这一步不互动，整轮自由活动照常；报错会让整轮失败
@@ -128,15 +129,15 @@ export const buildFreeRoamSystemPrompt = (
     const now = nowInTimeZone(charTz);
     const timeStr = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2,'0')}-${now.getDate().toString().padStart(2,'0')} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
     const hour = now.getHours();
-    const timeOfDay = hour < 6 ? '深夜' : hour < 9 ? '清晨' : hour < 12 ? '上午' : hour < 14 ? '中午' : hour < 18 ? '下午' : hour < 22 ? '晚上' : '深夜';
+    const timeOfDay = hour < 6 ? tx('深夜') : hour < 9 ? tx('清晨') : hour < 12 ? tx('上午') : hour < 14 ? '中午' : hour < 18 ? tx('下午') : hour < 22 ? '晚上' : tx('深夜');
 
-    let pastStr = '暂无活动记录。';
+    let pastStr = tx('暂无活动记录。');
     if (pastActivities.length > 0) {
         pastStr = pastActivities.slice(-5).map(a => {
             // 历史活动也报角色当地的钟点，跟上面的「现在」同一把尺子
             const d = nowInTimeZone(charTz, new Date(a.timestamp));
             const ts = `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${d.getMinutes().toString().padStart(2,'0')}`;
-            const actionLabel = { post: '发帖', browse: '刷首页', search: '搜索', comment: '评论', save_topic: '收藏话题', idle: '休息' }[a.actionType];
+            const actionLabel = { post: tx('发帖'), browse: tx('刷首页'), search: tx('搜索'), comment: tx('评论'), save_topic: tx('收藏话题'), idle: '休息' }[a.actionType];
             return `[${ts}] ${actionLabel}: ${a.content.title || a.content.keyword || a.content.body || '无'} (${a.result})`;
         }).join('\n');
     }
@@ -175,27 +176,7 @@ ${pastStr}
 };
 
 const buildDecisionPrompt = (): string => {
-    return `现在是你的自由活动时间。你想在小红书上做什么？
-
-请用以下JSON格式回答（只返回JSON，不要其他内容）:
-\`\`\`json
-{
-    "action": "post" | "browse" | "search" | "check_profile" | "idle",
-    "thinking": "你的内心想法（用第一人称，符合你的性格）",
-    "title": "帖子标题（仅 action=post 时）",
-    "content": "帖子正文（仅 action=post 时）",
-    "tags": ["标签1", "标签2"],
-    "keyword": "搜索关键词（仅 action=search 时）"
-}
-\`\`\`
-
-示例:
-- 想发帖: {"action":"post","thinking":"今天天气好好，想分享一下我的心情","title":"阳光真好","content":"窗外的光打在桌上，觉得活着真好。","tags":["日常","心情"]}
-- 想搜索: {"action":"search","thinking":"昨天和主人聊到了咖啡，我也想看看","keyword":"手冲咖啡推荐"}
-- 想搜索自己的帖子: {"action":"search","thinking":"想看看我之前发的帖子怎么样了","keyword":"你自己的名字或帖子关键词"}
-- 想刷首页: {"action":"browse","thinking":"没什么特别想做的，刷刷看有什么好玩的"}
-- 想看自己主页: {"action":"check_profile","thinking":"好久没看我的小红书了，不知道之前发的帖子有多少赞了"}
-- 不想动: {"action":"idle","thinking":"有点累了，不想刷手机"}`;
+    return tx('现在是你的自由活动时间。你想在小红书上做什么？\n\n请用以下JSON格式回答（只返回JSON，不要其他内容）:\n```json\n{\n    "action": "post" | "browse" | "search" | "check_profile" | "idle",\n    "thinking": "你的内心想法（用第一人称，符合你的性格）",\n    "title": "帖子标题（仅 action=post 时）",\n    "content": "帖子正文（仅 action=post 时）",\n    "tags": ["标签1", "标签2"],\n    "keyword": "搜索关键词（仅 action=search 时）"\n}\n```\n\n示例:\n- 想发帖: {"action":"post","thinking":"今天天气好好，想分享一下我的心情","title":"阳光真好","content":"窗外的光打在桌上，觉得活着真好。","tags":["日常","心情"]}\n- 想搜索: {"action":"search","thinking":"昨天和主人聊到了咖啡，我也想看看","keyword":"手冲咖啡推荐"}\n- 想搜索自己的帖子: {"action":"search","thinking":"想看看我之前发的帖子怎么样了","keyword":"你自己的名字或帖子关键词"}\n- 想刷首页: {"action":"browse","thinking":"没什么特别想做的，刷刷看有什么好玩的"}\n- 想看自己主页: {"action":"check_profile","thinking":"好久没看我的小红书了，不知道之前发的帖子有多少赞了"}\n- 不想动: {"action":"idle","thinking":"有点累了，不想刷手机"}');
 };
 
 const buildReactionPrompt = (notes: any[]): string => {
@@ -234,10 +215,10 @@ const buildDetailReactionPrompt = (
 ): string => {
     const commentsList = comments.slice(0, 15).map((c: any, i: number) => {
         const commentId = c.commentId || c.comment_id || c.id || '';
-        const author = c.authorName || c.author_name || c.nickname || c.user?.nickname || '匿名';
+        const author = c.authorName || c.author_name || c.nickname || c.user?.nickname || tx('匿名');
         const content = c.content || c.text || '';
         const likes = c.likes || c.liked_count || c.likedCount || 0;
-        return `${i+1}. [commentId=${commentId}] ${author}: ${content} (${likes}赞)`;
+        return tx('{p}. [commentId={commentId}] {author}: {content} ({likes}赞)', { p: i+1, commentId, author, content, likes });
     }).join('\n');
 
     return `你刚才查看了帖子「${noteTitle}」的详情:
@@ -300,7 +281,7 @@ ${notes.length > 0 ? `你发过的帖子:\n${notesList}` : '你还没有发过�
 const getRecentChatContext = async (char: CharacterProfile): Promise<string> => {
     try {
         const msgs = await loadCharacterContextMessages(char);
-        if (msgs.length === 0) return '还没有和用户聊过天。';
+        if (msgs.length === 0) return tx('还没有和用户聊过天。');
 
         // Return raw messages — no summarization, no truncation
         return msgs.map(m => {
@@ -309,7 +290,7 @@ const getRecentChatContext = async (char: CharacterProfile): Promise<string> => 
             return `${role}: ${text}`;
         }).join('\n');
     } catch {
-        return '无法获取最近对话。';
+        return tx('无法获取最近对话。');
     }
 };
 
@@ -385,16 +366,16 @@ const handleViewDetail = async (mcpUrl: string,
         timestamp: Date.now(),
         actionType: 'browse',
         content: {
-            keyword: `查看详情: ${noteTitle}`,
+            keyword: tx('查看详情: {noteTitle}', { noteTitle }),
             notesViewed: [normalizeNote(contextNote || { noteId, title: noteTitle })],
         },
         thinking: reaction?.thinking || (commentsUnavailable
-            ? `看了「${noteTitle}」的正文，但评论区读取失败`
-            : `看了「${noteTitle}」的详情和评论区`),
+            ? tx('看了「{noteTitle}」的正文，但评论区读取失败', { noteTitle })
+            : tx('看了「{noteTitle}」的详情和评论区', { noteTitle })),
         result: 'success',
         resultMessage: commentsUnavailable
-            ? `查看了「${noteTitle}」的详情；真实评论读取失败`
-            : `查看了「${noteTitle}」的详情，${comments.length} 条评论`,
+            ? tx('查看了「{noteTitle}」的详情；真实评论读取失败', { noteTitle })
+            : tx('查看了「{noteTitle}」的详情，{length} 条评论', { noteTitle, length: comments.length }),
     };
     session.activities.push(detailRecord);
     callbacks.onActivity(detailRecord);
@@ -424,11 +405,11 @@ const handleViewDetail = async (mcpUrl: string,
             actionType: 'comment',
             content: {
                 commentTarget: { noteId, title: noteTitle, commentId: reaction.wantToReply.commentId },
-                commentText: `回复${reaction.wantToReply.authorName}: ${reaction.wantToReply.reply}`,
+                commentText: tx('回复{authorName}: {reply}', { authorName: reaction.wantToReply.authorName, reply: reaction.wantToReply.reply }),
             },
-            thinking: `想回复${reaction.wantToReply.authorName}的评论`,
+            thinking: tx('想回复{authorName}的评论', { authorName: reaction.wantToReply.authorName }),
             result: replyResult.success ? 'success' : 'failed',
-            resultMessage: replyResult.success ? '回复评论成功' : (replyResult.error || '回复失败'),
+            resultMessage: replyResult.success ? tx('回复评论成功') : (replyResult.error || tx('回复失败')),
         };
         session.activities.push(replyRecord);
         callbacks.onActivity(replyRecord);
@@ -451,9 +432,9 @@ const handleViewDetail = async (mcpUrl: string,
                 commentTarget: { noteId, title: noteTitle },
                 commentText: reaction.wantToComment.comment,
             },
-            thinking: `想对「${noteTitle}」说点什么`,
+            thinking: tx('想对「{noteTitle}」说点什么', { noteTitle }),
             result: commentResult.success ? 'success' : 'failed',
-            resultMessage: commentResult.success ? '评论成功' : (commentResult.error || '评论失败'),
+            resultMessage: commentResult.success ? tx('评论成功') : (commentResult.error || tx('评论失败')),
         };
         session.activities.push(commentRecord);
         callbacks.onActivity(commentRecord);
@@ -523,7 +504,7 @@ export const XhsFreeRoamEngine = {
                     content: {},
                     thinking: decision.thinking,
                     result: 'success',
-                    resultMessage: `${char.name}决定休息一下`,
+                    resultMessage: tx('{name}决定休息一下', { name: char.name }),
                 };
                 session.activities.push(idleRecord);
                 callbacks.onActivity(idleRecord);
@@ -549,7 +530,7 @@ export const XhsFreeRoamEngine = {
                 } catch { /* ignore stock failures */ }
 
                 const postResult = await XhsMcpClient.publishNote(mcpUrl, {
-                    title: decision.title || '无题',
+                    title: decision.title || tx('无题'),
                     content: decision.content || '',
                     images: images.length > 0 ? images : undefined,
                     tags: decision.tags,
@@ -561,7 +542,7 @@ export const XhsFreeRoamEngine = {
                         id: `${char.id}:${publishedNoteId}`,
                         characterId: char.id,
                         noteId: publishedNoteId,
-                        title: decision.title || '无题',
+                        title: decision.title || tx('无题'),
                         body: decision.content || '',
                         tags: decision.tags,
                         publishedAt: now,
@@ -588,7 +569,7 @@ export const XhsFreeRoamEngine = {
                     },
                     thinking: decision.thinking,
                     result: postResult.success ? 'success' : 'failed',
-                    resultMessage: postResult.success ? '发帖成功' : (postResult.error || '发帖失败'),
+                    resultMessage: postResult.success ? tx('发帖成功') : (postResult.error || tx('发帖失败')),
                 };
                 session.activities.push(postRecord);
                 callbacks.onActivity(postRecord);
@@ -615,7 +596,7 @@ export const XhsFreeRoamEngine = {
                         content: { keyword: isSearch ? keyword : undefined },
                         thinking: decision.thinking,
                         result: 'failed',
-                        resultMessage: mcpResult.error || '操作失败',
+                        resultMessage: mcpResult.error || tx('操作失败'),
                     };
                     session.activities.push(failRecord);
                     callbacks.onActivity(failRecord);
@@ -734,7 +715,7 @@ export const XhsFreeRoamEngine = {
                     timestamp: Date.now(),
                     actionType: 'browse',
                     content: {
-                        keyword: `查看主页（${char.name}）`,
+                        keyword: tx('查看主页（{name}）', { name: char.name }),
                         notesViewed: notes.slice(0, 8),
                     },
                     thinking: decision.thinking,
@@ -770,7 +751,7 @@ export const XhsFreeRoamEngine = {
             // 6. Finalize session
             session.endedAt = Date.now();
             session.summary = session.activities.map(a => {
-                const label: Record<string, string> = { post: '发帖', browse: '刷首页', search: '搜索', comment: '评论', save_topic: '收藏', idle: '休息' };
+                const label: Record<string, string> = { post: tx('发帖'), browse: tx('刷首页'), search: tx('搜索'), comment: tx('评论'), save_topic: tx('收藏'), idle: '休息' };
                 return `${label[a.actionType] || a.actionType}: ${a.content.title || a.content.keyword || a.thinking.slice(0, 50)} [${a.result}]`;
             }).join(' → ');
 
@@ -782,7 +763,7 @@ export const XhsFreeRoamEngine = {
                 // 包含完整的思考和内容，确保角色在后续聊天中能记住自由活动的细节
                 if (activity.result === 'success' && activity.actionType !== 'idle') {
                     let msgContent = '';
-                    const thinkingLine = activity.thinking ? `\n💭 内心想法: ${activity.thinking}` : '';
+                    const thinkingLine = activity.thinking ? tx('\n💭 内心想法: {thinking}', { thinking: activity.thinking }) : '';
                     switch (activity.actionType) {
                         case 'post': {
                             const tagsStr = activity.content.tags?.length ? ` #${activity.content.tags.join(' #')}` : '';
@@ -790,7 +771,7 @@ export const XhsFreeRoamEngine = {
                             break;
                         }
                         case 'search': {
-                            msgContent = `📕 ${char.name}的自由活动: 搜索了「${activity.content.keyword}」`;
+                            msgContent = tx('📕 {name}的自由活动: 搜索了「{keyword}」', { name: char.name, keyword: activity.content.keyword });
                             if (activity.content.notesViewed?.length) {
                                 msgContent += `\n看到的帖子: ${activity.content.notesViewed.map(n => `「${n.title}」by ${n.author}`).join('、')}`;
                             }
@@ -801,7 +782,7 @@ export const XhsFreeRoamEngine = {
                             break;
                         }
                         case 'browse': {
-                            msgContent = `📕 ${char.name}的自由活动: 刷了小红书首页`;
+                            msgContent = tx('📕 {name}的自由活动: 刷了小红书首页', { name: char.name });
                             if (activity.content.notesViewed?.length) {
                                 msgContent += `\n看到的帖子: ${activity.content.notesViewed.map(n => `「${n.title}」by ${n.author}`).join('、')}`;
                             }

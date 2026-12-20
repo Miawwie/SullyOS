@@ -10,6 +10,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   /** 当前房间名（已本地化） */
@@ -37,6 +38,7 @@ function trim(s: string, n: number): string {
 const MemoryDiveAmbient: React.FC<Props> = ({
   roomName, memoryFragments, isLoading, loadingText, loadError, onRetry,
 }) => {
+  useLanguage();
   const [fragIdx, setFragIdx] = useState(0);
 
   // 切换房间或片段数组变了 → 重置并启动循环
@@ -65,7 +67,7 @@ const MemoryDiveAmbient: React.FC<Props> = ({
       {loadError && <ErrorRetry message={loadError} onRetry={onRetry} />}
 
       {/* 加载态 —— 覆盖正常态 */}
-      {!loadError && isLoading && <ImmersiveLoading text={loadingText || '记忆正在浮现'} />}
+      {!loadError && isLoading && <ImmersiveLoading text={loadingText || tx('记忆正在浮现')} />}
 
       {/* 非加载 / 非错误态：房间名 + 记忆碎片 */}
       {!loadError && !isLoading && (

@@ -10,6 +10,7 @@ import TokenImg from '../os/TokenImg';
 import BackButton from '../os/BackButton';
 import type {HomeFigureSlot} from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function HomeFigureStudio({charId, onClose, startEditing = false}: {charId?: string; onClose: () => void; startEditing?: boolean}) {
   const { t } = useLanguage();
@@ -25,8 +26,8 @@ export default function HomeFigureStudio({charId, onClose, startEditing = false}
     const choices = char ? [
         {id: 'room', label: '小小窝', state: char.chibiStudio?.room?.state, img: char.sprites?.chibi},
         {id: 'vr', label: '彼方', state: char.chibiStudio?.vr?.state ?? char.vrState?.chibi?.state, img: char.vrState?.chibi?.img},
-        {id: 'like520', label: '特别时光', state: char.chibiStudio?.like520?.state ?? record?.state, img: char.chibiStudio?.like520?.img ?? record?.dataUrl},
-    ] : [{id: 'chibi', label: '我的 Chibi', state: userProfile.vrState?.chibi?.state, img: userProfile.vrState?.chibi?.img}];
+        {id: 'like520', label: tx('特别时光'), state: char.chibiStudio?.like520?.state ?? record?.state, img: char.chibiStudio?.like520?.img ?? record?.dataUrl},
+    ] : [{id: 'chibi', label: tx('我的 Chibi'), state: userProfile.vrState?.chibi?.state, img: userProfile.vrState?.chibi?.img}];
     const chooseSource = (state?: unknown, value?: HomeFigureSlot) => {
         setSource({state, value, draftKey: `home_figure_${charId ?? 'user'}_${createLocalId()}`});
         setEditing('home');
@@ -55,7 +56,7 @@ export default function HomeFigureStudio({charId, onClose, startEditing = false}
     if (editing === 'home') return <React.Suspense fallback={<div className="fixed inset-0 z-[80] bg-[#f4f5ef] text-[#26372c] p-8" style={{paddingTop: 'calc(var(--chrome-top) + 32px)'}}>{t('auto_2f00b56c')}<button className="block mt-5" onClick={() => setEditing(null)}>{t('back')}</button></div>}><HomeFigureEditor paletteId={theme?.homelyPalette} name={name} ownerId={charId ?? 'user'} value={source.value} seedState={source.state} draftKey={source.draftKey} onSave={saveHome} onClose={() => setEditing('source')} /></React.Suspense>;
     if (editing === 'chibi') return <div className="fixed inset-0 z-[80] flex flex-col bg-white text-[#26372c]" style={{...homelyPaletteStyle(theme?.homelyPalette), paddingTop: 'var(--chrome-top)', paddingBottom: 'var(--safe-bottom)'}}><button className="min-h-[48px] text-left px-5" onClick={() => setEditing(null)}>{t('auto_0fac362e')}</button><div className="flex-1 min-h-0"><CreatorIframe mode="user" savedState={userProfile.vrState?.chibi?.state ?? figure?.state} draftKey="studio_user_chibi" title={t('auto_3976ab95')} subtitle="FIGURE STUDIO" onConfirm={saveChibi} /></div></div>;
     return <div className="home-figure-studio fixed inset-0 z-[75] flex flex-col bg-[#f4f5ef] text-[#26372c]" style={{...homelyPaletteStyle(theme?.homelyPalette), paddingTop: 'var(--chrome-top)', paddingBottom: 'var(--safe-bottom)'}}>
-        <header className="flex items-center gap-4 p-4"><BackButton onClick={onClose} /><h2 className="text-lg font-semibold">{name}的手办柜</h2></header>
+        <header className="flex items-center gap-4 p-4"><BackButton onClick={onClose} /><h2 className="text-lg font-semibold">{tx('{name}的手办柜', { name })}</h2></header>
         <div className="flex-1 overflow-auto px-5 pb-8 max-w-xl w-full mx-auto">
             <div className="grid grid-cols-2 gap-4">
                 <button className="rounded-2xl bg-white border border-[#d7dfd1] p-4 flex flex-col items-center gap-3" onClick={() => setEditing('source')} aria-label={figure?.state?t('auto_81a7297f'):t('auto_5c637803')}>

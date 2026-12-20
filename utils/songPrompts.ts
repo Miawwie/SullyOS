@@ -3,6 +3,7 @@ import { CharacterProfile, UserProfile, SongSheet, SongMood, SongGenre, LyricCoW
 // Character context is assembled by ContextBuilder at the request boundary.
 import { extractJson } from './safeApi';
 
+import { aiLanguageDirective } from '../context/LanguageContext';
 // --- Song Genre & Mood Config ---
 
 export const SONG_GENRES: { id: SongGenre; label: string; icon: string; desc: string }[] = [
@@ -666,7 +667,7 @@ ${coWritingStyle.prompt}
   "content": "结合现有具体歌词给出1-2个方向及各自取舍，不声称已修改歌词本",
   "question": "只问一个最能推进创作的问题；如果用户已给出明确任务则为空字符串"
 }
-}`;
+}` + aiLanguageDirective();
     },
 
     /**
@@ -727,7 +728,7 @@ ${userInput}
 - 不要复述角色设定，不要解释自己如何保持人设，不要提及 system、prompt 或指令
 - 不得编造歌词本里没有的句子、共同经历或创作过程，也不要把${user.name}的作品功劳揽到自己身上
 
-请先在心里检查歌词的具体词句、结构推进、意象统一、可唱性与 Hook，再用${char.name}本人的声音给出简短评语。`;
+请先在心里检查歌词的具体词句、结构推进、意象统一、可唱性与 Hook，再用${char.name}本人的声音给出简短评语。` + aiLanguageDirective();
     },
 
     /**
@@ -762,6 +763,6 @@ ${buildLyricNotebookContext(song)}${collaborationContext}
 2. 评价结构推进、意象统一和可唱性；
 3. 若仍有一个最值得精修的问题，明确说出位置和原因；若没有，不要强行挑错；
 4. 最后自然地回应这次共同完成作品的时刻，把作品归还给${user.name}。
-禁止只写“很有感染力、很有画面感、继续加油”这类没有依据的套话。`;
+禁止只写“很有感染力、很有画面感、继续加油”这类没有依据的套话。` + aiLanguageDirective();
     }
 };

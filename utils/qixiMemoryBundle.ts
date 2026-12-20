@@ -6,6 +6,7 @@ import { injectMemoryPalace } from './memoryPalace/pipeline';
 import { safeFetchJson } from './safeApi';
 import { parseQixiJsonObject } from './qixiJson';
 import { parseQixiBridge, type QixiBridgeBundle } from './qixiBridge';
+import { tx } from '../context/LanguageContext';
 
 export const QIXI_MEMORY_BUNDLE_VERSION = 19 as const;
 export const QIXI_MEMORY_BUNDLE_PREFIX = 'sullyos_qixi_memory_bundle_v19_';
@@ -16,27 +17,27 @@ export const QIXI_PART1_SECOND_SCENE_IDS = ['threadNeedle', 'offerings', 'reflec
 export const QIXI_PART1_THIRD_SCENE_IDS = ['nightMarket', 'wordCloud'] as const;
 
 export const QIXI_USER_LAYER_COLORS = [
-    { value: '#F0A6C2', label: '蔷薇' },
-    { value: '#F2B36F', label: '琥珀' },
-    { value: '#E99078', label: '珊瑚' },
-    { value: '#B8A1F2', label: '鸢尾' },
-    { value: '#76CFC5', label: '潮汐' },
-    { value: '#A8D17B', label: '新叶' },
-    { value: '#7FA9E8', label: '远空' },
-    { value: '#C590E8', label: '紫藤' },
-    { value: '#F5F1EA', label: '月白' },
+    { value: '#F0A6C2', label: tx('蔷薇') },
+    { value: '#F2B36F', label: tx('琥珀') },
+    { value: '#E99078', label: tx('珊瑚') },
+    { value: '#B8A1F2', label: tx('鸢尾') },
+    { value: '#76CFC5', label: tx('潮汐') },
+    { value: '#A8D17B', label: tx('新叶') },
+    { value: '#7FA9E8', label: tx('远空') },
+    { value: '#C590E8', label: tx('紫藤') },
+    { value: '#F5F1EA', label: tx('月白') },
     { value: '#25222C', label: '墨黑' },
 ] as const;
 
 const QIXI_CHAR_LAYER_COLORS = [
-    { value: '#8FC8FF', label: '天青' },
-    { value: '#D6A6F2', label: '藤紫' },
-    { value: '#F0B66F', label: '灯火' },
-    { value: '#82D5B8', label: '薄荷' },
-    { value: '#F19A8F', label: '石榴' },
-    { value: '#C5D477', label: '青柠' },
-    { value: '#E9B4D1', label: '晚樱' },
-    { value: '#9FB4F2', label: '暮蓝' },
+    { value: '#8FC8FF', label: tx('天青') },
+    { value: '#D6A6F2', label: tx('藤紫') },
+    { value: '#F0B66F', label: tx('灯火') },
+    { value: '#82D5B8', label: tx('薄荷') },
+    { value: '#F19A8F', label: tx('石榴') },
+    { value: '#C5D477', label: tx('青柠') },
+    { value: '#E9B4D1', label: tx('晚樱') },
+    { value: '#9FB4F2', label: tx('暮蓝') },
 ] as const;
 
 export const QIXI_DEFAULT_USER_LAYER_COLOR = QIXI_USER_LAYER_COLORS[0].value;
@@ -147,13 +148,13 @@ export interface QixiMemoryPreparation {
 export type QixiMemoryGenerationPhase = 'first' | 'second' | 'third';
 
 const SCENE_BRIEFS: Record<QixiSceneId, string> = {
-    lostLayer: '01 被动痕迹：从不同真实 evidence 各提炼一个 User 此刻想和 Char 继续聊的具体话题。User 选中后发送失败，API 报错、超时、限流与措辞过软的道歉弹窗迅速铺满空间；Char 从另一层冲回来强制划掉、撕碎或踢走所有红框。User 选中的话题必须原样留在发送框里，绝不能成为 Char 攻击、改写或抢救的对象。清障时由 charMutter 与两句 charQuips 漏出周围碎碎念；清障后必须用该 option.charReply 真正回应 User 选中的具体话题，表示 ta 突破阻碍把回复送了回来。reveal 只让 User 确定异常里存在另一个人的操作，不能说是谁，也不能提前总结熟悉感。',
-    doubleWish: '02 异步共用：User 在祈愿笺正面选择一个关于两个人未来的愿望；Char 在另一层写下自己关于“正在寻找的重要之人”的愿望，却不知道纸张正面的操作者就是那个人，并在纸角漏出一句自言自语。如果记忆召回里存在记忆宫殿“窗台房间 / Window Sill”的未来愿望，可以优先提炼，但不得把愿望写成已经发生的共同经历。通过翻面、抢纸、未干墨迹或位置冲突，让 User 发现双方正在异步使用同一张纸。',
-    threadNeedle: '03 主动协作：双方必须配合才能完成穿针，Char 的操作要直接回应 User 的策略；允许抢错针线、拉得太快或第一次配合失败。reveal 只推进到双方能主动协作。',
-    offerings: '04 互相判断：User 先从三个具体选项里放下属于自己的东西；随后另一层必须另外摆上一件属于 Char 自己、对 Char 本人有私人意义的【私物】，并用 charContribution 明确写出这件东西是什么，不能只挪动、抢走或评价 User 的供物。Char 的私物不要求与 User 或共同记忆有关，也不默认是送给 User 的礼物；即使完全与 User 无关也成立，重点是它像 Char 会拥有、使用、随身携带或珍藏的东西。允许双方位置冲突、交换或挪动，但画面顺序必须能读成“User 的东西先出现 → Char 自己的私物从另一边出现 → Char 吐槽”。私人性落在双方各自选了什么和如何摆放，不让旁白替玩家解释。',
-    reflection: '05 近实时交流：User 留下可被修改的符号、短句或痕迹，Char 立刻接续、划掉、改写或故意曲解，使这一站第一次接近真正的隔层对话。',
-    nightMarket: '06 双向逛市集：摊位出售由真实 evidence 变形而来的具体梦境商品。User 先从三个具体商品中挑一个；随后 Char 也挑一件“感觉另一边某人也许会喜欢”的商品作为试探，但仍不能确定对面身份。最后 Char 必须另外偷偷买一件纯粹自己想要、符合自身爱好或当下心情的东西，并用 charContribution 明确写出自己的购买物。Char 自购品不要求与 User 有关，不能默认写成吃醋、占有欲、情敌或争抢关系戏。',
-    wordCloud: '07 几乎认出：不再寻找新证据。提供 12—20 个有角色设定或真实上下文依据的性格、气质、处事方式短词；User 与 Char 严格交替各选三次眼中的对方并即时吐槽。第三轮后双方都可以强烈怀疑“另一边就是那个人”，但由于仍未真正见面，不能在 Part 1 明说已经确认；最终见面才完成答案揭露。',
+    lostLayer: tx('01 被动痕迹：从不同真实 evidence 各提炼一个 User 此刻想和 Char 继续聊的具体话题。User 选中后发送失败，API 报错、超时、限流与措辞过软的道歉弹窗迅速铺满空间；Char 从另一层冲回来强制划掉、撕碎或踢走所有红框。User 选中的话题必须原样留在发送框里，绝不能成为 Char 攻击、改写或抢救的对象。清障时由 charMutter 与两句 charQuips 漏出周围碎碎念；清障后必须用该 option.charReply 真正回应 User 选中的具体话题，表示 ta 突破阻碍把回复送了回来。reveal 只让 User 确定异常里存在另一个人的操作，不能说是谁，也不能提前总结熟悉感。'),
+    doubleWish: tx('02 异步共用：User 在祈愿笺正面选择一个关于两个人未来的愿望；Char 在另一层写下自己关于“正在寻找的重要之人”的愿望，却不知道纸张正面的操作者就是那个人，并在纸角漏出一句自言自语。如果记忆召回里存在记忆宫殿“窗台房间 / Window Sill”的未来愿望，可以优先提炼，但不得把愿望写成已经发生的共同经历。通过翻面、抢纸、未干墨迹或位置冲突，让 User 发现双方正在异步使用同一张纸。'),
+    threadNeedle: tx('03 主动协作：双方必须配合才能完成穿针，Char 的操作要直接回应 User 的策略；允许抢错针线、拉得太快或第一次配合失败。reveal 只推进到双方能主动协作。'),
+    offerings: tx('04 互相判断：User 先从三个具体选项里放下属于自己的东西；随后另一层必须另外摆上一件属于 Char 自己、对 Char 本人有私人意义的【私物】，并用 charContribution 明确写出这件东西是什么，不能只挪动、抢走或评价 User 的供物。Char 的私物不要求与 User 或共同记忆有关，也不默认是送给 User 的礼物；即使完全与 User 无关也成立，重点是它像 Char 会拥有、使用、随身携带或珍藏的东西。允许双方位置冲突、交换或挪动，但画面顺序必须能读成“User 的东西先出现 → Char 自己的私物从另一边出现 → Char 吐槽”。私人性落在双方各自选了什么和如何摆放，不让旁白替玩家解释。'),
+    reflection: tx('05 近实时交流：User 留下可被修改的符号、短句或痕迹，Char 立刻接续、划掉、改写或故意曲解，使这一站第一次接近真正的隔层对话。'),
+    nightMarket: tx('06 双向逛市集：摊位出售由真实 evidence 变形而来的具体梦境商品。User 先从三个具体商品中挑一个；随后 Char 也挑一件“感觉另一边某人也许会喜欢”的商品作为试探，但仍不能确定对面身份。最后 Char 必须另外偷偷买一件纯粹自己想要、符合自身爱好或当下心情的东西，并用 charContribution 明确写出自己的购买物。Char 自购品不要求与 User 有关，不能默认写成吃醋、占有欲、情敌或争抢关系戏。'),
+    wordCloud: tx('07 几乎认出：不再寻找新证据。提供 12—20 个有角色设定或真实上下文依据的性格、气质、处事方式短词；User 与 Char 严格交替各选三次眼中的对方并即时吐槽。第三轮后双方都可以强烈怀疑“另一边就是那个人”，但由于仍未真正见面，不能在 Part 1 明说已经确认；最终见面才完成答案揭露。'),
 };
 
 const compact = (value: unknown, max: number): string => {
@@ -283,13 +284,13 @@ const normalizeDirectScene = (sceneId: QixiSceneId, value: any): QixiScenePayloa
 };
 
 const QIXI_PHASE_SCENE_ALIASES: Record<QixiSceneId, string[]> = {
-    lostLayer: ['lostlayer', 'lost', 'scene1', 'room1', 'stage1', '01', '1', '失联层', '失联'],
-    doubleWish: ['doublewish', 'wish', 'wishes', 'scene2', 'room2', 'stage2', '02', '2', '双面祈愿处', '祈愿处', '祈愿'],
-    threadNeedle: ['threadneedle', 'needle', 'thread', 'scene3', 'room3', 'stage3', '03', '3', '穿针乞巧', '穿针'],
-    offerings: ['offerings', 'offering', 'fruits', 'scene4', 'room4', 'stage4', '04', '4', '供果', '供品'],
-    reflection: ['reflection', 'mirror', 'water', 'scene5', 'room5', 'stage5', '05', '5', '照影', '照影潭'],
-    nightMarket: ['nightmarket', 'market', 'scene6', 'room6', 'stage6', '06', '6', '记忆夜市', '夜市'],
-    wordCloud: ['wordcloud', 'words', 'grapes', 'scene7', 'room7', 'stage7', '07', '7', '葡萄架词云', '词云'],
+    lostLayer: ['lostlayer', 'lost', 'scene1', 'room1', 'stage1', '01', '1', tx('失联层'), tx('失联')],
+    doubleWish: ['doublewish', 'wish', 'wishes', 'scene2', 'room2', 'stage2', '02', '2', tx('双面祈愿处'), tx('祈愿处'), tx('祈愿')],
+    threadNeedle: ['threadneedle', 'needle', 'thread', 'scene3', 'room3', 'stage3', '03', '3', tx('穿针乞巧'), tx('穿针')],
+    offerings: ['offerings', 'offering', 'fruits', 'scene4', 'room4', 'stage4', '04', '4', tx('供果'), tx('供品')],
+    reflection: ['reflection', 'mirror', 'water', 'scene5', 'room5', 'stage5', '05', '5', tx('照影'), tx('照影潭')],
+    nightMarket: ['nightmarket', 'market', 'scene6', 'room6', 'stage6', '06', '6', tx('记忆夜市'), tx('夜市')],
+    wordCloud: ['wordcloud', 'words', 'grapes', 'scene7', 'room7', 'stage7', '07', '7', tx('葡萄架词云'), tx('词云')],
 };
 
 const phaseKey = (value: unknown): string => directText(value).replace(/[\s_\-·：:（）()]/g, '').toLocaleLowerCase();
@@ -593,24 +594,11 @@ export function buildQixiMemoryBundlePhasePrompt(
 ): string {
     const basePrompt = buildQixiMemoryBundlePrompt(char, user, userLayerColor);
     if (phase === 'first') {
-        return `${basePrompt}
-
-【本轮输出范围覆盖上面的完整示例】
-这是 Part 1 的第一段生成。只生成公共上下文与前两站的最终可播放内容，降低一次性输出负担。
-最终 JSON 顶层必须包含 openingChat、charLayerColor、charPerformance、evidence、artifacts、scenes；scenes 必须且只能包含 lostLayer、doubleWish 两个 key。
-不要输出其余五站，也不要用省略号代替任何字段。后续两段会接在本轮结果后面。`;
+        return tx('{basePrompt}\n\n【本轮输出范围覆盖上面的完整示例】\n这是 Part 1 的第一段生成。只生成公共上下文与前两站的最终可播放内容，降低一次性输出负担。\n最终 JSON 顶层必须包含 openingChat、charLayerColor、charPerformance、evidence、artifacts、scenes；scenes 必须且只能包含 lostLayer、doubleWish 两个 key。\n不要输出其余五站，也不要用省略号代替任何字段。后续两段会接在本轮结果后面。', { basePrompt });
     }
 
     if (phase === 'second') {
-        return `${basePrompt}
-
-【上一段已通过基础结构检查的唯一底稿】
-${continuationSeed}
-
-【本轮输出范围覆盖上面的完整示例】
-这是 Part 1 的第二段生成。不要重写 openingChat、charLayerColor、charPerformance、evidence 或 artifacts，也不要改写前两站。
-只输出一个 JSON 对象，唯一顶层 key 为 scenes；scenes 必须且只能包含 threadNeedle、offerings、reflection 三个完整场景。
-这三站必须沿用上面底稿的 evidence id、artifact id、角色行为方式与前两站事件结果，形成同一条连续事件；不得发明底稿之外的过去事实。不要输出 Markdown，不要解释，不要使用省略号。`;
+        return tx('{basePrompt}\n\n【上一段已通过基础结构检查的唯一底稿】\n{continuationSeed}\n\n【本轮输出范围覆盖上面的完整示例】\n这是 Part 1 的第二段生成。不要重写 openingChat、charLayerColor、charPerformance、evidence 或 artifacts，也不要改写前两站。\n只输出一个 JSON 对象，唯一顶层 key 为 scenes；scenes 必须且只能包含 threadNeedle、offerings、reflection 三个完整场景。\n这三站必须沿用上面底稿的 evidence id、artifact id、角色行为方式与前两站事件结果，形成同一条连续事件；不得发明底稿之外的过去事实。不要输出 Markdown，不要解释，不要使用省略号。', { basePrompt, continuationSeed });
     }
 
     return `${basePrompt}
@@ -730,14 +718,14 @@ export async function prepareQixiMemoryBundle(
                 QIXI_PART1_TIMEOUT_MS,
                 {
                     appId: 'special-moments',
-                    appName: '七夕特别时刻',
+                    appName: tx('七夕特别时刻'),
                     charId: char.id,
                     charName: char.name,
                     purpose: phase === 'first'
-                        ? '七夕双层记忆·上篇'
+                        ? tx('七夕双层记忆·上篇')
                         : phase === 'second'
-                            ? '七夕双层记忆·中篇'
-                            : '七夕双层记忆·下篇与鹊桥',
+                            ? tx('七夕双层记忆·中篇')
+                            : tx('七夕双层记忆·下篇与鹊桥'),
                 },
                 {}, // Incremental SSE reader stops on [DONE] even if the proxy keeps the socket open.
             );
@@ -763,7 +751,7 @@ export async function prepareQixiMemoryBundle(
         if (!firstChunk || !hasPlayablePhaseScenes(firstChunk, QIXI_PART1_FIRST_SCENE_IDS)) {
             throw new Error(`Part 1 前两站正文无法读取（finish_reason=${firstResponse.finishReason}, output_chars=${firstResponse.content.length}）`);
         }
-        let firstParseFailure = '未知结构错误';
+        let firstParseFailure = tx('未知结构错误');
         const firstBundle = parseQixiProgressiveMemoryBundle(firstChunk, firstChunk.scenes, contextSignature, user.name, reason => { firstParseFailure = reason; });
         if (!firstBundle) {
             throw new Error(`Part 1 前两站内容无效（finish_reason=${firstResponse.finishReason}, output_chars=${firstResponse.content.length}, schema=${firstParseFailure}）`);
@@ -792,7 +780,7 @@ export async function prepareQixiMemoryBundle(
             throw new Error(`Part 1 中三站正文无法读取（finish_reason=${secondResponse.finishReason}, output_chars=${secondResponse.content.length}）`);
         }
         const secondScenes = { ...firstChunk.scenes, ...secondChunk.scenes };
-        let secondParseFailure = '未知结构错误';
+        let secondParseFailure = tx('未知结构错误');
         const secondBundle = parseQixiProgressiveMemoryBundle(firstChunk, secondScenes, contextSignature, user.name, reason => { secondParseFailure = reason; });
         if (!secondBundle) {
             throw new Error(`Part 1 中三站内容无效（finish_reason=${secondResponse.finishReason}, output_chars=${secondResponse.content.length}, schema=${secondParseFailure}）`);
@@ -832,7 +820,7 @@ export async function prepareQixiMemoryBundle(
             scenes: { ...firstChunk.scenes, ...secondChunk.scenes, ...thirdChunk.scenes },
             bridge: thirdChunk.bridge,
         });
-        let parseFailureReason = '未知结构错误';
+        let parseFailureReason = tx('未知结构错误');
         const bundle = parseQixiMemoryBundle(mergedContent, contextSignature, reason => { parseFailureReason = reason; }, user.name);
         if (!bundle?.bridge) {
             throw new Error(`模型返回的七夕可播放剧本无法读取（phase=merge, finish_reason=${firstResponse.finishReason}+${secondResponse.finishReason}+${thirdResponse.finishReason}, output_chars=${firstResponse.content.length}+${secondResponse.content.length}+${thirdResponse.content.length}, schema=${parseFailureReason}）`);

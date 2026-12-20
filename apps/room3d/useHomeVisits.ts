@@ -3,6 +3,7 @@ import type {HomeEditor} from './editor.js';
 import {claimHomeVisit,reconcileHomeVisits,releaseHomeVisit,HOME_VISITS_EVENT,type HomeVisit} from '../../utils/homeVisits';
 import {homeRecords,makeHomeRecord} from '../../utils/homeRecords';
 import {createLocalId} from '../../utils/localId.js';
+import { tx } from '../../context/LanguageContext';
 
 /** Only a visible, successfully loaded scene records an arrival. Leases expire after crashes. */
 export function useHomeVisits(editor:HomeEditor,ownerId:string,ready:boolean,manualIds:string[],availableIds:string[],onError:(message:string)=>void){
@@ -14,7 +15,7 @@ export function useHomeVisits(editor:HomeEditor,ownerId:string,ready:boolean,man
    const scene=editor.getHomeScene(),members=editor.getPresentResidents();if(!scene.present||!members.some(p=>p.id===v.guestId))return;
    const records=homeRecords(editor.getState()),id=`visit:${v.id}:${arrival?'arrival':'departure'}`;if(records.some(r=>r.id===id))return;
    const person=members.find(p=>p.id===v.guestId)!;
-   editor.updateRecords([...records,{...makeHomeRecord({kind:'presence',source:'local',actor:'character',actorId:v.guestId,actorName:person.name,text:arrival?'按约来到小屋串门':'结束串门，离开了小屋',roomId:scene.roomId,roomName:scene.roomName,sharedScene:{homeOwnerId:ownerId,participantIds:members.filter(p=>p.id!=='user').map(p=>p.id)}}),id}]);
+   editor.updateRecords([...records,{...makeHomeRecord({kind:'presence',source:'local',actor:'character',actorId:v.guestId,actorName:person.name,text:arrival?tx('按约来到小屋串门'):tx('结束串门，离开了小屋'),roomId:scene.roomId,roomName:scene.roomName,sharedScene:{homeOwnerId:ownerId,participantIds:members.filter(p=>p.id!=='user').map(p=>p.id)}}),id}]);
   };
   const tick=async()=>{if(running||disposed)return;running=true;
    try{

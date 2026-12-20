@@ -15,6 +15,7 @@ import { shareOrDownloadBlob } from '../../utils/shareExport';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import OverflowRow from '../../components/os/OverflowRow';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   assets: PixelAsset[];
@@ -26,18 +27,18 @@ interface Props {
 // 预定义分类
 const CATEGORIES = [
   { id: 'all',       label: '全部' },
-  { id: 'furniture', label: '家具' },
-  { id: 'decor',     label: '装饰' },
-  { id: 'plant',     label: '植物' },
-  { id: 'food',      label: '食物' },
+  { id: 'furniture', label: tx('家具') },
+  { id: 'decor',     label: tx('装饰') },
+  { id: 'plant',     label: tx('植物') },
+  { id: 'food',      label: tx('食物') },
   { id: 'character', label: '角色' },
   { id: 'other',     label: '其他' },
-  { id: 'imported',  label: '导入' },
+  { id: 'imported',  label: tx('导入') },
 ];
 
 // 房间筛选（只是一个分类 tag，资源在其他房间也能看到）
 const ROOM_OPTIONS: Array<{ id: MemoryRoom | 'all_rooms'; label: string; tag: string }> = [
-  { id: 'all_rooms',   label: '所有房间', tag: '' },
+  { id: 'all_rooms',   label: tx('所有房间'), tag: '' },
   { id: 'living_room', label: '客厅',     tag: '客厅' },
   { id: 'bedroom',     label: '卧室',     tag: '卧室' },
   { id: 'study',       label: '书房',     tag: '书房' },
@@ -164,9 +165,9 @@ const AssetLibrary: React.FC<Props> = ({ assets, onChanged, onSelectAsset, isSel
   const handleDeleteSelected = useCallback(async () => {
     if (selectedIds.size === 0) return;
     const ok = await requestConfirm({
-      title: `删除选中的 ${selectedIds.size} 件像素素材？`,
-      message: '删除后无法恢复；房间内使用这些素材的家具也会失去对应图像。',
-      confirmText: '确认删除',
+      title: tx('删除选中的 {size} 件像素素材？', { size: selectedIds.size }),
+      message: tx('删除后无法恢复；房间内使用这些素材的家具也会失去对应图像。'),
+      confirmText: tx('确认删除'),
       variant: 'danger',
     });
     if (!ok) return;
@@ -201,9 +202,7 @@ const AssetLibrary: React.FC<Props> = ({ assets, onChanged, onSelectAsset, isSel
   const SubTabs = (
     <div className="shrink-0 flex gap-1 bg-slate-800/80 mx-3 mt-2 p-1 rounded-xl">
       <button onClick={() => { setSubView('library'); trackEvent('切换仓库与工坊分区', { subView: 'library' }); }}
-        className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-all ${subView === 'library' ? 'bg-amber-500 text-white' : 'text-slate-400 hover:text-slate-200'}`}>
-        仓库 ({assets.length})
-      </button>
+        className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-all ${subView === 'library' ? 'bg-amber-500 text-white' : 'text-slate-400 hover:text-slate-200'}`}>{tx('仓库 ({length})', { length: assets.length })}</button>
       <button onClick={() => { setSubView('workshop'); trackEvent('切换仓库与工坊分区', { subView: 'workshop' }); }}
         className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-all ${subView === 'workshop' ? 'bg-amber-500 text-white' : 'text-slate-400 hover:text-slate-200'}`}>{t('auto_35f6a1c2')}</button>
     </div>
@@ -318,7 +317,7 @@ const AssetLibrary: React.FC<Props> = ({ assets, onChanged, onSelectAsset, isSel
 
       {/* 计数 */}
       <div className="shrink-0 px-3 py-1">
-        <span className="text-[9px] text-slate-500">{filtered.length} 件素材</span>
+        <span className="text-[9px] text-slate-500">{tx('{length} 件素材', { length: filtered.length })}</span>
       </div>
 
       {/* 网格 */}

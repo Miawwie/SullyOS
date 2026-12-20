@@ -21,6 +21,7 @@ import {
 import { voiceLanguagePromptLabel } from './voiceLanguage';
 import { AVATAR_TOUCH_ZONES, type AvatarTouchZone, type AvatarTouchPart } from './avatarTouchParts';
 import { tx } from '../context/LanguageContext';
+import { aiLanguageDirective } from '../context/LanguageContext';
 export * from './avatarTouchParts';
 
 export const DEFAULT_COMPANION_TOUCH_ZONES: AvatarTouchZone[] = ['head', 'face', 'hand', 'body'];
@@ -468,7 +469,7 @@ export const buildAvatarTouchReactionPackPrompt = (
     : outputMode === 'expression'
       ? '- 每一项必须是 {"text":"中文原文","translation":"语音译文","performance":{"emotion":"五类表情之一"}}。'
       : '- 每一项必须是 {"text":"中文原文","translation":"语音译文","performance":{...}}；演出数据不要混进台词字段。\n- performance 必须给出 emotion、gesture、camera、gaze、intensity；可按需附加 faces 或 modelAction 白名单 ID，禁止编造模型动作。';
-  return `${coreContext}
+  return (`${coreContext}
 
 ${performanceRules}
 
@@ -489,7 +490,7 @@ ${itemRule}
 ${outputMode === 'full' ? `模型专属动作白名单：\n${actionList}` : ''}
 
 严格按照这个结构输出：
-${JSON.stringify(schema, null, 2)}`;
+${JSON.stringify(schema, null, 2)}` + aiLanguageDirective());
 };
 
 const TOUCH_ZONE_ALIASES: Record<AvatarTouchZone, string[]> = {

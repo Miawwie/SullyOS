@@ -3,6 +3,7 @@ import { familiarityScene } from './catalog';
 import { dialogueSentences } from './dialogueText';
 import type { FamiliarityNpc } from './types';
 import { isSARExpressionReviewEnabled } from './devPreview';
+import { tx } from '../../../context/LanguageContext';
 
 export type ExpressionAddress = {
     sceneId: string;
@@ -84,11 +85,11 @@ export function expressionEditSource(address: ExpressionAddress): ExpressionSour
 }
 
 export function expressionEditStaleReason(edit: ExpressionEdit): string | null {
-    if (!isEdit(edit)) return '修改记录的地址或表情无效。';
+    if (!isEdit(edit)) return tx('修改记录的地址或表情无效。');
     const source = expressionEditSource(edit);
-    if (!source) return '原稿中的场景、行或句子已不存在。';
-    if (source.text !== edit.text) return '原稿台词已变化，需要人工核对。';
-    if (source.sentenceText !== edit.sentenceText) return '原稿分句已变化，需要人工核对。';
+    if (!source) return tx('原稿中的场景、行或句子已不存在。');
+    if (source.text !== edit.text) return tx('原稿台词已变化，需要人工核对。');
+    if (source.sentenceText !== edit.sentenceText) return tx('原稿分句已变化，需要人工核对。');
     return null;
 }
 

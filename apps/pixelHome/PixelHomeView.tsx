@@ -26,6 +26,7 @@ import { trackEvent } from '../../utils/analytics';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import BackButton from '../../components/os/BackButton';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 内置角色的默认像素形象（用户未自定义时使用）
 const PIXEL_CHAR_BASE = ((import.meta as any).env?.BASE_URL ?? '/') + 'pixel-char/';
@@ -206,9 +207,9 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
       }
       const presetTitle = typeof parsed.name === 'string' && parsed.name.trim() ? `「${parsed.name.trim()}」` : '';
       const ok = await requestConfirm({
-        title: `导入预设${presetTitle}并覆盖当前角色全部房间布局？`,
-        message: `将用预设里的 ${parsed.rooms.length} 个房间布局覆盖 ${charName} 当前所有房间的家具与装修；新增素材会追加到仓库。`,
-        confirmText: '确认导入',
+        title: tx('导入预设{presetTitle}并覆盖当前角色全部房间布局？', { presetTitle }),
+        message: tx('将用预设里的 {length} 个房间布局覆盖 {charName} 当前所有房间的家具与装修；新增素材会追加到仓库。', { length: parsed.rooms.length, charName }),
+        confirmText: tx('确认导入'),
         variant: 'warning',
       });
       if (!ok) return;
@@ -284,7 +285,7 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
       <div className="h-full w-full flex items-center justify-center bg-slate-900" data-statusbar-tone="light">
         <div className="text-center space-y-3">
           <div className="text-4xl animate-pulse">🏠</div>
-          <p className="text-slate-400 text-sm font-light">正在打开{charName}的像素家园...</p>
+          <p className="text-slate-400 text-sm font-light">{tx('正在打开{charName}的像素家园...', { charName })}</p>
         </div>
       </div>
     );
@@ -347,7 +348,7 @@ const PixelHomeView: React.FC<Props> = ({ charId, charName, charAvatar, userName
           <PixelCharEditor
             key={editorTarget}
             target={editorTarget}
-            targetLabel={editorTarget === 'user' ? '你自己' : charName}
+            targetLabel={editorTarget === 'user' ? tx('你自己') : charName}
             initial={editorTarget === 'user' ? pixelUserConfig : pixelCharConfig}
             onSave={handleSaveChar}
             onCancel={() => setViewMode('map')}

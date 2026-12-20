@@ -14,6 +14,7 @@ import {
 import {
     getNPC, getFamily, getFamilyMembers, clamp, getRelationship
 } from './lifeSimEngine';
+import { tx } from '../context/LanguageContext';
 
 // ── helpers ────────────────────────────────────────────────────
 
@@ -107,7 +108,7 @@ const CHAIN_RULES: ChainRule[] = [
             return false;
         },
         buildDescription(state, ids) {
-            return `${npcName(state, ids[0])} 对 ${npcName(state, ids[1])} 暗自策划复仇……`;
+            return tx('{p} 对 {p2} 暗自策划复仇……', { p: npcName(state, ids[0]), p2: npcName(state, ids[1]) });
         },
     },
 
@@ -125,7 +126,7 @@ const CHAIN_RULES: ChainRule[] = [
             return hasPersonality(a, '善良', '温柔') && hasPersonality(b, '善良', '温柔');
         },
         buildDescription(state, ids) {
-            return `${npcName(state, ids[0])} 与 ${npcName(state, ids[1])} 可能冰释前嫌`;
+            return tx('{p} 与 {p2} 可能冰释前嫌', { p: npcName(state, ids[0]), p2: npcName(state, ids[1]) });
         },
     },
 
@@ -144,7 +145,7 @@ const CHAIN_RULES: ChainRule[] = [
             return members.length >= 3;
         },
         buildDescription(state, ids) {
-            return `吵架被目击！八卦开始在家族里传播……`;
+            return tx('吵架被目击！八卦开始在家族里传播……');
         },
         selectInvolved(state, ids) {
             // All family members who witnessed (same family)
@@ -165,7 +166,7 @@ const CHAIN_RULES: ChainRule[] = [
             return areDifferentFamilies(state, ids) && state.chaosLevel > 40;
         },
         buildDescription(state, ids) {
-            return `跨家族冲突升级为家族世仇的苗头……`;
+            return tx('跨家族冲突升级为家族世仇的苗头……');
         },
     },
 
@@ -191,7 +192,7 @@ const CHAIN_RULES: ChainRule[] = [
             return false;
         },
         buildDescription(state, ids) {
-            return `有人暗自嫉妒 ${npcName(state, ids[0])} 和 ${npcName(state, ids[1])} 的暧昧关系……`;
+            return tx('有人暗自嫉妒 {p} 和 {p2} 的暧昧关系……', { p: npcName(state, ids[0]), p2: npcName(state, ids[1]) });
         },
     },
 
@@ -250,7 +251,7 @@ const CHAIN_RULES: ChainRule[] = [
             return false;
         },
         buildDescription(state, ids) {
-            return `${npcName(state, ids[0])} 鼓起勇气准备向 ${npcName(state, ids[1])} 告白……`;
+            return tx('{p} 鼓起勇气准备向 {p2} 告白……', { p: npcName(state, ids[0]), p2: npcName(state, ids[1]) });
         },
     },
 
@@ -267,7 +268,7 @@ const CHAIN_RULES: ChainRule[] = [
         severityDelta: 0,
         conditions() { return true; },
         buildDescription(_state, _ids) {
-            return `八卦像野火一样蔓延开来……`;
+            return tx('八卦像野火一样蔓延开来……');
         },
     },
 
@@ -286,7 +287,7 @@ const CHAIN_RULES: ChainRule[] = [
         },
         buildDescription(state, ids) {
             const target = npcName(state, ids[ids.length - 1]);
-            return `${target} 听到八卦后暴怒，矛盾即将爆发！`;
+            return tx('{target} 听到八卦后暴怒，矛盾即将爆发！', { target });
         },
     },
 
@@ -304,7 +305,7 @@ const CHAIN_RULES: ChainRule[] = [
         },
         buildDescription(state, ids) {
             const target = npcName(state, ids[ids.length - 1]);
-            return `${target} 因为流言蜚语情绪崩溃了……`;
+            return tx('{target} 因为流言蜚语情绪崩溃了……', { target });
         },
     },
 
@@ -323,7 +324,7 @@ const CHAIN_RULES: ChainRule[] = [
             return areDifferentFamilies(state, ids);
         },
         buildDescription(state, ids) {
-            return `跨家族联盟正在酝酿一场权力格局的变化……`;
+            return tx('跨家族联盟正在酝酿一场权力格局的变化……');
         },
     },
 
@@ -341,7 +342,7 @@ const CHAIN_RULES: ChainRule[] = [
             return hasPersonality(a, '腹黑', '聪明') && hasPersonality(b, '腹黑', '聪明');
         },
         buildDescription(state, ids) {
-            return `${npcName(state, ids[0])} 和 ${npcName(state, ids[1])} 悄然结成秘密同盟……`;
+            return tx('{p} 和 {p2} 悄然结成秘密同盟……', { p: npcName(state, ids[0]), p2: npcName(state, ids[1]) });
         },
     },
 
@@ -358,7 +359,7 @@ const CHAIN_RULES: ChainRule[] = [
         severityDelta: 1,
         conditions() { return true; },
         buildDescription(state, ids) {
-            return `${npcName(state, ids[0])} 和 ${npcName(state, ids[1])} 的竞争逐渐白热化，冲突一触即发！`;
+            return tx('{p} 和 {p2} 的竞争逐渐白热化，冲突一触即发！', { p: npcName(state, ids[0]), p2: npcName(state, ids[1]) });
         },
     },
 
@@ -387,7 +388,7 @@ const CHAIN_RULES: ChainRule[] = [
             return false;
         },
         buildDescription(state, ids) {
-            return `竞争中有人意图背叛，局势变得更加复杂……`;
+            return tx('竞争中有人意图背叛，局势变得更加复杂……');
         },
     },
 
@@ -417,11 +418,11 @@ const CHAIN_RULES: ChainRule[] = [
                 for (let j = i + 1; j < ids.length; j++) {
                     const fam = sharedFamily(state, ids[i], ids[j]);
                     if (fam && getRelationship(fam, ids[i], ids[j]) > 30) {
-                        return `聚会上 ${npcName(state, ids[i])} 和 ${npcName(state, ids[j])} 擦出了火花……`;
+                        return tx('聚会上 {p} 和 {p2} 擦出了火花……', { p: npcName(state, ids[i]), p2: npcName(state, ids[j]) });
                     }
                 }
             }
-            return `聚会上有人暗生情愫……`;
+            return tx('聚会上有人暗生情愫……');
         },
         selectInvolved(state, ids) {
             for (let i = 0; i < ids.length; i++) {
@@ -454,7 +455,7 @@ const CHAIN_RULES: ChainRule[] = [
             return false;
         },
         buildDescription(state, ids) {
-            return `聚会的温馨气氛让某些冤家有了和解的可能……`;
+            return tx('聚会的温馨气氛让某些冤家有了和解的可能……');
         },
         selectInvolved(state, ids) {
             for (let i = 0; i < ids.length; i++) {
@@ -484,7 +485,7 @@ const CHAIN_RULES: ChainRule[] = [
             return areDifferentFamilies(state, ids);
         },
         buildDescription(_state, _ids) {
-            return `复仇计划牵连到不同家族，世仇即将形成……`;
+            return tx('复仇计划牵连到不同家族，世仇即将形成……');
         },
     },
 
@@ -497,7 +498,7 @@ const CHAIN_RULES: ChainRule[] = [
         severityDelta: 1,
         conditions() { return true; },
         buildDescription(state, ids) {
-            return `${npcName(state, ids[0])} 的复仇行动正式爆发！`;
+            return tx('{p} 的复仇行动正式爆发！', { p: npcName(state, ids[0]) });
         },
     },
 
@@ -510,7 +511,7 @@ const CHAIN_RULES: ChainRule[] = [
         severityDelta: 1,
         conditions() { return true; },
         buildDescription(_state, _ids) {
-            return `三角恋中有人选择了背叛……`;
+            return tx('三角恋中有人选择了背叛……');
         },
     },
 
@@ -524,9 +525,9 @@ const CHAIN_RULES: ChainRule[] = [
         conditions() { return true; },
         buildDescription(state, ids) {
             if (ids.length >= 2) {
-                return `${npcName(state, ids[0])} 决定不再犹豫，准备正式告白！`;
+                return tx('{p} 决定不再犹豫，准备正式告白！', { p: npcName(state, ids[0]) });
             }
-            return `三角恋中有人决定正式告白！`;
+            return tx('三角恋中有人决定正式告白！');
         },
         selectInvolved(_state, ids) {
             // Pick the first two as confessor and target
@@ -543,7 +544,7 @@ const CHAIN_RULES: ChainRule[] = [
         severityDelta: 0,
         conditions() { return true; },
         buildDescription(_state, _ids) {
-            return `嫉妒化为八卦，流言开始四处传播……`;
+            return tx('嫉妒化为八卦，流言开始四处传播……');
         },
     },
 
@@ -560,7 +561,7 @@ const CHAIN_RULES: ChainRule[] = [
             return hasPersonality(npc, '暴躁', '冲动');
         },
         buildDescription(state, ids) {
-            return `${npcName(state, ids[0])} 因嫉妒失控，冲突爆发！`;
+            return tx('{p} 因嫉妒失控，冲突爆发！', { p: npcName(state, ids[0]) });
         },
     },
 
@@ -575,7 +576,7 @@ const CHAIN_RULES: ChainRule[] = [
         buildDescription(state, ids) {
             const weakest = findWeakestMoodNPC(state, ids);
             const name = weakest ? weakest.name : '某人';
-            return `家族纷争让 ${name} 不堪重负，萌生出走念头……`;
+            return tx('家族纷争让 {name} 不堪重负，萌生出走念头……', { name });
         },
         selectInvolved(state, ids) {
             const weakest = findWeakestMoodNPC(state, ids);
@@ -593,9 +594,9 @@ const CHAIN_RULES: ChainRule[] = [
         conditions() { return true; },
         buildDescription(state, ids) {
             if (ids.length >= 1) {
-                return `被背叛的 ${npcName(state, ids[0])} 开始谋划复仇……`;
+                return tx('被背叛的 {p} 开始谋划复仇……', { p: npcName(state, ids[0]) });
             }
-            return `被背叛者开始谋划复仇……`;
+            return tx('被背叛者开始谋划复仇……');
         },
     },
 
@@ -612,7 +613,7 @@ const CHAIN_RULES: ChainRule[] = [
             return (npc?.mood ?? 0) < -60;
         },
         buildDescription(state, ids) {
-            return `${npcName(state, ids[0])} 情绪彻底崩溃，决定离家出走！`;
+            return tx('{p} 情绪彻底崩溃，决定离家出走！', { p: npcName(state, ids[0]) });
         },
         selectInvolved(_state, ids) {
             return ids.slice(0, 1);

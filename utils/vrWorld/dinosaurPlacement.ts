@@ -3,6 +3,7 @@ import { activeGardenMap, type DinoPose, type GardenProp, type GardenPropKind } 
 import { DINO_GRID, snapDinoPose } from './dinosaurGrid';
 import { assertGardenPose, editDino, editGardenProp, gardenCatchAvailable, gardenResidents } from './dinosaurGarden';
 import { buildGardenActivities, INTERACTIVE_PROPS } from './dinosaurActivities';
+import { tx } from '../../context/LanguageContext';
 
 /** A local draft. Never put this in IndexedDB or append events until confirmation. */
 export interface GardenPlacement {
@@ -81,14 +82,14 @@ export type GardenPlayPlan={draft:GardenPlacement;reason?:never}|{draft?:never;r
 /** The collection and scene picking share one planner, including orientation and clear failures. */
 export function planGardenPlay(s:FishingMarketState,id:string,propId:string):GardenPlayPlan {
   const g=s.dinosaurGarden,map=g&&activeGardenMap(g),toy=g?.toys[id],prop=map?.props.find(p=>p.id===propId);
-  if(!g||!map||!prop)return {reason:'这个摆件已经不在庭院里了。'};
-  if(!toy||!gardenCatchAvailable(s,id,s.inventory.find(c=>c.id===id)?.ownerId))return {reason:'暂不可摆放：它已送出、正在孵化或挂板。'};
-  if(toy.speciesId==='dinosaur-egg'||toy.speciesId==='dinosaur-fossil')return {reason:'这是静态藏品，可以摆放，但不会玩玩具。'};
-  if(!INTERACTIVE_PROPS.includes(prop.kind))return {reason:'这是装饰摆件，不会触发互动。'};
+  if(!g||!map||!prop)return {reason:tx('这个摆件已经不在庭院里了。')};
+  if(!toy||!gardenCatchAvailable(s,id,s.inventory.find(c=>c.id===id)?.ownerId))return {reason:tx('暂不可摆放：它已送出、正在孵化或挂板。')};
+  if(toy.speciesId==='dinosaur-egg'||toy.speciesId==='dinosaur-fossil')return {reason:tx('这是静态藏品，可以摆放，但不会玩玩具。')};
+  if(!INTERACTIVE_PROPS.includes(prop.kind))return {reason:tx('这是装饰摆件，不会触发互动。')};
   const residents=gardenResidents(s);
-  if((!toy.pose||toy.mapId!==map.id)&&residents.length>=6)return {reason:'这张庭院已住满六只，请选本庭院的恐龙。'};
+  if((!toy.pose||toy.mapId!==map.id)&&residents.length>=6)return {reason:tx('这张庭院已住满六只，请选本庭院的恐龙。')};
   const occupied=Object.entries(buildGardenActivities(map,residents)).find(([other,a])=>other!==id&&a.propId===propId);
-  if(occupied)return {reason:`${g.toys[occupied[0]].name}正在玩这个，先给它换个地方吧。`};
+  if(occupied)return {reason:tx('{name}正在玩这个，先给它换个地方吧。', { name: g.toys[occupied[0]].name })};
   const draft=beginGardenPlacement(s,'dino',id);
   const candidates=DINO_GRID.flatMap(c=>Array.from({length:8},(_,i)=>({x:c.x,z:c.z,slotId:c.id,rotation:i*Math.PI/4})))
     .sort((a,b)=>Math.hypot(a.x-prop.x,a.z-prop.z)-Math.hypot(b.x-prop.x,b.z-prop.z));
@@ -103,5 +104,5 @@ export function planGardenPlay(s:FishingMarketState,id:string,propId:string):Gar
     const local=candidates.slice().sort((a,b)=>Math.hypot(a.x-cell.x,a.z-cell.z)-Math.hypot(b.x-cell.x,b.z-cell.z));
     for(const pose of local){const d={...draft,pose,companionProp};if(works(d))return {draft:d};}
   }
-  return {reason:'这件玩具和恐龙暂时放不下。先收起一件附近的摆件，再来试试。'};
+  return {reason:tx('这件玩具和恐龙暂时放不下。先收起一件附近的摆件，再来试试。')};
 }

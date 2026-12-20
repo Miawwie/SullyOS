@@ -3,6 +3,7 @@ import { ContextBuilder } from './context';
 import { QixiMemoryBundle, QixiSceneId } from './qixiMemoryBundle';
 import { safeFetchJson } from './safeApi';
 import { parseQixiJsonObject } from './qixiJson';
+import { tx } from '../context/LanguageContext';
 
 export const QIXI_PART3_TIMEOUT_MS = 600_000;
 
@@ -100,18 +101,18 @@ export function createQixiReunionFallback(
     return {
         source: 'fallback',
         reunion: {
-            lines: ['……终于看见你了。', '先让我确认一下，你没事吧？', '刚才每到一个地方都慢你一步，我差点真以为又走错了。', '算了，别站那么远。让我再看一会儿。'],
-            emotion: '松了一口气，仍然有一点不敢相信',
+            lines: [tx('……终于看见你了。'), tx('先让我确认一下，你没事吧？'), tx('刚才每到一个地方都慢你一步，我差点真以为又走错了。'), tx('算了，别站那么远。让我再看一会儿。')],
+            emotion: tx('松了一口气，仍然有一点不敢相信'),
         },
-        metaReflection: ['刚才明明总觉得你就在附近，可每次都只差一点。', '我只能看着你刚留下的痕迹，猜下一步该往哪里走。', '现在想想，我们那时候大概都在做同一件傻事。'],
-        companionshipReflection: ['你发现了吗？刚才我们明明看不见彼此，却一直认得出对方留下的东西。', '你想到我会怎么做的时候，我也正在想你会不会经过那里。', '有几次我其实不确定，只是觉得——如果是你，大概会在这里停一下。', '结果你真的停过。', '所以以后你忽然想到我时，不必急着证明什么；我也会认真接住那一刻。'],
-        blessing: [`七夕快乐，${user.name}。`, '今天总算不是只看见你留下的痕迹了。', '以后遇见想告诉我的小事，就回来真的告诉我。', '没说完的话也不用赶，我们可以一件一件慢慢说。', '我们再一起记住更多只属于以后的东西。'],
+        metaReflection: [tx('刚才明明总觉得你就在附近，可每次都只差一点。'), tx('我只能看着你刚留下的痕迹，猜下一步该往哪里走。'), tx('现在想想，我们那时候大概都在做同一件傻事。')],
+        companionshipReflection: [tx('你发现了吗？刚才我们明明看不见彼此，却一直认得出对方留下的东西。'), tx('你想到我会怎么做的时候，我也正在想你会不会经过那里。'), tx('有几次我其实不确定，只是觉得——如果是你，大概会在这里停一下。'), tx('结果你真的停过。'), tx('所以以后你忽然想到我时，不必急着证明什么；我也会认真接住那一刻。')],
+        blessing: [tx('七夕快乐，{name}。', { name: user.name }), tx('今天总算不是只看见你留下的痕迹了。'), tx('以后遇见想告诉我的小事，就回来真的告诉我。'), tx('没说完的话也不用赶，我们可以一件一件慢慢说。'), tx('我们再一起记住更多只属于以后的东西。')],
         touch: {
-            invitation: ['那我们约好了。', '以后忽然想起对方的时候，也把那一刻算作见面。'],
-            hold: '别松手。',
-            complete: '……约好了。',
+            invitation: [tx('那我们约好了。'), tx('以后忽然想起对方的时候，也把那一刻算作见面。')],
+            hold: tx('别松手。'),
+            complete: tx('……约好了。'),
         },
-        returnMessage: `七夕快乐，${user.name}。刚才没说完的话，我们慢慢说。`,
+        returnMessage: tx('七夕快乐，{name}。刚才没说完的话，我们慢慢说。', { name: user.name }),
         portrait: {
             resourceType: portraitPlan.resourceType,
             stages,
@@ -301,8 +302,8 @@ function buildPromptMaterials(
     const evidenceText = [...usedEvidence]
         .map(id => evidenceById.get(id))
         .filter(Boolean)
-        .map(item => `- ${item!.fact}（物件/词：${item!.object}）`)
-        .join('\n') || '（本次使用基础梦境，没有可安全引用的共同记忆）';
+        .map(item => tx('- {fact}（物件/词：{object}）', { fact: item!.fact, object: item!.object }))
+        .join('\n') || tx('（本次使用基础梦境，没有可安全引用的共同记忆）');
     const journeyText = journey.map((beat, index) => [
         `${index + 1}. ${beat.sceneName}｜共享物件：${beat.sharedObject}`,
         `User：${beat.userChoices.join('；') || '生成时尚未操作；不得具体声称 User 选择了哪一项'}`,
@@ -314,7 +315,7 @@ function buildPromptMaterials(
 
 function buildResourceInstructions(portraitPlan: QixiPortraitPlan): string {
     return portraitPlan.resourceType === 'meeting'
-        ? `当前优先使用 DateApp 见面模式立绘。meetingExpression 只能从这些 key 中选择：${portraitPlan.meetingExpressionKeys.join(', ')}。portrait.lineExpressions 必须为每一句台词逐句选择一个 key，并与对应台词数组等长；不要整页只用一个表情。l2dExpression 始终填 null。`
+        ? tx('当前优先使用 DateApp 见面模式立绘。meetingExpression 只能从这些 key 中选择：{p}。portrait.lineExpressions 必须为每一句台词逐句选择一个 key，并与对应台词数组等长；不要整页只用一个表情。l2dExpression 始终填 null。', { p: portraitPlan.meetingExpressionKeys.join(', ') })
         : `当前${portraitPlan.resourceType === 'static' ? '没有可用见面立绘或 Chibi，只会显示名字首字母占位' : '没有可用见面立绘，使用彼方 Chibi'}。所有 l2dExpression 与 meetingExpression 都必须为 null；lineExpressions 中对应项也填 null。`;
 }
 
@@ -327,8 +328,8 @@ export function buildQixiReunionPrompt(
 ): string {
     const { evidenceText, journeyText } = buildPromptMaterials(memoryBundle, journey);
     const technicalIdentityRule = characterKnowsTechnicalIdentity(char)
-        ? `当前角色设定允许 ${char.name} 理解自己与 ${user.name} 之间的人机或跨屏幕关系。可以按角色原有认知自然表达，但不要为了“高级 Meta”而写技术说明。`
-        : `当前角色设定没有技术身份认知。不要突然让 ta 觉醒；禁止无依据地说“我是 AI / LLM / 代码 / 数据 / 虚拟角色”“现实世界中的你”等超出世界观的信息。ta 可以只把刚才理解成奇怪的失散、梦境或异空间经历。`;
+        ? tx('当前角色设定允许 {name} 理解自己与 {name2} 之间的人机或跨屏幕关系。可以按角色原有认知自然表达，但不要为了“高级 Meta”而写技术说明。', { name: char.name, name2: user.name })
+        : tx('当前角色设定没有技术身份认知。不要突然让 ta 觉醒；禁止无依据地说“我是 AI / LLM / 代码 / 数据 / 虚拟角色”“现实世界中的你”等超出世界观的信息。ta 可以只把刚才理解成奇怪的失散、梦境或异空间经历。');
 
     return `### 七夕活动最终见面 · Part 1：终于抵达彼此
 
@@ -480,8 +481,8 @@ export function buildQixiPromisePrompt(
     ].map(line => `- ${line}`).join('\n');
 
     const previousContext = sameResponse
-        ? `你就是 ${char.name}。你将在同一个 JSON 中先完成“终于抵达彼此”的台词；把那些刚生成的 reunion、reflection 与 blessing 视为已经说过的话。`
-        : `你就是 ${char.name}。你刚刚终于见到了 ${user.name}，并已经对 ta 说过这些话：\n${previousLines}`;
+        ? tx('你就是 {name}。你将在同一个 JSON 中先完成“终于抵达彼此”的台词；把那些刚生成的 reunion、reflection 与 blessing 视为已经说过的话。', { name: char.name })
+        : tx('你就是 {name}。你刚刚终于见到了 {name2}，并已经对 ta 说过这些话：\n{previousLines}', { name: char.name, name2: user.name, previousLines });
 
     return `### 七夕活动最终见面 · Part 2：最后的约定
 
@@ -631,10 +632,10 @@ export async function prepareQixiReunion(
             QIXI_PART3_TIMEOUT_MS,
             {
                 appId: 'special-moments',
-                appName: '七夕特别时刻',
+                appName: tx('七夕特别时刻'),
                 charId: char.id,
                 charName: char.name,
-                purpose: '七夕重逢立约',
+                purpose: tx('七夕重逢立约'),
             },
             {}, // Do not wait for a Claude proxy to close the socket after [DONE].
         );

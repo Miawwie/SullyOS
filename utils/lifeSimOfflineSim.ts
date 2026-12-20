@@ -19,6 +19,7 @@ import {
 
 import { runAutonomousTurn } from './lifeSimAutonomous';
 import { evaluateEventChains } from './lifeSimEventChains';
+import { tx } from '../context/LanguageContext';
 
 // ── Narrative template imports (with inline fallbacks) ────────────
 
@@ -33,45 +34,45 @@ try {
     // Fallback if narrative templates module doesn't exist yet
     generateEventHeadline = (eventType: SimEventType | SimEffectCode, involvedNames: string[]) => {
         const typeLabels: Record<string, string> = {
-            fight: '大打出手！',
-            party: '欢聚一堂！',
-            gossip: '八卦传开了……',
-            romance: '暧昧的气息……',
-            rivalry: '针锋相对！',
-            alliance: '结成同盟！',
-            fight_break: '矛盾爆发！',
-            mood_drop: '情绪低落',
-            relationship_change: '关系变动',
-            revenge_plot: '复仇暗涌……',
-            love_triangle: '三角恋纠葛！',
-            jealousy_spiral: '嫉妒蔓延……',
-            family_feud: '家族恩怨！',
-            betrayal: '背叛！',
-            romantic_confession: '浪漫告白！',
-            gossip_wildfire: '流言蜚语如野火！',
-            npc_runaway: '有人离家出走了！',
-            mood_breakdown: '情绪崩溃！',
-            secret_alliance: '暗中结盟……',
-            power_shift: '权力更迭！',
-            reconciliation: '冰释前嫌',
+            fight: tx('大打出手！'),
+            party: tx('欢聚一堂！'),
+            gossip: tx('八卦传开了……'),
+            romance: tx('暧昧的气息……'),
+            rivalry: tx('针锋相对！'),
+            alliance: tx('结成同盟！'),
+            fight_break: tx('矛盾爆发！'),
+            mood_drop: tx('情绪低落'),
+            relationship_change: tx('关系变动'),
+            revenge_plot: tx('复仇暗涌……'),
+            love_triangle: tx('三角恋纠葛！'),
+            jealousy_spiral: tx('嫉妒蔓延……'),
+            family_feud: tx('家族恩怨！'),
+            betrayal: tx('背叛！'),
+            romantic_confession: tx('浪漫告白！'),
+            gossip_wildfire: tx('流言蜚语如野火！'),
+            npc_runaway: tx('有人离家出走了！'),
+            mood_breakdown: tx('情绪崩溃！'),
+            secret_alliance: tx('暗中结盟……'),
+            power_shift: tx('权力更迭！'),
+            reconciliation: tx('冰释前嫌'),
         };
-        const label = typeLabels[eventType] ?? '发生了一些事...';
-        const names = involvedNames.length > 0 ? involvedNames.join('、') : '居民们';
+        const label = typeLabels[eventType] ?? tx('发生了一些事...');
+        const names = involvedNames.length > 0 ? involvedNames.join('、') : tx('居民们');
         return `${names}：${label}`;
     };
 
     getNarrativeQuote = (npcName: string, _npcEmoji: string, eventType: SimEventType | SimEffectCode) => {
         const quotes: Record<string, string> = {
-            fight: '哼，别以为这样就完了！',
-            party: '今天玩得真开心~',
-            gossip: '你听说了吗……',
-            romance: '心跳好快……',
-            rivalry: '我不会输给你的！',
-            alliance: '以后我们就是一伙的了。',
-            revenge_plot: '你等着……',
-            love_triangle: '为什么事情会变成这样……',
-            reconciliation: '算了，握手言和吧。',
-            npc_runaway: '我受够了，我要走！',
+            fight: tx('哼，别以为这样就完了！'),
+            party: tx('今天玩得真开心~'),
+            gossip: tx('你听说了吗……'),
+            romance: tx('心跳好快……'),
+            rivalry: tx('我不会输给你的！'),
+            alliance: tx('以后我们就是一伙的了。'),
+            revenge_plot: tx('你等着……'),
+            love_triangle: tx('为什么事情会变成这样……'),
+            reconciliation: tx('算了，握手言和吧。'),
+            npc_runaway: tx('我受够了，我要走！'),
         };
         return quotes[eventType] ?? '……';
     };
@@ -233,8 +234,8 @@ function seasonChangeToRecap(state: LifeSimState): OfflineRecapEvent {
         day: state.day ?? 1,
         season,
         timeOfDay: state.timeOfDay ?? 'morning',
-        headline: `${si.emoji} 季节交替——${si.zh}季到来`,
-        description: `世界迎来了${si.zh}季，万物焕然一新。`,
+        headline: tx('{emoji} 季节交替——{zh}季到来', { emoji: si.emoji, zh: si.zh }),
+        description: tx('世界迎来了{zh}季，万物焕然一新。', { zh: si.zh }),
         involvedNpcs: [],
         eventType: 'party',
     };
@@ -375,8 +376,8 @@ export function simulateOfflineTurns(
                     day: s.day ?? 1,
                     season: s.season ?? 'spring',
                     timeOfDay: s.timeOfDay ?? 'morning',
-                    headline: `混乱度升级：${chaosInfo.label}`,
-                    description: `城市的Drama指数已经达到${s.chaosLevel}——${chaosInfo.label}！`,
+                    headline: tx('混乱度升级：{label}', { label: chaosInfo.label }),
+                    description: tx('城市的Drama指数已经达到{chaosLevel}——{label}！', { chaosLevel: s.chaosLevel, label: chaosInfo.label }),
                     involvedNpcs: [],
                     eventType: 'fight', // chaos escalation is conflict-like
                     chaosChange: s.chaosLevel - prevChaos,
@@ -412,5 +413,5 @@ export function getElapsedDescription(elapsedMs: number): string {
     const hours = Math.floor(elapsedMs / (1000 * 60 * 60));
     const minutes = Math.floor((elapsedMs % (1000 * 60 * 60)) / (1000 * 60));
     if (hours > 0) return `${hours}小时${minutes > 0 ? minutes + '分钟' : ''}`;
-    return `${minutes}分钟`;
+    return tx('{minutes}分钟', { minutes });
 }

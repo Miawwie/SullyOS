@@ -2,8 +2,9 @@ import {KITCHEN_CAPABILITIES,KITCHEN_LABELS} from './kitchenActivities.js';
 import {BATH_ACTIONS} from './bathroom.js';
 // Browsing taxonomy is separate from placement surfaces and interaction contracts.
 import {isMirror} from './mirror.js';
-export const ROOM_CATEGORIES={living:'客厅',gaming:'电竞',kitchen:'厨房',bathroom:'浴室',bedroom:'卧室'};
-export const USE_CATEGORIES={seating:'桌椅沙发',bedding:'床铺寝具',storage:'柜子收纳',kitchen:'厨房用品',bathroom:'卫浴用品',appliances:'家用电器',gaming:'电脑娱乐',lighting:'灯具照明',decor:'装饰摆件',plants:'花草绿植',textiles:'地毯布艺',pets:'宠物用品',outdoor:'户外庭院',special:'特殊设施'};
+import { tx } from '../../context/LanguageContext';
+export const ROOM_CATEGORIES={living:'客厅',gaming:tx('电竞'),kitchen:'厨房',bathroom:tx('浴室'),bedroom:'卧室'};
+export const USE_CATEGORIES={seating:tx('桌椅沙发'),bedding:tx('床铺寝具'),storage:tx('柜子收纳'),kitchen:tx('厨房用品'),bathroom:tx('卫浴用品'),appliances:tx('家用电器'),gaming:tx('电脑娱乐'),lighting:tx('灯具照明'),decor:tx('装饰摆件'),plants:tx('花草绿植'),textiles:tx('地毯布艺'),pets:tx('宠物用品'),outdoor:tx('户外庭院'),special:tx('特殊设施')};
 const groups={
  seating:'show_spa_stool show_study_desk show_study_tea_table show_study_pouf show_kitchen_island show_kitchen_bench show_living_sofa show_living_table show_living_pouf show_bedroom_pouf desk worktable chair sofa table pouf petal_sofa petal_armchair daisy_table gaming_desk gaming_chair dining_table dining_chair bath_stool bedroom_vanity bedroom_stool bedroom_bench bedroom_desk_chair',
  bedding:'show_bed loft bedroom_bunk bedroom_loft bedroom_single_bed bedroom_double_bed',
@@ -36,7 +37,7 @@ export function furnitureActions(a){
  if(isMirror(a))actions.push('臭美','穿搭（同房间需衣柜）');
  if(a.seats?.length)actions.push('坐坐');if(a.beds?.length)actions.push('躺下休息');if(a.holdable)actions.push('抱抱');
  if(a.surface==='floor'&&a.waterable===true)actions.push('浇水');if(a.appliance==='fridge')actions.push('开关冰箱');
- const kind={race:'玩赛车（需配座椅）',rhythm:'玩圆环音游',computer:'玩电脑',stream:'直播'}[a.activity?.kind];if(kind)actions.push(kind);
+ const kind={race:tx('玩赛车（需配座椅）'),rhythm:tx('玩圆环音游'),computer:tx('玩电脑'),stream:tx('直播')}[a.activity?.kind];if(kind)actions.push(kind);
  if(a.id==='gaming_desk')actions.push('玩电脑 / 直播（需配设备和座椅）');
  if(a.dining)actions.push('吃饭（需配餐椅）');
  if(['show_kitchen_island','show_kitchen_bench','kitchen_ref_breakfast'].includes(a.id))actions.push('吃饭（中岛、长凳与早餐托盘组合）');

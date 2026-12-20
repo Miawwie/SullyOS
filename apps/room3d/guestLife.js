@@ -3,6 +3,7 @@ import {roomSeats,seatTransform} from './seating.js';
 import {seatEntry} from './seatChange.js';
 import {findWalkPath} from './navigation.js';
 import {ROOM_HALF} from './dimensions.js';
+import { tx } from '../../context/LanguageContext';
 
 /** Each guest owns a task and a seat reservation. No model, no owner/body swapping. */
 export function createGuestLife(get){
@@ -16,7 +17,7 @@ export function createGuestLife(get){
  function record(e,text,t){outcomes.set(e.id,'completed');get().record(e.id,e.label,text,t.source,t.replyTo);}
  function actions(id){const c=get(),e=entry(id);if(!e?.group.visible||c.blocked||tasks.get(id)?.phase==='walk'||tasks.get(id)?.phase==='transition')return [];
   if(e.parkedSeat)return [{id:'guest:stand',kind:'stand',label:'起身',roomId:c.room.id}];
-  return [{id:'guest:wander',kind:'wander',label:'在屋里走走',roomId:c.room.id},{id:'guest:look',kind:'look',label:'看看周围',roomId:c.room.id},
+  return [{id:'guest:wander',kind:'wander',label:tx('在屋里走走'),roomId:c.room.id},{id:'guest:look',kind:'look',label:tx('看看周围'),roomId:c.room.id},
    ...roomSeats(c.room,c.catalog).filter(s=>!reserved(s,id)).map(s=>({id:'guest:sit:'+s.itemId+':'+s.seatId,kind:'sit',label:'坐下休息 · '+s.label,roomId:c.room.id}))];
  }
  function start(id,action,source='local',replyTo){const c=get(),e=entry(id);if(!e||!actions(id).some(a=>a.id===action)||source==='local'&&!c.autonomy)return false;

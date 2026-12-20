@@ -10,6 +10,7 @@ import { friendUserInbox } from '../friendFeedInbox';
 import { syncedPostEnabled } from '../friendFeedActivity';
 import { resolveFriendFeedSettings } from '../friendFeedSettings';
 import { friendPostImages, friendPostText, isLocalFriendImage } from '../friendFeedImages';
+import { tx } from '../../context/LanguageContext';
 
 // ─── 记忆便利贴 ──────────────────────────────────────────
 
@@ -115,7 +116,7 @@ export function studyProgressView(digest: CourseWidgetDigest): StudyProgressView
 
 // ─── 冒险进度 ────────────────────────────────────────────
 
-const GAME_THEME_LABELS: Record<string, string> = { fantasy: '奇幻', cyber: '赛博', horror: '恐怖', modern: '现代' };
+const GAME_THEME_LABELS: Record<string, string> = { fantasy: tx('奇幻'), cyber: '赛博', horror: tx('恐怖'), modern: tx('现代') };
 
 export interface TrpgProgressView {
     title: string;
@@ -162,8 +163,8 @@ export const EMPTY_API_USAGE: ApiUsageDay = { calls: 0, failures: 0, tokens: 0 }
 
 /** Token 太长时缩成「12.3万」这种写法。 */
 export function formatWidgetTokens(tokens: number): string {
-    if (tokens >= 100_000_000) return `${(tokens / 100_000_000).toFixed(1)}亿`;
-    if (tokens >= 10_000) return `${(tokens / 10_000).toFixed(1)}万`;
+    if (tokens >= 100_000_000) return tx('{p}亿', { p: (tokens / 100_000_000).toFixed(1) });
+    if (tokens >= 10_000) return tx('{p}万', { p: (tokens / 10_000).toFixed(1) });
     return String(tokens);
 }
 
@@ -180,18 +181,18 @@ export const PREVIEW_FRIEND_FEED: FriendFeedWidgetDigest = {
     v: 1,
     unread: 2,
     posts: [
-        { author: '小明', text: '今天的晚霞像橘子汽水，拍了好多张还是没拍出来。', image: '', createdAt: Date.now() - 12 * 60_000 },
-        { author: '阿树', text: '新买的咖啡豆有一点莓果味，明早试试冷萃。', image: '', createdAt: Date.now() - 2 * 3_600_000 },
-        { author: '小明', text: '图书馆三楼靠窗的位置今天居然空着。', image: '', createdAt: Date.now() - 5 * 3_600_000 },
-        { author: '橙子', text: '周末去海边吗？带上相机和野餐垫。', image: '', createdAt: Date.now() - 26 * 3_600_000 },
+        { author: '小明', text: tx('今天的晚霞像橘子汽水，拍了好多张还是没拍出来。'), image: '', createdAt: Date.now() - 12 * 60_000 },
+        { author: tx('阿树'), text: tx('新买的咖啡豆有一点莓果味，明早试试冷萃。'), image: '', createdAt: Date.now() - 2 * 3_600_000 },
+        { author: '小明', text: tx('图书馆三楼靠窗的位置今天居然空着。'), image: '', createdAt: Date.now() - 5 * 3_600_000 },
+        { author: tx('橙子'), text: tx('周末去海边吗？带上相机和野餐垫。'), image: '', createdAt: Date.now() - 26 * 3_600_000 },
     ],
 };
 
-export const PREVIEW_STUDY: StudyProgressView = { title: '认知心理学导论', chapterTitle: '注意与知觉', progress: 45, chapterNumber: 4, chapterCount: 9 };
+export const PREVIEW_STUDY: StudyProgressView = { title: tx('认知心理学导论'), chapterTitle: tx('注意与知觉'), progress: 45, chapterNumber: 4, chapterCount: 9 };
 
 export const PREVIEW_TRPG: TrpgProgressView = {
-    title: '雾港的失踪案', themeLabel: '恐怖', health: 72, sanity: 58, gold: 120,
-    location: '旧码头仓库', gmLine: '潮湿的木门在你身后吱呀一声合上了。',
+    title: tx('雾港的失踪案'), themeLabel: tx('恐怖'), health: 72, sanity: 58, gold: 120,
+    location: tx('旧码头仓库'), gmLine: tx('潮湿的木门在你身后吱呀一声合上了。'),
 };
 
 export const PREVIEW_GUIDEBOOK: GuidebookProgressView = { initialAffinity: 30, currentAffinity: 64, round: 6, maxRounds: 10, endTitle: '', ended: false };

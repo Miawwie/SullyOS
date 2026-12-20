@@ -9,6 +9,7 @@
 
 import { Tracker, TrackerField } from '../types';
 import { DB } from './db';
+import { tx } from '../context/LanguageContext';
 
 // ─── 字段模板辅助 ────────────────────────────────
 const f = (
@@ -37,19 +38,19 @@ export const TRACKER_TEMPLATES: TrackerTemplate[] = [
         icon: '🌸',
         color: '#fbb8c8',
         cellRenderField: 'rating',
-        blurb: '今天的心情打几分,顺手记一句',
+        blurb: tx('今天的心情打几分,顺手记一句'),
         schema: [
             f('rating', '心情', 'rating', {
                 required: true, min: 1, max: 5,
                 choices: [
-                    { value: '1', label: '很糟', emoji: '😣' },
-                    { value: '2', label: '低落', emoji: '😔' },
-                    { value: '3', label: '一般', emoji: '😐' },
-                    { value: '4', label: '不错', emoji: '🙂' },
-                    { value: '5', label: '很好', emoji: '😊' },
+                    { value: '1', label: tx('很糟'), emoji: '😣' },
+                    { value: '2', label: tx('低落'), emoji: '😔' },
+                    { value: '3', label: tx('一般'), emoji: '😐' },
+                    { value: '4', label: tx('不错'), emoji: '🙂' },
+                    { value: '5', label: tx('很好'), emoji: '😊' },
                 ],
             }),
-            f('note', '一句话', 'text', { placeholder: '今天的关键词……' }),
+            f('note', '一句话', 'text', { placeholder: tx('今天的关键词……') }),
         ],
     },
     {
@@ -58,15 +59,15 @@ export const TRACKER_TEMPLATES: TrackerTemplate[] = [
         icon: '🌷',
         color: '#f29db0',
         cellRenderField: 'flow',
-        blurb: '记录开始/结束 + 流量,自动算周期',
+        blurb: tx('记录开始/结束 + 流量,自动算周期'),
         schema: [
             f('flow', '流量', 'options', {
                 required: true,
                 choices: [
                     { value: 'start',  label: '开始',  emoji: '🌷' },
-                    { value: 'heavy',  label: '量多',  emoji: '🌹' },
-                    { value: 'medium', label: '中等',  emoji: '🌸' },
-                    { value: 'light',  label: '量少',  emoji: '🌼' },
+                    { value: 'heavy',  label: tx('量多'),  emoji: '🌹' },
+                    { value: 'medium', label: tx('中等'),  emoji: '🌸' },
+                    { value: 'light',  label: tx('量少'),  emoji: '🌼' },
                     { value: 'end',    label: '结束',  emoji: '🍃' },
                 ],
             }),
@@ -80,10 +81,10 @@ export const TRACKER_TEMPLATES: TrackerTemplate[] = [
         icon: '🍰',
         color: '#f5e295',
         cellRenderField: 'meal',
-        blurb: '随手拍 + 一句话,不计算热量',
+        blurb: tx('随手拍 + 一句话,不计算热量'),
         schema: [
             f('photo', '照片', 'photo'),
-            f('meal', '吃了啥', 'text', { required: true, placeholder: '一句话就好' }),
+            f('meal', '吃了啥', 'text', { required: true, placeholder: tx('一句话就好') }),
         ],
     },
     {
@@ -92,9 +93,9 @@ export const TRACKER_TEMPLATES: TrackerTemplate[] = [
         icon: '💧',
         color: '#b9d3e0',
         cellRenderField: 'cups',
-        blurb: '今天喝了几杯水',
+        blurb: tx('今天喝了几杯水'),
         schema: [
-            f('cups', '杯数', 'number', { required: true, unit: '杯', min: 0, max: 20 }),
+            f('cups', '杯数', 'number', { required: true, unit: tx('杯'), min: 0, max: 20 }),
         ],
     },
     {
@@ -103,10 +104,10 @@ export const TRACKER_TEMPLATES: TrackerTemplate[] = [
         icon: '🪶',
         color: '#bfe1cf',
         cellRenderField: 'kg',
-        blurb: '记一下今天的数字,后续画折线',
+        blurb: tx('记一下今天的数字,后续画折线'),
         schema: [
             f('kg', '体重', 'number', { required: true, unit: 'kg', min: 0, max: 999 }),
-            f('note', '备注', 'text', { placeholder: '一句话说说?' }),
+            f('note', '备注', 'text', { placeholder: tx('一句话说说?') }),
         ],
     },
     {
@@ -115,18 +116,18 @@ export const TRACKER_TEMPLATES: TrackerTemplate[] = [
         icon: '🤒',
         color: '#d6c8e8',
         cellRenderField: 'has',
-        blurb: '通用症状打卡,可改名换字段',
+        blurb: tx('通用症状打卡,可改名换字段'),
         schema: [
             f('has', '有不舒服?', 'boolean', { required: true }),
-            f('what', '哪里', 'text', { placeholder: '头痛 / 肚子痛 / ……' }),
+            f('what', '哪里', 'text', { placeholder: tx('头痛 / 肚子痛 / ……') }),
             f('severity', '严重程度', 'rating', {
                 min: 1, max: 5,
                 choices: [
-                    { value: '1', label: '轻', emoji: '·' },
-                    { value: '2', label: '小', emoji: '◦' },
-                    { value: '3', label: '中', emoji: '◐' },
-                    { value: '4', label: '重', emoji: '●' },
-                    { value: '5', label: '剧烈', emoji: '⚡' },
+                    { value: '1', label: tx('轻'), emoji: '·' },
+                    { value: '2', label: tx('小'), emoji: '◦' },
+                    { value: '3', label: tx('中'), emoji: '◐' },
+                    { value: '4', label: tx('重'), emoji: '●' },
+                    { value: '5', label: tx('剧烈'), emoji: '⚡' },
                 ],
             }),
         ],

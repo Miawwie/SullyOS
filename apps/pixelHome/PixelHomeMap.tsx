@@ -14,6 +14,7 @@ import { ROOM_META, ROOM_SIZES } from './roomTemplates';
 import TokenImg from '../../components/os/TokenImg';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   homeState: PixelHomeState;
@@ -265,9 +266,9 @@ const PixelHomeMap: React.FC<Props> = ({ homeState, assets, charSprite, userName
               <ThemeRow label={t('auto_b6330e7d')} value={CORRIDOR_STEP} onChange={v => updateTheme({ corridorStep: v })} />
               <button onClick={async () => {
                 const ok = await requestConfirm({
-                  title: '还原默认家园主题配色？',
-                  message: '外围墙体、墙体高光、画布背景与楼梯亮条将恢复默认颜色。',
-                  confirmText: '确认还原',
+                  title: tx('还原默认家园主题配色？'),
+                  message: tx('外围墙体、墙体高光、画布背景与楼梯亮条将恢复默认颜色。'),
+                  confirmText: tx('确认还原'),
                   variant: 'warning',
                 });
                 if (ok) updateTheme(DEFAULT_HOME_THEME);

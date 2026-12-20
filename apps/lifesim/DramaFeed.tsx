@@ -13,6 +13,7 @@ import { trackEvent } from '../../utils/analytics';
 import { isImageValue } from '../../utils/blobRef';
 import TokenImg from '../../components/os/TokenImg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const EVENT_ACCENTS: Record<string, string> = {
     fight: '#b85050',
@@ -40,7 +41,7 @@ type DramaFilter = 'all' | 'character' | 'main_plot' | 'system';
 const FILTERS: { value: DramaFilter; label: string }[] = [
     { value: 'all', label: '全部' },
     { value: 'character', label: '角色' },
-    { value: 'main_plot', label: '主线' },
+    { value: 'main_plot', label: tx('主线') },
     { value: 'system', label: '系统' },
 ];
 
@@ -261,9 +262,7 @@ const MainPlotArchive: React.FC<{ gameState: LifeSimState }> = ({ gameState }) =
                                             <span style={{ fontSize: 8, color: '#aaa', fontFamily: 'monospace', flexShrink: 0 }}>R{action.turnNumber}</span>
                                         </div>
                                         {action.attachments && action.attachments.length > 0 && (
-                                            <div style={{ fontSize: 8, color: '#9f8b7d', marginTop: 3 }}>
-                                                附件 {action.attachments.length}
-                                            </div>
+                                            <div style={{ fontSize: 8, color: '#9f8b7d', marginTop: 3 }}>{tx('附件 {length}', { length: action.attachments.length })}</div>
                                         )}
                                     </button>
                                 );

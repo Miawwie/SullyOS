@@ -2,6 +2,7 @@ import type {Message} from '../types';
 import type {HomeRecord} from '../apps/room3d/types';
 import {assignHomeTurns,isRoutineHomeWalk} from './homeTurns';
 import {isSharedHomeRecord,sharedHomeEventKey,homeSharedEventText} from './homeSharedEvents';
+import { tx } from '../context/LanguageContext';
 
 /** Pure persistence plan. Existing records keep their segment even if the editor
  * snapshot predates the last save. New records never join old legacy/archived rows.
@@ -70,7 +71,7 @@ export function homeSegmentMessage(charId:string,key:string,events:HomeRecord[])
   charId,role:speech&&events[0].actor==='character'?'assistant':'user',type:'text',timestamp:events[0].at,
   content:speech?'['+events[0].roomName+'] '+events[0].text:
    (actions?'家园实际行为（场景记录，不是发言；开始不代表完成）：\n':'家园经历（场景记录）：\n')+events.map(e=>
-    '['+e.roomName+'] '+(e.kind==='message'?(e.actor==='user'?'用户说：':'角色说：'):('实际行为（'+({user:'用户操作',local:'本地自主',model:'模型执行'}[e.source])+'）：'))+e.text).join('\n'),
+    '['+e.roomName+'] '+(e.kind==='message'?(e.actor==='user'?'用户说：':'角色说：'):('实际行为（'+({user:tx('用户操作'),local:tx('本地自主'),model:'模型执行'}[e.source])+'）：'))+e.text).join('\n'),
   metadata:{source:'home',homeTurnId:key,homeRecordIds:events.map(e=>e.id),homeTurnEndAt:events.at(-1)!.at,
    homeContextVersion:3,homeContextKind:actions?'actions':speech?'speech':'scene',homeEvents:events},
  };

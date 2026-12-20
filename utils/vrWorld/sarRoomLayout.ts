@@ -1,16 +1,17 @@
 import mask from './sarRoomMask.json';
+import { tx } from '../../context/LanguageContext';
 
 export const SAR_ROOM_SIZE = {width:mask.width,height:mask.height};
 export type SARStandingZone = 'common' | 'fishing';
 export type SARFacility = 'board' | 'modules' | 'cabinet' | 'gacha' | 'water' | 'garden';
 export const SAR_ROOM_HOTSPOTS: {id:SARFacility;label:string;ariaLabel:string;x:number;y:number;align:'left'|'right'|'center'}[] = [
-    {id:'board',label:'布告板',ariaLabel:'进入布告板',x:mask.hotspots.board[0],y:mask.hotspots.board[1],align:'left'},
-    {id:'modules',label:'模块',ariaLabel:'进入模块购买',x:mask.hotspots.modules[0],y:mask.hotspots.modules[1],align:'center'},
-    {id:'cabinet',label:'芯片',ariaLabel:'进入异界陈列柜',x:mask.hotspots.cabinet[0],y:mask.hotspots.cabinet[1],align:'left'},
-    {id:'gacha',label:'扭蛋',ariaLabel:'进入异世界扭蛋',x:mask.hotspots.gacha[0],y:mask.hotspots.gacha[1],align:'right'},
-    {id:'water',label:'钓鱼',ariaLabel:'进入水域',x:mask.hotspots.water[0],y:mask.hotspots.water[1],align:'left'},
+    {id:'board',label:'布告板',ariaLabel:tx('进入布告板'),x:mask.hotspots.board[0],y:mask.hotspots.board[1],align:'left'},
+    {id:'modules',label:tx('模块'),ariaLabel:tx('进入模块购买'),x:mask.hotspots.modules[0],y:mask.hotspots.modules[1],align:'center'},
+    {id:'cabinet',label:tx('芯片'),ariaLabel:tx('进入异界陈列柜'),x:mask.hotspots.cabinet[0],y:mask.hotspots.cabinet[1],align:'left'},
+    {id:'gacha',label:tx('扭蛋'),ariaLabel:tx('进入异世界扭蛋'),x:mask.hotspots.gacha[0],y:mask.hotspots.gacha[1],align:'right'},
+    {id:'water',label:tx('钓鱼'),ariaLabel:tx('进入水域'),x:mask.hotspots.water[0],y:mask.hotspots.water[1],align:'left'},
     // User requested the dinosaur entrance on the coffee table.
-    {id:'garden',label:'恐龙箱庭',ariaLabel:'进入恐龙箱庭',x:790,y:1300,align:'center'},
+    {id:'garden',label:'恐龙箱庭',ariaLabel:tx('进入恐龙箱庭'),x:790,y:1300,align:'center'},
 ];
 
 /** Sample the original artist's mask at the actor's feet, in source-image pixels. */

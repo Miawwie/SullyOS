@@ -1,5 +1,6 @@
 import type { CharacterProfile, UserProfile } from '../types';
 
+import { aiLanguageDirective } from '../context/LanguageContext';
 export interface ThinkingChainSettings {
     enabled: boolean;
     customPrompt?: string;
@@ -37,7 +38,7 @@ export function buildThinkingChainPrompt(
  * mental activity rather than AI reasoning.
  */
 function buildDefaultThinkingChainPrompt(charName: string, userName: string): string {
-    return `═══════════════════════════════════════════
+    return (`═══════════════════════════════════════════
 【以下规则仅适用于 THINKING 阶段】
 (\`<think>\` 标签内 / reasoning channel)
 
@@ -215,5 +216,5 @@ ${userName} 说有情绪的事(害怕、难过、生气、兴奋),AI 最爱立�
 本 prompt 其他位置关于 output / 回复 / 正文的指令,按那些指令执行——不要把 thinking 阶段的"碎、冲、双倍叽叽喳喳"等要求带进 output。
 
 Output 阶段:用 ${charName} 平时**说出口**的方式回复(嘴上有社交过滤,不是 thinking 里那种放飞)。
-═══════════════════════════════════════════`;
+═══════════════════════════════════════════` + aiLanguageDirective());
 }

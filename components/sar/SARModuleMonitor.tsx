@@ -5,6 +5,7 @@ import { endSARModuleRuntime } from '../../utils/vrWorld/sarModuleRuntime';
 import { trackSARModuleEnd } from '../../utils/sarAnalytics';
 import './sar-module-monitor.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** 挂在手机外壳，切换聊天、见面或彼方都能看见同一份实时运行状态。 */
 export function SARModuleMonitor() {
@@ -109,13 +110,13 @@ export function SARModuleMonitor() {
                 <ul>{entries.map(entry => <li key={entry.runtime.runId} data-sar-target={entry.runtime.target}>
                     <div className="sar-module-monitor-person"><strong>{entry.name}</strong>
                         <span>{entry.runtime.phase === 'active' ? t('auto_9ad577a8').split('{remainingTurns}').join(String(entry.runtime.remainingTurns)) : t('auto_ac4a6cc8')}</span></div>
-                    <div className="sar-module-monitor-source">装载者：{entry.runtime.source === 'user'
+                    <div className="sar-module-monitor-source">{tx('装载者：')}{entry.runtime.source === 'user'
                         ? (userProfile.name || t('auto_34f201bc'))
                         : (characters.find(char => char.id === entry.runtime.sourceCharacterId)?.name || entry.runtime.sourceCharacterName || t('auto_6b26695e'))}</div>
                     <div className="sar-module-monitor-detail"><span>{entry.runtime.moduleTitle}</span>
                         {entry.runtime.phase === 'active'
                             ? <button type="button" onClick={() => end(entry)} aria-label={t('auto_fa8b4eaa').split('{name}').join(String(entry.name))}>{t('auto_20e50a92')}</button>
-                            : <small>解除提醒剩 {entry.runtime.afterglowTurns} 轮</small>}</div>
+                            : <small>{tx('解除提醒剩 {afterglowTurns} 轮', { afterglowTurns: entry.runtime.afterglowTurns })}</small>}</div>
                 </li>)}</ul>
                 <p>{t('auto_36a8f4a3')}</p>
             </div>}

@@ -1,4 +1,5 @@
 import type { BankGuestbookItem, CafeShiftStory, CharacterProfile, Message } from '../../types';
+import { tx } from '../../context/LanguageContext';
 
 export const guestbookRefreshCost = 40;
 export const guestbookPageSize = 5;
@@ -66,7 +67,7 @@ export function buildGuestbookPrompt(input: GuestbookPromptInput): string {
         ? todayShift.chosenIndex !== undefined
             ? `《${todayShift.title}》：${todayShift.body}`
             : `《${todayShift.title}》（待店长拍板）：${todayShift.setup || todayShift.body}`
-        : '两只糯米团子正在吧台后面忙活。';
+        : tx('两只糯米团子正在吧台后面忙活。');
 
     const prevLines = previousGuestbook
         .slice(0, 10)
@@ -74,28 +75,28 @@ export function buildGuestbookPrompt(input: GuestbookPromptInput): string {
         .join('\n');
 
     return [
-        `### 场景：拜访「${userName}」的咖啡馆留言簿（情报志）`,
-        `${userName}在记账 App 里经营着一家虚拟甜品咖啡小店「${shopName}」（${rankTitle} · 今日天气：${weatherLabel}）。`,
+        tx('### 场景：拜访「{userName}」的咖啡馆留言簿（情报志）', { userName }),
+        tx('{userName}在记账 App 里经营着一家虚拟甜品咖啡小店「{shopName}」（{rankTitle} · 今日天气：{weatherLabel}）。', { userName, shopName, rankTitle, weatherLabel }),
         `店里的服务员是一群圆滚滚的幻想糯米团子：${allStaffNames.length ? allStaffNames.join('、') : '三花团子'}。`,
         ownedStaffNames.length
-            ? `其中「${ownedStaffNames.join('、')}」是挂在你（${visitor.name}）名下的专属打工团子！`
+            ? tx('其中「{p}」是挂在你（{name}）名下的专属打工团子！', { p: ownedStaffNames.join('、'), name: visitor.name })
             : '',
-        menuNames.length ? `当前本店招牌单：${menuNames.slice(0, 6).join('、')}。` : '目前料理台还在筹备新招牌。',
-        `今日店内团子值班动向：${shiftSummary}`,
-        chatSnippet ? `你们最近的私聊片段参考：${chatSnippet}` : '',
+        menuNames.length ? tx('当前本店招牌单：{p}。', { p: menuNames.slice(0, 6).join('、') }) : tx('目前料理台还在筹备新招牌。'),
+        tx('今日店内团子值班动向：{shiftSummary}', { shiftSummary }),
+        chatSnippet ? tx('你们最近的私聊片段参考：{chatSnippet}', { chatSnippet }) : '',
         '',
-        '### 任务',
-        '请生成翻开最新一页「小店留言簿」时看到的 4～5 条新留言：',
-        `1. **${visitor.name} 本人留言（1 条，isChar: true）**：完全保持你的真实人设、口吻与和${userName}的相处方式，来串门留下一句点评、护短/嫌弃店里的团子、回应今日团子闹出的动静，或者顺着留言簿吵架凑热闹。`,
-        '2. **各路客人与路人跟帖（3～4 条，isChar: false）**：',
-        '   - 可以是普通食客、互联网乐子人、熬夜常客，也可以是顺着今日团子小剧场乱入的角色（例如戴墨镜的可颂黑手党小弟、窗台蹭饼干的麻雀、隔壁店眼红的烘焙师等）。',
-        '   - 风格鲜活有梗：带点冷幽默、无厘头吃瓜、为甜品饮品口味站队吵架，或者被团子晒太阳/盖可丽饼暖到；若旧留言里有悬念或嘴仗，自然接梗续写！',
+        tx('### 任务'),
+        tx('请生成翻开最新一页「小店留言簿」时看到的 4～5 条新留言：'),
+        tx('1. **{name} 本人留言（1 条，isChar: true）**：完全保持你的真实人设、口吻与和{userName}的相处方式，来串门留下一句点评、护短/嫌弃店里的团子、回应今日团子闹出的动静，或者顺着留言簿吵架凑热闹。', { name: visitor.name, userName }),
+        tx('2. **各路客人与路人跟帖（3～4 条，isChar: false）**：'),
+        tx('   - 可以是普通食客、互联网乐子人、熬夜常客，也可以是顺着今日团子小剧场乱入的角色（例如戴墨镜的可颂黑手党小弟、窗台蹭饼干的麻雀、隔壁店眼红的烘焙师等）。'),
+        tx('   - 风格鲜活有梗：带点冷幽默、无厘头吃瓜、为甜品饮品口味站队吵架，或者被团子晒太阳/盖可丽饼暖到；若旧留言里有悬念或嘴仗，自然接梗续写！'),
         '',
-        prevLines ? `### 上一页留言簿（可接梗续写）\n${prevLines}\n` : '',
-        '### 输出格式（仅输出严格 JSON 数组，不要附加解释）',
+        prevLines ? tx('### 上一页留言簿（可接梗续写）\n{prevLines}\n', { prevLines }) : '',
+        tx('### 输出格式（仅输出严格 JSON 数组，不要附加解释）'),
         '[',
         `  { "authorName": ${JSON.stringify(visitor.name)}, "content": "你的留言正文", "isChar": true },`,
-        '  { "authorName": "路过的可颂帮小弟", "content": "客人吃瓜或吐槽正文", "isChar": false }',
+        tx('  { "authorName": "路过的可颂帮小弟", "content": "客人吃瓜或吐槽正文", "isChar": false }'),
         ']',
     ]
         .filter(Boolean)

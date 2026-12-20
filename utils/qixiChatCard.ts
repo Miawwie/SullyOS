@@ -1,4 +1,5 @@
 import type { QixiSceneId } from './qixiMemoryBundle';
+import { tx } from '../context/LanguageContext';
 
 export interface QixiChatCardScene {
     id: QixiSceneId;
@@ -66,8 +67,8 @@ export const createQixiEventChatCard = (input: CreateQixiEventChatCardInput): Qi
         type: 'qixi_event_card',
         version: 8,
         runId: compact(input.runId, 100),
-        title: '星月梦境童话',
-        subtitle: '七夕 · 上下文夹层共同记录',
+        title: tx('星月梦境童话'),
+        subtitle: tx('七夕 · 上下文夹层共同记录'),
         charName: compact(input.charName, 80) || 'Char',
         charAvatar: compact(input.charAvatar, 2_000_000) || undefined,
         userName: compact(input.userName, 80) || 'User',
@@ -142,17 +143,17 @@ export const formatQixiEventCardForContext = (
         ? `坍缩前，${charLabel}在正常聊天中说过：${card.openingChat.map(line => `「${line}」`).join('、')}。`
         : '';
     const scenes = card.scenes.map(scene => {
-        const userMove = [...scene.userActions, ...scene.userResults].filter(Boolean).join('；') || `碰了“${scene.sharedObject}”`;
+        const userMove = [...scene.userActions, ...scene.userResults].filter(Boolean).join('；') || tx('碰了“{sharedObject}”', { sharedObject: scene.sharedObject });
         return `在${scene.title}，${card.userName}${userMove}；${charLabel}在另一个上下文层${scene.charAction || `改变了同一个“${scene.sharedObject}”`}。`;
     }).join('');
     const bridge = card.bridgeNodes.length
         ? `后来，两个人分别想起已经出现过的真实记忆：${card.bridgeNodes.map(node => `${node.name || node.artifactLabel}（${node.memoryLine}）`).join('；')}。每次想起都会从所在的一岸唤来一只鹊，两种颜色的飞行细线最终共同织成了星河上的路。`
-        : '后来，两个人分别从两岸想起真实共同记忆，唤来鹊，并用两种颜色的飞行细线共同织成了星河上的路。';
+        : tx('后来，两个人分别从两岸想起真实共同记忆，唤来鹊，并用两种颜色的飞行细线共同织成了星河上的路。');
     const reunion = card.reunionLines.length ? `找到彼此后，${charLabel}说：${card.reunionLines.map(line => `「${line}」`).join('、')}。` : '';
     const reflectionLines = [...(card.metaReflection || []), ...(card.companionshipReflection || [])];
     const reflection = reflectionLines.length ? `两个人终于能够停下来以后，${charLabel}想到：${reflectionLines.map(line => `「${line}」`).join('、')}。` : '';
     const blessing = card.blessing.length ? `七夕祝愿是：${card.blessing.map(line => `「${line}」`).join('、')}。` : '';
     const promise = [...card.promiseInvitation, card.promiseComplete].filter(Boolean);
     const promiseText = promise.length ? `最后，两个人隔着两个世界在同一个发光位置完成了共同触碰的约定：${promise.map(line => `「${line}」`).join('、')}。` : '';
-    return `[七夕特别活动完整经历] ${charLabel}经历了一次奇怪的空间坍缩。${charLabel}和${card.userName}因为同一条异常消息同时掉进上下文夹层，并在不同层寻找彼此。${opening}${scenes}${bridge}${reunion}${reflection}${blessing}${promiseText}这是${charLabel}亲自参与、能够记得并在后续聊天中自然提及的共同经历。`;
+    return tx('[七夕特别活动完整经历] {charLabel}经历了一次奇怪的空间坍缩。{charLabel}和{userName}因为同一条异常消息同时掉进上下文夹层，并在不同层寻找彼此。{opening}{scenes}{bridge}{reunion}{reflection}{blessing}{promiseText}这是{charLabel}亲自参与、能够记得并在后续聊天中自然提及的共同经历。', { charLabel, userName: card.userName, opening, scenes, bridge, reunion, reflection, blessing, promiseText });
 };

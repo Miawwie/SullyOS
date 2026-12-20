@@ -1,22 +1,23 @@
 import type { CharacterProfile, VRRoomId, VRSARActivity } from '../../types';
 import { vrRoomInPackage } from './constants';
+import { tx } from '../../context/LanguageContext';
 
 /** Only executable activities belong here; user-only collections/NPC stories are not destinations.
  * 不在这份构建里的房间（iOS 包的邮局）不列入手动菜单和高级选项。 */
 export const ORDINARY_ACTIVITIES: { id: VRRoomId; name: string; description: string }[] = ([
-    { id:'library', name:'图书馆', description:'读书、留下批注' },
-    { id:'theater', name:'剧院', description:'即兴写剧本投稿' },
-    { id:'music', name:'听歌房', description:'点歌、听歌与锐评' },
-    { id:'guestbook', name:'留言簿', description:'发帖、回复和版聊' },
-    { id:'gym', name:'娱乐室', description:'游戏、学习或随意玩耍' },
-    { id:'postoffice', name:'邮局', description:'写信、读信与回信' },
+    { id:'library', name:'图书馆', description:tx('读书、留下批注') },
+    { id:'theater', name:'剧院', description:tx('即兴写剧本投稿') },
+    { id:'music', name:'听歌房', description:tx('点歌、听歌与锐评') },
+    { id:'guestbook', name:'留言簿', description:tx('发帖、回复和版聊') },
+    { id:'gym', name:'娱乐室', description:tx('游戏、学习或随意玩耍') },
+    { id:'postoffice', name:'邮局', description:tx('写信、读信与回信') },
 ] as const).filter(a => vrRoomInPackage(a.id));
 export const SAR_ACTIVITIES: { id: VRSARActivity; name: string; description: string }[] = [
-    { id:'cabinet', name:'抽芯片演绎', description:'抽临时芯片，推演故事并写随笔' },
-    { id:'module-shop', name:'模块商店', description:'研究、购买或装载模块' },
-    { id:'fishing', name:'水域钓鱼', description:'钓一竿，决定鱼获去留' },
-    { id:'market', name:'布告板', description:'看行情、交易、发需求或留言' },
-    { id:'garden', name:'恐龙箱庭', description:'摆弄庭院、续写小剧场与留便签' },
+    { id:'cabinet', name:'抽芯片演绎', description:tx('抽临时芯片，推演故事并写随笔') },
+    { id:'module-shop', name:'模块商店', description:tx('研究、购买或装载模块') },
+    { id:'fishing', name:'水域钓鱼', description:tx('钓一竿，决定鱼获去留') },
+    { id:'market', name:'布告板', description:tx('看行情、交易、发需求或留言') },
+    { id:'garden', name:'恐龙箱庭', description:tx('摆弄庭院、续写小剧场与留便签') },
 ];
 
 export function sarActivityPool(char: Pick<CharacterProfile,'vrState'>, gardenAvailable: boolean, manual = false): { id: VRSARActivity; weight: number }[] {

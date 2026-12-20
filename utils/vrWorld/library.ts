@@ -1,4 +1,5 @@
 import type { CharacterProfile, VRLibraryCategory, VRWorldNovel } from '../../types';
+import { tx } from '../../context/LanguageContext';
 
 export const VR_LIBRARY_RECORD = 'library-categories-v1';
 export type LibraryEdit =
@@ -49,5 +50,5 @@ export function readableNovels<T extends { categoryId?: string; segments?: unkno
 export function readingPreferenceLabel(char: Pick<CharacterProfile, 'vrState'>): string {
     const mode = novelReadingMode(char);
     return mode === 'categories' ? `按 ${char.vrState?.preferredNovelCategoryIds?.length || 0} 个分类轮换`
-        : mode === 'books' ? `优先 ${char.vrState?.preferredNovelIds?.length || 0} 本` : '自动轮换全部';
+        : mode === 'books' ? `优先 ${char.vrState?.preferredNovelIds?.length || 0} 本` : tx('自动轮换全部');
 }

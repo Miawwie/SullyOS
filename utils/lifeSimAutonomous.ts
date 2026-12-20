@@ -5,6 +5,7 @@
 
 import { LifeSimState, SimNPC, SimAction, SimEventType, NPCDesire } from '../types';
 import { getNPC, getFamily, getFamilyMembers, getIndependentNPCs, getRelationship, clamp, applyTriggerEvent, deepClone } from './lifeSimEngine';
+import { tx } from '../context/LanguageContext';
 // evaluateEventChains will be imported when that module is created
 // import { evaluateEventChains } from './lifeSimEventChains';
 
@@ -120,7 +121,7 @@ function buildActionCandidates(
                         execute: () => ({
                             eventType: 'fight' as SimEventType,
                             involvedIds: [npc.id, desire.targetNpcId],
-                            description: `${npc.emoji}${npc.name}忍无可忍，在公寓群里@了${target.emoji}${target.name}公开撕逼！`,
+                            description: tx('{emoji}{name}忍无可忍，在公寓群里@了{emoji2}{name2}公开撕逼！', { emoji: npc.emoji, name: npc.name, emoji2: target.emoji, name2: target.name }),
                         }),
                     });
                 }
@@ -134,7 +135,7 @@ function buildActionCandidates(
                         execute: () => ({
                             eventType: 'romance' as SimEventType,
                             involvedIds: [npc.id, desire.targetNpcId],
-                            description: `${npc.emoji}${npc.name}在电梯里"偶遇"了${target.emoji}${target.name}，暧昧值直线飙升……`,
+                            description: tx('{emoji}{name}在电梯里"偶遇"了{emoji2}{name2}，暧昧值直线飙升……', { emoji: npc.emoji, name: npc.name, emoji2: target.emoji, name2: target.name }),
                         }),
                     });
                 }
@@ -154,7 +155,7 @@ function buildActionCandidates(
                         execute: () => ({
                             eventType: 'gossip' as SimEventType,
                             involvedIds: [desire.targetNpcId],
-                            description: `${npc.emoji}${npc.name}在小群里疯狂输出关于${target.emoji}${target.name}的八卦……`,
+                            description: tx('{emoji}{name}在小群里疯狂输出关于{emoji2}{name2}的八卦……', { emoji: npc.emoji, name: npc.name, emoji2: target.emoji, name2: target.name }),
                         }),
                     });
                 }
@@ -168,7 +169,7 @@ function buildActionCandidates(
                         execute: () => ({
                             eventType: 'party' as SimEventType,
                             involvedIds: [npc.id, desire.targetNpcId],
-                            description: `${npc.emoji}${npc.name}约${target.emoji}${target.name}去楼下酒吧小酌一杯！`,
+                            description: tx('{emoji}{name}约{emoji2}{name2}去楼下酒吧小酌一杯！', { emoji: npc.emoji, name: npc.name, emoji2: target.emoji, name2: target.name }),
                         }),
                     });
                 }
@@ -182,7 +183,7 @@ function buildActionCandidates(
                         execute: () => ({
                             eventType: 'rivalry' as SimEventType,
                             involvedIds: [npc.id, desire.targetNpcId],
-                            description: `${npc.emoji}${npc.name}在朋友圈阴阳怪气了${target.emoji}${target.name}，公开宣战！`,
+                            description: tx('{emoji}{name}在朋友圈阴阳怪气了{emoji2}{name2}，公开宣战！', { emoji: npc.emoji, name: npc.name, emoji2: target.emoji, name2: target.name }),
                         }),
                     });
                 }
@@ -231,7 +232,7 @@ function generateDefaultAction(
                 return {
                     eventType: 'party',
                     involvedIds: [npc.id, targetId],
-                    description: `${npc.emoji}${npc.name}叫上${target.emoji}${target.name}一起点外卖追剧~`,
+                    description: tx('{emoji}{name}叫上{emoji2}{name2}一起点外卖追剧~', { emoji: npc.emoji, name: npc.name, emoji2: target.emoji, name2: target.name }),
                 };
             }
         }
@@ -244,7 +245,7 @@ function generateDefaultAction(
         return {
             eventType: 'gossip',
             involvedIds: [target.id],
-            description: `${npc.emoji}${npc.name}在公寓群里聊起了${target.emoji}${target.name}的私事……`,
+            description: tx('{emoji}{name}在公寓群里聊起了{emoji2}{name2}的私事……', { emoji: npc.emoji, name: npc.name, emoji2: target.emoji, name2: target.name }),
         };
     }
 
@@ -368,7 +369,7 @@ export function runAutonomousTurn(state: LifeSimState): {
         if (isGoSolo && npc.familyId) {
             // 离家出走
             const oldFamily = getFamily(s, npc.familyId);
-            const oldFamilyName = oldFamily?.name ?? '家庭';
+            const oldFamilyName = oldFamily?.name ?? tx('家庭');
 
             // 从旧家庭移除
             if (oldFamily) {
@@ -388,8 +389,8 @@ export function runAutonomousTurn(state: LifeSimState): {
                 actorAvatar: npc.emoji,
                 actorId: 'autonomous',
                 type: 'GO_SOLO',
-                description: `${npc.emoji}${npc.name}受够了${oldFamilyName}的室友，连夜搬走了！`,
-                immediateResult: `${npc.name}现在独居了。`,
+                description: tx('{emoji}{name}受够了{oldFamilyName}的室友，连夜搬走了！', { emoji: npc.emoji, name: npc.name, oldFamilyName }),
+                immediateResult: tx('{name}现在独居了。', { name: npc.name }),
                 timestamp: Date.now(),
             };
             s.actionLog.push(action);

@@ -4,12 +4,13 @@ import {SARDialogueCast} from './SARNpcArt';
 import {SARDialogueChoices} from './SARDialogueChoices';
 import type {AivenExpression} from '../../utils/vrWorld/sarArt';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const GUIDES:Record<string,{expression:AivenExpression;text:string}>={
-    start:{expression:'normal',text:'这里的水很安静。你可以先钓一会儿。'},
-    fishing:{expression:'interested',text:'鱼和漂来的东西都可以收起来。钓到橡皮泥恐龙的话，记得带给我看看。'},
-    garden:{expression:'happy',text:'茶几上那块是恐龙箱庭。放好以后，还可以给它们换个颜色。'},
-    rest:{expression:'sleeping',text:'……我坐一会儿。你随意。'},
+    start:{expression:'normal',text:tx('这里的水很安静。你可以先钓一会儿。')},
+    fishing:{expression:'interested',text:tx('鱼和漂来的东西都可以收起来。钓到橡皮泥恐龙的话，记得带给我看看。')},
+    garden:{expression:'happy',text:tx('茶几上那块是恐龙箱庭。放好以后，还可以给它们换个颜色。')},
+    rest:{expression:'sleeping',text:tx('……我坐一会儿。你随意。')},
 };
 export function SARAivenDialogue({onClose,onOpen}:{onClose:()=>void;onOpen:(entry:'water'|'garden')=>void}){
   const { t } = useLanguage();

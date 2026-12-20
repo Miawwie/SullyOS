@@ -5,6 +5,7 @@ import {createLocalId} from '../localId';
 import {AppID, type CharacterProfile} from '../../types';
 
 import {isPetReleased,parsePetRecord,syncRecalledPets} from './petRecord';
+import { tx } from '../../context/LanguageContext';
 export {PET_STATE_KEY, PET_API_KEY, emptyPets} from './petRecord';
 
 export const PET_SIZE_PX = {sm: 62, md: 82, lg: 106} as const;
@@ -23,9 +24,9 @@ export const snacks = [
 ] as const;
 
 export const errands = {
-    work:{name:'便利店打工',minutes:15,coins:18,story:'交完最后一班，把今天的工钱带回来啦。'},
-    study:{name:'图书馆充电',minutes:10,coins:10,story:'在旧书里发现一片压得平平的银杏叶。'},
-    stroll:{name:'街角巡逻',minutes:5,coins:5,story:'街角的猫让我替它看了一会儿店。'},
+    work:{name:'便利店打工',minutes:15,coins:18,story:tx('交完最后一班，把今天的工钱带回来啦。')},
+    study:{name:'图书馆充电',minutes:10,coins:10,story:tx('在旧书里发现一片压得平平的银杏叶。')},
+    stroll:{name:'街角巡逻',minutes:5,coins:5,story:tx('街角的猫让我替它看了一会儿店。')},
 } as const;
 
 export type Task = keyof typeof errands;
@@ -212,7 +213,7 @@ export function feed(s:PetState,id:string,index:number,charName?:string){
     const snack=snacks[index],p=s.pets[id];
     if(!p || !snack || s.coins<snack.cost) throw Error('团子币不够，口袋饼干可以免费领');
     s.coins-=snack.cost;p.satiety=Math.min(100,p.satiety+snack.food);p.mood=Math.min(100,p.mood+4);
-    if(charName)record(s,{id:createLocalId(),timestamp:Date.now(),appId:AppID.DesktopPet,appLabel:'点心铺',trigger:'snack',experience:{kind:'afterSnack',label:snack.name},
+    if(charName)record(s,{id:createLocalId(),timestamp:Date.now(),appId:AppID.DesktopPet,appLabel:tx('点心铺'),trigger:'snack',experience:{kind:'afterSnack',label:snack.name},
         lines:[{charId:id,charName,text:'今天尝到了'+snack.name+'。',motion:'eat'}]});
 }
 

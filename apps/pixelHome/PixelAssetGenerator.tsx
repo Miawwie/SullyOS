@@ -14,6 +14,7 @@ import { extractPalette } from '../../utils/paletteExtractor';
 import { processImage } from '../../utils/file';
 import { trackEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   onGenerated: () => void;
@@ -59,7 +60,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 // 房间标签选项（可选，用于仓库里"按房间"筛选）。中文 tag 直接打进 asset.tags，
 // 和 AssetLibrary 的 ROOM_OPTIONS 保持一致；'none' 表示不绑定到任何房间。
 const ROOM_TAG_OPTIONS = [
-  { id: 'none',        label: '不指定' },
+  { id: 'none',        label: tx('不指定') },
   { id: 'living_room', label: '客厅',   tag: '客厅' },
   { id: 'bedroom',     label: '卧室',   tag: '卧室' },
   { id: 'study',       label: '书房',   tag: '书房' },
@@ -351,12 +352,9 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
             {importItems.length > 0 && (
               <div className="flex flex-wrap gap-x-2 gap-y-0.5">
                 <button onClick={() => applyCategoryToAll(importCategory)}
-                  className="underline hover:text-emerald-400 transition-colors">
-                  全部({importItems.length})改为「{CATEGORY_LABELS[importCategory]}」
-                </button>
+                  className="underline hover:text-emerald-400 transition-colors">{tx('全部({length})改为「{p}」', { length: importItems.length, p: CATEGORY_LABELS[importCategory] })}</button>
                 <button onClick={() => applyRoomToAll(importRoom)}
-                  className="underline hover:text-sky-400 transition-colors">
-                  全部({importItems.length})归到「{ROOM_TAG_OPTIONS.find(r => r.id === importRoom)?.label}」
+                  className="underline hover:text-sky-400 transition-colors">{tx('全部({length})归到「', { length: importItems.length })}{ROOM_TAG_OPTIONS.find(r => r.id === importRoom)?.label}」
                 </button>
               </div>
             )}
@@ -367,9 +365,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
         {importItems.length > 0 && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                待导入 ({importItems.length})
-              </h4>
+              <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{tx('待导入 ({length})', { length: importItems.length })}</h4>
               {/* 系统文件选择器不支持多选时，可以多次点这里累积添加 */}
               <button onClick={() => importInputRef.current?.click()}
                 className="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 active:scale-95 transition-all">{t('auto_9d6c8141')}</button>
@@ -508,9 +504,7 @@ const PixelAssetGenerator: React.FC<Props> = ({ onGenerated }) => {
       {/* 预览列表 */}
       {pending.length > 0 && (
         <div className="space-y-2">
-          <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-            预览 ({pending.length})
-            <span className="text-slate-500 font-normal ml-1">{t('auto_7c715b71')}</span>
+          <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{tx('预览 ({length})', { length: pending.length })}<span className="text-slate-500 font-normal ml-1">{t('auto_7c715b71')}</span>
           </h4>
           <div className="grid grid-cols-2 gap-2">
             {pending.map(item => (

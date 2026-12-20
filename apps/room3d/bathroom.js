@@ -1,6 +1,7 @@
 import {furnitureActivitySeconds} from './furnitureActivityLifetime';
 import {gamingPoint,clearance} from './gaming.js';
-export const BATH_ACTIONS={bath_shower:{kind:'bath-shower',label:'洗澡',point:[0,.05,.08],rotation:0},bath_tub:{kind:'bath-soak',label:'泡泡浴',point:[.3,.54,.08],rotation:0,posture:'seated'},bath_washer:{kind:'bath-laundry',label:'洗衣',point:[0,.03,1.45],rotation:180},bath_toilet:{kind:'bath-toilet',label:'坐',point:[0,.79,.25],rotation:0,posture:'seated'}};
+import { tx } from '../../context/LanguageContext';
+export const BATH_ACTIONS={bath_shower:{kind:'bath-shower',label:tx('洗澡'),point:[0,.05,.08],rotation:0},bath_tub:{kind:'bath-soak',label:tx('泡泡浴'),point:[.3,.54,.08],rotation:0,posture:'seated'},bath_washer:{kind:'bath-laundry',label:tx('洗衣'),point:[0,.03,1.45],rotation:180},bath_toilet:{kind:'bath-toilet',label:tx('坐'),point:[0,.79,.25],rotation:0,posture:'seated'}};
 export const isBathAction=kind=>kind?.startsWith('bath-');
 export function bathroomActivities(room,catalog,{headWidth=1.5,body2=false}={}){
  return room.items.filter(i=>!i.stored&&BATH_ACTIONS[i.assetId]).map(item=>{

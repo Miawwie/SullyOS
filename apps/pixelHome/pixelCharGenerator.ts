@@ -1,3 +1,4 @@
+import { tx } from '../../context/LanguageContext';
 /**
  * Pixel Home — 像素小人生成器（基于图层素材版）
  *
@@ -18,9 +19,9 @@ export const FRONT_HAIR_COUNT = 4;
 export const BACK_HAIR_COUNT = 4;
 export const EYE_COUNT = 3;
 
-export const FRONT_HAIR_NAMES = ['前发A', '前发B', '前发C', '前发D'];
-export const BACK_HAIR_NAMES = ['后发A', '后发B', '后发C', '后发D'];
-export const EYE_NAMES = ['眼型1', '眼型2', '眼型3'];
+export const FRONT_HAIR_NAMES = [tx('前发A'), tx('前发B'), tx('前发C'), tx('前发D')];
+export const BACK_HAIR_NAMES = [tx('后发A'), tx('后发B'), tx('后发C'), tx('后发D')];
+export const EYE_NAMES = [tx('眼型1'), tx('眼型2'), tx('眼型3')];
 
 export interface PixelCharConfig {
   /** 前发样式，1..4；0 表示不戴前发 */

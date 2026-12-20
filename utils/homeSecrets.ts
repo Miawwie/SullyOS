@@ -7,6 +7,7 @@ import {DB, openDB} from './db';
 import {flattenEvalContent} from './emotionEvalCore';
 import {isHomeSecretRollForced} from './devDebug';
 import {buildHomeSecretsInstructions, type HomeSecretDraft} from './homeSecretsPrompt';
+import { tx as i18nTx } from '../context/LanguageContext';
 
 export const HOME_SECRET_PROBABILITY = 0.2;
 // A cloud result can arrive much later; this lease only releases abandoned reservations,
@@ -104,7 +105,7 @@ export async function prepareHomeSecretTask(
         for (const request of state.requests) {
             if (request.anchor === anchor && !request.error
                 && (!Number.isFinite(request.createdAt) || now - request.createdAt! >= HOME_SECRET_REQUEST_LEASE_MS)) {
-                request.error = '生成请求未完成，已释放占位；迟到结果仍会校验并去重';
+                request.error = i18nTx('生成请求未完成，已释放占位；迟到结果仍会校验并去重');
             }
         }
         if (state.requests.some(r => r.anchor === anchor && !r.error)) return;
@@ -124,7 +125,7 @@ export async function prepareHomeSecretTask(
 export async function failHomeSecretTask(charId: string, requestId: string): Promise<void> {
     await mutate(charId, state => {
         const request = state.requests.find(r => r.id === requestId);
-        if (request && !request.error) request.error = '秘密生成未完成（空回复、请求失败或已取消），下次评估可重新尝试';
+        if (request && !request.error) request.error = i18nTx('秘密生成未完成（空回复、请求失败或已取消），下次评估可重新尝试');
     });
 }
 
@@ -140,7 +141,7 @@ export async function landHomeSecrets(charId: string, result: {homeSecrets?: unk
     await mutate(charId, (state, current, tx, parents) => {
         if (state.secrets.some(s => s.id === id)) return; // replay does not reset seen
         const request = state.requests.find(r => r.id === id);
-        if (!request) {failure = '秘密没有对应的生成请求，未写入角色经历'; return;}
+        if (!request) {failure = i18nTx('秘密没有对应的生成请求，未写入角色经历'); return;}
         if (request.historyNoteVersion !== 2) {state.requests = state.requests.filter(r => r.id !== id); return;} // Never backfill old in-flight results.
         request.raw = rawText ?? result; // Keep malformed output recoverable; never silently erase it.
         const row = Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
@@ -152,7 +153,7 @@ export async function landHomeSecrets(charId: string, result: {homeSecrets?: unk
             || !Array.isArray(row.petIds)
             || (row.kind === 'character' && petIds.length !== 0)
             || (row.kind === 'pet' && (!petIds.length || petIds.some((p: unknown) => typeof p !== 'string' || !request.petIds.includes(p) || !currentPets.has(p))))) {
-            failure = '本轮秘密未生成完整，或宠物/聊天锚点不匹配；原始结果已保留';
+            failure = i18nTx('本轮秘密未生成完整，或宠物/聊天锚点不匹配；原始结果已保留');
             request.error = failure;
             return;
         }
@@ -161,7 +162,7 @@ export async function landHomeSecrets(charId: string, result: {homeSecrets?: unk
             || !parents.some(m => m.role === 'assistant')
             || parents.some(m => origin.source === 'home' ? m.metadata?.source !== 'home' : m.metadata?.source === 'home')
             || (origin.source === 'home' && (!origin.homeRecordIds?.length || origin.homeRecordIds.some(recordId => !parents.some(m => m.metadata?.homeRecordIds?.includes(recordId)))))) {
-            failure = '本轮回复已删除或来源不完整，秘密已放弃'; request.error = failure; return;
+            failure = i18nTx('本轮回复已删除或来源不完整，秘密已放弃'); request.error = failure; return;
         }
         // Parallel evaluations of the same completed exchange must not establish contradictory secrets.
         if (!state.secrets.some(s => s.anchor === request.anchor)) {

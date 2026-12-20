@@ -5,6 +5,7 @@ import {appShortcutLaunch} from '../appShortcutLaunch';
 import {trackEvent} from '../analytics';
 import {isSelfPet} from './self';
 import type {Line} from './state';
+import { tx } from '../../context/LanguageContext';
 
 const petActions=['归来写信','旅行册补写','旅行册重写','来信写好','来信失败','跟唱开始','跟唱失败','指定主唱','这首休息','切回手办','切回动态造型','形象切换写入失败','导出透明立绘','立绘导出失败','打开旅行图鉴','查看图鉴藏品','语料工坊','语料扫描','语料改写','语料生成成功','语料生成失败','语料保存','语料保存失败','文字看页','截图看页','分享明信片','生成表情','导出表情','寄出表情','装入表情','表情失败','进修','旅行','抉择','收明信片','导出明信片','动作点播','同台演出','启用','收回桌宠','头像换宠','阵容写入失败','出勤','投喂','出发','带话私聊','手动发起','自动发起','生成成功','请求失败','隐私拦截','页面已变'] as const;
 export type PetAction=typeof petActions[number];
@@ -15,12 +16,12 @@ export function petEvent(action:PetAction,format?:'gif'|'apng'){
     else trackEvent('随行桌宠互动',{动作:action});
 }
 export function recordStudioAction(action:unknown,format?:unknown){
-    if(action==='preset-hair')return trackEvent('随行桌宠互动',{动作:'套用整套发型'});
-    if(action==='preset-front')return trackEvent('随行桌宠互动',{动作:'套用前发组合'});
-    if(action==='preset-back')return trackEvent('随行桌宠互动',{动作:'套用后发组合'});
-    if(action==='preset-face')return trackEvent('随行桌宠互动',{动作:'套用整脸组合'});
+    if(action==='preset-hair')return trackEvent('随行桌宠互动',{动作:tx('套用整套发型')});
+    if(action==='preset-front')return trackEvent('随行桌宠互动',{动作:tx('套用前发组合')});
+    if(action==='preset-back')return trackEvent('随行桌宠互动',{动作:tx('套用后发组合')});
+    if(action==='preset-face')return trackEvent('随行桌宠互动',{动作:tx('套用整脸组合')});
     if(action==='random'||action==='random-failed'){
-        trackEvent('随行桌宠互动',{动作:action==='random'?'随机造型':'随机造型失败'});
+        trackEvent('随行桌宠互动',{动作:action==='random'?tx('随机造型'):tx('随机造型失败')});
         return;
     }
     if(action==='delete-art'){
@@ -32,14 +33,14 @@ export function recordStudioAction(action:unknown,format?:unknown){
         return;
     }
     if(action==='help-open'||action==='help-close'){
-        trackEvent('桌宠隐藏五官说明',{动作:action==='help-open'?'展开':'收起'});
+        trackEvent('桌宠隐藏五官说明',{动作:action==='help-open'?tx('展开'):tx('收起')});
         return;
     }
-    const 来源=format==='svg'?'SVG':format==='bitmap'?'位图':format==='draw'?'手绘':null;
+    const 来源=format==='svg'?'SVG':format==='bitmap'?tx('位图'):format==='draw'?tx('手绘'):null;
     if(!来源)return;
     if(action==='success')trackEvent('导入桌宠自制素材',{来源,结果:'成功'});
-    else if(action==='cancelled')trackEvent('导入桌宠自制素材',{来源,结果:'已取消',原因:'操作已变更'});
-    else if(action==='read'||action==='apply')trackEvent('导入桌宠自制素材',{来源,结果:'失败',原因:action==='read'?'素材读取':'穿戴'});
+    else if(action==='cancelled')trackEvent('导入桌宠自制素材',{来源,结果:tx('已取消'),原因:tx('操作已变更')});
+    else if(action==='read'||action==='apply')trackEvent('导入桌宠自制素材',{来源,结果:'失败',原因:action==='read'?tx('素材读取'):tx('穿戴')});
 }
 export function recordPetPerformance(count:number){
     if(count===1)petEvent('动作点播');
