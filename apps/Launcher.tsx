@@ -57,6 +57,7 @@ import { launcherCellMetrics } from '../utils/launcherWidgetGallery';
 import { LauncherWidgetCssStyle } from '../components/launcher/WidgetCustomCss';
 import { WidgetInstanceSheet } from '../components/launcher/WidgetInstanceSheet';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const CompanionHome = React.lazy(() => import('../components/os/CompanionHome'));
 const HomelyHome = React.lazy(() => import('../components/os/HomelyHome'));
@@ -529,9 +530,9 @@ const GridLauncher: React.FC<{ staticPreview: boolean; onHome?:()=>void }> = ({ 
   const removeWidget = async (id: string) => {
       if (themeRef.current.launcherWidgetInstances?.[id]?.config?.image) {
           const confirmed = await requestConfirm({
-              title: '移除这个组件？',
-              message: '组件里放的图片会一起移除。',
-              confirmText: '移除',
+              title: tx('移除这个组件？'),
+              message: tx('组件里放的图片会一起移除。'),
+              confirmText: tx('移除'),
           });
           if (!confirmed) return;
       }

@@ -143,6 +143,7 @@ import {
 import { deleteCompanionVoiceBlob } from '../../utils/companionVoiceAssets';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // ── 时段氛围：陪伴桌面按虚拟时间换天色（晨曦 / 白日 / 黄昏 / 夜晚）──
 interface DayPeriod {
@@ -158,37 +159,37 @@ interface DayPeriod {
 const DAY_PERIODS: DayPeriod[] = [
   {
     key: 'dawn',
-    label: '夜半独处',
+    label: tx('夜半独处'),
     skyGlow: 'rgba(96,104,182,0.34)',
     tint: '#8d9bea',
   },
   {
     key: 'morning',
-    label: '清晨',
+    label: tx('清晨'),
     skyGlow: 'rgba(255,196,138,0.4)',
     tint: '#ffcf9b',
   },
   {
     key: 'day',
-    label: '午后',
+    label: tx('午后'),
     skyGlow: 'rgba(168,214,255,0.36)',
     tint: '#b4dcff',
   },
   {
     key: 'dusk',
-    label: '黄昏',
+    label: tx('黄昏'),
     skyGlow: 'rgba(255,158,120,0.4)',
     tint: '#ffb08d',
   },
   {
     key: 'evening',
-    label: '夜晚',
+    label: tx('夜晚'),
     skyGlow: 'rgba(178,150,255,0.38)',
     tint: '#c6adff',
   },
   {
     key: 'night',
-    label: '深夜',
+    label: tx('深夜'),
     skyGlow: 'rgba(112,118,196,0.34)',
     tint: '#96a2f2',
   },
@@ -208,11 +209,11 @@ const STARTUP_POSE_CONTROLS: Array<{
   label: string;
   hint: string;
 }> = [
-  { key: 'eyeX', label: '眼睛左右', hint: '左 − / 右 +' },
-  { key: 'eyeY', label: '眼睛高低', hint: '低 − / 高 +' },
-  { key: 'bodyX', label: '身体左右', hint: '左 − / 右 +' },
-  { key: 'bodyY', label: '身体俯仰', hint: '后 − / 前 +' },
-  { key: 'bodyZ', label: '身体侧倾', hint: '右 − / 左 +' },
+  { key: 'eyeX', label: tx('眼睛左右'), hint: tx('左 − / 右 +') },
+  { key: 'eyeY', label: tx('眼睛高低'), hint: tx('低 − / 高 +') },
+  { key: 'bodyX', label: tx('身体左右'), hint: tx('左 − / 右 +') },
+  { key: 'bodyY', label: tx('身体俯仰'), hint: tx('后 − / 前 +') },
+  { key: 'bodyZ', label: tx('身体侧倾'), hint: tx('右 − / 左 +') },
 ];
 
 const STARTUP_EMOTION_LABELS: Record<string, string> = {
@@ -929,7 +930,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
       }
       setStartupHeadLocked(true);
       setPortraitPerformance(normalizeCompanionStartupPerformance(cues?.[0]?.direction || startup.performance));
-      setLine({ text, translation: translation || undefined, label: '开场演出', kind: 'startup' });
+      setLine({ text, translation: translation || undefined, label: tx('开场演出'), kind: 'startup' });
       setPerformance(normalizeCompanionStartupPerformance(cues?.[0]?.direction || startup.performance));
       setMotionState('speaking');
       scheduleCompanionPerformanceCues(cues, companionLineFallbackDuration(text.length));
@@ -1312,9 +1313,9 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     const previous = character.companionBackground;
     if (!skipConfirm && previous && isBlobRef(previous) && previous !== value) {
       const ok = await requestConfirm({
-        title: value ? '替换自定义舞台背景？' : '移除自定义舞台背景？',
-        message: '当前的本地背景图片将被删除，且无法恢复。',
-        confirmText: value ? '确认替换' : '确认移除',
+        title: value ? tx('替换自定义舞台背景？') : tx('移除自定义舞台背景？'),
+        message: tx('当前的本地背景图片将被删除，且无法恢复。'),
+        confirmText: value ? tx('确认替换') : tx('确认移除'),
         variant: 'danger',
       });
       if (!ok) return;
@@ -1475,9 +1476,9 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     const preset = character.companionTouchSettings?.startupPresets?.find(item => item.id === selectedStartupPresetId);
     if (!preset) return;
     const ok = await requestConfirm({
-      title: `删除开场预设「${preset.name}」？`,
-      message: '将删除这条已保存的开场预设，当前编辑器里的草稿内容仍会保留。',
-      confirmText: '确认删除',
+      title: tx('删除开场预设「{name}」？', { name: preset.name }),
+      message: tx('将删除这条已保存的开场预设，当前编辑器里的草稿内容仍会保留。'),
+      confirmText: tx('确认删除'),
       variant: 'danger',
     });
     if (!ok) return;
@@ -1495,9 +1496,9 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     const preset = character.companionTouchSettings?.touchPresets?.find(item => item.id === selectedTouchPresetId);
     if (!preset) return;
     const ok = await requestConfirm({
-      title: `删除触摸预设「${preset.name}」？`,
-      message: '将删除这条已保存的触摸预设，当前反馈配置仍会保留。',
-      confirmText: '确认删除',
+      title: tx('删除触摸预设「{name}」？', { name: preset.name }),
+      message: tx('将删除这条已保存的触摸预设，当前反馈配置仍会保留。'),
+      confirmText: tx('确认删除'),
       variant: 'danger',
     });
     if (!ok) return;
@@ -1647,7 +1648,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     }
     setTouchSettingsOpen(false);
     setStartupHeadLocked(true);
-    setLine({ text, translation: translation || undefined, label: '开场预演', kind: 'startup' });
+    setLine({ text, translation: translation || undefined, label: tx('开场预演'), kind: 'startup' });
     const cues = companionPerformanceCuePackMatches(
       text,
       translation,
@@ -2008,7 +2009,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
     touchDialogueTimerRef.current = window.setTimeout(() => {
       if (!mountedRef.current) return;
       setPortraitPerformance(reaction.performance || buildImmediateTouchPerformance(hit.zone));
-      setLine({ text, translation: translation || undefined, label: `触摸 · ${avatarTouchZoneLabel(hit.zone)}`, kind: 'touch', touchNonce: hit.nonce });
+      setLine({ text, translation: translation || undefined, label: tx('触摸 · {p}', { p: avatarTouchZoneLabel(hit.zone) }), kind: 'touch', touchNonce: hit.nonce });
       setPerformance(applyAvatarTouchForce(
         keepBuiltinSullyHeadClose(reaction.performance || buildImmediateTouchPerformance(hit.zone)),
         hit,
@@ -2816,7 +2817,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
           </button>
 
           {[
-            { id: AppID.Call, icon: 'Call' as const, label: '通话' },
+            { id: AppID.Call, icon: 'Call' as const, label: tx('通话') },
             { id: AppID.Character, icon: 'Character' as const, label: '角色' },
           ].map(({id,icon,label}) => {
             const item = shortcut('companion-rail-' + id, id);
@@ -3026,9 +3027,9 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                             color: selected ? uiTint : 'rgba(255,255,255,.58)',
                           }}
                         >
-                          <span className="block text-[8px] font-semibold">第 {index + 1} 句 · {Math.round(cue.at * 100)}%</span>
+                          <span className="block text-[8px] font-semibold">{tx('第 {p} 句 · {p2}%', { p: index + 1, p2: Math.round(cue.at * 100) })}</span>
                           <span className="mt-0.5 block truncate text-[7px] opacity-70">{sentence}</span>
-                          <span className="mt-1 block text-[7px] opacity-55">起始 → {cue.holdMs || 900}ms → {cue.endDirection ? t('auto_7c151dbd') : t('auto_84ea8de3')}</span>
+                          <span className="mt-1 block text-[7px] opacity-55">{tx('起始 →')}{' '}{cue.holdMs || 900}ms → {cue.endDirection ? t('auto_7c151dbd') : t('auto_84ea8de3')}</span>
                         </button>
                       );
                     })}
@@ -3107,8 +3108,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
 
               <details className="mt-3 border-t border-white/10 pt-2" data-testid="companion-startup-precision">
                 <summary className="cursor-pointer select-none text-[9px] font-medium tracking-wide text-white/62">
-                  {startupCuesMatchDraft ? t('auto_81906077').split('{p}').join(String(selectedStartupCueIndex + 1)) : t('auto_47355994')} · 眼 / 身体 / 过冲回正
-                </summary>
+                  {startupCuesMatchDraft ? t('auto_81906077').split('{p}').join(String(selectedStartupCueIndex + 1)) : t('auto_47355994')}{' '}{tx('· 眼 / 身体 / 过冲回正')}</summary>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <label className="text-[8px] text-white/46">{t('auto_6e8e0c3e')}<select
                       value={startupEditorPerformance.emotion}
@@ -3319,9 +3319,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 <option key={option.value} value={option.value}>{option.value ? option.label : t('auto_03436787')}</option>
               ))}
             </select>
-            <div className="mt-1 text-[7px] leading-relaxed text-white/30">
-              反馈包会把中文原文与{touchVoiceLanguage ? ` ${voiceLanguageLabel(touchVoiceLanguage)} ` : t('chinese')}语音文本分开保存；界面显示原文，语音只朗读译文。
-            </div>
+            <div className="mt-1 text-[7px] leading-relaxed text-white/30">{tx('反馈包会把中文原文与')}{touchVoiceLanguage ? ` ${voiceLanguageLabel(touchVoiceLanguage)} ` : t('chinese')}{tx('语音文本分开保存；界面显示原文，语音只朗读译文。')}</div>
 
             <button
               type="button"
@@ -3533,7 +3531,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
           <span className="pointer-events-none absolute right-[7%] top-2 text-[5px] text-white/60" aria-hidden>✦</span>
           <div className="relative z-10 grid h-full grid-cols-5 items-center gap-1 px-2">
             {[
-              { id: AppID.Chat, icon: Icons.Chat, label: '聊天' },
+              { id: AppID.Chat, icon: Icons.Chat, label: tx('聊天') },
               { id: AppID.Schedule, icon: Icons.Schedule, label: '日程' },
             ].map(dockButton)}
             <button
@@ -3623,7 +3621,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                 <div className="mt-3" data-testid="companion-character-crop-editor">
                   {staticCompanionActive ? (
                     <div className="space-y-4 rounded-2xl border border-white/15 p-4" data-testid="companion-portrait-composition">
-                      <p className="text-xs text-white/70">{activeCompanionSource === 'upload' ? t('auto_100cdf86') : t('auto_8fb9dec8')}的位置独立保存，不影响其他模式。</p>
+                      <p className="text-xs text-white/70">{activeCompanionSource === 'upload' ? t('auto_100cdf86') : t('auto_8fb9dec8')}{tx('的位置独立保存，不影响其他模式。')}</p>
                       {([['scale', '大小', .25, 3, .01], ['x', '左右位置', -100, 100, 1], ['y', '上下位置', -100, 100, 1]] as const).map(([key, label, min, max, step]) => (
                         <label key={key} className="block text-xs text-white/70">{label} · {portraitConfigDraft[key].toFixed(key === 'scale' ? 2 : 0)}
                           <input aria-label={label} className="mt-2 block w-full" type="range" min={min} max={max} step={step} value={portraitConfigDraft[key]} onChange={event => setPortraitConfigDraft(current => ({ ...current, [key]: Number(event.target.value) }))} />
@@ -3649,8 +3647,8 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                           </div>
                           <div className="mt-2 grid grid-cols-2 gap-1.5">
                             {([
-                              { value: 'balanced' as const, label: '轻量 2K' },
-                              { value: 'hd' as const, label: '高清 4K' },
+                              { value: 'balanced' as const, label: tx('轻量 2K') },
+                              { value: 'hd' as const, label: tx('高清 4K') },
                             ]).map(option => {
                               const active = builtinSullyAvatar.builtinQuality === option.value;
                               return (
@@ -3673,8 +3671,8 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                           </div>
                           <div className="mt-2 grid grid-cols-2 gap-1.5">
                             {([
-                              { value: 'balanced' as const, label: '轻量 2K' },
-                              { value: 'hd' as const, label: '高清 4K' },
+                              { value: 'balanced' as const, label: tx('轻量 2K') },
+                              { value: 'hd' as const, label: tx('高清 4K') },
                             ]).map(option => {
                               const currentQuality = character.videoAvatar?.format === 'live2d' && character.videoAvatar.textureQuality === 'hd' ? 'hd' : 'balanced';
                               const active = currentQuality === option.value;
@@ -3710,7 +3708,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                           }}
                           className={`border px-2 py-2 text-[9px] transition ${compositionFramingMode === 'face' ? 'bg-white/12 text-white' : 'border-white/10 text-white/42'}`}
                           style={compositionFramingMode === 'face' ? { borderColor: `${uiTint}88` } : undefined}
-                        >面部特写锚点{faceAnchorDraftEnabled ? t('auto_13881b8d') : ''}</button>
+                        >{tx('面部特写锚点')}{faceAnchorDraftEnabled ? t('auto_13881b8d') : ''}</button>
                         {character.videoAvatar.format === 'live2d' && (
                           <button
                             type="button"
@@ -3719,7 +3717,7 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                             onClick={() => setCompositionFramingMode('touch')}
                             className={`border px-2 py-2 text-[9px] transition ${compositionFramingMode === 'touch' ? 'bg-white/12 text-white' : 'border-white/10 text-white/42'}`}
                             style={compositionFramingMode === 'touch' ? { borderColor: `${uiTint}88` } : undefined}
-                          >触摸圈选{touchRegionsDraft.length ? ` · ${touchRegionsDraft.length}` : ''}</button>
+                          >{tx('触摸圈选')}{touchRegionsDraft.length ? ` · ${touchRegionsDraft.length}` : ''}</button>
                         )}
                       </div>
                       {compositionFramingMode === 'face' && (
@@ -3730,10 +3728,10 @@ const CompanionHome: React.FC<{covered?: boolean}> = ({covered=false}) => {
                           <div className="text-[8px] leading-relaxed text-white/55">{t('auto_d31fc840')}</div>
                           <div className="mt-2 grid grid-cols-5 gap-1">
                             {([
-                              { zone: 'head', label: '头', color: '#f5c86a' },
-                              { zone: 'face', label: '脸', color: '#ff8fb7' },
-                              { zone: 'hand', label: '手', color: '#77d9dd' },
-                              { zone: 'body', label: '身体', color: '#9ba8ff' },
+                              { zone: 'head', label: tx('头'), color: '#f5c86a' },
+                              { zone: 'face', label: tx('脸'), color: '#ff8fb7' },
+                              { zone: 'hand', label: tx('手'), color: '#77d9dd' },
+                              { zone: 'body', label: tx('身体'), color: '#9ba8ff' },
                               { zone: 'other', label: '其他', color: '#c6cbd5' },
                             ] as const).map(item => {
                               const count = touchRegionsDraft.filter(region => region.zone === item.zone).length;

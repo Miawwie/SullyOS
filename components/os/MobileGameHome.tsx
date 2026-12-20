@@ -12,6 +12,7 @@ import { SCHEMES, hsl, schemePreview, type TgStyle } from './gotchiScheme';
 import { getChibi } from '../../utils/vrWorld/chibi';
 import { isDevDebugAvailable, subscribeDevDebugAvailability } from '../../utils/devDebug';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // ===== 手游主题（mobilegame skin）=====
 // 风格：梦幻粉紫二次元手游首页（照搬参考图）。浅粉紫底 + 深紫文字 + 粉色强调，
@@ -505,7 +506,7 @@ const MobileGameHome: React.FC = () => {
                 </button>
 
                 {/* ===== 快捷入口 ===== */}
-                <SectionLabel cn="快捷入口" en="SHORTCUTS" />
+                <SectionLabel cn={tx('快捷入口')} en="SHORTCUTS" />
                 <div className="grid grid-cols-4 gap-2.5 animate-fade-in">
                     {QUICK_ENTRIES.map(e => {
                         const item = shortcut('mobilegame-quick-'+e.id, e.id);
@@ -521,7 +522,7 @@ const MobileGameHome: React.FC = () => {
                 </div>
 
                 {/* ===== 应用目录 ===== */}
-                <SectionLabel cn="应用目录" en="INDEX" />
+                <SectionLabel cn={tx('应用目录')} en="INDEX" />
                 <div className="grid grid-cols-2 gap-3">
                     {GRID_CARDS.map((card, i) => {
                         const item = shortcut('mobilegame-grid-'+card.id, card.id);
@@ -546,8 +547,8 @@ const MobileGameHome: React.FC = () => {
             <div className="absolute bottom-0 left-0 w-full px-3.5 z-30 pointer-events-none" style={{ paddingBottom: 'calc(var(--safe-bottom, 0px) + 0.75rem)' }}>
                 <div data-pet-ledge="" className="relative pointer-events-auto rounded-[1.9rem] px-3 py-2.5 flex items-end justify-between"
                     style={{ background: 'var(--mg-dock)', border: '1px solid var(--mg-dock-line)', boxShadow: '0 -6px 30px var(--mg-glow20), inset 0 1px 0 var(--mg-dock-line)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)' }}>
-                    <DockItem item={shortcut('mobilegame-dock-chat',AppID.Chat)} cn="消息" unread={totalUnread} />
-                    <DockItem item={shortcut('mobilegame-dock-character',AppID.Character)} cn="好友" unread={totalUnread} />
+                    <DockItem item={shortcut('mobilegame-dock-chat',AppID.Chat)} cn={tx('消息')} unread={totalUnread} />
+                    <DockItem item={shortcut('mobilegame-dock-character',AppID.Character)} cn={tx('好友')} unread={totalUnread} />
                     {/* 中央罗盘 */}
                     <button onClick={() => setDrawerOpen(true)} aria-label={t('auto_cf2c5013')} className="-mt-8 w-[4.2rem] h-[4.2rem] rounded-full flex items-center justify-center active:scale-95 transition-transform shrink-0"
                         style={{ background: `linear-gradient(135deg, ${PAL.pink}, ${PAL.peri}, ${PAL.lilac})`, padding: '3px', boxShadow: '0 8px 22px rgba(234,118,180,0.5)' }}>
@@ -555,8 +556,8 @@ const MobileGameHome: React.FC = () => {
                             <StarBurst className="w-8 h-8" fill="#ffffff" />
                         </div>
                     </button>
-                    <DockItem item={shortcut('mobilegame-dock-social',AppID.Social)} cn="动态" unread={totalUnread} />
-                    <DockItem item={shortcut('mobilegame-dock-appearance',AppID.Appearance)} cn="外观" unread={totalUnread} />
+                    <DockItem item={shortcut('mobilegame-dock-social',AppID.Social)} cn={tx('动态')} unread={totalUnread} />
+                    <DockItem item={shortcut('mobilegame-dock-appearance',AppID.Appearance)} cn={tx('外观')} unread={totalUnread} />
                 </div>
             </div>
 

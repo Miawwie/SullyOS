@@ -5,6 +5,7 @@ import { AppID, type CharacterProfile, type ScheduleSlot } from '../../types';
 import './MagazineCompanionChrome.css';
 import type { FrameShortcut } from './CompanionHome';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type MagazineCompanionChromeProps = {
   shortcut: FrameShortcut;
@@ -67,8 +68,8 @@ const MagazineCompanionChrome: React.FC<MagazineCompanionChromeProps> = ({
       <nav data-pet-ledge="" className="mag-cover-nav pointer-events-auto" aria-label={t('auto_9576d354')}>
         {[
           {id: AppID.Chat, label: '对话', Icon: Icons.Chat},
-          {id: AppID.Date, label: '见面', Icon: Icons.Date},
-          {id: AppID.SpecialMoments, label: '时光', Icon: Icons.SpecialMoments},
+          {id: AppID.Date, label: tx('见面'), Icon: Icons.Date},
+          {id: AppID.SpecialMoments, label: tx('时光'), Icon: Icons.SpecialMoments},
         ].map(({id, label, Icon}) => {
           const item = shortcut('dock', id, label, <Icon />);
           return <button key={id} {...item.props}>{item.icon}<span className="max-w-full truncate">{item.label}</span></button>;

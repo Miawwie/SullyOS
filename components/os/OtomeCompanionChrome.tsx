@@ -5,6 +5,7 @@ import { AppID, type CharacterProfile, type ScheduleSlot } from '../../types';
 import './OtomeCompanionChrome.css';
 import type { FrameShortcut } from './CompanionHome';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type OtomeCompanionChromeProps = {
   shortcut: FrameShortcut;
@@ -38,15 +39,15 @@ const OtomeCompanionChrome: React.FC<OtomeCompanionChromeProps> = ({
   const appearance = shortcut('rail', AppID.Appearance, '外观', <Icons.Appearance />);
   const rightBookmarks = [
     { key: AppID.CheckPhone, label: '心声', eyebrow: 'NOTE', Icon: Icons.CheckPhone },
-    { key: 'wardrobe' as const, label: '衣橱', eyebrow: 'LOOK', Icon: TShirt, testId: 'companion-otome-wardrobe-button' },
-    { key: AppID.Date, label: '见面', eyebrow: 'MEET', Icon: Icons.Date, testId: 'companion-otome-date-button' },
-    { key: AppID.Call, label: '通话', eyebrow: 'CALL', Icon: Icons.Call },
+    { key: 'wardrobe' as const, label: tx('衣橱'), eyebrow: 'LOOK', Icon: TShirt, testId: 'companion-otome-wardrobe-button' },
+    { key: AppID.Date, label: tx('见面'), eyebrow: 'MEET', Icon: Icons.Date, testId: 'companion-otome-date-button' },
+    { key: AppID.Call, label: tx('通话'), eyebrow: 'CALL', Icon: Icons.Call },
   ];
   const bottomActions = [
-    { key: 'home' as const, label: '主页', Icon: Icons.Room, active: true },
+    { key: 'home' as const, label: tx('主页'), Icon: Icons.Room, active: true },
     { key: AppID.Chat, label: '对话', Icon: Icons.Chat },
-    { key: AppID.Date, label: '篇章', Icon: Icons.Date },
-    { key: AppID.SpecialMoments, label: '时光', Icon: Icons.SpecialMoments },
+    { key: AppID.Date, label: tx('篇章'), Icon: Icons.Date },
+    { key: AppID.SpecialMoments, label: tx('时光'), Icon: Icons.SpecialMoments },
   ];
 
   return (
@@ -96,7 +97,7 @@ const OtomeCompanionChrome: React.FC<OtomeCompanionChromeProps> = ({
 
       <button type="button" className="otome-episode-ribbon pointer-events-auto" onClick={openCharacterSchedule} data-testid="companion-otome-current-trip">
         <span>CURRENT ROUTE</span>
-        <strong>当前行程 · {currentScheduleSlot?.activity || t('auto_b60bae39')}</strong>
+        <strong>{tx('当前行程 ·')}{' '}{currentScheduleSlot?.activity || t('auto_b60bae39')}</strong>
         <small>{currentScheduleSlot ? `${currentScheduleSlot.startTime}${currentScheduleSlot.location ? ` · ${currentScheduleSlot.location}` : ''}` : t('auto_098df50a')}</small>
         <Icons.Journal />
       </button>

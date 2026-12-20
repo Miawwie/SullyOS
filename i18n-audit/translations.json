@@ -1178,5 +1178,441 @@
   "auto_30b1005e": {
     "id": "Desktop asli dengan karakter di tengah dan fitur melingkar",
     "en": "Original desktop with centered character and surrounding features"
+  },
+  "auto_62d0cb44": {
+    "id": "Hapus komponen ini?",
+    "en": "Remove this component?"
+  },
+  "auto_1f982523": {
+    "id": "Gambar di dalam komponen juga akan dihapus.",
+    "en": "Images inside the component will also be removed."
+  },
+  "auto_f7042029": {
+    "id": "Ganti template dengan nama yang sama?",
+    "en": "Replace template with the same name?"
+  },
+  "auto_6087a3be": {
+    "id": "Sudah ada template dengan id 「{id}」. Setelah diganti, komponen yang sudah ada di desktop akan berubah menjadi template baru.",
+    "en": "A template with the id 「{id}」 already exists. Once replaced, components currently on the desktop will update to the new template."
+  },
+  "auto_733676f6": {
+    "id": "Template akan dihapus dari pustaka komponen, dan komponen di desktop yang menggunakan template ini juga akan dihapus.",
+    "en": "The template will be deleted from the component library, and desktop components using this template will also be removed."
+  },
+  "auto_7934faa7": {
+    "id": "「{name}」 berhasil diimpor. Klik ukuran pada grup 「Buatan Sendiri」 di atas untuk menambahkannya ke desktop.",
+    "en": "「{name}」 imported. Click a size in the \"Custom\" group above to add it to the desktop."
+  },
+  "auto_95bd8b21": {
+    "id": "Kosongkan gaya komponen?",
+    "en": "Clear component styles?"
+  },
+  "auto_e6e817bf": {
+    "id": "Gaya komponen yang disimpan akan dihapus, dan komponen desktop akan kembali ke tampilan default.",
+    "en": "Saved component styles will be deleted, and desktop components will return to their default appearance."
+  },
+  "auto_c9c052b9": {
+    "id": "Untuk menulis CSS komponen bawaan, selector harus diawali dengan",
+    "en": "To write CSS for built-in components, selectors must start with"
+  },
+  "auto_5bc27234": {
+    "id": "dan tambahkan !important saat menimpa gaya bawaan komponen. Tidak dapat terhubung ke internet (tautan luar, font, dan @import tidak berfungsi, gunakan data: untuk menyematkan gambar), dan aturan bersarang tidak didukung. Gaya untuk komponen template buatan sendiri ditulis di CSS template itu sendiri dan tidak dapat diubah di sini. Anda juga dapat memilih 「Gaya Komponen Desktop」 di 「Kerja Sama」 untuk meminta karakter membantu menulisnya.",
+    "en": "and add !important when overriding component default styles. No internet access (external links, fonts, and @import do not work; use data: URIs for embedded images), and nested rules are not supported. Styles for custom template components are written in the template's own CSS and cannot be modified here. You can also select 「Desktop Component Style」 in 「Collaboration」 to have the character help write it."
+  },
+  "auto_45eb62c7": {
+    "id": "Kelola Template Buatan Sendiri",
+    "en": "Manage Custom Templates"
+  },
+  "auto_63d3704f": {
+    "id": "Gaya Komponen",
+    "en": "Component Style"
+  },
+  "auto_9d97aaa1": {
+    "id": "Hapus gambar ini?",
+    "en": "Remove this image?"
+  },
+  "auto_6c13e952": {
+    "id": "Setelah menghapus gambar independen ini, komponen akan kembali ke tampilan default.",
+    "en": "After removing this independent image, the component will return to its default display."
+  },
+  "auto_e138e54d": {
+    "id": "Rentang Kalender Bulan",
+    "en": "Monthly Calendar Range"
+  },
+  "auto_39663365": {
+    "id": "Kertas Retro",
+    "en": "Retro Paper"
+  },
+  "auto_3990144f": {
+    "id": "Transparan Klasik",
+    "en": "Classic Translucent"
+  },
+  "auto_88d945eb": {
+    "id": "Tampilkan Avatar Ganda",
+    "en": "Show Dual Avatars"
+  },
+  "auto_3067298a": {
+    "id": "Peringatan yang Ditampilkan",
+    "en": "Displayed Anniversary"
+  },
+  "auto_3a5102f8": {
+    "id": "Metode Segarkan",
+    "en": "Refresh Method"
+  },
+  "auto_bf2051d9": {
+    "id": "Hanya Tampilkan Cache",
+    "en": "Cache Only"
+  },
+  "auto_3a4f1244": {
+    "id": "Hanya tampilkan postingan yang sudah ada di Spark, tidak pernah mengirim permintaan",
+    "en": "Only show existing posts in Spark, never send requests"
+  },
+  "auto_7ea11299": {
+    "id": "Segarkan Manual",
+    "en": "Manual Refresh"
+  },
+  "auto_dbb969bb": {
+    "id": "Letakkan tombol segarkan di sudut kanan atas kartu, klik untuk menghasilkan",
+    "en": "Place a refresh button in the top right corner of the card, click to generate"
+  },
+  "auto_297a7ec4": {
+    "id": "Segarkan Otomatis",
+    "en": "Auto Refresh"
+  },
+  "auto_eea461d9": {
+    "id": "Secara otomatis menghasilkan ulang setelah jangka waktu tertentu saat komponen ditampilkan di desktop",
+    "en": "Automatically regenerate after a period of time when displayed on the desktop"
+  },
+  "auto_860ba3cd": {
+    "id": "{hours} jam",
+    "en": "{hours} hours"
+  },
+  "auto_864645fb": {
+    "id": "Pengeluaran {month}",
+    "en": "{month} Expenses"
+  },
+  "auto_606b6d45": {
+    "id": "Diperbarui {updated}",
+    "en": "Updated {updated}"
+  },
+  "auto_a81e49eb": {
+    "id": "Berikutnya {startTime}",
+    "en": "Next {startTime}"
+  },
+  "auto_53f53bf6": {
+    "id": "Mengenal {name}",
+    "en": "Met {name}"
+  },
+  "auto_3dd71b7f": {
+    "id": "Tulis Bersama",
+    "en": "Co-write"
+  },
+  "auto_0b498145": {
+    "id": "{more} lagi",
+    "en": "{more} more"
+  },
+  "auto_ee1612da": {
+    "id": "Buku Kontak {contacts} orang",
+    "en": "{contacts} contacts"
+  },
+  "auto_0fb3199b": {
+    "id": "Gagal membaca gambar, coba ganti yang lain",
+    "en": "Failed to read image, try another one"
+  },
+  "auto_7a1cf143": {
+    "id": "Selesai {done}/{length}",
+    "en": "Completed {done}/{length}"
+  },
+  "auto_4cdda551": {
+    "id": "Belum ada kelas",
+    "en": "No classes yet"
+  },
+  "auto_a408ab65": {
+    "id": "{overdue} kedaluwarsa",
+    "en": "{overdue} overdue"
+  },
+  "auto_d0224a5b": {
+    "id": "Hari ini {p}",
+    "en": "Today is {p}"
+  },
+  "auto_0e0a6162": {
+    "id": "Menuju {name} lagi",
+    "en": "Countdown to {name}"
+  },
+  "auto_28fbb660": {
+    "id": "Berikutnya: {name}, dalam {days} hari",
+    "en": "Next: {name}, in {days} days"
+  },
+  "auto_2d70471a": {
+    "id": "Dan {more} lagi",
+    "en": "And {more} more"
+  },
+  "auto_e250e8c9": {
+    "id": "Balas {replyTo}",
+    "en": "Reply to {replyTo}"
+  },
+  "auto_11ad7547": {
+    "id": "Dipesan oleh {by}",
+    "en": "Ordered by {by}"
+  },
+  "auto_fbcd75f1": {
+    "id": "Tertinggi {high}° Terendah {low}°",
+    "en": "High {high}° Low {low}°"
+  },
+  "auto_10be0aec": {
+    "id": "{lockerName} mengunci 「{target}」",
+    "en": "{lockerName} locked \"{target}\""
+  },
+  "auto_b1ec966e": {
+    "id": "Cari {name}",
+    "en": "Go to {name}"
+  },
+  "auto_09b58aa3": {
+    "id": "Penampilan",
+    "en": "Appearance"
+  },
+  "auto_67e4ec5f": {
+    "id": "Lencana Bintang",
+    "en": "Star Badge"
+  },
+  "auto_66bc7235": {
+    "id": "Waktu",
+    "en": "Time"
+  },
+  "auto_9e8e152d": {
+    "id": "Pulang",
+    "en": "Homing"
+  },
+  "auto_16ff8522": {
+    "id": "Sendiri di Tengah Malam",
+    "en": "Midnight Solitude"
+  },
+  "auto_7f15523f": {
+    "id": "Pagi Hari",
+    "en": "Early Morning"
+  },
+  "auto_45d79ebd": {
+    "id": "Siang Hari",
+    "en": "Afternoon"
+  },
+  "auto_22697b86": {
+    "id": "Senja",
+    "en": "Dusk"
+  },
+  "auto_640265ca": {
+    "id": "Malam",
+    "en": "Night"
+  },
+  "auto_0e458fad": {
+    "id": "Tengah Malam",
+    "en": "Late Night"
+  },
+  "auto_7bb02def": {
+    "id": "Mata Kiri-Kanan",
+    "en": "Eyes Horizontal"
+  },
+  "auto_11cf8243": {
+    "id": "Kiri − / Kanan +",
+    "en": "Left − / Right +"
+  },
+  "auto_8b3e186e": {
+    "id": "Mata Atas-Bawah",
+    "en": "Eyes Vertical"
+  },
+  "auto_a775a378": {
+    "id": "Bawah − / Atas +",
+    "en": "Down − / Up +"
+  },
+  "auto_4f67c764": {
+    "id": "Tubuh Kiri-Kanan",
+    "en": "Body Horizontal"
+  },
+  "auto_2307c342": {
+    "id": "Tubuh Maju-Mundur",
+    "en": "Body Pitch"
+  },
+  "auto_5824fb4c": {
+    "id": "Belakang − / Depan +",
+    "en": "Back − / Front +"
+  },
+  "auto_e6dfadaa": {
+    "id": "Kemiringan Tubuh",
+    "en": "Body Roll"
+  },
+  "auto_9485855d": {
+    "id": "Kanan − / Kiri +",
+    "en": "Right − / Left +"
+  },
+  "auto_9051962b": {
+    "id": "Ganti latar belakang panggung kustom?",
+    "en": "Replace custom stage background?"
+  },
+  "auto_08574709": {
+    "id": "Hapus latar belakang panggung kustom?",
+    "en": "Remove custom stage background?"
+  },
+  "auto_8be812e5": {
+    "id": "Gambar latar belakang lokal saat ini akan dihapus dan tidak dapat dipulihkan.",
+    "en": "The current local background image will be deleted and cannot be recovered."
+  },
+  "auto_1751c5fa": {
+    "id": "Konfirmasi Ganti",
+    "en": "Confirm Replace"
+  },
+  "auto_5dcd6933": {
+    "id": "Hapus prasetel pembuka 「{name}」?",
+    "en": "Delete opening preset \"{name}\"?"
+  },
+  "auto_f046c9a8": {
+    "id": "Prasetel pembuka yang disimpan ini akan dihapus, draf di editor saat ini akan tetap dipertahankan.",
+    "en": "This saved opening preset will be deleted, and the current draft in the editor will be kept."
+  },
+  "auto_190f9332": {
+    "id": "Hapus prasetel sentuhan 「{name}」?",
+    "en": "Delete touch preset \"{name}\"?"
+  },
+  "auto_d6f52528": {
+    "id": "Prasetel sentuhan yang disimpan ini akan dihapus, konfigurasi umpan balik saat ini akan tetap dipertahankan.",
+    "en": "This saved touch preset will be deleted, and the current feedback configuration will be kept."
+  },
+  "auto_cc6f9ccd": {
+    "id": "Pratinjau Pembuka",
+    "en": "Opening Preview"
+  },
+  "auto_bb3c49cd": {
+    "id": "Sentuh · {p}",
+    "en": "Touch · {p}"
+  },
+  "auto_e492f1c6": {
+    "id": "Kalimat {p} · {p2}%",
+    "en": "Sentence {p} · {p2}%"
+  },
+  "auto_ab67485f": {
+    "id": "Mulai →",
+    "en": "Start →"
+  },
+  "auto_4c80d4a1": {
+    "id": "· Mata / Tubuh / Pemulihan Overshoot",
+    "en": "· Eyes / Body / Overshoot Recovery"
+  },
+  "auto_336fd20f": {
+    "id": "Paket umpan balik akan mencocokkan teks asli Tionghoa dengan",
+    "en": "The feedback package will translate the original Chinese text with"
+  },
+  "auto_5f6cdd02": {
+    "id": "Simpan teks dan suara secara terpisah; antarmuka menampilkan teks asli, dan suara hanya membaca terjemahan.",
+    "en": "Save voice and text separately; interface displays original text, and voice only reads the translation."
+  },
+  "auto_5358b2dd": {
+    "id": "Obrolan",
+    "en": "Chat"
+  },
+  "auto_a4cea823": {
+    "id": "disimpan secara terpisah dan tidak mempengaruhi mode lain.",
+    "en": "is saved independently and does not affect other modes."
+  },
+  "auto_de9414fb": {
+    "id": "2K Ringan",
+    "en": "Light 2K"
+  },
+  "auto_0241a014": {
+    "id": "4K HD",
+    "en": "HD 4K"
+  },
+  "auto_fc05e6da": {
+    "id": "Titik Jangkkar Close-up Wajah",
+    "en": "Face Close-up Anchor"
+  },
+  "auto_59f32f42": {
+    "id": "Pilih Area Sentuh",
+    "en": "Touch Area Selection"
+  },
+  "auto_f366635a": {
+    "id": "Kepala",
+    "en": "Head"
+  },
+  "auto_c08a5699": {
+    "id": "Tangan",
+    "en": "Hand"
+  },
+  "auto_5685ae2b": {
+    "id": "Lemari pakaian {characterName}",
+    "en": "{characterName}'s Wardrobe"
+  },
+  "auto_211afad5": {
+    "id": "File gambar juga akan dihapus dari lemari pakaian lokal.",
+    "en": "Image files will also be removed from the local wardrobe."
+  },
+  "auto_f413b5c7": {
+    "id": "Ini adalah model saat ini; setelah dihapus, sistem akan beralih ke model yang tersedia berikutnya.",
+    "en": "This is the current model; deleting it will switch to the next available model."
+  },
+  "auto_0441fbe8": {
+    "id": "Baik paket model maupun cache runtime akan dihapus dari penyimpanan lokal.",
+    "en": "Both the model package and runtime cache will be deleted locally."
+  },
+  "auto_7699f2da": {
+    "id": "Hanya hapus dari lemari pakaian; animasi asli tetap disimpan di pustaka aksi dan diatur ke \"Manual Saja\".",
+    "en": "Remove from wardrobe only; original animations remain in the action library and are set to \"Manual Only\"."
+  },
+  "auto_64751829": {
+    "id": "Lokasi Saat Ini · {name}",
+    "en": "Current Location · {name}"
+  },
+  "auto_d511a826": {
+    "id": "Pulihkan Default · {name}",
+    "en": "Reset to Default · {name}"
+  },
+  "auto_f39c6b62": {
+    "id": "Telepon",
+    "en": "Phone"
+  },
+  "auto_b07f7076": {
+    "id": "Tata Panggung",
+    "en": "Stage Design"
+  },
+  "auto_73f33421": {
+    "id": "Pintasan",
+    "en": "Quick Access"
+  },
+  "auto_ea8237b5": {
+    "id": "Direktori Aplikasi",
+    "en": "App Directory"
+  },
+  "auto_e84c3ae9": {
+    "id": "Teman",
+    "en": "Friends"
+  },
+  "auto_69a06ce9": {
+    "id": "Bab",
+    "en": "Chapter"
+  },
+  "auto_8f8bfd36": {
+    "id": "Perjalanan Saat Ini ·",
+    "en": "Current Itinerary ·"
+  },
+  "auto_fae650e5": {
+    "id": "Versi: {p}",
+    "en": "Version: {p}"
+  },
+  "auto_42e9baa7": {
+    "id": "Detail Teknis ({length} item)",
+    "en": "Technical Details ({length} items)"
+  },
+  "auto_9dd6c2d4": {
+    "id": "Siang Hari",
+    "en": "Daytime"
+  },
+  "auto_72e39063": {
+    "id": "Pulihkan papan info default?",
+    "en": "Reset default live board?"
+  },
+  "auto_fd3776aa": {
+    "id": "Akan menghapus gambar papan siaran langsung kustom saat ini dan mengembalikannya ke gaya default.",
+    "en": "This will clear the current custom live board image and restore the default style."
+  },
+  "auto_b537457e": {
+    "id": "Konfirmasi Pemulihan",
+    "en": "Confirm Reset"
   }
 }

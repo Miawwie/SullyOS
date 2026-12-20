@@ -8,6 +8,7 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useVRGuestbook } from '../widgetData/extra';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'vrGuestbook';
 const DIVIDER = { borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' };
@@ -29,13 +30,13 @@ const VRGuestbookWidget: React.FC<LauncherWidgetProps> = ({ size, editing, stati
                             {wide ? (
                                 <span className="block truncate text-[12px] leading-snug">
                                     <span className="sully-widget-label font-bold" style={{ color: accent }}>{entry.author}</span>
-                                    {entry.replyTo && <span className="opacity-60"> 回复 {entry.replyTo}</span>}
+                                    {entry.replyTo && <span className="opacity-60">{' '}{tx('回复 {replyTo}', { replyTo: entry.replyTo })}</span>}
                                     <span className="sully-widget-text">：{entry.content}</span>
                                 </span>
                             ) : (
                                 <>
                                     <span className="sully-widget-label block truncate text-[10.5px] font-bold" style={{ color: accent }}>
-                                        {entry.author}{entry.replyTo && <span className="font-semibold opacity-70"> 回复 {entry.replyTo}</span>}
+                                        {entry.author}{entry.replyTo && <span className="font-semibold opacity-70">{' '}{tx('回复 {replyTo}', { replyTo: entry.replyTo })}</span>}
                                     </span>
                                     <span className="sully-widget-text block text-[11.5px] leading-snug line-clamp-2 break-words">{entry.content}</span>
                                 </>

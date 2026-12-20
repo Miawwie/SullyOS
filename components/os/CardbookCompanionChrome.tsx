@@ -5,6 +5,7 @@ import { AppID, type CharacterProfile, type ScheduleSlot } from '../../types';
 import './CardbookCompanionChrome.css';
 import type { FrameShortcut } from './CompanionHome';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type CardbookCompanionChromeProps = {
   shortcut: FrameShortcut;
@@ -34,15 +35,15 @@ const CardbookCompanionChrome: React.FC<CardbookCompanionChromeProps> = ({
     .format(new Date())
     .replace('/', ' · ');
   const tools = [
-    { id: 'appearance', label: '外观', en: 'APPEARANCE', Icon: Icons.Appearance, action: AppID.Appearance },
-    { id: 'touch', label: '触摸', en: 'TOUCH', Icon: HandTap, action: openTouchSettings },
-    { id: 'wardrobe', label: '衣橱', en: 'WARDROBE', Icon: TShirt, action: openWardrobe, testId: 'companion-cardbook-wardrobe-button' },
+    { id: 'appearance', label: tx('外观'), en: 'APPEARANCE', Icon: Icons.Appearance, action: AppID.Appearance },
+    { id: 'touch', label: tx('触摸'), en: 'TOUCH', Icon: HandTap, action: openTouchSettings },
+    { id: 'wardrobe', label: tx('衣橱'), en: 'WARDROBE', Icon: TShirt, action: openWardrobe, testId: 'companion-cardbook-wardrobe-button' },
   ];
   const nav = [
     { id: AppID.Chat, label: '对话', Icon: Icons.Chat },
-    { id: AppID.Date, label: '见面', Icon: Icons.Date },
-    { id: 'all' as const, label: '星章', Icon: Sparkle, primary: true },
-    { id: AppID.SpecialMoments, label: '时光', Icon: Icons.SpecialMoments },
+    { id: AppID.Date, label: tx('见面'), Icon: Icons.Date },
+    { id: 'all' as const, label: tx('星章'), Icon: Sparkle, primary: true },
+    { id: AppID.SpecialMoments, label: tx('时光'), Icon: Icons.SpecialMoments },
     { id: AppID.Settings, label: '设置', Icon: Icons.Settings },
   ];
 

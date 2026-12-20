@@ -12,6 +12,7 @@ import { useOpenWidgetShortcut } from '../widgetData/social';
 import { PREVIEW_IMPRESSION, impressionView } from '../../../utils/launcherWidgetData/social';
 import { formatWidgetMessageTime } from '../../../utils/launcherWidgetData';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'charImpression';
 
@@ -68,7 +69,7 @@ const CharImpressionWidget: React.FC<LauncherWidgetProps> = ({ size, config, edi
                 <span className="flex-1 min-h-0 flex gap-3.5">
                     <span className="shrink-0 w-[34%] flex flex-col justify-center gap-1.5 pr-3 border-r" style={{ borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' }}>
                         {mbti ? <span className="text-[30px]">{mbti}</span> : <WidgetAvatar char={char} className="w-12 h-12 text-lg" />}
-                        {updated && <span className="sully-widget-time block text-[10px] opacity-60 tabular-nums">{updated} 更新</span>}
+                        {updated && <span className="sully-widget-time block text-[10px] opacity-60 tabular-nums">{tx('{updated} 更新', { updated })}</span>}
                     </span>
                     <span className="flex-1 min-w-0 flex flex-col justify-center gap-2">
                         {view.summary && <span className="sully-widget-text block text-[12.5px] leading-relaxed line-clamp-3 break-words">{view.summary}</span>}

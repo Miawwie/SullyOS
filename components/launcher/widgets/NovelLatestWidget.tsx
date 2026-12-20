@@ -9,17 +9,19 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useLatestNovel, type WidgetNovel } from '../widgetData/extra';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'novelLatest';
 
 function Collaborators({ list }: { list: WidgetNovel['collaborators'] }) {
+  useLanguage();
     if (!list.length) return null;
     return (
         <span className="sully-widget-meta flex items-center gap-1.5 min-w-0">
             <span className="flex shrink-0 -space-x-1.5">
                 {list.slice(0, 3).map((char, index) => <WidgetAvatar key={index} char={char} className="w-5 h-5 text-[9px]" />)}
             </span>
-            <span className="flex-1 min-w-0 truncate text-[10.5px] font-semibold opacity-65">和 {list.map(char => char.name).join('、')} 合写</span>
+            <span className="flex-1 min-w-0 truncate text-[10.5px] font-semibold opacity-65">{tx('和')}{' '}{list.map(char => char.name).join('、')}{' '}{tx('合写')}</span>
         </span>
     );
 }

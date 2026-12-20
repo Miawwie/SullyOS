@@ -9,6 +9,7 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAvatar, WidgetCard, WidgetPlaceholder } from '../WidgetCard';
 import { useCharMood, useCharSchedule, useOpenCharacterChat, useWidgetCharacter, type WidgetScheduleState } from '../widgetData';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'charStatus';
 
@@ -71,7 +72,7 @@ const CharStatusWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing
                 {(moodChip || next) && (
                     <span className="shrink-0 max-w-[38%] flex flex-col items-end gap-1">
                         {moodChip}
-                        {next && <span className="sully-widget-time text-[10px] opacity-60 tabular-nums truncate max-w-full">下一项 {next.startTime}</span>}
+                        {next && <span className="sully-widget-time text-[10px] opacity-60 tabular-nums truncate max-w-full">{tx('下一项 {startTime}', { startTime: next.startTime })}</span>}
                     </span>
                 )}
             </WidgetCard>

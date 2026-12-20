@@ -6,6 +6,7 @@ import { appLockTargetLabel, findAppLock, useAppLocks, type AppLock } from '../.
 import { isImageValue, useBlobRefUrl } from '../../utils/blobRef';
 import { trackAppLockScreenShown, trackAppLockVisitLocker } from '../../utils/appLockAnalytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const formatRemaining = (ms: number) => {
     const total = Math.max(0, Math.ceil(ms / 1000));
@@ -45,13 +46,11 @@ export default function AppLockScreen({ lock, onBack, compact }: { lock: AppLock
                     ? <img src={avatarUrl} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     : (locker && !isImageValue(locker.avatar) && locker.avatar) || Array.from(lockerName)[0]}
             </div>
-            <div className="text-slate-700 text-sm font-semibold">{lockerName} 锁了「{target}」</div>
+            <div className="text-slate-700 text-sm font-semibold">{tx('{lockerName} 锁了「{target}」', { lockerName, target })}</div>
             {lock.note && <div className="max-w-xs rounded-2xl bg-white px-4 py-2.5 text-xs text-slate-600 leading-relaxed shadow-sm break-words">{lock.note}</div>}
             <div className={`${compact ? 'text-2xl' : 'text-4xl'} font-light tabular-nums text-slate-800 tracking-wide`}>{formatRemaining(lock.until - now)}</div>
             {canVisit && (
-                <button onClick={() => { trackAppLockVisitLocker(lock.kind); setActiveCharacterId(locker.id); openApp(AppID.Chat); }} className="mt-2 px-4 py-2 rounded-full bg-slate-800 text-white text-xs">
-                    去找 {locker.name}
-                </button>
+                <button onClick={() => { trackAppLockVisitLocker(lock.kind); setActiveCharacterId(locker.id); openApp(AppID.Chat); }} className="mt-2 px-4 py-2 rounded-full bg-slate-800 text-white text-xs">{tx('去找 {name}', { name: locker.name })}</button>
             )}
             <button onClick={onBack ?? closeApp} className="px-4 py-2 text-slate-500 text-xs">{onBack ? t('back') : t('auto_ad79e5c2')}</button>
             <div className="text-[10px] text-slate-400">{t('auto_45c77e6d')}</div>

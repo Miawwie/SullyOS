@@ -11,6 +11,7 @@ import { useWidgetCharacter } from '../widgetData';
 import { useOpenCharacterApp, useRoomTodo } from '../widgetData/life';
 import type { WidgetRoomTodoItem } from '../../../utils/launcherWidgetData/life';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'roomTodo';
 
@@ -56,7 +57,7 @@ const RoomTodoWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
                     <span className="flex-1" />
                     <WidgetAvatar char={char} className="w-10 h-10 text-base" />
                     <span className="sully-widget-title block mt-1.5 truncate text-[13px] font-bold">{char.name}</span>
-                    {items && <span className="sully-widget-meta block text-[10.5px] font-semibold opacity-65 tabular-nums">完成 {done}/{items.length}</span>}
+                    {items && <span className="sully-widget-meta block text-[10.5px] font-semibold opacity-65 tabular-nums">{tx('完成 {done}/{length}', { done, length: items.length })}</span>}
                 </span>
                 {list}
             </WidgetCard>

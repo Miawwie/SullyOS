@@ -5,6 +5,7 @@ import type { CompanionFrameStyleId } from './companionFrameStyles';
 import { useBlobRefUrl } from '../../utils/blobRef';
 import './CompanionWardrobeDrawer.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type StaticOutfit = {
   id: string;
@@ -162,7 +163,7 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
       <button type="button" className="companion-wardrobe-scrim absolute inset-0" onClick={onClose} aria-label={t('auto_6af72a2f')} />
       <section className="companion-wardrobe-drawer absolute inset-y-0 right-0 flex w-[78%] max-w-[31rem] flex-col">
         <header className="companion-wardrobe-header">
-          <div><small>MANUAL WARDROBE</small><h2><TShirt weight="fill" /> {characterName} 的衣橱</h2></div>
+          <div><small>MANUAL WARDROBE</small><h2><TShirt weight="fill" />{' '}{tx('{characterName} 的衣橱', { characterName })}</h2></div>
           <button type="button" onClick={onClose} aria-label={t('auto_6c14bd7f')}><X weight="bold" /></button>
         </header>
 
@@ -190,7 +191,7 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
                 className={active ? 'is-active' : ''}
                 onClick={() => onSelectStaticOutfit?.(outfit.id)}
                 onLongPress={staticSource === 'upload' && onDeleteStaticOutfit ? () => setPendingDelete({
-                  kind: 'static', id: outfit.id, name: outfit.name, detail: '图片文件也会从本地衣橱移除。',
+                  kind: 'static', id: outfit.id, name: outfit.name, detail: tx('图片文件也会从本地衣橱移除。'),
                 }) : undefined}
                 data-static-outfit={outfit.id}
               >
@@ -210,7 +211,7 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
                 onClick={() => onSelectModel?.(model.assetId)}
                 onLongPress={!model.builtIn && onDeleteModel ? () => setPendingDelete({
                   kind: 'model', id: model.assetId, name: model.fileName,
-                  detail: active ? '这是当前模型；删除后会切到下一套可用模型。' : '模型包与运行缓存都会从本地删除。',
+                  detail: active ? tx('这是当前模型；删除后会切到下一套可用模型。') : tx('模型包与运行缓存都会从本地删除。'),
                 }) : undefined}
                 data-model-outfit={model.assetId}
               >
@@ -230,7 +231,7 @@ const CompanionWardrobeDrawer: React.FC<CompanionWardrobeDrawerProps> = ({
                 onClick={() => onSelect(action)}
                 onLongPress={onDeleteWardrobeAction ? () => setPendingDelete({
                   kind: 'action', id: action.id, name: action.name,
-                  detail: '只从衣橱移除；原动作仍保留在动作库，并保持“仅手动”。',
+                  detail: tx('只从衣橱移除；原动作仍保留在动作库，并保持“仅手动”。'),
                 }) : undefined}
                 data-wardrobe-action={action.id}
               >

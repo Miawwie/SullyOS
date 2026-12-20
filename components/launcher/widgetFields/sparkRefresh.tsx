@@ -5,11 +5,12 @@
 import React from 'react';
 import { parseSparkRefresh, SPARK_INTERVAL_HOURS, type SparkRefreshMode } from '../../../utils/launcherWidgetData/online';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const MODES: { mode: SparkRefreshMode; label: string; detail: string }[] = [
-    { mode: 'cache', label: '只显示缓存', detail: '只显示 Spark 里已有的帖子，从不发请求' },
-    { mode: 'manual', label: '手动刷新', detail: '卡片右上角放一个刷新按钮，点了才生成' },
-    { mode: 'auto', label: '自动刷新', detail: '组件在桌面上显示时，隔一段时间自动生成一次' },
+    { mode: 'cache', label: tx('只显示缓存'), detail: tx('只显示 Spark 里已有的帖子，从不发请求') },
+    { mode: 'manual', label: tx('手动刷新'), detail: tx('卡片右上角放一个刷新按钮，点了才生成') },
+    { mode: 'auto', label: tx('自动刷新'), detail: tx('组件在桌面上显示时，隔一段时间自动生成一次') },
 ];
 
 export const SparkRefreshFieldEditor = ({ config, onChange }: {
@@ -49,9 +50,7 @@ export const SparkRefreshFieldEditor = ({ config, onChange }: {
                             aria-pressed={hours === intervalHours}
                             onClick={() => onChange({ ...config, sparkRefresh: 'auto', sparkInterval: String(hours) })}
                             className={`flex-1 min-h-[40px] rounded-xl text-[13px] font-semibold transition-colors ${hours === intervalHours ? 'bg-[#4b4136] text-white' : 'bg-[#f6f2ec] text-[#4b4136]'}`}
-                        >
-                            {hours} 小时
-                        </button>
+                        >{tx('{hours} 小时', { hours })}</button>
                     ))}
                 </div>
             )}

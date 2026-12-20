@@ -11,6 +11,7 @@ import { useStudyProgress } from '../widgetData/archive';
 import type { StudyProgressView } from '../../../utils/launcherWidgetData/archive';
 import { WidgetMeter } from '../WidgetMeter';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'studyProgress';
 
@@ -31,7 +32,7 @@ const StudyProgressWidget: React.FC<LauncherWidgetProps> = ({ size, editing, sta
             <WidgetCard kind={KIND} size={size} label={t('auto_0b736cb9')} editing={editing} onClick={open}
                 className={`flex flex-col ${compact ? 'justify-center gap-1 px-3.5' : 'gap-2 p-3.5'}`}>
                 <WidgetAppHeader app={AppID.Study} />
-                {view === null && <WidgetPlaceholder>还没有课程{compact ? '' : t('auto_b356a0ab')}</WidgetPlaceholder>}
+                {view === null && <WidgetPlaceholder>{tx('还没有课程')}{compact ? '' : t('auto_b356a0ab')}</WidgetPlaceholder>}
             </WidgetCard>
         );
     }

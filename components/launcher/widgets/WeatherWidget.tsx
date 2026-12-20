@@ -13,6 +13,7 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetCard, WidgetPlaceholder } from '../WidgetCard';
 import { useWidgetWeather } from '../widgetData/online';
 import { pickDaily, pickHourly, previewWeather, weatherAgeLabel, weatherIconKind, type WeatherIconKind } from '../../../utils/launcherWidgetData/online';
+import { tx, useLanguage } from '../../../context/LanguageContext';
 
 const KIND = 'weather';
 const DIVIDER = 'color-mix(in srgb, currentColor 14%, transparent)';
@@ -39,6 +40,7 @@ function WeatherIcon({ icon, className }: { icon: string; className: string }) {
 const BAR_GRADIENT = 'linear-gradient(90deg, #5ac8fa, #7ed957, #fbcb2d, #fb8c2d)';
 
 const WeatherWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPreview }) => {
+  useLanguage();
     const { openApp } = useOS();
     const weather = useWidgetWeather(staticPreview);
     const openSettings = () => { requestSettingsFocus('location'); openApp(AppID.Settings); };
@@ -73,7 +75,7 @@ const WeatherWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPre
         </span>
     );
     const temp = <span className="sully-widget-value block text-[40px] font-light leading-none tabular-nums tracking-tight">{data.temp}°</span>;
-    const range = <span className="sully-widget-meta block text-[11px] font-semibold tabular-nums">最高{data.high}° 最低{data.low}°</span>;
+    const range = <span className="sully-widget-meta block text-[11px] font-semibold tabular-nums">{tx('最高{high}° 最低{low}°', { high: data.high, low: data.low })}</span>;
 
     if (!wide) {
         return card(

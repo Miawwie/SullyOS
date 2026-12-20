@@ -25,7 +25,8 @@ Menambah `tx()`, `getCurrentLanguage()`, `aiLanguageDirective()` di akhir `Langu
 ## 2. Kerjakan per tahap (1 → 4, lalu 7)
 ```bash
 node scripts/i18n/wrap.mjs --group=1            # dry-run: lihat dulu
-node scripts/i18n/wrap.mjs --group=1 --write
+node scripts/i18n/wrap.mjs --group=2 --write
+
 node scripts/i18n/translate.mjs                 # terjemahkan key baru (lihat bagian 3)
 node scripts/i18n/verify.mjs
 node scripts/i18n/guard.mjs                     # harus 0 pelanggaran

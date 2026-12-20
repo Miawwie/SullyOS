@@ -13,6 +13,7 @@ import { WidgetAppHeader, WidgetAvatar, WidgetBadge, WidgetCard, WidgetPlacehold
 import { useOpenCharacterChat } from '../widgetData';
 import { useUnreadSummary } from '../widgetData/social';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'unreadSummary';
 
@@ -51,7 +52,7 @@ const UnreadSummaryWidget: React.FC<LauncherWidgetProps> = ({ size, editing, sta
                     <WidgetBadge count={entry.count} />
                 </span>
             ))}
-            {wide && more > 0 && <span className="sully-widget-meta block pt-0.5 text-[10px] opacity-60">还有 {more} 位</span>}
+            {wide && more > 0 && <span className="sully-widget-meta block pt-0.5 text-[10px] opacity-60">{tx('还有 {more} 位', { more })}</span>}
         </span>
     ) : <WidgetPlaceholder>{t('auto_ab62f5c7')}</WidgetPlaceholder>;
 

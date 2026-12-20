@@ -12,6 +12,7 @@ import { usePendingTasks } from '../widgetData/life';
 import { useLocalDateKey } from '../../../hooks/useLocalDateKey';
 import { taskDateText, type WidgetTask } from '../../../utils/launcherWidgetData/life';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'taskList';
 const DIVIDER = 'color-mix(in srgb, currentColor 14%, transparent)';
@@ -53,7 +54,7 @@ const TaskListWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticPr
                     <span className="flex-1" />
                     <span className="sully-widget-value block text-[34px] font-bold leading-none tabular-nums" style={{ opacity: tasks ? undefined : 0.35 }}>{tasks?.length ?? 0}</span>
                     <span className="sully-widget-label block mt-1 text-[10.5px] font-semibold opacity-65">{t('auto_905ef149')}</span>
-                    {overdue > 0 && <span className="sully-widget-meta block text-[10.5px] font-bold" style={{ color: accent }}>{overdue} 项过期</span>}
+                    {overdue > 0 && <span className="sully-widget-meta block text-[10.5px] font-bold" style={{ color: accent }}>{tx('{overdue} 项过期', { overdue })}</span>}
                 </span>
                 {list}
             </WidgetCard>

@@ -25,6 +25,7 @@ import { resolveCharTimeZone } from '../../utils/timezone';
 import { getCurrentScheduleSlotIndex, getScheduleWallClock } from '../../utils/scheduleTime';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // ===== 电子宠物主题（tamagotchi skin）=====
 // 桌面不再是「放图标的手机」，而是一台华丽丽的二次元养成机：屏幕主体是角色
@@ -276,11 +277,11 @@ const StageItem = React.memo<{ item: RoomItem; onTap: (item: RoomItem) => void }
 // ─── 挂在横幅下的小电子钟（时钟功能为主，天色只是表盘氛围）────────────
 // 表盘小屏按时段换底：清晨/白天/黄昏/夜晚/夜深啦；SVG 太阳/弯月，无 emoji 无大云窗。
 const CLOCK_PHASES = {
-    dawn: { label: '清晨', bg: 'linear-gradient(160deg, #ffe9d6, #ffd9e8)', fg: '#9a6f4d', sub: 'rgba(154,111,77,0.75)' },
-    day: { label: '白天', bg: 'linear-gradient(160deg, #bfe0f7, #e8f5fd)', fg: '#3f6f9e', sub: 'rgba(63,111,158,0.75)' },
-    dusk: { label: '黄昏', bg: 'linear-gradient(160deg, #ffc9a3, #e8a7c8)', fg: '#7d4458', sub: 'rgba(125,68,88,0.8)' },
-    night: { label: '夜晚', bg: 'linear-gradient(160deg, #3a3560, #575083)', fg: '#f0edff', sub: 'rgba(240,237,255,0.75)' },
-    late: { label: '夜深啦', bg: 'linear-gradient(160deg, #232045, #3a3560)', fg: '#e4defc', sub: 'rgba(228,222,252,0.78)' },
+    dawn: { label: tx('清晨'), bg: 'linear-gradient(160deg, #ffe9d6, #ffd9e8)', fg: '#9a6f4d', sub: 'rgba(154,111,77,0.75)' },
+    day: { label: tx('白天'), bg: 'linear-gradient(160deg, #bfe0f7, #e8f5fd)', fg: '#3f6f9e', sub: 'rgba(63,111,158,0.75)' },
+    dusk: { label: tx('黄昏'), bg: 'linear-gradient(160deg, #ffc9a3, #e8a7c8)', fg: '#7d4458', sub: 'rgba(125,68,88,0.8)' },
+    night: { label: tx('夜晚'), bg: 'linear-gradient(160deg, #3a3560, #575083)', fg: '#f0edff', sub: 'rgba(240,237,255,0.75)' },
+    late: { label: tx('夜深啦'), bg: 'linear-gradient(160deg, #232045, #3a3560)', fg: '#e4defc', sub: 'rgba(228,222,252,0.78)' },
 } as const;
 type ClockPhase = keyof typeof CLOCK_PHASES;
 const clockPhaseOf = (h: number): ClockPhase => (h >= 23 || h < 5) ? 'late' : h < 8 ? 'dawn' : h < 17 ? 'day' : h < 20 ? 'dusk' : 'night';
@@ -650,12 +651,13 @@ const DayScroll = React.memo<{ slots: { time: string; text: string; passed: bool
 
 // ─── 右侧世界之门：家园 / 彼方 / 梦境——细线胶囊，跟随界面风格 + ◆连饰 ───
 const WorldPortals = React.memo<{ onHome: () => void; onDream: () => void }>(({ onHome, onDream }) => {
+  useLanguage();
     const shortcut = useHomeShortcuts();
     const kanata = shortcut('tamagotchi-world-vr', AppID.VRWorld);
     const portals = [
         { key: 'home', label: '家园', en: 'HOME', icon: ICON.door, onClick: onHome },
         { key: 'kanata', label: kanata.app.name, en: kanata.replaced ? 'APP' : 'KANATA', icon: kanata.replaced ? kanata.icon : <Icons.VRWorld className="w-full h-full" /> },
-        { key: 'dream', label: '梦境', en: 'DREAM', icon: ICON.moon, onClick: onDream },
+        { key: 'dream', label: tx('梦境'), en: 'DREAM', icon: ICON.moon, onClick: onDream },
     ];
     return (
         <div className="absolute right-3 z-[35] flex flex-col items-center" style={{ top: 'calc(var(--chrome-top, var(--safe-top, 0px)) + 10rem)' }}>
@@ -833,9 +835,9 @@ const TamagotchiHome: React.FC = () => {
     }, [addToast, char?.id]);
     const clearBoardImg = useCallback(async () => {
         const ok = await requestConfirm({
-            title: '恢复默认看板？',
-            message: '将清除当前自定义的直播看板图片，恢复为默认样式。',
-            confirmText: '确认恢复',
+            title: tx('恢复默认看板？'),
+            message: tx('将清除当前自定义的直播看板图片，恢复为默认样式。'),
+            confirmText: tx('确认恢复'),
             variant: 'warning',
         });
         if (!ok) return;
@@ -1243,8 +1245,8 @@ const TamagotchiHome: React.FC = () => {
                             style={{ background: PAL.card, border: `1.5px solid ${PAL.frameSoft}`, boxShadow: '0 8px 22px var(--tg-glow35)' }}>
                             <div className="absolute inset-[4px] rounded-[1.45rem] pointer-events-none" style={{ border: '1px solid var(--tg-frame-a22)' }} />
                             <Sparkles items={[[7, 14, 7, PAL.frame, 0.6], [93, 18, 7, PAL.frame, 0.55], [50, -8, 8, PAL.frame, 0.8, true]]} />
-                            <DockBtn item={shortcut('tamagotchi-dock-date',AppID.Date)} glyph={DOCK_GLYPHS.heart} cn="约会" en="DATE" unread={charUnread} />
-                            <DockBtn item={shortcut('tamagotchi-dock-character',AppID.Character)} glyph={DOCK_GLYPHS.neural} cn="神经链接" en="LINK" unread={charUnread} />
+                            <DockBtn item={shortcut('tamagotchi-dock-date',AppID.Date)} glyph={DOCK_GLYPHS.heart} cn={tx('约会')} en="DATE" unread={charUnread} />
+                            <DockBtn item={shortcut('tamagotchi-dock-character',AppID.Character)} glyph={DOCK_GLYPHS.neural} cn={tx('神经链接')} en="LINK" unread={charUnread} />
                             {/* 中央星徽：点开全部应用抽屉 */}
                             <button onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 -mt-8 active:scale-95 transition-transform">
                                 <div className="relative w-[3.7rem] h-[3.7rem] rounded-full flex items-center justify-center"

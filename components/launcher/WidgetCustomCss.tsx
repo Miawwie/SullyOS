@@ -10,6 +10,7 @@ import { trackEvent } from '../../utils/analytics';
 import { runCssRenderabilityCheck } from '../../utils/scopedCss';
 import { LAUNCHER_WIDGET_CSS_SELECTOR_GROUPS, LAUNCHER_WIDGET_CSS_SCOPE_HINT, validateLauncherWidgetCss } from '../../utils/launcherWidgetCss';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const storedCss = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -46,9 +47,9 @@ export function LauncherWidgetCssEditor() {
 
     const clear = async () => {
         if (saved.trim() && !(await requestConfirm({
-            title: '清空组件样式？',
-            message: '已保存的组件样式会被删除，桌面组件回到默认外观。',
-            confirmText: '清空',
+            title: tx('清空组件样式？'),
+            message: tx('已保存的组件样式会被删除，桌面组件回到默认外观。'),
+            confirmText: tx('清空'),
         }))) return;
         setDraft('');
         if (saved) {
@@ -60,11 +61,7 @@ export function LauncherWidgetCssEditor() {
 
     return (
         <div className="space-y-2">
-            <p className="text-[11px] leading-5 text-[#8a7a66]">
-                给内置组件写 CSS，选择器要以 {LAUNCHER_WIDGET_CSS_SCOPE_HINT.replace(/`/g, '')} 开头，覆盖组件自带的样式时加 !important。
-                不能联网（外链图片、字体和 @import 都不行，图片用 data: 内嵌），也不支持把规则套在规则里写。
-                自制模板组件的样式写在模板自己的 css 里，这里改不到。也可以在「协同工作」里选「桌面组件样式」让角色帮忙写。
-            </p>
+            <p className="text-[11px] leading-5 text-[#8a7a66]">{tx('给内置组件写 CSS，选择器要以')}{' '}{LAUNCHER_WIDGET_CSS_SCOPE_HINT.replace(/`/g, '')}{' '}{tx('开头，覆盖组件自带的样式时加 !important。 不能联网（外链图片、字体和 @import 都不行，图片用 data: 内嵌），也不支持把规则套在规则里写。 自制模板组件的样式写在模板自己的 css 里，这里改不到。也可以在「协同工作」里选「桌面组件样式」让角色帮忙写。')}</p>
             <textarea
                 value={draft}
                 onChange={event => setDraft(event.target.value)}

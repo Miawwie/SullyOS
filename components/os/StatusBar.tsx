@@ -11,6 +11,7 @@ import { IS_IOS_PACKAGE } from '../../utils/iosPackage';
 import { NETWORK_SELF_CHECK_STEPS, shouldShowNetworkSelfCheck } from '../../utils/networkFailureDiagnosis';
 import { readCompactBuildString, serializeSystemLogsExport } from '../../utils/networkRequestSource';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // TypeScript definition for Web Battery API
 interface BatteryManager extends EventTarget {
@@ -228,7 +229,7 @@ const StatusBar: React.FC = () => {
               </div>
           }
       >
-          <div className="mb-2 text-[10px] font-mono text-slate-400">版本：{readCompactBuildString()}</div>
+          <div className="mb-2 text-[10px] font-mono text-slate-400">{tx('版本：{p}', { p: readCompactBuildString() })}</div>
           <div className="space-y-3">
               {[...[...systemLogs.filter(l => !l.silent), ...systemLogs.filter(l => l.silent)].reduce((acc, log) => {
                   const result = selfCheck(log, IS_IOS_PACKAGE);
@@ -242,7 +243,7 @@ const StatusBar: React.FC = () => {
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">{result.action}</p>
               </div>)}
           </div>
-          <details className="mt-3"><summary className="cursor-pointer py-2 text-xs text-slate-600">技术详情（{systemLogs.length} 条）</summary>
+          <details className="mt-3"><summary className="cursor-pointer py-2 text-xs text-slate-600">{tx('技术详情（{length} 条）', { length: systemLogs.length })}</summary>
           {hasIndexedDbBackingStoreError && (
               <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
                   <div className="font-bold mb-1">{IS_IOS_PACKAGE ? t('auto_189abc82') : t('auto_96786a35')}</div>

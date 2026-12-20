@@ -5,6 +5,7 @@ import { AppID, type CharacterProfile, type ScheduleSlot } from '../../types';
 import './CatCompanionChrome.css';
 import type { FrameShortcut } from './CompanionHome';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type CatCompanionChromeProps = {
   shortcut: FrameShortcut;
@@ -34,14 +35,14 @@ const CatCompanionChrome: React.FC<CatCompanionChromeProps> = ({
   const { t } = useLanguage();
   const appearance = shortcut('rail', AppID.Appearance, '外观', <Icons.Appearance />);
   const quickActions = [
-    { id: AppID.Date, label: '见面', Icon: Icons.Date },
-    { id: 'wardrobe' as const, label: '衣橱', Icon: TShirt, action: openWardrobe },
-    { id: AppID.Call, label: '通话', Icon: Icons.Call },
+    { id: AppID.Date, label: tx('见面'), Icon: Icons.Date },
+    { id: 'wardrobe' as const, label: tx('衣橱'), Icon: TShirt, action: openWardrobe },
+    { id: AppID.Call, label: tx('通话'), Icon: Icons.Call },
   ];
   const dockActions = [
-    { key: 'home' as const, label: '归巢', Icon: Icons.Room },
+    { key: 'home' as const, label: tx('归巢'), Icon: Icons.Room },
     { key: AppID.Chat, label: '对话', Icon: Icons.Chat },
-    { key: AppID.SpecialMoments, label: '时光', Icon: Icons.SpecialMoments },
+    { key: AppID.SpecialMoments, label: tx('时光'), Icon: Icons.SpecialMoments },
     { key: AppID.Settings, label: '设置', Icon: Icons.Settings },
   ].map(({ key, label, Icon }) => {
     const item = shortcut('dock', key === 'home' ? onHome : key, label, <Icon />);

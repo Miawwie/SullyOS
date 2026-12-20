@@ -13,6 +13,7 @@ import { parseWidgetSize } from '../../utils/launcherWidgetKinds';
 import { validateCustomWidget, WIDGET_TEMPLATE_FIELDS } from '../../utils/launcherWidgetTemplate';
 import { TemplateWidgetFrame } from './TemplateWidgetFrame';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** 预览用的示例数据：词表里每个占位符的 sample 值。 */
 const SAMPLE_DATA: Readonly<Record<string, string>> = Object.fromEntries(WIDGET_TEMPLATE_FIELDS.map(field => [field.key, field.sample]));
@@ -97,8 +98,8 @@ export function CustomWidgetManager() {
         const widget = result.widget;
         const listOf = (current: typeof theme) => (Array.isArray(current.launcherCustomWidgets) ? current.launcherCustomWidgets : []);
         if (listOf(theme).some(item => item?.id === widget.id) && !(await requestConfirm({
-            title: '替换同名模板？',
-            message: `已经有一个 id 为「${widget.id}」的模板。替换后，桌面上已经放着的这个组件会跟着变成新模板。`,
+            title: tx('替换同名模板？'),
+            message: tx('已经有一个 id 为「{id}」的模板。替换后，桌面上已经放着的这个组件会跟着变成新模板。', { id: widget.id }),
             confirmText: '替换',
             variant: 'warning',
         }))) {
@@ -151,7 +152,7 @@ export function CustomWidgetManager() {
     const remove = async (widget: LauncherCustomWidget) => {
         if (!(await requestConfirm({
             title: `删除「${widget.name || widget.id}」？`,
-            message: '模板会从组件库里删除，桌面上用这个模板的组件也会一起移除。',
+            message: tx('模板会从组件库里删除，桌面上用这个模板的组件也会一起移除。'),
             confirmText: '删除',
         }))) return;
         await osRef.current.updateTheme(removeCustomWidgetPatch(osRef.current.theme, widget.id));
@@ -218,7 +219,7 @@ export function CustomWidgetManager() {
             {imported && (
                 <div className="space-y-2">
                     <CustomWidgetPreview widget={imported} />
-                    <p className="text-[11px] leading-5 text-[#6b5d4d]">「{imported.name}」已导入。在上面的「自制」分组里点尺寸加到桌面。</p>
+                    <p className="text-[11px] leading-5 text-[#6b5d4d]">{tx('「{name}」已导入。在上面的「自制」分组里点尺寸加到桌面。', { name: imported.name })}</p>
                 </div>
             )}
 

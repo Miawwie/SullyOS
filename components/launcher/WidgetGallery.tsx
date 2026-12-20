@@ -26,6 +26,7 @@ import { GalleryAppIcon } from './gallery/GalleryAppIcon';
 import { GalleryDetailPage, GalleryHeader } from './gallery/GalleryDetailPage';
 import { WallpaperLayer, WidgetPreview, useElementSize } from './gallery/WidgetPreview';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** App 名：已安装的按桌面顺序，再接隐藏 App。顺序决定组件库清单的顺序。 */
 const APP_NAMES: ReadonlyMap<string, string> = new Map([
@@ -54,8 +55,8 @@ const GALLERY_STYLE = `
 
 /** 底部两个入口：自制模板的导入与管理、组件样式 CSS。 */
 const EXTRA_PANELS = [
-    { key: 'custom', label: '管理自制模板', Glyph: PuzzlePiece, Panel: CustomWidgetManager },
-    { key: 'css', label: '组件样式', Glyph: PaintBrush, Panel: LauncherWidgetCssEditor },
+    { key: 'custom', label: tx('管理自制模板'), Glyph: PuzzlePiece, Panel: CustomWidgetManager },
+    { key: 'css', label: tx('组件样式'), Glyph: PaintBrush, Panel: LauncherWidgetCssEditor },
 ] as const;
 
 type ExtraKey = typeof EXTRA_PANELS[number]['key'];

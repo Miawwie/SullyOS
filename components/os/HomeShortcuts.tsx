@@ -10,6 +10,7 @@ import {useModalOpenMarker} from '../../utils/modalOpenMarker';
 import TokenImg from './TokenImg';
 import './homeShortcuts.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface HomeShortcut {
   id: AppID;
@@ -192,7 +193,7 @@ function ShortcutPicker({selection, close}: {selection: Selection; close: () => 
     onPointerDown={e => { backdrop.current = e.target === e.currentTarget; }}
     onClick={e => { if (!saving && backdrop.current && e.target === e.currentTarget) close(); }}>
     <header>
-      <div><h2>{t('auto_5c2860dd')}</h2><p>当前位置 · {app.name}</p></div>
+      <div><h2>{t('auto_5c2860dd')}</h2><p>{tx('当前位置 · {name}', { name: app.name })}</p></div>
       <button type="button" aria-label={t('auto_6c14bd7f')} disabled={saving} onClick={close}><X size={20}/></button>
     </header>
     <label>
@@ -211,7 +212,6 @@ function ShortcutPicker({selection, close}: {selection: Selection; close: () => 
       {!items.length && <p role="status">{t('auto_756e9d38')}</p>}
     </div>
     <footer><button type="button" disabled={saving || app.id === fallback.id} onClick={() => void choose(fallback.id)}>
-      <ArrowCounterClockwise size={17}/>恢复默认 · {fallback.name}
-    </button></footer>
+      <ArrowCounterClockwise size={17}/>{tx('恢复默认 · {name}', { name: fallback.name })}</button></footer>
   </dialog>;
 }

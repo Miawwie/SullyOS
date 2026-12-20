@@ -13,6 +13,7 @@ import { putImageBlob } from '../../../utils/blobRef';
 import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetCard, WidgetPlaceholder } from '../WidgetCard';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'photo';
 
@@ -42,7 +43,7 @@ export function usePhotoPicker(onPicked: (token: string) => void) {
             const token = await savePhotoWidgetImage(file);
             onPickedRef.current(token);
         } catch (err) {
-            addToast(err instanceof Error && err.message ? err.message : '图片没能读取，换一张试试', 'error');
+            addToast(err instanceof Error && err.message ? err.message : tx('图片没能读取，换一张试试'), 'error');
         } finally { setReading(false); }
     };
     return {

@@ -10,6 +10,7 @@ import { WidgetAppHeader, WidgetAvatar, WidgetCard, WidgetPlaceholder, useWidget
 import { useWidgetCharacter } from '../widgetData';
 import { useActiveAnticipations, useOpenWidgetShortcut } from '../widgetData/social';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'palaceAnticipation';
 
@@ -58,7 +59,7 @@ const PalaceAnticipationWidget: React.FC<LauncherWidgetProps> = ({ size, config,
             onClick={() => openShortcut({ appId: AppID.MemoryPalace, characterId: char.id })}
             className="flex flex-col gap-1.5 p-3.5">
             <WidgetAppHeader app={AppID.MemoryPalace} title={t('auto_b4e4a56b').split('{name}').join(String(char.name))}
-                right={more > 0 ? <span className="sully-widget-meta shrink-0 text-[10px] font-semibold opacity-60 tabular-nums">还有 {more} 件</span> : undefined} />
+                right={more > 0 ? <span className="sully-widget-meta shrink-0 text-[10px] font-semibold opacity-60 tabular-nums">{tx('还有 {more} 件', { more })}</span> : undefined} />
             <span className="flex-1 min-h-0 flex flex-col justify-center">{body}</span>
         </WidgetCard>
     );

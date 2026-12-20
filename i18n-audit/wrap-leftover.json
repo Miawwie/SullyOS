@@ -1,1436 +1,1754 @@
 [
   {
-    "file": "components/AmsgOwnerConflictNotice.tsx",
-    "line": 124,
+    "file": "apps/Launcher.tsx",
+    "line": 523,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "导入的备份里有这些角色，但它们之前在云端被删除过。要继续用主动消息，需要在云端恢复。"
+    "text": "添加桌面组件"
   },
   {
-    "file": "components/AmsgOwnerConflictNotice.tsx",
-    "line": 125,
+    "file": "apps/Launcher.tsx",
+    "line": 717,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "这些角色可能在另一台设备上被删除或恢复过，也可能是从旧备份导入回来的。处理好之前，它们的主动消息用不了。"
+    "text": "进入桌面整理模式"
   },
   {
-    "file": "components/AmsgOwnerConflictNotice.tsx",
-    "line": 156,
+    "file": "apps/Launcher.tsx",
+    "line": 722,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "打开桌面组件库"
+  },
+  {
+    "file": "apps/Launcher.tsx",
+    "line": 878,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "完成桌面整理"
+  },
+  {
+    "file": "apps/Launcher.tsx",
+    "line": 964,
     "why": "template kompleks",
-    "text": "删除本机的「"
+    "text": "\n        .launcher-pages { min-height: 0; }\n        .launche"
   },
   {
-    "file": "components/BackupReminderEvent.tsx",
-    "line": 31,
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 87,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "你还没有导出过备份"
+    "text": "导入桌面组件模板"
   },
   {
-    "file": "components/BackupReminderEvent.tsx",
-    "line": 32,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "距离上次备份已经过去 "
-  },
-  {
-    "file": "components/CanaryBird.tsx",
-    "line": 47,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "金丝雀"
-  },
-  {
-    "file": "components/CanaryBird.tsx",
-    "line": 51,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "啾！欢迎来到 canary"
-  },
-  {
-    "file": "components/CanaryChangelog.tsx",
-    "line": 26,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出版本更新提醒"
-  },
-  {
-    "file": "components/ChatBroadcast.tsx",
-    "line": 33,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "正在回应"
-  },
-  {
-    "file": "components/ChatBroadcast.tsx",
-    "line": 33,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "正在感受"
-  },
-  {
-    "file": "components/ChatBroadcast.tsx",
-    "line": 119,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": " 等 "
-  },
-  {
-    "file": "components/ChatBroadcast.tsx",
-    "line": 120,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "正在回应 · 情绪评估中"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "为了您的使用体验，请先配置 API 和向量记忆！"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "配置向量记忆"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "开启 Sully 的全自动记忆"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "从神经链接进入聊天"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "认识生成按钮"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "试着从桌面回到聊天"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "记忆会自动整理"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 11,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "先点「新建预设」，填写预设名称、服务商地址和 API Key，刷新模型列表后下拉选择聊天模型（也可手动输入），再点「创建"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 12,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "向量模型负责按含义找回记忆，与聊天模型不同。不熟悉的话，按下方硅基流动预设选择模型、填写 Key 并保存；熟悉 Embe"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 13,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "在 Sully 卡片上先开启「记忆宫殿」，再开启「全自动记忆」。之后达到整理条件时会自动归档和召回，无需每次手动操作。自"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 14,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点击 Sully，再点击角色详情右上角的「发消息」，就能进入 Sully 的聊天界面。神经链接也是日后查看和修改角色记忆"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 15,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "圈出的闪电按钮就是「生成」，默认在聊天页右上角。先在底部输入并发送文字，再用它让 Sully 回复；也可在输入设置中改为"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 16,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "已经回到桌面，请点击「聊天」App，再次进入对话。以后退出聊天后，也可以这样回来；聊天页左上角的返回按钮可以回到桌面。"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 17,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "以后可以在这里和 Sully 聊天，点「完成引导」回到桌面。配置向量记忆并开启全自动后，日常只管聊天，无需再主动整理。查"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 90,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "在新预设里填写服务商地址"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 92,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点击新建预设，开始配置"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 94,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "选择预设，立即使用"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 95,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "从这里填写主 API 地址"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 99,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "配置向量记忆，或选择跳过"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 99,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "可点这里，暂时沿用主 API"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 101,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "开启这两个记忆开关"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 104,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点击「发消息」进入聊天"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 104,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点击 Sully，打开角色详情"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 106,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "生成按钮 · 认识位置即可"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 107,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点击「聊天」回到对话"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 113,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点击开启「全自动记忆」"
-  },
-  {
-    "file": "components/FirstUseGuide.tsx",
-    "line": 113,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "先点击开启「记忆宫殿」"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 182,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "保存 Chibi 图片"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 272,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "这个自定义部件"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 313,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "\n@import url('https://fonts.googleapis.com/css2?family=Cormo"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1417,
-    "why": "entitas HTML",
-    "text": "睁&nbsp;开&nbsp;眼&nbsp;睛"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1506,
-    "why": "entitas HTML",
-    "text": "闭&nbsp;上&nbsp;眼&nbsp;睛"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1531,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "（你下意识低头看了看自己——）"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1717,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "+ 悦 · 情"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1718,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "…心动了"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1718,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "再一次嘛"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1718,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "你的手好温"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1718,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "…嗯"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1737,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "请于上方做出抉择"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1738,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "请于上方做出抉择"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1740,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "轻拥"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1868,
-    "why": "entitas HTML",
-    "text": "絮&nbsp;语"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1876,
-    "why": "entitas HTML",
-    "text": "轻&nbsp;拥"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1884,
-    "why": "entitas HTML",
-    "text": "礼&nbsp;匣"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 1903,
-    "why": "entitas HTML",
-    "text": "礼&nbsp;匣"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 2330,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "520 特别信件"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 2412,
-    "why": "entitas HTML",
-    "text": "收&nbsp;下"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3109,
-    "why": "template kompleks",
-    "text": "生成剧本失败："
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3124,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "……我们好像一起做了一个梦呀。"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3124,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "不过，不是坏的那种。"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3125,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "（信生成出了点小问题。这是一段属于你的、未完成的话——但它一直在。）"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3203,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "你"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3492,
-    "why": "atribut di luar aturan",
-    "text": "节日活动"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3499,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "节日活动"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3563,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "Sully 好像有事找你？"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3563,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": ""
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3564,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "特别活动"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3567,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "TA 突然变得小小的——\n要不要去看看？"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3568,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": ""
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3569,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "今天是 5 月 20 号——\n但还没有可以陪你的角色。"
-  },
-  {
-    "file": "components/Like520Event.tsx",
-    "line": 3597,
-    "why": "entitas HTML",
-    "text": "确&nbsp;定"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 364,
-    "why": "template kompleks",
-    "text": "系统检测到上一次导入没有走到完成步骤，可能是"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 418,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "App 加载卡死超时"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 429,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "卡死页点刷新恢复"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 438,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "从卡死页返回桌面"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 625,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出上次导入未完成提醒"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 626,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出导入中断恢复提醒"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 627,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "导入失败"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 627,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "导入被中断"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 636,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点去重新导入"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 760,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出自动备份设置"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 766,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出该备份啦提醒"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 766,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "从未备份"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 766,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "已过期"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 807,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "确认自动备份设置"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 808,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "开"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 808,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "关"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 829,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点知道了稍后再说"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 835,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点立即备份"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 1320,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点稍后再说放着不管"
-  },
-  {
-    "file": "components/PhoneShell.tsx",
-    "line": 1321,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "导入恢复提醒选稍后再说"
-  },
-  {
-    "file": "components/RemoteVectorUpgradeNotice.tsx",
-    "line": 44,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "远程记忆自动适配结果"
-  },
-  {
-    "file": "components/RemoteVectorUpgradeNotice.tsx",
-    "line": 44,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "完成"
-  },
-  {
-    "file": "components/RemoteVectorUpgradeNotice.tsx",
-    "line": 46,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "已完成核对。发现两端有不同版本，已保留云端原文，当前设备优先使用本地记忆。"
-  },
-  {
-    "file": "components/RemoteVectorUpgradeNotice.tsx",
-    "line": 47,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "远程记忆已适配完成。原来的云库和向量可以继续使用。"
-  },
-  {
-    "file": "components/RemoteVectorUpgradeNotice.tsx",
-    "line": 53,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "云端连接或本地读取暂时不可用"
-  },
-  {
-    "file": "components/RemoteVectorUpgradeNotice.tsx",
-    "line": 59,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "远程记忆自动适配结果"
-  },
-  {
-    "file": "components/RemoteVectorUpgradeNotice.tsx",
-    "line": 59,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "暂停"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 16,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "具体 App"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 16,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "社区规则"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 33,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "新建客服咨询"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 113,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "重开最近咨询"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 114,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "选择客服咨询方向"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 114,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "社区"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 115,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "选择客服咨询方向"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 115,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "系统"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 116,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "选择客服咨询方向"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 116,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "帮我找入口"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 176,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "发送客服附件"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 176,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "文件"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 177,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "发送客服附件"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 177,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "图片"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 178,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "发送客服附件"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 178,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "表情包"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 188,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "11 号在翻手册…"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 192,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "正在查 "
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 226,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "想问「"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 226,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "」？也可以直接说你卡在哪一步。"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 256,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "原角色已移除"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 256,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "所有角色"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 316,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点闪电回复时，你的 API 会收到相关对话、附件、手册和"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 316,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "社区规则。"
-  },
-  {
-    "file": "components/SullyHelpDesk.tsx",
-    "line": 316,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "设置摘要。"
-  },
-  {
-    "file": "components/UpdateNotificationEvent.tsx",
-    "line": 74,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "打开 Sully-11"
-  },
-  {
-    "file": "components/UpdateNotificationEvent.tsx",
-    "line": 74,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "更新提醒"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 261,
-    "why": "atribut di luar aturan",
-    "text": "节日活动"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 268,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "节日活动"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 356,
-    "why": "template kompleks",
-    "text": "已删除 "
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 471,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "[图片]"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 475,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "情人节 我们在一起的回忆"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 482,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "### 特别场景：情人节特别推送 (Valentine's Day Special)\n\n当前日期: 2026年2月14日"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 526,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "情人节企划"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 529,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "情人节剧情生成"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 648,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "特别时光 - 导出长图"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 1320,
-    "why": "template kompleks",
-    "text": "已删除 "
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 1336,
-    "why": "template kompleks",
-    "text": "已删除 "
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 1360,
-    "why": "template kompleks",
-    "text": "已删除 "
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 1516,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "删除 520 记录"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 1516,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "520 记录，包括所有相关的聊天消息。"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 1533,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "删除白色情人节记录"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 1533,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节记录。"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 1550,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "删除情人节记录"
-  },
-  {
-    "file": "components/ValentineEvent.tsx",
-    "line": 1550,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "情人节记录，包括存储的回忆和对应的聊天消息。"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 251,
-    "why": "atribut di luar aturan",
-    "text": "节日活动"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 258,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "节日活动"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 624,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "[图片]"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 627,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节 回顾我们的关系"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 632,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "### 特别活动：白色情人节默契测验 (2026.3.14)\n\n今天是白色情人节。这不是一道普通的考题——这七道题，是你"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 702,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 705,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "默契问答出题"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 745,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "未作答"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 773,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节 回顾我们的关系"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 790,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "### 评阅环节\n\n"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 838,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 841,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "默契答卷批改"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 905,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节 回顾我们的关系"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 910,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "这是你和 "
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 922,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 925,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "手作巧克力点评"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 948,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "你和 "
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1227,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "2026 · 3 · 14  白色情人节"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1261,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节巧克力"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1302,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": ""
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1303,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "这是 "
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1316,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "这是 "
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1324,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1327,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "巧克力摆件生成"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1442,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "生成题目中…"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1443,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "评阅中…"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1443,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "截图发给 TA 看…"
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1528,
-    "why": "template kompleks",
-    "text": "还有 "
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1909,
-    "why": "template kompleks",
-    "text": "发送到 "
-  },
-  {
-    "file": "components/WhiteDayEvent.tsx",
-    "line": 1947,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "白色情人节巧克力"
-  },
-  {
-    "file": "components/os/BackButton.tsx",
-    "line": 13,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "返回"
-  },
-  {
-    "file": "components/os/CloudGenIndicator.tsx",
-    "line": 42,
-    "why": "template kompleks",
-    "text": "云端生成 · "
-  },
-  {
-    "file": "components/os/CloudGenSheet.tsx",
-    "line": 25,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "这次请求交给了你的主动消息 2.0 后台，在云端生成。现在可以暂时退出应用，生成不会中断。"
-  },
-  {
-    "file": "components/os/ConfirmDialog.tsx",
-    "line": 99,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "确认"
-  },
-  {
-    "file": "components/os/ConfirmDialog.tsx",
-    "line": 100,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "取消"
-  },
-  {
-    "file": "components/os/DesktopPetUpdatePopup.tsx",
-    "line": 17,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "带我一起吧！"
-  },
-  {
-    "file": "components/os/DesktopPetUpdatePopup.tsx",
-    "line": 18,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "猫耳 Sully 穿着礼服，在星汐舞台上挥手"
-  },
-  {
-    "file": "components/os/DesktopPetUpdatePopup.tsx",
-    "line": 20,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "这身好看吗？"
-  },
-  {
-    "file": "components/os/DesktopPetUpdatePopup.tsx",
-    "line": 21,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "Sully 换上晴港水手服"
-  },
-  {
-    "file": "components/os/DesktopPetUpdatePopup.tsx",
-    "line": 23,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "寄给你的！"
-  },
-  {
-    "file": "components/os/DesktopPetUpdatePopup.tsx",
-    "line": 24,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "Sully 在晚霞电车站吃饼干"
-  },
-  {
-    "file": "components/os/DesktopPetUpdatePopup.tsx",
-    "line": 43,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出版本更新提醒"
-  },
-  {
-    "file": "components/os/DesktopPetUpdatePopup.tsx",
-    "line": 52,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "点立刻体验"
-  },
-  {
-    "file": "components/os/DesktopPetUpdatePopup.tsx",
-    "line": 53,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "跳过本次更新说明"
-  },
-  {
-    "file": "components/os/DreamSimIndicator.tsx",
-    "line": 36,
-    "why": "template kompleks",
-    "text": "梦正在成形"
-  },
-  {
-    "file": "components/os/ErrorDialog.tsx",
-    "line": 30,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "发生未知错误"
-  },
-  {
-    "file": "components/os/ErrorDialog.tsx",
-    "line": 37,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "版本: "
-  },
-  {
-    "file": "components/os/ErrorDialog.tsx",
-    "line": 74,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "复制报错详情"
-  },
-  {
-    "file": "components/os/ErrorDialog.tsx",
-    "line": 74,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "成功"
-  },
-  {
-    "file": "components/os/ErrorDialog.tsx",
-    "line": 77,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "复制报错详情"
-  },
-  {
-    "file": "components/os/ErrorDialog.tsx",
-    "line": 77,
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 87,
     "why": "konteks tidak jelas / penggabungan",
     "text": "失败"
   },
   {
-    "file": "components/os/FriendFeedNotification.tsx",
-    "line": 42,
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 87,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "收到了 "
+    "text": "不是JSON"
   },
   {
-    "file": "components/os/FriendFeedNotification.tsx",
-    "line": 42,
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 94,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "回复了你的评论"
+    "text": "导入桌面组件模板"
   },
   {
-    "file": "components/os/FriendFeedNotification.tsx",
-    "line": 42,
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 94,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "评论了你的动态"
+    "text": "失败"
   },
   {
-    "file": "components/os/GameNightUpdatePopup.tsx",
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 94,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "校验没过"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 105,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "导入桌面组件模板"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 105,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "取消替换"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 116,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "导入桌面组件模板"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 116,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "失败"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 116,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "保存失败"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 119,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "导入桌面组件模板"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 119,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "替换"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 119,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "新增"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 132,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "导入桌面组件模板"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 132,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "失败"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 132,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "读不了文件"
+  },
+  {
+    "file": "components/launcher/CustomWidgetManager.tsx",
+    "line": 153,
+    "why": "template kompleks",
+    "text": "删除「"
+  },
+  {
+    "file": "components/launcher/WidgetCustomCss.tsx",
+    "line": 39,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "保存桌面组件样式"
+  },
+  {
+    "file": "components/launcher/WidgetCustomCss.tsx",
+    "line": 39,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "渲染检查没过"
+  },
+  {
+    "file": "components/launcher/WidgetCustomCss.tsx",
+    "line": 43,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "保存桌面组件样式"
+  },
+  {
+    "file": "components/launcher/WidgetCustomCss.tsx",
+    "line": 43,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "保存"
+  },
+  {
+    "file": "components/launcher/WidgetCustomCss.tsx",
+    "line": 56,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "保存桌面组件样式"
+  },
+  {
+    "file": "components/launcher/WidgetCustomCss.tsx",
+    "line": 56,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "清空"
+  },
+  {
+    "file": "components/launcher/builtin/CalendarWidget.tsx",
+    "line": 42,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "未选角色"
+  },
+  {
+    "file": "components/launcher/builtin/CalendarWidget.tsx",
+    "line": 42,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "角色已移除 · 全部"
+  },
+  {
+    "file": "components/launcher/builtin/ScheduleWidget.tsx",
+    "line": 57,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "打开角色日程面板"
+  },
+  {
+    "file": "components/launcher/widgetData/extra.ts",
+    "line": 131,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "彼方"
+  },
+  {
+    "file": "components/launcher/widgetData/social.ts",
+    "line": 112,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "我"
+  },
+  {
+    "file": "components/launcher/widgets/AnniversaryWidget.tsx",
+    "line": 27,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "纪念日已删除，点此重选"
+  },
+  {
+    "file": "components/launcher/widgets/AnniversaryWidget.tsx",
+    "line": 27,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还没有纪念日，去添加"
+  },
+  {
+    "file": "components/launcher/widgets/AnniversaryWidget.tsx",
+    "line": 42,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "天后"
+  },
+  {
+    "file": "components/launcher/widgets/AnniversaryWidget.tsx",
+    "line": 42,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "天前"
+  },
+  {
+    "file": "components/launcher/widgets/AnniversaryWidget.tsx",
+    "line": 42,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "天"
+  },
+  {
+    "file": "components/launcher/widgets/AnniversaryWidget.tsx",
+    "line": 52,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "我"
+  },
+  {
+    "file": "components/launcher/widgets/ApiUsageWidget.tsx",
+    "line": 28,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "失败"
+  },
+  {
+    "file": "components/launcher/widgets/AskSullyWidget.tsx",
+    "line": 32,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "打开 Sully-11"
+  },
+  {
+    "file": "components/launcher/widgets/AskSullyWidget.tsx",
+    "line": 32,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "桌面组件"
+  },
+  {
+    "file": "components/launcher/widgets/BankMonthWidget.tsx",
+    "line": 50,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "收入"
+  },
+  {
+    "file": "components/launcher/widgets/BankMonthWidget.tsx",
+    "line": 50,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "结余"
+  },
+  {
+    "file": "components/launcher/widgets/BankTodayWidget.tsx",
+    "line": 41,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "超支"
+  },
+  {
+    "file": "components/launcher/widgets/BankTodayWidget.tsx",
+    "line": 41,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还剩"
+  },
+  {
+    "file": "components/launcher/widgets/CharStatusWidget.tsx",
+    "line": 18,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "没有开启日程"
+  },
+  {
+    "file": "components/launcher/widgets/CharStatusWidget.tsx",
+    "line": 19,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "今天还没有日程"
+  },
+  {
+    "file": "components/launcher/widgets/CharStatusWidget.tsx",
+    "line": 21,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还没有角色"
+  },
+  {
+    "file": "components/launcher/widgets/CharStatusWidget.tsx",
+    "line": 22,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "今天的安排还没开始"
+  },
+  {
+    "file": "components/launcher/widgets/CharStatusWidget.tsx",
+    "line": 26,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": ""
+  },
+  {
+    "file": "components/launcher/widgets/CharStatusWidget.tsx",
+    "line": 41,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还没有角色，去创建"
+  },
+  {
+    "file": "components/launcher/widgets/ChatDaysWidget.tsx",
+    "line": 69,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "聊了"
+  },
+  {
+    "file": "components/launcher/widgets/ChatDaysWidget.tsx",
+    "line": 69,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": ""
+  },
+  {
+    "file": "components/launcher/widgets/ChatDaysWidget.tsx",
+    "line": 69,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "开始于"
+  },
+  {
+    "file": "components/launcher/widgets/ChatShortcutWidget.tsx",
+    "line": 35,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还没有角色，去创建"
+  },
+  {
+    "file": "components/launcher/widgets/ChatShortcutWidget.tsx",
+    "line": 51,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": ""
+  },
+  {
+    "file": "components/launcher/widgets/ChatShortcutWidget.tsx",
+    "line": 52,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还没有聊过，打个招呼吧"
+  },
+  {
+    "file": "components/launcher/widgets/JournalLatestWidget.tsx",
+    "line": 19,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": ""
+  },
+  {
+    "file": "components/launcher/widgets/LastCallWidget.tsx",
+    "line": 38,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "视频通话"
+  },
+  {
+    "file": "components/launcher/widgets/LastCallWidget.tsx",
+    "line": 38,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "语音通话"
+  },
+  {
+    "file": "components/launcher/widgets/MemoryNoteWidget.tsx",
+    "line": 37,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "置顶"
+  },
+  {
+    "file": "components/launcher/widgets/MemoryNoteWidget.tsx",
+    "line": 37,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "回忆"
+  },
+  {
+    "file": "components/launcher/widgets/MemoryNoteWidget.tsx",
+    "line": 44,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "没有开启记忆宫殿"
+  },
+  {
+    "file": "components/launcher/widgets/MemoryNoteWidget.tsx",
+    "line": 44,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还没有记忆"
+  },
+  {
+    "file": "components/launcher/widgets/MemoryNoteWidget.tsx",
+    "line": 56,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还会置顶 "
+  },
+  {
+    "file": "components/launcher/widgets/MemoryNoteWidget.tsx",
+    "line": 57,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": ""
+  },
+  {
+    "file": "components/launcher/widgets/StorageWidget.tsx",
+    "line": 49,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "已获得持久化许可"
+  },
+  {
+    "file": "components/launcher/widgets/StorageWidget.tsx",
+    "line": 49,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "没有持久化许可"
+  },
+  {
+    "file": "components/launcher/widgets/StudyProgressWidget.tsx",
+    "line": 18,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "第 "
+  },
+  {
+    "file": "components/launcher/widgets/TrpgProgressWidget.tsx",
+    "line": 17,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "金币"
+  },
+  {
+    "file": "components/launcher/widgets/UserCardWidget.tsx",
+    "line": 19,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还没有名字"
+  },
+  {
+    "file": "components/launcher/widgets/VRRecentWidget.tsx",
+    "line": 46,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "等你邀请"
+  },
+  {
+    "file": "components/launcher/widgets/VRRecentWidget.tsx",
+    "line": 47,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "已连续 "
+  },
+  {
+    "file": "components/launcher/widgets/WeatherWidget.tsx",
+    "line": 52,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "在实时感知里打开天气"
+  },
+  {
+    "file": "components/launcher/widgets/WeatherWidget.tsx",
+    "line": 52,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "正在获取天气…"
+  },
+  {
+    "file": "components/launcher/widgets/WeatherWidget.tsx",
+    "line": 52,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "暂时取不到天气"
+  },
+  {
+    "file": "components/os/AppLockScreen.tsx",
+    "line": 36,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "已删除的角色"
+  },
+  {
+    "file": "components/os/CatCompanionChrome.tsx",
+    "line": 35,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "外观"
+  },
+  {
+    "file": "components/os/ClassicBootSequence.tsx",
+    "line": 69,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "冷启动等待数据就绪"
+  },
+  {
+    "file": "components/os/ClassicBootSequence.tsx",
+    "line": 71,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "完整版"
+  },
+  {
+    "file": "components/os/ClassicBootSequence.tsx",
+    "line": 71,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "极短版"
+  },
+  {
+    "file": "components/os/ClassicBootSequence.tsx",
+    "line": 92,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "跳过开机动画"
+  },
+  {
+    "file": "components/os/ClassicBootSequence.tsx",
+    "line": 93,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "是"
+  },
+  {
+    "file": "components/os/ClassicBootSequence.tsx",
+    "line": 93,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "否"
+  },
+  {
+    "file": "components/os/ClassicBootSequence.tsx",
+    "line": 94,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "完整版"
+  },
+  {
+    "file": "components/os/ClassicBootSequence.tsx",
+    "line": 94,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "极短版"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 219,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "自然"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 219,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "开心"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 219,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "低落"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 219,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "生气"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 219,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "害怕"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 220,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "嫌弃"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 220,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "惊讶"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 220,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "平静"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 220,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "放松"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 224,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "静止入场"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 224,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "自然说话"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 224,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "点头"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 224,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "摇头"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 224,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "歪头"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 225,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "解释"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 225,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "挥手"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 225,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "害羞"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 225,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "靠近"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 225,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "后退"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 229,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "眨眼"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 229,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "咧嘴"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 229,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "撅嘴"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 229,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "脸红"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 229,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "闭眼"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 230,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "笑眼"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 230,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "挑眉"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 230,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "忧眉"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 230,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "压眉"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 622,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "尚未记录心声"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 623,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还没有聊天记录"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 628,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还没有聊天记录"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 954,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "台词"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 955,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "台词与表情"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 955,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "台词与动作"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1021,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "切换桌面见面立绘衣服"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1035,
+    "why": "template kompleks",
+    "text": "已切换模型："
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1068,
+    "why": "template kompleks",
+    "text": ""
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1087,
+    "why": "template kompleks",
+    "text": ""
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1863,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "生成桌面触碰反馈"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1865,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "图片 / GIF"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1866,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "见面立绘"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1866,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "动态模型"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1869,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": " · 本地语音 "
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 1979,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "你戳了戳"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 2807,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "外观"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 2959,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "设置桌面陪伴语音语种"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 2959,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "开机"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3013,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "动作 "
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3102,
+    "why": "template kompleks",
+    "text": "已保存"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3314,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "设置桌面陪伴语音语种"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3314,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "触摸"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3393,
+    "why": "template kompleks",
+    "text": "上次生成 "
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3610,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "角色"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3611,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "舞台"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3627,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "大小"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3627,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "左右位置"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3627,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "上下位置"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3798,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "左右位置"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3799,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "上下位置"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3825,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "上边"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3825,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "下边"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3825,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "左边"
+  },
+  {
+    "file": "components/os/CompanionHome.tsx",
+    "line": 3825,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "右边"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 28,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "终端保持在线"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 28,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "接入终端"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 29,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "晴庭仍为你留着灯"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 29,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "轻触进入"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 30,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "正在夜巡"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 30,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "跟上脚步"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 31,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "今日封面仍在继续"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 31,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "翻开本期"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 32,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "星愿卡册等待开启"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 32,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "解除封印"
+  },
+  {
+    "file": "components/os/CompanionLockChrome.tsx",
+    "line": 33,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "轻触解锁"
+  },
+  {
+    "file": "components/os/CompanionStageLoadingCurtain.tsx",
+    "line": 15,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "校准舞台比例"
+  },
+  {
+    "file": "components/os/CompanionStageLoadingCurtain.tsx",
     "line": 16,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出版本更新提醒"
+    "text": "同步角色姿态"
   },
   {
-    "file": "components/os/GameNightUpdatePopup.tsx",
-    "line": 64,
+    "file": "components/os/CompanionStageLoadingCurtain.tsx",
+    "line": 17,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "查看更新说明"
+    "text": "固定角色构图"
   },
   {
-    "file": "components/os/GameNightUpdatePopup.tsx",
-    "line": 65,
+    "file": "components/os/CompanionWardrobeDrawer.tsx",
+    "line": 254,
+    "why": "template kompleks",
+    "text": "导入更多"
+  },
+  {
+    "file": "components/os/HomeShortcuts.tsx",
+    "line": 94,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "跳过本次更新说明"
+    "text": "打开"
   },
   {
-    "file": "components/os/GameNightUpdatePopup.tsx",
-    "line": 66,
+    "file": "components/os/HomeShortcuts.tsx",
+    "line": 147,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "点立刻体验"
+    "text": "聊天 消息 私聊"
   },
   {
-    "file": "components/os/NovemberUpdatePopups.tsx",
+    "file": "components/os/HomeShortcuts.tsx",
+    "line": 147,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "社交 动态"
+  },
+  {
+    "file": "components/os/HomeShortcuts.tsx",
+    "line": 147,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "游戏 跑团"
+  },
+  {
+    "file": "components/os/HomeShortcuts.tsx",
+    "line": 180,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "还原"
+  },
+  {
+    "file": "components/os/HomeShortcuts.tsx",
+    "line": 180,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "替换"
+  },
+  {
+    "file": "components/os/HomeShortcuts.tsx",
+    "line": 183,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "保存失败"
+  },
+  {
+    "file": "components/os/JellyfishBootSequence.tsx",
+    "line": 59,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "冷启动等待数据就绪"
+  },
+  {
+    "file": "components/os/JellyfishBootSequence.tsx",
+    "line": 61,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "完整版"
+  },
+  {
+    "file": "components/os/JellyfishBootSequence.tsx",
+    "line": 61,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "极短版"
+  },
+  {
+    "file": "components/os/JellyfishBootSequence.tsx",
     "line": 82,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出版本更新提醒"
+    "text": "跳过开机动画"
   },
   {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 95,
+    "file": "components/os/JellyfishBootSequence.tsx",
+    "line": 83,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "查看更新说明"
+    "text": "是"
   },
   {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 96,
+    "file": "components/os/JellyfishBootSequence.tsx",
+    "line": 83,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "跳过本次更新说明"
+    "text": "否"
   },
   {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 97,
+    "file": "components/os/JellyfishBootSequence.tsx",
+    "line": 84,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "点立刻体验"
+    "text": "完整版"
   },
   {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 147,
+    "file": "components/os/JellyfishBootSequence.tsx",
+    "line": 84,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "打赏报告提醒"
+    "text": "极短版"
   },
   {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 147,
+    "file": "components/os/MagazineCompanionChrome.tsx",
+    "line": 34,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "展示"
+    "text": "外观"
   },
   {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 152,
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 127,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "打赏报告提醒"
+    "text": "神经链接"
   },
   {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 152,
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 128,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "记忆宫殿"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 129,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "电话"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 130,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "小小窝"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 134,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "查手机"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 135,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "见面"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 136,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "彼方"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 137,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "存钱罐"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 138,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "日程"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 139,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "设置"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 248,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "[图片]"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 248,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "[消息]"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 287,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "SullyOS·糯米机"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 288,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "不知名种草姬"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 289,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "一切如常，等待新的故事发生。"
+  },
+  {
+    "file": "components/os/MobileGameHome.tsx",
+    "line": 326,
+    "why": "entitas HTML",
+    "text": "SullyOS·糯米机&nbsp;STATION"
+  },
+  {
+    "file": "components/os/NavigationBall.tsx",
+    "line": 161,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "点击入口"
+  },
+  {
+    "file": "components/os/NavigationBall.tsx",
+    "line": 163,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "无预设"
+  },
+  {
+    "file": "components/os/NavigationBall.tsx",
+    "line": 166,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "点击入口"
+  },
+  {
+    "file": "components/os/NavigationBall.tsx",
+    "line": 167,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "打开主动消息2.0配置"
+  },
+  {
+    "file": "components/os/NavigationBall.tsx",
+    "line": 170,
     "why": "konteks tidak jelas / penggabungan",
     "text": "关闭"
   },
   {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 153,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "打赏报告提醒"
-  },
-  {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 153,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "查看名单"
-  },
-  {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 154,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "打赏报告提醒"
-  },
-  {
-    "file": "components/os/NovemberUpdatePopups.tsx",
-    "line": 154,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "我要打赏"
-  },
-  {
-    "file": "components/os/NovemberWorkStats.tsx",
-    "line": 6,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "次提交"
-  },
-  {
-    "file": "components/os/NovemberWorkStats.tsx",
-    "line": 7,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "项新功能"
-  },
-  {
-    "file": "components/os/NovemberWorkStats.tsx",
-    "line": 8,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "次优化与修复"
-  },
-  {
-    "file": "components/os/NovemberWorkStats.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "个 DC 答疑区新帖"
-  },
-  {
-    "file": "components/os/OctoberUpdatePopup.tsx",
+    "file": "components/os/NowPlayingSquareWidget.tsx",
     "line": 34,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出版本更新提醒"
+    "text": "抽一张来听"
   },
   {
-    "file": "components/os/OctoberUpdatePopup.tsx",
-    "line": 47,
+    "file": "components/os/NowPlayingSquareWidget.tsx",
+    "line": 35,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "查看更新说明"
+    "text": "— 轻触，进入"
   },
   {
-    "file": "components/os/OctoberUpdatePopup.tsx",
-    "line": 47,
+    "file": "components/os/OtomeCompanionChrome.tsx",
+    "line": 38,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "跳过本次更新说明"
+    "text": "外观"
   },
   {
-    "file": "components/os/PersonaSimIndicator.tsx",
-    "line": 53,
-    "why": "template kompleks",
-    "text": "演出生成中"
-  },
-  {
-    "file": "components/os/SmallUpdatesPopup.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "TO 的近期更新"
-  },
-  {
-    "file": "components/os/SmallUpdatesPopup.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "把 TA 拍进生活里"
-  },
-  {
-    "file": "components/os/SmallUpdatesPopup.tsx",
-    "line": 9,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "上下文，哪里变多了？"
-  },
-  {
-    "file": "components/os/SmallUpdatesPopup.tsx",
-    "line": 24,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "弹出版本更新提醒"
-  },
-  {
-    "file": "components/os/SmallUpdatesPopup.tsx",
+    "file": "components/os/StaticCompanionPortrait.tsx",
     "line": 30,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "跳过本次更新说明"
+    "text": "桌面形象"
   },
   {
-    "file": "components/os/SmallUpdatesPopup.tsx",
-    "line": 42,
+    "file": "components/os/StatusBar.tsx",
+    "line": 200,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "01 / 主动消息与修复"
+    "text": "打开状态栏报错自检"
   },
   {
-    "file": "components/os/SmallUpdatesPopup.tsx",
-    "line": 42,
+    "file": "components/os/TamagotchiHome.tsx",
+    "line": 463,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "02 / 聊天相机"
+    "text": "♥ "
   },
   {
-    "file": "components/os/SmallUpdatesPopup.tsx",
-    "line": 42,
+    "file": "components/os/TamagotchiHome.tsx",
+    "line": 950,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "03 / 神经链接"
+    "text": "新的一天。"
   },
   {
-    "file": "hooks/useBeautyUpdateHints.ts",
-    "line": 11,
+    "file": "components/os/TamagotchiHome.tsx",
+    "line": 953,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "无效的美化码"
+    "text": "新的一天。"
   },
   {
-    "file": "hooks/useBeautyUpdateHints.ts",
-    "line": 17,
+    "file": "components/os/TamagotchiHome.tsx",
+    "line": 962,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "更新来源不匹配"
+    "text": "(盯…)"
   },
   {
-    "file": "hooks/useGroupVoice.ts",
-    "line": 92,
-    "why": "template kompleks",
-    "text": "语音生成失败: "
-  },
-  {
-    "file": "hooks/useStreamingVoice.ts",
-    "line": 73,
+    "file": "components/os/TamagotchiHome.tsx",
+    "line": 963,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "请点播放以允许音频输出"
+    "text": ""
   },
   {
-    "file": "hooks/useStreamingVoice.ts",
-    "line": 74,
+    "file": "components/os/TamagotchiHome.tsx",
+    "line": 1026,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "语音已停止"
+    "text": "稍后 · "
   },
   {
-    "file": "hooks/useStreamingVoice.ts",
-    "line": 79,
+    "file": "components/os/TamagotchiHome.tsx",
+    "line": 1026,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "语音已停止"
+    "text": "今天想做什么？"
   },
   {
-    "file": "hooks/useStreamingVoice.ts",
-    "line": 85,
-    "why": "konteks tidak jelas / penggabungan",
-    "text": "语音已停止"
+    "file": "components/os/TamagotchiHome.tsx",
+    "line": 1261,
+    "why": "atribut di luar aturan",
+    "text": "记忆"
   },
   {
-    "file": "hooks/useStreamingVoice.ts",
-    "line": 114,
+    "file": "components/os/TamagotchiHome.tsx",
+    "line": 1262,
+    "why": "atribut di luar aturan",
+    "text": "设置"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 815,
     "why": "konteks tidak jelas / penggabungan",
-    "text": "语音已停止"
+    "text": "图标和组件"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 815,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "图标"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 815,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "组件"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 815,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "无"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 817,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "两个方向"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 818,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "横屏"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 819,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "竖屏"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 820,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "横屏"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 820,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "竖屏"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 822,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "挪过"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 822,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "没挪"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 824,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "动过"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 824,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "没动"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 827,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "放不下"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 827,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "落在网格外"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 827,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "无"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 828,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "加过"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 828,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "没加"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 829,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "移除过"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 829,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "没移除"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 831,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "放不下"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 831,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "换过"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 831,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "没换"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 832,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "改过"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 832,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "没改"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 841,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "时钟"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 842,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "角色卡"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 843,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "今日日程"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 844,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "正在播放"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 845,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "时光契约月历"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 846,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "聊天快捷入口"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 847,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "最近消息"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 848,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "角色此刻"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 849,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "本月收支"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 850,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "纪念日"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 851,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "照片"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 852,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "TA 眼中的你"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 853,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "TA 在期待"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 854,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "记忆便利贴"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 855,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "相识天数"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 856,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "未读消息"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 857,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "最近通话"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 858,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "群聊最新"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 859,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "TA 的手机动态"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 860,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "哔哔新动态"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 861,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "继续见面"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 862,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "我的名片"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 863,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "今日预算"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 864,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "存钱目标"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 865,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "交换日记"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 866,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "学习进度"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 867,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "冒险进度"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 868,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "正在写的书"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 869,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "我们的歌"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 870,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "TA 刚才在彼方"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 871,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "听歌房"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 872,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "留言簿"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 873,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "待办清单"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 874,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "热点榜"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 875,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "问 Sully"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 876,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "TA 的相册"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 877,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "API 用量"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 878,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "存储空间"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 879,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "攻略进度"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 880,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "TA 在听"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 881,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "TA 的今日待办"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 882,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "TA 的小纸条"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 883,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "电量"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 884,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "天气"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 885,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "Spark 热帖"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 886,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "今天是什么日子"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 897,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "自制"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 897,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "自定义 App"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 897,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "其他"
+  },
+  {
+    "file": "utils/launcherLayout.ts",
+    "line": 898,
+    "why": "konteks tidak jelas / penggabungan",
+    "text": "其他"
   }
 ]

@@ -10,6 +10,7 @@ import { useWidgetAnniversaryList } from './widgetData';
 import type { WidgetField, WidgetSize } from '../../utils/launcherWidgetKinds';
 import { SparkRefreshFieldEditor } from './widgetFields/sparkRefresh';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type WidgetConfig = Readonly<Record<string, string>>;
 
@@ -95,9 +96,9 @@ const ImageFieldEditor = ({ config, onChange }: FieldEditorProps) => {
     const picker = usePhotoPicker(token => latest.current.onChange({ ...latest.current.config, image: token }));
     const remove = async () => {
         const confirmed = await requestConfirm({
-            title: '移除这张图片？',
-            message: '移除这张独立配图后，组件会恢复默认显示。',
-            confirmText: '移除',
+            title: tx('移除这张图片？'),
+            message: tx('移除这张独立配图后，组件会恢复默认显示。'),
+            confirmText: tx('移除'),
         });
         if (!confirmed) return;
         const { image: _drop, ...rest } = latest.current.config;
@@ -133,18 +134,18 @@ const CalendarScopeEditor = ({config, onChange}: FieldEditorProps) => {
 const FIELD_EDITORS: Partial<Record<WidgetField, { label: string; Editor: React.ComponentType<FieldEditorProps> }>> = {
     character: { label: '角色', Editor: CharacterFieldEditor },
     group: { label: '群聊', Editor: GroupFieldEditor },
-    calendarScope: { label:'月历范围', Editor:CalendarScopeEditor },
-    anniversaryStyle: { label:'卡片样式', Editor:({config,onChange})=><div className="space-y-1.5">
-        <PickOption label="复古纸笺" active={config.style !== 'classic'} onPick={()=>onChange({...config,style:'paper'})} />
-        <PickOption label="经典半透明" active={config.style === 'classic'} onPick={()=>onChange({...config,style:'classic'})} />
-        <PickOption label="显示双人头像" active={config.showAvatars === '1'} onPick={()=>{
+    calendarScope: { label:tx('月历范围'), Editor:CalendarScopeEditor },
+    anniversaryStyle: { label:tx('卡片样式'), Editor:({config,onChange})=><div className="space-y-1.5">
+        <PickOption label={tx('复古纸笺')} active={config.style !== 'classic'} onPick={()=>onChange({...config,style:'paper'})} />
+        <PickOption label={tx('经典半透明')} active={config.style === 'classic'} onPick={()=>onChange({...config,style:'classic'})} />
+        <PickOption label={tx('显示双人头像')} active={config.showAvatars === '1'} onPick={()=>{
             const next = { ...config };
             if (config.showAvatars === '1') delete next.showAvatars; else next.showAvatars = '1';
             onChange(next);
         }} /></div> },
-    anniversary: { label: '显示的纪念日', Editor: AnniversaryFieldEditor },
+    anniversary: { label: tx('显示的纪念日'), Editor: AnniversaryFieldEditor },
     image: { label: '图片', Editor: ImageFieldEditor },
-    sparkRefresh: { label: '刷新方式', Editor: SparkRefreshFieldEditor },
+    sparkRefresh: { label: tx('刷新方式'), Editor: SparkRefreshFieldEditor },
 };
 
 /** 一个组件实例的设置面板：尺寸、设置项和移除。整理模式里点组件打开；放了图的照片组件平时点一下也打开。 */

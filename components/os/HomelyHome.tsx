@@ -13,6 +13,7 @@ import {useHomeShortcutOpen,useHomeShortcuts} from './HomeShortcuts';
 import './homelyHome.css';
 import type {HomeEditor} from '../../apps/room3d/editor';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function HomelyHome({onEditor, covered=false}:{onEditor?:(editor:HomeEditor)=>void; covered?:boolean} = {}) {
   const { t } = useLanguage();
@@ -51,9 +52,9 @@ export default function HomelyHome({onEditor, covered=false}:{onEditor?:(editor:
     <nav data-pet-ledge="" className="homely-launcher" aria-label={t('auto_ca30f629')}>
       <div className="homely-quick-apps" aria-label={t('auto_85bcef78')}>
         {[
-          {id:AppID.Call, icon:Phone, label:'电话'},
+          {id:AppID.Call, icon:Phone, label:tx('电话')},
           {id:AppID.CheckPhone, icon:DeviceMobile, label:'查手机'},
-          {id:AppID.Date, icon:Heart, label:'见面'},
+          {id:AppID.Date, icon:Heart, label:tx('见面')},
         ].map(({id,icon:Icon,label})=>{
           const item=shortcut('homely-'+id,id,launchForResident);
           return <button key={id} {...item.props} className="relative min-w-0">

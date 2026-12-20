@@ -14,6 +14,7 @@ import { AppID, type CharacterProfile, type ScheduleSlot } from '../../types';
 import './IdolCompanionChrome.css';
 import type { FrameShortcut } from './CompanionHome';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type IdolCompanionChromeProps = {
   shortcut: FrameShortcut;
@@ -46,14 +47,14 @@ const IdolCompanionChrome: React.FC<IdolCompanionChromeProps> = ({
   const time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   const stageTools = [
     { id: 'touch', label: '互动', eyebrow: 'TOUCH', Icon: HandTap, action: openTouchSettings },
-    { id: 'wardrobe', label: '换装', eyebrow: 'STYLE', Icon: TShirt, action: openWardrobe, testId: 'companion-idol-wardrobe-button' },
-    { id: 'appearance', label: '舞美', eyebrow: 'SCENE', Icon: Sparkle, action: AppID.Appearance },
+    { id: 'wardrobe', label: tx('换装'), eyebrow: 'STYLE', Icon: TShirt, action: openWardrobe, testId: 'companion-idol-wardrobe-button' },
+    { id: 'appearance', label: tx('舞美'), eyebrow: 'SCENE', Icon: Sparkle, action: AppID.Appearance },
   ];
   const dock = [
     { id: AppID.Chat, label: '对话', Icon: ChatCircleDots },
-    { id: AppID.Call, label: '通话', Icon: VideoCamera },
+    { id: AppID.Call, label: tx('通话'), Icon: VideoCamera },
     { id: 'live' as const, label: '舞台', Icon: Broadcast, primary: true },
-    { id: AppID.SpecialMoments, label: '时光', Icon: Heart },
+    { id: AppID.SpecialMoments, label: tx('时光'), Icon: Heart },
     { id: AppID.Music, label: '音乐', Icon: Icons.Music },
   ];
 

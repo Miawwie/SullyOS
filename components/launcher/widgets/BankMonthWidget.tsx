@@ -10,6 +10,7 @@ import { WidgetCard } from '../WidgetCard';
 import { useMonthLedger } from '../widgetData';
 import { formatMoney } from '../../../utils/format';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'bankMonth';
 const EMPTY = { currency: '¥', expense: 0, income: 0, balance: 0 };
@@ -30,7 +31,7 @@ const BankMonthWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticP
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={() => openApp(AppID.Bank)}
                 className="flex flex-col justify-center gap-1 px-3.5">
                 <span className="sully-widget-row flex items-baseline gap-2 min-w-0">
-                    <span className="sully-widget-label shrink-0 text-[10.5px] font-semibold opacity-65">{month}月支出</span>
+                    <span className="sully-widget-label shrink-0 text-[10.5px] font-semibold opacity-65">{tx('{month}月支出', { month })}</span>
                     <span className="sully-widget-value flex-1 min-w-0 truncate text-right text-[17px] font-bold tabular-nums" style={{ opacity: valueOpacity }}>{money(expense)}</span>
                 </span>
                 <span className="sully-widget-row flex items-baseline gap-2 min-w-0">
@@ -44,7 +45,7 @@ const BankMonthWidget: React.FC<LauncherWidgetProps> = ({ size, editing, staticP
     return (
         <WidgetCard kind={KIND} size={size} editing={editing} onClick={() => openApp(AppID.Bank)}
             className="flex flex-col p-3.5">
-            <span className="sully-widget-title block text-[11px] font-semibold opacity-65">{month}月支出</span>
+            <span className="sully-widget-title block text-[11px] font-semibold opacity-65">{tx('{month}月支出', { month })}</span>
             <span className="sully-widget-value block mt-0.5 text-[24px] font-bold leading-tight tabular-nums truncate" style={{ opacity: valueOpacity }}>{money(expense)}</span>
             <span className="flex-1" />
             {([['收入', income], ['结余', balance]] as const).map(([name, value]) => (

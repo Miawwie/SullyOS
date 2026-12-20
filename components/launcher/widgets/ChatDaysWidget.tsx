@@ -13,6 +13,7 @@ import { chatDaysSince } from '../../../utils/launcherWidgetData/social';
 import { getLocalDateKey } from '../../../utils/localDate';
 import { useLocalDateKey } from '../../../hooks/useLocalDateKey';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'chatDays';
 
@@ -52,7 +53,7 @@ const ChatDaysWidget: React.FC<LauncherWidgetProps> = ({ size, config, editing, 
             <WidgetCard kind={KIND} size={size} editing={editing} onClick={open} className="flex items-center gap-2.5 px-3.5">
                 <WidgetAvatar char={char} className="w-9 h-9 text-sm" />
                 <span className="flex-1 min-w-0 flex flex-col gap-1">
-                    <span className="sully-widget-title block text-[10.5px] font-semibold opacity-65 truncate">和 {char.name} 相识</span>
+                    <span className="sully-widget-title block text-[10.5px] font-semibold opacity-65 truncate">{tx('和 {name} 相识', { name: char.name })}</span>
                     {never ? <WidgetPlaceholder>{t('auto_53c16ab6')}</WidgetPlaceholder> : dayValue('text-[22px]')}
                 </span>
             </WidgetCard>

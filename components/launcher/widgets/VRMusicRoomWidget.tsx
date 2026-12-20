@@ -10,6 +10,7 @@ import type { LauncherWidgetProps } from '../widgetTypes';
 import { WidgetAppHeader, WidgetCard, WidgetPlaceholder, useWidgetAccent } from '../WidgetCard';
 import { useVRMusicRoom } from '../widgetData/extra';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const KIND = 'vrMusicRoom';
 
@@ -36,7 +37,7 @@ const VRMusicRoomWidget: React.FC<LauncherWidgetProps> = ({ size, editing, stati
                     </span>
                     <span className="flex-1" />
                     {playing.vibe && <span className="sully-widget-text block text-[11.5px] leading-snug opacity-80 line-clamp-2 break-words">{playing.vibe}</span>}
-                    {playing.by && <span className="sully-widget-label block text-[10.5px] font-semibold truncate" style={{ color: accent }}>{playing.by} 点的</span>}
+                    {playing.by && <span className="sully-widget-label block text-[10.5px] font-semibold truncate" style={{ color: accent }}>{tx('{by} 点的', { by: playing.by })}</span>}
                 </>
             ) : playing === null ? <WidgetPlaceholder className="!text-[12px]">{t('auto_5d7cde7b')}</WidgetPlaceholder> : null}
         </WidgetCard>
