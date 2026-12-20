@@ -8,6 +8,7 @@ import { normalizeShortcutSearchText, shortcutSearchTerms, NAVIGATION_SLOT_APPS,
 import './NavigationSlotPicker.css';
 import { setNavigationPickerOpen } from '../../utils/navigationBall';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Option = { id: string; name: string; detail: string; icon?: string; avatar?: string; aliases?: string; onChoose: () => void };
 /** 设置页传进来的是完整角色资料，带头像就显示头像，没有再退回首字 */
@@ -126,7 +127,7 @@ export default function NavigationSlotPicker({ slot, characters, loadWorlds, res
   const modeName = ROOM_SHORTCUT_MODES.find(mode => mode.id === roomTab)?.name || entry?.name;
   const destination = () => ({ appId: appId!, ...(roomTab ? { roomTab } : {}), ...(entryId ? { entryId } : {}) });
   const options = useMemo<Option[]>(() => {
-    if (!appId) return NAVIGATION_SLOT_APPS.map(app => ({ id: app.id, name: app.name, detail: hasShortcutChildren(app.id) ? '可选择具体入口' : '打开 App', icon: app.icon, aliases: APP_SEARCH_ALIASES[app.id], onChoose: () => chooseApp(app.id) }));
+    if (!appId) return NAVIGATION_SLOT_APPS.map(app => ({ id: app.id, name: app.name, detail: hasShortcutChildren(app.id) ? tx('可选择具体入口') : tx('打开 App'), icon: app.icon, aliases: APP_SEARCH_ALIASES[app.id], onChoose: () => chooseApp(app.id) }));
     if (isRoomMode) return ROOM_SHORTCUT_MODES.map(mode => ({ id: mode.id, name: mode.name, detail: mode.detail, icon: 'Room', onChoose: () => { setRoomTab(mode.id); setQuery(''); } }));
     // 分区和具体内容没有自己的图标时沿用所属 App 的图标，不用单字方块
     const appIcon = NAVIGATION_SLOT_APPS.find(app => app.id === appId)?.icon;
@@ -136,10 +137,10 @@ export default function NavigationSlotPicker({ slot, characters, loadWorlds, res
         else onSelect({ appId, entryId: mode.id });
       },
     }));
-    if (isWorld) return worlds.map(world => ({ id: world.id, name: world.name, detail: '进入这个家园世界', icon: 'WorldHome', onChoose: () => onSelect({ appId, roomTab, worldId: world.id, targetName: world.name }) }));
+    if (isWorld) return worlds.map(world => ({ id: world.id, name: world.name, detail: tx('进入这个家园世界'), icon: 'WorldHome', onChoose: () => onSelect({ appId, roomTab, worldId: world.id, targetName: world.name }) }));
     if (isResource) return (resources[appId] || []).map(item => ({ id: item.id, name: item.name, icon: appIcon, detail: `打开${modeName || appName}中的这项内容`, onChoose: () => onSelect({ ...destination(), resourceId: item.id, targetName: item.name }) }));
     return characters.map(character => ({ id: character.id, name: character.name, avatar: character.avatar || undefined,
-      detail: appId === AppID.Chat ? '进入与 ta 的聊天' : `打开 ta 的${modeName || appName}`,
+      detail: appId === AppID.Chat ? tx('进入与 ta 的聊天') : `打开 ta 的${modeName || appName}`,
       onChoose: () => onSelect({ appId, roomTab, ...(entryId ? { entryId } : {}), characterId: character.id, targetName: character.name }) }));
   }, [appId, roomTab, entryId, characters, worlds, resources, onSelect]);
   const searchKeys = useMemo(() => options.map(option => normalizeShortcutSearchText(`${option.name} ${option.detail} ${option.id} ${option.aliases || ''}`)), [options]);
@@ -155,7 +156,7 @@ export default function NavigationSlotPicker({ slot, characters, loadWorlds, res
     <div ref={panel} className="navigation-picker" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       {/* 出口只留右上角关闭；左上箭头只在有上一级时出现，用来退回上一级，不兼做关闭 */}
       <header>{appId ? <button type="button" aria-label={t('auto_371a840f')} onClick={back}><ArrowLeft size={20} /></button> : <span className="navigation-picker-header-spacer" aria-hidden="true" />}
-        <div><small>槽位 {slot + 1}</small><h3 id={titleId}>{!appId ? t('auto_22fba5a4') : isRoomMode ? t('auto_db658967') : isAppMode ? t('auto_0c8ee30e') : isWorld ? t('auto_83b882d6') : isResource ? t('auto_248e2cda') : t('auto_2150939f')}</h3></div>
+        <div><small>{tx('槽位 {p}', { p: slot + 1 })}</small><h3 id={titleId}>{!appId ? t('auto_22fba5a4') : isRoomMode ? t('auto_db658967') : isAppMode ? t('auto_0c8ee30e') : isWorld ? t('auto_83b882d6') : isResource ? t('auto_248e2cda') : t('auto_2150939f')}</h3></div>
         <button type="button" aria-label={t('auto_06a08181')} onClick={onClose}><X size={20} /></button></header>
       {appId && <p className="navigation-picker-path">{[appName, modeName].filter(Boolean).join(' / ')}</p>}
       <label className="navigation-picker-search"><MagnifyingGlass size={18} aria-hidden="true" />

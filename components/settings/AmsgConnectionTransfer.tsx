@@ -7,6 +7,7 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { focusSettingsBackIfNeeded } from './SettingsDetailPage';
 import { AmsgIcon } from './AmsgArtwork';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface AmsgDiscoveryRequest { token: string; scriptName: string; }
 
@@ -139,11 +140,11 @@ export default function AmsgConnectionTransfer({ config, onApply, receive = fals
       </div>}
       {!recovering && <details ref={discovery} className="amsg-disclosure amsg-details" open={discoveryOpen} onToggle={event => setDiscoveryOpen(event.currentTarget.open)}><summary>{intent === 'redeploy' ? t('auto_0125bb48') : automaticDiscovery ? t('auto_9f8f65db') : t('auto_98dccdf3')}<AmsgIcon name="chevron" className="amsg-details-chevron ml-auto" /></summary>
         {found?.length ? <div ref={resultsRef} tabIndex={-1} className="amsg-discovery-actions" aria-label={t('auto_1414691a')}>
-          <h4>找到 {found.length} 个已有后台</h4>
+          <h4>{tx('找到 {length} 个已有后台', { length: found.length })}</h4>
           {found.length > 1 && <label>{t('auto_1bd9be3d')}<select aria-label={t('auto_a53e9d19')} disabled={busy || !!pendingRedeploy} value={selectedAccount} onChange={event => setSelectedAccount(event.target.value)}><option value="">{t('auto_107c18a5')}</option>{found.map(item => <option key={item.account.id} value={item.account.id}>{item.account.name} · {item.scriptName}</option>)}</select></label>}
           {found.filter(item => item.account.id === selectedAccount).map(item => <div key={item.account.id} className="amsg-discovered-backend"><strong>{item.account.name} · {item.scriptName}</strong>{item.urls.map(url => <p key={url}>{url}</p>)}{item.redeploying && <p>{t('auto_cee0ae37')}</p>}</div>)}
           {pendingRedeploy ? <div className="amsg-redeploy-confirm" aria-label={t('auto_bde842b4')}>
-            <h4>重新部署 {pendingRedeploy.scriptName}？</h4>
+            <h4>{tx('重新部署 {scriptName}？', { scriptName: pendingRedeploy.scriptName })}</h4>
             <p>{t('auto_eb7ef4a3')}</p>
             <p className="amsg-caption">{t('auto_79318c43')}</p>
             <p className="amsg-caption">{t('auto_8d5d4177')}</p>

@@ -33,6 +33,7 @@ import { trackEvent } from '../utils/analytics';
 import { CaretLeft, Plus, Sparkle } from '@phosphor-icons/react';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 // 种子是「先查空表再写入」：两次并发调用（手账被快速挂载两遍）都会看到空表。种子 id 固定，重复写只覆盖同一条；
 // 这里再让并发的调用共用同一次种子，省掉多余的写，结束后清空，下次照常按空表判断。
@@ -140,9 +141,9 @@ const HandbookApp: React.FC = () => {
         }
         if (activeEntry?.pages.some(p => p.generatedBy === 'llm')) {
             const confirmed = await requestConfirm({
-                title: '重新生成今日 AI 手账？',
-                message: '今天已生成的 AI 手账页将被替换。',
-                confirmText: '重新生成',
+                title: tx('重新生成今日 AI 手账？'),
+                message: tx('今天已生成的 AI 手账页将被替换。'),
+                confirmText: tx('重新生成'),
                 variant: 'warning',
             });
             if (!confirmed) return;
@@ -258,9 +259,9 @@ const HandbookApp: React.FC = () => {
 
     const handleDeletePage = async (pageId: string): Promise<boolean> => {
         const confirmed = await requestConfirm({
-            title: '撕掉这页？',
-            message: '撕掉后这一页的内容将从当天手账移除，无法恢复。',
-            confirmText: '撕掉',
+            title: tx('撕掉这页？'),
+            message: tx('撕掉后这一页的内容将从当天手账移除，无法恢复。'),
+            confirmText: tx('撕掉'),
             variant: 'danger',
         });
         if (!confirmed) return false;
@@ -434,9 +435,7 @@ const HandbookApp: React.FC = () => {
                                 <span style={{ fontSize: 9, letterSpacing: '0.3em', color: PAPER_TONES.inkSoft }}>
                                     {monthEn(activeDate)}
                                 </span>
-                                <span style={{ fontSize: 12, fontWeight: 700 }}>
-                                    {dayNum(activeDate)} · 周{dayOfWeekZh(activeDate)}
-                                </span>
+                                <span style={{ fontSize: 12, fontWeight: 700 }}>{tx('{p} · 周{p2}', { p: dayNum(activeDate), p2: dayOfWeekZh(activeDate) })}</span>
                                 {multi && (
                                     <span
                                         onClick={(e) => { e.stopPropagation(); goNext(); }}

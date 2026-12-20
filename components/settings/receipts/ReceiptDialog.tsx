@@ -7,6 +7,7 @@ import '../../os/SupportSafeDialog.css';
 import { ReceiptPaper, paperLabels, type PaperTone } from './ReceiptPaper';
 import { ReceiptCastEditor, type FigureOwners, type CastMember, type CastStep } from './ReceiptCastEditor';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 export type { FigureOwners } from './ReceiptCastEditor';
 
 export function ReceiptDialog({ name, memo, onClose, ...owners }: FigureOwners & {
@@ -83,7 +84,7 @@ export function ReceiptDialog({ name, memo, onClose, ...owners }: FigureOwners &
     }
     return <dialog ref={dialog} className="feeding-dialog support-safe-dialog" aria-labelledby="feeding-dialog-title"
         onCancel={e => { e.preventDefault(); back(); }} onKeyDown={e => e.stopPropagation()}>
-        <header><h2 ref={title} tabIndex={-1} id="feeding-dialog-title">{{ view:'你的投喂小票', text:'编辑小票文字', members:'选择合影成员', looks:'选择合影形象', creator:'捏个合影形象' }[step]}</h2>
+        <header><h2 ref={title} tabIndex={-1} id="feeding-dialog-title">{{ view:'你的投喂小票', text:tx('编辑小票文字'), members:'选择合影成员', looks:'选择合影形象', creator:'捏个合影形象' }[step]}</h2>
             <button type="button" onClick={back}>{step === 'view' ? t('auto_6c14bd7f') : t('back')}</button></header>
         {step === 'view' ? <>
             <div className="feeding-dialog-scroll">

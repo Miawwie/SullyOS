@@ -5,6 +5,7 @@ import { deleteUserSpace } from '../../utils/userSpaceDeletion';
 import { setVisibleTimeout } from '../../utils/visibleTimeout';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function UserSpaceDeleteDialog({ space, onClose, onDeleted }: {
     space: UserSpace;
@@ -23,7 +24,7 @@ export default function UserSpaceDeleteDialog({ space, onClose, onDeleted }: {
     useLocalBackHandler(() => { if (!busy) onClose(); return true; }, 80, true);
     return createPortal(<div className="fixed inset-0 z-[260] bg-black/45 flex items-center justify-center p-5">
         <div role="alertdialog" aria-modal="true" aria-labelledby="delete-user-title" aria-describedby="delete-user-description" className="bg-white text-slate-800 w-full max-w-sm rounded-2xl p-5 space-y-4">
-            <p className="text-xs font-medium text-red-500">删除用户 · {stage} / 2</p>
+            <p className="text-xs font-medium text-red-500">{tx('删除用户 · {stage} / 2', { stage })}</p>
             <h2 id="delete-user-title" className="text-lg font-bold break-words">{stage === 1 ? t('auto_3755f56f') : t('auto_106ee3fc')}「{space.name}」？</h2>
             <div id="delete-user-description" className="text-sm text-slate-600 leading-relaxed space-y-2">
                 {stage === 1 ? <><p>{t('auto_19df90d9')}</p><p>{t('auto_a899f7d7')}</p></>

@@ -28,6 +28,7 @@ import DialogueApiFields from './DialogueApiFields';
 import ApiSaveFeedback from './ApiSaveFeedback';
 import ApiPresetPicker from './ApiPresetPicker';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface ApiPresetEditorModalProps {
   isOpen: boolean;
@@ -169,13 +170,13 @@ export default function ApiPresetEditorModal({
     const nextGroup = (override?.group ?? latestStateRef.current.group).trim();
     const nextDraft = override?.draft ?? latestStateRef.current.draft;
     if (!nextName) {
-      if (!silentIncomplete) setHint('还缺：预设名称');
+      if (!silentIncomplete) setHint(tx('还缺：预设名称'));
       return 'incomplete';
     }
     const check = validateApiSlotDraft(nextDraft);
     if (check.kind !== 'valid') {
       if (!silentIncomplete) {
-        setHint(check.kind === 'blank' ? '还缺：API 地址与模型' : check.message);
+        setHint(check.kind === 'blank' ? tx('还缺：API 地址与模型') : check.message);
       }
       return 'incomplete';
     }
@@ -357,18 +358,18 @@ export default function ApiPresetEditorModal({
     }
     setCopying(true);
     setName((prev) => createUniqueCopyName(prev));
-    setHint('正在复制为新预设，调整参数后点「保存副本」生成');
+    setHint(tx('正在复制为新预设，调整参数后点「保存副本」生成'));
   };
 
   const handleCreateOrDuplicate = (asDuplicate = false) => {
     const targetName = name.trim();
     if (!targetName) {
-      setHint('请填写预设名称');
+      setHint(tx('请填写预设名称'));
       return;
     }
     const check = validateApiSlotDraft(draft);
     if (check.kind !== 'valid') {
-      setHint(check.kind === 'blank' ? '请先填写有效的 API 地址与模型' : check.message);
+      setHint(check.kind === 'blank' ? tx('请先填写有效的 API 地址与模型') : check.message);
       return;
     }
     const trimmedGroup = group.trim() || undefined;
@@ -391,9 +392,9 @@ export default function ApiPresetEditorModal({
       ].join('、')}）。删除后这些位置不会断网，会自动保留删除前的连接配置继续运行。`
       : `确定要删除预设「${preset.name}」吗？`;
     const confirmed = await requestConfirm({
-      title: '删除预设',
+      title: tx('删除预设'),
       message: scopeLine,
-      confirmText: '确认删除',
+      confirmText: tx('确认删除'),
       variant: 'danger',
     });
     if (!confirmed) return;
@@ -461,9 +462,7 @@ export default function ApiPresetEditorModal({
                 </div>
               </div>
               {usage && usage.totalCount > 0 ? (
-                <p className="text-[10.5px] text-amber-800/90 break-words">
-                  正在使用（共 {usage.totalCount} 处）：
-                  {[
+                <p className="text-[10.5px] text-amber-800/90 break-words">{tx('正在使用（共 {totalCount} 处）：', { totalCount: usage.totalCount })}{[
                     ...usage.currentSpaceLabels,
                     ...(usage.otherSpacesCount > 0 ? [`其他用户空间 ${usage.otherSpacesCount} 处`] : []),
                   ].join('、')}
@@ -475,8 +474,8 @@ export default function ApiPresetEditorModal({
           )}
 
           {mode === 'create' && apiPresets.length > 0 && <div className="api-preset-library">
-            <ApiPresetPicker presets={apiPresets} activePresetId={seedPresetId} label={t('auto_7d1ec612')} emptyLabel="选择已有预设"
-              helpText="选中后填入当前表单，修改不会影响原预设。">
+            <ApiPresetPicker presets={apiPresets} activePresetId={seedPresetId} label={t('auto_7d1ec612')} emptyLabel={tx('选择已有预设')}
+              helpText={tx('选中后填入当前表单，修改不会影响原预设。')}>
               {(sourcePreset, close) => <button type="button" className="api-preset-option" onClick={() => {
                 const next = pickDialogueApi(sourcePreset.config);
                 delete next.presetId; delete next.presetFp;
@@ -485,7 +484,7 @@ export default function ApiPresetEditorModal({
                 setDraft(next); setModels(readCachedModelsForEndpoint(next));
                 setName(current => current.trim() || createUniqueCopyName(sourcePreset.name));
                 setGroup(sourcePreset.group || ''); setSeedPresetId(sourcePreset.id);
-                setHint('已填入所选预设的配置，确认名称后创建即可。');
+                setHint(tx('已填入所选预设的配置，确认名称后创建即可。'));
                 close();
               }}><span className="api-preset-name">{sourcePreset.name}</span></button>}
             </ApiPresetPicker>

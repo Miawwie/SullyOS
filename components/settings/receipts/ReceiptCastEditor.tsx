@@ -3,6 +3,7 @@ import type { CharacterGroup, CharacterProfile, UserProfile } from '../../../typ
 import { CharacterGroupFilterBar, filterCharactersByGroup, GROUP_FILTER_ALL } from '../../character/CharacterGroupFilter';
 import TokenImg from '../../os/TokenImg';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const PortraitCreator = lazy(async () => {
     const { CreatorIframe, sullyPresets } = await import('../../Like520Event');
@@ -97,6 +98,6 @@ export function ReceiptCastEditor({ owners, cast, step, setStep, onApply }: {
             </section>)}
         </>}
     </div><footer>{step === 'members'
-        ? <button className="feeding-primary" disabled={!selected.length} onClick={() => setStep('looks')}>选好了，挑形象 · {selected.length}/5</button>
+        ? <button className="feeding-primary" disabled={!selected.length} onClick={() => setStep('looks')}>{tx('选好了，挑形象 · {length}/5', { length: selected.length })}</button>
         : <button className="feeding-primary" disabled={!!missing.length || !selected.length} onClick={() => onApply(selected.map(p => ({ id:p.id, name:p.name, look:chosen(p)! })))}>{t('auto_6390008e')}</button>}</footer></>;
 }

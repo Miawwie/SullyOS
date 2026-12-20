@@ -7,6 +7,7 @@ import { loadUserLocationConfig } from '../../utils/userLocationPrivacy';
 import { loadMcpServers, saveMcpServers } from '../../utils/mcpClient';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function UserSpaceNotice() {
   const { t } = useLanguage();
@@ -29,11 +30,11 @@ export default function UserSpaceNotice() {
         || characters.length + groups.length > 0 && servers.some(s => s.enabled);
     return createPortal(<div role="dialog" aria-modal="true" aria-label={t('auto_c0305753')} className="fixed inset-0 z-[250] bg-black/40 flex items-center justify-center p-5">
         <div className="bg-white text-slate-800 rounded-2xl p-5 max-w-sm w-full space-y-3 max-h-[80vh] overflow-y-auto">
-            <h2 className="font-bold">已切换为 {userProfile.name}</h2>
+            <h2 className="font-bold">{tx('已切换为 {name}', { name: userProfile.name })}</h2>
             <p className="text-sm text-slate-500">{t('auto_d5646e9e')}</p>
             {location?.enabled && characters.length > 0 && <><p className="text-sm font-medium">{t('auto_6ce778ce')}</p>{characters.map(c => <label key={c.id} className="flex gap-2 py-1 text-sm"><input type="checkbox" checked={ids.includes(c.id)} onChange={e => setIds(old => e.target.checked ? [...old, c.id] : old.filter(id => id !== c.id))} />{c.name}</label>)}<p className="text-xs text-slate-400">{t('auto_3e450201')}</p></>}
             {realtimeConfig.weatherEnabled && characters.length > 0 && <details><summary className="text-sm">{t('auto_2382b7ab')}</summary>{characters.map(c => <label key={c.id} className="block text-xs my-2">{c.name}<input aria-label={t('auto_a10bde54').split('{name}').join(String(c.name))} className="w-full border rounded-lg p-2 mt-1 text-slate-800 placeholder:text-slate-400 bg-white" value={cities[c.id] || ''} placeholder={realtimeConfig.weatherCity || t('auto_85184b48')} onChange={e => setCities(old => ({ ...old, [c.id]: e.target.value }))} /></label>)}</details>}
-            {servers.filter(s => s.enabled && characters.length + groups.length > 0).map(server => <details key={server.id}><summary className="text-sm">工具：{server.name}</summary>
+            {servers.filter(s => s.enabled && characters.length + groups.length > 0).map(server => <details key={server.id}><summary className="text-sm">{tx('工具：{name}', { name: server.name })}</summary>
                 <p className="text-xs text-slate-400 my-2">{t('auto_22caa522')}</p>
                 {[...characters, ...groups].map(c => <label key={c.id} className="flex gap-2 py-1 text-xs"><input type="checkbox" checked={!server.charIds?.length || server.charIds.includes(c.id)} onChange={e => setServers(all => all.map(s => {
                     if (s.id !== server.id) return s;

@@ -212,6 +212,7 @@ const TypewriterSegments: React.FC<{
     charName: string;
     onDone: () => void;
 }> = ({ segments, charName, onDone }) => {
+  useLanguage();
     const [visibleCount, setVisibleCount] = useState(0);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -238,7 +239,7 @@ const TypewriterSegments: React.FC<{
             {visibleCount < segments.length && (
                 <div className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(140,125,130,0.7)' }}>
                     <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#b8a0a8' }} />
-                    <span>{segments[visibleCount]?.speaker === 'gm' ? 'GM' : charName} 正在说话...</span>
+                    <span>{segments[visibleCount]?.speaker === 'gm' ? 'GM' : charName}{' '}{tx('正在说话...')}</span>
                 </div>
             )}
         </div>
@@ -456,15 +457,14 @@ const EndCard: React.FC<{
                         <div className="flex items-center justify-between">
                             <div>
                                 <div className="text-sm font-bold" style={{ color: '#5a4a50' }}>{charName}</div>
-                                <div className="text-[10px]" style={{ color: '#9b8a8e' }}>{session.rounds.length} 回合</div>
+                                <div className="text-[10px]" style={{ color: '#9b8a8e' }}>{tx('{length} 回合', { length: session.rounds.length })}</div>
                             </div>
                             <div className="text-right">
                                 <div className={`text-2xl font-black ${diff > 0 ? 'text-emerald-500' : diff < 0 ? 'text-red-400' : 'text-gray-400'}`}>
                                     {finalAffinity}
                                 </div>
                                 <div className="text-[10px]" style={{ color: '#9b8a8e' }}>
-                                    {diff >= 0 ? '+' : ''}{diff} 从 {session.initialAffinity}
-                                </div>
+                                    {diff >= 0 ? '+' : ''}{tx('{diff} 从 {initialAffinity}', { diff, initialAffinity: session.initialAffinity })}</div>
                             </div>
                         </div>
                         <StatBar label={t('auto_faec75a8')} value={finalAffinity} color="warm" />
@@ -508,8 +508,7 @@ const EndCard: React.FC<{
                             <div className="rounded-2xl p-3 backdrop-blur-sm transition-all" style={{ background: 'linear-gradient(135deg, rgba(245,238,235,0.6), rgba(235,228,238,0.5))', border: '1px solid rgba(200,185,190,0.25)' }}>
                                 <div className="flex items-center justify-between mb-1">
                                     <div className="text-[10px] font-bold flex items-center gap-1" style={{ color: '#9b7a7e' }}>
-                                        <Heart size={12} weight="fill" /> {charName}的真心话
-                                    </div>
+                                        <Heart size={12} weight="fill" />{' '}{tx('{charName}的真心话', { charName })}</div>
                                     <span className="text-xs" style={{ color: '#b8a0a8' }}>{expanded ? <CaretUp size={12} /> : <CaretDown size={12} />}</span>
                                 </div>
                                 <div className={`text-sm leading-relaxed ${expanded ? '' : 'line-clamp-2'}`} style={{ color: '#5a4a50' }}>
@@ -569,7 +568,7 @@ const SessionCard: React.FC<{
                         <div className="flex items-center gap-1.5 mt-0.5">
                             <span className="text-[10px]" style={{ color: '#9b8a8e' }}>{fmtDate(session.createdAt)}</span>
                             <span className="text-[10px]" style={{ color: '#c0b0b5' }}>·</span>
-                            <span className="text-[10px]" style={{ color: '#9b8a8e' }}>{session.rounds.length}回合</span>
+                            <span className="text-[10px]" style={{ color: '#9b8a8e' }}>{tx('{length}回合', { length: session.rounds.length })}</span>
                             <span className="text-[10px]" style={{ color: '#c0b0b5' }}>·</span>
                             <span className={`text-[10px] font-bold`} style={{ color: session.status === 'ended' ? '#9b8a8e' : '#b89a60' }}>
                                 {session.status === 'ended' ? t('auto_4c8d3f95') : t('auto_6f1972e4')}
@@ -922,9 +921,9 @@ const GuidebookApp: React.FC = () => {
         const laterCount = session.rounds.length - roundIdx;
         setContextMenuRound(null);
         const confirmed = await requestConfirm({
-            title: `从第 ${roundLabel} 回合重新生成？`,
+            title: tx('从第 {roundLabel} 回合重新生成？', { roundLabel }),
             message: `第 ${roundLabel} 回合${laterCount > 1 ? `及之后共 ${laterCount} 个回合` : ''}的当前剧情将被清空并回到该回合输入状态。`,
-            confirmText: '重新生成',
+            confirmText: tx('重新生成'),
             variant: 'warning',
         });
         if (!confirmed) return;
@@ -958,7 +957,7 @@ const GuidebookApp: React.FC = () => {
         const laterCount = session.rounds.length - roundIdx;
         setContextMenuRound(null);
         const confirmed = await requestConfirm({
-            title: `删除第 ${roundLabel} 回合及之后内容？`,
+            title: tx('删除第 {roundLabel} 回合及之后内容？', { roundLabel }),
             message: `将永久删除第 ${roundLabel} 回合${laterCount > 1 ? `及之后的共 ${laterCount} 个回合` : ''}，无法恢复。`,
             confirmText: '删除',
             variant: 'danger',
@@ -1236,8 +1235,7 @@ const GuidebookApp: React.FC = () => {
                                             {charSessions.length > 0 && (
                                                 <div className={`flex items-center gap-1.5 mt-1 ${isEven ? '' : 'flex-row-reverse'}`}>
                                                     <div className="h-px w-3 bg-pink-300/40" />
-                                                    <span className="text-[8px] text-pink-200/50 tracking-wider">
-                                                        {charSessions.length}回攻略{lastSession?.endCard ? ` ·「${lastSession.endCard.title}」` : ''}
+                                                    <span className="text-[8px] text-pink-200/50 tracking-wider">{tx('{length}回攻略', { length: charSessions.length })}{lastSession?.endCard ? ` ·「${lastSession.endCard.title}」` : ''}
                                                     </span>
                                                 </div>
                                             )}
@@ -1307,12 +1305,12 @@ const GuidebookApp: React.FC = () => {
                             {/* Content */}
                             <div className="px-5 py-4 space-y-3.5 max-h-[65vh] overflow-y-auto no-scrollbar">
                                 {[
-                                    { icon: <Sparkle size={14} weight="fill" />, title: '基本概念', desc: '你是出题人，角色是答题者。每回合你设计三个行为选项（含好感度分值），AI角色会根据自己的性格选一个——你需要猜到她会选哪个！' },
-                                    { icon: <Heart size={14} weight="fill" />, title: '好感度系统', desc: '每个选项对应一个分值（可以是负数）。角色选择后，分值累加到当前好感度。结局好坏取决于最终好感度。' },
-                                    { icon: <FlowerLotus size={14} weight="fill" />, title: 'AI 一键填入', desc: '不知道出什么题？点"AI 一键填入"，AI会根据当前剧情自动帮你生成三个选项和分值，你可以直接用或者修改。' },
-                                    { icon: <Star size={14} weight="fill" />, title: '点击选项快速编辑', desc: '游戏过程中，点击任意选项（A/B/C）可以在弹出框里快速编辑内容和分值，手机党友好！' },
-                                    { icon: <DiamondsFour size={14} weight="fill" />, title: '幻想场景', desc: '开始时可以设定一个场景背景（比如异世界冒险、校园日常），AI会据此生成开场白并保持世界观一致。' },
-                                    { icon: <Cards size={14} weight="fill" />, title: '结算卡片', desc: '游戏结束后生成结算卡，包含角色的真实评语和本局高光时刻，还可以发送到聊天。' },
+                                    { icon: <Sparkle size={14} weight="fill" />, title: tx('基本概念'), desc: tx('你是出题人，角色是答题者。每回合你设计三个行为选项（含好感度分值），AI角色会根据自己的性格选一个——你需要猜到她会选哪个！') },
+                                    { icon: <Heart size={14} weight="fill" />, title: tx('好感度系统'), desc: tx('每个选项对应一个分值（可以是负数）。角色选择后，分值累加到当前好感度。结局好坏取决于最终好感度。') },
+                                    { icon: <FlowerLotus size={14} weight="fill" />, title: tx('AI 一键填入'), desc: tx('不知道出什么题？点"AI 一键填入"，AI会根据当前剧情自动帮你生成三个选项和分值，你可以直接用或者修改。') },
+                                    { icon: <Star size={14} weight="fill" />, title: tx('点击选项快速编辑'), desc: tx('游戏过程中，点击任意选项（A/B/C）可以在弹出框里快速编辑内容和分值，手机党友好！') },
+                                    { icon: <DiamondsFour size={14} weight="fill" />, title: tx('幻想场景'), desc: tx('开始时可以设定一个场景背景（比如异世界冒险、校园日常），AI会据此生成开场白并保持世界观一致。') },
+                                    { icon: <Cards size={14} weight="fill" />, title: tx('结算卡片'), desc: tx('游戏结束后生成结算卡，包含角色的真实评语和本局高光时刻，还可以发送到聊天。') },
                                 ].map((item, i) => (
                                     <div key={i} className="flex gap-3">
                                         <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5" style={{ background: 'rgba(244,143,177,0.15)', color: '#f48fb1' }}>{item.icon}</div>
@@ -1495,12 +1493,12 @@ const GuidebookApp: React.FC = () => {
                                 {/* Fantasy Presets */}
                                 <div className="grid grid-cols-3 gap-1.5">
                                     {[
-                                        { label: '游戏世界', icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f3ae.png', value: '你们在一起玩的游戏世界里冒险（RPG/开放世界），角色用游戏内的方式攻略用户' },
-                                        { label: '小说剧情', icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f4d6.png', value: '你们是小说里的角色，身处用户喜欢的故事类型中，角色按剧情节奏推进攻略' },
-                                        { label: '校园日常', icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f3eb.png', value: '校园背景，放学后/午休/社团活动等经典galgame场景' },
-                                        { label: '都市奇遇', icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f303.png', value: '现代都市奇幻背景，偶然相遇在咖啡馆/书店/雨天的街角' },
-                                        { label: '异世界', icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/2694.png', value: '奇幻异世界冒险，勇者与同伴的旅程，角色在冒险途中制造心动瞬间' },
-                                        { label: '自由想象', icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f52e.png', value: '' },
+                                        { label: tx('游戏世界'), icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f3ae.png', value: '你们在一起玩的游戏世界里冒险（RPG/开放世界），角色用游戏内的方式攻略用户' },
+                                        { label: tx('小说剧情'), icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f4d6.png', value: '你们是小说里的角色，身处用户喜欢的故事类型中，角色按剧情节奏推进攻略' },
+                                        { label: tx('校园日常'), icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f3eb.png', value: '校园背景，放学后/午休/社团活动等经典galgame场景' },
+                                        { label: tx('都市奇遇'), icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f303.png', value: '现代都市奇幻背景，偶然相遇在咖啡馆/书店/雨天的街角' },
+                                        { label: tx('异世界'), icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/2694.png', value: '奇幻异世界冒险，勇者与同伴的旅程，角色在冒险途中制造心动瞬间' },
+                                        { label: tx('自由想象'), icon: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f52e.png', value: '' },
                                     ].map(preset => (
                                         <button key={preset.label} onClick={() => { trackEvent('选择幻想场景预设', { preset: preset.label }); setScenarioHint(preset.value); }}
                                             className="py-2 px-1 rounded-xl text-[10px] transition-all active:scale-90 text-center leading-tight"
@@ -1647,8 +1645,7 @@ const GuidebookApp: React.FC = () => {
                         {session.endCard.charSummary && (
                             <div className="rounded-xl p-3" style={{ background: 'linear-gradient(135deg, rgba(245,238,235,0.5), rgba(235,228,238,0.4))', border: '1px solid rgba(200,185,190,0.2)' }}>
                                 <div className="text-[10px] font-bold mb-1 flex items-center gap-1" style={{ color: '#9b7a7e' }}>
-                                    <Heart size={12} weight="fill" /> {charName}的真心话
-                                </div>
+                                    <Heart size={12} weight="fill" />{' '}{tx('{charName}的真心话', { charName })}</div>
                                 <div className="text-sm leading-relaxed" style={{ color: '#5a4a50' }}>{session.endCard.charSummary}</div>
                             </div>
                         )}
@@ -1659,7 +1656,7 @@ const GuidebookApp: React.FC = () => {
                 {isLoading && (
                     <div className="flex items-center gap-2 text-xs" style={{ color: 'rgba(140,125,130,0.7)' }}>
                         <div className="w-4 h-4 rounded-full animate-spin" style={{ border: '2px solid rgba(200,185,190,0.3)', borderTopColor: '#b8909a' }} />
-                        <span>{charName} 正在思考...</span>
+                        <span>{tx('{charName} 正在思考...', { charName })}</span>
                     </div>
                 )}
 
@@ -1769,7 +1766,7 @@ const GuidebookApp: React.FC = () => {
                 <div className="fixed inset-0 z-40 flex items-center justify-center p-6">
                     <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={() => setShowExceedWarning(false)} />
                     <Card className="relative p-5 max-w-xs w-full space-y-3">
-                        <div className="font-bold text-sm text-center" style={{ color: '#5a4a50' }}>已达到预设回合数 ({session?.maxRounds})</div>
+                        <div className="font-bold text-sm text-center" style={{ color: '#5a4a50' }}>{tx('已达到预设回合数 ({maxRounds})', { maxRounds: session?.maxRounds })}</div>
                         <div className="text-xs text-center" style={{ color: '#9b8a8e' }}>{t('auto_04bfce11')}</div>
                         <div className="flex gap-2">
                             <button onClick={() => setShowExceedWarning(false)}
@@ -1894,9 +1891,7 @@ const GuidebookApp: React.FC = () => {
                 <div className="fixed inset-0 z-40 flex items-end justify-center p-4 pb-8" style={{ paddingBottom: `calc(2rem + var(--safe-bottom))` }}>
                     <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={() => setContextMenuRound(null)} />
                     <Card className="relative w-full max-w-sm overflow-hidden">
-                        <div className="text-center text-xs py-2" style={{ color: '#9b8a8e', borderBottom: '1px solid rgba(200,185,190,0.2)' }}>
-                            第 {(session?.rounds[contextMenuRound]?.roundNumber) || '?'} 回合
-                        </div>
+                        <div className="text-center text-xs py-2" style={{ color: '#9b8a8e', borderBottom: '1px solid rgba(200,185,190,0.2)' }}>{tx('第')}{' '}{(session?.rounds[contextMenuRound]?.roundNumber) || '?'}{' '}{tx('回合')}</div>
                         <button
                             onClick={() => void handleRegenerateFrom(contextMenuRound)}
                             className="w-full py-3.5 text-sm font-bold transition-colors" style={{ color: '#5a4a50' }}
@@ -1923,3 +1918,4 @@ export default GuidebookApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

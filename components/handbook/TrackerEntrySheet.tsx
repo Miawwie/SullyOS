@@ -19,6 +19,7 @@ import { HeartSticker, StarSticker } from './stickers';
 import { Trash, X, FloppyDisk } from '@phosphor-icons/react';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     visible: boolean;
@@ -140,7 +141,7 @@ const TrackerEntrySheet: React.FC<Props> = ({
                 return (
                     <div className="flex gap-2">
                         {[
-                            { val: true, label: '是 ♡', emoji: '✓' },
+                            { val: true, label: tx('是 ♡'), emoji: '✓' },
                             { val: false, label: '没有', emoji: '·' },
                         ].map(opt => {
                             const active = v === opt.val;
@@ -285,8 +286,8 @@ const TrackerEntrySheet: React.FC<Props> = ({
                         <button
                             onClick={async () => {
                                 const confirmed = await requestConfirm({
-                                    title: '删除这天的打卡？',
-                                    message: `确定要删除 ${date}「${tracker.name}」的打卡记录吗？`,
+                                    title: tx('删除这天的打卡？'),
+                                    message: tx('确定要删除 {date}「{name}」的打卡记录吗？', { date, name: tracker.name }),
                                     confirmText: '删除',
                                     variant: 'danger',
                                 });

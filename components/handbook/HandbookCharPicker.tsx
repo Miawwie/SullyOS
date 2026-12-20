@@ -10,6 +10,7 @@ import { HeartSticker, StarSticker, SparkleDot } from './stickers';
 import { Sparkle, X } from '@phosphor-icons/react';
 import TokenImg from '../os/TokenImg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface PickerProps {
     visible: boolean;
@@ -157,9 +158,9 @@ const HandbookCharPicker: React.FC<PickerProps> = ({
                         >{t('auto_503b191d')}</div>
                         <div className="flex gap-1.5">
                             {([
-                                { v: 'light',  label: '日常',  hint: '纯小事' },
-                                { v: 'medium', label: '反思',  hint: '日常 + 思考' },
-                                { v: 'deep',   label: '反刍',  hint: '深度内省' },
+                                { v: 'light',  label: '日常',  hint: tx('纯小事') },
+                                { v: 'medium', label: tx('反思'),  hint: tx('日常 + 思考') },
+                                { v: 'deep',   label: '反刍',  hint: tx('深度内省') },
                             ] as const).map(opt => {
                                 const active = depth === opt.v;
                                 return (

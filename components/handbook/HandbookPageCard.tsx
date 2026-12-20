@@ -20,6 +20,7 @@ import FragmentCollage from './FragmentCollage';
 import { PencilSimple, Trash, Eye, EyeSlash, ArrowsClockwise, FloppyDisk, X } from '@phosphor-icons/react';
 import TokenImg from '../os/TokenImg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface PageCardProps {
     page: HandbookPage;
@@ -59,10 +60,10 @@ const HandbookPageCard: React.FC<PageCardProps> = ({
     // 类型 → 胶带 + 文案
     const tape = (() => {
         switch (page.type) {
-            case 'user_diary':     return { color: 'lemon' as const,  pattern: 'heart' as const, label: '我 的 一 天 ♡' };
-            case 'character_life': return { color: 'rose' as const,   pattern: 'star' as const,  label: char ? `${char.name} ★` : '小生活' };
-            case 'user_note':      return { color: 'mint' as const,   pattern: 'dot' as const,   label: '我 写 的' };
-            case 'free':           return { color: 'lavender' as const, pattern: 'plain' as const, label: '便 签' };
+            case 'user_diary':     return { color: 'lemon' as const,  pattern: 'heart' as const, label: tx('我 的 一 天 ♡') };
+            case 'character_life': return { color: 'rose' as const,   pattern: 'star' as const,  label: char ? `${char.name} ★` : tx('小生活') };
+            case 'user_note':      return { color: 'mint' as const,   pattern: 'dot' as const,   label: tx('我 写 的') };
+            case 'free':           return { color: 'lavender' as const, pattern: 'plain' as const, label: tx('便 签') };
         }
     })();
 
@@ -326,14 +327,14 @@ const IconBtn: React.FC<{
 
 // ─── PaperPicker:编辑模式下的纸张 swatch 横条 ──────
 const PAPER_SWATCH_OPTIONS: { kind: keyof typeof PAPERS; label: string }[] = [
-    { kind: 'plain', label: '素' },
+    { kind: 'plain', label: tx('素') },
     { kind: 'lined', label: '横线' },
-    { kind: 'grid', label: '方格' },
+    { kind: 'grid', label: tx('方格') },
     { kind: 'dot', label: '点阵' },
     { kind: 'cream', label: '奶油' },
-    { kind: 'mint', label: '薄荷' },
+    { kind: 'mint', label: tx('薄荷') },
     { kind: 'rose', label: '樱粉' },
-    { kind: 'sky', label: '雾蓝' },
+    { kind: 'sky', label: tx('雾蓝') },
 ];
 
 const PaperPicker: React.FC<{

@@ -11,6 +11,7 @@ import './SupportReport.css';
 import NovemberJournal from './NovemberJournal';
 import { NovemberWorkStats } from '../../os/NovemberWorkStats';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 interface DirectoryPage { page: number; total: number; version: string; names: string[] }
 function isPage(value: DirectoryPage | undefined): value is DirectoryPage {
@@ -205,7 +206,7 @@ export default function SupportReport({ onClose, ...owners }: FigureOwners & { o
                 </ReceiptLookupForm> : <>
                     <ReceiptActions onMemoSearch={() => openSearch('memo')}><button type="button" ref={searchButton} className="feeding-search" onClick={() => openSearch('time')}>
                         <span>{t('auto_2e9f6c2b')}</span><SupportIcon name="arrow" /></button></ReceiptActions>
-                    <div className="feeding-list-title"><strong>{t('auto_c71e2edc')}</strong><span>{directory && directory.total + ' 份心意 · '}按时间排列</span></div>
+                    <div className="feeding-list-title"><strong>{t('auto_c71e2edc')}</strong><span>{directory && directory.total + ' 份心意 · '}{tx('按时间排列')}</span></div>
                     {listBusy && <p role="status">{t('auto_a4e1c977')}</p>}
                     {failedPage !== null && <p role="alert">{t('auto_2e6b6e0d')}<button onClick={() => void loadPage(failedPage)}>{t('auto_5982c44c')}</button></p>}
                     <ol className="feeding-list" ref={list} start={page * PAGE_SIZE + 1}>{directory?.names.map((name, offset) => {

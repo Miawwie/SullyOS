@@ -13,6 +13,7 @@ import {
 } from '../../utils/releaseChannel';
 import { joinCanary, leaveCanary, loadCanaryJoinContext, type LeaveStage } from '../../utils/releaseChannelSwitch';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** canary 经典黄。 */
 const CANARY_YELLOW = '#FACC15';
@@ -104,9 +105,9 @@ const CanaryChannelControl: React.FC<{ unlocked: boolean }> = ({ unlocked }) => 
 
     const leave = async () => {
         const confirmed = await requestConfirm({
-            title: '回到正式版',
-            message: '会切回正式版并刷新页面。开着主动消息 2.0 的话，Worker 也会一起换回正式版。',
-            confirmText: '回到正式版',
+            title: tx('回到正式版'),
+            message: tx('会切回正式版并刷新页面。开着主动消息 2.0 的话，Worker 也会一起换回正式版。'),
+            confirmText: tx('回到正式版'),
             variant: 'info',
         });
         if (!confirmed || skipWait.current) return;
@@ -134,9 +135,9 @@ const CanaryChannelControl: React.FC<{ unlocked: boolean }> = ({ unlocked }) => 
             const blocker = describeCanaryJoinBlocker(await loadCanaryJoinContext());
             if (blocker) { setNote(blocker); return; }
             const confirmed = await requestConfirm({
-                title: '加入 canary',
-                message: 'canary 类似测试版。通常情况下加入不会导致数据损坏，但仍然推荐勤备份。此版本能给我们对新功能的开发带来更宝贵的真实测试反馈。开着主动消息 2.0 的话，Worker 会先换成 canary 版本。',
-                confirmText: '加入',
+                title: tx('加入 canary'),
+                message: tx('canary 类似测试版。通常情况下加入不会导致数据损坏，但仍然推荐勤备份。此版本能给我们对新功能的开发带来更宝贵的真实测试反馈。开着主动消息 2.0 的话，Worker 会先换成 canary 版本。'),
+                confirmText: tx('加入'),
                 variant: 'warning',
                 confirmDelaySeconds: 3,
             });

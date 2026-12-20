@@ -28,6 +28,7 @@ import {
     type McpServerConfig,
 } from '../../utils/mcpClient';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type TestState = {
     tone: 'running' | 'ok' | 'error' | 'stale';
@@ -120,7 +121,7 @@ const McpConnectionConsole: React.FC<{
             resetMcpSession(id);
             setTestStates(current => ({
                 ...current,
-                [id]: { tone: 'stale', message: '连接参数已变化，请重新测试后再启用。' },
+                [id]: { tone: 'stale', message: tx('连接参数已变化，请重新测试后再启用。') },
             }));
         }
     };
@@ -135,8 +136,8 @@ const McpConnectionConsole: React.FC<{
     const removeServer = async (server: McpServerConfig) => {
         const ok = await requestConfirm({
             title: `删除「${server.name || '未命名服务器'}」？`,
-            message: '本机保存的 URL、凭据和工具清单会一并删除。',
-            confirmText: '确认删除',
+            message: tx('本机保存的 URL、凭据和工具清单会一并删除。'),
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -159,7 +160,7 @@ const McpConnectionConsole: React.FC<{
         setTestingId(server.id);
         setTestStates(current => ({
             ...current,
-            [server.id]: { tone: 'running', message: '正在建立连接…' },
+            [server.id]: { tone: 'running', message: tx('正在建立连接…') },
         }));
         try {
             const result = await testMcpConnection(server, stage => {
@@ -433,7 +434,7 @@ const McpConnectionConsole: React.FC<{
                                                     </div>
                                                 ))}
                                             </div>
-                                            {(server.tools?.length || 0) > 12 && <p className="mt-2 text-right text-[9px] text-slate-400">另有 {(server.tools?.length || 0) - 12} 个工具</p>}
+                                            {(server.tools?.length || 0) > 12 && <p className="mt-2 text-right text-[9px] text-slate-400">{tx('另有')}{' '}{(server.tools?.length || 0) - 12}{' '}{tx('个工具')}</p>}
                                         </div>
                                     )}
                                 </div>

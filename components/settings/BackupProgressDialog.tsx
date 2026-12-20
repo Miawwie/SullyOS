@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './BackupProgressDialog.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 function ElapsedTime({ startedAt }: { startedAt: number }) {
   const { t } = useLanguage();
@@ -17,7 +18,7 @@ function ElapsedTime({ startedAt }: { startedAt: number }) {
     }, [startedAt]);
     const pad = (n: number) => String(n).padStart(2, '0');
     const hours = Math.floor(seconds / 3600);
-    return <span role="timer" aria-label={t('auto_23dde674')}>已用 {hours > 0 && hours + ':'}{pad(Math.floor(seconds / 60) % 60)}:{pad(seconds % 60)}</span>;
+    return <span role="timer" aria-label={t('auto_23dde674')}>{tx('已用')}{' '}{hours > 0 && hours + ':'}{pad(Math.floor(seconds / 60) % 60)}:{pad(seconds % 60)}</span>;
 }
 
 export default function BackupProgressDialog({ startedAt, message, progress, onCancel }: {
@@ -43,7 +44,7 @@ export default function BackupProgressDialog({ startedAt, message, progress, onC
             <p title={section}>{section}</p>
             <p title={file}>{file}</p>
         </div>
-        <div className="backup-progress-numbers"><span>{count}</span><span>总进度约 {percent}%</span></div>
+        <div className="backup-progress-numbers"><span>{count}</span><span>{tx('总进度约 {percent}%', { percent })}</span></div>
         <div className="backup-progress-track" role="progressbar" aria-label={t('auto_00e741c7')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
             <div className="bg-primary" style={{ width: percent + '%' }} />
         </div>

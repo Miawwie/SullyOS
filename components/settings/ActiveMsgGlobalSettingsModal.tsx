@@ -72,6 +72,7 @@ import {
   type ThirdPartyPushProvider,
 } from '../../utils/amsgThirdPartyPush';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 满血链路吃满这些 worker 特性（amsg-server 2.6.0-next.4+）。探测不到端点（老部署
 // 404 → null）或缺任何一项，就亮「重新部署」提示——worker 跑在用户自己的账号里，
@@ -715,7 +716,7 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
    */
   const confirmDetachWorker = async (previousUrl: string): Promise<boolean> => {
     const ok = await requestConfirm({
-      title: '清空 Worker 地址？',
+      title: tx('清空 Worker 地址？'),
       message: (
         <div className="space-y-2">
           <p>{t('auto_fb38d091')}</p>
@@ -723,8 +724,8 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
           <p>{t('auto_bef0a728')}</p>
         </div>
       ),
-      confirmText: '仍然清空',
-      cancelText: '保留地址',
+      confirmText: tx('仍然清空'),
+      cancelText: tx('保留地址'),
       variant: 'warning',
     });
     if (!ok) return false;
@@ -1382,9 +1383,9 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
   const handleGenerateMasterKey = async () => {
     if (config?.masterKey) {
       const ok = await requestConfirm({
-        title: '重新生成主密钥？',
-        message: '会覆盖本机存的那份主密钥。新的那把要同步填到 Cloudflare Worker 的 AMSG_MASTER_KEY；Worker 换成新的之后，用旧主密钥加密的云端任务和数据都解不开。',
-        confirmText: '确认重新生成',
+        title: tx('重新生成主密钥？'),
+        message: tx('会覆盖本机存的那份主密钥。新的那把要同步填到 Cloudflare Worker 的 AMSG_MASTER_KEY；Worker 换成新的之后，用旧主密钥加密的云端任务和数据都解不开。'),
+        confirmText: tx('确认重新生成'),
         variant: 'warning',
       });
       if (!ok) return;
@@ -1429,9 +1430,9 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
     );
     if (hasExisting) {
       const ok = await requestConfirm({
-        title: '重新生成共享密钥？',
-        message: '生成新密钥会覆盖当前共享密钥。在把新密钥同步更新到 Cloudflare Worker 的 AMSG_SERVER_TOKEN 之前，现有 Worker 的请求都会返回 401。',
-        confirmText: '确认重新生成',
+        title: tx('重新生成共享密钥？'),
+        message: tx('生成新密钥会覆盖当前共享密钥。在把新密钥同步更新到 Cloudflare Worker 的 AMSG_SERVER_TOKEN 之前，现有 Worker 的请求都会返回 401。'),
+        confirmText: tx('确认重新生成'),
         variant: 'warning',
       });
       if (!ok) return;
@@ -1703,9 +1704,9 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
               disabled={provisioning || !cfToken.trim()}
               onClick={async () => {
                 const ok = await requestConfirm({
-                  title: '清空旧数据库并继续部署？',
-                  message: '旧数据库里的数据会全部清掉（已排的主动消息、云端保存的角色状态和凭据），清了找不回来。',
-                  confirmText: '清空并部署',
+                  title: tx('清空旧数据库并继续部署？'),
+                  message: tx('旧数据库里的数据会全部清掉（已排的主动消息、云端保存的角色状态和凭据），清了找不回来。'),
+                  confirmText: tx('清空并部署'),
                   variant: 'danger',
                 });
                 if (!ok) return;
@@ -1826,9 +1827,7 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
           {!isRelayTokenWellFormed(config.relayToken) ? (
             <span className="block text-[11px] leading-relaxed text-amber-600 pl-1">{t('auto_0af8d90c')}</span>
           ) : relayUsage?.kind === 'ok' ? (
-            <span className="block text-[11px] leading-relaxed text-slate-500 pl-1">
-              近 30 天：上传 {formatBytes(relayUsage.last30.up) || '0 B'} · 下载 {formatBytes(relayUsage.last30.down) || '0 B'} · {relayUsage.last30.requests} 次请求
-            </span>
+            <span className="block text-[11px] leading-relaxed text-slate-500 pl-1">{tx('近 30 天：上传')}{' '}{formatBytes(relayUsage.last30.up) || '0 B'}{' '}{tx('· 下载')}{' '}{formatBytes(relayUsage.last30.down) || '0 B'}{' '}{tx('· {requests} 次请求', { requests: relayUsage.last30.requests })}</span>
           ) : relayUsage?.kind === 'invalid-token' ? (
             <span className="block text-[11px] leading-relaxed text-amber-600 pl-1">{t('auto_dc3a7b3a')}</span>
           ) : relayUsage?.kind === 'error' ? (
@@ -1880,7 +1879,7 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
               onClick={() => setServerTokenOpen((prev) => !prev)}
               className="w-full flex items-center justify-between text-left text-[11px] font-bold text-slate-400 pl-1"
             >
-              <span>共享密钥 · {config.serverToken ? t('auto_34ade43b') : t('auto_e7149333')}</span>
+              <span>{tx('共享密钥 ·')}{' '}{config.serverToken ? t('auto_34ade43b') : t('auto_e7149333')}</span>
               <span>{serverTokenOpen ? t('auto_5d581564') : t('auto_b0e24833')}</span>
             </button>
             {serverTokenOpen ? (
@@ -1918,7 +1917,7 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
               onClick={() => setMasterKeyOpen((prev) => !prev)}
               className="w-full flex items-center justify-between text-left text-[11px] font-bold text-slate-400 pl-1"
             >
-              <span>主密钥 · {config.masterKey ? t('auto_34ade43b') : t('auto_e7149333')}</span>
+              <span>{tx('主密钥 ·')}{' '}{config.masterKey ? t('auto_34ade43b') : t('auto_e7149333')}</span>
               <span>{masterKeyOpen ? t('auto_5d581564') : t('auto_b0e24833')}</span>
             </button>
             {masterKeyOpen ? (
@@ -2407,9 +2406,7 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
           <span key={name} className={`h-1 flex-1 rounded-full ${index < guideStep ? 'bg-primary' : 'bg-slate-200'}`} />
         ))}
       </div>
-      <p className="text-[11px] font-bold text-primary">
-        第 {guideStep} 步，共 {GUIDE_STEPS.length} 步 · {GUIDE_STEPS[guideStep - 1]}
-      </p>
+      <p className="text-[11px] font-bold text-primary">{tx('第 {guideStep} 步，共 {length} 步 · {p}', { guideStep, length: GUIDE_STEPS.length, p: GUIDE_STEPS[guideStep - 1] })}</p>
       <h4 className="text-base font-bold text-slate-800">{title}</h4>
       <p className="text-xs leading-relaxed text-slate-500">{desc}</p>
     </div>
@@ -2506,8 +2503,7 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
         <li>{t('auto_6912d039')}<strong>{t('auto_2ace1eec')}</strong>{t('auto_b5eeb77e')}<strong>{t('auto_3df18b93')}</strong>{t('auto_49ff8672')}</li>
       </ol>
       <p className="text-xs leading-relaxed text-slate-500">
-        {workspaceSection ? t('auto_1ee6682a') : t('auto_4741dfd5')}私聊的云端生成可以在同一个面板里单独关闭，与主动消息排程互不影响。
-      </p>
+        {workspaceSection ? t('auto_1ee6682a') : t('auto_4741dfd5')}{tx('私聊的云端生成可以在同一个面板里单独关闭，与主动消息排程互不影响。')}</p>
     </>
   );
 
@@ -2521,20 +2517,19 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
   const capabilityPush = checkingPush || (!pushStatus && !pushCheckError) ? 'checking' as const
     : pushCheckError ? 'error' as const : pushStatus?.hasSubscription ? 'ok' as const : 'none' as const;
   const panelTabs = [
-    { id: 'worker', label: '后端连接', attention: !isConnected || workerOutdated || workerVersion?.state === 'outdated' || cronPaused },
-    { id: 'push', label: '通知设置', attention: Boolean(pushCheckError) || nativePermissionMissing || Boolean(pushStatus && !pushStatus.hasSubscription) },
-    { id: 'instant', label: '云端生成', attention: instantChatOn && Boolean(instantChatBlockedReason) },
-    { id: 'diagnostics', label: '运行体检', attention: diagnosticLevel === 'bad' || diagnosticLevel === 'warn' },
-    { id: 'privacy', label: '数据去向' },
-    { id: 'advanced', label: '高级管理' },
+    { id: 'worker', label: tx('后端连接'), attention: !isConnected || workerOutdated || workerVersion?.state === 'outdated' || cronPaused },
+    { id: 'push', label: tx('通知设置'), attention: Boolean(pushCheckError) || nativePermissionMissing || Boolean(pushStatus && !pushStatus.hasSubscription) },
+    { id: 'instant', label: tx('云端生成'), attention: instantChatOn && Boolean(instantChatBlockedReason) },
+    { id: 'diagnostics', label: tx('运行体检'), attention: diagnosticLevel === 'bad' || diagnosticLevel === 'warn' },
+    { id: 'privacy', label: tx('数据去向') },
+    { id: 'advanced', label: tx('高级管理') },
   ];
   const globalSwitchCard = config.workerUrl?.trim() ? (
         <div className={`rounded-2xl border px-4 py-3.5 flex items-center justify-between gap-3 ${
           globallyEnabled ? 'bg-white border-slate-200' : 'bg-amber-50 border-amber-200'
         }`}>
           <div className="min-w-0">
-            <div className="text-xs font-bold text-slate-700">
-              主动消息 2.0 总开关 · {globallyEnabled ? t('auto_256783b7') : t('auto_fcbae46b')}
+            <div className="text-xs font-bold text-slate-700">{tx('主动消息 2.0 总开关 ·')}{' '}{globallyEnabled ? t('auto_256783b7') : t('auto_fcbae46b')}
             </div>
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
               {globallyEnabled
@@ -2555,8 +2550,8 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
       {globalSwitchCard}
       {!globallyPaused && cronPaused && <p className="text-xs leading-relaxed text-amber-700">{t('auto_7d17b28e')}</p>}
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
-        <span className={isConnected ? 'text-slate-500' : 'text-amber-700'}>后端{globallyPaused ? t('auto_fcbae46b') : isConnected ? t('auto_65fe35c4') : t('auto_f2f3e980')}</span>
-        <span className={pushStatusClass}>通知{pushStatusText}</span>
+        <span className={isConnected ? 'text-slate-500' : 'text-amber-700'}>{tx('后端')}{globallyPaused ? t('auto_fcbae46b') : isConnected ? t('auto_65fe35c4') : t('auto_f2f3e980')}</span>
+        <span className={pushStatusClass}>{tx('通知{pushStatusText}', { pushStatusText })}</span>
       </div>
       <AmsgTabBar tabs={panelTabs} selected={panelTab} onSelect={setPanelTab} label={t('auto_eb4ded28')} prefix={tabPrefix} />
       {pushCheckError && panelTab !== 'push' && <div role="status" className="text-xs text-amber-700 space-y-2"><p>{pushCheckError}</p><button type="button" onClick={() => void refreshPushStatus(config)} className="font-semibold underline">{t('auto_f56bfb5d')}</button></div>}
@@ -2568,7 +2563,7 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
           {tab.id === 'diagnostics' && (diagnosticsCard || <p className="text-xs text-slate-500 leading-relaxed">{t('auto_05708952')}</p>)}
           {tab.id === 'privacy' && <><h3>{t('auto_bac1f642')}</h3><div className="text-xs leading-relaxed text-slate-600 space-y-3">
             <p>{t('auto_2b416deb')}</p>
-            <p>这是你自己的 Worker、你自己的库，数据不存进项目方的服务器。不过一键部署、后台调用搜索 / Notion / 飞书{IS_IOS_PACKAGE ? '' : t('auto_723fe943')}工具时，请求默认经项目的网络代理转发；开了「大陆连接优化」，发给 Worker 的请求还会经过官方中转。只要数据进库，能碰到这台 Worker / 数据库的人（也就是你自己）就能看到这些内容。</p>
+            <p>{tx('这是你自己的 Worker、你自己的库，数据不存进项目方的服务器。不过一键部署、后台调用搜索 / Notion / 飞书')}{IS_IOS_PACKAGE ? '' : t('auto_723fe943')}{tx('工具时，请求默认经项目的网络代理转发；开了「大陆连接优化」，发给 Worker 的请求还会经过官方中转。只要数据进库，能碰到这台 Worker / 数据库的人（也就是你自己）就能看到这些内容。')}</p>
             <p>{t('auto_b425cb42')}</p>
           </div></>}
           {tab.id === 'advanced' && <><h3>{t('auto_93a93c40')}</h3>{advancedBody}</>}
@@ -2581,10 +2576,10 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
 
   // 跟 Worker 打交道的（首次连接、体检、地址与更新）都在第一格；换机是偶尔才做的事，排在后面。
   const modernTabs = [
-    { id: 'connection', label: '后台连接', attention: !isConnected || workerOutdated || workerVersion?.state === 'outdated' || cronPaused || diagnosticLevel === 'bad' || diagnosticLevel === 'warn' },
-    { id: 'migration', label: '换机与迁移' },
-    { id: 'cloud', label: '数据管理' },
-    { id: 'advanced', label: '高级设置' },
+    { id: 'connection', label: tx('后台连接'), attention: !isConnected || workerOutdated || workerVersion?.state === 'outdated' || cronPaused || diagnosticLevel === 'bad' || diagnosticLevel === 'warn' },
+    { id: 'migration', label: tx('换机与迁移') },
+    { id: 'cloud', label: tx('数据管理') },
+    { id: 'advanced', label: tx('高级设置') },
   ];
   // 已连接时临时清空地址（准备换自己的域名）仍算已连接，不能把编辑框换成首次连接的入口。
   const keepsConnectedView = isConnected || Boolean(config.initializedAt && savedWorkerUrlRef.current.trim());
@@ -2647,7 +2642,7 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
       <AmsgConnectionGate connected={isConnected} onConnect={() => onSelectWorkspace?.('config')}>
         <AmsgOverview connected={isConnected} active={isOpen && !covered && workspaceSection === 'overview'} enabled={globallyEnabled} cronEnabled={cronState ? cronState.kind === 'token-missing' || cronState.enabled : null} instantEnabled={instantChatOn} busy={loading || provisioning} instantBlockedReason={instantChatBlockedReason}
           cloudGen={config.cloudGen} onChangeCloudGen={(purpose, patch) => void handleCloudGenChange(purpose, patch)}
-          worker={capabilityWorker} push={capabilityPush} instantCapabilityBlocked={instantChatBlocker === 'Worker太旧' ? '后台版本还不支持，需要更新' : ''} onOpenPush={() => onSelectWorkspace?.('push')}
+          worker={capabilityWorker} push={capabilityPush} instantCapabilityBlocked={instantChatBlocker === 'Worker太旧' ? tx('后台版本还不支持，需要更新') : ''} onOpenPush={() => onSelectWorkspace?.('push')}
           characters={characters} characterGroups={characterGroups} onConfigureCharacter={isConnected ? onConfigureCharacter : undefined} onToggleEnabled={() => void handleToggleMasterSwitch()} onToggleInstant={() => void handleToggleInstantChat()}
           onToggleCron={() => {
             // 缺钥匙时补钥匙的表单在维护页，带用户过去。
@@ -2739,7 +2734,7 @@ const ActiveMsgGlobalSettingsModal: React.FC<ActiveMsgGlobalSettingsModalProps> 
     <ConfirmDialog
       isOpen={pauseConfirmOpen}
       title={t('auto_b540fb4d')}
-      message="暂停后，到点的主动消息、离开后消息和见面提醒都不发，云端生成照常。恢复后只补发晚到一小时以内的，更早的作废，每天或每周重复的跳到下一次。"
+      message={tx('暂停后，到点的主动消息、离开后消息和见面提醒都不发，云端生成照常。恢复后只补发晚到一小时以内的，更早的作废，每天或每周重复的跳到下一次。')}
       confirmText={t('auto_130448bc')}
       variant="warning"
       onConfirm={() => void applyCronTrigger(false)}

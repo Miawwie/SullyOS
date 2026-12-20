@@ -10,6 +10,7 @@ import { IS_IOS_PACKAGE } from '../../utils/iosPackage';
 import { getUserLocationPreview } from '../../utils/userLocation';
 import { MAX_PRIVACY_REGIONS, type UserLocationConfig, type UserPrivacyRegion } from '../../utils/userLocationPrivacy';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export const awarenessSections = {"holidays":"节假日","weather":"天气","news":"新闻与网页读取","notion":"Notion","feishu":"飞书","xhs":"小红书","orders":"点单服务"} as const;
 export type UserLocationSettingsPage = keyof typeof awarenessSections | 'calls' | 'characters' | 'main' | 'location' | 'regions' | 'amap' | 'geoapify' | 'about';
@@ -82,10 +83,10 @@ export default function UserLocationSettings({ value, onChange, onSave, page, on
                 <ApiSecretInput aria-label={t('auto_a7e2a2d8')} revealed={showKey} value={value.amapKey || ''} disabled={busy} onApply={next => { setMessage(''); onChange({ ...value, provider: 'amap', amapKey: next }); }} placeholder={t('auto_da3f942e')} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white p-3 text-sm" />
                 <button type="button" aria-label={showKey ? t('auto_e2b33860') : t('auto_ef298ea6')} aria-pressed={showKey} disabled={busy} onClick={() => setShowKey(current => !current)} className="min-h-11 shrink-0 px-2 text-xs text-primary">{showKey ? t('auto_bb0e7e01') : t('auto_71b6771b')}</button>
             </div>
-            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>高德 Key 申请与说明{FOLD_ARROW}</summary>
+            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>{tx('高德 Key 申请与说明{FOLD_ARROW}', { FOLD_ARROW })}</summary>
             <p className="text-xs leading-6 text-slate-600">{t('auto_8db0923c')}</p>
             <a href="https://console.amap.com/" target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-primary">{t('auto_f3f79354')}</a>
-            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>怎么申请？{FOLD_ARROW}</summary><ol className="space-y-2 text-xs leading-6 text-slate-600"><li>{t('auto_79e60198')}</li><li>{t('auto_5435d4c8')}</li><li>{t('auto_94ff547f')}</li></ol></details>
+            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>{tx('怎么申请？{FOLD_ARROW}', { FOLD_ARROW })}</summary><ol className="space-y-2 text-xs leading-6 text-slate-600"><li>{t('auto_79e60198')}</li><li>{t('auto_5435d4c8')}</li><li>{t('auto_94ff547f')}</li></ol></details>
             <a href="https://lbs.amap.com/api/webservice/create-project-and-key" target="_blank" rel="noreferrer" className="inline-block py-2 text-xs text-primary underline">{t('auto_dd26f1db')}</a>
             <p className="text-[11px] leading-5 text-slate-500">{t('auto_8f36b586')}</p></details>
         </div>}
@@ -95,10 +96,10 @@ export default function UserLocationSettings({ value, onChange, onSave, page, on
                 <ApiSecretInput aria-label="Geoapify Key" revealed={showKey} value={value.geoapifyKey || ''} disabled={busy} onApply={next => {setMessage(''); onChange({...value, provider:'geoapify', geoapifyKey:next});}} placeholder={t('auto_575f01c0')} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white p-3 text-sm" />
                 <button type="button" aria-label={showKey ? t('auto_0a04b541') : t('auto_40d6f998')} aria-pressed={showKey} disabled={busy} onClick={() => setShowKey(current => !current)} className="min-h-11 shrink-0 px-2 text-xs text-primary">{showKey ? t('auto_bb0e7e01') : t('auto_71b6771b')}</button>
             </div>
-            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>Geoapify Key 申请与说明{FOLD_ARROW}</summary><p className="text-xs">{t('auto_d14cba9d')}</p>
+            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>{tx('Geoapify Key 申请与说明{FOLD_ARROW}', { FOLD_ARROW })}</summary><p className="text-xs">{t('auto_d14cba9d')}</p>
             <a href="https://myprojects.geoapify.com/" target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-primary">{t('auto_c4053c38')}</a>
             <ol className="space-y-2 text-xs leading-6 text-slate-600"><li>{t('auto_89217a44')}</li><li>{t('auto_ec10d4f7')}</li><li>{t('auto_50152c1b')}</li></ol>
-            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>保护 Key 与免费额度{FOLD_ARROW}</summary><p className="text-xs leading-6 text-slate-600">{t('auto_62beb26c')}</p><a href="https://myprojects.geoapify.com/help/api-keys/" target="_blank" rel="noreferrer" className="text-xs text-primary underline">{t('auto_94e5cbcf')}</a></details>
+            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>{tx('保护 Key 与免费额度{FOLD_ARROW}', { FOLD_ARROW })}</summary><p className="text-xs leading-6 text-slate-600">{t('auto_62beb26c')}</p><a href="https://myprojects.geoapify.com/help/api-keys/" target="_blank" rel="noreferrer" className="text-xs text-primary underline">{t('auto_94e5cbcf')}</a></details>
             <a href="https://www.geoapify.com/pricing/" target="_blank" rel="noreferrer" className="inline-block py-2 text-xs text-primary underline">{t('auto_3dc92ed3')}</a>
             <p className="text-[11px] leading-5 text-slate-500">{t('auto_7fc6bc6b')}</p></details>
         </div>}
@@ -121,10 +122,10 @@ export default function UserLocationSettings({ value, onChange, onSave, page, on
             {previewText ? <>
                 <p role="status" className="text-xs leading-6 text-slate-700">{previewText.trim().split('\n')[1]}</p>
                 {previewSource === 'geoapify' && <p className="text-[11px] text-slate-500">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer" className="underline">Geoapify</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap contributors</a></p>}
-                <details className="group"><summary className={`${FOLD_SUMMARY} text-[11px]`}>查看完整位置提示词{FOLD_ARROW}</summary><pre className="whitespace-pre-wrap break-words text-xs leading-6 text-slate-600">{previewText.trim()}</pre></details>
+                <details className="group"><summary className={`${FOLD_SUMMARY} text-[11px]`}>{tx('查看完整位置提示词{FOLD_ARROW}', { FOLD_ARROW })}</summary><pre className="whitespace-pre-wrap break-words text-xs leading-6 text-slate-600">{previewText.trim()}</pre></details>
             </> : <p className="text-xs leading-6 text-slate-500">{value.enabled ? t('auto_51db51a6') : t('auto_49cc78ea')}</p>}
             <button disabled={busy || !value.enabled} onClick={() => void preview()} className="min-h-11 w-full rounded-xl bg-primary px-3 text-xs font-bold text-white disabled:opacity-40">{busy ? t('auto_cab9215e') : t('auto_0aaafee3')}</button>
-            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>一直定位超时，或找不到权限开关？{FOLD_ARROW}</summary><div className="space-y-2 text-xs leading-6 text-slate-600">
+            <details className="group"><summary className={`${FOLD_SUMMARY} text-xs`}>{tx('一直定位超时，或找不到权限开关？{FOLD_ARROW}', { FOLD_ARROW })}</summary><div className="space-y-2 text-xs leading-6 text-slate-600">
                 {IS_IOS_PACKAGE ? <>
                 <p>{t('auto_68c90fcd')}</p>
                 <p>{t('auto_78f022c2')}</p>
@@ -143,18 +144,18 @@ export default function UserLocationSettings({ value, onChange, onSave, page, on
             <p>{IS_IOS_PACKAGE ? t('auto_7c344f7a') : t('auto_79ebbb84')}</p>
             <p>{t('auto_b004bf44')}</p>
             <div className="rounded-xl bg-white/80 p-3 text-xs leading-6 text-slate-700"><div className="font-bold">{t('auto_debd1ecf')}</div><div className="mt-1"><span className="text-slate-500">{t('auto_f18b4a57')}</span>{t('auto_53905f97')}</div><div><span className="text-primary">{t('auto_6143dc22')}</span>{t('auto_b6023499')}</div></div>
-            <p>{IS_IOS_PACKAGE ? t('auto_31212394') : t('auto_1b7c35d8')}拿到你现在的位置，再在这台设备上判断是不是在隐藏地点附近。比如设置了「家周围 3 公里」，范围里就只告诉角色「在家附近」，不会拿这个位置去查地图。</p>
+            <p>{IS_IOS_PACKAGE ? t('auto_31212394') : t('auto_1b7c35d8')}{tx('拿到你现在的位置，再在这台设备上判断是不是在隐藏地点附近。比如设置了「家周围 3 公里」，范围里就只告诉角色「在家附近」，不会拿这个位置去查地图。')}</p>
             <p>{t('auto_9dc606d6')}</p>
             <p>{t('auto_e4d7399f')}</p>
             <p>{t('auto_6bbacba4')}</p>
             <p>{t('auto_d4229076')}</p>
             <a href="https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free" target="_blank" rel="noreferrer" className="inline-block py-2 text-primary underline">{t('auto_e63b5d3d')}</a>
         </div>}
-        {page === 'regions' && <div className="space-y-3"><h3 className="text-xs font-bold text-slate-700">不想发送的地点 · {value.regions.length}/{MAX_PRIVACY_REGIONS}</h3>
+        {page === 'regions' && <div className="space-y-3"><h3 className="text-xs font-bold text-slate-700">{tx('不想发送的地点 · {length}/{MAX_PRIVACY_REGIONS}', { length: value.regions.length, MAX_PRIVACY_REGIONS })}</h3>
             <p className="text-[11px] leading-5 text-slate-500">{t('auto_1bba5149')}</p>
             {value.regions.map((region, index) => <div key={region.id} className="rounded-xl border border-slate-200 bg-white/80 p-3 space-y-2">
                 <div className="flex gap-2"><label className="flex-1 min-w-0 text-xs text-slate-600">{t('auto_1d36e8b8')}<input aria-label={t('auto_056dcd60').split('{p}').join(String(index + 1))} maxLength={30} value={region.name} disabled={busy} onChange={event => updateRegion(region.id, { name: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-sm" /></label><label className="w-24 text-xs text-slate-600">{t('auto_0b4cbcf4')}<input aria-label={t('auto_fcc4a408').split('{p}').join(String(index + 1))} type="number" min="0.1" max="100" step="0.1" value={Number.isFinite(region.radiusKm) ? region.radiusKm : ''} disabled={busy} onChange={event => updateRegion(region.id, { radiusKm: event.target.valueAsNumber })} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-sm" /></label></div>
-                <details className="group"><summary className={`${FOLD_SUMMARY} text-[11px]`}>手动填写经纬度（可不管）{FOLD_ARROW}</summary><p className="mb-2 text-[11px] text-slate-500">{t('auto_a96ddc6b')}</p><div className="grid grid-cols-2 gap-2">{(['latitude', 'longitude'] as const).map(field => <label key={field} className="text-xs text-slate-600">{field === 'latitude' ? t('auto_7e9f7787') : t('auto_7cfa2fed')}<input aria-label={`隐私区域 ${index + 1} ${field === 'latitude' ? '纬度' : '经度'}`} type="number" step="any" value={Number.isFinite(region[field]) ? region[field] : ''} disabled={busy} onChange={event => updateRegion(region.id, { [field]: event.target.valueAsNumber })} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-sm" /></label>)}</div></details>
+                <details className="group"><summary className={`${FOLD_SUMMARY} text-[11px]`}>{tx('手动填写经纬度（可不管）{FOLD_ARROW}', { FOLD_ARROW })}</summary><p className="mb-2 text-[11px] text-slate-500">{t('auto_a96ddc6b')}</p><div className="grid grid-cols-2 gap-2">{(['latitude', 'longitude'] as const).map(field => <label key={field} className="text-xs text-slate-600">{field === 'latitude' ? t('auto_7e9f7787') : t('auto_7cfa2fed')}<input aria-label={`隐私区域 ${index + 1} ${field === 'latitude' ? '纬度' : '经度'}`} type="number" step="any" value={Number.isFinite(region[field]) ? region[field] : ''} disabled={busy} onChange={event => updateRegion(region.id, { [field]: event.target.valueAsNumber })} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-sm" /></label>)}</div></details>
                 <button disabled={busy} onClick={() => onChange({ ...value, regions: value.regions.filter(item => item.id !== region.id) })} className="min-h-10 text-xs text-rose-600 disabled:opacity-40">{t('auto_75b6065a')}</button>
             </div>)}
             <div className="flex flex-wrap gap-2"><button disabled={busy || value.regions.length >= MAX_PRIVACY_REGIONS} onClick={() => void addCurrentRegion()} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-700 disabled:opacity-40">{t('auto_fb611432')}</button><button disabled={busy || value.regions.length >= MAX_PRIVACY_REGIONS} onClick={addManual} className="min-h-11 px-2 text-xs text-primary disabled:opacity-40">{t('auto_05d8d828')}</button></div>

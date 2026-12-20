@@ -10,6 +10,7 @@ import {
 import { trackBallAppearance } from '../../utils/navigationSettingsAnalytics';
 import NavigationBallFace from '../os/NavigationBallFace';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const DEFAULT_COLOR = '#23262b';
 export const COLOR_COMMIT_DELAY_MS = 800;
@@ -79,10 +80,10 @@ export default function NavigationBallAppearanceSettings() {
       }
       if (!fileInput.current) return;
       if (image && !await requestConfirm({
-        title: action === '传图' ? '更换悬浮球图片？' : action === '移除图片' ? '移除悬浮球图片？' : '恢复默认样式？',
-        message: action === '恢复默认' ? '将移除当前图片并恢复默认底色，位置和快捷入口会保留。'
-          : '当前悬浮球图片将被移除，手机相册里的原图会保留。',
-        confirmText: action === '传图' ? '更换' : action === '移除图片' ? '移除' : '恢复默认',
+        title: action === '传图' ? tx('更换悬浮球图片？') : action === '移除图片' ? tx('移除悬浮球图片？') : tx('恢复默认样式？'),
+        message: action === '恢复默认' ? tx('将移除当前图片并恢复默认底色，位置和快捷入口会保留。')
+          : tx('当前悬浮球图片将被移除，手机相册里的原图会保留。'),
+        confirmText: action === '传图' ? tx('更换') : action === '移除图片' ? tx('移除') : '恢复默认',
       })) {
         trackBallAppearance(action, '取消');
         return;

@@ -12,9 +12,10 @@ import { buildUsageRanking } from '../../utils/usageRanking';
 import StorageUsagePanel from './StorageUsagePanel';
 import UsageLoading from './UsageLoading';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export type UsageTab = 'stats' | 'storage';
-const PAGE_TABS: { id: UsageTab; label: string }[] = [{ id: 'stats', label: '统计' }, { id: 'storage', label: '存储用量' }];
+const PAGE_TABS: { id: UsageTab; label: string }[] = [{ id: 'stats', label: tx('统计') }, { id: 'storage', label: tx('存储用量') }];
 /** 全部时间，或某一年 */
 type Range = 'all' | number;
 /** 排行默认显示的名次 */
@@ -129,23 +130,23 @@ function UsageStatsTab() {
         return { value: count.byYear[range] ?? 0, allTime: false };
     };
     const featureRows: { label: string; unit: string; value: number | null; allTime?: boolean }[] = [
-        { label: '见面', unit: '场', value: summary ? summary.objects.reduce((sum, o) => sum + o.encounters, 0) : null },
-        { label: '通话', unit: '次', value: summary ? summary.objects.reduce((sum, o) => sum + o.calls, 0) : null },
+        { label: tx('见面'), unit: '场', value: summary ? summary.objects.reduce((sum, o) => sum + o.encounters, 0) : null },
+        { label: tx('通话'), unit: '次', value: summary ? summary.objects.reduce((sum, o) => sum + o.calls, 0) : null },
         { label: '群聊', unit: '条消息', value: summary ? summary.categories.group : null },
         { label: '记忆宫殿', unit: '条记忆', ...featureValue(features?.palaceMemories) },
-        { label: '日记', unit: '篇', ...featureValue(features?.diaries) },
-        { label: '相册', unit: '张', ...featureValue(features?.gallery) },
-        { label: '记账', unit: '笔', ...featureValue(features?.bankTransactions) },
-        { label: '写歌', unit: '首', ...featureValue(features?.songs) },
-        { label: '好友圈', unit: '条动态', ...featureValue(features?.friendFeedPosts) },
+        { label: tx('日记'), unit: '篇', ...featureValue(features?.diaries) },
+        { label: tx('相册'), unit: '张', ...featureValue(features?.gallery) },
+        { label: tx('记账'), unit: '笔', ...featureValue(features?.bankTransactions) },
+        { label: tx('写歌'), unit: '首', ...featureValue(features?.songs) },
+        { label: tx('好友圈'), unit: '条动态', ...featureValue(features?.friendFeedPosts) },
     ];
 
     const overview = summary && [
-        { label: '消息', value: countText(summary.messages, '条') },
-        { label: '字数', value: countText(summary.userChars + summary.assistantChars, '字') },
-        { label: '聊天天数', value: countText(summary.chatDays, '天') },
-        { label: '最长连续', value: countText(summary.longestStreak, '天') },
-        { label: range === 'all' ? '第一次发言' : '这一年第一次发言', value: summary.firstUserMessageAt === null ? '还没有' : formatDate(summary.firstUserMessageAt) },
+        { label: tx('消息'), value: countText(summary.messages, '条') },
+        { label: tx('字数'), value: countText(summary.userChars + summary.assistantChars, '字') },
+        { label: tx('聊天天数'), value: countText(summary.chatDays, '天') },
+        { label: tx('最长连续'), value: countText(summary.longestStreak, '天') },
+        { label: range === 'all' ? tx('第一次发言') : tx('这一年第一次发言'), value: summary.firstUserMessageAt === null ? '还没有' : formatDate(summary.firstUserMessageAt) },
     ];
 
     return <div className="space-y-5">
@@ -160,9 +161,9 @@ function UsageStatsTab() {
         {!summary && <Card>
             {statsFailed
                 ? <p className="py-6 text-center text-xs leading-relaxed text-slate-500">{t('auto_ed56ea85')}</p>
-                : <UsageLoading text="正在统计聊天记录">
+                : <UsageLoading text={tx('正在统计聊天记录')}>
                     {progress && <>
-                        <p className="text-[11px] tabular-nums text-slate-400">{formatNumber(progress.read)} / {formatNumber(progress.total)} 条</p>
+                        <p className="text-[11px] tabular-nums text-slate-400">{tx('{p} / {p2} 条', { p: formatNumber(progress.read), p2: formatNumber(progress.total) })}</p>
                         <div className="h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-slate-100">
                             <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent ?? 0}%` }} />
                         </div>
@@ -195,7 +196,7 @@ function UsageStatsTab() {
                                 <div className="flex items-baseline gap-2">
                                     <span className="w-5 shrink-0 text-xs tabular-nums text-slate-400">{index + 1}</span>
                                     <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${row.deleted ? 'text-slate-400' : 'text-slate-700'}`}>{row.name}</span>
-                                    <span className="shrink-0 text-xs font-bold tabular-nums text-slate-600">{formatNumber(row.messages)} 条</span>
+                                    <span className="shrink-0 text-xs font-bold tabular-nums text-slate-600">{tx('{p} 条', { p: formatNumber(row.messages) })}</span>
                                 </div>
                                 <div className="ml-7 mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
                                     <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(2, (row.messages / topMessages) * 100)}%` }} />

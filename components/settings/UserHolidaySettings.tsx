@@ -4,6 +4,7 @@ import { browserHolidayCache, deviceTimeZone, HOLIDAY_COUNTRIES, holidayCountryN
 import { getLocalDateKey } from '../../utils/localDate';
 import { MALAYSIA_HOLIDAY_REGIONS, malaysiaHolidayRegion } from '../../utils/malaysiaHolidayRegions';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const countryOptions = HOLIDAY_COUNTRIES.map(c => ({ code: c.countryCode, name: c.name, label: holidayCountryName(c.countryCode) }))
     .sort((a, b) => a.label.localeCompare(b.label, 'zh-CN'));
@@ -43,17 +44,17 @@ export default function UserHolidaySettings({ value, onChange }: { value: UserHo
                 <span>{value.countryCode === 'MY' ? t('auto_63bb478d') : t('auto_f96fa7ff')}</span>
                 <select aria-label={t('auto_387cad1a')} value={value.subdivisionCode || ''} onChange={e => onChange({ ...value, subdivisionCode: e.target.value || undefined })} className="w-full bg-white rounded-xl px-3 py-2 text-sm">
                     <option value="">{t('auto_5a5fd8b5')}</option>
-                    {value.subdivisionCode && !regions.includes(value.subdivisionCode) && <option value={value.subdivisionCode}>{value.subdivisionCode}（已保存）</option>}
+                    {value.subdivisionCode && !regions.includes(value.subdivisionCode) && <option value={value.subdivisionCode}>{tx('{subdivisionCode}（已保存）', { subdivisionCode: value.subdivisionCode })}</option>}
                     {regions.map(code => {
                         const region = value.countryCode === 'MY' ? malaysiaHolidayRegion(code) : undefined;
                         return <option key={code} value={code}>{region ? `${region.name} · ${region.english}` : code}</option>;
                     })}
                 </select>
             </label>}
-            <p className="text-xs text-amber-800/70 leading-relaxed">日期跟随你的设备时区（{deviceTimeZone()}），与角色时区分开。实际休息以你的排班、日程为准；角色关闭时间感知时也不会收到这条提醒。</p>
+            <p className="text-xs text-amber-800/70 leading-relaxed">{tx('日期跟随你的设备时区（{p}），与角色时区分开。实际休息以你的排班、日程为准；角色关闭时间感知时也不会收到这条提醒。', { p: deviceTimeZone() })}</p>
             {value.countryCode && <div role="status" className="text-xs text-amber-900 leading-relaxed">
                 {loading ? t('auto_8535fc8a') : calendar ? <>
-                    <div>已载入 {calendar.year} 年日历{value.countryCode === 'CN' ? t('auto_e677e260') : ''}</div>
+                    <div>{tx('已载入 {year} 年日历', { year: calendar.year })}{value.countryCode === 'CN' ? t('auto_e677e260') : ''}</div>
                     <div className="mt-1">{today || t('auto_2de63319')}</div>
                 </> : <div>{t('auto_77adf47b')}</div>}
             </div>}

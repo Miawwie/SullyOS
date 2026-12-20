@@ -14,6 +14,7 @@ import TokenImg from '../components/os/TokenImg';
 import sullySpaceManager from '../assets/sully-space-manager.png';
 import './spaceManager.css';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const tabs = {all:'全部',suggest:'建议查看',missing:'已失效',favorite:'收藏保护'};
 type Tab = keyof typeof tabs;
@@ -131,8 +132,8 @@ export default function SpaceManager(){
         const albums=chosen.filter(p=>p.source.action==='gallery').length;
         const covers=chosen.length-chats-albums+chosen.filter(p=>p.pair).length;
         const summary=[albums && albums+' 张相册照片',chats && chats+' 条私聊图片消息',covers && covers+' 处封面或配图'].filter(Boolean).join('、');
-        if(!await requestConfirm({title:'清理选中的 '+chosen.length+' 项？',variant:'danger',confirmText:'确认清理',
-            message:<div className="space-y-2 text-left"><p>将移除{summary}。此操作无法撤销。</p>
+        if(!await requestConfirm({title:'清理选中的 '+chosen.length+' 项？',variant:'danger',confirmText:tx('确认清理'),
+            message:<div className="space-y-2 text-left"><p>{tx('将移除{summary}。此操作无法撤销。', { summary })}</p>
                 {albums>0 && <p>{t('auto_e13e122b')}</p>}
                 {chats>0 && <p>{t('auto_a7bab897')}</p>}
                 {RELEASE_CHANNEL==='canary' && <p>{t('auto_523b2d8b')}</p>}
@@ -174,7 +175,7 @@ export default function SpaceManager(){
             {!busy&&notice&&<p role="alert">{notice}</p>}
         </div>:<>
             <div className="sp-workspace">
-            <div className="sp-summary"><div><strong>{formatBytes(pictureBytes(matches))}</strong><span>{matches.length} {file?t('auto_fa2ca62f'):t('auto_64728a77')} · 共享文件只计一次</span></div>
+            <div className="sp-summary"><div><strong>{formatBytes(pictureBytes(matches))}</strong><span>{matches.length} {file?t('auto_fa2ca62f'):t('auto_64728a77')}{' '}{tx('· 共享文件只计一次')}</span></div>
                 <AlbumArt/>
             </div>
             <div className="sp-filters">
@@ -196,7 +197,7 @@ export default function SpaceManager(){
                     <button className="sp-tile" onClick={()=>setPreview(item.id)}>
                         <span className="sp-thumb"><Thumb item={item}/>{!item.missing&&<small>{size(item)}</small>}</span>
                         <b>{item.source.action==='music'||item.source.action==='cover'?item.title:where(item)}</b>
-                        {item.scheduleDays&&<span className="sp-guard">{item.protected&&<ShieldCheck weight="fill" size={18}/>}{item.scheduleDays} 天</span>}
+                        {item.scheduleDays&&<span className="sp-guard">{item.protected&&<ShieldCheck weight="fill" size={18}/>}{tx('{scheduleDays} 天', { scheduleDays: item.scheduleDays })}</span>}
                         <span>{ownerLabel(ownerKey(item))} {item.source.scheduleDate && file?<time className="block">{date(item)}</time>:date(item)}</span>
                     </button>
                     {selectable(item)?<button className="sp-check" aria-label={'选择'+item.title} aria-pressed={selected.has(item.id)} onClick={()=>toggle(item)}><span>{selected.has(item.id)&&<Check weight="bold" size={15}/>}</span></button>
@@ -206,7 +207,7 @@ export default function SpaceManager(){
             </div></div>
             <footer>
                 <button className="sp-link" disabled={!eligible.length} onClick={()=>{const next=new Set(selected);eligible.forEach(p=>full?next.delete(p.id):next.add(p.id));setSelected(next);}}>{eligible.length>0&&full?t('auto_4a954bbe'):t('auto_b82f2ebb')}</button>
-                <span aria-live="polite">已选 {chosen.length} 项</span>
+                <span aria-live="polite">{tx('已选 {length} 项', { length: chosen.length })}</span>
                 <button className="sp-primary" disabled={!chosen.length} onClick={()=>void remove()}><Trash size={17}/>{t('auto_907c3945')}</button>
             </footer>
         </>}
@@ -222,7 +223,7 @@ export default function SpaceManager(){
             <p>{actionText(detail)}</p>
             {detail.uses>1&&!file&&<button className={detail.scheduleDays?'sp-primary':'sp-note'} onClick={()=>{
                 setFile(detail.identity);setApp('');setOwner('');setTab('all');reset();recordPictureFilter('same');
-            }}>查看这张图的 {detail.uses} 个使用位置 <MagnifyingGlass size={17}/></button>}
+            }}>{tx('查看这张图的 {uses} 个使用位置', { uses: detail.uses })}{' '}<MagnifyingGlass size={17}/></button>}
             {!detail.scheduleDays&&<button className="sp-primary" onClick={()=>{if(selectable(detail))toggle(detail);setPreview(null);}}>{selectable(detail)?selected.has(detail.id)?t('auto_f02e9439'):t('auto_5d5de6e2'):t('auto_cb63c62e')}</button>}
             </section>
         </div>}

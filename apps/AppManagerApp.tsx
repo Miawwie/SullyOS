@@ -52,6 +52,7 @@ import CustomAppCatalog from '../components/customApps/CustomAppCatalog';
 import CustomAppFlagBadges from '../components/customApps/CustomAppFlagBadges';
 import type { CustomAppCatalogEntry } from '../utils/customApps/catalog';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const MB = 1024 * 1024;
 const QUOTA_STEPS_MB = [5, 10, 20, 50, 100, 200];
@@ -132,9 +133,7 @@ const InstallPage: React.FC<{ pkg: CustomAppPackage; existing?: CustomAppSummary
     <>
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
         {existing && (
-          <p className="rounded-2xl bg-amber-50 border border-amber-100 px-4 py-3 text-sm text-amber-800 break-words">
-            将替换已安装的「{existing.name}」（{existing.version} → {manifest.version}），它的数据会保留
-          </p>
+          <p className="rounded-2xl bg-amber-50 border border-amber-100 px-4 py-3 text-sm text-amber-800 break-words">{tx('将替换已安装的「{name}」（{version} → {version2}），它的数据会保留', { name: existing.name, version: existing.version, version2: manifest.version })}</p>
         )}
         <AppHeading name={manifest.name} icon={pkg.icon} author={manifest.author} version={manifest.version} unreviewed={!reviewed && flags.length === 0} flags={flags} />
         {!reviewed && <p className="px-1 text-xs text-slate-500">{t('auto_cac7fd50')}</p>}
@@ -209,9 +208,9 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
 
   const clearData = async () => {
     const confirmed = await requestConfirm({
-      title: `清空「${app.name}」的数据？`,
-      message: '它存的东西会全部删掉，找不回来。App 本身留着。',
-      confirmText: '清空',
+      title: tx('清空「{name}」的数据？', { name: app.name }),
+      message: tx('它存的东西会全部删掉，找不回来。App 本身留着。'),
+      confirmText: tx('清空'),
     });
     if (!confirmed) return;
     if (await run(() => clearCustomAppData(app.id), '清空失败，请稍后再试')) {
@@ -257,11 +256,11 @@ const DetailPage: React.FC<{ app: CustomAppSummary; onViewSource: () => void; on
     // 读不出写入记录时照常卸载，只是少一句提示。不看现在申请没申请 write：更新前写下的记录也算
     const pendingWrites = await listCustomAppWrites(app.id).then((list) => list.filter((record) => record.undoneAt === undefined).length, () => 0);
     const confirmed = await requestConfirm({
-      title: `卸载「${app.name}」？`,
+      title: tx('卸载「{name}」？', { name: app.name }),
       message: pendingWrites > 0
-        ? `会连它的全部数据一起删除，找不回来。还有 ${pendingWrites} 笔写入没撤销，卸载后写入记录一并删除，写进去的内容留着。`
-        : '会连它的全部数据一起删除，找不回来。',
-      confirmText: '卸载',
+        ? tx('会连它的全部数据一起删除，找不回来。还有 {pendingWrites} 笔写入没撤销，卸载后写入记录一并删除，写进去的内容留着。', { pendingWrites })
+        : tx('会连它的全部数据一起删除，找不回来。'),
+      confirmText: tx('卸载'),
     });
     if (!confirmed) return;
     if (await run(() => uninstallCustomApp(app.id), '卸载失败，请稍后再试')) {
@@ -585,8 +584,7 @@ const AppManagerApp: React.FC = () => {
               disabled={importing}
               className="shrink-0 flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-white active:scale-95 transition-transform disabled:opacity-40"
             >
-              {importing ? <CircleNotch size={14} className="animate-spin" /> : <DownloadSimple size={14} weight="bold" />} 导入 App 包
-            </button>
+              {importing ? <CircleNotch size={14} className="animate-spin" /> : <DownloadSimple size={14} weight="bold" />}{' '}{tx('导入 App 包')}</button>
           )}
         </div>
       </div>

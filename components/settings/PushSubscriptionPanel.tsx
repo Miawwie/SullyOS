@@ -46,6 +46,7 @@ import {
   type ThirdPartyPushConfig,
 } from '../../utils/amsgThirdPartyPush';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface PushSubscriptionPanelProps {
   addToast: (message: string, type?: 'success' | 'error' | 'info') => void;
@@ -358,7 +359,7 @@ const PushSubscriptionPanel: React.FC<PushSubscriptionPanelProps> = ({ addToast,
               const elapsed = describeElapsed(failure.at);
               return (
                 <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg text-[10px] text-rose-700 leading-relaxed">
-                  <p className="font-semibold mb-1">上次建订阅失败{elapsed && `（${elapsed}）`}</p>
+                  <p className="font-semibold mb-1">{tx('上次建订阅失败')}{elapsed && `（${elapsed}）`}</p>
                   <p>{failure.text}。</p>
                   {(failure.kind === 'channel-unreachable' || failure.kind === 'no-subscription') && (
                     <p className="mt-1.5 pt-1.5 border-t border-rose-200">{t('auto_38c9dc1a')}<b>{t('auto_501bfe2d')}</b>{t('auto_3a92d8c7')}</p>

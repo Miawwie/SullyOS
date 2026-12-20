@@ -18,6 +18,7 @@ import {
 } from './stickers';
 import { Sparkle, Notebook, CaretRight } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface CoverProps {
     today: string;
@@ -166,9 +167,7 @@ const HandbookCover: React.FC<CoverProps> = ({
                             marginTop: 14,
                             letterSpacing: '0.35em',
                         }}
-                    >
-                        季節の手帳 · {yearNum(today)}
-                    </div>
+                    >{tx('季節の手帳 · {p}', { p: yearNum(today) })}</div>
                     {/* 下一行：卷号 — 季节 */}
                     <div
                         style={{
@@ -386,9 +385,7 @@ const HandbookCover: React.FC<CoverProps> = ({
                                             paddingLeft: '14px',
                                             ...CUTE_STACK,
                                         }}
-                                    >
-                                        {visibleCount}页 ♡
-                                    </div>
+                                    >{tx('{visibleCount}页 ♡', { visibleCount })}</div>
 
                                     <div
                                         className="rounded-xl px-4 py-3 pr-16"
@@ -418,9 +415,7 @@ const HandbookCover: React.FC<CoverProps> = ({
                                                     letterSpacing: '0.25em',
                                                     color: PAPER_TONES.inkSoft,
                                                 }}
-                                            >
-                                                {monthEn(e.date)} · 周{dayOfWeekZh(e.date)}
-                                            </span>
+                                            >{tx('{p} · 周{p2}', { p: monthEn(e.date), p2: dayOfWeekZh(e.date) })}</span>
                                             <CaretRight className="w-3 h-3 ml-auto" style={{ color: PAPER_TONES.inkSoft }} />
                                         </div>
                                         {preview && (

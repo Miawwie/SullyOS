@@ -25,6 +25,7 @@ import { isAutoBackupSupported, subscribeAutoBackup } from '../../utils/autoBack
 import { formatAutoBackupTime, readAutoBackupState } from '../../utils/autoBackupState';
 import { scanDuplicateChatVoices, mergeDuplicateChatVoices, type VoiceScan } from '../../utils/duplicateChatVoices';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 算好的结果放模块级缓存：SettingsSection 收起时会把子树整个卸载，
@@ -431,7 +432,7 @@ const StorageUsagePanel: React.FC<{ onManageFonts?: () => void }> = ({ onManageF
                                 {showOtherUsage && (
                                     <div className="flex items-baseline justify-between gap-2">
                                         <span className="text-[11px] text-slate-400 truncate">{t('auto_157831f3')}</span>
-                                        <span className="text-[11px] text-slate-400 font-medium tabular-nums shrink-0">约 {formatBytes(otherUsage)}</span>
+                                        <span className="text-[11px] text-slate-400 font-medium tabular-nums shrink-0">{tx('约 {p}', { p: formatBytes(otherUsage) })}</span>
                                     </div>
                                 )}
                                 {breakdown.categories.length === 0 && !showOtherUsage && (

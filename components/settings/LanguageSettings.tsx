@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { useLanguage, Language } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const LanguageSettings: React.FC = () => {
   const { language, setLanguage, t } = useLanguage();
@@ -22,7 +23,7 @@ const LanguageSettings: React.FC = () => {
     },
     {
       id: 'zh',
-      label: '简体中文',
+      label: tx('简体中文'),
       flag: '🇨🇳',
     },
   ];

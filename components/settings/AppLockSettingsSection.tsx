@@ -8,6 +8,7 @@ import { appLockTargetLabel, listLockableApps, readAppLockSettings, useAppLocks,
 import { releaseAllAppLocksByUser } from '../../utils/appLockActions';
 import { trackAppLockReleaseAll } from '../../utils/appLockAnalytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const SwitchRow: React.FC<{ label: string; checked: boolean; disabled?: boolean; onChange: (next: boolean) => void }> = ({ label, checked, disabled, onChange }) => (
     <div className={`flex items-center justify-between gap-3 ${disabled ? 'opacity-40' : ''}`}>
@@ -49,9 +50,9 @@ export default function AppLockSettingsSection() {
 
     const releaseAll = async () => {
         const ok = await requestConfirm({
-            title: '解除全部应用锁？',
-            message: '所有角色设下的锁都会立刻解开，并在各自的聊天里留一条记录。',
-            confirmText: '全部解除',
+            title: tx('解除全部应用锁？'),
+            message: tx('所有角色设下的锁都会立刻解开，并在各自的聊天里留一条记录。'),
+            confirmText: tx('全部解除'),
             variant: 'warning',
         });
         if (!ok) return;
@@ -111,7 +112,7 @@ export default function AppLockSettingsSection() {
                                 {appLockTargetLabel(lock, { characters, apps: INSTALLED_APPS })}
                                 <span className="text-slate-400"> · {characters.find(c => c.id === lock.byCharId)?.name || t('auto_55a2c034')}</span>
                             </span>
-                            <span className="shrink-0 text-xs text-slate-400 tabular-nums">还剩 {formatMinutesLeft(lock.until - now)}</span>
+                            <span className="shrink-0 text-xs text-slate-400 tabular-nums">{tx('还剩 {p}', { p: formatMinutesLeft(lock.until - now) })}</span>
                         </div>
                     ))}
                 </div>

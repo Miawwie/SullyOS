@@ -5,6 +5,7 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { filterCharactersByGroup, GROUP_FILTER_ALL, GROUP_FILTER_UNGROUPED, sortCharacterGroups } from '../character/CharacterGroupFilter';
 import { AmsgIcon } from './AmsgArtwork';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const PAGE_SIZE = 12;
 const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase();
@@ -20,7 +21,7 @@ const CharacterRow = React.memo(function CharacterRow({ id, name, scheduleEnable
   const { t } = useLanguage();
   return <button type="button" aria-label={t('auto_fe78832f').split('{name}').join(String(name))} aria-describedby={descriptionId} disabled={!onConfigure} onClick={() => onConfigure?.(id)} className="amsg-overview-character">
     <span className="amsg-character-initial" aria-hidden="true">{Array.from(name)[0] || '·'}</span>
-    <span className="amsg-character-copy"><strong>{name}</strong><span id={descriptionId} className="amsg-character-status"><span>主动消息：{scheduleEnabled ? t('auto_25d28431') : t('auto_8bb38ef0')}</span><span>即时对话：{instantDisabled ? t('auto_54a85e68') : t('auto_405dfd8d')}</span></span></span>
+    <span className="amsg-character-copy"><strong>{name}</strong><span id={descriptionId} className="amsg-character-status"><span>{tx('主动消息：')}{scheduleEnabled ? t('auto_25d28431') : t('auto_8bb38ef0')}</span><span>{tx('即时对话：')}{instantDisabled ? t('auto_54a85e68') : t('auto_405dfd8d')}</span></span></span>
     <AmsgIcon name="chevron" className="amsg-character-chevron" />
   </button>;
 });
@@ -67,7 +68,7 @@ function AmsgCharacterList({ characters, groups, active, onConfigure }: {
   useEffect(() => { setPage(previous => Math.min(previous, pageCount - 1)); }, [pageCount]);
   const visible = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
   const isFiltered = effectiveGroup !== GROUP_FILTER_ALL || Boolean(deferredQuery.trim());
-  const pageOptions = useMemo(() => Array.from({ length: pageCount }, (_, index) => <option key={index} value={index}>第 {index + 1} / {pageCount} 页</option>), [pageCount]);
+  const pageOptions = useMemo(() => Array.from({ length: pageCount }, (_, index) => <option key={index} value={index}>{tx('第 {p} / {pageCount} 页', { p: index + 1, pageCount })}</option>), [pageCount]);
   useLocalBackHandler(() => {
     if (document.activeElement !== search.current) return false;
     search.current?.blur();
@@ -83,9 +84,9 @@ function AmsgCharacterList({ characters, groups, active, onConfigure }: {
     <p className="amsg-caption">{t('auto_da4bdc8d')}</p>
     {characters.length > 0 && <div className="amsg-character-filters">
       {groups.length > 0 && <select aria-label={t('auto_2e6ec51d')} value={effectiveGroup} onChange={event => { setGroup(event.target.value); setPage(0); }}>
-        <option value={GROUP_FILTER_ALL}>全部分类（{characters.length}）</option>
+        <option value={GROUP_FILTER_ALL}>{tx('全部分类（{length}）', { length: characters.length })}</option>
         {sortedGroups.map(item => <option key={item.id} value={item.id}>{item.name}（{groupCounts.get(item.id) ?? 0}）</option>)}
-        <option value={GROUP_FILTER_UNGROUPED}>未分组（{groupCounts.get(GROUP_FILTER_UNGROUPED) ?? 0}）</option>
+        <option value={GROUP_FILTER_UNGROUPED}>{tx('未分组（')}{groupCounts.get(GROUP_FILTER_UNGROUPED) ?? 0}）</option>
       </select>}
       <input ref={search} type="search" aria-label={t('auto_b0f674ff')} placeholder={t('auto_b0f674ff')} value={query}
         onChange={event => { setQuery(event.target.value); setPage(0); }}

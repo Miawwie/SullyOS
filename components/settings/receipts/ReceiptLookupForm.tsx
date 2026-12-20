@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { COMMON_TIMEZONES } from '../../../utils/timezone';
 import { receiptCents, receiptMemoPrefix, type ReceiptQuery } from '../../../utils/supportReceiptQuery';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 const otherZones = typeof Intl.supportedValuesOf === 'function'
     ? Intl.supportedValuesOf('timeZone').filter(zone => !COMMON_TIMEZONES.some(item => item.id === zone) && zone !== 'UTC') : [];
@@ -66,7 +67,7 @@ export function ReceiptLookupForm({ byMemo, onChangeMethod, busy, error, clearEr
                 <label>{t('auto_aac87423')}<select value={zone} onChange={e => setZone(e.target.value)}>
                     {COMMON_TIMEZONES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
                     {deviceZone && !COMMON_TIMEZONES.some(item => item.id === deviceZone) && deviceZone !== 'UTC' &&
-                        <option value={deviceZone}>本机时区（{deviceZone}）</option>}
+                        <option value={deviceZone}>{tx('本机时区（{deviceZone}）', { deviceZone })}</option>}
                     <option value="UTC">{t('auto_eaf12b89')}</option>
                     {otherZones.length > 0 && <optgroup label={t('auto_6b7e253d')}>{otherZones.filter(id => id !== deviceZone)
                         .map(id => <option key={id} value={id}>{id}</option>)}</optgroup>}

@@ -21,6 +21,7 @@ import {
 import TokenImg from '../os/TokenImg';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     page: HandbookPage;
@@ -34,14 +35,14 @@ interface Props {
 }
 
 const PAPER_OPTIONS: { kind: keyof typeof PAPERS; label: string }[] = [
-    { kind: 'plain', label: '素' },
+    { kind: 'plain', label: tx('素') },
     { kind: 'lined', label: '横线' },
-    { kind: 'grid', label: '方格' },
+    { kind: 'grid', label: tx('方格') },
     { kind: 'dot', label: '点阵' },
     { kind: 'cream', label: '奶油' },
-    { kind: 'mint', label: '薄荷' },
+    { kind: 'mint', label: tx('薄荷') },
     { kind: 'rose', label: '樱粉' },
-    { kind: 'sky', label: '雾蓝' },
+    { kind: 'sky', label: tx('雾蓝') },
 ];
 
 const JournalPageEditor: React.FC<Props> = ({
@@ -61,10 +62,10 @@ const JournalPageEditor: React.FC<Props> = ({
 
     const titleParts = (() => {
         switch (page.type) {
-            case 'user_diary':     return { kicker: 'MY · DIARY',     title: '我 的 一 天' };
-            case 'character_life': return { kicker: 'CO · LIFESTREAM', title: char ? `${char.name} · 的 今 天` : '小生活' };
-            case 'user_note':      return { kicker: 'NOTE',           title: '便 笺' };
-            case 'free':           return { kicker: 'FREE',           title: '便 签' };
+            case 'user_diary':     return { kicker: 'MY · DIARY',     title: tx('我 的 一 天') };
+            case 'character_life': return { kicker: 'CO · LIFESTREAM', title: char ? tx('{name} · 的 今 天', { name: char.name }) : tx('小生活') };
+            case 'user_note':      return { kicker: 'NOTE',           title: tx('便 笺') };
+            case 'free':           return { kicker: 'FREE',           title: tx('便 签') };
         }
     })();
 
@@ -275,9 +276,9 @@ const JournalPageEditor: React.FC<Props> = ({
                                 <button
                                     onClick={async () => {
                                         const confirmed = await requestConfirm({
-                                            title: '再写一次这一页？',
+                                            title: tx('再写一次这一页？'),
                                             message: `将重新生成${char ? ` ${char.name}` : '这一页'}的今日手账内容，当前这一页会被替换。`,
-                                            confirmText: '再写一次',
+                                            confirmText: tx('再写一次'),
                                             variant: 'warning',
                                         });
                                         if (confirmed) void onRegenerate();

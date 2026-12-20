@@ -15,6 +15,7 @@ import { PAPER_TONES, SERIF_STACK, CUTE_STACK, WashiTape } from './paper';
 import { HeartSticker, StarSticker, SparkleDot } from './stickers';
 import { X, Sparkle, Plus, Check } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     visible: boolean;
@@ -37,10 +38,10 @@ const COLOR_SWATCHES = [
 const ICON_SUGGEST = ['🌸','🌷','🌼','🌻','🌹','🍰','🍵','💧','🪶','📖','✨','🤒','💖','🐱','☕','🌙','🍓','🌿','📷','🏃'];
 
 const FIELD_KINDS: { kind: TrackerFieldKind; label: string; hint: string }[] = [
-    { kind: 'rating',  label: '评分',     hint: '1~5 星 / 5 个 emoji' },
-    { kind: 'text',    label: '一句话',   hint: '随手写一句' },
-    { kind: 'number',  label: '数字',     hint: '比如杯数 / 体重' },
-    { kind: 'boolean', label: '是 / 否',  hint: '简单打个钩' },
+    { kind: 'rating',  label: tx('评分'),     hint: tx('1~5 星 / 5 个 emoji') },
+    { kind: 'text',    label: tx('一句话'),   hint: tx('随手写一句') },
+    { kind: 'number',  label: '数字',     hint: tx('比如杯数 / 体重') },
+    { kind: 'boolean', label: tx('是 / 否'),  hint: tx('简单打个钩') },
 ];
 
 const TrackerCreateSheet: React.FC<Props> = ({ visible, existingTrackers, onCancel, onCreated }) => {
@@ -79,11 +80,11 @@ const TrackerCreateSheet: React.FC<Props> = ({ visible, existingTrackers, onCanc
                     return {
                         key: 'rating', label, kind: 'rating', required: true, min: 1, max: 5,
                         choices: [
-                            { value: '1', label: '差', emoji: '·' },
-                            { value: '2', label: '一般', emoji: '◦' },
-                            { value: '3', label: '中', emoji: '◐' },
-                            { value: '4', label: '好', emoji: '●' },
-                            { value: '5', label: '极好', emoji: '★' },
+                            { value: '1', label: tx('差'), emoji: '·' },
+                            { value: '2', label: tx('一般'), emoji: '◦' },
+                            { value: '3', label: tx('中'), emoji: '◐' },
+                            { value: '4', label: tx('好'), emoji: '●' },
+                            { value: '5', label: tx('极好'), emoji: '★' },
                         ],
                     };
                 case 'number':
@@ -92,7 +93,7 @@ const TrackerCreateSheet: React.FC<Props> = ({ visible, existingTrackers, onCanc
                     return { key: 'has', label, kind: 'boolean', required: true };
                 case 'text':
                 default:
-                    return { key: 'note', label, kind: 'text', required: true, placeholder: '一句话就好…' };
+                    return { key: 'note', label, kind: 'text', required: true, placeholder: tx('一句话就好…') };
             }
         })();
         const tracker: Tracker = {

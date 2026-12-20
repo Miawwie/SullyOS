@@ -137,6 +137,7 @@ import {
 const SullySupportPage = React.lazy(() => import('../components/settings/SullySupportPage'));
 const UsageStatsPage = React.lazy(() => import('../components/settings/UsageStatsPage'));
 import UsageLoading from '../components/settings/UsageLoading';
+import { tx } from '../context/LanguageContext';
 
 // hot_news（news.orz.ai）可选热榜平台。key 必须与 API 的 ?platform= 完全一致。
 const HOTNEWS_PLATFORM_OPTIONS: { key: string; label: string }[] = [
@@ -145,21 +146,21 @@ const HOTNEWS_PLATFORM_OPTIONS: { key: string; label: string }[] = [
     { key: 'baidu', label: '百度' },
     { key: 'bilibili', label: 'B站' },
     { key: 'douyin', label: '抖音' },
-    { key: 'jinritoutiao', label: '今日头条' },
-    { key: 'tieba', label: '贴吧' },
-    { key: 'hupu', label: '虎扑' },
-    { key: 'douban', label: '豆瓣' },
-    { key: 'tskr', label: '36氪' },
-    { key: 'juejin', label: '掘金' },
-    { key: 'sspai', label: '少数派' },
+    { key: 'jinritoutiao', label: tx('今日头条') },
+    { key: 'tieba', label: tx('贴吧') },
+    { key: 'hupu', label: tx('虎扑') },
+    { key: 'douban', label: tx('豆瓣') },
+    { key: 'tskr', label: tx('36氪') },
+    { key: 'juejin', label: tx('掘金') },
+    { key: 'sspai', label: tx('少数派') },
     { key: 'vtex', label: 'V2EX' },
     { key: 'github', label: 'GitHub' },
     { key: 'hackernews', label: 'Hacker News' },
-    { key: 'sina_finance', label: '新浪财经' },
-    { key: 'eastmoney', label: '东方财富' },
-    { key: 'xueqiu', label: '雪球' },
-    { key: 'cls', label: '财联社' },
-    { key: 'tenxunwang', label: '腾讯网' },
+    { key: 'sina_finance', label: tx('新浪财经') },
+    { key: 'eastmoney', label: tx('东方财富') },
+    { key: 'xueqiu', label: tx('雪球') },
+    { key: 'cls', label: tx('财联社') },
+    { key: 'tenxunwang', label: tx('腾讯网') },
 ];
 
 // Firecrawl「方舟计划」：实现、额度检测和抓取降级链全部保留，默认不向用户展示配置入口。
@@ -560,8 +561,7 @@ const McpServersCard: React.FC<{
                                 </div>
                             )}
                             {!!server.tools?.length && (
-                                <p className="text-[10px] text-slate-400 leading-relaxed">
-                                    工具：{server.tools.map(t => t.name).join('、')}
+                                <p className="text-[10px] text-slate-400 leading-relaxed">{tx('工具：')}{server.tools.map(t => t.name).join('、')}
                                 </p>
                             )}
                         </div>
@@ -574,10 +574,10 @@ const McpServersCard: React.FC<{
 };
 
 const awarenessGroups = [
-  { label: '环境感知', pages: ['location', 'weather', 'holidays'] },
+  { label: tx('环境感知'), pages: ['location', 'weather', 'holidays'] },
   // iOS 包不带小红书（docs/ios-package.md）
-  { label: '资讯动态', pages: packageHas('xiaohongshu') ? ['news', 'xhs'] as const : ['news'] as const },
-  { label: '外部服务', pages: ['notion', 'feishu', 'orders'] },
+  { label: tx('资讯动态'), pages: packageHas('xiaohongshu') ? ['news', 'xhs'] as const : ['news'] as const },
+  { label: tx('外部服务'), pages: ['notion', 'feishu', 'orders'] },
 ] as const;
 
 function PresetNameButton({ onHold, onClick, ...props }: React.ComponentProps<'button'> & { onHold: () => void }) {
@@ -770,8 +770,8 @@ const Settings: React.FC = () => {
   // 和同卡片另外两项一样先弹确认框（docs/destructive-confirmations.md 第三节）。
   const handleAppearanceEmergencyReset = async () => {
     const ok = await requestConfirm({
-      title: '还原为初始外观？',
-      message: '主题色、壁纸、字体、应用图标、桌面小组件和装饰贴纸会全部还原成最初始状态。已保存的外观预设不会被删除，随时还能切回去。',
+      title: tx('还原为初始外观？'),
+      message: tx('主题色、壁纸、字体、应用图标、桌面小组件和装饰贴纸会全部还原成最初始状态。已保存的外观预设不会被删除，随时还能切回去。'),
       confirmText: '还原',
     });
     if (!ok) return;
@@ -784,8 +784,8 @@ const Settings: React.FC = () => {
   // 兼作救援：单角色的坏 CSS 把聊天界面整崩、进不去该角色设置时，从这里一键全清即可恢复。
   const resetAllChromeCss = async () => {
     const ok = await requestConfirm({
-      title: '还原全部聊天白框美化？',
-      message: '将清除全局与所有角色的聊天白框 CSS，聊天记录、角色设定与预设收藏均会保留。',
+      title: tx('还原全部聊天白框美化？'),
+      message: tx('将清除全局与所有角色的聊天白框 CSS，聊天记录、角色设定与预设收藏均会保留。'),
       confirmText: '还原',
     });
     if (!ok) return;
@@ -800,9 +800,9 @@ const Settings: React.FC = () => {
 
   const handleJournalAppearanceEmergencyReset = async () => {
     const ok = await requestConfirm({
-      title: '重置交换日记美化？',
-      message: '将清除交换日记的自定义样式与 CSS，恢复原版样式。',
-      confirmText: '重置',
+      title: tx('重置交换日记美化？'),
+      message: tx('将清除交换日记的自定义样式与 CSS，恢复原版样式。'),
+      confirmText: tx('重置'),
     });
     if (!ok) return;
     trackEvent('使用外观急救', { 操作: '重置交换日记美化' });
@@ -869,12 +869,12 @@ const Settings: React.FC = () => {
           .then(usage => {
               if (!active) return;
               setFirecrawlUsage(usage);
-              setFirecrawlCheckResult({ ok: true, text: 'Firecrawl 已连接' });
+              setFirecrawlCheckResult({ ok: true, text: tx('Firecrawl 已连接') });
           })
           .catch((error: any) => {
               if (!active) return;
               setFirecrawlUsage(null);
-              setFirecrawlCheckResult({ ok: false, text: error?.message || 'Firecrawl 连接失败' });
+              setFirecrawlCheckResult({ ok: false, text: error?.message || tx('Firecrawl 连接失败') });
           })
           .finally(() => { if (active) setFirecrawlChecking(false); });
       return () => { active = false; };
@@ -1302,9 +1302,9 @@ const Settings: React.FC = () => {
       const preset = apiPresets.find(item => item.id === editingPresetId);
       if (!preset) return;
       const ok = await requestConfirm({
-          title: `确定删除预设「${preset.name}」？`,
-          message: '删除后需要重新填写配置才能加回。',
-          confirmText: '确认删除',
+          title: tx('确定删除预设「{name}」？', { name: preset.name }),
+          message: tx('删除后需要重新填写配置才能加回。'),
+          confirmText: tx('确认删除'),
       });
       if (!ok) return;
       removeApiPreset(preset.id);
@@ -1681,7 +1681,7 @@ const Settings: React.FC = () => {
               scan.fixedCategories.length > 0 ? `• 修复 ${scan.fixedCategories.length} 个分类里指向已删角色的绑定：${scan.fixedCategories.map(c => `「${c.name}」`).join('、')}` : '',
           ].filter(Boolean).join('\n');
           const ok = await requestConfirm({
-              title: '清理无主表情分类？',
+              title: tx('清理无主表情分类？'),
               message: (
                   <div className="space-y-2">
                       <p>{t('auto_7ff8976b')}</p>
@@ -1689,7 +1689,7 @@ const Settings: React.FC = () => {
                       <p className="text-xs text-rose-500">{t('auto_3812abb8')}</p>
                   </div>
               ),
-              confirmText: '确认清理',
+              confirmText: tx('确认清理'),
           });
           if (!ok) return;
           const report = await DB.cleanupEmojiResidue(validIds);
@@ -1722,9 +1722,9 @@ const Settings: React.FC = () => {
               : '该导出内容安全，可以用于分享';
           const warn = includesKeys || includesBackend;
           const ok = await requestConfirm({
-              title: warn ? '导出前安全提醒' : includesSettings ? '确认导出' : '确认导出媒体包',
+              title: warn ? tx('导出前安全提醒') : includesSettings ? tx('确认导出') : tx('确认导出媒体包'),
               message: msg,
-              confirmText: '继续导出',
+              confirmText: tx('继续导出'),
               cancelText: '取消',
               variant: warn ? 'warning' : 'info',
           });
@@ -1790,7 +1790,7 @@ const Settings: React.FC = () => {
   // 本地导入和云端恢复共用。备份里带着 Worker 后端连接时问一句：程序分不清这份文件是自己的
   // 还是别人的（换新设备时用户 id 本来就对不上），只有拿着文件的人知道，所以把话问出去。
   const confirmBackendRestore = (workerUrl: string) => requestConfirm({
-      title: '连上备份里的主动消息后端？',
+      title: tx('连上备份里的主动消息后端？'),
       message: (
           <div className="space-y-2">
               <p>{t('auto_eefe1142')}</p>
@@ -1800,13 +1800,13 @@ const Settings: React.FC = () => {
               <p className="text-xs text-slate-400">{t('auto_1ba86835')}</p>
           </div>
       ),
-      confirmText: '连上后端',
-      cancelText: '不连，仅导数据',
+      confirmText: tx('连上后端'),
+      cancelText: tx('不连，仅导数据'),
       variant: 'warning',
   });
 
   const confirmCanaryRestore = () => requestConfirm({
-      title: '恢复来自 canary 的备份？',
+      title: tx('恢复来自 canary 的备份？'),
       message: (
           <div className="space-y-2">
               <p>{t('auto_8e884c1b')}{' '}<b>{t('auto_7adb3e54')}</b>{t('auto_60190b89')}</p>
@@ -1814,20 +1814,20 @@ const Settings: React.FC = () => {
               <p className="text-xs text-slate-400">{t('auto_83d2b842')}</p>
           </div>
       ),
-      confirmText: '继续恢复',
+      confirmText: tx('继续恢复'),
       cancelText: '取消',
       variant: 'warning',
   });
 
   const confirmLegacyEmotionApi = () => requestConfirm({
-      title: '情绪 API 需要重新配置',
+      title: tx('情绪 API 需要重新配置'),
       message: (
           <div className="space-y-2">
               <p>{t('auto_ffe6561d')}</p>
               <p>{t('auto_323868a3')}</p>
           </div>
       ),
-      confirmText: '继续恢复',
+      confirmText: tx('继续恢复'),
       cancelText: '取消',
       variant: 'warning',
   });
@@ -1840,9 +1840,9 @@ const Settings: React.FC = () => {
 
       if (!asNewUsers) {
           const ok = await requestConfirm({
-              title: '用备份文件覆盖当前数据？',
-              message: `将导入「${file.name}」并覆盖当前用户空间数据（主动消息 2.0 救援文件会自动迁入独立用户；如需保留现有数据，请取消并改用「从其他网址 / App 迁入独立用户」）。`,
-              confirmText: '确认覆盖',
+              title: tx('用备份文件覆盖当前数据？'),
+              message: tx('将导入「{name}」并覆盖当前用户空间数据（主动消息 2.0 救援文件会自动迁入独立用户；如需保留现有数据，请取消并改用「从其他网址 / App 迁入独立用户」）。', { name: file.name }),
+              confirmText: tx('确认覆盖'),
               variant: 'danger',
           });
           if (!ok) return;
@@ -1890,7 +1890,7 @@ const Settings: React.FC = () => {
   const handleAvatarModelExport = async () => {
       if (avatarModelBackupBusy) return;
       setAvatarModelBackupBusy(true);
-      setAvatarModelBackupProgress({ phase: 'scan', done: 0, total: 1, label: '正在读取本地模型…' });
+      setAvatarModelBackupProgress({ phase: 'scan', done: 0, total: 1, label: tx('正在读取本地模型…') });
       try {
           const blob = await createAvatarModelBackup(setAvatarModelBackupProgress);
           const fileName = `Sully_Models_${new Date().toISOString().slice(0, 10)}_${Date.now()}.zip`;
@@ -2021,7 +2021,7 @@ const Settings: React.FC = () => {
       if (!key) {
           setFirecrawlApiKey('');
           setFirecrawlUsage(null);
-          setFirecrawlCheckResult({ ok: false, text: '请先填写 Firecrawl API Key' });
+          setFirecrawlCheckResult({ ok: false, text: tx('请先填写 Firecrawl API Key') });
           return;
       }
       setFirecrawlChecking(true);
@@ -2031,11 +2031,11 @@ const Settings: React.FC = () => {
           setFirecrawlApiKey(key);
           setFirecrawlKeyInput(key);
           setFirecrawlUsage(usage);
-          setFirecrawlCheckResult({ ok: true, text: 'Key 有效，网页读取已启用' });
+          setFirecrawlCheckResult({ ok: true, text: tx('Key 有效，网页读取已启用') });
           addToast(t('auto_6430b6e2'), 'success');
       } catch (error: any) {
           setFirecrawlUsage(null);
-          setFirecrawlCheckResult({ ok: false, text: error?.message || 'Firecrawl 连接失败' });
+          setFirecrawlCheckResult({ ok: false, text: error?.message || tx('Firecrawl 连接失败') });
       } finally {
           setFirecrawlChecking(false);
       }
@@ -2078,9 +2078,9 @@ const Settings: React.FC = () => {
           return;
       }
       const ok = await requestConfirm({
-          title: '用云端备份覆盖当前数据？',
-          message: `将下载并导入「${file.name}」，覆盖当前用户空间的聊天、角色与设置数据，完成后页面会自动刷新。`,
-          confirmText: '确认恢复',
+          title: tx('用云端备份覆盖当前数据？'),
+          message: tx('将下载并导入「{name}」，覆盖当前用户空间的聊天、角色与设置数据，完成后页面会自动刷新。', { name: file.name }),
+          confirmText: tx('确认恢复'),
           variant: 'danger',
       });
       if (!ok) return;
@@ -2507,7 +2507,7 @@ const Settings: React.FC = () => {
         {!floating && <NavigationBallSettings characters={characters} loadWorlds={() => DB.getWorlds()} />}
         {/* 外观救急入口统一放在设置顶部，无需进入已被错误 CSS 遮住的聊天或日记。 */}
         {(!entry || section === 'appearance') && <SettingsSection
-            title="外观急救"
+            title={tx('外观急救')}
             displayTitle={t('appearanceSettings')}
             badge={hasJournalAppearanceOverride
                 ? <span className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold shrink-0">{t('auto_1e685137')}</span>
@@ -2555,7 +2555,7 @@ const Settings: React.FC = () => {
             }
         >
             <SettingsTabs prefix="settings-backup" label={t('auto_6d549226')} selected={backupTab} onSelect={setBackupTab}
-                tabs={[{ id: 'local', label: '本地文件' }, { id: 'cloud', label: '云端' }]}>
+                tabs={[{ id: 'local', label: tx('本地文件') }, { id: 'cloud', label: tx('云端') }]}>
             {backupTab === 'local' ? <>
             {/* 自动备份目前只有 iOS 安装包有，见 docs/auto-backup.md */}
             {isAutoBackupSupported() && <AutoBackupSettings />}
@@ -2616,7 +2616,7 @@ const Settings: React.FC = () => {
                 • <b>{t('auto_271ffcd2')}</b>{t('auto_79b17b51')}<br/>
                 • <b>{t('auto_dea6e55a')}</b>{t('auto_ffe05525')}<br/>
                 • <b>{t('auto_6321c888')}</b>{t('auto_5c8d5749')}<br/>
-                • <b>{t('auto_78250d60')}</b>: 整合/媒体备份包含桌面主题、聊天装扮、搭配收藏、旧气泡及实际素材，并保留来源权限{IS_IOS_PACKAGE ? t('auto_38694bf0') : t('auto_0183e735')}。纯文字备份不能完整恢复美化。<br/>
+                • <b>{t('auto_78250d60')}</b>{tx(': 整合/媒体备份包含桌面主题、聊天装扮、搭配收藏、旧气泡及实际素材，并保留来源权限')}{IS_IOS_PACKAGE ? t('auto_38694bf0') : t('auto_0183e735')}{tx('。纯文字备份不能完整恢复美化。')}<br/>
                 {!IS_IOS_PACKAGE && <>• <b>{t('auto_9b8f2219')}</b>{t('auto_f2a5f14d')}<br/></>}
                 • <b>{t('auto_6ad215a5')}</b>{t('auto_dadbfa41')}<br/>{t('auto_8b34a10c')}</p>
 
@@ -2693,9 +2693,7 @@ const Settings: React.FC = () => {
 
                 <p className="mt-3 text-[10px] leading-relaxed text-slate-400">{t('auto_0aeca085')}</p>
                 {avatarModelInventory && avatarModelInventory.missingCount > 0 && (
-                    <p className="mt-2 text-[10px] leading-relaxed text-rose-500">
-                        有 {avatarModelInventory.missingCount} 个角色的模型文件已丢失，需重新导入模型后才能导出。
-                    </p>
+                    <p className="mt-2 text-[10px] leading-relaxed text-rose-500">{tx('有 {missingCount} 个角色的模型文件已丢失，需重新导入模型后才能导出。', { missingCount: avatarModelInventory.missingCount })}</p>
                 )}
             </div>
             </> : <>
@@ -2727,8 +2725,7 @@ const Settings: React.FC = () => {
                     <div className={`flex items-center justify-between rounded-xl px-3 py-2 bg-slate-100`}>
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                            <span className="text-[11px] text-slate-600 font-medium">
-                                已连接 · {cloudBackupConfig.provider === 'github'
+                            <span className="text-[11px] text-slate-600 font-medium">{tx('已连接 ·')}{' '}{cloudBackupConfig.provider === 'github'
                                     ? `GitHub${cloudBackupConfig.githubOwner ? ` (@${cloudBackupConfig.githubOwner})` : ''}`
                                     : 'WebDAV'}
                             </span>
@@ -2747,8 +2744,7 @@ const Settings: React.FC = () => {
                             href={`https://github.com/${cloudBackupConfig.githubOwner}/${cloudBackupConfig.githubRepo || 'sully-backup'}/releases`}
                             target="_blank" rel="noopener noreferrer"
                             className="block text-center text-[10px] text-slate-500 hover:text-slate-800 underline-offset-2 hover:underline transition-colors"
-                        >
-                            🔗 在 GitHub 上查看备份 (github.com/{cloudBackupConfig.githubOwner}/{cloudBackupConfig.githubRepo || 'sully-backup'}/releases) ↗
+                        >{tx('🔗 在 GitHub 上查看备份 (github.com/{githubOwner}/', { githubOwner: cloudBackupConfig.githubOwner })}{cloudBackupConfig.githubRepo || 'sully-backup'}/releases) ↗
                         </a>
                     )}
 
@@ -2777,8 +2773,7 @@ const Settings: React.FC = () => {
                         </button>
                     )}
                     {cloudBackupConfig.lastBackupTime && (
-                        <p className="text-[10px] text-slate-400 text-center">
-                            上次备份: {new Date(cloudBackupConfig.lastBackupTime).toLocaleString('zh-CN')}
+                        <p className="text-[10px] text-slate-400 text-center">{tx('上次备份:')}{' '}{new Date(cloudBackupConfig.lastBackupTime).toLocaleString('zh-CN')}
                             {cloudBackupConfig.lastBackupSize && ` (${(cloudBackupConfig.lastBackupSize / 1024 / 1024).toFixed(1)} MB)`}
                         </p>
                     )}
@@ -2824,7 +2819,7 @@ const Settings: React.FC = () => {
             <div className="mb-4 p-3.5 bg-white border border-slate-200 rounded-xl">
                 <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-slate-600">{t('auto_c8b8525e')}</span>
-                    <span className="text-xs font-bold text-primary">每 {backupReminderDays} 天</span>
+                    <span className="text-xs font-bold text-primary">{tx('每 {backupReminderDays} 天', { backupReminderDays })}</span>
                 </div>
                 <input
                     type="range"
@@ -2840,8 +2835,8 @@ const Settings: React.FC = () => {
                     className="w-full accent-primary"
                 />
                 <div className="flex justify-between text-[9px] text-slate-400 mt-1 px-0.5">
-                    <span>{BACKUP_REMINDER_MIN_DAYS} 天</span>
-                    <span>{BACKUP_REMINDER_MAX_DAYS} 天</span>
+                    <span>{tx('{BACKUP_REMINDER_MIN_DAYS} 天', { BACKUP_REMINDER_MIN_DAYS })}</span>
+                    <span>{tx('{BACKUP_REMINDER_MAX_DAYS} 天', { BACKUP_REMINDER_MAX_DAYS })}</span>
                 </div>
                 <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">{t('auto_61947a8e')}{backupDaysAgo == null
                         ? t('auto_dda1072e')
@@ -2876,7 +2871,7 @@ const Settings: React.FC = () => {
             onFocusRequest={detail => setApiTab(detail === 'logs' ? 'logs' : 'chat')}
         >
             <SettingsTabs prefix="settings-api" label={t('auto_4b49e048')} selected={apiTab} onSelect={setApiTab}
-                tabs={[{ id: 'chat', label: '对话' }, { id: 'vision', label: '识图' }, { id: 'video', label: '视频理解' }, { id: 'decision', label: '决策模型' }, { id: 'logs', label: 'API 调用记录' }]}>
+                tabs={[{ id: 'chat', label: '对话' }, { id: 'vision', label: tx('识图') }, { id: 'video', label: tx('视频理解') }, { id: 'decision', label: '决策模型' }, { id: 'logs', label: tx('API 调用记录') }]}>
             {apiTab === 'chat' ? (
               <div className="api-connection-compact">
                 <ApiSlotEditor
@@ -2897,8 +2892,7 @@ const Settings: React.FC = () => {
                   meta={{ appId: 'settings', appName: '设置' }}
                 />
                 <DemoModelRow />
-                <p className="text-xs text-slate-500 leading-relaxed break-words pl-1">
-                  当前使用独立模型的角色为：{characters.filter(c => c.dialogueApi).map(c => c.name).join('、') || t('auto_5dbd0154')}
+                <p className="text-xs text-slate-500 leading-relaxed break-words pl-1">{tx('当前使用独立模型的角色为：')}{characters.filter(c => c.dialogueApi).map(c => c.name).join('、') || t('auto_5dbd0154')}
                 </p>
               </div>
             ) : apiTab === 'video' ? <div data-companion-video><CompanionVideoSettings key={videoFocus} initialProvider={videoFocus} api={apiConfig}
@@ -2988,7 +2982,7 @@ const Settings: React.FC = () => {
             <p className="text-[11px] text-slate-400 mb-4 leading-relaxed pl-1">{t('auto_8975f843')}{' '}<span className="font-semibold text-slate-500">{t('auto_d670d453')}</span>{t('auto_fbbc23ca')}</p>
 
             <SettingsTabs prefix="settings-voice" label={t('auto_50f8cf1c')} selected={voiceTab} onSelect={setVoiceTab}
-                tabs={[{ id: 'voice', label: '语音' }, { id: 'song', label: '写歌' }]}>
+                tabs={[{ id: 'voice', label: tx('语音') }, { id: 'song', label: tx('写歌') }]}>
             <div className="space-y-4">
                 {voiceTab === 'voice' ? <>
                 <div data-role-voice/><VoiceProviderCards requested={voiceFocus} selected={localTtsProvider} onSelect={selectTtsProvider} panels={{
@@ -3265,7 +3259,7 @@ const Settings: React.FC = () => {
 
         {/* 扩展连接：实时感知（天气、热点等真实世界信息）和 MCP（外部工具服务器）都是把外部信息接进对话，合在一张卡片里用页签切换 */}
         {(!entry || section === 'extensions') && <SettingsSection
-            title="扩展连接" displayTitle={t('auto_fdc77aa5')}
+            title={tx('扩展连接')} displayTitle={t('auto_fdc77aa5')}
             icon={
                 <div className="p-2 bg-violet-100/50 rounded-xl text-violet-600">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
@@ -3275,7 +3269,7 @@ const Settings: React.FC = () => {
             }
         >
             <SettingsTabs prefix="settings-extension" label={t('auto_fdc77aa5')} selected={extensionTab} onSelect={setExtensionTab}
-                tabs={[{ id: 'realtime', label: '实时感知' }, { id: 'mcp', label: 'MCP' }]}>
+                tabs={[{ id: 'realtime', label: tx('实时感知') }, { id: 'mcp', label: 'MCP' }]}>
             {extensionTab === 'realtime' ? <>
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">{t('auto_03fc544c')}</p>
 
@@ -3283,9 +3277,9 @@ const Settings: React.FC = () => {
             <div className={`grid ${packageHas('xiaohongshu') ? 'grid-cols-5' : 'grid-cols-4'} gap-2 text-center`}>
                 {([
                     { label: '天气', on: realtimeConfig.weatherEnabled, Icon: Sun },
-                    { label: '新闻', on: realtimeConfig.newsEnabled, Icon: Newspaper },
+                    { label: tx('新闻'), on: realtimeConfig.newsEnabled, Icon: Newspaper },
                     { label: 'Notion', on: realtimeConfig.notionEnabled, Icon: NotePencil },
-                    { label: '飞书', on: realtimeConfig.feishuEnabled, Icon: Notebook },
+                    { label: tx('飞书'), on: realtimeConfig.feishuEnabled, Icon: Notebook },
                     ...(packageHas('xiaohongshu') ? [{ label: '小红书', on: realtimeConfig.xhsEnabled, Icon: Book }] : []),
                 ]).map(({ label, on, Icon }) => (
                     <div key={label} className={`py-3 rounded-xl text-xs font-bold ${on ? 'bg-primary/10 text-primary' : 'bg-slate-50 text-slate-400'}`}>
@@ -3304,8 +3298,7 @@ const Settings: React.FC = () => {
                 const on = list.filter(s => s.enabled && s.tools?.length);
                 const toolCount = on.reduce((n, s) => n + (s.tools?.length || 0), 0);
                 return (
-                    <p className="text-[10px] text-slate-400 mt-2">
-                        已配置 {list.length} 个服务器 · {on.length} 个启用中{toolCount ? t('auto_386b6c7a').split('{toolCount}').join(String(toolCount)) : ''}
+                    <p className="text-[10px] text-slate-400 mt-2">{tx('已配置 {length} 个服务器 · {length2} 个启用中', { length: list.length, length2: on.length })}{toolCount ? t('auto_386b6c7a').split('{toolCount}').join(String(toolCount)) : ''}
                     </p>
                 );
             })()}
@@ -3368,15 +3361,12 @@ const Settings: React.FC = () => {
                     <button onClick={handleSaveProxyWorker} className="py-2 bg-primary rounded-xl text-[11px] font-bold text-white active:scale-95 transition-transform">{t('save')}</button>
                 </div>
 
-                <p className="text-[10px] text-slate-400 px-1 mt-2 leading-relaxed">{t('auto_8cc66f2e')}{' '}<b>{DEFAULT_PROXY_WORKER}</b>），不要带 /search、/webdav、/api 等路径。
-                    联网搜索 / 备份代理 / Notion / 飞书 / 点单 / 网页抓取{packageHas('xiaohongshu') ? t('auto_b8cc551b') : ''} / 音乐 都会切到这里填的 Worker。
-                    （音乐播放器里还留了一个独立地址框，单独填了就以那个为准。）
-                </p>
+                <p className="text-[10px] text-slate-400 px-1 mt-2 leading-relaxed">{t('auto_8cc66f2e')}{' '}<b>{DEFAULT_PROXY_WORKER}</b>{tx('），不要带 /search、/webdav、/api 等路径。 联网搜索 / 备份代理 / Notion / 飞书 / 点单 / 网页抓取')}{packageHas('xiaohongshu') ? t('auto_b8cc551b') : ''}{' '}{tx('/ 音乐 都会切到这里填的 Worker。 （音乐播放器里还留了一个独立地址框，单独填了就以那个为准。）')}</p>
             </section>
         )}
 
         <SettingsSection
-            title="应用锁" displayTitle={t('auto_cf421e9b')}
+            title={tx('应用锁')} displayTitle={t('auto_cf421e9b')}
             icon={
                 <div className="p-2 bg-slate-100/60 rounded-xl text-slate-500">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
@@ -3388,7 +3378,7 @@ const Settings: React.FC = () => {
 
         {/* 连续使用提醒只在 iOS 安装包里有，见 docs/in-use-notices.md */}
         {IS_IOS_PACKAGE && <SettingsSection
-            title="使用提醒" displayTitle={t('auto_e52c26f5')}
+            title={tx('使用提醒')} displayTitle={t('auto_e52c26f5')}
             icon={
                 <div className="p-2 bg-slate-100/60 rounded-xl text-slate-500">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
@@ -3412,7 +3402,7 @@ const Settings: React.FC = () => {
             给个关不掉也没东西可关的开关只会更让人犯嘀咕。 */}
         {isAnalyticsConfigured() && (
         <SettingsSection
-            title="使用统计" displayTitle={t('auto_65a834ad')}
+            title={tx('使用统计')} displayTitle={t('auto_65a834ad')}
             icon={
                 <div className="p-2 bg-slate-100/60 rounded-xl text-slate-500">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
@@ -3431,17 +3421,13 @@ const Settings: React.FC = () => {
                 </div>
                 <p className="text-xs text-slate-500 leading-relaxed">{t('auto_090e719b')}</p>
                 <p className="text-xs text-slate-500 leading-relaxed">{t('auto_2c8f5d92')}</p>
-                <p className="text-[10px] text-slate-400 leading-relaxed">
-                    开了 Do Not Track 的话，不用动这个开关也会自动跳过。
-                    关掉之后当场就不再发，下次启动起也不会再连统计服务器。想自己核实的话，用网页版按 F12 打开 Network 面板，
-                    每一个请求装了什么都在{IS_IOS_PACKAGE ? t('auto_9292824e') : t('auto_d891a8d6')}；安装包发的是同一套事件。
-                </p>
+                <p className="text-[10px] text-slate-400 leading-relaxed">{tx('开了 Do Not Track 的话，不用动这个开关也会自动跳过。 关掉之后当场就不再发，下次启动起也不会再连统计服务器。想自己核实的话，用网页版按 F12 打开 Network 面板， 每一个请求装了什么都在')}{IS_IOS_PACKAGE ? t('auto_9292824e') : t('auto_d891a8d6')}{tx('；安装包发的是同一套事件。')}</p>
             </div>
         </SettingsSection>
         )}
 
         <SettingsSection
-            title="关于" displayTitle={t('auto_bed172ef')}
+            title={tx('关于')} displayTitle={t('auto_bed172ef')}
             icon={
                 <div className="p-2 bg-slate-100/60 rounded-xl text-slate-500">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" /></svg>
@@ -3612,9 +3598,7 @@ const Settings: React.FC = () => {
                           <Switch size="sm" aria-label={t('auto_ef01316f')} checked={ghUseProxy} onChange={next => handleGithubProxyToggle(next)} />
                       </div>
                       <p className="text-[10px] text-slate-500 leading-relaxed">
-                          <b>{`当前线路：${IS_IOS_PACKAGE ? 'App' : '浏览器'} → ${ghUseProxy ? 'Cloudflare Worker → GitHub。' : 'GitHub 直连。'}`}</b>
-                          开关状态会立即保存，不必重新连接。系统梯子可能因{IS_IOS_PACKAGE ? t('auto_d6932885') : t('auto_b082fb0d')}而漏掉
-                          <code className="mx-0.5 bg-white px-1 rounded">uploads.github.com</code>{t('auto_17e8e616')}</p>
+                          <b>{`当前线路：${IS_IOS_PACKAGE ? 'App' : '浏览器'} → ${ghUseProxy ? 'Cloudflare Worker → GitHub。' : 'GitHub 直连。'}`}</b>{tx('开关状态会立即保存，不必重新连接。系统梯子可能因')}{IS_IOS_PACKAGE ? t('auto_d6932885') : t('auto_b082fb0d')}{tx('而漏掉')}<code className="mx-0.5 bg-white px-1 rounded">uploads.github.com</code>{t('auto_17e8e616')}</p>
                       <p className="text-[10px] text-slate-400 leading-relaxed">{t('auto_0cc61780')}</p>
                   </div>
               )}
@@ -3714,13 +3698,13 @@ const Settings: React.FC = () => {
 
       {/* 使用情况：浮窗模式下也挂在这里，从「备份与恢复」的存储用量一行打开时盖住浮窗内容 */}
       <SettingsDetailPage isOpen={showUsage} title={t('auto_1521ee3a')} onClose={() => setShowUsage(false)}>
-          <React.Suspense fallback={<UsageLoading text="正在打开" />}>
+          <React.Suspense fallback={<UsageLoading text={tx('正在打开')} />}>
               <UsageStatsPage initialTab={usageTab} onManageFonts={manageFonts} />
           </React.Suspense>
       </SettingsDetailPage>
 
       {/* 实时感知全屏设置 */}
-      <SettingsDetailPage className="realtime-design" sectionLabel="实时感知"
+      <SettingsDetailPage className="realtime-design" sectionLabel={tx('实时感知')}
           isOpen={showRealtimeModal}
           title={primaryAwarenessPage ? t('auto_d90d34ce') : USER_LOCATION_PAGE_TITLES[rtUserLocationPage]}
           navigation={primaryAwarenessPage && <nav aria-label={t('auto_440559ae')} className="realtime-groups">
@@ -3876,9 +3860,9 @@ const Settings: React.FC = () => {
 
                   {firecrawlUsage && (
                       <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[10px] text-emerald-800 leading-relaxed">
-                          <b>剩余 {firecrawlUsage.remainingCredits.toLocaleString()} / {firecrawlUsage.planCredits.toLocaleString()} credits</b>
+                          <b>{tx('剩余 {p} / {p2} credits', { p: firecrawlUsage.remainingCredits.toLocaleString(), p2: firecrawlUsage.planCredits.toLocaleString() })}</b>
                           {firecrawlUsage.billingPeriodEnd && (
-                              <span> · {new Date(firecrawlUsage.billingPeriodEnd).toLocaleDateString('zh-CN')} 刷新</span>
+                              <span> · {new Date(firecrawlUsage.billingPeriodEnd).toLocaleDateString('zh-CN')}{' '}{tx('刷新')}</span>
                           )}
                       </div>
                   )}
@@ -3977,9 +3961,9 @@ const Settings: React.FC = () => {
                       <AwarenessSwitch aria-label={t('auto_6b6092aa')} checked={rtXhsMcpEnabled && rtXhsMode === 'lite'} onChange={async e => {
                           if (e.target.checked) {
                               const ok = await requestConfirm({
-                                  title: '启用小红书 Lite 风险提示',
+                                  title: tx('启用小红书 Lite 风险提示'),
                                   message: XHS_RISK_TEXT,
-                                  confirmText: '确认开启',
+                                  confirmText: tx('确认开启'),
                                   variant: 'warning',
                               });
                               if (!ok) return;
@@ -4002,7 +3986,7 @@ const Settings: React.FC = () => {
                               </div>
                               {rtXhsCookie.trim() && !showRtXhsCookie ? (
                                   <div className="w-full bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-500 flex items-center justify-between">
-                                      <span>已填写（{rtXhsCookie.trim().length} 字符，已隐藏防截屏泄露）</span>
+                                      <span>{tx('已填写（{length} 字符，已隐藏防截屏泄露）', { length: rtXhsCookie.trim().length })}</span>
                                       <button type="button" onClick={() => setShowRtXhsCookie(true)} className="text-[10px] font-bold text-primary shrink-0 ml-2">{t('auto_f3fe98bb')}</button>
                                   </div>
                               ) : (
@@ -4034,7 +4018,7 @@ const Settings: React.FC = () => {
                               </div>
                           </div>
                           <div>
-                              <button type="button" onClick={() => { if (!rtXhsGuideOpen) trackEvent('展开获取 cookie 教程'); setRtXhsGuideOpen(v => !v); }} className="text-[11px] font-bold text-primary underline">📖 点击获取 cookie 教程 {rtXhsGuideOpen ? '▲' : '▼'}</button>
+                              <button type="button" onClick={() => { if (!rtXhsGuideOpen) trackEvent('展开获取 cookie 教程'); setRtXhsGuideOpen(v => !v); }} className="text-[11px] font-bold text-primary underline">{tx('📖 点击获取 cookie 教程')}{' '}{rtXhsGuideOpen ? '▲' : '▼'}</button>
                               {rtXhsGuideOpen && (
                                   <div className="mt-1 bg-white/70 rounded-lg p-2 space-y-1.5">
                                       <pre className="text-[10px] text-slate-600 whitespace-pre-wrap font-sans leading-relaxed">{XHS_COOKIE_GUIDE}</pre>
@@ -4233,10 +4217,8 @@ const Settings: React.FC = () => {
           }
       >
           <div className="flex flex-col gap-3 py-2 text-sm text-slate-600">
-              <p>{resetCloudFailure?.detail}。本地数据一个字节都还没动，你可以检查一下网络和 Worker 连接再试一次。</p>
-              <p className="text-xs text-slate-400 break-all">
-                  Worker 地址：{resetCloudFailure?.workerUrl}
-              </p>
+              <p>{tx('{detail}。本地数据一个字节都还没动，你可以检查一下网络和 Worker 连接再试一次。', { detail: resetCloudFailure?.detail })}</p>
+              <p className="text-xs text-slate-400 break-all">{tx('Worker 地址：{workerUrl}', { workerUrl: resetCloudFailure?.workerUrl })}</p>
               <p className="text-xs text-rose-500">{t('auto_3ec3e72e')}</p>
           </div>
       </Modal>

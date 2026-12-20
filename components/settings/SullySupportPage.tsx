@@ -13,10 +13,11 @@ import wechatCode from '../../assets/sully-support/wechat-sully-code.png';
 import wechatCard from '../../assets/sully-support/wechat-support-card.png';
 import wechatOriginal from '../../assets/sully-support/wechat-original.png';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const data = {
-    label: '微信赞赏', image: wechatCode, card: wechatCard, original: wechatOriginal, size: 550,
-    alt: '微信赞赏码，中央为 Sully 头像', caption: '微信赞赏 · 单次上限 ¥200', filename: 'Sully-微信投喂小票.png',
+    label: tx('微信赞赏'), image: wechatCode, card: wechatCard, original: wechatOriginal, size: 550,
+    alt: '微信赞赏码，中央为 Sully 头像', caption: tx('微信赞赏 · 单次上限 ¥200'), filename: 'Sully-微信投喂小票.png',
     help: '微信扫一扫 → 从相册选择 → 填写金额与署名', fallback: '识别不顺利？打开原始赞赏码',
 } as const;
 const menu = [
@@ -164,7 +165,7 @@ export default function SullySupportPage({ onClose, initialReport = false, initi
             setNotice(false); requestAnimationFrame(() => document.getElementById('sully-payment-panel')?.scrollIntoView({ block: 'start' }));
         }} />}
         {originalOpen && <section className="original-page" aria-label={t('auto_97cf35d6').split('{label}').join(String(data.label))}>
-            <header className="support-header"><button ref={originalBackRef} className="header-back" type="button" aria-label={t('auto_3e4754a8')} onClick={() => setOriginalOpen(false)}><SupportIcon name="back" /></button><h1>{data.label}原始码</h1><span /></header>
+            <header className="support-header"><button ref={originalBackRef} className="header-back" type="button" aria-label={t('auto_3e4754a8')} onClick={() => setOriginalOpen(false)}><SupportIcon name="back" /></button><h1>{tx('{label}原始码', { label: data.label })}</h1><span /></header>
             <div className="support-scroll original-content"><img src={data.original} alt={t('auto_e54624dd').split('{label}').join(String(data.label))} /><p>{t('auto_b97a9e70')}</p><button className="save-button" type="button" disabled={saving || preparing} onClick={() => void saveImage(true)}>{saving ? t('auto_c8ec9b49') : preparing ? t('auto_e0d9d0ef') : prepareFailed ? t('auto_a4108ad4') : t('auto_2aa313a8')}</button><p className="download-status" role="status">{status || (prepareFailed ? t('auto_912e6e63') : '')}</p></div>
         </section>}
     </section>;

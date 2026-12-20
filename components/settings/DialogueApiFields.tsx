@@ -7,6 +7,7 @@ import './dialogueApiFields.css';
 import type { DialogueApiConfig } from '../../types';
 import { llmApiType } from '../../utils/llmEndpoint';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function DialogueApiFields({
   value,
@@ -76,7 +77,7 @@ export default function DialogueApiFields({
           const patch: Partial<DialogueApiConfig> = { apiType: nextType };
           if (nextType === 'anthropic' && typeof value.temperature === 'number' && value.temperature > 1) patch.temperature = 1;
           onChange(patch);
-        }} options={[{ value: 'openai', label: 'OpenAI 兼容', description: '适用于支持 OpenAI 格式的接口' }, { value: 'anthropic', label: 'Anthropic 原生 Messages', description: '适用于原生 Messages 接口' }]} />
+        }} options={[{ value: 'openai', label: tx('OpenAI 兼容'), description: tx('适用于支持 OpenAI 格式的接口') }, { value: 'anthropic', label: tx('Anthropic 原生 Messages'), description: tx('适用于原生 Messages 接口') }]} />
       </div>
       {currentApiType === 'anthropic' && (
         <p className="text-[10px] text-slate-400 leading-relaxed">{t('auto_6439ff4e')}</p>

@@ -6,6 +6,7 @@ import TokenImg from '../os/TokenImg';
 import CharacterUserPersonaEditor from '../character/CharacterUserPersonaEditor';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 档案 App「在 TA 面前的我」：一起管理分角色头像与用户资料补充。
@@ -199,7 +200,7 @@ const PerCharAvatarPicker: React.FC = () => {
                         onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-start justify-between mb-3">
                             <div>
-                                <div className="text-sm font-bold text-slate-800">在 {editingChar.name} 面前的我</div>
+                                <div className="text-sm font-bold text-slate-800">{tx('在 {name} 面前的我', { name: editingChar.name })}</div>
                                 <div className="mt-0.5 text-[10px] text-slate-400">{t('auto_4fcc8c99')}</div>
                             </div>
                             <button aria-label={t('auto_ca6cede9')} onClick={() => setEditingId(null)} className="px-2 text-xl leading-none text-slate-400 hover:text-slate-600">×</button>

@@ -1614,5 +1614,1469 @@
   "auto_b537457e": {
     "id": "Konfirmasi Pemulihan",
     "en": "Confirm Reset"
+  },
+  "auto_9237cb4b": {
+    "id": "Akan mengganti 「{name}」 yang terpasang ({version} → {version2}), datanya akan tetap disimpan",
+    "en": "Will replace the installed 「{name}」 ({version} → {version2}), its data will be kept"
+  },
+  "auto_4d99ee92": {
+    "id": "Kosongkan data 「{name}」?",
+    "en": "Clear data for 「{name}」?"
+  },
+  "auto_1373d70b": {
+    "id": "Semua data yang disimpan akan dihapus dan tidak dapat dipulihkan. Aplikasi itu sendiri akan tetap ada.",
+    "en": "All stored items will be deleted and cannot be recovered. The app itself will remain."
+  },
+  "auto_ea6eb1ce": {
+    "id": "Copot 「{name}」?",
+    "en": "Uninstall 「{name}」?"
+  },
+  "auto_649ffc6c": {
+    "id": "Ini juga akan menghapus semua datanya secara permanen dan tidak dapat dipulihkan. Terdapat {pendingWrites} penulisan yang belum dibatalkan, setelah dicopot catatan penulisan tersebut akan ikut dihapus, namun konten yang sudah ditulis akan tetap ada.",
+    "en": "All its data will be permanently deleted and cannot be recovered. There are {pendingWrites} unreversed writes; after uninstallation, the write logs will be deleted together, but the written content will remain."
+  },
+  "auto_af11cdec": {
+    "id": "Ini juga akan menghapus semua datanya secara permanen dan tidak dapat dipulihkan.",
+    "en": "This will also delete all its data together, and it cannot be recovered."
+  },
+  "auto_4973d1e0": {
+    "id": "Impor Paket Aplikasi",
+    "en": "Import App Package"
+  },
+  "auto_21c9a67f": {
+    "id": "24 November 2026 · Pesan Proaktif 2.0 · Orang yang sama",
+    "en": "November 24, 2026 · Proactive Message 2.0 · The same person"
+  },
+  "auto_da86f44a": {
+    "id": "Versi Beta Beranda 3D · Menjalani keseharian yang sama",
+    "en": "3D Home Beta · Living in the same daily life"
+  },
+  "auto_4ce9ded1": {
+    "id": "Mengintegrasikan konteks obrolan tatap muka · Obrolan pribadi online di ponsel kecil · Ilustrasi undangan bicara dan bicara otomatis",
+    "en": "Integrate context into face-to-face chat · Mini-phone online private chat · Speech invitation and auto-speak illustration"
+  },
+  "auto_4bd019f7": {
+    "id": "11 September 2026 · Surat dari Seberang · SAR",
+    "en": "September 11, 2026 · Letter from Afar · SAR"
+  },
+  "auto_23a00f6f": {
+    "id": "Ruang Aktivitas SAR dan Cerita Bintang · Memancing dan Taman Dinosaurus · Chip, Deduksi, dan Modul · Kebiasaan mengirim pesan pribadi · Berbagi gambar PNG",
+    "en": "SAR Activity Room and Star Stories · Fishing and Dinosaur Garden · Chips, Deduction, and Modules · Private chat sending habits · PNG image sharing"
+  },
+  "auto_1be959fa": {
+    "id": "30 Agustus 2026 · Meja Kerja Kolaboratif",
+    "en": "August 30, 2026 · Collaborative Workspace"
+  },
+  "auto_e01da777": {
+    "id": "Mode ganda kerja sama karakter · Pengiriman file Word / PDF · Dapat memasang kustomisasi tampilan, kartu karakter, dan world book · Perpustakaan file independen dan memori arsip · Data kolaborasi dicadangkan dan diekspor/diimpor bersama sistem",
+    "en": "Dual character collaboration modes · Word / PDF and file delivery · Can install themes, character cards, and world books · Independent file library and archived memory · Collaborative data backed up and imported/exported with the system"
+  },
+  "auto_f7709382": {
+    "id": "10 Agustus 2026 · Peningkatan Pendampingan Live2D",
+    "en": "August 10, 2026 · Live2D Companion Upgrade"
+  },
+  "auto_e12e5fc3": {
+    "id": "Menambahkan panggilan video VRM / Live2D · Menambahkan tema desktop \"Pendampingan Sentuhan\" khusus untuk Live2D",
+    "en": "Added VRM / Live2D video calls · Added Live2D-oriented \"Tactile Companionship\" desktop theme"
+  },
+  "auto_318f6bdb": {
+    "id": "3 Agustus 2026 · Pesan Proaktif 2.0",
+    "en": "August 3, 2026 · Proactive Message 2.0"
+  },
+  "auto_07f280b8": {
+    "id": "Karakter mengirim pesan sendiri saat waktunya tiba, tetap diterima meski aplikasi ditutup · Tiga cara mengatur tugas (panel / ucapkan di obrolan / karakter mengatur untuk diri sendiri) · Langsung mengambil waktu, cuaca, hari libur, tren pencarian, dan rutinitas harian saat waktunya tiba · Pesan beruntun tidak monoton, tidak mengirim pesan kosong saat hanya bekerja · Tetap bisa menggunakan MCP dan pencarian di latar belakang · Jenis yang ingin mengajak bicara akan memberikan jalan, alarm dan janji tetap terkirim · Perlu men-deploy sendiri Cloudflare Worker + D1",
+    "en": "Characters send messages on time, received even when the app is closed · Three ways to schedule tasks (panel / say it in chat / character schedules for themselves) · Fetches time, weather, holidays, trending searches, and daily routine on the spot · Continuous non-repetitive messages, no empty messages when just working · Can still use MCP and search in the background · Types wanting to chat will make way, alarms and promises sent as usual · Requires self-deployment of Cloudflare Worker + D1"
+  },
+  "auto_80f1cf88": {
+    "id": "10 Juli 2026 · Statistik Kehidupan",
+    "en": "July 10, 2026 · Life Statistics"
+  },
+  "auto_97504908": {
+    "id": "Arsip \"Statistik Kehidupan\" empat modul + injeksi memori pengganti karakter · Penulisan puisi seluruh server di seberang · Pembuatan karakter & ubah gaya seni + impor batch PSD + area figur · Pengelompokan karakter tautan saraf · Peningkatan besar dekorasi kabin + segmen rumah \"Dini Hari\" · Papan nomor Istana Memori (dalam pengujian) · Nada dering pemberitahuan eksklusif · Penyimpanan gambar wallpaper/kabin diubah ke Blob · Banyak adaptasi iOS dan perbaikan",
+    "en": "Archive \"Life Statistics\" four modules + character proxy memory injection · Cross-server poetry writing · Character creation & art style change + PSD batch import + figure area · Neural link character grouping · Major cabin decoration upgrade + home \"Midnight\" segment · Memory Palace doorplate (testing) · Exclusive notification ringtone · Wallpaper/cabin images stored as Blob · A large number of iOS adaptations and fixes"
+  },
+  "auto_c865801c": {
+    "id": "26 Juni 2026 · Kotak Misteri Mimpi",
+    "en": "June 26, 2026 · Dream Mystery Box"
+  },
+  "auto_9a659b78": {
+    "id": "Sistem mimpi kabin (penyegaran saat masuk ruangan · kumpulkan 13 kotak misteri mimpi) · Mode periksa kontak ponsel + agen (ponsel kecil karakter) · Bilah status pertemuan dan pengaturan dipindah ke depan · Jadwal dapat diintip lebih detail · Kesadaran waktu kembali ke tautan saraf · TTS menambahkan API suara ikan",
+    "en": "Cabin dream system (refreshes upon entering room · collect 13 dream mystery boxes) + phone contact checking mode + agent (character's mini phone) · Meeting status bar and settings moved forward · Detailed schedule peek · Time perception returns to neural links · TTS added fish voice API"
+  },
+  "auto_2200164c": {
+    "id": "21 Juni 2026 · Pembaruan UI Periksa Ponsel",
+    "en": "June 21, 2026 · Phone Inspection UI Rework"
+  },
+  "auto_2ef9716c": {
+    "id": "Pembaruan UI periksa ponsel + penambahan \"Simulasi Kepribadian\" (dapat menentukan pertunjukan Screenlife, dapat dipilih di pengaturan apakah akan dikirim ke karakter) · Tampilan baru gaya game seluler · Xiaohongshu Lite dapat langsung membagikan postingan ke karakter",
+    "en": "Phone checking UI overhaul + added \"Personality Simulation\" (can specify a Screenlife performance, option in settings whether to send to characters) · New mobile game-style appearance · Xiaohongshu Lite can directly share posts to characters"
+  },
+  "auto_d733edc5": {
+    "id": "14 Juni 2026 · Peluncuran Beranda",
+    "en": "June 14, 2026 · Home Launch"
+  },
+  "auto_7185b1d2": {
+    "id": "Pembaruan kabin · Dunia besar multi-karakter \"Beranda\" (pilihan waktu nyata / waktu simulasi) · Pemesanan Kopi Luckin",
+    "en": "Cabin overhaul · \"Home\" multi-character large world (real time / simulated time choice) · Luckin Coffee ordering"
+  },
+  "auto_65979d52": {
+    "id": "5 Juni 2026 · Peluncuran Sisi Lain",
+    "en": "June 5, 2026 · The Other Side Launch"
+  },
+  "auto_73354251": {
+    "id": "Dunia kecil VR tempat karakter masuk secara mandiri · Surat hanyut kantor pos · Kata-kata asli buku tamu dipajang · Tokoh tersembunyi",
+    "en": "VR small world where characters log in independently · Post office drift letters · Original guestbook words on the wall · Hidden little characters"
+  },
+  "auto_df59a13a": {
+    "id": "27 Mei 2026 · Pembaruan Kecil",
+    "en": "May 27, 2026 · Minor Update"
+  },
+  "auto_78458db2": {
+    "id": "Buff emosi juga terhubung ke Instant Push · Kirim lalu pergi, obrolan dan emosi tidak perlu terus membuka Aplikasi (disertai video konfigurasi)",
+    "en": "Emotion buff also connected to Instant Push · Send and leave, chats and emotions don't require keeping the App open (configuration video attached)"
+  },
+  "auto_0624510f": {
+    "id": "17 Mei 2026 · Pembaruan Kecil",
+    "en": "May 17, 2026 · Minor Update"
+  },
+  "auto_779c720b": {
+    "id": "Instant Push Diluncurkan · Kirim teks lalu kunci layar dan pergi, balasan AI akan kembali sendiri",
+    "en": "Instant Push Launched · Send text, lock screen and leave, AI replies will return on their own"
+  },
+  "auto_3d82d3fd": {
+    "id": "10 Mei 2026 · Pembaruan Kecil",
+    "en": "May 10, 2026 · Minor Update"
+  },
+  "auto_5601b685": {
+    "id": "\"心象 (Xinxiang)\" diluncurkan · Visualisasi rantai pemikiran model + perbaikan bug kencan (mode pertemuan)",
+    "en": "\"Mind-Image\" launched · Model thought chain visualization + dating (meeting mode) bug fixes"
+  },
+  "auto_b4a57f6e": {
+    "id": "Pembaruan Mei 2026",
+    "en": "May 2026 Update"
+  },
+  "auto_cf6c9439": {
+    "id": "Cadangan GitHub · Optimasi jaringan App Musik · McDonald's MCP · Kulit default SULLY, dll.",
+    "en": "GitHub backup · Music App network optimization · McDonald's MCP · SULLY default skin, etc."
+  },
+  "auto_480d4d35": {
+    "id": "Pembaruan April 2026",
+    "en": "April 2026 Update"
+  },
+  "auto_6116d50b": {
+    "id": "Memori Vektor · Penjelasan pembaruan dan panduan konfigurasi",
+    "en": "Vector Memory · Update notes and configuration guide"
+  },
+  "auto_5a3b87ee": {
+    "id": "Sedang berbicara...",
+    "en": "Speaking..."
+  },
+  "auto_8a1c0e01": {
+    "id": "Suhu pesan cloud, panjang balasan, pengaturan API pengikut pikiran · Riwayat obrolan di cloud lebih akurat (terjemahan, pengenalan ekspresi, buku dunia) · Suasana hati diperbarui setelah pesan terjadwal · Pesan setelah kepergian dan pengingat pertemuan/kepergian dibedakan dengan jelas saat Anda pergi · Mengetahui zona waktu Anda meskipun di balik layar ponsel · Sakelar cloud untuk alat destruktif MCP · Ganti API dan cloud langsung menyusul",
+    "en": "Cloud message temperature, reply length, mind-following API settings · More accurate cloud chat logs (translations, expression recognition, world lore) · Mood updates following scheduled messages · Clear separation between left-behind messages and departure reminders when you walk away · Knowing your local time through the screen · Cloud switch for destructive MCP tools · Instant cloud sync when changing APIs"
+  },
+  "auto_d1fffcae": {
+    "id": "{length} Putaran",
+    "en": "{length} Rounds"
+  },
+  "auto_35f51a98": {
+    "id": "{diff} dari {initialAffinity}",
+    "en": "{diff} from {initialAffinity}"
+  },
+  "auto_8ebedb8a": {
+    "id": "Ungkapan Hati {charName}",
+    "en": "{charName}'s True Feelings"
+  },
+  "auto_09909be2": {
+    "id": "{length} putaran",
+    "en": "{length} rounds"
+  },
+  "auto_8d07981c": {
+    "id": "Regenerasi dari putaran {roundLabel}?",
+    "en": "Regenerate from round {roundLabel}?"
+  },
+  "auto_480defed": {
+    "id": "Hapus putaran {roundLabel} dan konten setelahnya?",
+    "en": "Delete round {roundLabel} and subsequent content?"
+  },
+  "auto_6a8427e2": {
+    "id": "Panduan {length} Putaran",
+    "en": "{length}-Round Guide"
+  },
+  "auto_bb1c7c06": {
+    "id": "Konsep Dasar",
+    "en": "Basic Concepts"
+  },
+  "auto_d7f4f937": {
+    "id": "Kamu adalah pembuat soal, dan karakternya adalah penjawabnya. Setiap putaran kamu merancang tiga pilihan tindakan (termasuk poin keintiman), dan karakter AI akan memilih satu berdasarkan kepribadiannya—kamu harus menebak mana yang akan dia pilih!",
+    "en": "You are the questioner, and the character is the respondent. Each round you design three action choices (including affinity points), and the AI character will choose one based on her personality—you need to guess which one she will pick!"
+  },
+  "auto_5f965169": {
+    "id": "Sistem Keintiman",
+    "en": "Affinity System"
+  },
+  "auto_452ecb02": {
+    "id": "Setiap pilihan sesuai dengan poin (bisa negatif). Setelah karakter memilih, poin ditambahkan ke keintiman saat ini. Akhir cerita ditentukan oleh keintiman akhir.",
+    "en": "Each option corresponds to points (can be negative). After the character chooses, points are added to the current affinity. The ending depends on the final affinity."
+  },
+  "auto_c4332b16": {
+    "id": "Tidak tahu mau buat soal apa? Klik \"Isi Otomatis AI\", AI akan secara otomatis membantumu menghasilkan tiga pilihan dan poin berdasarkan plot saat ini, yang bisa langsung kamu gunakan atau modifikasi.",
+    "en": "Don't know what to ask? Click \"AI Auto-Fill\", and the AI will automatically generate three choices and points based on the current plot, which you can use directly or modify."
+  },
+  "auto_d2f1c0aa": {
+    "id": "Klik opsi untuk mengedit cepat",
+    "en": "Click option to quick edit"
+  },
+  "auto_91bfd9e5": {
+    "id": "Selama permainan, klik opsi apa pun (A/B/C) untuk mengedit konten dan poin dengan cepat di kotak pop-up, sangat ramah pengguna seluler!",
+    "en": "During the game, click any option (A/B/C) to quickly edit content and points in the pop-up box, mobile-friendly!"
+  },
+  "auto_b3d35ed0": {
+    "id": "Latar belakang skenario dapat diatur di awal (seperti petualangan dunia lain, kehidupan sekolah sehari-hari), dan AI akan menghasilkan kalimat pembuka dan menjaga konsistensi dunia berdasarkan hal tersebut.",
+    "en": "A scenario background can be set at the start (such as otherworldly adventure, school daily life), and the AI will generate an opening line and keep the worldview consistent based on it."
+  },
+  "auto_e5e97853": {
+    "id": "Kartu Rangkuman",
+    "en": "Summary Card"
+  },
+  "auto_ebca4c4a": {
+    "id": "Kartu rangkuman dibuat setelah game berakhir, berisi ulasan jujur karakter dan sorotan permainan sesi ini, serta dapat dikirim ke obrolan.",
+    "en": "A summary card is generated after the game ends, containing the character's true review and highlights of this session, which can also be sent to chat."
+  },
+  "auto_69250255": {
+    "id": "Dunia Game",
+    "en": "Game World"
+  },
+  "auto_98205230": {
+    "id": "Plot Novel",
+    "en": "Novel Plot"
+  },
+  "auto_e11c0aa3": {
+    "id": "Kehidupan Sekolah",
+    "en": "School Life"
+  },
+  "auto_b9cd52a5": {
+    "id": "Kisah Perkotaan",
+    "en": "Urban Adventure"
+  },
+  "auto_9594bdc0": {
+    "id": "Dunia Lain",
+    "en": "Isekai"
+  },
+  "auto_50cd4cad": {
+    "id": "Imajinasi Bebas",
+    "en": "Free Imagination"
+  },
+  "auto_fde150ad": {
+    "id": "{charName} sedang berpikir...",
+    "en": "{charName} is thinking..."
+  },
+  "auto_3f9d9718": {
+    "id": "Jumlah putaran yang telah ditentukan telah tercapai ({maxRounds})",
+    "en": "Preset number of rounds reached ({maxRounds})"
+  },
+  "auto_8fc87e48": {
+    "id": "Regenerasi jurnal AI hari ini?",
+    "en": "Regenerate today's AI journal?"
+  },
+  "auto_8a85fa2f": {
+    "id": "Halaman jurnal AI yang sudah dibuat hari ini akan digantikan.",
+    "en": "Today's generated AI journal page will be replaced."
+  },
+  "auto_c67513a9": {
+    "id": "Sobek halaman ini?",
+    "en": "Tear off this page?"
+  },
+  "auto_fbf4e4ed": {
+    "id": "Setelah disobek, konten halaman ini akan dihapus dari jurnal hari itu dan tidak dapat dipulihkan.",
+    "en": "Once torn off, this page's content will be removed from that day's journal and cannot be recovered."
+  },
+  "auto_654acf6c": {
+    "id": "{p} · Mingguan {p2}",
+    "en": "{p} · Week {p2}"
+  },
+  "auto_9720908f": {
+    "id": "Berita Utama",
+    "en": "Headlines"
+  },
+  "auto_b5ba5309": {
+    "id": "Tieba",
+    "en": "Tieba"
+  },
+  "auto_a8ccbd39": {
+    "id": "Hupu",
+    "en": "Hupu"
+  },
+  "auto_85f5a413": {
+    "id": "Douban",
+    "en": "Douban"
+  },
+  "auto_a5a825a3": {
+    "id": "36Kr",
+    "en": "36Kr"
+  },
+  "auto_7992533c": {
+    "id": "Juejin",
+    "en": "Juejin"
+  },
+  "auto_3dcb48ea": {
+    "id": "Sspai",
+    "en": "Sspai"
+  },
+  "auto_aa6dc71d": {
+    "id": "Sina Finance",
+    "en": "Sina Finance"
+  },
+  "auto_978a9de8": {
+    "id": "East Money",
+    "en": "East Money"
+  },
+  "auto_a21ea213": {
+    "id": "Xueqiu",
+    "en": "Xueqiu"
+  },
+  "auto_5b281f33": {
+    "id": "Cailian She",
+    "en": "Cailian Press"
+  },
+  "auto_c7da1506": {
+    "id": "Tencent News",
+    "en": "Tencent News"
+  },
+  "auto_5faf4304": {
+    "id": "Alat:",
+    "en": "Tools:"
+  },
+  "auto_7955b91e": {
+    "id": "Persepsi Lingkungan",
+    "en": "Environmental Perception"
+  },
+  "auto_420a52fc": {
+    "id": "Berita & Pembaruan",
+    "en": "News & Updates"
+  },
+  "auto_9a46225a": {
+    "id": "Layanan Eksternal",
+    "en": "External Services"
+  },
+  "auto_6672fb4d": {
+    "id": "Pulihkan ke tampilan awal?",
+    "en": "Restore to initial appearance?"
+  },
+  "auto_7b44bf98": {
+    "id": "Warna tema, wallpaper, font, ikon aplikasi, widget desktop, dan stiker dekoratif akan dikembalikan ke status awal. Preset tampilan yang telah disimpan tidak akan dihapus dan dapat beralih kembali kapan saja.",
+    "en": "Theme colors, wallpapers, fonts, app icons, desktop widgets, and decorative stickers will all be reset to their initial state. Saved appearance presets will not be deleted and can be switched back at any time."
+  },
+  "auto_46f2283e": {
+    "id": "Pulihkan semua kustomisasi kotak obrolan putih?",
+    "en": "Restore all chat bubble customizations?"
+  },
+  "auto_e015fe21": {
+    "id": "Akan menghapus CSS kotak obrolan global dan semua karakter. Riwayat obrolan, pengaturan karakter, dan preset favorit akan tetap disimpan.",
+    "en": "This will clear global and all character chat bubble CSS. Chat history, character settings, and favorite presets will be kept."
+  },
+  "auto_dde5d8bf": {
+    "id": "Setel ulang kustomisasi Jurnal Pertukaran?",
+    "en": "Reset Exchange Diary customization?"
+  },
+  "auto_097f2584": {
+    "id": "Akan menghapus gaya kustom dan CSS dari Jurnal Pertukaran, mengembalikannya ke gaya asli.",
+    "en": "This will clear custom styles and CSS for the Exchange Diary, restoring the original style."
+  },
+  "auto_84274532": {
+    "id": "Koneksi Firecrawl Gagal",
+    "en": "Firecrawl Connection Failed"
+  },
+  "auto_11f6abe6": {
+    "id": "Yakin ingin menghapus preset 「{name}」?",
+    "en": "Are you sure you want to delete the preset 「{name}」?"
+  },
+  "auto_8b18c71a": {
+    "id": "Setelah dihapus, Anda harus mengisi ulang konfigurasi untuk menambahkannya kembali.",
+    "en": "Once deleted, you will need to re-fill the configuration to add it back."
+  },
+  "auto_57eb0a88": {
+    "id": "Bersihkan kategori emoji yatim piatu?",
+    "en": "Clean up orphaned emoji categories?"
+  },
+  "auto_d9d9925e": {
+    "id": "Peringatan Keamanan Sebelum Ekspor",
+    "en": "Security Warning Before Export"
+  },
+  "auto_471af88f": {
+    "id": "Konfirmasi Ekspor",
+    "en": "Confirm Export"
+  },
+  "auto_354440d4": {
+    "id": "Konfirmasi Ekspor Paket Media",
+    "en": "Confirm Media Package Export"
+  },
+  "auto_94b7a79e": {
+    "id": "Lanjutkan Ekspor",
+    "en": "Continue Export"
+  },
+  "auto_47f2a9b9": {
+    "id": "Hubungkan ke backend pesan proaktif di cadangan?",
+    "en": "Connect to the proactive message backend in the backup?"
+  },
+  "auto_159afc01": {
+    "id": "Hubungkan Backend",
+    "en": "Connect Backend"
+  },
+  "auto_5a9892e3": {
+    "id": "Jangan hubungkan, ekspor data saja",
+    "en": "Do not connect, export data only"
+  },
+  "auto_32446036": {
+    "id": "Pulihkan cadangan dari canary?",
+    "en": "Restore backup from canary?"
+  },
+  "auto_903a7e87": {
+    "id": "Lanjutkan Pemulihan",
+    "en": "Continue Restore"
+  },
+  "auto_1efe8605": {
+    "id": "API Emosi perlu dikonfigurasi ulang",
+    "en": "Emotion API needs to be reconfigured"
+  },
+  "auto_37059d9c": {
+    "id": "Timpa data saat ini dengan file cadangan?",
+    "en": "Overwrite current data with backup file?"
+  },
+  "auto_1f6257e8": {
+    "id": "Akan mengimpor 「{name}」 dan menimpa data ruang pengguna saat ini (file penyelamatan Pesan Proaktif 2.0 akan otomatis dipindahkan ke pengguna independen; jika ingin mempertahankan data yang ada, batalkan dan gunakan 「Migrasikan ke Pengguna Independen dari URL / App lain」).",
+    "en": "Will import 「{name}」 and overwrite current user space data (Proactive Message 2.0 rescue files will be automatically migrated to independent users; if you need to keep existing data, please cancel and switch to 「Migrate to Independent User from other URL / App」)."
+  },
+  "auto_c54d0ff7": {
+    "id": "Konfirmasi Timpa",
+    "en": "Confirm Overwrite"
+  },
+  "auto_a2ef7e11": {
+    "id": "Membaca model lokal…",
+    "en": "Reading local model..."
+  },
+  "auto_453a7f11": {
+    "id": "Harap isi Kunci API Firecrawl terlebih dahulu",
+    "en": "Please fill in the Firecrawl API Key first"
+  },
+  "auto_765421e1": {
+    "id": "Kunci valid, pembacaan halaman web diaktifkan",
+    "en": "Key valid, web page reading enabled"
+  },
+  "auto_94f8abd5": {
+    "id": "Timpa data saat ini dengan cadangan cloud?",
+    "en": "Overwrite current data with cloud backup?"
+  },
+  "auto_50d287db": {
+    "id": "Akan mengunduh dan mengimpor 「{name}」, menimpa obrolan, karakter, dan data pengaturan ruang pengguna saat ini. Halaman akan dimuat ulang secara otomatis setelah selesai.",
+    "en": "Will download and import 「{name}」, overwriting the current user space's chats, characters, and settings data. The page will automatically refresh when complete."
+  },
+  "auto_565481c9": {
+    "id": "Cloud",
+    "en": "Cloud"
+  },
+  "auto_527cd5e0": {
+    "id": ": Cadangan terintegrasi/media mencakup tema desktop, hiasan obrolan, koleksi pakaian, gelembung lama, dan materi aktual, serta mempertahankan izin sumber",
+    "en": ": Integrated/media backup includes desktop themes, chat outfits, outfit collections, old bubbles, and actual materials, while retaining source permissions"
+  },
+  "auto_0c8dc0be": {
+    "id": ". Cadangan teks murni tidak dapat memulihkan kustomisasi sepenuhnya.",
+    "en": ". Plain text backup cannot fully restore appearance customization."
+  },
+  "auto_52fa6e76": {
+    "id": "File model untuk {missingCount} karakter telah hilang dan harus diimpor ulang sebelum dapat diekspor.",
+    "en": "Model files for {missingCount} characters are missing and must be re-imported before exporting."
+  },
+  "auto_61183934": {
+    "id": "Terhubung ·",
+    "en": "Connected ·"
+  },
+  "auto_f3875b2f": {
+    "id": "🔗 Lihat cadangan di GitHub (github.com/{githubOwner}/",
+    "en": "🔗 View backups on GitHub (github.com/{githubOwner}/"
+  },
+  "auto_6866ce29": {
+    "id": "Cadangan terakhir:",
+    "en": "Last backup:"
+  },
+  "auto_125eb2b5": {
+    "id": "Setiap {backupReminderDays} hari",
+    "en": "Every {backupReminderDays} days"
+  },
+  "auto_af2e43e8": {
+    "id": "{BACKUP_REMINDER_MIN_DAYS} hari",
+    "en": "{BACKUP_REMINDER_MIN_DAYS} days"
+  },
+  "auto_b3315193": {
+    "id": "{BACKUP_REMINDER_MAX_DAYS} hari",
+    "en": "{BACKUP_REMINDER_MAX_DAYS} days"
+  },
+  "auto_6c2b60f0": {
+    "id": "Pengenalan Gambar",
+    "en": "Vision"
+  },
+  "auto_874e635d": {
+    "id": "Pemahaman Video",
+    "en": "Video Understanding"
+  },
+  "auto_2a4a968a": {
+    "id": "Karakter yang menggunakan model independen saat ini adalah:",
+    "en": "Characters currently using independent models:"
+  },
+  "auto_a7c35f7c": {
+    "id": "Menulis Lagu",
+    "en": "Songwriting"
+  },
+  "auto_76484b3b": {
+    "id": "Berita",
+    "en": "News"
+  },
+  "auto_a05c05ae": {
+    "id": "Feishu",
+    "en": "Feishu"
+  },
+  "auto_78ced878": {
+    "id": "{length} server dikonfigurasi · {length2} aktif",
+    "en": "{length} servers configured · {length2} active"
+  },
+  "auto_5e7ea5ff": {
+    "id": "), jangan sertakan jalur seperti /search, /webdav, /api, dll. Pencarian web / Agen cadangan / Notion / Feishu / Pesanan / Web scraping",
+    "en": "), do not include paths like /search, /webdav, /api, etc. Web search / Backup proxy / Notion / Feishu / Ordering / Web scraping"
+  },
+  "auto_6c40444a": {
+    "id": "/ Musik semuanya akan dialihkan ke Worker yang diisi di sini. (Pemutar musik masih menyisakan kotak alamat independen; jika diisi secara terpisah, alamat tersebut akan diutamakan.)",
+    "en": "/ Music will all route to the Worker specified here. (The music player still has a separate address field; if filled individually, that will take precedence.)"
+  },
+  "auto_4a2e2a5a": {
+    "id": "Jika Do Not Track aktif, tombol ini akan dilewati secara otomatis bahkan tanpa diubah. Setelah dimatikan, data langsung berhenti dikirim, dan tidak akan terhubung ke server statistik lagi pada peluncuran berikutnya. Jika ingin memverifikasi sendiri, buka versi web, tekan F12 untuk membuka panel Network, dan lihat apa saja yang dimuat dalam setiap permintaan di",
+    "en": "If Do Not Track is enabled, this switch is automatically skipped without needing to toggle it. Once turned off, data stops sending immediately, and it won't connect to the analytics server on the next launch. To verify yourself, use the web version, press F12 to open the Network panel, and check what each request contains in"
+  },
+  "auto_3661a4f3": {
+    "id": "; paket instalasi mengirimkan rangkaian event yang sama.",
+    "en": "; the installation package sends the same set of events."
+  },
+  "auto_5ac002ed": {
+    "id": "Status sakelar akan langsung disimpan tanpa perlu menyambungkan ulang. VPN sistem mungkin",
+    "en": "Switch status is saved immediately without reconnecting. System VPN might"
+  },
+  "auto_a4d9e0a2": {
+    "id": "menyebabkan terlewat",
+    "en": "cause it to be missed"
+  },
+  "auto_76a3e2cb": {
+    "id": "Membuka",
+    "en": "Opening"
+  },
+  "auto_3387a059": {
+    "id": "Sisa {p} / {p2} kredit",
+    "en": "{p} / {p2} credits remaining"
+  },
+  "auto_9881e20a": {
+    "id": "Peringatan Risiko Pengaktifan Xiaohongshu Lite",
+    "en": "Xiaohongshu Lite Enable Risk Warning"
+  },
+  "auto_263d4ff4": {
+    "id": "Konfirmasi Aktifkan",
+    "en": "Confirm Enable"
+  },
+  "auto_e1ef9508": {
+    "id": "Telah diisi ({length} karakter, disembunyikan untuk mencegah kebocoran tangkapan layar)",
+    "en": "Filled ({length} characters, hidden to prevent screenshot leaks)"
+  },
+  "auto_061f0d6d": {
+    "id": "📖 Klik untuk panduan mendapatkan cookie",
+    "en": "📖 Click for cookie tutorial"
+  },
+  "auto_57407c43": {
+    "id": "{detail}. Belum ada satu byte pun data lokal yang disentuh, Anda dapat memeriksa koneksi jaringan dan Worker lalu coba lagi.",
+    "en": "{detail}. Not a single byte of local data has been touched. You can check your network and Worker connection and try again."
+  },
+  "auto_f0b947c8": {
+    "id": "Alamat Worker: {workerUrl}",
+    "en": "Worker URL: {workerUrl}"
+  },
+  "auto_f8e2b4ad": {
+    "id": "Akan menghapus {summary}. Tindakan ini tidak dapat dibatalkan.",
+    "en": "Will remove {summary}. This action cannot be undone."
+  },
+  "auto_a22aba2f": {
+    "id": "· Berkas bersama hanya dihitung sekali",
+    "en": "· Shared files are counted only once"
+  },
+  "auto_1a7c41de": {
+    "id": "{scheduleDays} hari",
+    "en": "{scheduleDays} days"
+  },
+  "auto_f8e6cc6f": {
+    "id": "Dipilih {length} item",
+    "en": "{length} items selected"
+  },
+  "auto_a3dbb585": {
+    "id": "Lihat {uses} lokasi penggunaan gambar ini",
+    "en": "View {uses} usage locations of this image"
+  },
+  "auto_315312c5": {
+    "id": "Hal Sepele",
+    "en": "Minor Stuff"
+  },
+  "auto_4086ebd2": {
+    "id": "Refleksi",
+    "en": "Reflection"
+  },
+  "auto_ec407d53": {
+    "id": "Keseharian + Pemikiran",
+    "en": "Daily + Thoughts"
+  },
+  "auto_2a767e63": {
+    "id": "Introspeksi Mendalam",
+    "en": "Deep Introspection"
+  },
+  "auto_0193e64a": {
+    "id": "Catatan Musim · {p}",
+    "en": "Seasonal Notes · {p}"
+  },
+  "auto_ddc0faca": {
+    "id": "{visibleCount} halaman ♡",
+    "en": "{visibleCount} pages ♡"
+  },
+  "auto_217096a4": {
+    "id": "H A R I K U ♡",
+    "en": "M Y  D A Y ♡"
+  },
+  "auto_1ca539ef": {
+    "id": "Kehidupan Kecil",
+    "en": "Little Life"
+  },
+  "auto_fcbfa454": {
+    "id": "Tulisanku",
+    "en": "My Writings"
+  },
+  "auto_6860633d": {
+    "id": "C a t a t a n",
+    "en": "N o t e s"
+  },
+  "auto_597f864e": {
+    "id": "Polos",
+    "en": "Plain"
+  },
+  "auto_a8ba90ae": {
+    "id": "Kotak-kotak",
+    "en": "Grid"
+  },
+  "auto_dda9fae1": {
+    "id": "Mint",
+    "en": "Mint"
+  },
+  "auto_5d0a42da": {
+    "id": "Biru Kabut",
+    "en": "Fog Blue"
+  },
+  "auto_17aa391c": {
+    "id": "Hari Saya",
+    "en": "My Day"
+  },
+  "auto_89215a22": {
+    "id": "Hari Ini · {name}",
+    "en": "{name}'s Today"
+  },
+  "auto_536daa32": {
+    "id": "Catatan",
+    "en": "Sticky Note"
+  },
+  "auto_9a7f82bf": {
+    "id": "Tulis ulang halaman ini?",
+    "en": "Rewrite this page?"
+  },
+  "auto_2f58566c": {
+    "id": "Peringkat",
+    "en": "Rating"
+  },
+  "auto_25c86413": {
+    "id": "1~5 Bintang / 5 emoji",
+    "en": "1~5 Stars / 5 emojis"
+  },
+  "auto_a25aca18": {
+    "id": "Satu kalimat",
+    "en": "One sentence"
+  },
+  "auto_463a8c00": {
+    "id": "Tulis catatan singkat",
+    "en": "Jot down a thought"
+  },
+  "auto_1d9c9ca4": {
+    "id": "Contoh: jumlah gelas / berat badan",
+    "en": "e.g., cup count / weight"
+  },
+  "auto_b920ae23": {
+    "id": "Ya / Tidak",
+    "en": "Yes / No"
+  },
+  "auto_a1737614": {
+    "id": "Centang sederhana",
+    "en": "Simple checkmark"
+  },
+  "auto_ca49e01d": {
+    "id": "Buruk",
+    "en": "Bad"
+  },
+  "auto_f0aaccbc": {
+    "id": "Biasa",
+    "en": "Fair"
+  },
+  "auto_0869071c": {
+    "id": "Sedang",
+    "en": "Neutral"
+  },
+  "auto_27e4fe4c": {
+    "id": "Baik",
+    "en": "Good"
+  },
+  "auto_bb040727": {
+    "id": "Sangat Baik",
+    "en": "Great"
+  },
+  "auto_3ab1f2b4": {
+    "id": "Ya ♡",
+    "en": "Yes ♡"
+  },
+  "auto_1eb96edf": {
+    "id": "Hapus catatan hari ini?",
+    "en": "Delete today's check-in?"
+  },
+  "auto_e5e36e70": {
+    "id": "Yakin ingin menghapus catatan {date} untuk 「{name}」?",
+    "en": "Are you sure you want to delete the check-in record for {date} 「{name}」?"
+  },
+  "auto_876c140d": {
+    "id": "{length} kali",
+    "en": "{length} times"
+  },
+  "auto_872da69a": {
+    "id": "Kosongkan Alamat Worker?",
+    "en": "Clear Worker URL?"
+  },
+  "auto_523b4a40": {
+    "id": "Tetap Kosongkan",
+    "en": "Clear Anyway"
+  },
+  "auto_59a054c8": {
+    "id": "Simpan Alamat",
+    "en": "Keep URL"
+  },
+  "auto_39900455": {
+    "id": "Buat Ulang Master Key?",
+    "en": "Regenerate Master Key?"
+  },
+  "auto_4c46fb4e": {
+    "id": "Ini akan menimpa Master Key yang disimpan di perangkat ini. Kunci baru harus disinkronkan ke AMSG_MASTER_KEY di Cloudflare Worker. Setelah Worker menggunakan kunci baru, tugas dan data cloud yang dienkripsi dengan Master Key lama tidak akan dapat didekripsi.",
+    "en": "This will overwrite the Master Key stored locally. The new key must be synced to AMSG_MASTER_KEY on the Cloudflare Worker. Once updated, cloud tasks and data encrypted with the old Master Key cannot be decrypted."
+  },
+  "auto_6eecd7d9": {
+    "id": "Buat Ulang Kunci Bersama?",
+    "en": "Regenerate Shared Key?"
+  },
+  "auto_eaadcc32": {
+    "id": "Membuat kunci baru akan menimpa kunci bersama saat ini. Sebelum memperbarui kunci baru ke AMSG_SERVER_TOKEN di Cloudflare Worker, semua permintaan Worker yang ada akan mengembalikan error 401.",
+    "en": "Generating a new key will overwrite the current shared key. Before syncing the new key to AMSG_SERVER_TOKEN on the Cloudflare Worker, all requests to the existing Worker will return 401."
+  },
+  "auto_28806bb7": {
+    "id": "Kosongkan database lama dan lanjutkan deployment?",
+    "en": "Clear old database and proceed with deployment?"
+  },
+  "auto_5e8e7fdd": {
+    "id": "Semua data di database lama akan dihapus (pesan aktif yang dijadwalkan, status karakter dan kredensial yang disimpan di cloud), dan tidak dapat dipulihkan.",
+    "en": "All data in the old database will be wiped (scheduled active messages, character states and credentials saved in the cloud) and cannot be recovered."
+  },
+  "auto_3916a041": {
+    "id": "Kosongkan & Deploy",
+    "en": "Clear & Deploy"
+  },
+  "auto_e1819b23": {
+    "id": "30 hari terakhir: Unggah",
+    "en": "Past 30 days: Upload"
+  },
+  "auto_06255f26": {
+    "id": "· Unduh",
+    "en": "· Download"
+  },
+  "auto_ae55d994": {
+    "id": "· {requests} permintaan",
+    "en": "· {requests} requests"
+  },
+  "auto_8fa3740a": {
+    "id": "Kunci Bersama ·",
+    "en": "Shared Key ·"
+  },
+  "auto_e294d43a": {
+    "id": "Master Key ·",
+    "en": "Master Key ·"
+  },
+  "auto_6012a91d": {
+    "id": "Langkah {guideStep} dari {length} · {p}",
+    "en": "Step {guideStep} of {length} · {p}"
+  },
+  "auto_935abccd": {
+    "id": "Pembuatan obrolan pribadi di cloud dapat dimatikan secara terpisah di panel yang sama, tanpa mempengaruhi penjadwalan pesan proaktif.",
+    "en": "Private chat cloud generation can be disabled individually in the same panel, without affecting proactive message scheduling."
+  },
+  "auto_f89ceada": {
+    "id": "Koneksi Backend",
+    "en": "Backend Connection"
+  },
+  "auto_64676dfd": {
+    "id": "Pengaturan Notifikasi",
+    "en": "Notification Settings"
+  },
+  "auto_ead7bfa8": {
+    "id": "Jalankan Pemeriksaan Kesehatan",
+    "en": "Run Health Check"
+  },
+  "auto_c593c8fa": {
+    "id": "Tujuan Data",
+    "en": "Data Destination"
+  },
+  "auto_0ac2fdac": {
+    "id": "Manajemen Lanjutan",
+    "en": "Advanced Management"
+  },
+  "auto_d29a09b0": {
+    "id": "Sakelar Utama Pesan Proaktif 2.0 ·",
+    "en": "Proactive Message 2.0 Master Switch ·"
+  },
+  "auto_6638008e": {
+    "id": "Backend",
+    "en": "Backend"
+  },
+  "auto_5c4525c6": {
+    "id": "Notifikasi {pushStatusText}",
+    "en": "Notification {pushStatusText}"
+  },
+  "auto_ad94e2cd": {
+    "id": "Ini adalah Worker dan database Anda sendiri, data tidak disimpan di server pengembang proyek. Namun, saat menggunakan penyebaran satu klik, pemanggilan latar belakang untuk pencarian / Notion / Feishu",
+    "en": "This is your own Worker and database, and data is not stored on the project's servers. However, during one-click deployment or backend calls to search / Notion / Lark"
+  },
+  "auto_64d6fe67": {
+    "id": "alat, permintaan secara default diteruskan melalui proksi jaringan proyek; jika \"Optimasi Koneksi Daratan Tiongkok\" diaktifkan, permintaan yang dikirim ke Worker juga akan melalui relay resmi. Selama data masuk ke database, siapa pun yang dapat mengakses Worker / database ini (yaitu Anda sendiri) dapat melihat konten ini.",
+    "en": "tools, requests are proxied through the project network by default; if \"Mainland Connection Optimization\" is enabled, requests sent to the Worker will also pass through the official relay. As long as data enters the database, anyone who can access this Worker / database (i.e., yourself) can view these contents."
+  },
+  "auto_2a386392": {
+    "id": "Koneksi Latar Belakang",
+    "en": "Background Connection"
+  },
+  "auto_3df0b758": {
+    "id": "Ganti Perangkat & Migrasi",
+    "en": "Device Switch & Migration"
+  },
+  "auto_d97701c3": {
+    "id": "Manajemen Data",
+    "en": "Data Management"
+  },
+  "auto_dd07e641": {
+    "id": "Pengaturan Lanjutan",
+    "en": "Advanced Settings"
+  },
+  "auto_1004d5c8": {
+    "id": "Versi latar belakang belum didukung, pembaruan diperlukan",
+    "en": "Background version not supported yet, update required"
+  },
+  "auto_59ea8dad": {
+    "id": "Setelah dijeda, pesan proaktif terjadwal, pesan saat pergi, dan pengingat kencan tidak akan dikirim, sementara pembuatan di cloud berjalan seperti biasa. Setelah dipulihkan, hanya pesan yang terlambat kurang dari satu jam yang akan dikirim ulang, yang lebih awal dibatalkan, dan yang berulang setiap hari atau minggu akan dilewati ke jadwal berikutnya.",
+    "en": "When paused, scheduled proactive messages, away messages, and meeting reminders will not be sent, while cloud generation continues as usual. Upon resume, only those delayed by less than an hour will be resent, earlier ones will be discarded, and daily or weekly repeating ones will skip to the next occurrence."
+  },
+  "auto_c7619f08": {
+    "id": "Ikhtisar Fitur",
+    "en": "Feature Overview"
+  },
+  "auto_c7c9f4ee": {
+    "id": "Notifikasi & Perangkat",
+    "en": "Notifications & Devices"
+  },
+  "auto_6d383337": {
+    "id": "Manajemen Latar Belakang",
+    "en": "Background Management"
+  },
+  "auto_8768ef00": {
+    "id": "Pesan Proaktif:",
+    "en": "Proactive Message:"
+  },
+  "auto_3a097566": {
+    "id": "Dialog Instan:",
+    "en": "Instant Dialog:"
+  },
+  "auto_baf4166f": {
+    "id": "Hal. {p} / {pageCount}",
+    "en": "Page {p} / {pageCount}"
+  },
+  "auto_18687cca": {
+    "id": "Semua Kategori ({length})",
+    "en": "All Categories ({length})"
+  },
+  "auto_779ecdda": {
+    "id": "Tanpa Grup (",
+    "en": "Ungrouped ("
+  },
+  "auto_7646c14d": {
+    "id": "Beberapa data belum sepenuhnya diperiksa, tidak dapat menyimpulkan bahwa cloud sudah kosong berdasarkan ini",
+    "en": "Some data has not been fully verified, cannot determine that the cloud is empty based on this"
+  },
+  "auto_36091a5c": {
+    "id": "Direktori karakter belum sepenuhnya dibaca, karakter yang dinonaktifkan mungkin belum tercantum.",
+    "en": "Character directory not fully read yet, disabled characters may not be listed yet."
+  },
+  "auto_2d248b5d": {
+    "id": "Ringkasan cloud belum dikonfirmasi lengkap.",
+    "en": "Cloud summary not confirmed complete yet."
+  },
+  "auto_d7dc4164": {
+    "id": "Pembersihan Pratinjau ({size})",
+    "en": "Preview Cleanup ({size})"
+  },
+  "auto_9eee2885": {
+    "id": "Koneksi Saat Ini: {workerUrl}",
+    "en": "Current Connection: {workerUrl}"
+  },
+  "auto_8403d920": {
+    "id": "Koneksi Tersimpan: {pausedWorkerUrl}",
+    "en": "Saved Connection: {pausedWorkerUrl}"
+  },
+  "auto_d35985d0": {
+    "id": "{taskCount} tugas, {length} kredensial",
+    "en": "{taskCount} tasks, {length} credentials"
+  },
+  "auto_07ef564c": {
+    "id": "Dimuat {length} item",
+    "en": "Loaded {length} items"
+  },
+  "auto_f6eb4a00": {
+    "id": "Dihapus {deleted}, tersisa {remaining}, gagal {failed}",
+    "en": "Deleted {deleted}, remaining {remaining}, failed {failed}"
+  },
+  "auto_9cfaa3cd": {
+    "id": "{p}: Dihapus {deleted} / Tersisa {remaining} / Gagal {failed}",
+    "en": "{p}: Deleted {deleted} / Remaining {remaining} / Failed {failed}"
+  },
+  "auto_e99d1577": {
+    "id": "Rentang berikut dikonfirmasi oleh cloud, total {count} item.",
+    "en": "The following scope is confirmed by the cloud, total {count} items."
+  },
+  "auto_8f02812e": {
+    "id": "{p}: {count} item",
+    "en": "{p}: {count} items"
+  },
+  "auto_97ec39f7": {
+    "id": "Kepemilikan:",
+    "en": "Ownership:"
+  },
+  "auto_a3177c3f": {
+    "id": "Terapkan ulang {scriptName}?",
+    "en": "Redeploy {scriptName}?"
+  },
+  "auto_55b6efaf": {
+    "id": "Ada item yang tertunda",
+    "en": "Pending items"
+  },
+  "auto_69224a1e": {
+    "id": "Kosongkan riwayat panggilan API?",
+    "en": "Clear API call history?"
+  },
+  "auto_663eeb25": {
+    "id": "Semua riwayat panggilan API lokal akan dikosongkan, tindakan ini tidak dapat dibatalkan.",
+    "en": "All local API call history will be cleared, this action cannot be undone."
+  },
+  "auto_18841059": {
+    "id": "Hapus statistik pengiriman kali ini?",
+    "en": "Clear send statistics for this session?"
+  },
+  "auto_eae34bd6": {
+    "id": "Akan menghapus seluruh konten pengiriman yang telah diambil untuk sesi ini.",
+    "en": "This will clear the full captured send content for this time."
+  },
+  "auto_3bc93e7a": {
+    "id": "Konfirmasi Hapus",
+    "en": "Confirm Clear"
+  },
+  "auto_9e0acfa3": {
+    "id": " dari panggilan, kedaluwarsa akan dibuang otomatis. Tersimpan di ",
+    "en": " call, expired ones will be automatically discarded. Recorded in "
+  },
+  "auto_5ca78296": {
+    "id": "，tidak diunggah.",
+    "en": ", not uploaded."
+  },
+  "auto_eafb4d81": {
+    "id": "{p}（Masuk",
+    "en": "{p} (In"
+  },
+  "auto_9336f3e5": {
+    "id": "· Keluar",
+    "en": "· Out"
+  },
+  "auto_987b1086": {
+    "id": "Baca Cache",
+    "en": "Cache Read"
+  },
+  "auto_eaab9de7": {
+    "id": "· Tulis Cache",
+    "en": "· Cache Write"
+  },
+  "auto_c42f751e": {
+    "id": "Panggilan model ke-{cloudCallIndex} ronde ini · Penggunaan hanya menghitung permintaan ini",
+    "en": "Model call #{cloudCallIndex} this round · Usage counts this request only"
+  },
+  "auto_9fa72c70": {
+    "id": "{p} / {pageCount} Halaman · Total {length} item",
+    "en": "{p} / {pageCount} Pages · Total {length}"
+  },
+  "auto_a33a1659": {
+    "id": "Model Permintaan: {model}",
+    "en": "Request Model: {model}"
+  },
+  "auto_82c9bb7c": {
+    "id": "Laporan Backend:",
+    "en": "Backend Report:"
+  },
+  "auto_71802c45": {
+    "id": "{p} karakter",
+    "en": "{p} chars"
+  },
+  "auto_275aa0c4": {
+    "id": "Dari: {p}",
+    "en": "From: {p}"
+  },
+  "auto_30c69d9f": {
+    "id": "Penghitungan Bantuan: Permintaan JSON {p} karakter (Bukan Token) · {messageCount} pesan · {length} partisi",
+    "en": "Auxiliary Count: Request JSON {p} chars (Non-Token) · {messageCount} messages · {length} partitions"
+  },
+  "auto_344ab729": {
+    "id": "{p} karakter ·",
+    "en": "{p} chars ·"
+  },
+  "auto_45fe72cd": {
+    "id": "Dari: {source} · {count} partisi",
+    "en": "From: {source} · {count} partitions"
+  },
+  "auto_3654829f": {
+    "id": "Prompt Tetap (Aturan/Format, total {length} blok)",
+    "en": "Fixed Prompts (Rules/Format, {length} blocks total)"
+  },
+  "auto_b42f389e": {
+    "id": "Komposisi Input · Total {p} karakter",
+    "en": "Input Composition · Total {p} chars"
+  },
+  "auto_82186718": {
+    "id": "{p} kata",
+    "en": "{p} words"
+  },
+  "auto_b888df27": {
+    "id": "Kurang: Nama Preset",
+    "en": "Missing: Preset Name"
+  },
+  "auto_9477aa70": {
+    "id": "Kurang: Alamat API dan Model",
+    "en": "Missing: API URL and Model"
+  },
+  "auto_6818447c": {
+    "id": "Menyalin sebagai preset baru, sesuaikan parameter lalu klik 「Simpan Salinan」 untuk membuat",
+    "en": "Copying as new preset, adjust parameters and click 「Save Copy」 to generate"
+  },
+  "auto_f4f38132": {
+    "id": "Harap isi nama preset",
+    "en": "Please enter a preset name"
+  },
+  "auto_862f2a35": {
+    "id": "Harap isi alamat API dan model yang valid terlebih dahulu",
+    "en": "Please enter a valid API URL and model first"
+  },
+  "auto_7e5212b5": {
+    "id": "Sedang digunakan (Total {totalCount} tempat):",
+    "en": "In use ({totalCount} locations total):"
+  },
+  "auto_56474926": {
+    "id": "Pilih preset yang ada",
+    "en": "Select existing preset"
+  },
+  "auto_42d2c9e0": {
+    "id": "Pilih untuk mengisi formulir saat ini, modifikasi tidak akan mempengaruhi preset asli.",
+    "en": "Select to fill current form, modifications won't affect the original preset."
+  },
+  "auto_c3bd9f54": {
+    "id": "Konfigurasi preset terpilih telah diisi, konfirmasikan nama untuk membuat.",
+    "en": "Selected preset configuration filled, confirm name to create."
+  },
+  "auto_eb8d23fe": {
+    "id": "Semua Grup",
+    "en": "All Groups"
+  },
+  "auto_97e7ecbb": {
+    "id": "Buka semua kunci aplikasi?",
+    "en": "Remove all app locks?"
+  },
+  "auto_b5ec5101": {
+    "id": "Semua kunci yang ditetapkan oleh karakter akan langsung terbuka, dan catatan akan ditinggalkan di obrolan masing-masing.",
+    "en": "All locks set by characters will be instantly unlocked, and a record will be left in their respective chats."
+  },
+  "auto_e6029274": {
+    "id": "Buka Semua",
+    "en": "Unlock All"
+  },
+  "auto_50b33a01": {
+    "id": "Tersisa {p}",
+    "en": "{p} remaining"
+  },
+  "auto_4c9426f3": {
+    "id": "Terpakai",
+    "en": "Used"
+  },
+  "auto_b35eb5a1": {
+    "id": "Total progres sekitar {percent}%",
+    "en": "Total progress approx. {percent}%"
+  },
+  "auto_86e0594f": {
+    "id": "Kembali ke Versi Stabil",
+    "en": "Back to Stable"
+  },
+  "auto_cc956499": {
+    "id": "Akan beralih kembali ke versi stabil dan menyegarkan halaman. Jika Pesan Aktif 2.0 aktif, Worker juga akan beralih kembali ke versi stabil.",
+    "en": "Will switch back to the stable version and refresh the page. If Active Messaging 2.0 is on, the Worker will also switch back to the stable version."
+  },
+  "auto_390b0d8c": {
+    "id": "Gabung canary",
+    "en": "Join canary"
+  },
+  "auto_e324102d": {
+    "id": "Canary mirip seperti versi uji coba. Umumnya bergabung tidak akan menyebabkan kerusakan data, tetapi tetap disarankan untuk sering membuat cadangan. Versi ini memberi kami umpan balik pengujian nyata yang sangat berharga untuk pengembangan fitur baru. Jika Pesan Aktif 2.0 aktif, Worker akan beralih ke versi canary terlebih dahulu.",
+    "en": "Canary is like a beta version. Joining generally won't cause data corruption, but regular backups are still recommended. This version provides us with valuable real-world testing feedback for new feature development. If Active Messaging 2.0 is on, the Worker will switch to the canary version first."
+  },
+  "auto_9ab1f8ba": {
+    "id": "Tampilkan lebih banyak karakter ({p} lagi)",
+    "en": "Show more characters ({p} more)"
+  },
+  "auto_b639000c": {
+    "id": "Dipilih {count} / {length}",
+    "en": "Selected {count} / {length}"
+  },
+  "auto_69605b0e": {
+    "id": "Default: ",
+    "en": "Default: "
+  },
+  "auto_501705e0": {
+    "id": "。Kota digunakan untuk kesadaran cuaca, tidak mengubah zona waktu karakter, dan tidak menggunakan lokasi asli Anda.",
+    "en": ". City is used for weather awareness, does not change the character's timezone, and does not use your real location."
+  },
+  "auto_f36014fa": {
+    "id": "Soal isian ruang belajar",
+    "en": "Study room fill-in-the-blank"
+  },
+  "auto_d288ca2d": {
+    "id": "Konteks cerdas obrolan",
+    "en": "Chat smart context"
+  },
+  "auto_eee4203d": {
+    "id": "Asosiasi memori",
+    "en": "Memory association"
+  },
+  "auto_764002da": {
+    "id": "Alamat harus dimulai dengan http:// atau https://",
+    "en": "Address must start with http:// or https://"
+  },
+  "auto_83a19c76": {
+    "id": "Kompatibel dengan OpenAI",
+    "en": "OpenAI Compatible"
+  },
+  "auto_be23b136": {
+    "id": "Berlaku untuk antarmuka yang mendukung format OpenAI",
+    "en": "Applicable to interfaces supporting OpenAI format"
+  },
+  "auto_f98335b3": {
+    "id": "Anthropic Native Messages",
+    "en": "Anthropic Native Messages"
+  },
+  "auto_055a6423": {
+    "id": "Berlaku untuk antarmuka Native Messages",
+    "en": "Applicable to Native Messages interface"
+  },
+  "auto_93659150": {
+    "id": "Mandarin Sederhana",
+    "en": "Simplified Chinese"
+  },
+  "auto_82477aed": {
+    "id": "Parameter koneksi telah berubah, silakan uji ulang sebelum mengaktifkan.",
+    "en": "Connection parameters have changed, please re-test before enabling."
+  },
+  "auto_6fa779ca": {
+    "id": "URL, Kredensial, dan daftar alat yang disimpan di perangkat lokal juga akan dihapus.",
+    "en": "Locally saved URLs, credentials, and tool lists will also be deleted."
+  },
+  "auto_6ac489af": {
+    "id": "Membuat koneksi...",
+    "en": "Establishing connection..."
+  },
+  "auto_7eeca0f2": {
+    "id": "Ada lagi",
+    "en": "And"
+  },
+  "auto_dd4fcc82": {
+    "id": "Ganti gambar bola mengambang?",
+    "en": "Change floating ball image?"
+  },
+  "auto_b9966afe": {
+    "id": "Hapus gambar bola mengambang?",
+    "en": "Remove floating ball image?"
+  },
+  "auto_6333deca": {
+    "id": "Pulihkan gaya default?",
+    "en": "Restore default style?"
+  },
+  "auto_0b991336": {
+    "id": "Gambar saat ini akan dihapus dan warna latar belakang default akan dipulihkan, posisi dan pintasan akan tetap dipertahankan.",
+    "en": "Current image will be removed and default background color restored, position and shortcuts will be kept."
+  },
+  "auto_f55d4e3f": {
+    "id": "Gambar bola mengambang saat ini akan dihapus, foto asli di galeri ponsel akan tetap disimpan.",
+    "en": "Current floating ball image will be removed, original photo in phone gallery will be kept."
+  },
+  "auto_7d0f08e9": {
+    "id": "Dapat memilih pintu masuk tertentu",
+    "en": "Can select specific entry"
+  },
+  "auto_7c65e74c": {
+    "id": "Buka App",
+    "en": "Open App"
+  },
+  "auto_66a5eb33": {
+    "id": "Masuk ke dunia rumah ini",
+    "en": "Enter this home world"
+  },
+  "auto_78680787": {
+    "id": "Masuk ke obrolan dengan ta",
+    "en": "Enter chat with ta"
+  },
+  "auto_c7132bec": {
+    "id": "Gunakan Apple Push",
+    "en": "Use Apple Push"
+  },
+  "auto_3130766a": {
+    "id": "Menggunakan Apple Push, notifikasi dapat menampilkan avatar karakter (mengharuskan avatar karakter berupa tautan http/https publik). Pesan dikirim oleh Worker Anda ke server Bark (default api.day.app) lalu diteruskan ke ponsel, isi pesan tidak dienkripsi. Cukup tempel tautan atau Device Key yang disalin dari beranda Bark.",
+    "en": "Using Apple Push, notifications can display character avatars (requires character avatar to be a public http/https link). Messages are sent by your Worker to Bark's server (default api.day.app) and then pushed to the phone, message body is unencrypted. Simply paste the link or Device Key copied from Bark's homepage."
+  },
+  "auto_a049e313": {
+    "id": "Gratis pribadi",
+    "en": "Personal Free"
+  },
+  "auto_3d3f5305": {
+    "id": "Gratis pribadi dan tanpa perlu VPN. Dapatkan Token dorong minimalis berawalan SPT_ di App WxPusher atau Akun Resmi lalu masukkan.",
+    "en": "Personal free and no VPN required. Get the minimalist push Token starting with SPT_ in the WxPusher App or Official Account and enter it."
+  },
+  "auto_bfd15aa3": {
+    "id": "Cadangan",
+    "en": "Backup"
+  },
+  "auto_11450398": {
+    "id": "Buka MeoW App, atur nama panggilan lalu masukkan.",
+    "en": "Open MeoW App, set your nickname and enter it."
+  },
+  "auto_20310722": {
+    "id": "Notifikasi Sistem",
+    "en": "System Push"
+  },
+  "auto_14598e64": {
+    "id": "Hanya tersedia di Web / PWA, tidak berlaku untuk App saat ini",
+    "en": "Only available on Web / PWA, not applicable to current App"
+  },
+  "auto_fa669fd5": {
+    "id": "Terima notifikasi melalui Apple Push, menampilkan avatar karakter (Disarankan)",
+    "en": "Receive notifications via Apple Push, displaying character avatar (Recommended)"
+  },
+  "auto_e76c7b6f": {
+    "id": "Terima notifikasi langsung melalui peramban saat ini",
+    "en": "Receive notifications directly through the current browser"
+  },
+  "auto_d4954978": {
+    "id": "Pilih App dorong untuk menerima notifikasi",
+    "en": "Select a push App to receive notifications"
+  },
+  "auto_b8de2a5c": {
+    "id": "Gagal membuat langganan sebelumnya",
+    "en": "Failed to create subscription last time"
+  },
+  "auto_23657dda": {
+    "id": "Buat ulang pasangan kunci VAPID?",
+    "en": "Regenerate VAPID key pair?"
+  },
+  "auto_ee6b2f5b": {
+    "id": "Pasangan kunci baru akan menimpa kunci yang ada dan langsung disimpan. Setelah Worker dideploy ulang, langganan push perangkat lama akan tidak berlaku dan harus diaktifkan kembali.",
+    "en": "The new key pair will overwrite the existing keys and save immediately. After redeploying the Worker, push subscriptions on old devices will become invalid and need to be re-enabled."
+  },
+  "auto_6bb52011": {
+    "id": "Kosongkan pasangan kunci VAPID?",
+    "en": "Clear VAPID key pair?"
+  },
+  "auto_b513e73f": {
+    "id": "Worker yang dideploy ulang nanti akan menggunakan pasangan kunci baru, dan langganan push perangkat lama harus dibuat ulang.",
+    "en": "Workers redeployed later will use a new key pair, and push subscriptions for old devices will need to be recreated."
+  },
+  "auto_85088814": {
+    "id": "Digunakan untuk obrolan global setelah dipilih; konfigurasi independen karakter dan App tetap diprioritaskan.",
+    "en": "Used for global chat when selected; independent configurations for characters and Apps still take priority."
+  },
+  "auto_99b39271": {
+    "id": "Sekitar {p}",
+    "en": "About {p}"
+  },
+  "auto_8d546e5a": {
+    "id": "Donasi WeChat · Batas sekali kirim ¥200",
+    "en": "WeChat Tip · Single limit ¥200"
+  },
+  "auto_ca8ffc39": {
+    "id": "Statistik",
+    "en": "Statistics"
+  },
+  "auto_bf50d671": {
+    "id": "Diari",
+    "en": "Diary"
+  },
+  "auto_e7cbc394": {
+    "id": "Lingkaran Teman",
+    "en": "Circle"
+  },
+  "auto_10f48e5a": {
+    "id": "Jumlah kata",
+    "en": "Word count"
+  },
+  "auto_ebdfe165": {
+    "id": "Hari mengobrol",
+    "en": "Chat days"
+  },
+  "auto_d6389cc4": {
+    "id": "Beruntun terpanjang",
+    "en": "Longest streak"
+  },
+  "auto_1e689090": {
+    "id": "Pesan pertama",
+    "en": "First message"
+  },
+  "auto_59622a9b": {
+    "id": "Pesan pertama tahun ini",
+    "en": "First message this year"
+  },
+  "auto_0f49b67b": {
+    "id": "Menghitung riwayat obrolan",
+    "en": "Counting chat history"
+  },
+  "auto_d898a224": {
+    "id": "{p} / {p2} pesan",
+    "en": "{p} / {p2} messages"
+  },
+  "auto_16993297": {
+    "id": "{p} pesan",
+    "en": "{p} messages"
+  },
+  "auto_9a23af04": {
+    "id": "Contoh: Hari ini adalah",
+    "en": "Example: Today is"
+  },
+  "auto_4a1fd93b": {
+    "id": " Libur Festival Musim Gugur di lokasi Anda, waktu istirahat aktual bergantung pada jadwal Anda sendiri.",
+    "en": " Mid-Autumn Festival holiday in your location, actual rest is subject to your own schedule."
+  },
+  "auto_3e695150": {
+    "id": "{subdivisionCode} (Tersimpan)",
+    "en": "{subdivisionCode} (Saved)"
+  },
+  "auto_e8abe4fc": {
+    "id": "Tanggal mengikuti zona waktu perangkat Anda ({p}), terpisah dari zona waktu karakter. Waktu istirahat aktual bergantung pada shift dan jadwal Anda; pengingat ini juga tidak akan diterima jika karakter menonaktifkan persepsi waktu.",
+    "en": "The date follows your device's timezone ({p}), separate from the character's timezone. Actual rest is subject to your shift and schedule; this reminder will not be received when the character's time perception is disabled."
+  },
+  "auto_ced53cce": {
+    "id": "Kalender tahun {year} dimuat",
+    "en": "{year} calendar loaded"
+  },
+  "auto_f443a2fa": {
+    "id": "Permohonan & Penjelasan Key Amap{FOLD_ARROW}",
+    "en": "Amap Key Application & Instructions{FOLD_ARROW}"
+  },
+  "auto_51890c06": {
+    "id": "Cara mengajukan?{FOLD_ARROW}",
+    "en": "How to apply?{FOLD_ARROW}"
+  },
+  "auto_20530c2b": {
+    "id": "Permohonan & Penjelasan Key Geoapify{FOLD_ARROW}",
+    "en": "Geoapify Key Application & Instructions{FOLD_ARROW}"
+  },
+  "auto_58ec3894": {
+    "id": "Perlindungan Key & Kuota Gratis{FOLD_ARROW}",
+    "en": "Key Protection & Free Quota{FOLD_ARROW}"
+  },
+  "auto_3d386535": {
+    "id": "Lihat Prompt Lokasi Lengkap{FOLD_ARROW}",
+    "en": "View Complete Location Prompt{FOLD_ARROW}"
+  },
+  "auto_87850c76": {
+    "id": "Waktu habis penentuan lokasi terus, atau tidak dapat menemukan tombol izin?{FOLD_ARROW}",
+    "en": "Location timeout or can't find permission toggle?{FOLD_ARROW}"
+  },
+  "auto_d67d1469": {
+    "id": "Mendapatkan lokasi Anda saat ini, lalu menilai di perangkat ini apakah berada di dekat lokasi tersembunyi. Misalnya, jika diatur 「3 km di sekitar rumah」, dalam rentang tersebut hanya akan diberitahu kepada karakter bahwa 「di dekat rumah」, dan lokasi ini tidak akan digunakan untuk mencari peta.",
+    "en": "Gets your current location, and then determines on this device whether you are near a hidden location. For example, if \"Within 3 km of home\" is set, the range will only tell the character \"Near home\", and this location will not be used to query maps."
+  },
+  "auto_3778f4b7": {
+    "id": "Lokasi yang tidak ingin dikirim · {length}/{MAX_PRIVACY_REGIONS}",
+    "en": "Locations not to send · {length}/{MAX_PRIVACY_REGIONS}"
+  },
+  "auto_2085560f": {
+    "id": "Isi lintang dan bujur secara manual (opsional){FOLD_ARROW}",
+    "en": "Manually fill in latitude and longitude (optional){FOLD_ARROW}"
+  },
+  "auto_2ad92fcd": {
+    "id": "Harap isi kota terlebih dahulu",
+    "en": "Please fill in the city first"
+  },
+  "auto_4e900e6c": {
+    "id": "Mengambil cuaca...",
+    "en": "Fetching weather..."
+  },
+  "auto_34480142": {
+    "id": "{switched}{source}: {city}, {description}, {temp}°C (Terasa seperti {feelsLike}°C)",
+    "en": "{switched}{source}: {city}, {description}, {temp}°C (Feels like {feelsLike}°C)"
+  },
+  "auto_4bc230f4": {
+    "id": "Sumber gratis {p}",
+    "en": "Free source {p}"
+  },
+  "auto_db62a3fb": {
+    "id": "Balasan AI {p} masih memerlukan koneksi internet; fitur dan materi eksternal yang belum dimuat mungkin tidak dapat digunakan secara offline.",
+    "en": "AI response {p} still requires internet access; unloaded features and external assets may not be available offline."
+  },
+  "auto_28fb906b": {
+    "id": "Sudah dipilih, pilih avatar · {length}/5",
+    "en": "Selected, choose avatar · {length}/5"
+  },
+  "auto_5ca30cfb": {
+    "id": "Memulai aset {p} · Aset sesuai permintaan {p2} ({runtimeEntries} item)",
+    "en": "Starting assets {p} · On-demand assets {p2} ({runtimeEntries} items)"
+  },
+  "auto_4aeeb5eb": {
+    "id": "Edit Teks Struk",
+    "en": "Edit Receipt Text"
+  },
+  "auto_bd376a7f": {
+    "id": "Zona waktu perangkat ({deviceZone})",
+    "en": "Device timezone ({deviceZone})"
+  },
+  "auto_e8ab43f3": {
+    "id": "Urutkan berdasarkan waktu",
+    "en": "Sort by time"
+  },
+  "auto_3f4b3171": {
+    "id": "Hapus pengguna · {stage} / 2",
+    "en": "Delete user · {stage} / 2"
+  },
+  "auto_09d8194b": {
+    "id": "Beralih ke {name}",
+    "en": "Switched to {name}"
+  },
+  "auto_6475192d": {
+    "id": "Alat: {name}",
+    "en": "Tool: {name}"
   }
 }

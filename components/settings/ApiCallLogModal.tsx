@@ -27,6 +27,7 @@ import { outputLimitTruncatedNote } from '../../utils/outputLimit';
 import { shareOrDownloadFile } from '../../utils/shareExport';
 import { IS_IOS_PACKAGE } from '../../utils/iosPackage';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface ApiCallLogModalProps {
     isOpen: boolean;
@@ -112,9 +113,9 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
 
     const handleClear = useCallback(async () => {
         const ok = await requestConfirm({
-            title: '清空 API 调用记录？',
-            message: '将清空所有本地 API 调用记录，此操作不可撤销。',
-            confirmText: '确认清空',
+            title: tx('清空 API 调用记录？'),
+            message: tx('将清空所有本地 API 调用记录，此操作不可撤销。'),
+            confirmText: tx('确认清空'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -130,9 +131,9 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
 
     const handleCaptureClear = useCallback(async () => {
         const ok = await requestConfirm({
-            title: '清除本次发送统计？',
-            message: '将清除已抓取的这一次完整发送内容。',
-            confirmText: '确认清除',
+            title: tx('清除本次发送统计？'),
+            message: tx('将清除已抓取的这一次完整发送内容。'),
+            confirmText: tx('确认清除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -162,8 +163,7 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
             }
         >
             <div className="flex items-start justify-between gap-2 mb-3 px-1">
-                <p className="text-[11px] text-slate-400 leading-relaxed">{t('auto_e7a8384b')}{' '}<span className="font-semibold text-slate-500">{t('auto_5cbabf17')}</span>的调用，超期自动丢弃。记录在{IS_IOS_PACKAGE ? t('auto_9292824e') : t('auto_2d414d9b')}，不上传。
-                </p>
+                <p className="text-[11px] text-slate-400 leading-relaxed">{t('auto_e7a8384b')}{' '}<span className="font-semibold text-slate-500">{t('auto_5cbabf17')}</span>{tx('的调用，超期自动丢弃。记录在')}{IS_IOS_PACKAGE ? t('auto_9292824e') : t('auto_2d414d9b')}{tx('，不上传。')}</p>
                 <button
                     onClick={() => setShowHelp(v => !v)}
                     className={`shrink-0 w-5 h-5 rounded-full text-[11px] font-bold leading-none flex items-center justify-center transition-colors ${
@@ -314,19 +314,18 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
                                             <span className="text-[10px] text-slate-400 shrink-0">Token</span>
                                             <span className="text-slate-600 truncate">
                                                 {e.totalTokens?.toLocaleString('en-US') ?? '—'}
-                                                <span className="text-slate-400">
-                                                    {' '}（入 {e.promptTokens?.toLocaleString('en-US') ?? '—'} · 出 {e.completionTokens?.toLocaleString('en-US') ?? '—'}）
+                                                <span className="text-slate-400">{tx('{p}（入', { p: ' ' })}{' '}{e.promptTokens?.toLocaleString('en-US') ?? '—'}{' '}{tx('· 出')}{' '}{e.completionTokens?.toLocaleString('en-US') ?? '—'}）
                                                 </span>
                                                 {/* 供应商缺报或旧版 Worker 只报末次，不能当作完整账单。 */}
                                                 {e.tokensPartial && <span className="text-amber-500">{' '}{t('auto_837e8e52')}</span>}
-                                                {(e.cacheReadTokens != null || e.cacheWriteTokens != null) && <span className="block text-emerald-600">缓存读取 {(e.cacheReadTokens ?? 0).toLocaleString('en-US')} · 缓存写入 {(e.cacheWriteTokens ?? 0).toLocaleString('en-US')}</span>}
+                                                {(e.cacheReadTokens != null || e.cacheWriteTokens != null) && <span className="block text-emerald-600">{tx('缓存读取')}{' '}{(e.cacheReadTokens ?? 0).toLocaleString('en-US')}{' '}{tx('· 缓存写入')}{' '}{(e.cacheWriteTokens ?? 0).toLocaleString('en-US')}</span>}
                                             </span>
                                         </div>
                                     )}
                                 </div>
                                 {e.outputLimit && <p className="mt-1 text-[10px] leading-relaxed text-rose-600">{t('auto_c3d491a1')}</p>}
                                 {e.outputTruncated && !e.outputLimit && <p className="mt-1 text-[10px] leading-relaxed text-amber-600">{outputLimitTruncatedNote()}</p>}
-                                {e.cloudCallIndex != null && <p className="mt-1 text-[10px] text-slate-400">本轮第 {e.cloudCallIndex} 次模型调用 · 用量仅计本次请求</p>}
+                                {e.cloudCallIndex != null && <p className="mt-1 text-[10px] text-slate-400">{tx('本轮第 {cloudCallIndex} 次模型调用 · 用量仅计本次请求', { cloudCallIndex: e.cloudCallIndex })}</p>}
                                 {e.cloudCallIndex != null && e.totalTokens == null && e.promptTokens == null && e.completionTokens == null && <p className="mt-1 text-[10px] text-slate-400">{t('auto_d83cf805')}</p>}
                                 {e.cloudUsageAggregated && <p className="mt-1 text-[10px] leading-relaxed text-amber-600">{t('auto_e19aefd3')}</p>}
                                 {hasBreakdown && <button type="button" className="api-log-detail-button"
@@ -337,7 +336,7 @@ const ApiCallLogModal: React.FC<ApiCallLogModalProps> = ({ isOpen, onClose, embe
                 </div>
                 <nav className="api-log-pagination" aria-label={t('auto_02c42c90')}>
                     <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{t('auto_b41561d8')}</button>
-                    <span role="status" aria-atomic="true">{currentPage + 1} / {pageCount} 页 · 共 {entries.length} 条</span>
+                    <span role="status" aria-atomic="true">{tx('{p} / {pageCount} 页 · 共 {length} 条', { p: currentPage + 1, pageCount, length: entries.length })}</span>
                     <button type="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>{t('auto_67a246a3')}</button>
                 </nav>
                 </>
@@ -366,7 +365,7 @@ function InputBreakdownDialog({ entry, onClose }: { entry: ApiCallLogEntry; onCl
             <header><h3 id="api-log-breakdown-title">{t('auto_a9c71563')}</h3><button type="button" onClick={onClose}>{t('auto_6c14bd7f')}</button></header>
             <div className="api-log-breakdown-body">
                 <p className="text-xs text-slate-500 break-words">{entry.presetName} · {entry.purpose || t('auto_bdcf7f46')}</p>
-                <p className="text-xs text-slate-500 mt-2 break-all">请求模型：{entry.model}<br />后端自报：{entry.backendModel || t('auto_2db14a77')}</p>
+                <p className="text-xs text-slate-500 mt-2 break-all">{tx('请求模型：{model}', { model: entry.model })}<br />{tx('后端自报：')}{entry.backendModel || t('auto_2db14a77')}</p>
                 {entry.route === 'cloud-instant-chat' && <p className="text-xs text-slate-500 mt-3 leading-relaxed">{t('auto_aea6bada')}</p>}
                 <PromptBreakdownView blocks={entry.promptBreakdown || []} promptTokens={entry.promptTokens} />
             </div>
@@ -526,11 +525,9 @@ const OneShotCapturePanel: React.FC<{
                     <span className="min-w-0 flex-1">
                         <span className="flex items-baseline gap-2">
                             <span className="min-w-0 flex-1 truncate text-[10px] font-semibold text-slate-600" title={section.label}>{section.label}</span>
-                            <span className="shrink-0 font-mono text-[9px] text-slate-400">{fmt(section.chars)} 字符</span>
+                            <span className="shrink-0 font-mono text-[9px] text-slate-400">{tx('{p} 字符', { p: fmt(section.chars) })}</span>
                         </span>
-                        <span className="mt-0.5 block break-words text-[9px] leading-relaxed text-slate-400">
-                            来自：{getApiRequestCaptureSectionSource(section)}
-                        </span>
+                        <span className="mt-0.5 block break-words text-[9px] leading-relaxed text-slate-400">{tx('来自：{p}', { p: getApiRequestCaptureSectionSource(section) })}</span>
                         <span className="mt-0.5 block truncate font-mono text-[8px] text-slate-300" title={section.path || ''}>
                             {section.path || (section.messageIndex != null ? `messages[${section.messageIndex}]` : t('auto_a526db39'))}
                         </span>
@@ -603,9 +600,7 @@ const OneShotCapturePanel: React.FC<{
                                     <div>{t('auto_8b639789')}</div>
                                 </div>
                             </div>
-                            <div className="mt-2 border-t border-emerald-100/70 pt-2 text-[9px] leading-relaxed text-slate-400">
-                                辅助计数：请求 JSON {fmt(capture.totalChars)} 字符（非 Token） · {capture.messageCount} 条消息 · {capture.sections.length} 个分区
-                            </div>
+                            <div className="mt-2 border-t border-emerald-100/70 pt-2 text-[9px] leading-relaxed text-slate-400">{tx('辅助计数：请求 JSON {p} 字符（非 Token） · {messageCount} 条消息 · {length} 个分区', { p: fmt(capture.totalChars), messageCount: capture.messageCount, length: capture.sections.length })}</div>
                         </div>
 
                         {duplicateSummary && (
@@ -657,8 +652,7 @@ const OneShotCapturePanel: React.FC<{
                                                 <span className="min-w-0 flex-1 truncate text-[10px] font-semibold text-slate-600" title={item.source}>
                                                     {CAPTURE_KIND_LABEL[item.kind]}
                                                 </span>
-                                                <span className="shrink-0 font-mono text-[9px] text-slate-400">
-                                                    {fmt(item.chars)} 字符 · {item.pct < 1 ? '<1' : Math.round(item.pct)}%
+                                                <span className="shrink-0 font-mono text-[9px] text-slate-400">{tx('{p} 字符 ·', { p: fmt(item.chars) })}{' '}{item.pct < 1 ? '<1' : Math.round(item.pct)}%
                                                 </span>
                                             </div>
                                             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
@@ -667,9 +661,7 @@ const OneShotCapturePanel: React.FC<{
                                                     style={{ width: `${Math.max(item.pct, 1.5)}%` }}
                                                 />
                                             </div>
-                                            <p className="mt-0.5 break-words text-[9px] leading-relaxed text-slate-400">
-                                                来自：{item.source} · {item.count} 个分区
-                                            </p>
+                                            <p className="mt-0.5 break-words text-[9px] leading-relaxed text-slate-400">{tx('来自：{source} · {count} 个分区', { source: item.source, count: item.count })}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -773,7 +765,7 @@ const PromptBreakdownView: React.FC<{ blocks: PromptBlockStat[]; promptTokens?: 
     const merged: PromptBlockStat[] = fixed.length >= 2
         ? [
             ...blocks.filter(b => !isFixedPromptBlockLabel(b.label)),
-            { label: `固定提示词（规则/格式，共 ${fixed.length} 块）`, chars: fixed.reduce((s, b) => s + b.chars, 0) },
+            { label: tx('固定提示词（规则/格式，共 {length} 块）', { length: fixed.length }), chars: fixed.reduce((s, b) => s + b.chars, 0) },
         ]
         : blocks;
     const rows = [...merged].sort((a, b) => b.chars - a.chars);
@@ -781,7 +773,7 @@ const PromptBreakdownView: React.FC<{ blocks: PromptBlockStat[]; promptTokens?: 
     return (
         <div className="mt-2 pt-2 border-t border-slate-100 space-y-1.5" onClick={(ev) => ev.stopPropagation()}>
             <div className="flex items-baseline justify-between">
-                <span className="text-[10px] font-bold text-slate-400">输入构成 · 共 {fmt(totalChars)} 字符</span>
+                <span className="text-[10px] font-bold text-slate-400">{tx('输入构成 · 共 {p} 字符', { p: fmt(totalChars) })}</span>
                 {promptTokens != null && (
                     <span className="text-[9px] text-slate-300">{t('auto_a0b3fbbf')}</span>
                 )}
@@ -793,8 +785,7 @@ const PromptBreakdownView: React.FC<{ blocks: PromptBlockStat[]; promptTokens?: 
                     <div key={i} className="min-w-0">
                         <div className="flex items-baseline justify-between gap-2 min-w-0">
                             <span className="text-[10px] text-slate-500 truncate" title={b.label}>{b.label}</span>
-                            <span className="text-[10px] font-mono text-slate-400 shrink-0">
-                                {fmt(b.chars)} 字{estTok != null ? ` · ~${fmt(estTok)} tok` : ''} · {pct < 1 ? '<1' : Math.round(pct)}%
+                            <span className="text-[10px] font-mono text-slate-400 shrink-0">{tx('{p} 字', { p: fmt(b.chars) })}{estTok != null ? ` · ~${fmt(estTok)} tok` : ''} · {pct < 1 ? '<1' : Math.round(pct)}%
                             </span>
                         </div>
                         <div className="h-1 rounded-full bg-slate-100 overflow-hidden">

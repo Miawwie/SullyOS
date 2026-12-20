@@ -7,6 +7,7 @@ import SettingsDetailPage, { SettingsPageEmbedded } from './SettingsDetailPage';
 import AmsgTabBar from './AmsgTabBar';
 import Switch from '../os/Switch';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const CharacterSettings = React.lazy(() => import('../chat/ActiveMsg2SettingsModal'));
 export type AmsgSettingsPage = 'overview' | 'config' | 'push' | 'features';
@@ -16,9 +17,9 @@ const SectionIcon = ({ name }: { name: AmsgSettingsPage }) => <svg viewBox="0 0 
       : <><circle cx="12" cy="12" r="9" /><path strokeLinecap="round" d="M12 7v5l3 2" /></>}
 </svg>;
 const SECTIONS: { id: AmsgSettingsPage; label: string }[] = [
-  { id: 'overview', label: '功能总览' },
-  { id: 'push', label: '通知与设备' },
-  { id: 'features', label: '后台管理' },
+  { id: 'overview', label: tx('功能总览') },
+  { id: 'push', label: tx('通知与设备') },
+  { id: 'features', label: tx('后台管理') },
 ];
 
 export function ActiveMsgSettingsEntry({ onOpen, connected = false, enabled, cronPaused = false, toggling, onToggle }: { onOpen: (page: AmsgSettingsPage) => void; connected?: boolean; enabled?: boolean; cronPaused?: boolean; toggling?: boolean; onToggle?: (enabled: boolean) => void }) {

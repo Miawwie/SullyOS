@@ -8,15 +8,16 @@ import { DECISION_FORMATS, DecisionApiError, isDecisionUseEnabled, testDecisionA
 import { trackDecisionUseToggle } from '../../utils/decisionAnalytics';
 import { classifyApiTestError, trackApiConnectionTest, trackApiSlotCommit } from '../../utils/apiSlotAnalytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 决策接口和对话接口形态不同，对话预设套过来也打不通，所以用专用小表单，不接 ApiSlotEditor 的预设联动。
 const FORMAT_LABELS: Record<DecisionApiConfig['format'], string> = { gemini: 'Gemini', openrouter: 'OpenRouter' };
 const EMPTY: DecisionApiConfig = { format: 'gemini', apiKey: '', baseUrl: '', model: '' };
 // 说明只写发出去的是什么：这是用户决定开不开时要知道的。
 const USE_ROWS: { use: DecisionUse; label: string; sends: string }[] = [
-    { use: 'study', label: '自习室填空题', sends: '发送题目与作答' },
-    { use: 'smartContext', label: '聊天智能语境', sends: '发送最近几轮对话' },
-    { use: 'memoryLinks', label: '记忆关联', sends: '发送记忆片段' },
+    { use: 'study', label: tx('自习室填空题'), sends: '发送题目与作答' },
+    { use: 'smartContext', label: tx('聊天智能语境'), sends: '发送最近几轮对话' },
+    { use: 'memoryLinks', label: tx('记忆关联'), sends: '发送记忆片段' },
 ];
 const labelClass = 'text-[10px] font-bold text-slate-400 tracking-widest mb-1.5 block pl-1';
 const fieldClass = 'w-full bg-white/50 border border-slate-200/60 rounded-xl px-4 py-2.5 text-sm font-mono focus:bg-white transition-all';
@@ -40,7 +41,7 @@ export default function DecisionModelSettings() {
     const commitBaseUrl = () => {
         const value = normalizeApiBaseUrl(baseUrl);
         if (value && !/^https?:\/\/[^/]/i.test(value)) {
-            setStatus({ ok: false, text: '地址需以 http:// 或 https:// 开头' });
+            setStatus({ ok: false, text: tx('地址需以 http:// 或 https:// 开头') });
             return;
         }
         setBaseUrl(value);

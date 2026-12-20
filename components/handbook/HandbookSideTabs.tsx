@@ -14,6 +14,7 @@ import React from 'react';
 import { Tracker } from '../../types';
 import { PAPER_TONES, SERIF_STACK, CUTE_STACK } from './paper';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export type HandbookSection =
     | { kind: 'today' }
@@ -89,7 +90,7 @@ const HandbookSideTabs: React.FC<Props> = ({
     const tabs: TabSpec[] = [
         {
             key: 'today',
-            label: '今日',
+            label: tx('今日'),
             icon: '✦',
             color: '#fff8fb',
             isActive: activeSection.kind === 'today',

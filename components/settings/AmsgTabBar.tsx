@@ -1,16 +1,18 @@
 import React from 'react';
 import OverflowRow from '../os/OverflowRow';
+import { tx, useLanguage } from '../../context/LanguageContext';
 
 export interface AmsgTab { id: string; label: string; lines?: string[]; icon?: React.ReactNode; attention?: boolean; }
 
 export default function AmsgTabBar({ tabs, selected, onSelect, label, prefix, vertical = false, panelId }: {
   tabs: AmsgTab[]; selected: string; onSelect: (id: string) => void; label: string; prefix: string; vertical?: boolean; panelId?: string;
 }) {
+  useLanguage();
   const Row = vertical ? 'div' : OverflowRow;
   return <Row role="tablist" aria-label={label} aria-orientation={vertical ? 'vertical' : 'horizontal'} className={vertical ? 'amsg-sidebar-tabs' : 'amsg-config-tabs'}>
     {tabs.map((tab, index) => <button
       key={tab.id} type="button" role="tab" id={`${prefix}-tab-${tab.id}`} aria-controls={panelId || `${prefix}-panel-${tab.id}`}
-      aria-label={tab.label} aria-description={tab.attention ? '有待处理事项' : undefined}
+      aria-label={tab.label} aria-description={tab.attention ? tx('有待处理事项') : undefined}
       aria-selected={selected === tab.id} tabIndex={selected === tab.id ? 0 : -1} onClick={() => onSelect(tab.id)}
       onKeyDown={event => {
         const nextKey = vertical ? 'ArrowDown' : 'ArrowRight', previousKey = vertical ? 'ArrowUp' : 'ArrowLeft';

@@ -5,6 +5,7 @@ import { AppID } from '../../types';
 import { requestHolidaySettings } from '../../utils/userHolidays';
 import { syncAmsgToolConfigAndPrompts } from '../../utils/amsgStateSync';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function UserHolidayIntro({ onDone, onExit }: { onDone: () => void; onExit: () => void }) {
   const { t } = useLanguage();
@@ -23,7 +24,7 @@ export default function UserHolidayIntro({ onDone, onExit }: { onDone: () => voi
     </div>}>
         <div className="space-y-4 text-sm leading-relaxed text-slate-600">
             <p>{t('auto_8ca1c834')}</p>
-            <div className="rounded-2xl bg-slate-50 p-4 text-slate-700">例如：今天是{userProfile.name || t('auto_5630b886')}所在地的中秋假期，实际休息以自己的日程为准。</div>
+            <div className="rounded-2xl bg-slate-50 p-4 text-slate-700">{tx('例如：今天是')}{userProfile.name || t('auto_5630b886')}{tx('所在地的中秋假期，实际休息以自己的日程为准。')}</div>
             <p>{t('auto_12304111')}</p>
         </div>
     </Modal>;

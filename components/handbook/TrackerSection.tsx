@@ -19,6 +19,7 @@ import TrackerEntrySheet from './TrackerEntrySheet';
 import { PAPER_TONES, SERIF_STACK, CUTE_STACK, WashiTape } from './paper';
 import { ScatteredStickers } from './stickers';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     tracker: Tracker;
@@ -143,9 +144,7 @@ const TrackerSection: React.FC<Props> = ({ tracker, onAddToast }) => {
                                 {tracker.name}
                             </div>
                         </div>
-                        <WashiTape color="cream" pattern="dot" rotate={6}>
-                            {entries.length} 次
-                        </WashiTape>
+                        <WashiTape color="cream" pattern="dot" rotate={6}>{tx('{length} 次', { length: entries.length })}</WashiTape>
                     </div>
                 </div>
             </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { fetchWeatherFromSource, fetchWeatherOrThrow, WEATHER_SOURCE_LABELS, type FreeWeatherSource, type WeatherSource } from '../../utils/realtimeWorldCore';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type TestTarget = WeatherSource | 'preview';
 type TestStatus = { busy?: boolean; ok?: boolean; text: string };
@@ -28,10 +29,10 @@ export default function WeatherSourceSettings({ city, apiKey, value, onChange, o
     const test = async (target: TestTarget) => {
         if (busy.current.has(target)) return;
         const setStatus = (status: TestStatus) => setStatuses(previous => ({ ...previous, [target]: status }));
-        if (!city.trim()) { setStatus({ ok: false, text: '请先填写城市' }); return; }
+        if (!city.trim()) { setStatus({ ok: false, text: tx('请先填写城市') }); return; }
         const atStart = generation.current;
         busy.current.add(target);
-        setStatus({ busy: true, text: target === 'preview' ? '正在获取天气…' : '正在测试…' });
+        setStatus({ busy: true, text: target === 'preview' ? tx('正在获取天气…') : tx('正在测试…') });
         try {
             const weather = target === 'preview'
                 ? await fetchWeatherOrThrow(city, apiKey, value)
@@ -39,7 +40,7 @@ export default function WeatherSourceSettings({ city, apiKey, value, onChange, o
             if (generation.current !== atStart) return;
             const source = WEATHER_SOURCE_LABELS[weather.source!];
             const switched = weather.fallbackFrom ? `已从${WEATHER_SOURCE_LABELS[weather.fallbackFrom]}自动切换。` : '';
-            setStatus({ ok: true, text: `${switched}${source}：${weather.city}，${weather.description}，${weather.temp}°C（体感 ${weather.feelsLike}°C）` });
+            setStatus({ ok: true, text: tx('{switched}{source}：{city}，{description}，{temp}°C（体感 {feelsLike}°C）', { switched, source, city: weather.city, description: weather.description, temp: weather.temp, feelsLike: weather.feelsLike }) });
             onTestResult?.(true);
         } catch (error) {
             if (generation.current !== atStart) return;
@@ -61,7 +62,7 @@ export default function WeatherSourceSettings({ city, apiKey, value, onChange, o
                     <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-slate-700 cursor-pointer">
                         <input type="radio" name={group} value={source} checked={value === source} onChange={() => onChange(source)} className="peer sr-only" />
                         <span aria-hidden="true" className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30 ${value === source ? 'border-primary' : 'border-slate-300'}`}>{value === source && <span className="h-2 w-2 rounded-full bg-primary" />}</span>
-                        <span><strong className="block">免费源 {index + 1}{source === 'wttr' ? t('auto_b98bde85') : ''}</strong><span className="text-slate-500">{source === 'wttr' ? 'wttr.in' : 'Open-Meteo'}</span></span>
+                        <span><strong className="block">{tx('免费源 {p}', { p: index + 1 })}{source === 'wttr' ? t('auto_b98bde85') : ''}</strong><span className="text-slate-500">{source === 'wttr' ? 'wttr.in' : 'Open-Meteo'}</span></span>
                     </label>
                     {button(source, `测试源 ${index + 1}`)}
                 </div>

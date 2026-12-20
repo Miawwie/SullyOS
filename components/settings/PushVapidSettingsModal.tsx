@@ -6,6 +6,7 @@ import { generateVapidKeyPair } from '../../utils/vapidGen';
 import { loadPushVapid, savePushVapid, clearPushVapid } from '../../utils/pushVapid';
 import { trackEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface PushVapidSettingsModalProps {
   open: boolean;
@@ -49,9 +50,9 @@ export const PushVapidSettingsModal: React.FC<PushVapidSettingsModalProps> = ({ 
     );
     if (hasExisting) {
       const ok = await requestConfirm({
-        title: '重新生成 VAPID 密钥对？',
-        message: '新密钥对会覆盖现有密钥并立即保存。重新部署 Worker 后，旧设备的推送订阅都会失效，需要重新开启推送。',
-        confirmText: '确认重新生成',
+        title: tx('重新生成 VAPID 密钥对？'),
+        message: tx('新密钥对会覆盖现有密钥并立即保存。重新部署 Worker 后，旧设备的推送订阅都会失效，需要重新开启推送。'),
+        confirmText: tx('确认重新生成'),
         variant: 'warning',
       });
       if (!ok) return;
@@ -78,9 +79,9 @@ export const PushVapidSettingsModal: React.FC<PushVapidSettingsModalProps> = ({ 
 
   const handleClear = async () => {
     const ok = await requestConfirm({
-      title: '清空 VAPID 密钥对？',
-      message: '之后重新部署的 Worker 会换成新的一对密钥，旧设备的推送订阅需要重建。',
-      confirmText: '确认清空',
+      title: tx('清空 VAPID 密钥对？'),
+      message: tx('之后重新部署的 Worker 会换成新的一对密钥，旧设备的推送订阅需要重建。'),
+      confirmText: tx('确认清空'),
       variant: 'danger',
     });
     if (!ok) {

@@ -5,6 +5,7 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import './apiPresets.css';
 import SettingsSelect from './SettingsSelect';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const groupOf = (preset: ApiPreset) => preset.group?.trim() || '未分组';
 
@@ -80,7 +81,7 @@ export default function ApiPresetPicker({ presets, activePresetId, children, onD
             )}
           </div>
           <div className="api-preset-filter">
-            <SettingsSelect label={t('auto_97d8a6c0')} value={group} onChange={next => { setQuery(null); setGroup(next); }} options={[{ value: '', label: '全部分组' }, ...groups.map(name => ({ value: name, label: name }))]} />
+            <SettingsSelect label={t('auto_97d8a6c0')} value={group} onChange={next => { setQuery(null); setGroup(next); }} options={[{ value: '', label: tx('全部分组') }, ...groups.map(name => ({ value: name, label: name }))]} />
           </div>
         </div>
         <div className="api-preset-results" key={`${query ?? ''}:${group}`}>
