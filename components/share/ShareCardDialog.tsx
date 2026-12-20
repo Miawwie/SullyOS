@@ -5,13 +5,14 @@ import { canvasToPng, loadCardImage, renderShareCard } from '../../utils/shareCa
 import { fetchBlobForShare, shareOrDownloadBlob, type ShareOrDownloadBlobOptions } from '../../utils/shareExport';
 import './shareCard.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Result = 'shared' | 'downloaded' | 'cancelled';
 interface Props { options: ShareOrDownloadBlobOptions; card: ShareCardOptions; onDone: (result: Result) => void; }
 const layouts: { value: ShareCardStyle; label: string; sample: string }[] = [
-    { value: 'paper', label: '留白相纸', sample: '▣' },
-    { value: 'poster', label: '全幅海报', sample: '▥' },
-    { value: 'business', label: '横版名片', sample: '▤' },
+    { value: 'paper', label: tx('留白相纸'), sample: '▣' },
+    { value: 'poster', label: tx('全幅海报'), sample: '▥' },
+    { value: 'business', label: tx('横版名片'), sample: '▤' },
 ];
 
 function ShareCardDialog({ options, card, onDone }: Props) {
@@ -147,7 +148,7 @@ function ShareCardDialog({ options, card, onDone }: Props) {
             else onDone('cancelled');
         }}>
         <header className="sully-share-header">
-            <div><span className="sully-share-eyebrow">SullyOS·糯米机 / {SHARE_KINDS[card.kind]}</span><h2 id="sully-share-heading">{t('auto_c1bcb711')}</h2></div>
+            <div><span className="sully-share-eyebrow">{tx('SullyOS·糯米机 / {p}', { p: SHARE_KINDS[card.kind] })}</span><h2 id="sully-share-heading">{t('auto_c1bcb711')}</h2></div>
             <button type="button" className="sully-share-close" aria-label={t('auto_18623486')} disabled={busy} onClick={() => onDone('cancelled')}>×</button>
         </header>
         <div className="sully-share-body">
@@ -182,7 +183,7 @@ function ShareCardDialog({ options, card, onDone }: Props) {
                 <label htmlFor="sully-share-restrictions">{t('auto_8fb8cac3')}</label><textarea id="sully-share-restrictions" value={restrictions} maxLength={120} rows={3} placeholder={t('auto_6927ab26')} onChange={e => setRestrictions(e.target.value)} />
                 <div className="sully-share-presets">{['仅限自用', '禁止商用', '转载请署名'].map(term => <button type="button" key={term} onClick={() => setRestrictions(old => old.includes(term) ? old : `${old}${old ? ' · ' : ''}${term}`.slice(0, 120))}>{term} +</button>)}</div>
                 </div>
-                <p className="sully-share-note">图片包含完整的{SHARE_KINDS[card.kind]}内容，可在对应功能的导入入口还原。请发送 PNG 原文件，截图或压缩后可能无法导入。使用限制为作者说明。</p>
+                <p className="sully-share-note">{tx('图片包含完整的{p}内容，可在对应功能的导入入口还原。请发送 PNG 原文件，截图或压缩后可能无法导入。使用限制为作者说明。', { p: SHARE_KINDS[card.kind] })}</p>
             </fieldset>
             </section>
         </div>

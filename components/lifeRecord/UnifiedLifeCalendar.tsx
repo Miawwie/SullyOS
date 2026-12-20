@@ -6,6 +6,7 @@ import { ledgerTotals } from '../../utils/bankLedger';
 import { formatMoney } from '../../utils/format';
 import { useHorizontalDragScroll } from '../../hooks/useHorizontalDragScroll';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface UnifiedLifeCalendarProps {
     selectedDate: string;
@@ -446,9 +447,7 @@ export const UnifiedLifeCalendar: React.FC<UnifiedLifeCalendarProps> = ({
                     >
                         ‹
                     </button>
-                    <span className="text-[13.5px] font-bold px-1.5 tabular-nums" style={{ color: 'var(--lf-ink)' }}>
-                        {parseInt(viewMonth.split('-')[0], 10)} 年 {parseInt(viewMonth.split('-')[1], 10)} 月
-                    </span>
+                    <span className="text-[13.5px] font-bold px-1.5 tabular-nums" style={{ color: 'var(--lf-ink)' }}>{tx('{p} 年 {p2} 月', { p: parseInt(viewMonth.split('-')[0], 10), p2: parseInt(viewMonth.split('-')[1], 10) })}</span>
                     <button
                         type="button"
                         aria-label={t('auto_8c9b38e2')}

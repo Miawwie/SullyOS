@@ -4,6 +4,7 @@ import {MoonStars} from '@phosphor-icons/react';
 import {petImage} from '../../utils/desktopPet/state';
 import PetFigure from './PetFigure';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Icon = 'stage'|'care'|'travel'|'journal'|'settings'|'outfit'|'studio'|'stickers'|'voice';
 
@@ -162,6 +163,7 @@ export function TideRelease({enabled,disabled,toggle}:{enabled:boolean;disabled:
 export function TideSlot({member,slot,focused,recalled,onSelect,onReplace}:{
     member?:CharacterProfile;slot:number;focused:boolean;recalled?:boolean;onSelect:()=>void;onReplace?:()=>void;
 }){
+  useLanguage();
     const portrait=member && !member.chibiStudio?.vectorPet?.img && petImage(member)===member.avatar;
     const press=useRef<{pointer:number;x:number;y:number;timer:number}|null>(null);
     const suppressClick=useRef(false);
@@ -183,7 +185,7 @@ export function TideSlot({member,slot,focused,recalled,onSelect,onReplace}:{
     },[member?.id,slot]);
     return <button type="button" className="pet-tide-slot"
         aria-label={member?(focused?'替换':'选择')+member.name:'邀请伙伴到第'+(slot+1)+'位'}
-        aria-description={recalled?'已从屏幕收回':undefined}
+        aria-description={recalled?tx('已从屏幕收回'):undefined}
         title={member?(recalled?'已收回 · ':'')+(focused?'点按或长按替换桌宠':'点按选中，长按替换桌宠'):undefined}
         data-selected={focused} aria-current={focused?'true':undefined}
         onContextMenu={e=>e.preventDefault()}

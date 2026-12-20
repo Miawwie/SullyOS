@@ -9,6 +9,7 @@ import { formatMoney, roundMoney, sumMoney } from '../../utils/format';
 import { DB } from '../../utils/db';
 import { formatLedgerCsv, isExpense, ledgerTotals } from '../../utils/bankLedger';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx as i18nTx } from '../../context/LanguageContext';
 
 interface Props {
     transactions: BankTransaction[];
@@ -21,13 +22,13 @@ interface Props {
 
 // Category definitions with icons and colors
 const CATEGORIES: Record<string, { icon: Icon; label: string; color: string; gradient: string }> = {
-    food: { icon: ForkKnife, label: '餐饮', color: '#FF7043', gradient: 'from-orange-400 to-red-500' },
-    transport: { icon: Bus, label: '交通', color: '#42A5F5', gradient: 'from-blue-400 to-indigo-500' },
-    shopping: { icon: ShoppingBag, label: '购物', color: '#AB47BC', gradient: 'from-purple-400 to-pink-500' },
-    entertainment: { icon: GameController, label: '娱乐', color: '#66BB6A', gradient: 'from-green-400 to-teal-500' },
-    bills: { icon: Receipt, label: '账单', color: '#FFA726', gradient: 'from-yellow-400 to-orange-500' },
-    health: { icon: Pill, label: '医疗', color: '#EF5350', gradient: 'from-red-400 to-rose-500' },
-    education: { icon: Books, label: '学习', color: '#5C6BC0', gradient: 'from-indigo-400 to-purple-500' },
+    food: { icon: ForkKnife, label: i18nTx('餐饮'), color: '#FF7043', gradient: 'from-orange-400 to-red-500' },
+    transport: { icon: Bus, label: i18nTx('交通'), color: '#42A5F5', gradient: 'from-blue-400 to-indigo-500' },
+    shopping: { icon: ShoppingBag, label: i18nTx('购物'), color: '#AB47BC', gradient: 'from-purple-400 to-pink-500' },
+    entertainment: { icon: GameController, label: i18nTx('娱乐'), color: '#66BB6A', gradient: 'from-green-400 to-teal-500' },
+    bills: { icon: Receipt, label: i18nTx('账单'), color: '#FFA726', gradient: 'from-yellow-400 to-orange-500' },
+    health: { icon: Pill, label: i18nTx('医疗'), color: '#EF5350', gradient: 'from-red-400 to-rose-500' },
+    education: { icon: Books, label: i18nTx('学习'), color: '#5C6BC0', gradient: 'from-indigo-400 to-purple-500' },
     other: { icon: Package, label: '其他', color: '#78909C', gradient: 'from-gray-400 to-slate-500' }
 };
 
@@ -186,9 +187,9 @@ ${txList}
                     {/* Period Selector */}
                     <div className="cafe-periods flex p-1 rounded-2xl mb-5">
                         {[
-                            { key: 'today', label: '今日', icon: Sun },
-                            { key: 'week', label: '本周', icon: CalendarDots },
-                            { key: 'month', label: '按月', icon: CalendarBlank },
+                            { key: 'today', label: i18nTx('今日'), icon: Sun },
+                            { key: 'week', label: i18nTx('本周'), icon: CalendarDots },
+                            { key: 'month', label: i18nTx('按月'), icon: CalendarBlank },
                             { key: 'all', label: '全部', icon: Book }
                         ].map(p => (
                             <button
@@ -211,10 +212,8 @@ ${txList}
                         <div className="text-5xl font-black text-[var(--ink)] font-mono tracking-tight">
                             {currency}{formatMoney(totalSpent)}
                         </div>
-                        <div className="text-sm text-[var(--ink)] mt-1">
-                            共 {filteredTx.length} 笔
-                        </div>
-                        <div className="text-sm text-[var(--ink)] mt-3">收入 {currency}{formatMoney(totalIncome)} · 结余 {currency}{formatMoney(balance)}</div>
+                        <div className="text-sm text-[var(--ink)] mt-1">{i18nTx('共 {length} 笔', { length: filteredTx.length })}</div>
+                        <div className="text-sm text-[var(--ink)] mt-3">{i18nTx('收入 {currency}{p} · 结余 {currency}{p2}', { currency, p: formatMoney(totalIncome), p2: formatMoney(balance) })}</div>
                     </div>
 
                     {/* Budget Status (Today only) */}
@@ -243,9 +242,7 @@ ${txList}
                                     style={{ width: `${Math.min(100, (totalSpent / dailyBudget) * 100)}%` }}
                                 ></div>
                             </div>
-                            <div className="text-[10px] text-[var(--ink)] mt-1 text-right">
-                                预算 {currency}{dailyBudget}
-                            </div>
+                            <div className="text-[10px] text-[var(--ink)] mt-1 text-right">{i18nTx('预算 {currency}{dailyBudget}', { currency, dailyBudget })}</div>
                         </div>
                     )}
                 </div>
@@ -307,7 +304,7 @@ ${txList}
                                             <div className="flex items-center gap-2">
                                                 <cat.icon className="w-5 h-5" weight="duotone" />
                                                 <span className="text-sm font-bold text-[var(--ink)]">{cat.label}</span>
-                                                <span className="text-[10px] text-[var(--ink)] bg-[var(--inset)] px-2 py-0.5 rounded-full">{count}笔</span>
+                                                <span className="text-[10px] text-[var(--ink)] bg-[var(--inset)] px-2 py-0.5 rounded-full">{i18nTx('{count}笔', { count })}</span>
                                             </div>
                                             <span className="font-mono font-bold text-[var(--ink)]">{currency}{formatMoney(total)}</span>
                                         </div>
@@ -398,7 +395,7 @@ ${txList}
                         {nextGoal && (
                             <div className="bg-[var(--inset)] rounded-xl p-3 relative z-10">
                                 <div className="flex justify-between text-xs mb-2">
-                                    <span className="opacity-80">下一目标: {nextGoal.name}</span>
+                                    <span className="opacity-80">{i18nTx('下一目标: {name}', { name: nextGoal.name })}</span>
                                     <span className="font-bold">{currency}{formatMoney(nextGoal.targetAmount - nextGoal.currentAmount)}</span>
                                 </div>
                                 <div className="h-2 bg-black/20 rounded-full overflow-hidden">

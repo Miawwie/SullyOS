@@ -5,6 +5,7 @@ import { DEFAULT_PLACEMENT, normalizePlacement, OFFSET_LIMIT, SCALE_MIN, SCALE_M
 import { trackEvent } from '../../utils/analytics';
 import './rolePlacement.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface RolePlacementControl {
   value: CallRolePlacement;
@@ -136,10 +137,10 @@ export function RolePlacementLayer({ control, children, className = '', view, la
 }
 
 const fields = [
-  { key: 'scale', label: '大小', unit: '%', factor: 100, min: SCALE_MIN * 100, max: SCALE_MAX * 100 },
-  { key: 'x', label: '水平位置', unit: '%', factor: 1, min: -OFFSET_LIMIT, max: OFFSET_LIMIT },
-  { key: 'y', label: '垂直位置', unit: '%', factor: 1, min: -OFFSET_LIMIT, max: OFFSET_LIMIT },
-  { key: 'angle', label: '旋转', unit: '°', factor: 1, min: -180, max: 180 },
+  { key: 'scale', label: tx('大小'), unit: '%', factor: 100, min: SCALE_MIN * 100, max: SCALE_MAX * 100 },
+  { key: 'x', label: tx('水平位置'), unit: '%', factor: 1, min: -OFFSET_LIMIT, max: OFFSET_LIMIT },
+  { key: 'y', label: tx('垂直位置'), unit: '%', factor: 1, min: -OFFSET_LIMIT, max: OFFSET_LIMIT },
+  { key: 'angle', label: tx('旋转'), unit: '°', factor: 1, min: -180, max: 180 },
 ] as const;
 
 export function ResetRolePlacement({ control }: { control: RolePlacementControl }) {

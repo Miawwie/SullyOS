@@ -8,6 +8,7 @@ import { inferAvatarPerformanceFromText, type AvatarPerformanceDirection } from 
 import type { AvatarMotionState } from '../call/VRMAvatarCanvas';
 import type { Live2DActionTrigger } from '../call/Live2DAvatarCanvas';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const VideoAvatar = lazy(() => import('../call/VRMVideoCallStage'));
 
@@ -34,7 +35,7 @@ export const CompanionCharacterView = React.memo(function CompanionCharacterView
         model={char.videoAvatar} fallbackAvatar={char.avatar} motionState={motion} performance={performance}
         performanceQuality={char.videoCallPerformanceQuality} immersiveCompanion={immersive} companionMode maxFps={30} accentColor="#c2b5ee" /></Suspense>
       : view === 'chibi' && portrait ? <TokenImg value={portrait} alt={char.name + '的 Chibi'} className="companion-chibi"/>
-        : portrait ? <StaticCompanionPortrait value={portrait} characterName={char.name} surfaceLabel="同行形象" spriteConfig={companionPortraitConfig(char)}/>
+        : portrait ? <StaticCompanionPortrait value={portrait} characterName={char.name} surfaceLabel={tx('同行形象')} spriteConfig={companionPortraitConfig(char)}/>
         : fallback}
   </>;
 });

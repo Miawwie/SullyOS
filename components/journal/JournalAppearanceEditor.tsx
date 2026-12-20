@@ -31,6 +31,7 @@ import { JournalThemeThumbnail } from './JournalThemeArtwork';
 import BeautyConfirmDialog from '../share/BeautyConfirmDialog';
 import OverflowRow from '../os/OverflowRow';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const CSS_SNIPPETS = [
     {
@@ -302,7 +303,7 @@ const JournalAppearanceButton: React.FC<JournalAppearanceButtonProps> = ({
         const fileName = `sullyos-exchange-diary-${dateKey}.css`;
         try {
             const result = await shareOrDownloadFile({
-                card: { kind: 'journal-css', title: '交换日记样式' },
+                card: { kind: 'journal-css', title: tx('交换日记样式') },
                 content: css,
                 fileName,
                 mimeType: 'text/css;charset=utf-8',

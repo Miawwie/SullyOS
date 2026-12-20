@@ -16,6 +16,7 @@ import {
     makeStoryTheaterId,
 } from '../../../utils/storyTheater';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 interface Props {
     preset: StoryTheaterPreset;
@@ -34,54 +35,54 @@ export interface StoryPresetSimpleChoice {
 
 export const STORY_PRESET_SIMPLE_CHOICES: StoryPresetSimpleChoice[] = [
     {
-        label: '文风', hint: '决定这场故事读起来是什么质感',
+        label: tx('文风'), hint: tx('决定这场故事读起来是什么质感'),
         ids: ['nmj-v3-style-custom', 'nmj-v3-style-soda', 'nmj-v3-style-corridor', 'nmj-v3-style-comedy', 'nmj-v3-style-darkcomedy', 'nmj-v3-style-syrup', 'nmj-v3-style-dullknife', 'nmj-v3-style-drama'],
-        options: [{ label: '默认质感' }, { id: 'nmj-v3-style-soda', label: '汽水日常' }, { id: 'nmj-v3-style-corridor', label: '潮雨走廊' }, { id: 'nmj-v3-style-comedy', label: '荒诞喜剧' }, { id: 'nmj-v3-style-darkcomedy', label: '黑喜剧' }, { id: 'nmj-v3-style-syrup', label: '直球甜宠' }, { id: 'nmj-v3-style-dullknife', label: '钝刀虐心' }, { id: 'nmj-v3-style-drama', label: '冷峻正剧' }],
+        options: [{ label: tx('默认质感') }, { id: 'nmj-v3-style-soda', label: tx('汽水日常') }, { id: 'nmj-v3-style-corridor', label: tx('潮雨走廊') }, { id: 'nmj-v3-style-comedy', label: tx('荒诞喜剧') }, { id: 'nmj-v3-style-darkcomedy', label: tx('黑喜剧') }, { id: 'nmj-v3-style-syrup', label: tx('直球甜宠') }, { id: 'nmj-v3-style-dullknife', label: tx('钝刀虐心') }, { id: 'nmj-v3-style-drama', label: tx('冷峻正剧') }],
     },
     {
-        label: '人称', hint: '决定镜头如何称呼你当前执笔的身份',
+        label: tx('人称'), hint: tx('决定镜头如何称呼你当前执笔的身份'),
         ids: ['nmj-v3-pov-second', 'nmj-v3-pov-third'],
-        options: [{ id: 'nmj-v3-pov-second', label: '第二人称' }, { id: 'nmj-v3-pov-third', label: '第三人称' }],
+        options: [{ id: 'nmj-v3-pov-second', label: tx('第二人称') }, { id: 'nmj-v3-pov-third', label: tx('第三人称') }],
     },
     {
-        label: '输入转述', hint: '你给出的构想要先拍出来，还是视作已经发生',
+        label: tx('输入转述'), hint: tx('你给出的构想要先拍出来，还是视作已经发生'),
         ids: ['nmj-v62-retelling-replay', 'nmj-v62-retelling-direct'],
-        options: [{ id: 'nmj-v62-retelling-replay', label: '回放扩写' }, { id: 'nmj-v62-retelling-direct', label: '直接接戏' }],
+        options: [{ id: 'nmj-v62-retelling-replay', label: tx('回放扩写') }, { id: 'nmj-v62-retelling-direct', label: tx('直接接戏') }],
     },
     {
-        label: '你的执笔权', hint: '故事可以替你当前执笔的身份写到什么程度',
+        label: tx('你的执笔权'), hint: tx('故事可以替你当前执笔的身份写到什么程度'),
         ids: ['nmj-v63-user-agency-locked', 'nmj-v63-user-agency-assist', 'nmj-v63-user-agency-auto'],
-        options: [{ id: 'nmj-v63-user-agency-locked', label: '完全不代写' }, { id: 'nmj-v63-user-agency-assist', label: '有限协演' }, { id: 'nmj-v63-user-agency-auto', label: '全自动演绎' }],
+        options: [{ id: 'nmj-v63-user-agency-locked', label: tx('完全不代写') }, { id: 'nmj-v63-user-agency-assist', label: tx('有限协演') }, { id: 'nmj-v63-user-agency-auto', label: tx('全自动演绎') }],
     },
     {
-        label: '场景张力', hint: '只调整当前故事的情绪压力',
+        label: tx('场景张力'), hint: tx('只调整当前故事的情绪压力'),
         ids: ['nmj-v64-tension-lowfever-1', 'nmj-v64-tension-lowfever-2', 'nmj-v64-tension-lowfever-3'],
-        options: [{ label: '自然' }, { id: 'nmj-v64-tension-lowfever-1', label: '低烧 I' }, { id: 'nmj-v64-tension-lowfever-2', label: '低烧 II' }, { id: 'nmj-v64-tension-lowfever-3', label: '低烧 III' }],
+        options: [{ label: tx('自然') }, { id: 'nmj-v64-tension-lowfever-1', label: tx('低烧 I') }, { id: 'nmj-v64-tension-lowfever-2', label: tx('低烧 II') }, { id: 'nmj-v64-tension-lowfever-3', label: tx('低烧 III') }],
     },
     {
-        label: '相处场景 · 日常距离', hint: '选择人物平时怎样靠近彼此。',
+        label: tx('相处场景 · 日常距离'), hint: tx('选择人物平时怎样靠近彼此。'),
         ids: ['nmj-v69-intimacy-contact-l0', 'nmj-v69-intimacy-contact-l1', 'nmj-v69-intimacy-contact-l2', 'nmj-v69-intimacy-contact-l3', 'nmj-v69-intimacy-contact-note'],
-        options: [{ label: '关闭' }, { id: 'nmj-v69-intimacy-contact-l0', label: '保持距离' }, { id: 'nmj-v69-intimacy-contact-l1', label: '偶尔接触' }, { id: 'nmj-v69-intimacy-contact-l2', label: '熟稔自然' }, { id: 'nmj-v69-intimacy-contact-l3', label: '习惯靠近' }],
+        options: [{ label: '关闭' }, { id: 'nmj-v69-intimacy-contact-l0', label: tx('保持距离') }, { id: 'nmj-v69-intimacy-contact-l1', label: tx('偶尔接触') }, { id: 'nmj-v69-intimacy-contact-l2', label: tx('熟稔自然') }, { id: 'nmj-v69-intimacy-contact-l3', label: tx('习惯靠近') }],
     },
     {
-        label: '相处场景 · 关系余波', hint: '选择一次相处对后续剧情影响多久。',
+        label: tx('相处场景 · 关系余波'), hint: tx('选择一次相处对后续剧情影响多久。'),
         ids: ['nmj-v69-intimacy-aftermath-a0', 'nmj-v69-intimacy-aftermath-a1', 'nmj-v69-intimacy-aftermath-a2', 'nmj-v69-intimacy-aftermath-note'],
-        options: [{ label: '关闭' }, { id: 'nmj-v69-intimacy-aftermath-a0', label: '一点变化' }, { id: 'nmj-v69-intimacy-aftermath-a1', label: '关系留痕' }, { id: 'nmj-v69-intimacy-aftermath-a2', label: '持续影响' }],
+        options: [{ label: '关闭' }, { id: 'nmj-v69-intimacy-aftermath-a0', label: tx('一点变化') }, { id: 'nmj-v69-intimacy-aftermath-a1', label: tx('关系留痕') }, { id: 'nmj-v69-intimacy-aftermath-a2', label: tx('持续影响') }],
     },
     {
-        label: '小剧场', hint: '正文结束后追加一段独立的边角频道',
+        label: tx('小剧场'), hint: tx('正文结束后追加一段独立的边角频道'),
         ids: ['nmj-v3-theater-ai', 'nmj-v3-theater-user-sim', 'nmj-v3-theater-group', 'nmj-v3-theater-random', 'nmj-v6-side-channel-terminal', 'nmj-v6-side-channel-evidence', 'nmj-v6-side-channel-public', 'nmj-v6-side-channel-wrong-reel', 'nmj-v3-theater-custom'],
-        options: [{ label: '关闭' }, { id: 'nmj-v3-theater-ai', label: '角色与你' }, { id: 'nmj-v3-theater-user-sim', label: '你的倒影' }, { id: 'nmj-v3-theater-group', label: '你和角色们' }, { id: 'nmj-v3-theater-random', label: '随机换台' }, { id: 'nmj-v6-side-channel-terminal', label: '终端残响' }, { id: 'nmj-v6-side-channel-evidence', label: '失物与物证' }, { id: 'nmj-v6-side-channel-public', label: '公共频段' }, { id: 'nmj-v6-side-channel-wrong-reel', label: '错卷放映' }],
+        options: [{ label: '关闭' }, { id: 'nmj-v3-theater-ai', label: tx('角色与你') }, { id: 'nmj-v3-theater-user-sim', label: tx('你的倒影') }, { id: 'nmj-v3-theater-group', label: tx('你和角色们') }, { id: 'nmj-v3-theater-random', label: tx('随机换台') }, { id: 'nmj-v6-side-channel-terminal', label: tx('终端残响') }, { id: 'nmj-v6-side-channel-evidence', label: tx('失物与物证') }, { id: 'nmj-v6-side-channel-public', label: tx('公共频段') }, { id: 'nmj-v6-side-channel-wrong-reel', label: tx('错卷放映') }],
     },
     {
-        label: '语言', hint: '正文使用哪一种中文',
+        label: tx('语言'), hint: tx('正文使用哪一种中文'),
         ids: ['nmj-v3-language-cn', 'nmj-v3-language-tw'],
-        options: [{ id: 'nmj-v3-language-cn', label: '简体中文' }, { id: 'nmj-v3-language-tw', label: '繁體中文' }],
+        options: [{ id: 'nmj-v3-language-cn', label: tx('简体中文') }, { id: 'nmj-v3-language-tw', label: tx('繁體中文') }],
     },
     {
-        label: '篇幅', hint: '每次续写的大致长度',
+        label: tx('篇幅'), hint: tx('每次续写的大致长度'),
         ids: ['nmj-v3-length-short', 'nmj-v3-length-medium', 'nmj-v3-length-long'],
-        options: [{ id: 'nmj-v3-length-short', label: '短' }, { id: 'nmj-v3-length-medium', label: '中' }, { id: 'nmj-v3-length-long', label: '长' }],
+        options: [{ id: 'nmj-v3-length-short', label: tx('短') }, { id: 'nmj-v3-length-medium', label: tx('中') }, { id: 'nmj-v3-length-long', label: tx('长') }],
     },
 ];
 
@@ -259,10 +260,10 @@ const StoryPresetMaker: React.FC<Props> = ({ preset, onBack, onSave, onOpenCopy,
                     <div className='divide-y divide-slate-200'>{groups.map((group, index) => {
                         const groupPrompts = draft.document.prompts.filter(prompt => group.promptIds.includes(prompt.id) && !isStoryPresetSectionMarker(prompt));
                         const enabled = groupPrompts.filter(prompt => prompt.enabled).length;
-                        return <div key={group.key} className='py-4 flex items-center gap-3'><button onClick={() => { setActiveGroupKey(group.key); setSelectedId(''); }} className='min-w-0 flex-1 text-left'><span className='flex items-center gap-2'><strong className='text-sm'>{group.label}</strong>{group.protected && <LockSimple size={13} className='text-amber-500' />}</span><span className='block mt-1 text-[10px] text-slate-400 truncate'>{group.description}</span><span className='block mt-1 text-[9px] text-violet-500'>{enabled}/{groupPrompts.length} 条启用</span></button>{!readOnly && <span className='flex shrink-0'><button disabled={index === 0} onClick={() => moveGroup(group.key, -1)} className='p-2 text-slate-400 disabled:opacity-20'><ArrowUp size={15} /></button><button disabled={index === groups.length - 1} onClick={() => moveGroup(group.key, 1)} className='p-2 text-slate-400 disabled:opacity-20'><ArrowDown size={15} /></button></span>}</div>;
+                        return <div key={group.key} className='py-4 flex items-center gap-3'><button onClick={() => { setActiveGroupKey(group.key); setSelectedId(''); }} className='min-w-0 flex-1 text-left'><span className='flex items-center gap-2'><strong className='text-sm'>{group.label}</strong>{group.protected && <LockSimple size={13} className='text-amber-500' />}</span><span className='block mt-1 text-[10px] text-slate-400 truncate'>{group.description}</span><span className='block mt-1 text-[9px] text-violet-500'>{tx('{enabled}/{length} 条启用', { enabled, length: groupPrompts.length })}</span></button>{!readOnly && <span className='flex shrink-0'><button disabled={index === 0} onClick={() => moveGroup(group.key, -1)} className='p-2 text-slate-400 disabled:opacity-20'><ArrowUp size={15} /></button><button disabled={index === groups.length - 1} onClick={() => moveGroup(group.key, 1)} className='p-2 text-slate-400 disabled:opacity-20'><ArrowDown size={15} /></button></span>}</div>;
                     })}<button onClick={() => setActiveGroupKey('__generation__')} className='w-full py-5 text-left'><strong className='text-sm'>{t('auto_c5287a65')}</strong><span className='block mt-1 text-[10px] text-slate-400'>{t('auto_05299385')}</span></button></div>
                     {!readOnly && <section className='pt-6 border-t border-slate-200 grid gap-3 sm:grid-cols-2'><label><span className='text-[10px] font-bold text-slate-500'>{t('auto_a32b088c')}</span><input value={draft.document.name} onChange={event => patchDocument({ name: event.target.value })} className='mt-1 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm' /></label><label><span className='text-[10px] font-bold text-slate-500'>{t('auto_26670dda')}</span><input value={draft.document.description || ''} onChange={event => patchDocument({ description: event.target.value })} className='mt-1 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm' /></label></section>}
-                    {!readOnly && onDelete && <button onClick={async () => { const ok = await requestConfirm({ title: `删除预设「${draft.document.name || '未命名'}」？`, message: '删除后该预设将从列表移除，无法恢复。', confirmText: '确认删除', variant: 'danger' }); if (ok) await onDelete(draft); }} className='mt-8 w-full py-3 text-xs font-bold text-rose-500'>{t('auto_473ee2c0')}</button>}
+                    {!readOnly && onDelete && <button onClick={async () => { const ok = await requestConfirm({ title: `删除预设「${draft.document.name || '未命名'}」？`, message: tx('删除后该预设将从列表移除，无法恢复。'), confirmText: tx('确认删除'), variant: 'danger' }); if (ok) await onDelete(draft); }} className='mt-8 w-full py-3 text-xs font-bold text-rose-500'>{t('auto_473ee2c0')}</button>}
                 </>}
             </div>
         </main>

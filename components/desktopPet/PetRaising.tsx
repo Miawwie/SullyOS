@@ -15,6 +15,7 @@ import {ErrandBadgeSvg} from './PetIllustrationSvg';
 
 import {TideSnackSvg} from './TideSnackSvg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 export {TideSnackSvg};
 
 function ActivityMark({study=false,index}:{study?:boolean;index:number}) {
@@ -59,7 +60,7 @@ function TimeUntilReturn({ends,start}:{ends:number;start?:number}) {
         <time role="timer" aria-live="off" style={{fontVariantNumeric:'tabular-nums'}}>
             {seconds?'剩余 '+remaining:t('auto_0897ed3b')}
         </time>
-        {seconds>0&&<>　预计 {new Date(ends).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 回来</>}
+        {seconds>0&&<>{' '}{tx('预计')}{' '}{new Date(ends).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}{' '}{tx('回来')}</>}
     </small>;
 }
 
@@ -111,7 +112,7 @@ export function PetRaising({state,char,section,onEat,startWithTravel=false,chapt
  <TideChoice label={t('auto_845e516f')} value={p.title||'初来乍到'} hint={t('auto_72d347b2')}
     options={titles(p).map(name=>({value:name,name,icon:<Medal weight="duotone"/>}))}
     pick={t=>void change(s=>{if(titles(s.pets[char.id]).includes(t))s.pets[char.id].title=t;})}/>
- <small>已盖章 {p.visited?.length||0}/{LANDMARKS.length} · 明信片 {state.cards?.filter(c=>c.c.includes(char.id)).length||0} 张</small></div>;
+ <small>{tx('已盖章')}{' '}{p.visited?.length||0}{tx('/{length} · 明信片', { length: LANDMARKS.length })}{' '}{state.cards?.filter(c=>c.c.includes(char.id)).length||0}{' '}{tx('张')}</small></div>;
  if(o?.kind==='travel'){
     const otherId=o.lead||o.mate;
     const other=isSelfPet(otherId)?selfPetCharacter(os.userProfile):os.characters.find(c=>c.id===otherId);
@@ -122,7 +123,7 @@ export function PetRaising({state,char,section,onEat,startWithTravel=false,chapt
         <TimeUntilReturn start={o.start} ends={o.ends}/>
     </div>;
  }
- if(o||p.task)return <div className="pet-raise" role="status"><b>{o?outingName(o):errands[p.task!.kind].name}进行中</b><TimeUntilReturn ends={(o||p.task!).ends}/>
+ if(o||p.task)return <div className="pet-raise" role="status"><b>{o?outingName(o):errands[p.task!.kind].name}{tx('进行中')}</b><TimeUntilReturn ends={(o||p.task!).ends}/>
  {o?.event&&o.kind==='work'&&Date.now()>=halfway(o)&&<div>{jobs[o.index].question}<div className="pet-paper-buttons">{jobs[o.index].options.map((v,i)=><button disabled={o.choice!=null} aria-pressed={o.choice===i} key={v} onClick={()=>void change(s=>chooseIncident(s.pets[char.id],i),'抉择')}>{v}</button>)}</div></div>}</div>;
  const partner=members.find(m=>m.id===mate);
  const picnic=bag.gear===5&&members.length>0&&mate==='@picnic'&&!partner;
@@ -143,7 +144,7 @@ export function PetRaising({state,char,section,onEat,startWithTravel=false,chapt
  </button>)}
  {mode==='study'&&courses.map((c,i)=><button className="pet-paper-row" key={c} onClick={()=>void change(s=>depart(s,char,'study',i),'进修')}>
     {chapter?<ActivityMark study index={i}/>:<ErrandBadgeSvg kind="study" size={27}/>}
-    <span>{c}<small>免费 · 10 分钟 · {skillNames[i]} Lv.{levels[i]}</small></span>
+    <span>{c}<small>{tx('免费 · 10 分钟 · {p} Lv.{p2}', { p: skillNames[i], p2: levels[i] })}</small></span>
  </button>)}
  {mode==='travel'&&<>
  <div className="sail-pack" data-sail-theme={state.tide||'day'}>
@@ -153,7 +154,7 @@ export function PetRaising({state,char,section,onEat,startWithTravel=false,chapt
             options={snacks.map((sn,i)=>({
                 value:String(i),name:sn.name,icon:<TideSnackSvg index={i} size={32}/>,
                 tag:sn.cost?sn.cost+' 币':'免费',
-                detail:[3,5].includes(i)?'可前往南港':i===1?'更容易去远方':'更容易去东岸',
+                detail:[3,5].includes(i)?tx('可前往南港'):i===1?tx('更容易去远方'):tx('更容易去东岸'),
             }))}/>
         <TideChoice label={t('auto_fce48fb1')} value={String(bag.gear??'')} hint={!state.gear?.length?t('auto_8305df11'):undefined}
             pick={v=>{if(picnic)chooseMate('');void setBag({gear:v===''?undefined:+v});}}
@@ -176,15 +177,15 @@ export function PetRaising({state,char,section,onEat,startWithTravel=false,chapt
                 {value:'',name:'单独出行',icon:<User weight="duotone" color="#629ca2"/>},
                 ...members.map(m=>({value:m.id,name:'和'+m.name+'同行',icon:<Users weight="duotone" color="#629ca2"/>})),
                 ...(bag.gear===5&&members.length>0&&!members.some(m=>m.id==='@picnic')?
-                    [{value:'@picnic',name:'野餐布邀伴',detail:'有 80% 的机会结伴',icon:<GearSvg item={5}/>}]:[]),
+                    [{value:'@picnic',name:'野餐布邀伴',detail:tx('有 80% 的机会结伴'),icon:<GearSvg item={5}/>}]:[]),
             ]}/>
     </div>
     {changed&&<small role="alert">{t('auto_ed212663')}</small>}
-    <div className="sail-price"><span>可前往 {reachable.map(r=>regionNames[regions.indexOf(r)]).join('、')}</span><b>{cost?cost+' 团子币':t('auto_aa571eee')}</b></div>
+    <div className="sail-price"><span>{tx('可前往')}{' '}{reachable.map(r=>regionNames[regions.indexOf(r)]).join('、')}</span><b>{cost?cost+' 团子币':t('auto_aa571eee')}</b></div>
     {bag.charm&&!reachable.includes(bag.charm)&&<small role="alert">{t('auto_459405a4')}</small>}
     <label className="sail-note">
         <input type="checkbox" checked={writeNote} aria-describedby={noteHint} onChange={e=>setWriteNote(e.currentTarget.checked)}/>
-        <span>{t('auto_5b1f9ce8')}<small id={noteHint}>{isSelfPet(char.id)?t('auto_14042866'):t('auto_bf993afa')}取消勾选后只收风景明信片，可稍后补写。</small></span>
+        <span>{t('auto_5b1f9ce8')}<small id={noteHint}>{isSelfPet(char.id)?t('auto_14042866'):t('auto_bf993afa')}{tx('取消勾选后只收风景明信片，可稍后补写。')}</small></span>
     </label>
     <button type="button" className="sail-ticket" disabled={changed||!!bag.charm&&!reachable.includes(bag.charm)} onClick={sail}>
         <PaperPlaneTilt aria-hidden="true" weight="fill"/>{t('auto_68bceadf')}</button>

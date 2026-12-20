@@ -19,6 +19,7 @@ import { mcdItemEmoji } from '../../utils/mcdEmoji';
 import type { McdCartItem } from '../chat/McdCard';
 import TokenImg from '../os/TokenImg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface McdMiniAppProps {
     open: boolean;
@@ -368,7 +369,7 @@ const MenuStep: React.FC<{
     return (
         <div className="flex flex-col h-full">
             <div className="flex items-center justify-between px-3 py-2 border-b border-yellow-200/60 bg-yellow-50/60">
-                <button onClick={onBack} className="text-[12px] text-yellow-700 active:scale-95">‹ 换{ctx.orderType === 2 ? t('auto_67d2d797') : t('auto_52d6e908')}</button>
+                <button onClick={onBack} className="text-[12px] text-yellow-700 active:scale-95">{tx('‹ 换')}{ctx.orderType === 2 ? t('auto_67d2d797') : t('auto_52d6e908')}</button>
                 <div className="text-[12px] font-bold text-yellow-900 truncate mx-2">
                     {ctx.storeName || ctx.storeCode}
                     <span className="text-[10px] text-yellow-700/60 font-normal ml-1.5">{ctx.orderType === 2 ? t('auto_092eb399') : t('auto_dc262202')}</span>
@@ -444,7 +445,7 @@ const MenuStep: React.FC<{
                 <div className="border-t border-yellow-300 bg-gradient-to-r from-yellow-100 to-amber-100 px-3 py-2.5 flex items-center gap-3">
                     <div className="text-2xl">🛒</div>
                     <div className="flex-1 min-w-0">
-                        <div className="text-[10px] text-yellow-800/70">已选 {cartCount} 件</div>
+                        <div className="text-[10px] text-yellow-800/70">{tx('已选 {cartCount} 件', { cartCount })}</div>
                         {cartTotal > 0 && <div className="text-[15px] font-bold text-yellow-800">{fmtMoney(cartTotal)}</div>}
                     </div>
                     <button
@@ -537,7 +538,7 @@ const CouponPicker: React.FC<{
                 <div className="flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-yellow-400 to-amber-400 rounded-t-2xl shrink-0">
                     <div className="min-w-0">
                         <div className="text-[13px] font-bold text-yellow-900">{t('auto_aa967f59')}</div>
-                        <div className="text-[10px] text-yellow-900/70">{coupons.length} 张可用 · 已选 {selected.size}</div>
+                        <div className="text-[10px] text-yellow-900/70">{tx('{length} 张可用 · 已选 {size}', { length: coupons.length, size: selected.size })}</div>
                     </div>
                     <button
                         onClick={handleAutoBind}
@@ -570,8 +571,7 @@ const CouponPicker: React.FC<{
                                     <div className="flex-1 min-w-0">
                                         <div className="font-bold text-[12px] text-slate-800 line-clamp-2">{c.title || t('auto_30f810e7')}</div>
                                         {products.length > 0 && (
-                                            <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">
-                                                适用: {products.map((p: CouponProduct) => p.productName).slice(0, 3).join('、')}
+                                            <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">{tx('适用:')}{' '}{products.map((p: CouponProduct) => p.productName).slice(0, 3).join('、')}
                                             </div>
                                         )}
                                         {c.tradeDateTime && <div className="text-[9px] text-slate-400 mt-0.5">{c.tradeDateTime}</div>}
@@ -712,7 +712,7 @@ const ReviewStep: React.FC<{
                 <div className="bg-white rounded-xl border border-yellow-100 p-2.5 text-[12px] text-slate-700">
                     {ctx.orderType === 2
                         ? <>📍 <span className="text-slate-500">{ctx.storeName || t('auto_8011ac52')} → </span>{ctx.addressLabel || ctx.addressId}</>
-                        : <>🏪 {ctx.storeName || ctx.storeCode} (到店取餐)</>}
+                        : <>🏪 {ctx.storeName || ctx.storeCode}{' '}{tx('(到店取餐)')}</>}
                 </div>
                 <div className="text-[10px] text-yellow-700/70 font-bold uppercase mt-2">{t('auto_00492206')}</div>
                 <div className="bg-white rounded-xl border border-yellow-100 overflow-hidden">
@@ -743,8 +743,7 @@ const ReviewStep: React.FC<{
                         {selectedCoupons.size === 0
                             ? <div className="text-[12px] text-slate-600">{t('auto_30e53f32')}</div>
                             : (
-                                <div className="text-[11px] text-yellow-800 font-bold truncate">
-                                    已选 {selectedCoupons.size} 张: {(Array.from(selectedCoupons.values()) as CouponEntry[]).map((c: CouponEntry) => c.title || '券').join(' / ')}
+                                <div className="text-[11px] text-yellow-800 font-bold truncate">{tx('已选 {size} 张:', { size: selectedCoupons.size })}{' '}{(Array.from(selectedCoupons.values()) as CouponEntry[]).map((c: CouponEntry) => c.title || '券').join(' / ')}
                                 </div>
                             )}
                     </div>
@@ -1004,7 +1003,7 @@ const InAppChat: React.FC<{
                 <div className="flex-1 min-w-0 text-left">
                     {!expanded && lastChar
                         ? <div className="text-[11px] text-slate-700 truncate"><span className="text-yellow-700 font-bold">{charName}: </span>{lastChar.content}</div>
-                        : <div className="text-[11px] font-bold text-yellow-900">跟 {charName} 一起选 · {expanded ? t('auto_2478d7c4') : t('auto_3a43ee30')}</div>}
+                        : <div className="text-[11px] font-bold text-yellow-900">{tx('跟 {charName} 一起选 ·', { charName })}{' '}{expanded ? t('auto_2478d7c4') : t('auto_3a43ee30')}</div>}
                 </div>
                 <span className="text-yellow-700 text-xs shrink-0">{expanded ? '▼' : '▲'}</span>
             </button>
@@ -1013,8 +1012,7 @@ const InAppChat: React.FC<{
                 <>
                     <div ref={scrollRef} className="flex-1 overflow-y-auto mcd-scroll px-3 py-2 space-y-2 min-h-0">
                         {visibleMessages.length === 0 && (
-                            <div className="text-center py-4 text-[11px] text-slate-500 leading-relaxed">
-                                可以这样问 {charName}:<br />
+                            <div className="text-center py-4 text-[11px] text-slate-500 leading-relaxed">{tx('可以这样问 {charName}:', { charName })}<br />
                                 <span className="text-yellow-700">{t('auto_c89fccc7')}</span><br />
                                 <span className="text-yellow-700">{t('auto_f5d4a372')}</span><br />
                                 <span className="text-yellow-700">{t('auto_2f396ae1')}</span>

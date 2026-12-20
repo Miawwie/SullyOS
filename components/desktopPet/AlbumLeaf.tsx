@@ -11,6 +11,7 @@ import {useLocalBackHandler} from '../../hooks/useLocalBackHandler';
 import {TideSheet} from './PetTide';
 import PetFigure from './PetFigure';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export type AlbumControls={
     owner:CharacterProfile;
@@ -58,7 +59,7 @@ function DestinationSheet({letters,filter,select,close}:Pick<AlbumControls,'lett
             {place?<svg viewBox="-12 -12 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:linelessGlyph(place.icon)}}/>:
                 <EnvelopeSimple weight="duotone" aria-hidden="true"/>}
             <span>{place?.name??t('auto_ef599ac8')}</span>
-            {!!count&&<small>{count} 张</small>}
+            {!!count&&<small>{tx('{count} 张', { count })}</small>}
             {i===filter&&<Check weight="bold" aria-hidden="true"/>}
         </button>;
     }
@@ -185,7 +186,7 @@ export default function AlbumLeaf({
             <button type="button" className="pet-tide-row" disabled={!ready||exporting} onClick={()=>{close();download()}}>{t('auto_af1769df')}<DownloadSimple size={20}/>
             </button>
             {!readOnly&&onShare&&<button type="button" className="pet-tide-row" onClick={()=>{close();onShare()}}>
-                <b>分享给{owner.name}</b><PaperPlaneTilt size={20}/>
+                <b>{tx('分享给{name}', { name: owner.name })}</b><PaperPlaneTilt size={20}/>
             </button>}
             {!readOnly&&<button type="button" className="pet-tide-row" onClick={()=>{close();onRemove()}}>{t('auto_bd4b7ff9')}<Trash size={20}/></button>}
         </TideSheet>}

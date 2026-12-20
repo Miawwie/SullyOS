@@ -9,6 +9,7 @@ import FriendFeedImages from './FriendFeedImages';
 import FriendFeedWeiboComments from './FriendFeedWeiboComments';
 import {sourceLabel} from '../utils/friendFeedSource';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 export default function FriendFeedPostDetail({post,characters,user,onComment,onProfile,onRefresh,busy,status,replying,onShare,onReply,focusComment,onReadVisible,onEdit,onDelete,expanded,onExpand}: {
     expanded: ReadonlySet<string>; onExpand: (rootId: string, open: boolean) => void;
@@ -43,8 +44,8 @@ export default function FriendFeedPostDetail({post,characters,user,onComment,onP
     const name=post.accountId&&post.accountId!=='main'?post.authorName:post.authorId==='user'?user.name||'我':author?.name||post.authorName;
     const renderComment=(c:FriendComment,level:1|2|3=1)=><article className="ff-detail-comment" key={c.id} data-comment-id={c.id} data-level={level} tabIndex={-1} data-highlighted={focusComment?.id===c.id||undefined}>
         <FriendFeedAvatar name={c.authorName} avatar={c.accountId&&c.accountId!=='main'?undefined:c.authorId==='user'?user.avatar:characters.find(char=>char.id===c.authorId)?.avatar}/>
-        <div><button type="button" className="ff-setting-link" onClick={()=>onProfile(c.authorId,c.accountId)}>{c.authorName}</button>{c.localReply&&(level>1?<small className="ff-comment-to"> 回复 @{c.localReply.authorName}</small>:<blockquote className="ff-source-reply"><small>回复 {c.localReply.authorName}</small><p>{c.localReply.text}</p></blockquote>)}
-            {c.sourceReply&&<blockquote className="ff-source-reply"><small>回复微博原评论 · {c.sourceReply.authorName}</small><p>{c.sourceReply.text}</p></blockquote>}<p>{c.text}</p>
+        <div><button type="button" className="ff-setting-link" onClick={()=>onProfile(c.authorId,c.accountId)}>{c.authorName}</button>{c.localReply&&(level>1?<small className="ff-comment-to">{' '}{tx('回复 @{authorName}', { authorName: c.localReply.authorName })}</small>:<blockquote className="ff-source-reply"><small>{tx('回复 {authorName}', { authorName: c.localReply.authorName })}</small><p>{c.localReply.text}</p></blockquote>)}
+            {c.sourceReply&&<blockquote className="ff-source-reply"><small>{tx('回复微博原评论 · {authorName}', { authorName: c.sourceReply.authorName })}</small><p>{c.sourceReply.text}</p></blockquote>}<p>{c.text}</p>
             <footer><span className="ff-comment-meta"><time>{new Date(c.createdAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</time>
                 {c.editedAt&&<small>{t('auto_c367766f')}</small>}</span><span className="ff-comment-actions">
                 {onReply&&<button type="button" className="ff-comment-reply" aria-label={t('auto_7bb4a8ce').split('{authorName}').join(String(c.authorName))} onClick={()=>onReply({kind:'local',id:c.id})}>{t('auto_ffc78509')}</button>}
@@ -60,7 +61,7 @@ export default function FriendFeedPostDetail({post,characters,user,onComment,onP
             <p data-pet-public-excerpt={post.authorKind==='external' ? '' : undefined}>{post.text}</p>
             {post.source&&!post.synced&&post.source.text!==post.text&&<blockquote><strong>{post.source.author}</strong><p>{post.source.text}</p></blockquote>}
             {!!friendPostMediaCount(post)&&<FriendFeedImages images={friendPostImages(post)} imageCards={post.imageCards}/>}
-            {post.source&&<a href={post.source.url} target="_blank" rel="noopener noreferrer">来自真实{sourceLabel(post.source)} · 查看原帖 ↗</a>}
+            {post.source&&<a href={post.source.url} target="_blank" rel="noopener noreferrer">{tx('来自真实{p} · 查看原帖 ↗', { p: sourceLabel(post.source) })}</a>}
             {onShare&&<button className="ff-share-post" onClick={onShare}><ShareNetwork size={17}/>{t('auto_ac609bb9')}</button>}
         </article>
         <section className="ff-detail-discussion" aria-label={t('auto_4e6ce830')}><header><h2>{post.source?t('auto_7ae80f24'):t('auto_cf510562')} <small>{post.comments.length}</small></h2>

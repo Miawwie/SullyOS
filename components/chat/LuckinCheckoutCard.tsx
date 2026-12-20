@@ -3,6 +3,7 @@ import { callLuckinTool } from '../../utils/luckinMcpClient';
 import { luckinItemEmoji } from '../../utils/luckinEmoji';
 import PayQr from '../luckin/PayQr';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 瑞幸结账卡 (聊天点单模式的终点)
@@ -179,7 +180,7 @@ const LuckinCheckoutCard: React.FC<{
                 <div className="space-y-1 text-[12px] text-slate-700">
                     {original != null && <div className="flex justify-between text-[10px] text-slate-400"><span>{t('auto_da6fc1a6')}</span><span>{fmtMoney(original)}</span></div>}
                     {privilege != null && Number(privilege) > 0 && <div className="flex justify-between text-emerald-600"><span>{t('auto_fa6621cf')}</span><span>-{fmtMoney(privilege)}</span></div>}
-                    {Array.isArray(preview?.couponCodeList) && preview.couponCodeList.length > 0 && <div className="flex justify-between text-[11px] text-[#16386F]"><span>{t('auto_cd0c366c')}</span><span>{preview.couponCodeList.length} 张</span></div>}
+                    {Array.isArray(preview?.couponCodeList) && preview.couponCodeList.length > 0 && <div className="flex justify-between text-[11px] text-[#16386F]"><span>{t('auto_cd0c366c')}</span><span>{tx('{length} 张', { length: preview.couponCodeList.length })}</span></div>}
                     <div className="flex justify-between border-t border-[#EFE9DC] pt-1">
                         <span className="text-slate-500">{calcing ? t('auto_4fd1664f') : t('auto_ec0a93fd')}</span>
                         <span className="font-bold text-[15px] text-[#0B1F3A]">{calcing ? '…' : fmtMoney(finalPrice != null ? finalPrice : localTotal)}</span>

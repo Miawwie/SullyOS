@@ -21,6 +21,7 @@ import CustomAppHtmlPreview from './CustomAppHtmlPreview';
 import CustomAppIcon, { customAppInitial } from './CustomAppIcon';
 import CustomAppReportPanel from './CustomAppReportPanel';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** 角色头像；没有头像时用名字首字。 */
 export const CharacterAvatar: React.FC<{ name: string; avatar?: string; className: string }> = ({ name, avatar, className }) => avatar
@@ -90,9 +91,7 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
     body = (
       <>
         <p className="text-base font-bold text-slate-800">{t('auto_4f9ca1df')}</p>
-        <p className="mt-1 text-xs text-slate-500">
-          选中的角色的名字、头像、设定和挂载的世界书{prompt.bundle.length > 0 && `，连同${listText(prompt.bundle.map((item) => BUNDLE_TEXT[item]))}，`}会交给它
-        </p>
+        <p className="mt-1 text-xs text-slate-500">{tx('选中的角色的名字、头像、设定和挂载的世界书')}{prompt.bundle.length > 0 && `，连同${listText(prompt.bundle.map((item) => BUNDLE_TEXT[item]))}，`}{tx('会交给它')}</p>
         <div className="mt-3 max-h-[45vh] overflow-y-auto -mx-1 space-y-1">
           {characters.length === 0
             ? <p className="py-6 text-center text-sm text-slate-400">{t('auto_e1aa9d66')}</p>
@@ -188,7 +187,7 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
             </ul>
           </div>
         )}
-        {card && card.removed > 0 && <p className="mt-2 text-xs text-amber-700">已去掉 {card.removed} 处不允许的内容</p>}
+        {card && card.removed > 0 && <p className="mt-2 text-xs text-amber-700">{tx('已去掉 {removed} 处不允许的内容', { removed: card.removed })}</p>}
         {/* 只有过审的 App 才给这一项；没过审的每次都问 */}
         {prompt.canSkip && (
           <Checkbox
@@ -216,7 +215,7 @@ const CustomAppPromptLayer: React.FC<{ appId: string; unreviewed: boolean }> = (
     const answer = (go: boolean) => answerCustomAppPrompt(current as PromptOf<'over-limit'>, go);
     body = (
       <>
-        <p className="text-base font-bold text-slate-800">{OVER_LIMIT_WHEN[prompt.limit]}{OVER_LIMIT_ACTION[prompt.modelKind]}，要继续吗？</p>
+        <p className="text-base font-bold text-slate-800">{tx('{p}{p2}，要继续吗？', { p: OVER_LIMIT_WHEN[prompt.limit], p2: OVER_LIMIT_ACTION[prompt.modelKind] })}</p>
         <p className="mt-1 text-xs text-slate-500">{t('auto_33c4b3d4')}</p>
       </>
     );

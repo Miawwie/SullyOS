@@ -27,6 +27,7 @@ import {
 } from '../../utils/memoryPalace/memoryRepair';
 import { getRoomLabel, type EmbeddingConfig, type RemoteVectorConfig } from '../../utils/memoryPalace/types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const SKIP_ANIMATION_KEY = 'os_memory_repair_skip_animation';
 
@@ -614,14 +615,12 @@ const MemoryRepairPortal: React.FC<MemoryRepairPortalProps> = ({
                                             <div className="memory-strip-kicker">
                                                 <span>{t('auto_361c74a6')}</span><span>·</span>
                                                 <span>{boxDateLabel(group.nodes)}</span><span>·</span>
-                                                <span>刚才用到了其中 {group.recalledNodeIds.length} 条</span><span>·</span>
-                                                <span>共 {group.nodes.length} 条相关记录</span>
+                                                <span>{tx('刚才用到了其中 {length} 条', { length: group.recalledNodeIds.length })}</span><span>·</span>
+                                                <span>{tx('共 {length} 条相关记录', { length: group.nodes.length })}</span>
                                             </div>
                                             <div className="memory-strip-copy">「{group.box.name}」</div>
                                             {hitSuspects.length > 0 && (
-                                                <div className="memory-suspect-reason">
-                                                    ？？？标出了 {hitSuspects.length} 处可能影响刚才回复的内容
-                                                </div>
+                                                <div className="memory-suspect-reason">{tx('？？？标出了 {length} 处可能影响刚才回复的内容', { length: hitSuspects.length })}</div>
                                             )}
                                         </button>
                                     );
@@ -665,10 +664,7 @@ const MemoryRepairPortal: React.FC<MemoryRepairPortalProps> = ({
                                             : t('auto_db55a1b4')}
                                 </h2>
                                 {editorBox && (
-                                    <p className="mt-2 text-xs leading-6 text-white/45">
-                                        这里列出了这件事的总括和全部 {editorBox.nodes.length} 条前后经过（按日期排列）。
-                                        任意一条都可以直接修改，保存后立即生效。
-                                    </p>
+                                    <p className="mt-2 text-xs leading-6 text-white/45">{tx('这里列出了这件事的总括和全部 {length} 条前后经过（按日期排列）。 任意一条都可以直接修改，保存后立即生效。', { length: editorBox.nodes.length })}</p>
                                 )}
                             </div>
                             <button className="memory-icon-btn shrink-0" onClick={() => setEditorTarget(null)}>
@@ -708,9 +704,7 @@ const MemoryRepairPortal: React.FC<MemoryRepairPortalProps> = ({
                                                     key={id}
                                                     onClick={() => openSuspect(id)}
                                                     className="px-3 py-2 rounded-full bg-amber-200/10 border border-amber-100/15 text-xs text-amber-50"
-                                                >
-                                                    线索 {index + 1} · 去修改
-                                                </button>
+                                                >{tx('线索 {p} · 去修改', { p: index + 1 })}</button>
                                             ))}
                                         </div>
                                     </div>

@@ -8,6 +8,7 @@ import BackButton from '../components/os/BackButton';
 import OverflowRow from '../components/os/OverflowRow';
 import { trackEvent } from '../utils/analytics';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const XhsStockApp: React.FC = () => {
   const { t } = useLanguage();
@@ -65,8 +66,8 @@ const XhsStockApp: React.FC = () => {
     const handleDelete = (img: XhsStockImage) => {
         setConfirmDialog({
             isOpen: true,
-            title: '删除图片',
-            message: `确定删除这张图片吗？\n标签: ${img.tags.join(', ')}`,
+            title: tx('删除图片'),
+            message: tx('确定删除这张图片吗？\n标签: {p}', { p: img.tags.join(', ') }),
             variant: 'danger',
             onConfirm: async () => {
                 await DB.deleteXhsStockImage(img.id);
@@ -146,9 +147,7 @@ const XhsStockApp: React.FC = () => {
                     <button
                         onClick={() => setFilterTag(null)}
                         className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${!filterTag ? 'bg-red-500 text-white' : 'bg-slate-100 text-slate-500'}`}
-                    >
-                        全部 ({images.length})
-                    </button>
+                    >{tx('全部 ({length})', { length: images.length })}</button>
                     {allTags.map(tag => {
                         const count = images.filter(img => img.tags.includes(tag)).length;
                         return (

@@ -9,6 +9,7 @@ import {useBlobRefUrl} from '../utils/blobRef';
 import FriendFeedImageCards from './FriendFeedImageCards';
 import type {FriendImageCard} from '../utils/friendFeedImages';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 function Photo({image, full = false, alt}: {image: FriendFeedImage; full?: boolean; alt: string}) {
   const { t } = useLanguage();
@@ -65,7 +66,7 @@ export default function FriendFeedImages({images, imageCards, previewLimit = 9, 
             onClick={() => setOpened(i)}><Photo image={image} alt={t('auto_b21aefc7').split('{p}').join(String(i + 1))}/>
             {i === limit-1 && safe.length > limit && <span className="ff-photo-extra">+{safe.length - limit}</span>}</button>)}
     </div>{carousel && safe.length > 1 && <div className="ff-carousel-controls"><button type="button" aria-label={t('auto_65f7742c')} disabled={slide === 0}
-        onClick={() => strip.current?.scrollTo({left: (slide - 1) * strip.current.clientWidth})}><CaretLeft size={16}/></button><span>{slide + 1} / {safe.length} · 左右滑动</span>
+        onClick={() => strip.current?.scrollTo({left: (slide - 1) * strip.current.clientWidth})}><CaretLeft size={16}/></button><span>{tx('{p} / {length} · 左右滑动', { p: slide + 1, length: safe.length })}</span>
         <button type="button" aria-label={t('auto_c26f95cd')} disabled={slide >= safe.length - 1} onClick={() => strip.current?.scrollTo({left: (slide + 1) * strip.current.clientWidth})}><CaretRight size={16}/></button></div>}
     {opened !== null && <Viewer images={safe} initial={Math.min(opened,safe.length-1)} onClose={() => setOpened(null)}/>}<FriendFeedImageCards cards={imageCards}/></>;
 }

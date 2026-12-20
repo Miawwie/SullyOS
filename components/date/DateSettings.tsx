@@ -20,6 +20,7 @@ import {
     DATE_LEAVE_MAX_MINUTES, DATE_LEAVE_MIN_MINUTES, disarmDateLeaveReminder, resolveDateLeaveDelayMinutes,
 } from '../../utils/dateLeaveReminder';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 标准情绪列表
 const REQUIRED_EMOTIONS = ['normal', 'happy', 'angry', 'sad', 'shy'];
@@ -59,13 +60,13 @@ const LeaveReminderSection: React.FC<{ char: CharacterProfile }> = ({ char }) =>
     return (
         <section className="date-feature">
             <DateFeatureHeader title={t('auto_3961b429')} description={t('auto_d8377165').split('{name}').join(String(char.name))}
-                open={open} onExpand={() => setOpen(value => !value)} checked={enabled} onChange={enabled => save({ enabled, delayMinutes: delay })} switchLabel="切换离开提醒" />
+                open={open} onExpand={() => setOpen(value => !value)} checked={enabled} onChange={enabled => save({ enabled, delayMinutes: delay })} switchLabel={tx('切换离开提醒')} />
             {open && <div className="date-feature__body space-y-4">
-                <p>见面聊到一半走开，如果没有回来或继续在私聊里找 {char.name}，过一会儿 TA 会在私聊里找你。</p>
+                <p>{tx('见面聊到一半走开，如果没有回来或继续在私聊里找 {name}，过一会儿 TA 会在私聊里找你。', { name: char.name })}</p>
                 {enabled && (
                     <>
                         <div>
-                            <div className="flex justify-between text-[10px] text-slate-500 mb-2"><span>{t('auto_80565dab')}</span><span>{delay} 分钟</span></div>
+                            <div className="flex justify-between text-[10px] text-slate-500 mb-2"><span>{t('auto_80565dab')}</span><span>{tx('{delay} 分钟', { delay })}</span></div>
                             <input
                                 type="range" min={DATE_LEAVE_MIN_MINUTES} max={DATE_LEAVE_MAX_MINUTES} step={1} value={delay}
                                 aria-label={t('auto_b046ca8b')}
@@ -96,7 +97,7 @@ const ActionChoicesSection: React.FC<{ char: CharacterProfile }> = ({ char }) =>
     return <section className="date-feature">
         <DateFeatureHeader title={t('auto_7152f509')} description={t('auto_868a72cf')}
             open={open} onExpand={() => setOpen(value => !value)} checked={char.dateActionChoicesEnabled === true}
-            onChange={dateActionChoicesEnabled => updateCharacter(char.id, { dateActionChoicesEnabled })} switchLabel="开启行动选择" />
+            onChange={dateActionChoicesEnabled => updateCharacter(char.id, { dateActionChoicesEnabled })} switchLabel={tx('开启行动选择')} />
         {open && <div className="date-feature__body">{t('auto_4f578fef')}</div>}
     </section>;
 };
@@ -155,9 +156,9 @@ const DateSettings: React.FC<DateSettingsProps> = ({ char, onBack, experience, o
     const userName = userProfile?.name || '用户';
     const POV_OPTIONS: { id: DateStyleConfig['pov']; label: string; example: string }[] = [
         { id: undefined, label: '默认', example: '不额外指定，随模型发挥' },
-        { id: 'third-name', label: '第三人称 · 称名字', example: `${char.name}看着${userName}` },
-        { id: 'third-you', label: '第三人称 · 称"你"', example: `${char.name}看着你` },
-        { id: 'first-you', label: '第一人称', example: '我看着你' },
+        { id: 'third-name', label: tx('第三人称 · 称名字'), example: `${char.name}看着${userName}` },
+        { id: 'third-you', label: tx('第三人称 · 称"你"'), example: `${char.name}看着你` },
+        { id: 'first-you', label: tx('第一人称'), example: '我看着你' },
     ];
 
     const [tempSpriteConfig, setTempSpriteConfig] = useState<SpriteConfig>(char.spriteConfig || DEFAULT_SPRITE_CONFIG);
@@ -213,7 +214,7 @@ const DateSettings: React.FC<DateSettingsProps> = ({ char, onBack, experience, o
             </button>
             {/* Live Preview Area */}
             {previewOpen && <div className="h-64 bg-black relative overflow-hidden shrink-0 border-b border-slate-200">
-                {readingAppearance.id!=='none'&&!char.dateAvatarOnly&&<div className="absolute inset-0 z-10 px-8 py-6 font-serif leading-8" style={{background:readingAppearance.background,color:readingAppearance.ink}}><small className="text-xs opacity-50">{readingAppearance.name} · 阅读预览</small><p className="mt-4">{t('auto_57954cad')}</p><p>{t('auto_ac337355')}</p><p>{t('auto_db55ce7c')}</p></div>}
+                {readingAppearance.id!=='none'&&!char.dateAvatarOnly&&<div className="absolute inset-0 z-10 px-8 py-6 font-serif leading-8" style={{background:readingAppearance.background,color:readingAppearance.ink}}><small className="text-xs opacity-50">{tx('{name} · 阅读预览', { name: readingAppearance.name })}</small><p className="mt-4">{t('auto_57954cad')}</p><p>{t('auto_ac337355')}</p><p>{t('auto_db55ce7c')}</p></div>}
                     <div className="absolute inset-0 bg-cover bg-center opacity-60" style={{ backgroundImage: dateBackgroundUrl ? `url("${dateBackgroundUrl}")` : 'none' }}></div>
                     <div className="absolute inset-0 flex items-end justify-center pointer-events-none">
                         {previewImage && <TokenImg
@@ -238,7 +239,7 @@ const DateSettings: React.FC<DateSettingsProps> = ({ char, onBack, experience, o
                 <Section title={t('auto_039957d6')}>
                     <div className="space-y-6">
                         <div>
-                            <div className="flex justify-between text-[10px] text-slate-500 mb-2"><span>{t('auto_2b1a8c88')}</span><span>{tempSpriteConfig.scale.toFixed(1)} 倍</span></div>
+                            <div className="flex justify-between text-[10px] text-slate-500 mb-2"><span>{t('auto_2b1a8c88')}</span><span>{tx('{p} 倍', { p: tempSpriteConfig.scale.toFixed(1) })}</span></div>
                             <input aria-label={t('auto_a6e01e51')} type="range" min="0.5" max="2.0" step="0.1" value={tempSpriteConfig.scale} onChange={e => changeSpriteConfig({ scale: parseFloat(e.target.value) })} {...spriteSliderEvents} className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary" />
                         </div>
                         <div>

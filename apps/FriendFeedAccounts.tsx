@@ -6,6 +6,7 @@ import type {FriendFeedSettings, FriendIdentity} from '../utils/friendFeedSettin
 import FriendFeedUserAccounts from './FriendFeedUserAccounts';
 import {packageHas} from '../utils/iosPackage';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const tags = (text: string) => text.split(/[,，、\n]/).map(t => t.trim()).filter(Boolean).slice(0, 8);
 export default function FriendFeedAccounts({value, onChange, characters, groups = [], disabled, section}: {
@@ -20,7 +21,7 @@ export default function FriendFeedAccounts({value, onChange, characters, groups 
     return <>
         {section === 'profile' && <FriendFeedUserAccounts value={value} onChange={onChange} disabled={disabled}/>}
         {section === 'weights' && <section className="ff-preferences-section" tabIndex={-1} aria-label={t('auto_b7133acd')}>
-            <p className="friend-feed-settings-hint">{packageHas('weibo')?t('auto_19eb4a5d'):''}评论区只刷新当前帖子的讨论。每次抽一位角色、抽一种内容，只调用这位角色的 API。数值越大越容易被抽中，0 表示不参与；角色权重也用于用户评论后的接话。</p>
+            <p className="friend-feed-settings-hint">{packageHas('weibo')?t('auto_19eb4a5d'):''}{tx('评论区只刷新当前帖子的讨论。每次抽一位角色、抽一种内容，只调用这位角色的 API。数值越大越容易被抽中，0 表示不参与；角色权重也用于用户评论后的接话。')}</p>
             <fieldset disabled={disabled} className="ff-weight-list"><legend>{t('auto_7346267e')}</legend>
                 <FriendFeedGroupedList items={characters.map(c=>({...c,searchText:`${c.name} ${value.identities[c.id]?.nickname??''}`}))} groups={groups} label={t('auto_7346267e')} disabled={disabled} renderItem={c => <label key={c.id}><span>{c.name}</span><input aria-label={t('auto_fbf6797e').split('{name}').join(String(c.name))} type="number" min={0} max={100}
                     value={value.characterWeights[c.id] ?? 10} onChange={e => onChange({...value, characterWeights: {...value.characterWeights, [c.id]: Math.max(0, Math.min(100, Number(e.target.value)))}})}/></label>}/>
@@ -31,7 +32,7 @@ export default function FriendFeedAccounts({value, onChange, characters, groups 
                     <input aria-label={t('auto_4f215754').split('{label}').join(String(label))} type="number" min={0} max={100} disabled={key !== 'self' && !value.npcEnabled}
                         value={value.contentWeights[key]} onChange={e => onChange({...value, contentWeights: {...value.contentWeights, [key]: Math.max(0, Math.min(100, Number(e.target.value)))}})}/></label>)}
             </fieldset>
-            <p className="friend-feed-settings-hint">评论可有 3–6 位路人。关闭路人串场后，只抽角色本人{packageHas('weibo')?t('auto_1e382b35'):''}。</p>
+            <p className="friend-feed-settings-hint">{tx('评论可有 3–6 位路人。关闭路人串场后，只抽角色本人')}{packageHas('weibo')?t('auto_1e382b35'):''}。</p>
         </section>}
         {section === 'accounts' && <section className="ff-preferences-section" data-setup-section="accounts" tabIndex={-1} aria-label={t('auto_37f3864c')}>
             <p className="friend-feed-settings-hint">{t('auto_4f765ee2')}</p>
@@ -42,7 +43,7 @@ export default function FriendFeedAccounts({value, onChange, characters, groups 
                 <label className="ff-setting-field">{t('auto_bec316d9')}<input key={`${char.id}:${identity.tags.join(',')}`} disabled={disabled} defaultValue={identity.tags.join('，')} maxLength={240}
                     placeholder={t('auto_e7938b92')} onBlur={e => update({tags: tags(e.target.value)})}/></label>
                 {identity.accounts.map((account, index) => <fieldset className="ff-account-editor" key={account.id} disabled={disabled}>
-                    <legend>小号 {index + 1}</legend>
+                    <legend>{tx('小号 {p}', { p: index + 1 })}</legend>
                     <label className="ff-setting-field">{t('auto_ad9e56ef')}<input value={account.name} maxLength={40} required onChange={e => update({accounts: identity.accounts.map(a => a.id === account.id ? {...a, name: e.target.value} : a)})}/></label>
                     <label className="ff-setting-field">{t('auto_f204879d')}<textarea value={account.purpose} maxLength={300} rows={2} placeholder={t('auto_d09a1833')}
                         onChange={e => update({accounts: identity.accounts.map(a => a.id === account.id ? {...a, purpose: e.target.value} : a)})}/></label>
@@ -59,7 +60,7 @@ export default function FriendFeedAccounts({value, onChange, characters, groups 
                     )}
                 </fieldset>)}
                 <button className="ff-setting-button ff-setting-secondary" type="button" disabled={disabled || identity.accounts.length >= 3}
-                    onClick={() => update({accounts: [...identity.accounts, {id: createLocalId(), name: `未命名账号 ${identity.accounts.length + 1}`, purpose: '', tags: []}]})}>添加小号 · {identity.accounts.length}/3</button>
+                    onClick={() => update({accounts: [...identity.accounts, {id: createLocalId(), name: `未命名账号 ${identity.accounts.length + 1}`, purpose: '', tags: []}]})}>{tx('添加小号 · {length}/3', { length: identity.accounts.length })}</button>
                 <p className="friend-feed-settings-hint">{t('auto_e0759130')}</p>
                 <p className="friend-feed-settings-hint">{t('auto_cee834ea')}</p>
             </>}

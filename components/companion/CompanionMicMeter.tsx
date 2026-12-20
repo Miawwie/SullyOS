@@ -2,6 +2,7 @@ import React from 'react';
 import type { ListeningDiagnostics } from '../../utils/companion/listening';
 import './CompanionMicMeter.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // Only the open diagnostic meter subscribes to the five audio packets per second.
 export class CompanionMicLevels {
@@ -34,9 +35,9 @@ export function CompanionMicMeter({ data, active }: { data?: ListeningDiagnostic
     : data.quietSeconds >= 5 ? '最近 5 秒输入很轻或无声。若你正在说话，请检查 Edge 选中的麦克风。'
     : data.responses ? '豆包已响应，确认文字后才发送给角色。' : '音频正在发送，等待豆包返回识别结果。';
   return <div className="companion-mic-meter" aria-label={t('auto_ec66b6f9')}>
-    <div className="companion-mic-device">麦克风：{data.device}</div>
+    <div className="companion-mic-device">{tx('麦克风：{device}', { device: data.device })}</div>
     <div className="companion-mic-level"><span>{t('auto_6d541e81')}</span><meter aria-label={t('auto_0f7d7f5b')} min={0} max={100} value={level}/><span>{level}%</span></div>
-    <div>已发送 {(data.packets * 0.2).toFixed(1)} 秒 · {data.packets} 包 · 收到 {data.responses} 次响应</div>
+    <div>{tx('已发送 {p} 秒 · {packets} 包 · 收到 {responses} 次响应', { p: (data.packets * 0.2).toFixed(1), packets: data.packets, responses: data.responses })}</div>
     <small>{note}</small>
   </div>;
 }

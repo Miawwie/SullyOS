@@ -22,6 +22,7 @@ import {JourneyShore,JourneyVault,Plume} from './JourneyArt';
 import './tideTravel.css';
 import './journey.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 export default function TravelAlbum({state,char,onTell,onPack,initialCard,readOnly}:{readOnly?:boolean;initialCard?:string;state:PetState;char:CharacterProfile;onTell:(c:Card)=>void;onPack?:()=>void}){
   const { t } = useLanguage();
  const os=useOS(),{requestConfirm,confirmDialog}=useConfirmDialog({portal:true});
@@ -113,7 +114,7 @@ export default function TravelAlbum({state,char,onTell,onPack,initialCard,readOn
    if(readOnly||view!=='mail'||!card||card.arrival||card.read)return;
    let marked=false;void changePets(s=>{const c=s.cards?.find(x=>cardKey(x)===cardKey(card));if(c&&!c.read){c.read=true;marked=true;}}).then(()=>{if(marked)petEvent('收明信片');}).catch(()=>{});
  },[readOnly,view,card && cardKey(card),card?.arrival,card?.read]);
- async function remove(){if(!card||!await requestConfirm({title:'整理这张明信片？',message:card.c.length>1?'将从两位伙伴的旅行册中移除这张合影，图鉴和纪念品会保留。':'将从相册移除这张卡，图鉴、地标章和纪念品仍然保留。',confirmText:'移除明信片'}))return;
+ async function remove(){if(!card||!await requestConfirm({title:tx('整理这张明信片？'),message:card.c.length>1?tx('将从两位伙伴的旅行册中移除这张合影，图鉴和纪念品会保留。'):tx('将从相册移除这张卡，图鉴、地标章和纪念品仍然保留。'),confirmText:tx('移除明信片')}))return;
     await changePets(s=>removePostcard(s,card)).catch(()=>os.addToast(t('auto_e4aae2e0'),'error'));}
  function openLetter(letter:Card){
     select(letter.s);

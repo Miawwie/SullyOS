@@ -81,6 +81,7 @@ import {
     MEETING_CONTINUE_DISPLAY_TEXT,
 } from '../../../utils/meetingContinue';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 interface Props {
     entry: StoryTheaterEntry;
@@ -100,7 +101,7 @@ const StoryPagination: React.FC<{ page: number; pageCount: number; onChange: (pa
   return (
     <nav className={`${className} py-2 border-y border-slate-200 flex items-center justify-between`}>
         <button disabled={page === 0} onClick={() => onChange(Math.max(0, page - 1))} className='w-9 h-9 rounded-full grid place-items-center disabled:opacity-20' aria-label={t('auto_cad7cf04')}><CaretLeft size={17} /></button>
-        <div className='text-center'><div className='text-[10px] font-bold text-slate-600'>第 {page + 1} / {pageCount} 页</div><div className='mt-0.5 text-[9px] text-slate-400'>每页最多 {STORY_PAGE_SIZE} 条内容</div></div>
+        <div className='text-center'><div className='text-[10px] font-bold text-slate-600'>{tx('第 {p} / {pageCount} 页', { p: page + 1, pageCount })}</div><div className='mt-0.5 text-[9px] text-slate-400'>{tx('每页最多 {STORY_PAGE_SIZE} 条内容', { STORY_PAGE_SIZE })}</div></div>
         <button disabled={page >= pageCount - 1} onClick={() => onChange(Math.min(pageCount - 1, page + 1))} className='w-9 h-9 rounded-full grid place-items-center disabled:opacity-20' aria-label={t('auto_ce3e6d7c')}><CaretRight size={17} /></button>
     </nav>
 );
@@ -170,8 +171,8 @@ const StoryAffinityGroup: React.FC<{ group: DisplayGroup }> = ({ group }) => {
     return <section className='py-4 first:pt-0'>
         <div className='text-[11px] font-bold text-rose-700'>{group.title || t('auto_742fc89b')}</div>
         {(cToU !== undefined || uToC !== undefined) && <div className='mt-2 grid grid-cols-2 gap-2'>
-            <div className='rounded-xl bg-rose-50 px-3 py-2'><div className='text-[8px] font-bold text-rose-400'>{group.title || t('auto_6b26695e')} → 你</div><div className='mt-0.5 text-lg font-serif font-semibold text-rose-700'>{cToU ?? '—'}<span className='ml-1 text-[8px] font-sans text-rose-300'>/ 100</span></div></div>
-            <div className='rounded-xl bg-violet-50 px-3 py-2'><div className='text-[8px] font-bold text-violet-400'>你 → {group.title || t('auto_6b26695e')}</div><div className='mt-0.5 text-lg font-serif font-semibold text-violet-700'>{uToC ?? '—'}<span className='ml-1 text-[8px] font-sans text-violet-300'>/ 100</span></div></div>
+            <div className='rounded-xl bg-rose-50 px-3 py-2'><div className='text-[8px] font-bold text-rose-400'>{group.title || t('auto_6b26695e')}{' '}{tx('→ 你')}</div><div className='mt-0.5 text-lg font-serif font-semibold text-rose-700'>{cToU ?? '—'}<span className='ml-1 text-[8px] font-sans text-rose-300'>/ 100</span></div></div>
+            <div className='rounded-xl bg-violet-50 px-3 py-2'><div className='text-[8px] font-bold text-violet-400'>{tx('你 →')}{' '}{group.title || t('auto_6b26695e')}</div><div className='mt-0.5 text-lg font-serif font-semibold text-violet-700'>{uToC ?? '—'}<span className='ml-1 text-[8px] font-sans text-violet-300'>/ 100</span></div></div>
         </div>}
         {dimensions.length > 0 && <div className='mt-3 grid gap-2'>{dimensions.map(item => <div key={item.label} className='grid grid-cols-[56px_1fr_24px] items-center gap-2'><span className='text-[8px] font-bold text-slate-400'>{item.label}</span><span className='h-1.5 rounded-full bg-slate-200 overflow-hidden'><i className='block h-full rounded-full bg-gradient-to-r from-violet-300 to-rose-400' style={{ width: `${item.value}%` }} /></span><span className='text-[8px] text-right tabular-nums text-slate-400'>{item.value}</span></div>)}</div>}
         {notes.length > 0 && <div className='mt-3'><LabeledRows lines={notes} /></div>}
@@ -214,7 +215,7 @@ const StorySceneRelationships: React.FC<{ inputs: StoryAffinityInput[] }> = ({ i
         const characterName = input.characterName || '当前角色';
         const movement = input.delta > 0 ? '更靠近了一点' : input.delta < 0 ? '退远了一点' : '有了新的变化';
         const noticed = input.awareness === 'noticed';
-        return <div key={input.characterId || `${characterName}-${index}`} className='py-2.5 flex items-start gap-3'><div className='min-w-0 flex-1'><div className='text-[10px] font-bold text-slate-600'>你 → {characterName}</div><p className='mt-1 text-[11px] leading-5 text-slate-600'>你{movement}{input.reason ? `：${input.reason}` : '。'}</p></div><div className={`shrink-0 mt-0.5 inline-flex items-center gap-1 text-[8px] font-bold ${noticed ? 'text-violet-600' : 'text-slate-400'}`}>{noticed ? <Eye size={11} weight='fill' /> : <EyeSlash size={11} />}{characterName}【{noticed ? t('auto_2f6e2fe9') : t('auto_9a5ad839')}】</div></div>;
+        return <div key={input.characterId || `${characterName}-${index}`} className='py-2.5 flex items-start gap-3'><div className='min-w-0 flex-1'><div className='text-[10px] font-bold text-slate-600'>{tx('你 → {characterName}', { characterName })}</div><p className='mt-1 text-[11px] leading-5 text-slate-600'>{tx('你{movement}', { movement })}{input.reason ? `：${input.reason}` : '。'}</p></div><div className={`shrink-0 mt-0.5 inline-flex items-center gap-1 text-[8px] font-bold ${noticed ? 'text-violet-600' : 'text-slate-400'}`}>{noticed ? <Eye size={11} weight='fill' /> : <EyeSlash size={11} />}{characterName}【{noticed ? t('auto_2f6e2fe9') : t('auto_9a5ad839')}】</div></div>;
     })}</div>
 </div>;
 };
@@ -264,7 +265,7 @@ export const StoryOutput: React.FC<{ content: string; onChoose?: (text: string) 
             if (block.kind === 'theater') {
                 const theater = block.theater;
                 return <details key={index} className='group border-y border-violet-200'>
-                    <summary className='list-none cursor-pointer py-4 flex items-center gap-3'><span className='w-8 h-8 rounded-full bg-violet-100 text-violet-600 grid place-items-center'><ChatCircleDots size={16} weight='fill' /></span><span className='min-w-0 flex-1'><span className='block text-[9px] tracking-[.16em] font-bold text-violet-500'>{t('auto_dcf36ad2')}</span><strong className='block mt-0.5 truncate text-sm font-semibold text-slate-700'>{theater?.title || block.title || t('auto_6ad830d7')}</strong></span><span className='shrink-0 text-[9px] text-slate-400'>{theater?.messages.length || 0} 条</span><CaretDown size={13} className='text-violet-500 transition-transform group-open:rotate-180' /></summary>
+                    <summary className='list-none cursor-pointer py-4 flex items-center gap-3'><span className='w-8 h-8 rounded-full bg-violet-100 text-violet-600 grid place-items-center'><ChatCircleDots size={16} weight='fill' /></span><span className='min-w-0 flex-1'><span className='block text-[9px] tracking-[.16em] font-bold text-violet-500'>{t('auto_dcf36ad2')}</span><strong className='block mt-0.5 truncate text-sm font-semibold text-slate-700'>{theater?.title || block.title || t('auto_6ad830d7')}</strong></span><span className='shrink-0 text-[9px] text-slate-400'>{theater?.messages.length || 0}{' '}{tx('条')}</span><CaretDown size={13} className='text-violet-500 transition-transform group-open:rotate-180' /></summary>
                     <div className='pb-5'>{theater?.system && <div className='ml-11 pl-3 border-l-2 border-violet-200 text-[10px] leading-5 text-slate-500'>{theater.system}</div>}
                     <div className='mt-4 space-y-3'>{(theater?.messages || []).map((message, messageIndex) => <div key={messageIndex} className={`flex ${message.side === 'right' ? 'justify-end' : 'justify-start'}`}><div className='max-w-[86%]'><div className={`mb-1 text-[8px] font-bold text-slate-400 ${message.side === 'right' ? 'text-right' : ''}`}>{message.name}</div><div className={`px-3 py-2 rounded-2xl text-[11px] leading-5 ${message.side === 'right' ? 'bg-violet-100 text-violet-900 rounded-br-sm' : 'bg-white border border-slate-200 text-slate-700 rounded-bl-sm'}`}>{message.text}</div></div></div>)}</div></div>
                 </details>;
@@ -276,14 +277,14 @@ export const StoryOutput: React.FC<{ content: string; onChoose?: (text: string) 
             }
             if (block.kind === 'affinity') {
                 const personGroups = groupDisplayLines(lines, '人物', ['角色 ID']);
-                const groups = personGroups.length > 0 ? personGroups : [{ title: '主要角色', lines: lines.filter(line => line.label !== '角色 ID') }];
+                const groups = personGroups.length > 0 ? personGroups : [{ title: tx('主要角色'), lines: lines.filter(line => line.label !== '角色 ID') }];
                 const preview = groups.slice(0, 3).map(group => {
                     const cToU = affinityNumber(group.lines, ['角色对你的温度', '关系温度']);
                     const uToC = affinityNumber(group.lines, ['你对角色的温度', '你的关系温度']);
                     return `${group.title}${cToU !== undefined ? `→你 ${cToU}` : ''}${uToC !== undefined ? ` · 你→${group.title} ${uToC}` : ''}`;
                 }).join(' · ');
                 return <details key={index} className='group border-y border-rose-200'>
-                    <summary className='list-none cursor-pointer py-3.5 flex items-center gap-3'><span className='w-8 h-8 rounded-full bg-rose-50 text-rose-500 grid place-items-center'><HeartStraight size={15} weight='fill' /></span><span className='min-w-0 flex-1'><strong className='block text-xs text-rose-700'>双向关系 · {groups.length} 位角色</strong><span className='block mt-0.5 truncate text-[9px] text-slate-400'>{preview || t('auto_225d7a43')}</span></span><CaretDown size={13} className='text-rose-400 transition-transform group-open:rotate-180' /></summary>
+                    <summary className='list-none cursor-pointer py-3.5 flex items-center gap-3'><span className='w-8 h-8 rounded-full bg-rose-50 text-rose-500 grid place-items-center'><HeartStraight size={15} weight='fill' /></span><span className='min-w-0 flex-1'><strong className='block text-xs text-rose-700'>{tx('双向关系 · {length} 位角色', { length: groups.length })}</strong><span className='block mt-0.5 truncate text-[9px] text-slate-400'>{preview || t('auto_225d7a43')}</span></span><CaretDown size={13} className='text-rose-400 transition-transform group-open:rotate-180' /></summary>
                     <div className='pb-3 pl-11 divide-y divide-rose-100'>{groups.map((group, groupIndex) => <StoryAffinityGroup key={`${group.title}-${groupIndex}`} group={group} />)}</div>
                 </details>;
             }
@@ -476,9 +477,9 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
     const confirmUnpackLatestBox = useCallback(async (archive: StoryTheaterArchive, boxNumber: number, restorableFloorCount: number) => {
         if (sessionBusy) return;
         const ok = await requestConfirm({
-            title: `拆开事件盒 ${boxNumber}？`,
+            title: tx('拆开事件盒 {boxNumber}？', { boxNumber }),
             message: buildUnpackStoryArchiveConfirmMessage(entry, archive, actors, restorableFloorCount),
-            confirmText: '拆开还原',
+            confirmText: tx('拆开还原'),
             variant: 'warning',
         });
         if (!ok) return;
@@ -498,9 +499,9 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
     const confirmDeleteFromMessage = useCallback(async (target: Message, tailFloorCount: number) => {
         if (sessionBusy) return;
         const ok = await requestConfirm({
-            title: `删除这层及之后共 ${tailFloorCount} 层？`,
+            title: tx('删除这层及之后共 {tailFloorCount} 层？', { tailFloorCount }),
             message: buildDeleteActiveTailConfirmMessage(entry, tailFloorCount),
-            confirmText: '确认删除',
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -522,9 +523,9 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
     const confirmDeleteFromArchive = useCallback(async (archive: StoryTheaterArchive, boxNumber: number, tailFloorCount: number) => {
         if (sessionBusy) return;
         const ok = await requestConfirm({
-            title: `删除事件盒 ${boxNumber} 及之后共 ${tailFloorCount} 层？`,
+            title: tx('删除事件盒 {boxNumber} 及之后共 {tailFloorCount} 层？', { boxNumber, tailFloorCount }),
             message: buildDeleteArchiveTailConfirmMessage(archive, tailFloorCount, actors),
-            confirmText: '确认删除',
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -549,9 +550,9 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
     const confirmRestoreOrphans = useCallback(async (orphanFloorCount: number) => {
         if (sessionBusy) return;
         const ok = await requestConfirm({
-            title: `恢复 ${orphanFloorCount} 层归档原文？`,
-            message: '这批原文没有关联的事件盒摘要，恢复为普通楼层后可正常参与续写、编辑或删除。',
-            confirmText: '恢复正文',
+            title: tx('恢复 {orphanFloorCount} 层归档原文？', { orphanFloorCount }),
+            message: tx('这批原文没有关联的事件盒摘要，恢复为普通楼层后可正常参与续写、编辑或删除。'),
+            confirmText: tx('恢复正文'),
         });
         if (!ok) return;
         await runExclusiveMutation(async () => {
@@ -993,9 +994,9 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
     const confirmReroll = useCallback(async (target: Message) => {
         if (sendLock.current) return;
         const ok = await requestConfirm({
-            title: '换一种写法重写这一层？',
-            message: '将替换当前最新的剧情正文并重新生成，本次会重新发起一次 API 请求。',
-            confirmText: '重新生成',
+            title: tx('换一种写法重写这一层？'),
+            message: tx('将替换当前最新的剧情正文并重新生成，本次会重新发起一次 API 请求。'),
+            confirmText: tx('重新生成'),
             variant: 'warning',
         });
         if (ok) void send(target);
@@ -1023,7 +1024,7 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
             <details className='group'>
                 <summary className='meeting-story-summary list-none cursor-pointer px-5 pb-3 flex items-center gap-3'>
                     <span className='flex -space-x-1.5 shrink-0'>{mask.avatar ? <TokenImg value={mask.avatar} alt='' className='w-7 h-7 rounded-full object-cover border-2 border-stone-100 relative z-10' /> : <span className='w-7 h-7 rounded-full bg-violet-100 text-violet-700 border-2 border-stone-100 grid place-items-center text-[9px] font-bold relative z-10'>{mask.name.slice(0, 1)}</span>}{actors.slice(0, 2).map(actor => <TokenImg key={actor.id} value={actor.avatar} alt='' className='w-7 h-7 rounded-full object-cover border-2 border-stone-100' />)}</span>
-                    <span className='min-w-0 flex-1'><strong className='meeting-story-label block truncate text-[11px] text-slate-700'>{youLabel} · 角色：{actors.map(actor => actor.name).join('、')}</strong><span className='meeting-story-meta block mt-0.5 truncate text-[9px] text-slate-400'>{entry.writesToCharacterMemory ? t('auto_1b960ba0') : t('auto_2955a649')} · 共 {messages.length} 层{!entry.writesToCharacterMemory && ` · ${messages.filter(message => !message.metadata?.theaterArchived).length} 层未归档`}{activeMiniTheater ? ` · ${activeMiniTheater.name.replace(/^\S+小剧场[｜·]?\s*/, '')}` : ''}</span></span>
+                    <span className='min-w-0 flex-1'><strong className='meeting-story-label block truncate text-[11px] text-slate-700'>{tx('{youLabel} · 角色：', { youLabel })}{actors.map(actor => actor.name).join('、')}</strong><span className='meeting-story-meta block mt-0.5 truncate text-[9px] text-slate-400'>{entry.writesToCharacterMemory ? t('auto_1b960ba0') : t('auto_2955a649')}{' '}{tx('· 共 {length} 层', { length: messages.length })}{!entry.writesToCharacterMemory && ` · ${messages.filter(message => !message.metadata?.theaterArchived).length} 层未归档`}{activeMiniTheater ? ` · ${activeMiniTheater.name.replace(/^\S+小剧场[｜·]?\s*/, '')}` : ''}</span></span>
                     <span className='meeting-story-meta shrink-0 text-[9px] font-bold text-slate-400' title={displayedTokenInfo.exact ? t('auto_2e1eb40a') : t('auto_a2b21088')}>{displayedTokenInfo.count > 0 ? `${(displayedTokenInfo.count / 1000).toFixed(displayedTokenInfo.count >= 10000 ? 0 : 1)}k` : '—'}</span>
                     <CaretDown size={13} className='shrink-0 text-slate-400 transition-transform group-open:rotate-180' />
                 </summary>
@@ -1048,7 +1049,7 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
                 </section> : entry.writesToCharacterMemory && <div className='mb-8 py-3 border-y border-amber-200 text-center text-[11px] text-amber-700'>{t('auto_36f9a150')}</div>}
 
                 {pageCount > 1 && <StoryPagination className='mb-4' page={messagePage} pageCount={pageCount} onChange={setMessagePage} />}
-                {pageArchivedIds.length > 0 && <div className='mb-7 px-1 flex items-center justify-between gap-3 text-[9px] text-slate-400'><span>本页共 {pageArchivedIds.length} 条已归档原文 · 点击可展开查看</span><button onClick={togglePageArchives} className='shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-200 font-bold text-violet-600'>{allPageArchivesExpanded ? t('auto_3f7e7688') : t('auto_66c98ab6')}</button></div>}
+                {pageArchivedIds.length > 0 && <div className='mb-7 px-1 flex items-center justify-between gap-3 text-[9px] text-slate-400'><span>{tx('本页共 {length} 条已归档原文 · 点击可展开查看', { length: pageArchivedIds.length })}</span><button onClick={togglePageArchives} className='shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-200 font-bold text-violet-600'>{allPageArchivesExpanded ? t('auto_3f7e7688') : t('auto_66c98ab6')}</button></div>}
 
                 <div className='space-y-8'>
                     {pageMessages.map(message => {
@@ -1065,7 +1066,7 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
                                     <Archive size={13} className='shrink-0' />
                                     <span className='min-w-0 flex-1'>
                                         <strong className='block text-[10px] font-semibold tracking-wide'>{archiveLabel}</strong>
-                                        <span className='block mt-0.5 text-[9px]'>{message.role === 'user' ? t('auto_f2b1023a') : t('auto_3396d6cd')} · 展开查看原文</span>
+                                        <span className='block mt-0.5 text-[9px]'>{message.role === 'user' ? t('auto_f2b1023a') : t('auto_3396d6cd')}{' '}{tx('· 展开查看原文')}</span>
                                     </span>
                                     <CaretDown size={14} className='shrink-0 transition-transform group-open:rotate-180' />
                                 </summary>
@@ -1081,11 +1082,11 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
                         }
                         if (message.role === 'user') return <section key={message.id} {...pressHandlersFor(message)} className='meeting-user-turn pl-4 border-l-2 border-violet-300'><div className='meeting-user-label text-[9px] tracking-[.16em] font-bold text-violet-500'>{t('auto_86fcf883')}</div><p className='meeting-prose mt-2 text-sm leading-7 text-slate-600 whitespace-pre-wrap'>{message.content}</p></section>;
                         const isLatest = message.id === messages[messages.length - 1]?.id;
-                        return <article key={message.id} {...pressHandlersFor(message)}><StoryOutput content={message.content} onChoose={choice => setInput(choice)} affinityInputs={affinityInputsFromMessage(message, actors)} />{isLatest && <div className='mt-4 flex items-center justify-end gap-2'><span className='w-1.5 h-1.5 rounded-full bg-violet-400' /><button disabled={sessionBusy} onClick={() => void confirmReroll(message)} className='inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white text-[10px] font-bold text-slate-500 disabled:opacity-40'>{rerollingId === message.id ? <SpinnerGap size={12} className='animate-spin' /> : <ArrowClockwise size={12} />}换一种写法</button></div>}</article>;
+                        return <article key={message.id} {...pressHandlersFor(message)}><StoryOutput content={message.content} onChoose={choice => setInput(choice)} affinityInputs={affinityInputsFromMessage(message, actors)} />{isLatest && <div className='mt-4 flex items-center justify-end gap-2'><span className='w-1.5 h-1.5 rounded-full bg-violet-400' /><button disabled={sessionBusy} onClick={() => void confirmReroll(message)} className='inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white text-[10px] font-bold text-slate-500 disabled:opacity-40'>{rerollingId === message.id ? <SpinnerGap size={12} className='animate-spin' /> : <ArrowClockwise size={12} />}{tx('换一种写法')}</button></div>}</article>;
                     })}
                 </div>
                 {pageCount > 1 && <StoryPagination className='mt-8' page={messagePage} pageCount={pageCount} onChange={setMessagePage} />}
-                {archivedCount > 0 && <div className='mt-10 flex items-center justify-center gap-2 text-[9px] text-slate-400'><Archive size={13} />{archivedCount} 条旧内容已归档，仍会通过所选记忆方式参与续写</div>}
+                {archivedCount > 0 && <div className='mt-10 flex items-center justify-center gap-2 text-[9px] text-slate-400'><Archive size={13} />{tx('{archivedCount} 条旧内容已归档，仍会通过所选记忆方式参与续写', { archivedCount })}</div>}
                 <div ref={bottomRef} className='h-6' />
             </div>
         </main>
@@ -1110,7 +1111,7 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
                     {showAffinityInput && <div className='px-3 pb-3 border-t border-rose-200/70'>
                         <div className='pt-3 flex gap-2 overflow-x-auto'>{actors.map(actor => { const filled = filledAffinityActorIds.includes(actor.id); const selected = selectedAffinityActor?.id === actor.id; return <button key={actor.id} type='button' onClick={() => setSelectedAffinityActorId(actor.id)} className={`shrink-0 px-2.5 py-2 rounded-xl flex items-center gap-2 border text-[10px] font-bold ${selected ? 'bg-white border-rose-300 text-rose-700' : 'border-transparent text-slate-500'}`}><TokenImg value={actor.avatar} alt='' className='w-6 h-6 rounded-full object-cover' /><span>{actor.name}</span><span className={`w-1.5 h-1.5 rounded-full ${filled ? 'bg-rose-500' : 'bg-slate-200'}`} /></button>; })}</div>
                         {selectedAffinityActor && <div className='mt-3 pt-3 border-t border-rose-200/70'>
-                            <div className='flex items-center justify-between gap-3'><div><span className='block text-[9px] font-bold text-rose-700'>你 → {selectedAffinityActor.name}</span><span className='block mt-0.5 text-[8px] text-slate-400'>{t('auto_05886ced')}</span></div><button type='button' onClick={() => setAffinityDrafts(current => { const next = { ...current }; delete next[selectedAffinityActor.id]; return next; })} className='text-[9px] font-bold text-slate-400'>{t('auto_83db12ae')}</button></div>
+                            <div className='flex items-center justify-between gap-3'><div><span className='block text-[9px] font-bold text-rose-700'>{tx('你 → {name}', { name: selectedAffinityActor.name })}</span><span className='block mt-0.5 text-[8px] text-slate-400'>{t('auto_05886ced')}</span></div><button type='button' onClick={() => setAffinityDrafts(current => { const next = { ...current }; delete next[selectedAffinityActor.id]; return next; })} className='text-[9px] font-bold text-slate-400'>{t('auto_83db12ae')}</button></div>
                             <div className='mt-3 flex items-center gap-3'><span className='text-[9px] font-bold text-rose-600'>{t('auto_0713c893')}</span><input disabled={sending} type='range' min={-10} max={10} step={1} value={selectedAffinityDraft.delta} onChange={event => patchAffinityDraft(selectedAffinityActor.id, { delta: Number(event.target.value) })} className='min-w-0 flex-1 accent-rose-500' /><strong className={`w-8 text-right text-xs ${selectedAffinityDraft.delta > 0 ? 'text-rose-600' : selectedAffinityDraft.delta < 0 ? 'text-slate-600' : 'text-slate-400'}`}>{selectedAffinityDraft.delta >= 0 ? '+' : ''}{selectedAffinityDraft.delta}</strong></div>
                             <input disabled={sending} maxLength={200} value={selectedAffinityDraft.reason} onChange={event => patchAffinityDraft(selectedAffinityActor.id, { reason: event.target.value })} placeholder={t('auto_39028621').split('{name}').join(String(selectedAffinityActor.name))} className='mt-2 w-full px-3 py-2.5 rounded-xl bg-white border border-rose-200 text-xs outline-none placeholder:text-slate-300' />
                             <div className='mt-2 grid grid-cols-2 p-1 rounded-xl bg-white border border-rose-200'><button type='button' disabled={sending} onClick={() => patchAffinityDraft(selectedAffinityActor.id, { awareness: 'unnoticed' })} className={`py-2 rounded-lg text-[9px] font-bold ${selectedAffinityDraft.awareness === 'unnoticed' ? 'bg-slate-100 text-slate-700' : 'text-slate-400'}`}><span className='inline-flex items-center gap-1'><EyeSlash size={12} />{t('auto_a85f4a9e')}</span></button><button type='button' disabled={sending} onClick={() => patchAffinityDraft(selectedAffinityActor.id, { awareness: 'noticed' })} className={`py-2 rounded-lg text-[9px] font-bold ${selectedAffinityDraft.awareness === 'noticed' ? 'bg-violet-100 text-violet-700' : 'text-slate-400'}`}><span className='inline-flex items-center gap-1'><Eye size={12} />{t('auto_7c0f38b6')}</span></button></div>
@@ -1142,7 +1143,7 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
             hasOverride={Boolean(entry.presetOverride)}
             onApply={async document => { await onEntryChange({ ...entry, presetOverride: document, updatedAt: Date.now() }); addToast(t('auto_a6cfc720'), 'success'); }}
             onReset={async () => {
-                const ok = await requestConfirm({ title: '重新载入预设？', message: '本剧情保存的预设和快捷选项将替换为预设库里的当前版本。剧情记录会保留。', confirmText: '重新载入' });
+                const ok = await requestConfirm({ title: tx('重新载入预设？'), message: tx('本剧情保存的预设和快捷选项将替换为预设库里的当前版本。剧情记录会保留。'), confirmText: tx('重新载入') });
                 if (!ok) return false;
                 await onEntryChange({ ...entry, presetOverride: preset.builtIn ? preset.document : undefined, updatedAt: Date.now() });
                 addToast(t('auto_8935e7c7'), 'info');
@@ -1158,14 +1159,14 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
                 {menuActionState?.kind === 'active' && <div className='mt-5 divide-y divide-slate-200 border-y border-slate-200'>
                     <button disabled={sessionBusy} onClick={() => { setEditingMessage(messageMenu); setEditDraft(messageMenu.content); setMessageMenu(null); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><PencilSimple size={17} className='text-violet-600 shrink-0' /><span><strong className='block text-xs text-slate-700'>{t('auto_1fe6b195')}</strong><span className='block mt-0.5 text-[9px] text-slate-400'>{entry.writesToCharacterMemory ? t('auto_b54ff8d1') : t('auto_23726bb8')}</span></span></button>
                     <button disabled={sessionBusy} onClick={() => { setDeletingMessage(messageMenu); setMessageMenu(null); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><Trash size={17} className='text-rose-500 shrink-0' /><span><strong className='block text-xs text-rose-600'>{t('auto_61bd7319')}</strong><span className='block mt-0.5 text-[9px] text-slate-400'>{t('auto_20936f7c')}</span></span></button>
-                    {menuActionState.canDeleteFromHere && <button disabled={sessionBusy} onClick={() => { const target = messageMenu; const count = menuActionState.tailFloorCount; setMessageMenu(null); void confirmDeleteFromMessage(target, count); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><Trash size={17} className='text-rose-600 shrink-0' /><span><strong className='block text-xs text-rose-600'>删除这一层及之后全部（共 {menuActionState.tailFloorCount} 层）</strong><span className='block mt-0.5 text-[9px] text-slate-400'>{t('auto_ddb745ed')}</span></span></button>}
+                    {menuActionState.canDeleteFromHere && <button disabled={sessionBusy} onClick={() => { const target = messageMenu; const count = menuActionState.tailFloorCount; setMessageMenu(null); void confirmDeleteFromMessage(target, count); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><Trash size={17} className='text-rose-600 shrink-0' /><span><strong className='block text-xs text-rose-600'>{tx('删除这一层及之后全部（共 {tailFloorCount} 层）', { tailFloorCount: menuActionState.tailFloorCount })}</strong><span className='block mt-0.5 text-[9px] text-slate-400'>{t('auto_ddb745ed')}</span></span></button>}
                 </div>}
                 {menuActionState?.kind === 'latest_summary_box' && <div className='mt-5 divide-y divide-slate-200 border-y border-slate-200'>
-                    <button disabled={sessionBusy} onClick={() => { const { archive, boxNumber, restorableFloorCount } = menuActionState; setMessageMenu(null); void confirmUnpackLatestBox(archive, boxNumber, restorableFloorCount); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><Archive size={17} className='text-violet-600 shrink-0' /><span><strong className='block text-xs text-slate-700'>拆开事件盒 {menuActionState.boxNumber}</strong><span className='block mt-0.5 text-[9px] text-slate-400'>移除事件盒摘要，将 {menuActionState.restorableFloorCount} 层原文恢复为普通正文以便删改或重写</span></span></button>
-                    <button disabled={sessionBusy} onClick={() => { const { archive, boxNumber, tailFloorCount } = menuActionState; setMessageMenu(null); void confirmDeleteFromArchive(archive, boxNumber, tailFloorCount); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><Trash size={17} className='text-rose-600 shrink-0' /><span><strong className='block text-xs text-rose-600'>删除事件盒 {menuActionState.boxNumber} 及之后全部（共 {menuActionState.tailFloorCount} 层）</strong><span className='block mt-0.5 text-[9px] text-slate-400'>{t('auto_724156a5')}</span></span></button>
+                    <button disabled={sessionBusy} onClick={() => { const { archive, boxNumber, restorableFloorCount } = menuActionState; setMessageMenu(null); void confirmUnpackLatestBox(archive, boxNumber, restorableFloorCount); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><Archive size={17} className='text-violet-600 shrink-0' /><span><strong className='block text-xs text-slate-700'>{tx('拆开事件盒 {boxNumber}', { boxNumber: menuActionState.boxNumber })}</strong><span className='block mt-0.5 text-[9px] text-slate-400'>{tx('移除事件盒摘要，将 {restorableFloorCount} 层原文恢复为普通正文以便删改或重写', { restorableFloorCount: menuActionState.restorableFloorCount })}</span></span></button>
+                    <button disabled={sessionBusy} onClick={() => { const { archive, boxNumber, tailFloorCount } = menuActionState; setMessageMenu(null); void confirmDeleteFromArchive(archive, boxNumber, tailFloorCount); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><Trash size={17} className='text-rose-600 shrink-0' /><span><strong className='block text-xs text-rose-600'>{tx('删除事件盒 {boxNumber} 及之后全部（共 {tailFloorCount} 层）', { boxNumber: menuActionState.boxNumber, tailFloorCount: menuActionState.tailFloorCount })}</strong><span className='block mt-0.5 text-[9px] text-slate-400'>{t('auto_724156a5')}</span></span></button>
                 </div>}
                 {menuActionState?.kind === 'trailing_orphan' && <div className='mt-5 divide-y divide-slate-200 border-y border-slate-200'>
-                    <button disabled={sessionBusy} onClick={() => { const count = menuActionState.orphanFloorCount; setMessageMenu(null); void confirmRestoreOrphans(count); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><Archive size={17} className='text-violet-600 shrink-0' /><span><strong className='block text-xs text-slate-700'>恢复为普通楼层（共 {menuActionState.orphanFloorCount} 层）</strong><span className='block mt-0.5 text-[9px] text-slate-400'>{t('auto_96d2b678')}</span></span></button>
+                    <button disabled={sessionBusy} onClick={() => { const count = menuActionState.orphanFloorCount; setMessageMenu(null); void confirmRestoreOrphans(count); }} className='w-full py-4 flex items-center gap-3 text-left disabled:opacity-40'><Archive size={17} className='text-violet-600 shrink-0' /><span><strong className='block text-xs text-slate-700'>{tx('恢复为普通楼层（共 {orphanFloorCount} 层）', { orphanFloorCount: menuActionState.orphanFloorCount })}</strong><span className='block mt-0.5 text-[9px] text-slate-400'>{t('auto_96d2b678')}</span></span></button>
                 </div>}
                 {menuActionState?.kind === 'locked_archived' && <div className='mt-4 mb-2 rounded-2xl border border-slate-200 bg-white p-4'>
                     <div className='text-xs font-semibold text-slate-700'>{menuActionState.title}</div>
@@ -1185,7 +1186,7 @@ const StoryTheaterSession: React.FC<Props> = ({ entry, preset, masks, onBack, on
         </div>}
         {deletingMessage && <div className='fixed inset-0 z-[75] flex items-end bg-slate-900/30' onClick={() => !mutatingMessage && setDeletingMessage(null)}>
             <div className='story-safe-sheet w-full rounded-t-3xl bg-stone-100 px-5 pt-5 shadow-2xl' onClick={event => event.stopPropagation()}>
-                <div className='text-[9px] tracking-[.18em] font-bold text-rose-500'>{t('auto_b2a01651')}</div><h2 className='mt-1 text-lg font-semibold'>{t('auto_cd1604b6')}</h2><p className='mt-3 text-[10px] leading-5 text-slate-500'>相邻楼层会保留。{entry.writesToCharacterMemory ? t('auto_4c95c53d') : t('auto_708f254f')}</p>
+                <div className='text-[9px] tracking-[.18em] font-bold text-rose-500'>{t('auto_b2a01651')}</div><h2 className='mt-1 text-lg font-semibold'>{t('auto_cd1604b6')}</h2><p className='mt-3 text-[10px] leading-5 text-slate-500'>{tx('相邻楼层会保留。')}{entry.writesToCharacterMemory ? t('auto_4c95c53d') : t('auto_708f254f')}</p>
                 <div className='mt-5 grid grid-cols-2 gap-3'><button disabled={mutatingMessage} onClick={() => setDeletingMessage(null)} className='h-12 rounded-2xl border border-slate-200 bg-white text-xs font-bold text-slate-600 disabled:opacity-30'>{t('cancel')}</button><button disabled={mutatingMessage} onClick={() => void deleteStoryMessage()} className='h-12 rounded-2xl bg-rose-600 text-white text-xs font-bold disabled:opacity-30'>{mutatingMessage ? t('auto_91647936') : t('auto_3c06abe1')}</button></div>
             </div>
         </div>}

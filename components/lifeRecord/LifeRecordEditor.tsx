@@ -11,6 +11,7 @@ import { isRecordableLifeDate, parseLocalDateKey } from '../../utils/localDate';
 import { MEAL_SLOTS } from './DietModuleCard';
 import { calcDurationMinutes } from './HydrationSleepSection';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // Small stationery illustration. All colours except the yolk follow the active diary theme.
 function MealIllustration() {
@@ -197,7 +198,7 @@ export default function LifeRecordEditor({ item, settings, onClose, onSave }: Pr
         <form onSubmit={submit}>
             <div className="lf-edit-scroll">
                 <header>
-                    <h3 tabIndex={-1}>{module !== 'diet' && LifeIcons[module]()}编辑{LIFE_MODULE_LABELS[module]}记录</h3>
+                    <h3 tabIndex={-1}>{module !== 'diet' && LifeIcons[module]()}{tx('编辑{p}记录', { p: LIFE_MODULE_LABELS[module] })}</h3>
                     <label className="lf-edit-date">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
                             <rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18m-13 5h2" />

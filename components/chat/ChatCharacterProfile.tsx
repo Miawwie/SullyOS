@@ -18,6 +18,7 @@ import TokenImg from '../os/TokenImg';
 import ScheduleTheaterButton from '../schedule/ScheduleTheaterButton';
 import './ChatCharacterProfile.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const CharacterEditor = lazy(() => import('../../apps/Character'));
 const tabs = ['当前', '设定', '日程'] as const;
@@ -58,7 +59,7 @@ function ProfileEmotion({ character, fallback, preview }: { character: Character
             {editing ? <div className="space-y-3 text-slate-800 bg-white rounded-xl p-3 [color-scheme:light]">
                 <textarea aria-label={t('auto_ea7347d5')} className="w-full min-h-32 border rounded-lg p-2 text-base" value={draft} onChange={e => setDraft(e.target.value)} />
                 {error && <p role="alert">{error}</p>}
-                <div className="flex gap-4"><button type="button" onClick={async () => { if (draft.trim() || await requestConfirm({ title: '清空心声', message: '保存空白内容后，下次请求的当前心声为空。', confirmText: '清空', variant: 'danger' })) save(draft); }}>{t('save')}</button><button type="button" onClick={() => setEditing(false)}>{t('cancel')}</button><button type="button" onClick={async () => { if (await requestConfirm({ title: '删除心声', message: '删除后，下次请求的当前心声为空，不会回退到旧心声。', confirmText: '删除', variant: 'danger' })) save(''); }}>{t('auto_3755f56f')}</button></div>
+                <div className="flex gap-4"><button type="button" onClick={async () => { if (draft.trim() || await requestConfirm({ title: tx('清空心声'), message: tx('保存空白内容后，下次请求的当前心声为空。'), confirmText: tx('清空'), variant: 'danger' })) save(draft); }}>{t('save')}</button><button type="button" onClick={() => setEditing(false)}>{t('cancel')}</button><button type="button" onClick={async () => { if (await requestConfirm({ title: tx('删除心声'), message: tx('删除后，下次请求的当前心声为空，不会回退到旧心声。'), confirmText: '删除', variant: 'danger' })) save(''); }}>{t('auto_3755f56f')}</button></div>
             </div> : <p tabIndex={preview ? undefined : 0} onKeyDown={e => { if (e.key === 'Enter') edit(); }}>{currentThought || t('auto_762d5a35')}{!preview && <small className="block opacity-60 text-xs mt-2">{t('auto_a720bac7')}</small>}</p>}
         </section>}
         <ProfileEmotionList character={character} preview={preview} />
@@ -148,7 +149,7 @@ export default function ChatCharacterProfile({ character, schedule, initialTab =
                         {preview ? <details open><summary>{t('auto_bdef48f7')}</summary><textarea aria-label={t('auto_bdef48f7')} readOnly value="喜欢安静的书店，习惯在页边写下今天的见闻。" /></details> : <Suspense fallback={<p>{t('auto_5380d22b')}</p>}><CharacterEditor key={character.id} profileCharacterId={character.id} /></Suspense>}
                     </div> : <section className="chat-profile-schedule">
                         <div className="chat-profile-schedule-tools">
-                            {timeZone && <span>{tzShortLabel(timeZone)}时间</span>}
+                            {timeZone && <span>{tx('{p}时间', { p: tzShortLabel(timeZone) })}</span>}
                             {onSchedule && <button type="button" onClick={onSchedule}><SlidersHorizontal size={15} />{t('auto_9568b82b')}</button>}
                         </div>
                         {slots.length ? <ol>{slots.map((slot, i) => <li key={slot.startTime + '-' + i} aria-current={i === current ? 'time' : undefined}>

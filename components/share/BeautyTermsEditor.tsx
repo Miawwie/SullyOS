@@ -7,6 +7,7 @@ import Checkbox from '../os/Checkbox';
 import {BEAUTY_CHECKBOX_CLASS} from './BeautyShareContents';
 import './BeautyConfirmDialog.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Result={ok:boolean;message:string};
 /** Patch only selected protocol fields. Public visibility is never part of a bulk edit. */
@@ -49,8 +50,8 @@ export default function BeautyTermsEditor({items,session,onClose,onDone}:{items:
             const result=await beautyRequest<{revision:string;unchanged?:boolean}>(`/submissions/${item.id}/terms`,{method:'POST',token:session.token,body:{terms,expectedRevision:item.latestRevision}});
             let bindingWarning=false;
             if(!result.unchanged)try{const binding=await readBeautyBinding(session.authorCode,item.id);if(binding?.revision===item.latestRevision&&item.latestRevision===item.publishedRevision)await bindBeautySource(session.authorCode,item.id,{...binding,revision:result.revision});}catch{bindingWarning=true;}
-            setResults(v=>({...v,[item.id]:{ok:true,message:result.unchanged?'协议未变化，无需提交':bindingWarning?'已送审；本机关联更新失败，请勿重复提交':'已送交人工审核'}}));
-          }catch(e){setResults(v=>({...v,[item.id]:{ok:false,message:e instanceof Error?e.message:'提交失败，可重试'}}));}
+            setResults(v=>({...v,[item.id]:{ok:true,message:result.unchanged?tx('协议未变化，无需提交'):bindingWarning?tx('已送审；本机关联更新失败，请勿重复提交'):tx('已送交人工审核')}}));
+          }catch(e){setResults(v=>({...v,[item.id]:{ok:false,message:e instanceof Error?e.message:tx('提交失败，可重试')}}));}
         }
         try{await onDone();}catch{setError(t('auto_ca0c1819'));}
       }finally{inFlight.current=false;setBusy(false);}

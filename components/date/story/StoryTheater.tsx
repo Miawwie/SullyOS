@@ -27,6 +27,7 @@ import StoryArchivePanel from './StoryArchivePanel';
 import { StoryAppearanceButton, StoryTheaterThemeProvider } from './StoryTheaterTheme';
 import { deleteStoryTheaterData } from '../../../utils/storyTheaterDeletion';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 interface Props {
     onSwitchCompanion: () => void;
@@ -265,7 +266,7 @@ const StoryTheaterContent: React.FC<Props> = ({ onSwitchCompanion, onClose }) =>
                         return <div key={item.id} className='w-full py-5 flex items-center gap-2'>
                             <button onClick={() => { setActiveEntry(item); setView('session'); }} className='min-w-0 flex-1 flex items-center gap-4 text-left'>
                                 <div className='flex -space-x-2'>{mask.avatar ? <TokenImg value={mask.avatar} alt='' className='w-10 h-10 rounded-full object-cover border-2 border-slate-800 relative z-10' /> : <span className='w-10 h-10 rounded-full bg-slate-800 text-white grid place-items-center border-2 border-slate-800 relative z-10 text-xs font-serif'>{mask.name.slice(0, 1)}</span>}{cast.slice(0, 2).map(char => <TokenImg key={char.id} value={char.avatar} alt='' className='w-10 h-10 rounded-full object-cover border-2 border-stone-100' />)}{cast.length === 0 && <span className='w-10 h-10 rounded-full bg-slate-200 grid place-items-center'><UsersThree size={18} /></span>}</div>
-                                <div className='min-w-0 flex-1'><h3 className='font-serif font-semibold truncate'>{item.title}</h3><p className='mt-1 text-[10px] text-slate-400 truncate'>{youLabel} · 角色：{cast.map(char => char.name).join('、') || t('auto_5dbd0154')} · {item.writesToCharacterMemory ? t('auto_aa2c4ae4') : vectorEnabled ? t('auto_22298eb7') : t('auto_a08ab999')}</p></div>
+                                <div className='min-w-0 flex-1'><h3 className='font-serif font-semibold truncate'>{item.title}</h3><p className='mt-1 text-[10px] text-slate-400 truncate'>{tx('{youLabel} · 角色：', { youLabel })}{cast.map(char => char.name).join('、') || t('auto_5dbd0154')} · {item.writesToCharacterMemory ? t('auto_aa2c4ae4') : vectorEnabled ? t('auto_22298eb7') : t('auto_a08ab999')}</p></div>
                                 <time className='text-[9px] text-slate-400'>{new Date(item.updatedAt).toLocaleDateString()}</time>
                             </button>
                             {item.archives.some(archive => archive.strategy === 'summary') && <button onClick={() => { setActiveEntry(item); setView('archives'); }} className='w-10 h-10 shrink-0 rounded-full bg-white border border-slate-200 grid place-items-center text-violet-600' title={t('auto_44d34b02')} aria-label={t('auto_44d34b02')}><Archive size={17} /></button>}
@@ -286,7 +287,7 @@ const StoryTheaterContent: React.FC<Props> = ({ onSwitchCompanion, onClose }) =>
         {deletingEntry && <div className='fixed inset-0 z-[95] flex items-end justify-center overflow-y-auto overscroll-contain bg-slate-950/35' onClick={() => !deletingStory && setDeletingEntry(null)} role='presentation'>
             <div className='story-safe-sheet w-full sm:max-w-sm rounded-t-[28px] bg-stone-100 px-5 pt-5 shadow-2xl' onClick={event => event.stopPropagation()} role='dialog' aria-modal='true' aria-labelledby='delete-story-title'>
                 <div className='flex items-start gap-4'><div className='min-w-0 flex-1'><div className='text-[9px] uppercase tracking-[.2em] font-bold text-rose-500'>{t('auto_726b6ec5')}</div><h2 id='delete-story-title' className='mt-1 text-lg font-semibold'>{t('auto_e8dc41d2')}</h2></div><button disabled={deletingStory} onClick={() => setDeletingEntry(null)} className='w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 grid place-items-center text-slate-400 disabled:opacity-30' aria-label={t('auto_27458d1f')}><X size={16} /></button></div>
-                <p className='mt-4 text-[11px] leading-6 text-slate-600'>「{deletingEntry.title}」的楼层、事件盒、关系备注和本剧情专属记忆会一起删除。</p>
+                <p className='mt-4 text-[11px] leading-6 text-slate-600'>{tx('「{title}」的楼层、事件盒、关系备注和本剧情专属记忆会一起删除。', { title: deletingEntry.title })}</p>
                 {deletingEntry.writesToCharacterMemory && <p className='mt-2 text-[10px] leading-5 text-amber-700'>{t('auto_0982c94b')}</p>}
                 {deletingEntry.archives.some(archive => Object.keys(archive.memoryConversions || {}).length > 0) && <p className='mt-2 text-[10px] leading-5 text-amber-700'>{t('auto_f6968be1')}</p>}
                 <p className='mt-2 text-[10px] leading-5 text-slate-400'>{t('auto_d382022e')}</p>

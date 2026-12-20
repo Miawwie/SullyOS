@@ -18,6 +18,7 @@ import {
     OrnateTicketPlaque,
 } from './OrnatePrimitives';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface WorkoutRoutineStudioProps {
     routines: WorkoutRoutine[];
@@ -516,7 +517,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                             }}
                                         >
                                             {LifeIcons.camera('currentColor')}
-                                            <span>+ 配图 ({mv.thumbRefs.length}/{MAX_MOVE_THUMBS})</span>
+                                            <span>{tx('+ 配图 ({length}/{MAX_MOVE_THUMBS})', { length: mv.thumbRefs.length, MAX_MOVE_THUMBS })}</span>
                                         </button>
                                     )}
                                 </div>
@@ -587,9 +588,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                             <FourPointStar size={7} color="var(--lf-crimson)" />
                                             <span className="truncate">{r.title}</span>
                                         </div>
-                                        <div className="text-[11px] mt-0.5 tabular-nums" style={{ color: 'var(--lf-muted)' }}>
-                                            共 {r.moves.length} 组 · {formatSecondsClock(r.totalDurationSec)}
-                                            {totalThumbs > 0 ? t('auto_126a5ec7').split('{totalThumbs}').join(String(totalThumbs)) : ''}
+                                        <div className="text-[11px] mt-0.5 tabular-nums" style={{ color: 'var(--lf-muted)' }}>{tx('共 {length} 组 · {p}', { length: r.moves.length, p: formatSecondsClock(r.totalDurationSec) })}{totalThumbs > 0 ? t('auto_126a5ec7').split('{totalThumbs}').join(String(totalThumbs)) : ''}
                                         </div>
                                     </button>
                                     <button
@@ -660,7 +659,7 @@ export const WorkoutRoutineStudio: React.FC<WorkoutRoutineStudioProps> = ({
                                                                     color: 'var(--lf-crimson)',
                                                                 }}
                                                             >
-                                                                <span>+配图 ({thumbs.length}/{MAX_MOVE_THUMBS})</span>
+                                                                <span>{tx('+配图 ({length}/{MAX_MOVE_THUMBS})', { length: thumbs.length, MAX_MOVE_THUMBS })}</span>
                                                             </button>
                                                         )}
                                                     </div>

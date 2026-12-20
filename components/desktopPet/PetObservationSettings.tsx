@@ -9,6 +9,7 @@ import {petImage,type PetState} from '../../utils/desktopPet/state';
 import {isSelfPet} from '../../utils/desktopPet/self';
 import {isPetReleased} from '../../utils/desktopPet/petRecord';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 function ObserverOption({char,on,select}:{char:CharacterProfile;on:boolean;select:()=>void}){
     const vector=char.chibiStudio?.vectorPet?.img;
@@ -72,7 +73,7 @@ export function PetObservationSettings({state,change,apps}:{state:PetState;chang
                 <span aria-hidden="true">?</span>
             </button>}
         </div>
-        {hasSelf&&<p className="pet-hint">自己的桌宠不能借眼看屏幕。{selfOnly?t('auto_7a891d9e'):''}</p>}
+        {hasSelf&&<p className="pet-hint">{tx('自己的桌宠不能借眼看屏幕。')}{selfOnly?t('auto_7a891d9e'):''}</p>}
         {!selfOnly&&<>
         <div className="pet-hint tide-privacy tide-vision-notes" id={helpId} hidden={!showHelp}>
             <p>{t('auto_ab31cfd8')}</p>
@@ -98,7 +99,7 @@ export function PetObservationSettings({state,change,apps}:{state:PetState;chang
                 hint={mode==='random'?t('auto_c5e3c2a1'):t('auto_c0bb1db9')}
                 options={observationMinutes.map(n=>({value:String(n),icon:<IntervalIcon weight="duotone"/>,
                     name:(mode==='random'?n+'～'+n*2:'每 '+n)+' 分钟'}))}/>
-            <details><summary>{t('auto_0106dd3d')}{' '}<span>{selected.length} 个</span></summary>
+            <details><summary>{t('auto_0106dd3d')}{' '}<span>{tx('{length} 个', { length: selected.length })}</span></summary>
                 <div className="pet-mute-grid">
                     {!allowed.length&&<p className="pet-hint">{t('auto_c552b9b4')}</p>}
                     {allowed.map(a=><label className="pet-mute-item" key={a.id}>{a.name}

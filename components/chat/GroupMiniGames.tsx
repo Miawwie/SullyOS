@@ -20,6 +20,7 @@ import {
 } from '../../utils/groupChat/gameRounds';
 import './GroupMiniGames.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     group: GroupProfile;
@@ -31,20 +32,20 @@ interface Props {
 }
 
 const games = {
-    avoid: { title: '默契避雷', rule: '各选一项，和别人错开就得分。', icon: CirclesThree },
-    know: { title: '谁最懂 TA', rule: '猜出题人的私藏答案，由 TA 选出最懂的人。', icon: Cards },
-    draw: { title: '你画我猜', rule: '看群友画的草图，三次机会猜中谜底。', icon: PencilSimple },
+    avoid: { title: tx('默契避雷'), rule: '各选一项，和别人错开就得分。', icon: CirclesThree },
+    know: { title: tx('谁最懂 TA'), rule: '猜出题人的私藏答案，由 TA 选出最懂的人。', icon: Cards },
+    draw: { title: tx('你画我猜'), rule: '看群友画的草图，三次机会猜中谜底。', icon: PencilSimple },
 } as const;
 const kinds: GameKind[] = ['avoid', 'know', 'draw'];
 type Task = 'start' | 'submit' | 'hint' | 'reveal' | 'publish';
 const busyText: Record<Task, string> = {
-    start: '正在准备这一局…', submit: '正在收齐大家的答案…', hint: '画手正在补一笔…',
+    start: '正在准备这一局…', submit: '正在收齐大家的答案…', hint: tx('画手正在补一笔…'),
     reveal: '正在揭晓谜底…', publish: '正在发送战报…',
 };
 const failureText: Record<Task, string> = {
     start: '这局没能准备好。请检查对话 API 或重试。',
     submit: '未能收齐答案。你的选择还在，可以重试。',
-    hint: '这次没收到新笔画。可以重试，也可以直接猜。',
+    hint: tx('这次没收到新笔画。可以重试，也可以直接猜。'),
     reveal: '暂时没能揭晓，可以重试。',
     publish: '战报未能写入群聊。请重试。',
 };
@@ -82,7 +83,7 @@ function RoundResult({ round, members }: { round: GameRound; members: GameMember
         {round.kind === 'draw' && <div className="gg-gallery">
             {round.sketches.map((svg, i) => <figure key={i}><Sketch svg={svg} label={sketchLabel(i)} /><figcaption>{sketchLabel(i)}</figcaption></figure>)}
         </div>}
-        {round.kind === 'know' && knowWinner && <p className="gg-verdict">这一局，{knowWinner.name} 最懂 TA。</p>}
+        {round.kind === 'know' && knowWinner && <p className="gg-verdict">{tx('这一局，{name} 最懂 TA。', { name: knowWinner.name })}</p>}
         {round.kind === 'draw' && <p className="gg-verdict">{winners.length ? winners.map(m => m.name).join('、') + ' 猜中了。' : t('auto_677704fc')}</p>}
         <ul className="gg-ledger">
             {contestants.map(member => {
@@ -91,8 +92,7 @@ function RoundResult({ round, members }: { round: GameRound; members: GameMember
                 return <li key={member.id}>
                     <div><b>{member.name}</b><span className={score ? 'gg-point' : ''}>
                         {round.skippedGuessers.includes(member.id) ? t('auto_309a152a') : guesses.length ? <>
-                            {round.kind === 'avoid' && (score ? t('auto_f055e649') : t('auto_088561f7'))}{score > 0 ? '+' : ''}{score} 分
-                        </> : t('auto_1516d7b3')}
+                            {round.kind === 'avoid' && (score ? t('auto_f055e649') : t('auto_088561f7'))}{score > 0 ? '+' : ''}{tx('{score} 分', { score })}</> : t('auto_1516d7b3')}
                     </span></div>
                     {guesses.length > 0 && <p>{guesses.map(g => g.text).join(' → ')}</p>}
                     {round.reasons[member.id] && <p className="gg-note">{round.reasons[member.id]}</p>}
@@ -170,7 +170,7 @@ function GameTable({ group, characters, user, apiConfig, onPublish, onClose }: P
         if (active) {
             confirming.current = true;
             const confirmed = await requestConfirm({
-                title: '退出这一局？', message: '未完成的答案和进度会丢失。', confirmText: '退出本局', cancelText: '接着玩', variant: 'warning',
+                title: tx('退出这一局？'), message: tx('未完成的答案和进度会丢失。'), confirmText: tx('退出本局'), cancelText: tx('接着玩'), variant: 'warning',
             });
             confirming.current = false;
             if (!confirmed) return;
@@ -266,7 +266,7 @@ function GameTable({ group, characters, user, apiConfig, onPublish, onClose }: P
         if (!round || confirming.current || controller.current) return;
         confirming.current = true;
         const confirmed = await requestConfirm({
-            title: '现在揭晓谜底？', message: '揭晓后就不能再猜这幅画了。', confirmText: '揭晓谜底', cancelText: '继续猜', variant: 'info',
+            title: tx('现在揭晓谜底？'), message: tx('揭晓后就不能再猜这幅画了。'), confirmText: tx('揭晓谜底'), cancelText: tx('继续猜'), variant: 'info',
         });
         confirming.current = false;
         if (confirmed) run(round.kind, 'reveal', signal => revealGameRound(round, model, signal), keepRound);
@@ -280,11 +280,11 @@ function GameTable({ group, characters, user, apiConfig, onPublish, onClose }: P
                     <button type="button" className="gg-icon" disabled={busy === 'publish'} aria-label={kind ? t('auto_e75cc601') : t('auto_a0fd75dc')}
                         onClick={() => void leave(!kind)}>{kind ? <ArrowLeft /> : <X />}</button>
                     <h2 id={titleId} ref={heading} tabIndex={-1}>{kind ? games[kind].title : t('auto_61446bc2')}</h2>
-                    {kind && <span className="gg-round">第 {roundNumber} 局</span>}
+                    {kind && <span className="gg-round">{tx('第 {roundNumber} 局', { roundNumber })}</span>}
                 </header>
                 <div className="gg-body" ref={scrollBody}>
                     {!kind && <>
-                        <details className="gg-players"><summary><UsersThree aria-hidden="true" />{group.name} · {roster.length + 1} 人</summary>
+                        <details className="gg-players"><summary><UsersThree aria-hidden="true" />{tx('{name} · {p} 人', { name: group.name, p: roster.length + 1 })}</summary>
                             <p>{[userName, ...roster.map(m => m.name)].join('、')}</p>
                         </details>
                         <div className="gg-menu">{kinds.map(game => {
@@ -300,7 +300,7 @@ function GameTable({ group, characters, user, apiConfig, onPublish, onClose }: P
                     {kind && setup && <form className="gg-form gg-setup" onSubmit={e => { e.preventDefault(); start(kind, selectedHost); }}>
                         <p className="gg-rule">{games[kind].rule}</p>
                         <fieldset>
-                            <legend>本局玩家 · {players.length} 人</legend>
+                            <legend>{tx('本局玩家 · {length} 人', { length: players.length })}</legend>
                             <div className="gg-roster">
                                 <span className="gg-self"><UsersThree aria-hidden="true" />{userName === '我' ? t('auto_34f201bc') : userName + '（我）'}</span>
                                 {roster.map(member => <label key={member.id}>
@@ -323,17 +323,15 @@ function GameTable({ group, characters, user, apiConfig, onPublish, onClose }: P
                     </form>}
                     {round && <>
                         <div className="gg-meta">{host ? `${round.kind === 'draw' ? '画手' : '出题人'} · ${host.name}` : t('auto_deeb2715')}
-                            {round.kind === 'draw' && !finished && <span>第 {round.attempt} / 3 猜</span>}
+                            {round.kind === 'draw' && !finished && <span>{tx('第 {attempt} / 3 猜', { attempt: round.attempt })}</span>}
                         </div>
                         <h3 className="gg-topic">{round.topic}</h3>
-                        {round.skippedGuessers.length > 0 && <p className="gg-note" role="status">
-                            本次识图失败，已跳过{round.skippedGuessers.map(id => members.find(m => m.id === id)?.name).join('、')}的猜测。
-                        </p>}
+                        {round.skippedGuessers.length > 0 && <p className="gg-note" role="status">{tx('本次识图失败，已跳过')}{round.skippedGuessers.map(id => members.find(m => m.id === id)?.name).join('、')}{tx('的猜测。')}</p>}
                         {finished ? <RoundResult round={round} members={players} /> : <>
                             {round.kind === 'draw' && round.sketchHtml && <>
                                 <div className="gg-canvas"><Sketch svg={round.sketchHtml} label={`${host?.name || '画手'} 的草图`} /></div>
                                 {round.guesses.length > 0 && <ul className="gg-guesses">{round.guesses.map((g, index) =>
-                                    <li key={index}><b>{players.find(m => m.id === g.memberId)?.name}</b> 猜「{g.text}」</li>)}</ul>}
+                                    <li key={index}><b>{players.find(m => m.id === g.memberId)?.name}</b>{' '}{tx('猜「{text}」', { text: g.text })}</li>)}</ul>}
                             </>}
                             <form className="gg-form" onSubmit={e => { e.preventDefault(); submit(); }}>
                                 {round.kind === 'avoid' ? <fieldset disabled={!!busy}><legend>{t('auto_a20dd8c5')}</legend>

@@ -6,6 +6,7 @@ import {loadPetRuntime, type QuickLookSummary} from '../../utils/desktopPet/runt
 import {lookSaveMessage,saveVectorPet} from '../../utils/desktopPet/saveLook';
 import OverflowRow from '../os/OverflowRow';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const STYLE_ORDER = ['甜美', '学院', '日常', '帅气', '幻想', '节日'];
 const COLLECTIONS = new Map([['新款', 'atelier'], ['男装', 'menswear']]);
@@ -170,7 +171,7 @@ export const PetOutfitDrawer: React.FC<{
             <div role="dialog" aria-modal="true" aria-label={t('auto_8ec66c68').split('{name}').join(String(char.name))} className="pet-sheet pet-fitting-room">
                 <header className="pet-sheet-head">
                     <div>
-                        <h2>{char.name}的试衣间</h2>
+                        <h2>{tx('{name}的试衣间', { name: char.name })}</h2>
                     </div>
                     <button type="button" className="pet-icon-btn" disabled={!!applying} onClick={onClose} aria-label={t('auto_50124d0e')}>
                         <X size={18} weight="bold"/>

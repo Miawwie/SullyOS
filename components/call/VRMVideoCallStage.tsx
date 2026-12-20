@@ -25,6 +25,7 @@ import {
 import StaticCompanionPortrait from '../os/StaticCompanionPortrait';
 import TokenImg from '../os/TokenImg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface VRMVideoCallStageProps {
   characterName: string;
@@ -514,7 +515,7 @@ const VRMVideoCallStage: React.FC<VRMVideoCallStageProps> = ({
               expressionKey={staticExpressionKey}
               touchEnabled={Boolean(onAvatarTouch)}
               onAvatarTouch={onAvatarTouch}
-              surfaceLabel="视频形象"
+              surfaceLabel={tx('视频形象')}
               testId="video-call-static-portrait-stage"
             />
           ) : model?.format === 'live2d' ? (

@@ -10,6 +10,7 @@ import Checkbox from '../os/Checkbox';
 import { BEAUTY_CHECKBOX_CLASS } from './BeautyShareContents';
 import './BeautySharePanel.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const OPEN = 'sully-open-beauty-repo';
 function useRepoStatus(code: string) {
@@ -91,10 +92,10 @@ export function BeautyRepoDialog({ share, onClose }: { share: BeautyShare; onClo
   };
   return createPortal(<dialog ref={dialog} className="beauty-repo-dialog" onCancel={e => { e.preventDefault(); if (!busy) onClose(); }} aria-labelledby="beauty-repo-title">
     <div className="beauty-repo-paper"><header><span>{t('auto_79e04d8e')}</span><button disabled={busy} onClick={onClose} aria-label={t('auto_b7f5ab06')}>×</button></header>
-      <p className="beauty-repo-eyebrow">{share.metadata.credit} 的作品</p><h2 id="beauty-repo-title">{mode === 'done' ? t('auto_52ee49a9') : mode === 'write' ? t('auto_8468f792') : t('auto_bd5311a9')}</h2>
+      <p className="beauty-repo-eyebrow">{tx('{credit} 的作品', { credit: share.metadata.credit })}</p><h2 id="beauty-repo-title">{mode === 'done' ? t('auto_52ee49a9') : mode === 'write' ? t('auto_8468f792') : t('auto_bd5311a9')}</h2>
       <p className="beauty-repo-work">{share.metadata.name}</p>
       {mode === 'invitation' && <><p>{repoStatus === 'submitted' ? t('auto_05931743') : t('auto_196d8ac3')}</p><div className="beauty-repo-choices"><button className="primary" onClick={() => setMode('write')}>{repoStatus ? t('auto_c6fa359f') : t('auto_b11ae22c')}</button><button onClick={() => setMode('platform')}>{t('auto_29660bc2')}</button></div><button className="quiet" onClick={onClose}>{t('auto_f2a9a700')}</button></>}
-      {mode === 'platform' && <><p>{t('auto_f483f315')}</p><strong>{share.metadata.platforms.join(' / ')}</strong><p className="beauty-share-message">{share.metadata.contact || t('auto_59e27e75')}</p><p>署名：{share.metadata.credit}<br/>美化码：{share.code}</p><button onClick={() => setMode('write')}>{t('auto_62653bb9')}</button></>}
+      {mode === 'platform' && <><p>{t('auto_f483f315')}</p><strong>{share.metadata.platforms.join(' / ')}</strong><p className="beauty-share-message">{share.metadata.contact || t('auto_59e27e75')}</p><p>{tx('署名：{credit}', { credit: share.metadata.credit })}<br/>{tx('美化码：{code}', { code: share.code })}</p><button onClick={() => setMode('write')}>{t('auto_62653bb9')}</button></>}
       {(mode === 'invitation' || mode === 'platform') && repoStatus !== 'submitted' && <div className="beauty-repo-personal"><label className="beauty-share-check"><Checkbox className={BEAUTY_CHECKBOX_CLASS} checked={repoStatus === 'manual'} onChange={next => { try { setBeautyRepoStatus(share.code, next ? 'manual' : null); setError(''); } catch { setError(t('auto_07bec4fa')); } }}/>{t('auto_ac09f3b1')}</label><p className="beauty-repo-footnote">{t('auto_fa8105f6')}</p>{repoStatus === 'manual' && <p>{t('auto_ca010ab5')}</p>}{error && <p role="alert">{error}</p>}</div>}
       {mode === 'write' && <><p>{t('auto_a490451f')}</p><fieldset disabled={busy || !!pendingBody.current}><label>{t('auto_92df1f45')}<input autoComplete="off" value={signature} maxLength={60} placeholder={t('auto_8d3d074a')} onChange={e => setSignature(e.target.value)}/></label><label>{t('auto_f0f69f76')}<textarea rows={5} maxLength={1200} value={message} placeholder={t('auto_acf6b706')} onChange={e => setMessage(e.target.value)}/></label><small>{message.length} / 1200</small><label className="beauty-share-check"><Checkbox className={BEAUTY_CHECKBOX_CLASS} checked={consent} onChange={setConsent}/>{t('auto_5a583293')}</label></fieldset><p className="beauty-repo-footnote">{t('auto_27ff8e95')}</p>{error && <p role="alert" className="beauty-share-error">{error}</p>}{pendingBody.current && error && <p>{t('auto_b9640b72')}</p>}<button className="primary" disabled={busy || !consent || !signature.trim() || !message.trim()} onClick={submit}>{busy ? t('auto_10b2dbd5') : t('auto_311f0d42')}</button></>}
       {mode === 'done' && <><p>{t('auto_9b367a15')}</p><button className="primary" onClick={onClose}>{t('auto_fb723f57')}</button></>}

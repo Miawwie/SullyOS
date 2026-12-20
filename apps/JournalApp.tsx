@@ -253,7 +253,7 @@ const JournalApp: React.FC = () => {
 
     const handleDeleteStickerAsset = async (sticker: {name: string, url: string}) => {
         const ok = await requestConfirm({
-            title: '删除贴纸素材',
+            title: tx('删除贴纸素材'),
             message: (
                 <>
                     <img src={sticker.url} alt="" className="block w-16 h-16 object-contain rounded-lg bg-slate-100 border mb-2" />{t('auto_b4eba8c7')}</>
@@ -337,8 +337,8 @@ const JournalApp: React.FC = () => {
     const handleDeleteDiary = async (deletingDiary: DiaryEntry) => {
         if (!selectedChar) return;
         const ok = await requestConfirm({
-            title: '删除日记',
-            message: `确定删除 ${deletingDiary.date} 的日记吗？删除后无法恢复。`,
+            title: tx('删除日记'),
+            message: tx('确定删除 {date} 的日记吗？删除后无法恢复。', { date: deletingDiary.date }),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -468,9 +468,9 @@ const JournalApp: React.FC = () => {
         const isRewrite = Boolean(currentEntry.charPage);
         if (isRewrite) {
             const confirmed = await requestConfirm({
-                title: '重新写角色日记？',
-                message: '现有的角色日记回复与上面贴的贴纸将被覆盖。',
-                confirmText: '重新写',
+                title: tx('重新写角色日记？'),
+                message: tx('现有的角色日记回复与上面贴的贴纸将被覆盖。'),
+                confirmText: tx('重新写'),
                 variant: 'warning',
             });
             if (!confirmed) return;
@@ -857,7 +857,7 @@ ${charPart}
                 </div>
             ) : (
                 <>
-                    <p className="text-sm">{t('auto_f662f7e4')}<br/>邀请 {selectedChar?.name} 和你交换。</p>
+                    <p className="text-sm">{t('auto_f662f7e4')}<br/>{tx('邀请 {name} 和你交换。', { name: selectedChar?.name })}</p>
                     <button
                         onClick={handleExchange}
                         className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-white text-sm font-bold rounded-full shadow-[0_0_20px_rgba(245,158,11,0.3)] active:scale-95 transition-all mt-2"
@@ -874,22 +874,22 @@ ${charPart}
         // 宫殿状态文案
         let palaceStatus: { tone: 'on' | 'off' | 'warn' | 'fail'; title: string; detail: string } = { tone: 'off', title: '', detail: '' };
         if (!p) {
-            palaceStatus = { tone: 'fail', title: '记忆宫殿 · 写入失败', detail: '记忆宫殿这次没能写入，但日记已经成功存进神经链接。' };
+            palaceStatus = { tone: 'fail', title: tx('记忆宫殿 · 写入失败'), detail: tx('记忆宫殿这次没能写入，但日记已经成功存进神经链接。') };
         } else if (p.status === 'palace_disabled') {
-            palaceStatus = { tone: 'off', title: '记忆宫殿 · 未开启', detail: `${archiveResult.charName} 没开启记忆宫殿，这次按基础方式存进了神经链接。想让日记记得更细，去角色设置打开"记忆宫殿"开关再归档。` };
+            palaceStatus = { tone: 'off', title: tx('记忆宫殿 · 未开启'), detail: tx('{charName} 没开启记忆宫殿，这次按基础方式存进了神经链接。想让日记记得更细，去角色设置打开"记忆宫殿"开关再归档。', { charName: archiveResult.charName }) };
         } else if (p.status === 'lightllm_missing') {
-            palaceStatus = { tone: 'warn', title: '记忆宫殿 · 副 API 未配置', detail: '记忆宫殿的后台模型还没配置，去设置里填一下就能用完整功能；这次先按基础方式存进了神经链接。' };
+            palaceStatus = { tone: 'warn', title: tx('记忆宫殿 · 副 API 未配置'), detail: tx('记忆宫殿的后台模型还没配置，去设置里填一下就能用完整功能；这次先按基础方式存进了神经链接。') };
         } else if (p.status === 'embedding_missing') {
-            palaceStatus = { tone: 'warn', title: '记忆宫殿 · 嵌入模型未配置', detail: '嵌入模型还没配置；这次先按基础方式存进了神经链接，去设置补上就能用完整功能。' };
+            palaceStatus = { tone: 'warn', title: tx('记忆宫殿 · 嵌入模型未配置'), detail: tx('嵌入模型还没配置；这次先按基础方式存进了神经链接，去设置补上就能用完整功能。') };
         } else if (p.status === 'empty_input') {
-            palaceStatus = { tone: 'warn', title: '记忆宫殿 · 内容为空', detail: '日记两页都没有正文, 没东西可入宫。' };
+            palaceStatus = { tone: 'warn', title: tx('记忆宫殿 · 内容为空'), detail: tx('日记两页都没有正文, 没东西可入宫。') };
         } else if (p.status === 'extracted_none') {
-            palaceStatus = { tone: 'warn', title: '记忆宫殿 · 副 API 没提取出内容', detail: '读完这篇日记后没找到值得单独记的内容；日记本身已经存进神经链接了。' };
+            palaceStatus = { tone: 'warn', title: tx('记忆宫殿 · 副 API 没提取出内容'), detail: tx('读完这篇日记后没找到值得单独记的内容；日记本身已经存进神经链接了。') };
         } else {
             palaceStatus = {
                 tone: 'on',
                 title: `记忆宫殿 · 入了 ${p.stored} 条${p.skipped > 0 ? ` (另有 ${p.skipped} 条命中已有记忆去重)` : ''}`,
-                detail: '这篇日记被整理成下面这几条记忆，之后聊到相关内容时角色会想起来；日期按日记当天记。',
+                detail: tx('这篇日记被整理成下面这几条记忆，之后聊到相关内容时角色会想起来；日期按日记当天记。'),
             };
         }
 
@@ -916,15 +916,13 @@ ${charPart}
                     <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 px-4 py-3 space-y-2">
                         <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-[10px] font-bold tracking-widest uppercase text-emerald-700">{t('auto_ac22f87d')}</span>
-                            <span className="text-[10px] text-emerald-600/70">写入 1 条 · 日期 {archiveResult.date}</span>
+                            <span className="text-[10px] text-emerald-600/70">{tx('写入 1 条 · 日期 {date}', { date: archiveResult.date })}</span>
                             <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">mood={archiveResult.summaryOrigin === 'palace_bullets' ? 'diary_palace' : 'diary'}</span>
                         </div>
                         <p className="text-[13px] text-slate-700 leading-relaxed whitespace-pre-wrap" style={{ fontFamily: archiveResult.summaryOrigin === 'palace_bullets' ? 'inherit' : 'ui-serif, Georgia, serif' }}>
                             {archiveResult.summary}
                         </p>
-                        <p className="text-[10px] text-emerald-700/70">
-                            ↑ 这条会出现在「{archiveResult.charName}」的本月详细记录里, 自动跟聊天上下文一起送进 LLM。
-                            {archiveResult.summaryOrigin === 'palace_bullets'
+                        <p className="text-[10px] text-emerald-700/70">{tx('↑ 这条会出现在「{charName}」的本月详细记录里, 自动跟聊天上下文一起送进 LLM。', { charName: archiveResult.charName })}{archiveResult.summaryOrigin === 'palace_bullets'
                                 ? t('auto_73982424')
                                 : ''}
                         </p>
@@ -952,7 +950,7 @@ ${charPart}
                                     <div key={i} className="rounded-xl bg-white/80 border border-purple-100 px-3 py-2">
                                         <div className="flex items-center gap-2 mb-1">
                                             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">{getRoomLabel(n.room, userName)}</span>
-                                            <span className="text-[9px] font-mono text-purple-500/70">重要度 {n.importance}/10</span>
+                                            <span className="text-[9px] font-mono text-purple-500/70">{tx('重要度 {importance}/10', { importance: n.importance })}</span>
                                             {n.mood && <span className="text-[9px] text-slate-400">· {n.mood}</span>}
                                         </div>
                                         <p className="text-[12px] text-slate-700 leading-snug">{n.content}</p>
@@ -1033,7 +1031,7 @@ ${charPart}
                             <div key={d.id} onClick={() => openEntry(d.date)} className="sully-journal-entry flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 shadow-sm active:scale-95 transition-all hover:shadow-md cursor-pointer relative overflow-hidden group">
                                 <div className="sully-journal-entry-accent absolute left-0 top-0 bottom-0 w-1 bg-amber-400"></div>
                                 <div className="sully-journal-entry-date w-14 h-14 bg-amber-50 rounded-xl flex flex-col items-center justify-center text-amber-800 shrink-0 border border-amber-100">
-                                    <span className="text-[10px] font-bold opacity-60">{d.date.split('-')[1]}月</span>
+                                    <span className="text-[10px] font-bold opacity-60">{tx('{p}月', { p: d.date.split('-')[1] })}</span>
                                     <span className="text-xl font-bold leading-none">{d.date.split('-')[2]}</span>
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -1269,3 +1267,4 @@ export default JournalApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

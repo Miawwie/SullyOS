@@ -3,6 +3,7 @@ import type {FriendFeedState} from '../utils/friendFeed';
 import {readWeiboConnection,syncWeiboOwnPosts,weiboSyncMessage,WEIBO_CONNECTION_CHANGED} from '../utils/friendFeedWeibo';
 import {useFriendFeedPullRefresh} from './useFriendFeedPullRefresh';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 export default function FriendFeedMyWeibo({feed,circleId,scroller,onSettings}:{feed:FriendFeedState;circleId:string;scroller:RefObject<HTMLDivElement>;onSettings:()=>void}) {
   const { t } = useLanguage();
@@ -22,6 +23,6 @@ export default function FriendFeedMyWeibo({feed,circleId,scroller,onSettings}:{f
     return <section className="ff-my-weibo" aria-label={t('auto_58c20566')}>
         <div className="ff-setting-actions">{connection&&binding?.enabled!==false?<><button className="ff-setting-link" disabled={busy} onClick={()=>void load()}>{t('auto_5693f97b')}</button>
             {binding?.page!==null&&<button className="ff-setting-link" disabled={busy||!binding?.initialized} onClick={()=>void load(true)}>{t('auto_d9111918')}</button>}</>:<button className="ff-setting-link" onClick={onSettings}>{connection?t('auto_edbbee6e'):t('auto_e51a8090')}</button>}</div>
-        {(pull>0||status)&&<p className="ff-setting-status" role="status">{pull?(pull>=42?t('auto_e3a2e281'):t('auto_e4552dec')):status}</p>}{error&&<p role="alert">{error}；可点「刷新我的微博」重试。</p>}
+        {(pull>0||status)&&<p className="ff-setting-status" role="status">{pull?(pull>=42?t('auto_e3a2e281'):t('auto_e4552dec')):status}</p>}{error&&<p role="alert">{tx('{error}；可点「刷新我的微博」重试。', { error })}</p>}
     </section>;
 }

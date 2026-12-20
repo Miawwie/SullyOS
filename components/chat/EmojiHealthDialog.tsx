@@ -4,6 +4,7 @@ import type { Emoji } from '../../types';
 import { scanEmojiLibrary, type EmojiScan } from '../../utils/emojiHealth';
 import Modal from '../os/Modal';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Props = {
     emojis: Emoji[];
@@ -56,27 +57,27 @@ export default function EmojiHealthDialog({ emojis, onClose, onRemove, onRefresh
     return createPortal(<Modal isOpen title={t('auto_9d41bae2')} onClose={close} footer={footer}>
         <div className="space-y-3 text-sm leading-relaxed text-slate-600">
             <p>{t('auto_315acc6d')}</p>
-            {!report ? <div role="status">正在检查 {progress} / {emojis.length} 张…</div> : <>
+            {!report ? <div role="status">{tx('正在检查 {progress} / {length} 张…', { progress, length: emojis.length })}</div> : <>
                 <p role="status">{message || t('auto_dd1e0762').split('{length}').join(String(report.usable.length)).split('{problemCount}').join(String(problemCount)).split('{length2}').join(String(report.unknown.length))}</p>
                 {!!report.missing.length && <details open>
-                    <summary className="font-medium text-slate-800">确认失效（{report.missing.length}）</summary>
+                    <summary className="font-medium text-slate-800">{tx('确认失效（{length}）', { length: report.missing.length })}</summary>
                     <p className="mt-1 break-words">{report.missing.map(e => e.name).join('、')}</p>
                 </details>}
                 {!!report.unavailable.length && <details open>
-                    <summary className="font-medium text-slate-800">当前无法显示（{report.unavailable.length}）</summary>
+                    <summary className="font-medium text-slate-800">{tx('当前无法显示（{length}）', { length: report.unavailable.length })}</summary>
                     <p className="mt-1 break-words">{report.unavailable.map(e => e.name).join('、')}</p>
                     <p className="mt-1 text-xs">{t('auto_4ea1127c')}</p>
                 </details>}
                 {!!report.unknown.length && <details>
-                    <summary className="font-medium text-slate-800">待重试（{report.unknown.length}）</summary>
+                    <summary className="font-medium text-slate-800">{tx('待重试（{length}）', { length: report.unknown.length })}</summary>
                     <p className="mt-1 break-words">{report.unknown.map(e => e.name).join('、')}</p>
                     <p className="mt-1 text-xs">{t('auto_41508b11')}</p>
                 </details>}
                 {!!report.usable.length && <details>
-                    <summary className="font-medium text-slate-800">可用（{report.usable.length}）</summary>
+                    <summary className="font-medium text-slate-800">{tx('可用（{length}）', { length: report.usable.length })}</summary>
                     <p className="mt-1 break-words">{report.usable.map(e => e.name).join('、')}</p>
                 </details>}
-                {confirming && <p className="text-red-600">将复查这 {problemCount} 张表情，从当前用户的表情库移除仍然打不开的条目。</p>}
+                {confirming && <p className="text-red-600">{tx('将复查这 {problemCount} 张表情，从当前用户的表情库移除仍然打不开的条目。', { problemCount })}</p>}
                 {error && <p role="alert" className="text-red-600">{error}</p>}
             </>}
         </div>

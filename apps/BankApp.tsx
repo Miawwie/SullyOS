@@ -58,6 +58,7 @@ import {
     summarizeRecentChatForGuestbook,
 } from '../utils/bank/cafeGuestbook';
 import { useLanguage } from '../context/LanguageContext';
+import { tx as i18nTx } from '../context/LanguageContext';
 
 const tabs = [
     ['game', '茶席', Storefront],
@@ -256,7 +257,7 @@ export default function BankApp() {
         const tx = transactions.find((t) => t.id === id);
         if (!tx) return;
         const confirmed = await requestConfirm({
-            title: '删除这条账目？',
+            title: i18nTx('删除这条账目？'),
             message: `确定删除「${tx.note || '未备注'}」（${state.config.currencySymbol}${tx.amount}）吗？删除后无法恢复。`,
             confirmText: '删除',
             variant: 'danger',
@@ -487,8 +488,8 @@ export default function BankApp() {
         const entry = (state.shop.guestbook || []).find((g) => g.id === entryId);
         if (!entry) return;
         const confirmed = await requestConfirm({
-            title: '撕下这条留言？',
-            message: `确定从门廊留言簿移除「${entry.authorName}」的这条留言吗？`,
+            title: i18nTx('撕下这条留言？'),
+            message: i18nTx('确定从门廊留言簿移除「{authorName}」的这条留言吗？', { authorName: entry.authorName }),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -506,7 +507,7 @@ export default function BankApp() {
         addToast(t('auto_a3fe366b'), 'info');
     }
     const confirmRemoval = (title: string, message: string) =>
-        requestConfirm({ title, message, confirmText: '确认', variant: 'danger' });
+        requestConfirm({ title, message, confirmText: i18nTx('确认'), variant: 'danger' });
     return (
         <div
             className="bank-cafe"
@@ -521,7 +522,7 @@ export default function BankApp() {
                 <button className="cafe-back" onClick={() => activeTab === 'manage' && staffRoom ? setStaffRoom(false) : closeApp()} aria-label={activeTab === 'manage' && staffRoom ? t('auto_8ecab5f9') : t('auto_ad79e5c2')}>
                     <CaretLeft size={18} weight="bold" />{t('back')}</button>
                 <strong>{state.shop.shopName}</strong>
-                <small>{state.shop.actionPoints} 甜点币</small>
+                <small>{i18nTx('{actionPoints} 甜点币', { actionPoints: state.shop.actionPoints })}</small>
                 <button
                     className="cafe-btn"
                     aria-label={t('auto_a5c9cd3b')}
@@ -878,9 +879,7 @@ export default function BankApp() {
                 }
             >
                 <div className="space-y-5">
-                    <div className="cafe-picker-field">
-                        类型{' '}
-                        <SettingsSelect label={t('auto_c939d425')} value={txType}
+                    <div className="cafe-picker-field">{i18nTx('类型{p}', { p: ' ' })}<SettingsSelect label={t('auto_c939d425')} value={txType}
                                 options={[{value:'expense', label:'支出'}, {value:'income', label:'收入'}]} onChange={v => setTxType(v as 'expense' | 'income')} />
                     </div>
                     <div>
@@ -968,7 +967,7 @@ export default function BankApp() {
                     <div className="space-y-5">
                         {editingStaff.inHouseCat && <p className="cafe-owner-label">{t('auto_55fb9410')}</p>}
                         {!editingStaff.inHouseCat && <div className="cafe-picker-field">{t('auto_566c7e49')}<SettingsSelect label={t('auto_566c7e49')} value={editingStaff.ownerCharId || (editingStaff.belongsToPlayer ? '@player' : '')}
-                                options={[{value: '', label: '咖啡店'}, {value: '@player', label: '我自己'}, ...characters.map(c => ({value: c.id, label: c.name}))]} onChange={id => setEditingStaff({...editingStaff, belongsToPlayer: id === '@player', ownerCharId: id && id !== '@player' ? id : undefined})} />
+                                options={[{value: '', label: '咖啡店'}, {value: '@player', label: i18nTx('我自己')}, ...characters.map(c => ({value: c.id, label: c.name}))]} onChange={id => setEditingStaff({...editingStaff, belongsToPlayer: id === '@player', ownerCharId: id && id !== '@player' ? id : undefined})} />
                             <small>{t('auto_a5f76d67')}</small>
                         </div>}
                         {!editingStaff.inHouseCat && !editingStaff.recruitRarity && (
@@ -1083,12 +1082,8 @@ export default function BankApp() {
             <Modal isOpen={showTutorial} title={t('auto_26e0f9a8')} onClose={() => setShowTutorial(false)}>
                 <div className="text-sm space-y-3 text-stone-800">
                     <p>{t('auto_3639e852')}</p>
-                    <p>
-                        当天有收入或支出就领 24 币。昨天的支出与小店参考预算决定今天的值班故事，你在茶席为团子的突发状况拍板收场可另领 {shiftDecisionReward} 币。参考预算内省下的钱自动存进第一只未完成的心愿罐。
-                    </p>
-                    <p>
-                        茶席的「门廊留言簿」可花 {guestbookRefreshCost} 币请熟人角色来串门，和客人聊聊今天店里发生的事。在店务可换海报、排班和投喂。
-                    </p>
+                    <p>{i18nTx('当天有收入或支出就领 24 币。昨天的支出与小店参考预算决定今天的值班故事，你在茶席为团子的突发状况拍板收场可另领 {shiftDecisionReward} 币。参考预算内省下的钱自动存进第一只未完成的心愿罐。', { shiftDecisionReward })}</p>
+                    <p>{i18nTx('茶席的「门廊留言簿」可花 {guestbookRefreshCost} 币请熟人角色来串门，和客人聊聊今天店里发生的事。在店务可换海报、排班和投喂。', { guestbookRefreshCost })}</p>
                 </div>
             </Modal>
             {confirmDialog}

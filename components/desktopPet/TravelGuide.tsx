@@ -12,6 +12,7 @@ import {buildPostcardArtworkSVG,POSTCARDS} from './postcardArt';
 import {GuideHarbor,PrintLock} from './JourneyArt';
 import './travelGuide.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const editions=['风景版','档案特印'] as const;
 const stops=LANDMARKS.map((spot,s)=>({...spot,s,line:travelSheet(spot.id),regionInfo:REGIONS.find(r=>r.id===spot.region)!}));
@@ -51,8 +52,8 @@ function Cover({total,places,name}:{total:number;places:number;name:string}){
   const { t } = useLanguage();
     return <div className="tg-cover">
         <GuideHarbor/>
-        <small>{name}的旅行图鉴</small><h2>{t('auto_179afcf0')}</h2>
-        <div><MapPin weight="fill"/>{places}/{stops.length} 站 <StarFour weight="fill"/>{total}/{stops.length*2} 版</div>
+        <small>{tx('{name}的旅行图鉴', { name })}</small><h2>{t('auto_179afcf0')}</h2>
+        <div><MapPin weight="fill"/>{tx('{places}/{length} 站', { places, length: stops.length })}{' '}<StarFour weight="fill"/>{tx('{total}/{p} 版', { total, p: stops.length*2 })}</div>
     </div>;
 }
 
@@ -123,7 +124,7 @@ export default function TravelGuide({state,id,name,letters,read,page}:GuideProps
                     <span>{v===1&&<StarFour weight="fill"/>}{edition}</span>
                 </button>;
             })}</div>
-            {visited.has(l.s)&&<p>纪念品　{l.souvenir}</p>}
+            {visited.has(l.s)&&<p>{tx('纪念品　{souvenir}', { souvenir: l.souvenir })}</p>}
         </article>)}
         {!results.length&&<div className="tg-none"><p>{!term&&missing?t('auto_15a9d51f'):t('auto_c9bb4011')}</p>
             <button onClick={()=>{search('');onlyMissing(false);setSheet(-1);}}>{t('auto_a66da7bb')}</button></div>}
@@ -132,7 +133,7 @@ export default function TravelGuide({state,id,name,letters,read,page}:GuideProps
             <small>{sheetNames[spot.line]} · {spot.regionInfo.name}</small>
             <div className="tg-lines">{editions.map((title,v)=><button key={v} aria-current={v===version?'true':undefined} disabled={v===version} onClick={()=>show(printId(spot.s,v))}>{!marks.has(printId(spot.s,v))&&<LockSimple/>}{title}</button>)}</div>
             {owned?<><Picture station={spot.s} v={version}/><p>{travelStories[spot.id][version]}</p>
-                <small>纪念品　{spot.souvenir}</small>
+                <small>{tx('纪念品　{souvenir}', { souvenir: spot.souvenir })}</small>
                 {original?<button className="pet-primary" onClick={()=>{page.current={sheet,missing,query,station:spot.s};pick(null);read(original);}}>{t('auto_0b227b8c')}</button>:<p>{t('auto_c4fd2311')}</p>}</>:
                 <><div className="tg-hint"><svg viewBox="-12 -12 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:linelessGlyph(spot.icon)}}/>{spot.sub}</div>
                 <p>{hints[spot.region]}</p><p>{version?t('auto_49fccc65'):t('auto_b8e9cbb5')}</p>

@@ -9,6 +9,7 @@ import { appShortcutLaunch } from '../../utils/appShortcutLaunch';
 import { trackDiaryEvent } from '../../utils/analytics';
 import './TimeContractCalendar.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     contractsOnly?: boolean;
@@ -59,7 +60,7 @@ export default function TimeContractCalendar({ contentColor, openApp, anniversar
         className="time-contract-calendar w-full h-full flex flex-col min-h-0 overflow-hidden">
         <div className="contract-month-panel shrink-0">
             <div className="contract-month-heading flex items-center gap-1">
-                <h2 className="flex-1 min-w-0"><span>{first.getFullYear()}年</span>{first.getMonth() + 1}月 {scopeLabel && <small>{scopeLabel}</small>}</h2>
+                <h2 className="flex-1 min-w-0"><span>{tx('{p}年', { p: first.getFullYear() })}</span>{tx('{p}月', { p: first.getMonth() + 1 })}{' '}{scopeLabel && <small>{scopeLabel}</small>}</h2>
                 <button aria-label={t('auto_69bb1687')} className="w-9 h-9 rounded-full" onClick={() => changeMonth(-1)}>‹</button>
                 <button aria-label={t('auto_8c9b38e2')} className="w-9 h-9 rounded-full" onClick={() => changeMonth(1)}>›</button>
                 <button aria-label={t('auto_d9314a54')} title={t('auto_d9314a54')} className="contract-open-book" onClick={() => openApp(AppID.Schedule)}><BookOpen size={19} weight="regular" aria-hidden="true" /></button>
@@ -80,11 +81,11 @@ export default function TimeContractCalendar({ contentColor, openApp, anniversar
                     </button>;
                 })}
             </div>
-            <div className="contract-key flex justify-between"><span>○ 纪念日　· 约定{!contractsOnly && t('auto_159078a8')}</span><button onClick={() => { setMonth(today.slice(0, 7)); setSelectedDate(today); setPage(0); }}>{t('auto_17e83cc2')}</button></div>
+            <div className="contract-key flex justify-between"><span>{tx('○ 纪念日　· 约定')}{!contractsOnly && t('auto_159078a8')}</span><button onClick={() => { setMonth(today.slice(0, 7)); setSelectedDate(today); setPage(0); }}>{t('auto_17e83cc2')}</button></div>
         </div>
         <div className="contract-agenda flex flex-col flex-1 min-h-0 overflow-hidden">
             <div className="contract-agenda-heading flex items-center gap-2 shrink-0">
-                <h3 className="flex-1">{selectedDate ? t('auto_dfd3634f').split('{monthLabel}').join(String(monthLabel)).split('{p}').join(String(Number(selectedDate.slice(-2)))) : t('auto_c6f0dd7a')} <span> / {visibleEntries.length} 项</span></h3>
+                <h3 className="flex-1">{selectedDate ? t('auto_dfd3634f').split('{monthLabel}').join(String(monthLabel)).split('{p}').join(String(Number(selectedDate.slice(-2)))) : t('auto_c6f0dd7a')} <span>{' '}{tx('/ {length} 项', { length: visibleEntries.length })}</span></h3>
                 {!contractsOnly && <div className="contract-agenda-filter" aria-label={t('auto_b041c639')}>
                     {([['all','全部'],['contract','契约'],['personal','待办']] as const).map(([key,label])=><button key={key}
                         aria-pressed={key===filter} onClick={()=>{setFilter(key);setPage(0);}}>{label}</button>)}</div>}
@@ -102,7 +103,7 @@ export default function TimeContractCalendar({ contentColor, openApp, anniversar
                 const rows = undated.filter(t=>isPersonalTodo(t)===personal);
                 if (!rows.length || (filter !== 'all' && !contractsOnly && (filter === 'personal') !== personal)) return null;
                 return <button key={String(personal)} className="shrink-0 text-[11px] pt-2 text-left opacity-75"
-                    onClick={()=>openEntry(personal,false,undefined,contractsOnly ? rows[0].appointment?.charId || rows[0].supervisorId : undefined)}>另有 {rows.length} 项未设日期的{personal ? t('auto_f38aef0f') : t('auto_26fac722')} ›</button>;
+                    onClick={()=>openEntry(personal,false,undefined,contractsOnly ? rows[0].appointment?.charId || rows[0].supervisorId : undefined)}>{tx('另有 {length} 项未设日期的', { length: rows.length })}{personal ? t('auto_f38aef0f') : t('auto_26fac722')} ›</button>;
             })}
         </div>
     </section>;

@@ -67,6 +67,7 @@ import {
   toDatetimeLocalValue,
 } from '../../utils/amsg2Tasks';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface ActiveMsg2SettingsModalProps {
   isOpen: boolean;
@@ -92,15 +93,15 @@ interface ActiveMsg2SettingsModalProps {
 }
 
 const MODE_OPTIONS = [
-  { id: 'fixed', label: '固定内容', desc: '到点直接发送你写好的内容，不经过 AI 生成。' },
-  { id: 'prompted', label: '指定话题', desc: '到点结合最新的聊天上下文和角色设定，围绕你指定的话题生成消息。' },
-  { id: 'auto', label: '自由发挥', desc: '到点结合最新的聊天上下文、角色设定和当前时间，由 TA 自己决定聊什么。' },
+  { id: 'fixed', label: tx('固定内容'), desc: tx('到点直接发送你写好的内容，不经过 AI 生成。') },
+  { id: 'prompted', label: tx('指定话题'), desc: tx('到点结合最新的聊天上下文和角色设定，围绕你指定的话题生成消息。') },
+  { id: 'auto', label: tx('自由发挥'), desc: tx('到点结合最新的聊天上下文、角色设定和当前时间，由 TA 自己决定聊什么。') },
 ] as const;
 
 const RECURRENCE_OPTIONS = [
   { id: 'none', label: '一次' },
-  { id: 'daily', label: '每天' },
-  { id: 'weekly', label: '每周' },
+  { id: 'daily', label: tx('每天') },
+  { id: 'weekly', label: tx('每周') },
 ] as const;
 
 /** 「主动频率」卡片上那一行摘要：只挑三项最能说明「多久找你一次」的。 */
@@ -131,12 +132,12 @@ export const describeFooterSubmit = (state: {
   editing: boolean;
 }): { label: string; danger: boolean } | null => {
   if (!state.enabled) {
-    if (state.savedEnabled) return { label: '确认关闭', danger: true };
+    if (state.savedEnabled) return { label: tx('确认关闭'), danger: true };
     // 后台没连上时取消不了远端排期，按了也只是再存一次「关」，不给这颗按钮。
-    return state.taskCount > 0 && state.globalReady ? { label: '取消全部排期', danger: true } : null;
+    return state.taskCount > 0 && state.globalReady ? { label: tx('取消全部排期'), danger: true } : null;
   }
   if (!state.taskEditorOpen) return null;
-  return { label: state.editing ? '保存修改' : '新建任务', danger: false };
+  return { label: state.editing ? tx('保存修改') : tx('新建任务'), danger: false };
 };
 
 /** 后台没连上时给的那一句提示；权限、订阅这些排障细节不放在普通界面上。 */
@@ -534,16 +535,16 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
     if (!globalReady) {
       addToast(
         globalPaused
-          ? '全局总开关当前处于暂停状态，恢复总开关后再取消远端任务。'
-          : '请先去系统设置里完成“主动消息 2.0”的全局配置。',
+          ? tx('全局总开关当前处于暂停状态，恢复总开关后再取消远端任务。')
+          : tx('请先去系统设置里完成“主动消息 2.0”的全局配置。'),
         'info',
       );
       return;
     }
     if (!(await requestConfirm({
-      title: '取消这条主动消息排程？',
-      message: '取消后角色不会在原定时间发送这条消息。',
-      confirmText: '确认取消',
+      title: tx('取消这条主动消息排程？'),
+      message: tx('取消后角色不会在原定时间发送这条消息。'),
+      confirmText: tx('确认取消'),
     }))) return;
     // alreadyGone = 远端本来就没有这一条（一次性任务发完就删行）。这也是取消成功，
     // 只是文案上说清楚，免得用户以为自己刚刚拦下了一条还没发的消息。
@@ -555,7 +556,7 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
       console.warn('[ActiveMsg2Modal] 远端取消失败（保留记录待重试）', e);
       onSave((prev) => buildConfig(prev, (list) =>
         list.map((x) => x.taskUuid === t.taskUuid ? { ...x, lastError: '远端取消失败，可重试' } : x)));
-      addToast('任务取消失败（远端未确认），稍后重试。', 'error');
+      addToast(tx('任务取消失败（远端未确认），稍后重试。'), 'error');
       // 排程有埋点、取消没有的话，任务生命周期只记了一半。三个结果各有各的含义：
       // failed = 远端照发但面板以为拦下了，是对账不平里最难受的一种。
       trackEvent('取消定时消息', { result: 'failed' });
@@ -573,8 +574,8 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
       { lastSyncedAt: Date.now() },
     ));
     addToast(alreadyGone
-      ? '这条任务在远端已不存在（多半已经发过了），已从列表移除。'
-      : '任务已取消。', 'info');
+      ? tx('这条任务在远端已不存在（多半已经发过了），已从列表移除。')
+      : tx('任务已取消。'), 'info');
     trackEvent('取消定时消息', { result: alreadyGone ? '远端已不存在' : 'ok' });
   };
 
@@ -830,7 +831,7 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
         </div></div>
         </section>
         <div className="amsg-overview-footnote">
-          <p>仅调整 {char.name}，与系统设置中的角色开关同步。</p>
+          <p>{tx('仅调整 {name}，与系统设置中的角色开关同步。', { name: char.name })}</p>
           {!globalInstantChatOn && <p>{t('auto_06bee0b5')}</p>}
           {!globalReady && setupHint ? <p>{setupHint}</p> : null}
           {!enabled && isAmsg2EnabledForChar(char) && <p>{t('auto_78724047')}</p>}
@@ -895,9 +896,7 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
               {/* 「可以排重复的」没开、TA 名下却还挂着重复消息（多半是这项设置出现之前排的）：
                   这些到点会被跳过。不替用户删，说清楚两条路让用户自己选。 */}
               {selfRecurringTaskCount > 0 && !resolveAmsgLimits(saved).allowSelfRecurring ? (
-                <div className="text-xs text-amber-600 mt-1 leading-relaxed">
-                  TA 之前排过 {selfRecurringTaskCount} 次重复消息，之后都不会再发了。想留着，就在「调整」里打开「允许每天／每周重复」；不要了，可以在下面的列表里取消。
-                </div>
+                <div className="text-xs text-amber-600 mt-1 leading-relaxed">{tx('TA 之前排过 {selfRecurringTaskCount} 次重复消息，之后都不会再发了。想留着，就在「调整」里打开「允许每天／每周重复」；不要了，可以在下面的列表里取消。', { selfRecurringTaskCount })}</div>
               ) : null}
             </div>
             <button onClick={() => setPacingOpen(true)} className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs shrink-0">{t('auto_0a4d26e4')}</button>
@@ -915,7 +914,7 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
         {/* 关着 2.0 也照样列出来：关闭时没取消掉的任务还会响，藏起来的话用户只能对着
             一个空面板盲点底部按钮重试。关着时只给「取消」，不给编辑。 */}
           <section className="amsg-character-schedule" aria-label={t('auto_7dad2800')}>
-            <div className="amsg-schedule-heading"><h4>{t('auto_7dad2800')}</h4><span>{tasks.length} 项</span></div>
+            <div className="amsg-schedule-heading"><h4>{t('auto_7dad2800')}</h4><span>{tx('{length} 项', { length: tasks.length })}</span></div>
             {tasks.length === 0 && <div className="amsg-schedule-empty">
               <p>{t('auto_951930b0')}</p><span>{t('auto_3da5d612')}</span>
             </div>}
@@ -945,9 +944,7 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
                             onClick={() => { setEditingTaskUuid(t.taskUuid); setTaskEditorOpen(true); }}
                             disabled={!globalReady}
                             className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-bold disabled:opacity-40"
-                          >
-                            编辑
-                          </button>
+                          >{tx('编辑')}</button>
                         ) : null}
                         <button
                           onClick={() => void handleCancelTask(t)}
@@ -975,12 +972,12 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
                     {isPausedProgress ? (
                       <div className="text-amber-700 mt-1 text-[11px] leading-relaxed">
                         {progress === '已暂停·待恢复'
-                          ? '后台任务已被暂停，因此到点未触发；在上方恢复或前往「设置 → 主动消息 2.0」恢复后台任务后会处理'
-                          : '后台任务已被暂停，恢复前到点不会触发；可在上方直接恢复或前往「设置 → 主动消息 2.0」恢复'}
+                          ? tx('后台任务已被暂停，因此到点未触发；在上方恢复或前往「设置 → 主动消息 2.0」恢复后台任务后会处理')
+                          : tx('后台任务已被暂停，恢复前到点不会触发；可在上方直接恢复或前往「设置 → 主动消息 2.0」恢复')}
                       </div>
                     ) : null}
                     {missingRemote ? (
-                      <div className="text-slate-400 mt-1 text-[11px]">⚠ 云端已无此任务（可能已发送或在别处取消）</div>
+                      <div className="text-slate-400 mt-1 text-[11px]">{tx('⚠ 云端已无此任务（可能已发送或在别处取消）')}</div>
                     ) : null}
                     {remoteErrorText ? (
                       <div className="text-amber-600 mt-1 text-[11px]">⚠ {remoteErrorText}</div>
@@ -989,7 +986,7 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
                         原文收在这里，排查或者截图问人时点开就能看到全文。stale 是个机器词，没有原文可看。 */}
                     {remoteErrorText && remoteInfo?.lastError?.reason && remoteInfo.lastError.reason !== 'stale' ? (
                       <details className="mt-0.5">
-                        <summary className="cursor-pointer text-[10px] font-bold text-slate-400">原文</summary>
+                        <summary className="cursor-pointer text-[10px] font-bold text-slate-400">{tx('原文')}</summary>
                         <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-[10px] leading-relaxed text-slate-500 bg-slate-50 rounded-lg p-2 select-text">
                           {remoteInfo.lastError.reason}
                         </pre>
@@ -1065,8 +1062,8 @@ const ActiveMsg2SettingsModal: React.FC<ActiveMsg2SettingsModalProps> = ({
                 <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 block pl-1">{t('auto_a3acd0ab')}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {([
-                    { id: 'expire', label: '看情况', desc: 'ta 看着对话决定说不说' },
-                    { id: 'force', label: '到点必发', desc: '闹钟型，照发' },
+                    { id: 'expire', label: tx('看情况'), desc: tx('ta 看着对话决定说不说') },
+                    { id: 'force', label: tx('到点必发'), desc: tx('闹钟型，照发') },
                   ] as const).map((option) => (
                     <button
                       key={option.id}

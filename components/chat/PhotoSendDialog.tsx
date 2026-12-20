@@ -9,6 +9,7 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { formatBytes } from '../../utils/format';
 import { MAX_ALBUM_PHOTOS } from '../../utils/albumPhotoSend';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 提醒内容是一次性交给确认框的节点，勾选状态只能放在自己的组件里
 function DontRemindAgain({ onChange }: { onChange: (next: boolean) => void }) {
@@ -87,7 +88,7 @@ export default function PhotoSendDialog({ files, truncated, onSend, onClose }: {
                 {urls[0] && <img src={urls[0]} alt="" draggable={false} className="relative w-full h-full object-cover rounded-xl border-4 border-white bg-slate-100 shadow-lg" />}
                 {multiple && <span className="absolute -right-2 -top-2 min-w-[1.5rem] h-6 px-1.5 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center shadow">{files.length}</span>}
             </button>
-            {truncated && <p className="text-xs text-amber-600">一次最多 {MAX_ALBUM_PHOTOS} 张，已选前 {MAX_ALBUM_PHOTOS} 张。</p>}
+            {truncated && <p className="text-xs text-amber-600">{tx('一次最多 {MAX_ALBUM_PHOTOS} 张，已选前 {MAX_ALBUM_PHOTOS} 张。', { MAX_ALBUM_PHOTOS })}</p>}
             <label className="flex items-center gap-2">
                 <Switch size="sm" checked={allOriginal} disabled={busy} onChange={next => setOriginals(files.map(() => next))} />{t('auto_0cea0040')}{multiple && originalCount > 0 && !allOriginal && <span className="text-xs text-slate-500 tabular-nums">{originalCount}/{files.length}</span>}
             </label>
@@ -98,7 +99,7 @@ export default function PhotoSendDialog({ files, truncated, onSend, onClose }: {
                 try { skip = localStorage.getItem('chat_original_photo_notice_dismissed') === '1'; } catch { /* Optional preference. */ }
                 if (originalCount > 0 && !skip) {
                     let remember = false;
-                    const accepted = await requestConfirm({ title: '发送原图提醒', variant: 'warning', confirmText: '仍然发送原图', message: <div className="space-y-3"><p>{t('auto_48cf7497')}</p><DontRemindAgain onChange={next => { remember = next; }} /></div> });
+                    const accepted = await requestConfirm({ title: tx('发送原图提醒'), variant: 'warning', confirmText: tx('仍然发送原图'), message: <div className="space-y-3"><p>{t('auto_48cf7497')}</p><DontRemindAgain onChange={next => { remember = next; }} /></div> });
                     if (!accepted) { setBusy(false); return; }
                     if (remember) try { localStorage.setItem('chat_original_photo_notice_dismissed', '1'); } catch { /* Send still works. */ }
                 }

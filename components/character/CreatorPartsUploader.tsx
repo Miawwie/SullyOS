@@ -8,6 +8,7 @@ import { creatorPartToBlobRefs, loadCreatorPartsForRender } from '../../utils/cr
 import type { CustomCreatorPart } from '../../types';
 import type { ParsedPsdPart } from '../../utils/psdCreatorImport';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 用户侧「自定义素材工坊」——挂在手办柜（ChibiStudio）里，让正式站用户也能 PSD 批量导入
@@ -82,9 +83,9 @@ const CreatorPartsUploader: React.FC<{ onClose: () => void }> = ({ onClose }) =>
 
     const removePart = async (part: CustomCreatorPart) => {
         const ok = await requestConfirm({
-            title: `删除自定义部件「${part.name}」？`,
-            message: '删除后该部件将从捏人器里移除，此操作不可撤销。',
-            confirmText: '确认删除',
+            title: tx('删除自定义部件「{name}」？', { name: part.name }),
+            message: tx('删除后该部件将从捏人器里移除，此操作不可撤销。'),
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -115,8 +116,7 @@ const CreatorPartsUploader: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                         <FileArrowUp size={15} weight="bold" className="text-amber-300" />{t('auto_ecac5816')}</div>
 
                     <button onClick={() => setShowRules(v => !v)} className="text-[11px] font-bold text-amber-200/90 flex items-center gap-1 active:opacity-70">
-                        {showRules ? '▾' : '▸'} PSD 怎么做（命名规则）
-                    </button>
+                        {showRules ? '▾' : '▸'}{' '}{tx('PSD 怎么做（命名规则）')}</button>
                     {showRules && (
                         <div className="text-[10.5px] text-indigo-100/60 leading-relaxed space-y-2 rounded-xl bg-black/25 p-2.5 border border-white/10">
                             <div><b className="text-white/85">{t('auto_8ab9797d')}</b>{t('auto_895ce589')}<b>{t('auto_05cba3bd')}</b>，<b>{t('auto_c63d28c3')}</b>{t('auto_d6f73784')}<code>{t('auto_f3a75d54')}</code>{' '}{t('auto_233a69b6')}</div>
@@ -178,7 +178,7 @@ const CreatorPartsUploader: React.FC<{ onClose: () => void }> = ({ onClose }) =>
 
                 {/* 已有自定义部件 */}
                 <div className="space-y-2">
-                    <div className="text-[12px] font-bold text-indigo-100/85 px-0.5">我的自定义部件{parts.length > 0 ? ` · ${parts.length}` : ''}</div>
+                    <div className="text-[12px] font-bold text-indigo-100/85 px-0.5">{tx('我的自定义部件')}{parts.length > 0 ? ` · ${parts.length}` : ''}</div>
                     {parts.length === 0 ? (
                         <p className="text-[11px] text-indigo-300/45 py-3 text-center">{t('auto_59396407')}</p>
                     ) : (

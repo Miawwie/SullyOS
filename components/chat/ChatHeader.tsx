@@ -6,6 +6,7 @@ import { CharacterProfile, CharacterBuff } from '../../types';
 import TokenImg from '../os/TokenImg';
 import { chatCharacterDisplayName } from '../../utils/characterRemark';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface TokenBreakdown {
     prompt: number;
@@ -181,7 +182,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             {selectionMode ? (
                 <div className="flex items-center justify-between w-full">
                     <button onClick={onCancelSelection} className="text-sm font-bold text-slate-500 px-2 py-1">{t('cancel')}</button>
-                    <span className="text-sm font-bold text-slate-800">已选 {selectedCount} 项</span>
+                    <span className="text-sm font-bold text-slate-800">{tx('已选 {selectedCount} 项', { selectedCount })}</span>
                     <div className="w-10"></div>
                 </div>
             ) : (
@@ -306,8 +307,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                                 {confirmDeleteBuff.emoji || '🗑️'}
                             </div>
                             <div className="font-bold text-slate-800 text-sm">{t('auto_4f846b5f')}</div>
-                            <div className="text-xs text-slate-500 mt-1 leading-relaxed">
-                                确定要删除「{confirmDeleteBuff.label}」吗？<br />{t('auto_8d2b9b20')}</div>
+                            <div className="text-xs text-slate-500 mt-1 leading-relaxed">{tx('确定要删除「{label}」吗？', { label: confirmDeleteBuff.label })}<br />{t('auto_8d2b9b20')}</div>
                         </div>
                         <div className="flex gap-2.5">
                             <button

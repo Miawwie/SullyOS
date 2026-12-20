@@ -4,6 +4,7 @@ import { formatSecondsClock, getMoveThumbs } from '../../utils/videoRoutineExtra
 import TokenImg from '../os/TokenImg';
 import { CompassStarIcon, FourPointStar, WaxSealStamp } from './OrnatePrimitives';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface RoutineIntervalPlayerProps {
     routine: WorkoutRoutine;
@@ -147,9 +148,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                     <div className="text-xs font-bold truncate" style={{ color: 'var(--lf-crimson)' }}>
                         {routine.title}
                     </div>
-                    <div className="text-[10.5px] mt-0.5 tabular-nums" style={{ color: 'var(--lf-muted)' }}>
-                        动作 {index + 1} / {moves.length}
-                    </div>
+                    <div className="text-[10.5px] mt-0.5 tabular-nums" style={{ color: 'var(--lf-muted)' }}>{tx('动作 {p} / {length}', { p: index + 1, length: moves.length })}</div>
                 </div>
                 <button
                     type="button"
@@ -167,11 +166,9 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                 {finished ? (
                     <div className="space-y-3 py-4 flex flex-col items-center">
                         <CompassStarIcon size={34} color="var(--lf-chip-active-bg)" />
-                        <WaxSealStamp text="整套完成" active />
+                        <WaxSealStamp text={tx('整套完成')} active />
                         <h3 className="text-xl font-bold" style={{ color: 'var(--lf-ink)' }}>{t('auto_61be4884')}</h3>
-                        <p className="text-xs" style={{ color: 'var(--lf-muted)' }}>
-                            共完成 {moves.length} 组动作 · 约 {Math.max(1, Math.round(routine.totalDurationSec / 60))} 分钟
-                        </p>
+                        <p className="text-xs" style={{ color: 'var(--lf-muted)' }}>{tx('共完成 {length} 组动作 · 约 {p} 分钟', { length: moves.length, p: Math.max(1, Math.round(routine.totalDurationSec / 60)) })}</p>
                     </div>
                 ) : (
                     <>
@@ -208,9 +205,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                                         style={{ border: '1px solid var(--lf-rule-strong)' }}
                                     >
                                         <TokenImg value={ref} alt={t('auto_7d032b15').split('{name}').join(String(current.name)).split('{p}').join(String(ti + 1))} className="w-full h-full object-cover rounded-[10px]" />
-                                        <span className="absolute top-1 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-black/50 text-white tabular-nums">
-                                            步骤 {ti + 1}
-                                        </span>
+                                        <span className="absolute top-1 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-black/50 text-white tabular-nums">{tx('步骤 {p}', { p: ti + 1 })}</span>
                                     </div>
                                 ))}
                             </div>
@@ -235,9 +230,7 @@ export const RoutineIntervalPlayer: React.FC<RoutineIntervalPlayerProps> = ({
                             <span className="text-3xl font-bold tabular-nums tracking-tight" style={{ color: 'var(--lf-crimson)' }}>
                                 {formatSecondsClock(secondsLeft)}
                             </span>
-                            <span className="text-[10px] mt-0.5 tabular-nums" style={{ color: 'var(--lf-muted)' }}>
-                                本组 {current.durationSec}s
-                            </span>
+                            <span className="text-[10px] mt-0.5 tabular-nums" style={{ color: 'var(--lf-muted)' }}>{tx('本组 {durationSec}s', { durationSec: current.durationSec })}</span>
                         </div>
 
                         <div className="w-full max-w-[240px] lf-harlequin-track">

@@ -172,8 +172,8 @@ const XhsFreeRoamApp: React.FC = () => {
         if (!char) return;
         setConfirmDialog({
             isOpen: true,
-            title: '清除活动记录',
-            message: `确定清除${char.name}的所有小红书活动记录吗？`,
+            title: tx('清除活动记录'),
+            message: tx('确定清除{name}的所有小红书活动记录吗？', { name: char.name }),
             variant: 'danger',
             onConfirm: async () => {
                 await DB.clearXhsActivities(char.id);
@@ -218,7 +218,7 @@ const XhsFreeRoamApp: React.FC = () => {
             id: `${char.id}:${note.noteId}`,
             characterId: char.id,
             noteId: note.noteId,
-            title: note.title || '无标题',
+            title: note.title || tx('无标题'),
             body: note.desc || '',
             publishedAt: now,
             updatedAt: now,
@@ -383,7 +383,7 @@ const XhsFreeRoamApp: React.FC = () => {
                             <p className="text-[10px] font-bold text-green-500 mb-1">{t('auto_e25e61db')}</p>
                             <p className="text-xs text-green-700">{a.content.commentText}</p>
                             {a.content.commentTarget && (
-                                <p className="text-[10px] text-green-500 mt-1">对「{a.content.commentTarget.title}」的评论</p>
+                                <p className="text-[10px] text-green-500 mt-1">{tx('对「{title}」的评论', { title: a.content.commentTarget.title })}</p>
                             )}
                         </div>
                     )}
@@ -397,7 +397,7 @@ const XhsFreeRoamApp: React.FC = () => {
                         onClick={() => {
                             setConfirmDialog({
                                 isOpen: true,
-                                title: '删除此条记录',
+                                title: tx('删除此条记录'),
                                 message: `确定删除这条${ACTION_LABELS[a.actionType] || '活动'}记录吗？`,
                                 variant: 'danger',
                                 onConfirm: async () => {
@@ -428,7 +428,7 @@ const XhsFreeRoamApp: React.FC = () => {
                 <div className="w-full max-w-lg bg-white rounded-t-3xl px-5 pt-5 pb-6 max-h-[78vh] overflow-y-auto animate-slide-up" onClick={e => e.stopPropagation()}>
                     <div className="flex items-start justify-between gap-4">
                         <div className="min-w-0">
-                            <p className="text-[10px] font-bold tracking-[0.16em] text-rose-400 uppercase">{char?.name}的笔记</p>
+                            <p className="text-[10px] font-bold tracking-[0.16em] text-rose-400 uppercase">{tx('{name}的笔记', { name: char?.name })}</p>
                             <h2 className="text-lg font-bold text-slate-900 mt-1 leading-snug">{post.title || t('auto_5ad97023')}</h2>
                         </div>
                         <button onClick={() => setShowOwnedPost(null)} className="text-xs text-slate-400 px-2 py-1 active:text-slate-700">{t('auto_6c14bd7f')}</button>
@@ -449,7 +449,7 @@ const XhsFreeRoamApp: React.FC = () => {
                     </div>
 
                     <div className="mt-4 space-y-1 text-[10px] text-slate-400">
-                        <p>发布于 {new Date(post.publishedAt).toLocaleString()}</p>
+                        <p>{tx('发布于')}{' '}{new Date(post.publishedAt).toLocaleString()}</p>
                         <p className="break-all">{t('auto_0652e25d')}<span className="font-mono">{post.noteId}</span></p>
                     </div>
                 </div>
@@ -470,7 +470,7 @@ const XhsFreeRoamApp: React.FC = () => {
                         <div className="flex items-start justify-between gap-4">
                             <div>
                                 <h2 className="text-base font-bold text-slate-900">{t('auto_8c1576fa')}</h2>
-                                <p className="text-[11px] text-slate-500 mt-1">从共享真实账号中，选择由{char?.name || t('auto_d55723c6')}发布的帖子。</p>
+                                <p className="text-[11px] text-slate-500 mt-1">{tx('从共享真实账号中，选择由')}{char?.name || t('auto_d55723c6')}{tx('发布的帖子。')}</p>
                             </div>
                             <button onClick={() => setShowClaimPicker(false)} className="text-xs text-slate-400 px-2 py-1 active:text-slate-700">{t('auto_6c14bd7f')}</button>
                         </div>
@@ -515,7 +515,7 @@ const XhsFreeRoamApp: React.FC = () => {
                 <div className="bg-violet-50 rounded-2xl p-3 animate-fade-in">
                     <div className="flex items-center gap-1.5 mb-1">
                         {char.avatar && <TokenImg value={char.avatar} className="w-5 h-5 rounded-full object-cover" alt="" />}
-                        <span className="text-[10px] font-bold text-violet-400">{char.name}在想...</span>
+                        <span className="text-[10px] font-bold text-violet-400">{tx('{name}在想...', { name: char.name })}</span>
                     </div>
                     <p className="text-xs text-violet-700 leading-relaxed italic">"{thinking}"</p>
                 </div>
@@ -532,7 +532,7 @@ const XhsFreeRoamApp: React.FC = () => {
                         <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${RESULT_COLORS[a.result]}`}>{a.result === 'success' ? t('auto_33246f6a') : a.result === 'failed' ? t('auto_3e3c8068') : t('auto_31a98593')}</span>
                     </div>
                     {a.content.title && <p className="text-xs text-slate-600">{a.content.title}</p>}
-                    {a.content.keyword && <p className="text-xs text-slate-500">搜索: {a.content.keyword}</p>}
+                    {a.content.keyword && <p className="text-xs text-slate-500">{tx('搜索: {keyword}', { keyword: a.content.keyword })}</p>}
                     {a.resultMessage && <p className="text-[10px] text-slate-400">{a.resultMessage}</p>}
                 </div>
             ))}
@@ -540,7 +540,7 @@ const XhsFreeRoamApp: React.FC = () => {
             {isRunning && liveActivities.length === 0 && !thinking && (
                 <div className="flex flex-col items-center justify-center py-12 opacity-50">
                     <div className="w-8 h-8 border-2 border-rose-300 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-xs text-slate-400 mt-3">{char?.name || t('auto_6b26695e')}正在活动中...</p>
+                    <p className="text-xs text-slate-400 mt-3">{char?.name || t('auto_6b26695e')}{tx('正在活动中...')}</p>
                 </div>
             )}
         </div>
@@ -577,9 +577,7 @@ const XhsFreeRoamApp: React.FC = () => {
                         <div><p className="text-lg font-bold text-slate-900">{successfulReplies}</p><p className="text-[10px] text-slate-400">{t('auto_ae980f6f')}</p></div>
                     </div>
 
-                    <p className="text-[11px] text-slate-500 leading-relaxed mt-4 border-l-2 border-rose-200 pl-3">
-                        真实账号可以与其他角色共用；这里只收{char?.name || t('auto_d55723c6')}亲自发布的笔记。清除活动记录不会删除主页归属。
-                    </p>
+                    <p className="text-[11px] text-slate-500 leading-relaxed mt-4 border-l-2 border-rose-200 pl-3">{tx('真实账号可以与其他角色共用；这里只收')}{char?.name || t('auto_d55723c6')}{tx('亲自发布的笔记。清除活动记录不会删除主页归属。')}</p>
                     <button
                         onClick={handleLoadClaimCandidates}
                         disabled={claimLoading || !mcpEnabled}
@@ -632,25 +630,22 @@ const XhsFreeRoamApp: React.FC = () => {
                 <div className="flex flex-col items-center px-2 py-8 space-y-4">
                     <div className="text-center opacity-60">
                         <Book size={48} weight="fill" className="text-rose-400" />
-                        <p className="text-sm text-slate-500 font-medium mt-2">{char?.name || t('auto_6b26695e')}还没有自由活动记录</p>
+                        <p className="text-sm text-slate-500 font-medium mt-2">{char?.name || t('auto_6b26695e')}{tx('还没有自由活动记录')}</p>
                     </div>
 
                     <div className="w-full bg-white/80 rounded-2xl border border-slate-100 p-4 space-y-3">
                         <p className="text-xs font-bold text-slate-600">{t('auto_e234a4f4')}</p>
-                        <p className="text-[11px] text-slate-500 leading-relaxed">
-                            让{char?.name || t('auto_6b26695e')}自主使用小红书 — 就像一个真实的人在刷手机。
-                            TA会根据自己的性格和最近的聊天内容，决定要做什么。
-                        </p>
+                        <p className="text-[11px] text-slate-500 leading-relaxed">{tx('让')}{char?.name || t('auto_6b26695e')}{tx('自主使用小红书 — 就像一个真实的人在刷手机。 TA会根据自己的性格和最近的聊天内容，决定要做什么。')}</p>
                         <div className="space-y-1.5">
                             <p className="text-[10px] font-bold text-slate-400">{t('auto_67efb197')}</p>
                             <div className="grid grid-cols-2 gap-1.5">
                                 {[
-                                    { code: '270d', text: '发一条笔记' },
-                                    { code: '1f50d', text: '搜感兴趣的话题' },
-                                    { code: '1f4f1', text: '刷首页看看热门' },
-                                    { code: '1f3e0', text: '查看自己的主页' },
-                                    { code: '1f4ac', text: '回复自己帖子的评论' },
-                                    { code: '1f634', text: '或者什么都不做' },
+                                    { code: '270d', text: tx('发一条笔记') },
+                                    { code: '1f50d', text: tx('搜感兴趣的话题') },
+                                    { code: '1f4f1', text: tx('刷首页看看热门') },
+                                    { code: '1f3e0', text: tx('查看自己的主页') },
+                                    { code: '1f4ac', text: tx('回复自己帖子的评论') },
+                                    { code: '1f634', text: tx('或者什么都不做') },
                                 ].map((item, i) => (
                                     <div key={i} className="flex items-center gap-1.5 bg-slate-50 rounded-lg px-2 py-1.5">
                                         <TwemojiImg code={item.code} className="w-3.5 h-3.5 inline-block" />
@@ -660,9 +655,7 @@ const XhsFreeRoamApp: React.FC = () => {
                             </div>
                         </div>
                         <div className="bg-rose-50 rounded-xl p-2.5">
-                            <p className="text-[10px] text-rose-400 leading-relaxed">
-                                活动结束后，{char?.name || t('auto_6b26695e')}会记住看到的内容。下次聊天时，TA可能会主动跟你分享在小红书上看到的有趣东西。
-                            </p>
+                            <p className="text-[10px] text-rose-400 leading-relaxed">{tx('活动结束后，')}{char?.name || t('auto_6b26695e')}{tx('会记住看到的内容。下次聊天时，TA可能会主动跟你分享在小红书上看到的有趣东西。')}</p>
                         </div>
                     </div>
 
@@ -817,3 +810,4 @@ export default XhsFreeRoamApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

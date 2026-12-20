@@ -3,6 +3,7 @@ import type {OSTheme,ChatFineTuneFields} from '../../types';
 import ChatFineTunePanel from './ChatFineTunePanel';
 import { IS_IOS_PACKAGE } from '../../utils/iosPackage';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 const FINE_TUNE_DEFAULTS: Required<ChatFineTuneFields> = {
     chatAvatarLayoutManual: false,
     chatTimestampLayoutManual: false,
@@ -21,7 +22,7 @@ const FINE_TUNE_DEFAULTS: Required<ChatFineTuneFields> = {
 const presets: Array<{ name: string; desc: string; config: Partial<OSTheme> }> = [
     {
         name: '默认聊天',
-        desc: '柔和通用的聊天壳',
+        desc: tx('柔和通用的聊天壳'),
         config: {
             chatChromeStyle: 'soft',
             chatBackgroundStyle: 'plain',
@@ -42,7 +43,7 @@ const presets: Array<{ name: string; desc: string; config: Partial<OSTheme> }> =
     },
     {
         name: IS_IOS_PACKAGE ? '平整方块' : 'WeChat',
-        desc: '平整克制的熟悉感',
+        desc: tx('平整克制的熟悉感'),
         config: {
             chatChromeStyle: 'flat',
             chatBackgroundStyle: 'paper',
@@ -63,7 +64,7 @@ const presets: Array<{ name: string; desc: string; config: Partial<OSTheme> }> =
     },
     {
         name: IS_IOS_PACKAGE ? '通透玻璃' : 'Telegram',
-        desc: '轻盈通透的玻璃感',
+        desc: tx('轻盈通透的玻璃感'),
         config: {
             chatChromeStyle: 'floating',
             chatBackgroundStyle: 'mesh',
@@ -84,7 +85,7 @@ const presets: Array<{ name: string; desc: string; config: Partial<OSTheme> }> =
     },
     {
         name: IS_IOS_PACKAGE ? '频道网格' : 'Discord',
-        desc: '频道感更强的界面',
+        desc: tx('频道感更强的界面'),
         config: {
             chatChromeStyle: 'floating',
             chatBackgroundStyle: 'grid',
@@ -105,7 +106,7 @@ const presets: Array<{ name: string; desc: string; config: Partial<OSTheme> }> =
     },
     {
         name: IS_IOS_PACKAGE ? '圆润轻盈' : 'iMessage',
-        desc: '更圆润、更轻的气质',
+        desc: tx('更圆润、更轻的气质'),
         config: {
             chatChromeStyle: 'soft',
             chatBackgroundStyle: 'mesh',
@@ -126,7 +127,7 @@ const presets: Array<{ name: string; desc: string; config: Partial<OSTheme> }> =
     },
     {
         name: '沉浸剧场',
-        desc: '无头像+贴边+松行距',
+        desc: tx('无头像+贴边+松行距'),
         config: {
             chatChromeStyle: 'flat',
             chatBackgroundStyle: 'plain',
@@ -150,7 +151,7 @@ const presets: Array<{ name: string; desc: string; config: Partial<OSTheme> }> =
     },
     {
         name: '紧凑密聊',
-        desc: '小字紧排+顶对齐头像',
+        desc: tx('小字紧排+顶对齐头像'),
         config: {
             chatChromeStyle: 'flat',
             chatBackgroundStyle: 'plain',
@@ -175,7 +176,7 @@ const presets: Array<{ name: string; desc: string; config: Partial<OSTheme> }> =
     },
     {
         name: '像素终端',
-        desc: '伪窗口风格的聊天壳',
+        desc: tx('伪窗口风格的聊天壳'),
         config: {
             chatChromeStyle: 'pixel',
             chatBackgroundStyle: 'grid',
@@ -217,96 +218,96 @@ const defaults = {
 
 const choices = {
     chrome: [
-        { value: 'soft', label: '柔雾', desc: '轻薄玻璃感' },
-        { value: 'flat', label: '平面', desc: '更干净利落' },
-        { value: 'floating', label: '悬浮', desc: '层次更明显' },
-        { value: 'pixel', label: '像素', desc: '硬边伪窗口' },
+        { value: 'soft', label: tx('柔雾'), desc: tx('轻薄玻璃感') },
+        { value: 'flat', label: tx('平面'), desc: tx('更干净利落') },
+        { value: 'floating', label: tx('悬浮'), desc: tx('层次更明显') },
+        { value: 'pixel', label: '像素', desc: tx('硬边伪窗口') },
     ],
     background: [
-        { value: 'plain', label: '纯净' },
+        { value: 'plain', label: tx('纯净') },
         { value: 'grid', label: '网格' },
-        { value: 'paper', label: '纸面' },
+        { value: 'paper', label: tx('纸面') },
         { value: 'mesh', label: '氛围' },
     ],
     header: [
         { value: 'default', label: '默认' },
         { value: 'minimal', label: '极简' },
         { value: 'gradient', label: '渐变' },
-        { value: 'wechat', label: IS_IOS_PACKAGE ? '方正' : '微信感' },
+        { value: 'wechat', label: IS_IOS_PACKAGE ? tx('方正') : tx('微信感') },
         { value: 'telegram', label: IS_IOS_PACKAGE ? '玻璃' : 'Telegram' },
-        { value: 'discord', label: IS_IOS_PACKAGE ? '频道' : 'Discord' },
-        { value: 'pixel', label: '像素窗' },
+        { value: 'discord', label: IS_IOS_PACKAGE ? tx('频道') : 'Discord' },
+        { value: 'pixel', label: tx('像素窗') },
     ],
     bubble: [
-        { value: 'modern', label: '现代' },
-        { value: 'flat', label: '扁平' },
+        { value: 'modern', label: tx('现代') },
+        { value: 'flat', label: tx('扁平') },
         { value: 'outline', label: '描边' },
         { value: 'shadow', label: '立体' },
-        { value: 'wechat', label: IS_IOS_PACKAGE ? '方正' : '微信感' },
+        { value: 'wechat', label: IS_IOS_PACKAGE ? tx('方正') : tx('微信感') },
         { value: 'ios', label: 'iOS' },
     ],
     input: [
         { value: 'default', label: '默认' },
-        { value: 'rounded', label: '圆润' },
-        { value: 'flat', label: '扁平' },
-        { value: 'wechat', label: IS_IOS_PACKAGE ? '方正' : '微信感' },
+        { value: 'rounded', label: tx('圆润') },
+        { value: 'flat', label: tx('扁平') },
+        { value: 'wechat', label: IS_IOS_PACKAGE ? tx('方正') : tx('微信感') },
         { value: 'ios', label: 'iOS' },
         { value: 'telegram', label: IS_IOS_PACKAGE ? '玻璃' : 'Telegram' },
-        { value: 'discord', label: IS_IOS_PACKAGE ? '频道' : 'Discord' },
-        { value: 'pixel', label: '像素窗' },
+        { value: 'discord', label: IS_IOS_PACKAGE ? tx('频道') : 'Discord' },
+        { value: 'pixel', label: tx('像素窗') },
     ],
     align: [
-        { value: 'left', label: '左对齐' },
-        { value: 'center', label: '居中' },
+        { value: 'left', label: tx('左对齐') },
+        { value: 'center', label: tx('居中') },
     ],
     density: [
-        { value: 'compact', label: '紧凑' },
+        { value: 'compact', label: tx('紧凑') },
         { value: 'default', label: '默认' },
-        { value: 'airy', label: '舒展' },
+        { value: 'airy', label: tx('舒展') },
     ],
     status: [
-        { value: 'subtle', label: '弱提示' },
-        { value: 'pill', label: '状态胶囊' },
-        { value: 'dot', label: '圆点在线' },
+        { value: 'subtle', label: tx('弱提示') },
+        { value: 'pill', label: tx('状态胶囊') },
+        { value: 'dot', label: tx('圆点在线') },
     ],
     send: [
-        { value: 'circle', label: '圆按钮' },
-        { value: 'pill', label: '胶囊按钮' },
-        { value: 'minimal', label: '极简图标' },
+        { value: 'circle', label: tx('圆按钮') },
+        { value: 'pill', label: tx('胶囊按钮') },
+        { value: 'minimal', label: tx('极简图标') },
     ],
     avatarShape: [
-        { value: 'circle', label: '圆形' },
-        { value: 'rounded', label: '圆角' },
-        { value: 'square', label: '方形' },
+        { value: 'circle', label: tx('圆形') },
+        { value: 'rounded', label: tx('圆角') },
+        { value: 'square', label: tx('方形') },
     ],
     avatarSize: [
-        { value: 'small', label: '小' },
-        { value: 'medium', label: '中' },
+        { value: 'small', label: tx('小') },
+        { value: 'medium', label: tx('中') },
         { value: 'large', label: '大' },
     ],
     avatarMode: [
-        { value: 'grouped', label: '连续共用', desc: '一串消息只露一次头像' },
-        { value: 'every_message', label: '每条都显示', desc: '每条消息都带头像' },
+        { value: 'grouped', label: tx('连续共用'), desc: tx('一串消息只露一次头像') },
+        { value: 'every_message', label: tx('每条都显示'), desc: tx('每条消息都带头像') },
     ],
     spacing: [
-        { value: 'compact', label: '紧凑' },
+        { value: 'compact', label: tx('紧凑') },
         { value: 'default', label: '默认' },
-        { value: 'spacious', label: '宽松' },
+        { value: 'spacious', label: tx('宽松') },
     ],
     timestamp: [
-        { value: 'always', label: '始终显示' },
-        { value: 'hover', label: '悬停（电脑）' },
-        { value: 'never', label: '不显示' },
+        { value: 'always', label: tx('始终显示') },
+        { value: 'hover', label: tx('悬停（电脑）') },
+        { value: 'never', label: tx('不显示') },
     ],
     timestampPosition: [
-        { value: 'below', label: '气泡下方', desc: '每组末尾贴边（默认）' },
-        { value: 'below_avatar', label: '头像下方', desc: '跟随双方头像居中显示' },
-        { value: 'top_center', label: '上方居中', desc: IS_IOS_PACKAGE ? '按间隔分段' : '微信式 · 按间隔分段' },
+        { value: 'below', label: tx('气泡下方'), desc: tx('每组末尾贴边（默认）') },
+        { value: 'below_avatar', label: tx('头像下方'), desc: tx('跟随双方头像居中显示') },
+        { value: 'top_center', label: tx('上方居中'), desc: IS_IOS_PACKAGE ? tx('按间隔分段') : tx('微信式 · 按间隔分段') },
     ],
     emojiSize: [
-        { value: 'small', label: '小', desc: '96px' },
-        { value: 'medium', label: '中', desc: '128px' },
-        { value: 'large', label: '大', desc: '160px · 旧版' },
+        { value: 'small', label: tx('小'), desc: '96px' },
+        { value: 'medium', label: tx('中'), desc: '128px' },
+        { value: 'large', label: '大', desc: tx('160px · 旧版') },
     ],
 } as const;
 

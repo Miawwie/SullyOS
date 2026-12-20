@@ -6,6 +6,7 @@ import { describeDialogueApi } from '../../utils/characterApi';
 import Modal from '../os/Modal';
 import ApiSlotEditor from '../settings/ApiSlotEditor';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function CharacterApiPanel({
   character,
@@ -54,7 +55,7 @@ export default function CharacterApiPanel({
           slotName="角色独立"
           value={character.dialogueApi}
           onCommit={(next) => onChange(next)}
-          followButtonLabel="跟随设置中的 API"
+          followButtonLabel={tx('跟随设置中的 API')}
           followSummary={describeDialogueApi(apiConfig, apiPresets)}
           helperText={t('auto_5b5d147a')}
           meta={{

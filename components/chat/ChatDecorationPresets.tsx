@@ -14,6 +14,7 @@ import {safeShareFileName} from '../../utils/pngShare';
 import {readDecorationFile,validateDecoration,PART_LABELS,DecorationPart,DecorationPreset,DecorationImport} from '../../utils/chatDecoration';
 import type {ChatTheme} from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 const STORE='chat_decoration_presets_v1';
 interface Props{onBusyChange:(busy:boolean)=>void;target:string;scope:'character'|'global';currentBubble:ChatTheme;exportCurrent:(name:string)=>Promise<DecorationPreset>;onApply:(preset:DecorationPreset,parts:DecorationPart[])=>Promise<void>}
 export default function ChatDecorationPresets({target,scope,currentBubble,exportCurrent,onApply,onBusyChange}:Props){
@@ -42,9 +43,9 @@ export default function ChatDecorationPresets({target,scope,currentBubble,export
    <h3>{pending.kind==='image'?t('auto_c89ba203'):pending.preset.name}</h3>
    {pending.kind==='image'?<><img src={pending.image} className="chat-decoration-background" alt={t('auto_8cdd2eca')}/><div className="chat-decoration-image-choices">{([['background','聊天背景'],['user','我的气泡贴图'],['ai','角色气泡贴图']] as const).map(([id,label])=><button disabled={busy} key={id} aria-pressed={imageUse===id} onClick={()=>setImageUse(id)}>{label}</button>)}</div></>:<>
     {(Object.keys(pending.preset.parts) as DecorationPart[]).map(key=><Checkbox key={key} className="chat-decoration-part" disabled={busy} checked={parts.includes(key)} onChange={()=>setParts(value=>value.includes(key)?value.filter(k=>k!==key):[...value,key])} label={<>{PART_LABELS[key]} <small>{pending.preset.parts[key]===null?t('auto_18a4dc2f'):key==='css'&&!pending.preset.parts.css?t('auto_904cdcd5'):t('auto_94fb5663')}</small></>}/>)}
-    <details className="chat-decoration-sources"><summary>{t('auto_25dcbf8e')}</summary>{pending.preset.parts.background?.image&&<img className="chat-decoration-background" alt={t('auto_d24956d4')} src={pending.preset.parts.background.image}/>}<p>布局：{pending.preset.parts.layout?Object.keys(pending.preset.parts.layout).length+' 项':t('auto_199e333f')}<br/>气泡：{pending.preset.parts.bubbles?.name||t('auto_199e333f')}<br/>提示音：{pending.preset.parts.sound?.src?.startsWith('data:')?t('auto_1a5c3f67'):pending.preset.parts.sound?.src||t('auto_4ca1ba3d')}</p>{pending.preset.parts.css!==undefined&&<pre className="chat-decoration-code-preview">{pending.preset.parts.css||t('auto_c6db2737')}</pre>}</details>
+    <details className="chat-decoration-sources"><summary>{t('auto_25dcbf8e')}</summary>{pending.preset.parts.background?.image&&<img className="chat-decoration-background" alt={t('auto_d24956d4')} src={pending.preset.parts.background.image}/>}<p>{tx('布局：')}{pending.preset.parts.layout?Object.keys(pending.preset.parts.layout).length+' 项':t('auto_199e333f')}<br/>{tx('气泡：')}{pending.preset.parts.bubbles?.name||t('auto_199e333f')}<br/>{tx('提示音：')}{pending.preset.parts.sound?.src?.startsWith('data:')?t('auto_1a5c3f67'):pending.preset.parts.sound?.src||t('auto_4ca1ba3d')}</p>{pending.preset.parts.css!==undefined&&<pre className="chat-decoration-code-preview">{pending.preset.parts.css||t('auto_c6db2737')}</pre>}</details>
    </>}
-   <p className="chat-decoration-note">应用范围：{target}{scope==='global'?t('auto_9542865e'):''}</p>
+   <p className="chat-decoration-note">{tx('应用范围：{target}', { target })}{scope==='global'?t('auto_9542865e'):''}</p>
    <div className="chat-decoration-preset-actions"><button disabled={busy||(pending.kind==='preset'&&!parts.length)} onClick={apply}>{busy?t('auto_1cac8ac7'):t('auto_3849da62')}</button><button disabled={busy} onClick={()=>setPending(null)}>{t('cancel')}</button></div>
   </section>}
   <section className="chat-decoration-preset-save"><h3>{t('auto_cd24d9f5')}</h3><label className="chat-decoration-field">{t('auto_a32b088c')}<input value={name} maxLength={60} onChange={e=>setName(e.target.value)} aria-label={t('auto_6f50ebdc')}/></label><p className="chat-decoration-note">{t('auto_207c90bc')}</p><div className="chat-decoration-preset-actions"><button disabled={busy} onClick={save}>{t('auto_738e5e3b')}</button><button disabled={busy} onClick={share}>{t('auto_4d75f3e6')}</button></div></section>
@@ -69,7 +70,7 @@ export default function ChatDecorationPresets({target,scope,currentBubble,export
      }
     }}
    >
-    <p>将从「我的预设」中删除「{deletingPreset.name}」，删除后不可恢复。</p>
+    <p>{tx('将从「我的预设」中删除「{name}」，删除后不可恢复。', { name: deletingPreset.name })}</p>
    </BeautyConfirmDialog>
   )}
  </div>;

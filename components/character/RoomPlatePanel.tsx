@@ -10,6 +10,7 @@ import { PLATE_ROOMS, PLATE_TITLES, PLATE_ENTRY_CAPS, PLATE_ENTRY_HARD_MAX_CHARS
 import { ROOM_PLATES_UPDATED_EVENT, RoomPlateDB, mutatePlate } from '../../utils/memoryPalace/db';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 房间门牌面板（神经链接 · 底色认知）— 淡紫梦境皮肤
@@ -167,14 +168,14 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
     const removeEntry = async (room: PlateRoom, entry: PlateEntry) => {
         setMenuEntryId(null);
         const ok = await requestConfirm({
-            title: '删除门牌记录？',
+            title: tx('删除门牌记录？'),
             message: (
                 <div className="space-y-2">
                     <p>{t('auto_502e9f8f')}</p>
                     <p className="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-2.5 leading-relaxed">{entry.text}</p>
                 </div>
             ),
-            confirmText: '确认删除',
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -313,8 +314,7 @@ const RoomPlatePanel: React.FC<RoomPlatePanelProps> = ({ charId, userName }) => 
                                                         >
                                                             {e.text}
                                                         </p>
-                                                        <p className="text-[10px] text-primary/45 mt-1">
-                                                            {fmtDate(e.firstLearnedAt)} · 得知{e.sourceCount > 1 ? t('auto_eb7aeca7').split('{sourceCount}').join(String(e.sourceCount)) : ''}
+                                                        <p className="text-[10px] text-primary/45 mt-1">{tx('{p} · 得知', { p: fmtDate(e.firstLearnedAt) })}{e.sourceCount > 1 ? t('auto_eb7aeca7').split('{sourceCount}').join(String(e.sourceCount)) : ''}
                                                         </p>
                                                     </div>
                                                     <div className="shrink-0 flex flex-col items-end gap-1.5">

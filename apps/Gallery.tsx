@@ -167,7 +167,7 @@ const Gallery: React.FC = () => {
             const char = characters.find(c => c.id === charId);
             setConfirmDialog({
                 isOpen: true,
-                title: '删除相册',
+                title: tx('删除相册'),
                 message: `确定要删除「${char?.name || ''}」的所有照片吗？此操作无法撤销。`,
                 variant: 'danger',
                 confirmText: '删除',
@@ -197,8 +197,8 @@ const Gallery: React.FC = () => {
         if (!selectedImage) return;
         setConfirmDialog({
             isOpen: true,
-            title: '删除照片',
-            message: '确定要删除这张照片吗？',
+            title: tx('删除照片'),
+            message: tx('确定要删除这张照片吗？'),
             variant: 'danger',
             confirmText: '删除',
             onConfirm: async () => {
@@ -404,7 +404,7 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
                         <div role="region" aria-label={t('auto_6fe1859a')} tabIndex={0} className="flex items-start gap-3 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">
                             <TokenImg value={characters.find(c => c.id === activeCharId)?.avatar} className="w-9 h-9 rounded-full border border-white/20 object-cover shadow-sm" />
                             <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
-                                <div className="text-xs font-bold text-white/50 mb-1.5 uppercase tracking-wide">{characters.find(c => c.id === activeCharId)?.name} 的点评</div>
+                                <div className="text-xs font-bold text-white/50 mb-1.5 uppercase tracking-wide">{characters.find(c => c.id === activeCharId)?.name}{' '}{tx('的点评')}</div>
                                 <p className="text-[15px] text-white/90 leading-relaxed font-light select-text whitespace-pre-wrap">"{selectedImage.review}"</p>
                             </div>
                         </div>
@@ -420,10 +420,10 @@ CRITICAL: Stay in character. If there's conversation context, your comment shoul
                                     if (selectedImage.review) {
                                         setConfirmDialog({
                                             isOpen: true,
-                                            title: '重新生成照片点评？',
-                                            message: '当前的照片点评将被新的生成内容覆盖。',
+                                            title: tx('重新生成照片点评？'),
+                                            message: tx('当前的照片点评将被新的生成内容覆盖。'),
                                             variant: 'warning',
-                                            confirmText: '重新生成',
+                                            confirmText: tx('重新生成'),
                                             onConfirm: () => {
                                                 setConfirmDialog(null);
                                                 void handleReview();
@@ -510,3 +510,4 @@ export default Gallery;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

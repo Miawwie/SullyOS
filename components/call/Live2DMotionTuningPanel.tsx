@@ -4,6 +4,7 @@ import { describeLive2DParameter } from '../../utils/live2dParameterSemantics';
 import type { MotionTuningEdit, MotionTuningTimeline } from '../../utils/live2dMotionTuning';
 import './live2dMotionTuning.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   timeline: MotionTuningTimeline;
@@ -199,7 +200,7 @@ export function Live2DMotionTuningPanel({ timeline, time, playing, dirty, error,
           </select>
         </label>
         <div className="motion-tune__duration"><span>{t('auto_f4893f31')}</span>
-          <NumberField label={t('auto_60744acb')} value={timeline.duration} unit="秒" onPending={setPendingNumber}
+          <NumberField label={t('auto_60744acb')} value={timeline.duration} unit={tx('秒')} onPending={setPendingNumber}
             onChange={duration => onEdit({ type: 'duration', duration })} />
         </div>
       </div>
@@ -228,7 +229,7 @@ export function Live2DMotionTuningPanel({ timeline, time, playing, dirty, error,
           <span>{t('auto_89b4aa63')}</span>
           <TuningRange label={t('auto_8e143d53')} disabled={endpoint} min={firstTime} max={lastTime}
             value={frame.time} onChange={changeTime} />
-          <NumberField key={track.id + '-time-' + index} label={t('auto_e222e25b')} value={frame.time} disabled={endpoint} unit="秒" onChange={changeTime} onPending={setPendingNumber} />
+          <NumberField key={track.id + '-time-' + index} label={t('auto_e222e25b')} value={frame.time} disabled={endpoint} unit={tx('秒')} onChange={changeTime} onPending={setPendingNumber} />
         </div>
       </div>
       {endpoint && <p className="motion-tune__hint">{valueLocked ? t('auto_6c7ae815') : t('auto_cf1eba0d')}</p>}

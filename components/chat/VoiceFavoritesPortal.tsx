@@ -39,6 +39,7 @@ import { shareOrDownloadBlob } from '../../utils/shareExport';
 import { trackEvent } from '../../utils/analytics';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const PAGE_SIZE = 10;
 type FavoriteTab = 'chat' | 'voice' | 'image';
@@ -75,10 +76,10 @@ interface FavoritesPortalProps {
 
 const voiceFilters: Array<{ value: VoiceSourceFilter; label: string }> = [
     { value: 'all', label: '全部' },
-    { value: 'chat', label: '聊天' },
-    { value: 'call', label: '通话' },
-    { value: 'companion', label: '同行' },
-    { value: 'date', label: '见面' },
+    { value: 'chat', label: tx('聊天') },
+    { value: 'call', label: tx('通话') },
+    { value: 'companion', label: tx('同行') },
+    { value: 'date', label: tx('见面') },
 ];
 
 const timeFormatter = new Intl.DateTimeFormat('zh-CN', {
@@ -291,9 +292,9 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
     };
 
     const confirmUnfavorite = () => requestConfirm({
-        title: '取消收藏这条内容？',
-        message: '取消后如果原消息已删除或来自通话/见面，收藏里保留的快照与音频将无法找回。',
-        confirmText: '取消收藏',
+        title: tx('取消收藏这条内容？'),
+        message: tx('取消后如果原消息已删除或来自通话/见面，收藏里保留的快照与音频将无法找回。'),
+        confirmText: tx('取消收藏'),
     });
 
     const removeVoice = async (item: VoiceFavorite) => {
@@ -315,8 +316,8 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
     };
 
     const tabs: Array<{ value: FavoriteTab | SearchTab; label: string; count: number; icon: React.ReactNode }> = [
-        { value: 'chat', label: '聊天', count: searchedChatItems.length, icon: <ChatCircleDots size={16} weight="fill" /> },
-        { value: 'voice', label: '语音', count: searchedVoices.length, icon: <Waveform size={16} weight="bold" /> },
+        { value: 'chat', label: tx('聊天'), count: searchedChatItems.length, icon: <ChatCircleDots size={16} weight="fill" /> },
+        { value: 'voice', label: tx('语音'), count: searchedVoices.length, icon: <Waveform size={16} weight="bold" /> },
     ];
     if (searchActive) tabs.unshift({ value: 'all', label: '全部', count: searchedChatItems.length + searchedVoices.length, icon: <MagnifyingGlass size={16} /> });
     else tabs.push({ value: 'image', label: '图片', count: imageItems.length, icon: <Image size={16} weight="fill" /> });
@@ -333,7 +334,7 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
                     <details className="group min-w-0 flex-1">
                         <summary className="cursor-pointer text-sm text-slate-800">
                             <span className="font-bold">{item.charName}</span>
-                            <span className="ml-2 text-xs text-violet-700">{item.groupId ? t('auto_89ed6783') : t('auto_00d4cbaf')} · {item.conversation.length} 条</span>
+                            <span className="ml-2 text-xs text-violet-700">{item.groupId ? t('auto_89ed6783') : t('auto_00d4cbaf')}{' '}{tx('· {length} 条', { length: item.conversation.length })}</span>
                             <time className="block mt-1 text-[10px] text-slate-500">{formatTime(item.sourceTimestamp)}</time>
                             <p className="mt-2 whitespace-pre-wrap break-words line-clamp-3 group-open:hidden">{plainChatText(item.snapshot?.content)}</p>
                             <span className="block mt-2 text-xs text-violet-600 group-open:hidden">{t('auto_c0c6c73f')}</span>
@@ -591,7 +592,7 @@ const FavoritesPortal: React.FC<FavoritesPortalProps> = ({ onClose, onJumpToMess
                 {audioError && <div className="shrink-0 py-2 text-center text-[11px] text-rose-600">{audioError}</div>}
                 <footer className="shrink-0 min-h-[62px] pb-[max(12px,env(safe-area-inset-bottom))] pt-2 border-t border-slate-900/10 flex items-center justify-between">
                     <button type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))} className="w-10 h-10 grid place-items-center rounded-full text-slate-600 disabled:opacity-20 active:bg-black/5" aria-label={t('auto_b41561d8')}><CaretLeft size={18} weight="bold" /></button>
-                    <span className="text-[11px] tabular-nums text-slate-500">第 {page + 1} / {pageCount} 页 · {searchActive ? t('auto_317e8461').split('{length}').join(String(activeItems.length)) : t('auto_4fff30e7').split('{PAGE_SIZE}').join(String(PAGE_SIZE))}</span>
+                    <span className="text-[11px] tabular-nums text-slate-500">{tx('第 {p} / {pageCount} 页 ·', { p: page + 1, pageCount })}{' '}{searchActive ? t('auto_317e8461').split('{length}').join(String(activeItems.length)) : t('auto_4fff30e7').split('{PAGE_SIZE}').join(String(PAGE_SIZE))}</span>
                     <button type="button" disabled={page >= pageCount - 1} onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))} className="w-10 h-10 grid place-items-center rounded-full text-slate-600 disabled:opacity-20 active:bg-black/5" aria-label={t('auto_67a246a3')}><CaretRight size={18} weight="bold" /></button>
                 </footer>
             </div>

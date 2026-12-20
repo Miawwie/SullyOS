@@ -9,6 +9,7 @@ import {
     WaxSealStamp,
 } from './OrnatePrimitives';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface HydrationPanelProps {
     dateLabel: string;
@@ -80,7 +81,7 @@ export const HydrationPanel: React.FC<HydrationPanelProps> = ({
                         <span className="text-3xl font-bold tabular-nums" style={{ color: 'var(--lf-crimson)' }}>{totalMl}</span>
                         <span className="text-xs tabular-nums" style={{ color: 'var(--lf-muted)' }}>/ {goal} ml（{pct}%）</span>
                     </div>
-                    {pct >= 100 && <WaxSealStamp text="饮水达标" active />}
+                    {pct >= 100 && <WaxSealStamp text={tx('饮水达标')} active />}
                 </div>
 
                 {/* 菱格纹钟表进度条 */}
@@ -144,8 +145,7 @@ export const HydrationPanel: React.FC<HydrationPanelProps> = ({
                                     {r.payload?.drinkType ? <span>· {r.payload.drinkType}</span> : null}
                                     {r.recordedBy !== 'user' && (
                                         <span className="text-[10px]" style={{ color: 'var(--lf-faint)' }}>
-                                            （{r.recordedByName || t('auto_6b26695e')}代记）
-                                        </span>
+                                            （{r.recordedByName || t('auto_6b26695e')}{tx('代记）')}</span>
                                     )}
                                 </span>
                                 <button type="button" onClick={() => onEditRecord(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>{t('auto_a7f814c0')}</button>
@@ -324,8 +324,7 @@ export const SleepPanel: React.FC<SleepPanelProps> = ({
                                         </span>
                                         {r.recordedBy !== 'user' && (
                                             <span className="text-[10px]" style={{ color: 'var(--lf-faint)' }}>
-                                                · {r.recordedByName || t('auto_6b26695e')}代记
-                                            </span>
+                                                · {r.recordedByName || t('auto_6b26695e')}{tx('代记')}</span>
                                         )}
                                     </span>
                                     <button type="button" onClick={() => onEditRecord(r)} className="text-[11px] py-1.5 px-1 shrink-0" style={{ color: 'var(--lf-crimson)' }}>{t('auto_a7f814c0')}</button>

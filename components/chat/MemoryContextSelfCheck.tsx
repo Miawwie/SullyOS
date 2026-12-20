@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Modal from '../os/Modal';
 import type { CharacterProfile } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export const memorySelfCheckKey = (id: string) => `memory-context-self-check:v1:${id}`;
 export const activeLegacyMonths = (char: Pick<CharacterProfile, 'memoryPalaceEnabled' | 'activeMemoryMonths'>) =>
@@ -34,7 +35,7 @@ export default function MemoryContextSelfCheck({ character, active, onDisable }:
                 <button type="button" className="w-full py-3 rounded-2xl bg-slate-100 text-slate-600 font-bold" onClick={finish}>{t('auto_8bf5c10a')}</button>
             </div>
         }>
-            <p className="text-sm leading-relaxed text-slate-700 break-words">检测到{character.name}已启用记忆宫殿，而神经链接中目前打开了{label}的全局记忆进入上下文，是否需要关闭？</p>
+            <p className="text-sm leading-relaxed text-slate-700 break-words">{tx('检测到{name}已启用记忆宫殿，而神经链接中目前打开了{label}的全局记忆进入上下文，是否需要关闭？', { name: character.name, label })}</p>
             <p className="mt-3 text-xs leading-relaxed text-slate-500">{t('auto_901d90d6')}</p>
             <p className="mt-2 text-xs leading-relaxed text-slate-500">{t('auto_f203afe6')}</p>
         </Modal>

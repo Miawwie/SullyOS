@@ -131,9 +131,9 @@ const CATEGORY_LABELS: Record<string, { code: string; label: string }> = {
   'hearts': { code: '1f496', label: '爱心' },
   'flowers': { code: '1f338', label: '花朵' },
   'ribbons': { code: '1f380', label: '丝带' },
-  'animals': { code: '1f431', label: '动物' },
-  'shapes': { code: '1f52e', label: '形状' },
-  'badges': { code: '1f3f7', label: '徽章' },
+  'animals': { code: '1f431', label: tx('动物') },
+  'shapes': { code: '1f52e', label: tx('形状') },
+  'badges': { code: '1f3f7', label: tx('徽章') },
 };
 
 
@@ -152,14 +152,14 @@ const DESKTOP_SKINS: DesktopSkinOption[] = [
   {
     id: 'homely',
     name: '居家',
-    desc: '小屋日常同步 · 面对面聊天 · 家园小手机',
+    desc: tx('小屋日常同步 · 面对面聊天 · 家园小手机'),
     swatch: 'linear-gradient(90deg,#ebc2a1 0%,#f4dfcc 48%,#faf3e7 48%,#fffaf2 100%)',
     config: { skin: 'homely', wallpaper: 'linear-gradient(180deg,#faf3e7,#ebc2a1)', contentColor: '#695344' },
   },
   {
     id: 'animalcrossing',
     name: '森间手记',
-    desc: '手绘彩色图标 · 草地天空 · 暖色界面',
+    desc: tx('手绘彩色图标 · 草地天空 · 暖色界面'),
     swatch: 'linear-gradient(135deg,#BCE7F5 0%,#BBE38F 55%,#7CBA4C 100%)',
     config: {
       skin: 'animalcrossing',
@@ -177,7 +177,7 @@ const DESKTOP_SKINS: DesktopSkinOption[] = [
   {
     id: 'mobilegame',
     name: '手游风格',
-    desc: '梦幻粉紫二次元手游首页 · 星芒满屏 · 圆润可爱',
+    desc: tx('梦幻粉紫二次元手游首页 · 星芒满屏 · 圆润可爱'),
     swatch: 'linear-gradient(135deg,#f7d9ec 0%,#d9d4f5 55%,#a8b8e8 100%)',
     config: {
       skin: 'mobilegame',
@@ -195,7 +195,7 @@ const DESKTOP_SKINS: DesktopSkinOption[] = [
   {
     id: 'tamagotchi',
     name: '电子宠物 · 小小窝',
-    desc: '桌面就是一台养成机 · 角色住在自己的小屋里 · 薰衣草奶油',
+    desc: tx('桌面就是一台养成机 · 角色住在自己的小屋里 · 薰衣草奶油'),
     swatch: 'linear-gradient(135deg,#ded4f4 0%,#fdf9f2 52%,#f2a7bb 100%)',
     config: {
       skin: 'tamagotchi',
@@ -213,7 +213,7 @@ const DESKTOP_SKINS: DesktopSkinOption[] = [
   {
     id: 'companion',
     name: '触感陪伴',
-    desc: '角色占据桌面 · 一次生成反馈包 · 轻触后本地轮播演出',
+    desc: tx('角色占据桌面 · 一次生成反馈包 · 轻触后本地轮播演出'),
     swatch: 'radial-gradient(circle at 50% 25%,#a993d3 0%,#51436f 42%,#171222 100%)',
     config: {
       skin: 'companion',
@@ -225,7 +225,7 @@ const DESKTOP_SKINS: DesktopSkinOption[] = [
   {
     id: 'default',
     name: '默认风格',
-    desc: '暖米白纸感桌面 · 低对比柔和配色',
+    desc: tx('暖米白纸感桌面 · 低对比柔和配色'),
     swatch: DEFAULT_WALLPAPER,
     config: {
       skin: 'default',
@@ -238,7 +238,7 @@ const DESKTOP_SKINS: DesktopSkinOption[] = [
 const NOSTALGIA_SKIN: DesktopSkinOption = {
   id: 'nostalgia',
   name: '怀旧版',
-  desc: '最初粉绿渐变 · 白色玻璃卡片、图标底与 Dock · 旧版配色',
+  desc: tx('最初粉绿渐变 · 白色玻璃卡片、图标底与 Dock · 旧版配色'),
   swatch: NOSTALGIA_APPEARANCE.wallpaper,
   config: { ...NOSTALGIA_APPEARANCE },
 };
@@ -283,6 +283,7 @@ const buildAcnhLeaves = (): DesktopDecoration[] => ACNH_LEAF_LAYOUT.map((p, i) =
  * 因为 hook 不能写在 map 回调里，这块预览单独抽成组件，一个预设一份解析和回收。
  */
 const PresetPreview: React.FC<{ preset: AppearancePreset }> = ({ preset }) => {
+  useLanguage();
     const { hue, saturation, lightness, contentColor, desktopDecorations, wallpaper } = preset.theme;
     const resolvedWallpaper = useBlobRefUrl(wallpaper);
 
@@ -306,9 +307,7 @@ const PresetPreview: React.FC<{ preset: AppearancePreset }> = ({ preset }) => {
                 <div className="w-4 h-4 rounded-full" style={{ backgroundColor: contentColor || '#fff' }} />
             </div>
             {desktopDecorations && desktopDecorations.length > 0 && (
-                <div className="absolute bottom-1.5 right-3 text-[8px] text-white/80 bg-black/30 px-1.5 py-0.5 rounded-full backdrop-blur-sm">
-                    {desktopDecorations.length} 装饰
-                </div>
+                <div className="absolute bottom-1.5 right-3 text-[8px] text-white/80 bg-black/30 px-1.5 py-0.5 rounded-full backdrop-blur-sm">{tx('{length} 装饰', { length: desktopDecorations.length })}</div>
             )}
         </div>
     );
@@ -353,7 +352,7 @@ const PresetManager: React.FC<PresetManagerProps> = ({ presets, onSave, onApply,
             const fileName = `appearance_${preset?.name || 'preset'}.zip`;
             const title = `外观预设 - ${preset?.name || 'preset'}`;
 
-            const result = await shareOrDownloadBlob({ blob, fileName, shareTitle: title, card: { kind: 'appearance', title: preset?.name || '外观预设' } });
+            const result = await shareOrDownloadBlob({ blob, fileName, shareTitle: title, card: { kind: 'appearance', title: preset?.name || tx('外观预设') } });
             if (result === 'cancelled') return;
             trackEvent('按内容导出外观预设', presetSelectionAnalytics({ type: 'sully_appearance_preset', ...preset }, selection, 'share'));
             addToast(result === 'shared' ? t('auto_b1aadc45') : t('auto_3270203f'), 'success');
@@ -413,7 +412,7 @@ const PresetManager: React.FC<PresetManagerProps> = ({ presets, onSave, onApply,
 
             {/* Preset List */}
             <section className="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
-                <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-3">已保存预设 ({presets.length})</h2>
+                <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-3">{tx('已保存预设 ({length})', { length: presets.length })}</h2>
                 {presets.length === 0 ? (
                     <div className="text-center py-8">
                         <div className="text-3xl mb-2 opacity-40">
@@ -463,8 +462,8 @@ const PresetManager: React.FC<PresetManagerProps> = ({ presets, onSave, onApply,
                                         <button
                                             onClick={async () => {
                                                 const ok = await requestConfirm({
-                                                    title: '删除外观预设',
-                                                    message: `删除「${preset.name}」后无法恢复，当前正在用的外观不受影响。`,
+                                                    title: tx('删除外观预设'),
+                                                    message: tx('删除「{name}」后无法恢复，当前正在用的外观不受影响。', { name: preset.name }),
                                                     confirmText: '删除',
                                                 });
                                                 if (ok) onDelete(preset.id);
@@ -484,7 +483,7 @@ const PresetManager: React.FC<PresetManagerProps> = ({ presets, onSave, onApply,
                     key={`${picking.mode}:${picking.preset.id}`}
                     mode={picking.mode}
                     title={`${picking.mode === 'apply' ? '应用' : '导出'}「${picking.preset.name}」`}
-                    confirm={picking.mode === 'apply' ? '应用' : '导出'}
+                    confirm={picking.mode === 'apply' ? tx('应用') : tx('导出')}
                     pack={{ type: 'sully_appearance_preset', ...picking.preset }}
                     onClose={() => setPicking(null)}
                     onConfirm={async selection => {
@@ -634,9 +633,9 @@ const Appearance: React.FC = () => {
   const removeCompanionUpload = async () => {
       if (!appearanceCharacter?.companionAvatar?.imageRef) return;
       const ok = await requestConfirm({
-          title: '移除已导入图片？',
-          message: '将移除当前桌面静态形象图片并切回动态模型或见面立绘；若未保存在衣柜中，原图片也会一并删除。',
-          confirmText: '确认移除',
+          title: tx('移除已导入图片？'),
+          message: tx('将移除当前桌面静态形象图片并切回动态模型或见面立绘；若未保存在衣柜中，原图片也会一并删除。'),
+          confirmText: tx('确认移除'),
           variant: 'danger',
       });
       if (!ok) return;
@@ -712,9 +711,9 @@ const Appearance: React.FC = () => {
 
   const removeDecoration = useCallback(async (id: string) => {
     const ok = await requestConfirm({
-      title: '删除这个装饰贴纸？',
-      message: '将从桌面移除该装饰贴纸。',
-      confirmText: '确认删除',
+      title: tx('删除这个装饰贴纸？'),
+      message: tx('将从桌面移除该装饰贴纸。'),
+      confirmText: tx('确认删除'),
       variant: 'danger',
     });
     if (!ok) return;
@@ -807,9 +806,9 @@ const Appearance: React.FC = () => {
 
   const removeWidget = async (slot: string, label = '小组件') => {
       const ok = await requestConfirm({
-          title: `移除${label}？`,
-          message: `将从桌面移除该${label}图片，之后可以随时重新上传。`,
-          confirmText: '确认移除',
+          title: tx('移除{label}？', { label }),
+          message: tx('将从桌面移除该{label}图片，之后可以随时重新上传。', { label }),
+          confirmText: tx('确认移除'),
           variant: 'danger',
       });
       if (!ok) return false;
@@ -950,18 +949,18 @@ const Appearance: React.FC = () => {
                         {([
                             {
                                 key: 'bootAnimationEnabled' as const,
-                                title: '开机动画',
-                                description: '启动 SullyOS·糯米机 时的整机入场过场。',
+                                title: tx('开机动画'),
+                                description: tx('启动 SullyOS·糯米机 时的整机入场过场。'),
                             },
                             {
                                 key: 'chatCharacterSwitchAnimationEnabled' as const,
-                                title: '聊天切换角色动画',
-                                description: '进入聊天或换角色时的头像登场过场。',
+                                title: tx('聊天切换角色动画'),
+                                description: tx('进入聊天或换角色时的头像登场过场。'),
                             },
                             {
                                 key: 'appLoadingAnimationEnabled' as const,
-                                title: '进入 App 加载动画',
-                                description: 'App 首次加载较慢时显示的柔光等待画面。',
+                                title: tx('进入 App 加载动画'),
+                                description: tx('App 首次加载较慢时显示的柔光等待画面。'),
                             },
                         ]).map(option => {
                             const enabled = theme[option.key] !== false;
@@ -1135,7 +1134,7 @@ const Appearance: React.FC = () => {
                                                     <CompanionPortraitPreview value={outfit.preview} alt={outfit.name} />
                                                 </div>
                                                 <div className="mt-1.5 truncate text-[9px] font-bold text-slate-600">{outfit.name}</div>
-                                                <div className={`mt-0.5 text-[8px] ${outfit.expressionCount >= 5 ? 'text-emerald-500' : 'text-amber-500'}`}>{outfit.expressionCount}/5 表情</div>
+                                                <div className={`mt-0.5 text-[8px] ${outfit.expressionCount >= 5 ? 'text-emerald-500' : 'text-amber-500'}`}>{tx('{expressionCount}/5 表情', { expressionCount: outfit.expressionCount })}</div>
                                             </button>
                                         );
                                     })}
@@ -1282,7 +1281,7 @@ const Appearance: React.FC = () => {
                             <button onClick={applyWebFont} className="w-full py-2 bg-primary text-white font-bold text-xs rounded-xl shadow-md active:scale-95 transition-transform">{t('auto_bf4dc22f')}</button>
                             <div className="text-[10px] text-slate-400 px-1">
                                 {theme.customFont && theme.customFont.startsWith('http') ? (
-                                    <span className="text-green-500">当前使用: {theme.customFont}</span>
+                                    <span className="text-green-500">{tx('当前使用: {customFont}', { customFont: theme.customFont })}</span>
                                 ) : t('auto_04d12bb3')}
                             </div>
                         </div>
@@ -1300,9 +1299,9 @@ const Appearance: React.FC = () => {
                     <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">{t('auto_f90aa1fc')}</h2>
                     <div className="grid grid-cols-3 gap-2">
                         {([
-                            { id: 'standard', label: '安全显示', hint: '额外留一行', icon: '◫' },
-                            { id: 'compact', label: '紧凑显示', hint: '保留时间并上移', icon: '⌃' },
-                            { id: 'hidden', label: '隐藏时间', hint: '只留安全区', icon: '—' },
+                            { id: 'standard', label: tx('安全显示'), hint: tx('额外留一行'), icon: '◫' },
+                            { id: 'compact', label: tx('紧凑显示'), hint: tx('保留时间并上移'), icon: '⌃' },
+                            { id: 'hidden', label: tx('隐藏时间'), hint: tx('只留安全区'), icon: '—' },
                         ] as Array<{ id: StatusBarMode; label: string; hint: string; icon: string }>).map(option => {
                             const active = resolveStatusBarMode(theme.statusBarMode, theme.hideStatusBar) === option.id;
                             return (
@@ -1364,8 +1363,8 @@ const Appearance: React.FC = () => {
                                 return;
                             }
                             const ok = await requestConfirm({
-                                title: '恢复默认手机壁纸？',
-                                message: '将把当前桌面壁纸恢复为系统默认壁纸。',
+                                title: tx('恢复默认手机壁纸？'),
+                                message: tx('将把当前桌面壁纸恢复为系统默认壁纸。'),
                                 confirmText: '恢复默认',
                                 variant: 'warning',
                             });
@@ -1641,7 +1640,7 @@ const Appearance: React.FC = () => {
                     {/* Decoration List & Editor */}
                     {decorations.length > 0 && (
                         <div className="space-y-2">
-                            <div className="text-[10px] text-slate-400 font-bold uppercase mb-2">已添加装饰 ({decorations.length})</div>
+                            <div className="text-[10px] text-slate-400 font-bold uppercase mb-2">{tx('已添加装饰 ({length})', { length: decorations.length })}</div>
                             {decorations.map((deco, idx) => (
                                 <div key={deco.id} className={`bg-slate-50 rounded-xl border transition-all ${editingDecoId === deco.id ? 'border-primary/50 shadow-md' : 'border-slate-100'}`}>
                                     {/* Decoration header row */}
@@ -1650,8 +1649,8 @@ const Appearance: React.FC = () => {
                                             <img src={deco.content} className="w-8 h-8 object-contain" style={{ transform: deco.flip ? 'scaleX(-1)' : undefined }} />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <div className="text-xs font-bold text-slate-600">装饰 #{idx + 1}</div>
-                                            <div className="text-[9px] text-slate-400">位置 ({Math.round(deco.x)}, {Math.round(deco.y)}) · {deco.scale}x · {deco.rotation}°</div>
+                                            <div className="text-xs font-bold text-slate-600">{tx('装饰 #{p}', { p: idx + 1 })}</div>
+                                            <div className="text-[9px] text-slate-400">{tx('位置 ({p}, {p2}) · {scale}x · {rotation}°', { p: Math.round(deco.x), p2: Math.round(deco.y), scale: deco.scale, rotation: deco.rotation })}</div>
                                         </div>
                                         <button onClick={(e) => { e.stopPropagation(); void removeDecoration(deco.id); }} className="p-1.5 text-red-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
@@ -1734,9 +1733,9 @@ const Appearance: React.FC = () => {
                             {/* Clear all button */}
                             <button onClick={async () => {
                                 const ok = await requestConfirm({
-                                    title: '清空所有桌面装饰？',
-                                    message: `将移除全部 ${decorations.length} 个桌面装饰贴纸，此操作不可撤销。`,
-                                    confirmText: '确认清空',
+                                    title: tx('清空所有桌面装饰？'),
+                                    message: tx('将移除全部 {length} 个桌面装饰贴纸，此操作不可撤销。', { length: decorations.length }),
+                                    confirmText: tx('确认清空'),
                                     variant: 'danger',
                                 });
                                 if (!ok) return;
@@ -1791,9 +1790,9 @@ const Appearance: React.FC = () => {
                              {customUrl && (
                                  <button onClick={async () => {
                                      const ok = await requestConfirm({
-                                         title: `重置「${app.name}」图标？`,
-                                         message: '将清除自定义图标，恢复为系统默认图标。',
-                                         confirmText: '确认重置',
+                                         title: tx('重置「{name}」图标？', { name: app.name }),
+                                         message: tx('将清除自定义图标，恢复为系统默认图标。'),
+                                         confirmText: tx('确认重置'),
                                          variant: 'warning',
                                      });
                                      if (ok) await setCustomIcon(app.id, undefined);
@@ -1831,3 +1830,4 @@ export default Appearance;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

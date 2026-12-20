@@ -4,6 +4,7 @@ import type { ListeningDiagnostics } from '../../utils/companion/listening';
 import { CompanionMicMeter } from './CompanionMicMeter';
 import './CompanionApiTest.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export type BeginCompanionTest = (cancel: () => void) => void;
 
@@ -69,7 +70,7 @@ export function CompanionApiTest({ label, description, config, disabled, begin, 
     <small>{description}</small>
     <div className="companion-setup-actions"><button type="button" onClick={start} disabled={disabled || state === 'running'}>{state === 'running' ? t('auto_49562bf1') : label}</button>
       {state === 'running' && <button type="button" onClick={cancel}>{t('auto_17c9be38')}</button>}
-      {state !== 'idle' && <span className="companion-test-time">{(elapsed / 1000).toFixed(1)} 秒</span>}
+      {state !== 'idle' && <span className="companion-test-time">{tx('{p} 秒', { p: (elapsed / 1000).toFixed(1) })}</span>}
     </div>
     <div role="status" aria-live="polite"><strong>{state === 'success' ? `${successLabel} · ` : state === 'error' ? t('auto_960948e0') : ''}{message}</strong>{detail && <pre>{detail}</pre>}</div>
     <CompanionMicMeter data={micDiagnostics} active={state === 'running'}/>

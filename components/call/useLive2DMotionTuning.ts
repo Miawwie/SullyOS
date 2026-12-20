@@ -5,6 +5,7 @@ import type { Live2DAction } from '../../utils/live2dModelStore';
 import { editMotionTuning, readMotionTuning, sampleMotionTuning, writeMotionTuning,
   type MotionTuningEdit, type MotionTuningTimeline } from '../../utils/live2dMotionTuning';
 import type { Live2DActionTrigger, Live2DParameterInfo } from './Live2DAvatarCanvas';
+import { tx } from '../../context/LanguageContext';
 
 export function useLive2DMotionTuning(
   action: Live2DAction | undefined, parameters: Live2DParameterInfo[],
@@ -40,7 +41,7 @@ export function useLive2DMotionTuning(
       setTimeline(next);
       trackEvent('打开 Live2D 动作微调');
     } catch (err) {
-      setError(err instanceof Error ? err.message : '这个动作暂时无法微调。');
+      setError(err instanceof Error ? err.message : tx('这个动作暂时无法微调。'));
       trackEvent('无法打开 Live2D 动作微调');
     }
   }
@@ -60,7 +61,7 @@ export function useLive2DMotionTuning(
       if (next.duration !== timeline.duration) setTime(t => t / timeline.duration * next.duration);
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : '这个数值无法应用。');
+      setError(err instanceof Error ? err.message : tx('这个数值无法应用。'));
       return false;
     }
   }
@@ -73,7 +74,7 @@ export function useLive2DMotionTuning(
       setError(''); setAudition({ ...action, authoredMotion: motion });
       setPreview({ id: action.id, nonce: ticket, onFinish: () => { if (playTicket.current === ticket) stop(); } });
     } catch (err) {
-      setError(err instanceof Error ? err.message : '这个动作暂时无法试播。');
+      setError(err instanceof Error ? err.message : tx('这个动作暂时无法试播。'));
     }
   }
   function apply() {
@@ -83,7 +84,7 @@ export function useLive2DMotionTuning(
       close(); commit(motion);
       trackEvent('应用 Live2D 动作微调');
     } catch (err) {
-      setError(err instanceof Error ? err.message : '动作暂时无法应用。');
+      setError(err instanceof Error ? err.message : tx('动作暂时无法应用。'));
     }
   }
   function playbackError(message: string) {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { tx, useLanguage } from '../../context/LanguageContext';
 
 export interface AvatarTouchEffect {
   id: string;
@@ -69,7 +70,9 @@ const AvatarTouchFeedback: React.FC<AvatarTouchFeedbackProps> = ({
   accentColor,
   effects,
   lightTheme = false,
-}) => (
+}) => {
+  useLanguage();
+  return (
   <div
     className="pointer-events-none absolute inset-0 z-30 overflow-visible"
     aria-live="polite"
@@ -119,11 +122,12 @@ const AvatarTouchFeedback: React.FC<AvatarTouchFeedbackProps> = ({
               boxShadow: `0 8px 28px rgba(0,0,0,.24), 0 0 18px ${accentColor}33`,
               animation: 'sully-touch-float-copy 1650ms cubic-bezier(.2,.8,.2,1) both',
             }}
-          >~ ♥ 你戳了戳 {characterName} 的{effect.label} ♥ ~</span>
+          >{tx('~ ♥ 你戳了戳 {characterName} 的{label} ♥ ~', { characterName, label: effect.label })}</span>
         </React.Fragment>
       );
     })}
   </div>
 );
+};
 
 export default AvatarTouchFeedback;

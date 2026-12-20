@@ -5,6 +5,7 @@ import {LANDMARKS} from '../../utils/desktopPet/islands';
 import {linelessGlyph} from './mapArt';
 import TideIslands from './TideIslands';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const regions = [
     {id:'north',name:'北境',x:168,y:108},
@@ -71,7 +72,7 @@ export default function TravelFootprints({sheet,changeSheet,visited,active,read,
                 </div>
             </div>
             {!zoom&&<div className="ta-stamps">
-                <span>已到访 {marks.size} / {LANDMARKS.length}</span>
+                <span>{tx('已到访 {size} / {length}', { size: marks.size, length: LANDMARKS.length })}</span>
                 <span className="ta-key" aria-label={t('auto_5af3bfd0')}>
                     <i className="ta-mark" data-seen="true"/>{t('auto_e6671c65')}<i className="ta-mark" data-seen="false"/>{t('auto_a63858a2')}</span>
             </div>}
@@ -87,7 +88,7 @@ export default function TravelFootprints({sheet,changeSheet,visited,active,read,
         {areas.map(({id,name,subset,count})=><section className="ta-region" key={id}
             ref={node=>{if(node)groups.current.set(id,node);else groups.current.delete(id);}}
             aria-label={name} tabIndex={-1}>
-            <h3><StarFour aria-hidden="true" weight="fill"/>{name}<small>到访 {count} / {subset.length}</small>
+            <h3><StarFour aria-hidden="true" weight="fill"/>{name}<small>{tx('到访 {count} / {length}', { count, length: subset.length })}</small>
                 <button aria-label={t('auto_213e5c3c')} onClick={top}><ArrowUp weight="bold"/></button>
             </h3>
             {subset.map(s=>

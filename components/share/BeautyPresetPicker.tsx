@@ -8,6 +8,7 @@ import { BEAUTY_CATEGORIES, type BeautyCategory } from '../../utils/beautyCatego
 import './BeautyPresetPicker.css';
 import OverflowRow from '../os/OverflowRow';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props { sources: BeautySource[]; source: string; file: File | null; kind: BeautyKind; onSource: (id: string) => void; onFile: (file: File | null) => void; allowFile?:boolean; onPreview?: (pack:unknown|null)=>void }
 export default function BeautyPresetPicker({ sources, source, file, kind, onSource, onFile,allowFile=true,onPreview }: Props) {
@@ -50,7 +51,7 @@ export default function BeautyPresetPicker({ sources, source, file, kind, onSour
       <header><div><h2 id="beauty-preset-dialog-title">{t('auto_87d1a91b')}</h2><p>{t('auto_964d8be7')}</p></div><button className="beauty-preset-close" type="button" aria-label={t('auto_4747b634')} onClick={close}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
       <input className="beauty-preset-search" autoFocus type="search" aria-label={t('auto_61327f0a')} placeholder={t('auto_35d4af71')} value={query} onChange={event => { setQuery(event.target.value); setPage(0); }}/>
       <OverflowRow role="navigation" className="beauty-preset-categories" wrapperClassName="shrink-0" aria-label={t('auto_fc8f79f1')}>{categories.map(([id,label]) => <button type="button" key={id} aria-pressed={category === id} onClick={() => { setCategory(id); setPage(0); }}>{label}</button>)}</OverflowRow>
-      <div className="beauty-preset-results"><p className="beauty-preset-count">共 {matches.length} 份预设 · 选择后查看完整预览</p>
+      <div className="beauty-preset-results"><p className="beauty-preset-count">{tx('共 {length} 份预设 · 选择后查看完整预览', { length: matches.length })}</p>
         {matches.slice(currentPage * 12, currentPage * 12 + 12).map(item => <button type="button" className="beauty-preset-row" key={item.id} onClick={() => choose(item.id)}><span className="beauty-preset-symbol" aria-hidden="true">{categoriesOf(item).includes('appearance') ? '◈' : '◇'}</span><span><strong>{item.name}</strong><small>{categoriesOf(item).filter(id => id !== 'chat' || categoriesOf(item).length === 1).map(id => BEAUTY_CATEGORIES.find(([key]) => key === id)?.[1]).filter(Boolean).join(' · ')}</small></span><span className="beauty-preset-select">{item.id === source ? t('auto_f24ddc2b') : t('auto_70b20820')}</span></button>)}
         {!matches.length && <p className="beauty-preset-empty">{query ? t('auto_4fa2e5e1') : t('auto_0d64311f')}</p>}
       </div>

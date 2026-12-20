@@ -4,6 +4,7 @@ import Modal from '../os/Modal';
 import TokenImg from '../os/TokenImg';
 import { CharacterGroupFilterBar, filterCharactersByGroup, GROUP_FILTER_ALL } from '../character/CharacterGroupFilter';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     isOpen: boolean;
@@ -23,7 +24,7 @@ export default function ForwardTargetModal({ isOpen, onClose, candidates, charac
     return (
         <Modal isOpen={isOpen} title={t('auto_a0566dd7')} onClose={onClose}>
             <div className="space-y-2 max-h-64 overflow-y-auto">
-                <p className="text-xs text-slate-400 mb-3">选择要转发给的角色 (已选 {selectedCount} 条消息)</p>
+                <p className="text-xs text-slate-400 mb-3">{tx('选择要转发给的角色 (已选 {selectedCount} 条消息)', { selectedCount })}</p>
                 <CharacterGroupFilterBar characters={candidates} groups={characterGroups} value={groupId} onChange={setGroupId} className="mb-2 -mx-1 px-1" />
                 {forwardChars.map(c => (
                     <button

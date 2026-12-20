@@ -14,6 +14,7 @@ import './BeautyWardrobe.css';
 import { BeautyRepoBadge } from '../share/BeautyRepoInvitation';
 import {readDecorationOrigin,originLabel,canEditDecoration,type DecorationOrigin} from '../../utils/decorationLibrary';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface WardrobeEntry extends BeautySource { attributionKey: () => Promise<string>; contents?: string; readLocal?: () => Promise<unknown> }
 interface WardrobeActions {updateHints?:BeautyUpdateHints;getUsage?:WardrobeUsageReader;onEdit?:(entry:WardrobeEntry)=>void;onExport?:(entry:WardrobeEntry)=>void;onShare?:(entry:WardrobeEntry)=>void;onDelete?:(entry:WardrobeEntry)=>void;onUpdate?:(entry:WardrobeEntry)=>void|Promise<void>}
@@ -111,11 +112,11 @@ function WardrobeDetail({ entry, initial, onClose, onApply,onEdit,onExport,onSha
       <div className="wardrobe-detail-info"><h2 id="wardrobe-detail-title">{entry.name}</h2><p>{metadata ? t('auto_76cf6e44').split('{credit}').join(String(metadata.credit)) : t('auto_ddf62135')}</p>
         {loaded&&<p>{originLabel(loaded.origin)}{!canEditDecoration(loaded.origin)?t('auto_11f3c8b4'):''}</p>}
         <CardActions entry={entry} origin={loaded?.origin} updateHints={updateHints} onEdit={onEdit?item=>{onClose();onEdit(item);}:undefined} onShare={onShare?item=>{onClose();onShare(item);}:undefined} onUpdate={onUpdate?item=>{onClose();onUpdate(item);}:undefined} onDelete={onDelete?item=>{onClose();onDelete(item);}:undefined}/>
-        {entry.contents && <p>会应用：{entry.contents}。按作者提供的完整作品应用。</p>}
+        {entry.contents && <p>{tx('会应用：{contents}。按作者提供的完整作品应用。', { contents: entry.contents })}</p>}
         {metadata && <details><summary>{t('auto_5da80ec0')}</summary>
           {metadata.message && <p className="wardrobe-message">{metadata.message}</p>}
           <p>{metadata.allowRemix ? t('auto_3e01c2ea') : t('auto_0c62bc58')} · {metadata.allowRedistribute ? t('auto_c8851d2a') : t('auto_c6f40e4e')}</p>
-          <p>导出版本：{metadata.exportVersion}</p><p>Repo：{metadata.platforms.join('、')}{metadata.contact && ` · ${metadata.contact}`}</p>
+          <p>{tx('导出版本：{exportVersion}', { exportVersion: metadata.exportVersion })}</p><p>Repo：{metadata.platforms.join('、')}{metadata.contact && ` · ${metadata.contact}`}</p>
           <p>{metadata.bugFeedback === 'welcome' ? t('auto_31e46e75') : t('auto_e18a2392')}</p>
         </details>}
       </div>
@@ -145,7 +146,7 @@ export default function BeautyWardrobe({ entries, getUsage, onApply,onEdit,onExp
   const turnPage = (value: number) => { setPage(value); list.current?.scrollIntoView({ block: 'start' }); };
   return <div ref={list} className="wardrobe-library">
     {searchOpen && <input autoFocus className="wardrobe-search" aria-label={t('auto_5ee8acab')} placeholder={t('auto_b98da7fd')} value={query} onChange={e => { setQuery(e.target.value); setPage(0); }}/ >}
-    <div className="wardrobe-list-caption"><h3>{title}</h3><span>本机 · {filtered.length} 款</span></div>
+    <div className="wardrobe-list-caption"><h3>{title}</h3><span>{tx('本机 · {length} 款', { length: filtered.length })}</span></div>
     <div className="wardrobe-grid">{filtered.slice(current * 12, current * 12 + 12).map(entry => <WardrobeTile updateHints={updateHints} getUsage={getUsage} key={entry.id} entry={entry} onEdit={onEdit} onShare={onShare} onDelete={onDelete} onUpdate={onUpdate} onOpen={(item, loaded) => setSelected({ entry: item, loaded })}/>)}</div>
     {!filtered.length && <div className="wardrobe-empty"><span>✧</span><h3>{query ? t('auto_0be9012d') : t('auto_cbd988a4')}</h3><p>{query ? t('auto_9c434911') : t('auto_0fde3d81')}</p></div>}
     {pages > 1 && <nav className="wardrobe-pagination" aria-label={t('auto_f533c5b3')}><button disabled={current === 0} onClick={() => turnPage(current - 1)}>{t('auto_b41561d8')}</button><span>{current + 1} / {pages}</span><button disabled={current + 1 === pages} onClick={() => turnPage(current + 1)}>{t('auto_67a246a3')}</button></nav>}

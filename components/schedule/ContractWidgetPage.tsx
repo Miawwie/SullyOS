@@ -10,6 +10,7 @@ import AnniversaryWidget from '../launcher/widgets/AnniversaryWidget';
 import { trackDiaryEvent } from '../../utils/analytics';
 import { homeWidgetPatch, homeWidgetTheme, isSpecialHome } from '../../utils/homeWidgetPage';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 function CardAppearance({config,onSave}: {config:Readonly<Record<string,string>>; onSave:(config:Record<string,string>)=>Promise<void>}) {
   const { t } = useLanguage();
@@ -40,7 +41,7 @@ function CardAppearance({config,onSave}: {config:Readonly<Record<string,string>>
         <div className="tc-card-row">
             <span className="tc-card-row-label">{t('auto_ca836f69')}<small>{config.image ? t('auto_07c896ad') : t('auto_8e45ec3e')}</small></span>
             <div className="tc-card-photo-ops">
-                {config.image && <button type="button" className="tc-card-remove" onClick={async()=>{if(await requestConfirm({title:'移除独立配图？',message:'小卡将跟随纪念日配图。',confirmText:'移除'})) await patch({image:''});}}>{t('auto_2f752c00')}</button>}
+                {config.image && <button type="button" className="tc-card-remove" onClick={async()=>{if(await requestConfirm({title:tx('移除独立配图？'),message:tx('小卡将跟随纪念日配图。'),confirmText:tx('移除')})) await patch({image:''});}}>{t('auto_2f752c00')}</button>}
                 <button type="button" className="tc-card-pick" onClick={picker.open}>{config.image ? t('auto_90dcbc9c') : t('auto_89258eac')}</button>
             </div>
             {picker.input}
@@ -92,7 +93,7 @@ export default function ContractWidgetPage({ events }: { events: Anniversary[] }
                 <div className="tc-picker">
                     <button className="tc-picker-toggle" aria-controls={list} aria-expanded={opened === id} disabled={saving} onClick={() => setOpened(opened === id ? null : id)}>
                         <span className="tc-picker-label">
-                            <strong>第 {index + 1} 张小卡</strong>
+                            <strong>{tx('第 {p} 张小卡', { p: index + 1 })}</strong>
                             <small>{!current ? t('auto_33edeefc') : boundEvent ? boundEvent.title : t('auto_eb4ed7c4')}</small>
                         </span>
                         <span className="tc-picker-action">{!current ? t('auto_9741bc8c') : boundEvent ? t('auto_6ce27154') : t('auto_eb4ed7c4')} <CaretDown size={14} weight="bold" className={opened === id ? 'is-open' : ''} /></span>

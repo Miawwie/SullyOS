@@ -19,16 +19,17 @@ import {
     OrnateTicketPlaque,
 } from './OrnatePrimitives';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const compressMealPhoto = (file: File) => processImageToBlob(file, {
     maxWidth: 960, quality: 0.7, forceJpeg: true, flattenGif: true,
 });
 
 export const MEAL_SLOTS = [
-    { key: 'breakfast', label: '晨食 · 早' },
-    { key: 'lunch', label: '午膳 · 午' },
-    { key: 'dinner', label: '暮食 · 晚' },
-    { key: 'snack', label: '茶点 · 加餐' },
+    { key: 'breakfast', label: tx('晨食 · 早') },
+    { key: 'lunch', label: tx('午膳 · 午') },
+    { key: 'dinner', label: tx('暮食 · 晚') },
+    { key: 'snack', label: tx('茶点 · 加餐') },
 ] as const;
 
 type MealSlotKey = typeof MEAL_SLOTS[number]['key'];
@@ -180,7 +181,7 @@ export const DietModuleCard: React.FC<DietModuleCardProps> = ({
             const metrics = readTypedMetrics();
             await saveMeal(
                 {
-                    text: mealText.trim() || '餐食留影记录',
+                    text: mealText.trim() || tx('餐食留影记录'),
                     mealSlot,
                     ...(Object.keys(metrics).length > 0 ? { metrics } : {}),
                     source: 'manual',

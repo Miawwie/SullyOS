@@ -12,6 +12,7 @@ import { readShareText } from '../../utils/pngShare';
 import { FileOrImageImport } from '../share/FileOrImageImport';
 import { CssCodeExpandModal } from './CssCodeEditor';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 聊天「白框」自定义 CSS 编辑器（Appearance 全局默认 与 单角色定制 共用）。
 // 选择器钩子覆盖顶栏、输入栏、整屏背景与普通消息布局；完整清单见下方 AI_PROMPT。
@@ -285,7 +286,7 @@ const ChromeCssEditor: React.FC<{ value: string; onChange: (css: string) => void
     };
     const handleSavePreset = () => {
         if (!value.trim()) return;
-        setInlineInput({ kind: 'save', text: '我的预设' });
+        setInlineInput({ kind: 'save', text: tx('我的预设') });
     };
     const submitInlineInput = () => {
         if (!inlineInput) return;
@@ -331,7 +332,7 @@ const ChromeCssEditor: React.FC<{ value: string; onChange: (css: string) => void
             setExportNotice(`已复制 ${list.length} 套带署名的预设`);
         }else{
             const content=signedCss(await portableCssImages(value),'白框样式');const author=readCssAttribution(content)!.credit;
-            await shareOrDownloadFile({card:{kind:'chrome-css',title:'白框样式',author},content,fileName:'sullyos-whitebox.css',mimeType:'text/css;charset=utf-8',shareTitle:'SullyOS·糯米机 白框样式'});
+            await shareOrDownloadFile({card:{kind:'chrome-css',title:tx('白框样式'),author},content,fileName:'sullyos-whitebox.css',mimeType:'text/css;charset=utf-8',shareTitle:'SullyOS·糯米机 白框样式'});
         }
     };
     const handleImport = () => setInlineInput({ kind: 'import', text: '' });
@@ -352,7 +353,7 @@ const ChromeCssEditor: React.FC<{ value: string; onChange: (css: string) => void
     return (
         <div className="space-y-4">
             {exportNotice&&<p role="status">{exportNotice}</p>}
-            {exportMode&&<BeautyConfirmDialog title={t('auto_e92430d0')} confirm={exportMode==='batch'?'复制预设':'分享 CSS'} onClose={()=>setExportMode(null)} onConfirm={confirmShare}><p>{t('auto_02bd3b9f')}</p><label>{t('auto_1aa5c656')}<input maxLength={60} value={exportCredit} onChange={e=>setExportCredit(e.target.value)}/></label></BeautyConfirmDialog>}
+            {exportMode&&<BeautyConfirmDialog title={t('auto_e92430d0')} confirm={exportMode==='batch'?tx('复制预设'):tx('分享 CSS')} onClose={()=>setExportMode(null)} onConfirm={confirmShare}><p>{t('auto_02bd3b9f')}</p><label>{t('auto_1aa5c656')}<input maxLength={60} value={exportCredit} onChange={e=>setExportCredit(e.target.value)}/></label></BeautyConfirmDialog>}
             {pendingDeletePreset && (
                 <BeautyConfirmDialog
                     title={t('auto_f33a77f8').split('{name}').join(String(pendingDeletePreset.name))}
@@ -369,7 +370,7 @@ const ChromeCssEditor: React.FC<{ value: string; onChange: (css: string) => void
             {pendingApply && (
                 <BeautyConfirmDialog
                     title={t('auto_ff468c85').split('{name}').join(String(pendingApply.name))}
-                    confirm="覆盖套用"
+                    confirm={tx('覆盖套用')}
                     onClose={() => setPendingApply(null)}
                     onConfirm={async () => {
                         await (onSelectPreset ?? onChange)(pendingApply.code);
@@ -381,7 +382,7 @@ const ChromeCssEditor: React.FC<{ value: string; onChange: (css: string) => void
             {confirmClearOpen && (
                 <BeautyConfirmDialog
                     title={t('auto_3c96acee')}
-                    confirm="清空"
+                    confirm={tx('清空')}
                     danger
                     onClose={() => setConfirmClearOpen(false)}
                     onConfirm={async () => {
@@ -428,7 +429,7 @@ const ChromeCssEditor: React.FC<{ value: string; onChange: (css: string) => void
                         }} />
                         <button onClick={() => presetImageRef.current?.click()} className="rounded-md px-2 py-1 text-[10px] font-semibold text-primary hover:bg-primary/10 disabled:text-slate-300 disabled:hover:bg-transparent">{t('auto_bb46ae85')}</button>
                         <button disabled={!custom.length} onClick={async () => {
-                            try { await shareOrDownloadFile({ content: encodePresets(custom), fileName: '白框预设集.txt', mimeType: 'text/plain', card: { kind: 'chrome-presets', title: '白框预设集' } }); }
+                            try { await shareOrDownloadFile({ content: encodePresets(custom), fileName: '白框预设集.txt', mimeType: 'text/plain', card: { kind: 'chrome-presets', title: tx('白框预设集') } }); }
                             catch (error: any) { addToast(error?.message || t('auto_9cb6133c'), 'error'); }
                         }} className="rounded-md px-2 py-1 text-[10px] font-semibold text-primary hover:bg-primary/10 disabled:text-slate-300 disabled:hover:bg-transparent">{t('auto_2a61d1e7')}</button>
                         <button onClick={handleImport} className="rounded-md px-2 py-1 text-[10px] font-semibold text-primary hover:bg-primary/10 disabled:text-slate-300 disabled:hover:bg-transparent">{t('auto_60e2bcad')}</button>

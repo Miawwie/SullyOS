@@ -10,6 +10,7 @@ import { companionVideoRouteLabel, testCompanionVideoDirect } from '../../utils/
 import { testCompanionVideo, testMiniMaxReferenceVideo } from '../../utils/companion/apiTests';
 import './CompanionVideoSettings.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 function VideoApiFields({ config, domesticMiniMaxKey, overseasKey, save, begin }: { config?: CompanionVideoApiConfig; domesticMiniMaxKey: string; overseasKey: string; save: (config: CompanionVideoApiConfig) => void; begin: BeginCompanionTest }) {
   const { t } = useLanguage();
@@ -57,7 +58,7 @@ function VideoApiFields({ config, domesticMiniMaxKey, overseasKey, save, begin }
     <p>{t('auto_a85fd009')}</p>
     <div className="companion-setup-actions"><button type="submit" disabled={blocked}>{t('auto_d0e0dd8a')}</button></div>
     {message && <p role="status">{message}</p>}
-    <CompanionApiTest label={t('auto_42f2d995')} successLabel="已收到回复" description={t('auto_5653e576')} config={testConfig ?? draft}
+    <CompanionApiTest label={t('auto_42f2d995')} successLabel={tx('已收到回复')} description={t('auto_5653e576')} config={testConfig ?? draft}
       disabled={blocked || !testConfig || !draft.baseUrl || !draft.model} begin={begin} run={(signal, progress) => officialMiniMax
         ? testMiniMaxReferenceVideo(testConfig ?? draft, signal, progress) : testCompanionVideo(testConfig ?? draft, signal, progress)}/>
     <details><summary>{t('auto_bd866af9')}</summary>
@@ -67,7 +68,7 @@ function VideoApiFields({ config, domesticMiniMaxKey, overseasKey, save, begin }
         catch { setCopyStatus(CORS_HELP); }
       }}>{t('auto_ebd19152')}</button>
       {copyStatus && <p role="status">{copyStatus}</p>}
-      <CompanionApiTest label={t('auto_33c91bf3')} successLabel="检查完成" description={t('auto_a1a174d2')} config={testConfig ?? draft}
+      <CompanionApiTest label={t('auto_33c91bf3')} successLabel={tx('检查完成')} description={t('auto_a1a174d2')} config={testConfig ?? draft}
         disabled={!draft.baseUrl} begin={begin} run={signal => testCompanionVideoDirect(testConfig ?? draft, signal)}/>
     </details>
   </form>;

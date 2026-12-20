@@ -9,6 +9,7 @@ import Modal from '../os/Modal';
 import TokenImg from '../os/TokenImg';
 import Section from './DateSettingsSection';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const EMOTIONS: Record<string, string> = { normal: '平静', happy: '开心', angry: '生气', sad: '难过', shy: '害羞' };
 type ImageTarget = { kind: 'background' } | { kind: 'entryBackground' } | { kind: 'sprite'; key: string; skinId: string | null };
@@ -111,12 +112,12 @@ export default function DateArtworkSettings({ char }: { char: CharacterProfile }
         chooseImage({ kind: 'sprite', key, skinId: editingId });
     };
     const deleteSkin = async () => {
-        if (!skin || !await requestConfirm({ title: `删除皮肤「${skin.name}」？`, message: '这套皮肤的立绘配置会移除，其他皮肤保留。', confirmText: '确认删除', variant: 'danger' })) return;
+        if (!skin || !await requestConfirm({ title: tx('删除皮肤「{name}」？', { name: skin.name }), message: tx('这套皮肤的立绘配置会移除，其他皮肤保留。'), confirmText: tx('确认删除'), variant: 'danger' })) return;
         updateCharacter(char.id, previous => ({ dateSkinSets: previous.dateSkinSets?.filter(item => item.id !== skin.id),
             ...(previous.activeSkinSetId === skin.id ? { activeSkinSetId: undefined } : {}) }));
     };
     const deleteEmotion = async (key: string) => {
-        if (!await requestConfirm({ title: `删除情绪「${key}」？`, message: '默认立绘和所有皮肤中的这个情绪配置都会移除，无法恢复。', confirmText: '确认删除', variant: 'danger' })) return;
+        if (!await requestConfirm({ title: tx('删除情绪「{key}」？', { key }), message: tx('默认立绘和所有皮肤中的这个情绪配置都会移除，无法恢复。'), confirmText: tx('确认删除'), variant: 'danger' })) return;
         updateCharacter(char.id, previous => {
             const without = (values: Record<string, string> = {}) => { const next = { ...values }; delete next[key]; return next; };
             return { customDateSprites: previous.customDateSprites?.filter(value => value !== key), sprites: without(previous.sprites),
@@ -203,10 +204,10 @@ export default function DateArtworkSettings({ char }: { char: CharacterProfile }
                 <button type="button" className={`${secondary} w-full`} disabled={busy} onClick={() => fileInput.current?.click()}>{busy ? t('auto_c5624ed9') : t('auto_3300200f')}</button>
                 <button type="button" className={`${secondary} w-full`} disabled={busy} onClick={() => setUrlMode(true)}>{t('auto_301e0d43')}</button>
                 {target?.kind === 'sprite' && sprites[target.key] && <button type="button" className={`${secondary} w-full`} disabled={busy} onClick={async () => {
-                    if (await requestConfirm({ title: '清空这张立绘？', message: '将移除当前套装里这个表情的图片。', confirmText: '清空立绘', variant: 'danger' })) saveImage(target, '');
+                    if (await requestConfirm({ title: tx('清空这张立绘？'), message: tx('将移除当前套装里这个表情的图片。'), confirmText: tx('清空立绘'), variant: 'danger' })) saveImage(target, '');
                 }}>{t('auto_caa6b270')}</button>}
                 {target?.kind === 'background' && char.dateBackground && <button type="button" className={`${secondary} w-full`} disabled={busy} onClick={async () => {
-                    if (await requestConfirm({ title: '恢复默认背景？', message: '将移除当前角色的见面场景背景。', confirmText: '恢复默认' })) saveImage(target, '');
+                    if (await requestConfirm({ title: tx('恢复默认背景？'), message: tx('将移除当前角色的见面场景背景。'), confirmText: '恢复默认' })) saveImage(target, '');
                 }}>{t('auto_b7ef9674')}</button>}
                 {urlMode && <div className="space-y-3"><input type="url" aria-label={t('auto_02e11f66')} value={url} onChange={event => { setUrl(event.target.value); setError(''); }} placeholder="https://…" className={field} /><button type="button" className="w-full min-h-11 rounded-xl bg-primary text-white text-sm" disabled={busy || !url.trim()} onClick={saveUrl}>{t('auto_a927c749')}</button></div>}
                 {error && <p role="alert" className="text-xs leading-relaxed text-red-600">{error}</p>}

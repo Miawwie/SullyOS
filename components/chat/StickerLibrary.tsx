@@ -26,6 +26,7 @@ import Checkbox from '../os/Checkbox';
 import Switch from '../os/Switch';
 import './StickerLibrary.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Props = {
     emojis: Emoji[];
@@ -273,7 +274,7 @@ export default function StickerLibrary({
                         {tab === '表情库' && (
                             <div className="st-layout">
                                 <aside className="st-groups">
-                                    <StickerPicker label={t('auto_cc64acb0')} searchLabel="搜索表情分组" options={folderOptions}
+                                    <StickerPicker label={t('auto_cc64acb0')} searchLabel={tx('搜索表情分组')} options={folderOptions}
                                         value={group} onChange={chooseGroup} />
                                     <button
                                         aria-label={t('auto_fa4ff6b1')}
@@ -390,12 +391,10 @@ export default function StickerLibrary({
                         )}
                         {tab === '角色分配' && (
                             <section className="st-settings">
-                                <StickerPicker label={t('auto_2150939f')} searchLabel="搜索角色名或分组" options={roleOptions}
+                                <StickerPicker label={t('auto_2150939f')} searchLabel={tx('搜索角色名或分组')} options={roleOptions}
                                     groups={characterGroups.length ? roleFilters : undefined} value={roleId} disabled={busy}
                                     onChange={id => { setRoleId(id); setStatus(''); }} />
-                                <h2>
-                                    可用表情组{' '}
-                                    <small>
+                                <h2>{tx('可用表情组{p}', { p: ' ' })}<small>
                                         {groups
                                             .filter((g) => visible(g, roleId))
                                             .reduce((sum, g) => sum + (counts.get(g.id) || 0), 0)}{' '}{t('auto_9273cc90')}</small>
@@ -404,7 +403,7 @@ export default function StickerLibrary({
                                 {groups.map((g) => (
                                     <label className="st-check" key={g.id}>
                                         <span>
-                                            {g.name} <small>{counts.get(g.id) || 0} 张</small>
+                                            {g.name} <small>{counts.get(g.id) || 0}{' '}{tx('张')}</small>
                                         </span>
                                         <Checkbox
                                             checked={visible(g, roleId)}
@@ -431,8 +430,7 @@ export default function StickerLibrary({
                                 <p>
                                     {api.visionApi?.enabled
                                         ? t('auto_a44ee0b4')
-                                        : t('auto_bc195ae9')}{' '}
-                                    当前模型：{roleApi.model || t('auto_5d666cf0')}{t('auto_61178c9c')}</p>
+                                        : t('auto_bc195ae9')}{tx('{p}当前模型：', { p: ' ' })}{roleApi.model || t('auto_5d666cf0')}{t('auto_61178c9c')}</p>
                                 </>}
                             </section>
                         )}
@@ -460,7 +458,7 @@ export default function StickerLibrary({
                                                 </div>
                                             ))}
                                         </dl>
-                                        <p>导出时，{measure.files} 张本地图片随包保存；{measure.links} 条图床表情只带链接。换设备后，链接图片会在查看时重新加载。</p>
+                                        <p>{tx('导出时，{files} 张本地图片随包保存；{links} 条图床表情只带链接。换设备后，链接图片会在查看时重新加载。', { files: measure.files, links: measure.links })}</p>
                                         <h2>{t('auto_ca99aa47')}</h2>
                                         {groups
                                             .slice()
@@ -558,7 +556,7 @@ export default function StickerLibrary({
                                 )}
                                 {action === 'delete' && (
                                     <>
-                                        <h2>删除选中的 {picked.length} 张表情？</h2>
+                                        <h2>{tx('删除选中的 {length} 张表情？', { length: picked.length })}</h2>
                                         <p>{t('auto_d7cc602f')}</p>
                                         <button
                                             className="st-danger"
@@ -675,9 +673,7 @@ export default function StickerLibrary({
                                 )}
                                 {action === 'remove-group' && activeGroup && (
                                     <>
-                                        <h2>
-                                            删除「{activeGroup.name}」和组内 {counts.get(group) || 0} 张表情？
-                                        </h2>
+                                        <h2>{tx('删除「{name}」和组内', { name: activeGroup.name })}{' '}{counts.get(group) || 0}{' '}{tx('张表情？')}</h2>
                                         <button
                                             className="st-danger"
                                             disabled={busy}

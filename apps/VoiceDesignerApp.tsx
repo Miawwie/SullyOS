@@ -10,24 +10,25 @@ import { getCachedTts, saveCachedTts } from '../utils/ttsCache';
 import { trackEvent } from '../utils/analytics';
 import { buildMiniMaxTtsCacheKey, buildMiniMaxTtsPayload, getMiniMaxParamVersion, type MiniMaxParamVersion } from '../utils/minimaxTts';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const DEFAULT_MODEL = 'speech-2.8-hd';
 // 多语言试听样例：点一下切换试听文本 + 对应 language_boost，方便听不同语种下的发音
 const PREVIEW_SAMPLES: { code: string; label: string; boost: string; text: string }[] = [
-  { code: 'zh', label: '中文', boost: 'Chinese', text: '你好呀，这是捏出来的新声音，听听看喜不喜欢？' },
-  { code: 'yue', label: '粤语', boost: 'Chinese,Yue', text: '你好呀，呢把聲係我啱啱整好嘅，聽下鍾唔鍾意？' },
+  { code: 'zh', label: tx('中文'), boost: 'Chinese', text: tx('你好呀，这是捏出来的新声音，听听看喜不喜欢？') },
+  { code: 'yue', label: tx('粤语'), boost: 'Chinese,Yue', text: tx('你好呀，呢把聲係我啱啱整好嘅，聽下鍾唔鍾意？') },
   { code: 'en', label: 'English', boost: 'English', text: 'Hey, this is the new voice I just put together — what do you think?' },
-  { code: 'ja', label: '日本語', boost: 'Japanese', text: 'こんにちは、これは新しく作った声だよ。気に入ってくれるといいな。' },
+  { code: 'ja', label: tx('日本語'), boost: 'Japanese', text: tx('こんにちは、これは新しく作った声だよ。気に入ってくれるといいな。') },
   { code: 'ko', label: '한국어', boost: 'Korean', text: '안녕, 이건 내가 새로 만든 목소리야. 마음에 들었으면 좋겠다.' },
   { code: 'fr', label: 'Français', boost: 'French', text: "Bonjour, voici la nouvelle voix que je viens de créer. Elle te plaît ?" },
   { code: 'es', label: 'Español', boost: 'Spanish', text: 'Hola, esta es la nueva voz que acabo de crear. ¿Te gusta?' },
 ];
 const PREVIEW_TEXT = PREVIEW_SAMPLES[0].text;
 const SOUND_EFFECTS_OPTIONS = [
-  { value: '', label: '无音效' },
-  { value: 'spacious_echo', label: '空旷回声' },
-  { value: 'auditorium_echo', label: '礼堂回声' },
-  { value: 'lofi_telephone', label: 'LoFi 电话' },
+  { value: '', label: tx('无音效') },
+  { value: 'spacious_echo', label: tx('空旷回声') },
+  { value: 'auditorium_echo', label: tx('礼堂回声') },
+  { value: 'lofi_telephone', label: tx('LoFi 电话') },
 ];
 
 interface TimberWeight {
@@ -514,7 +515,7 @@ const VoiceDesignerEditor: React.FC = () => {
             {timberWeights.map((tw, index) => (
               <div key={tw.id} className="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-slate-500">声线 #{index + 1}</span>
+                  <span className="text-[10px] font-bold text-slate-500">{tx('声线 #{p}', { p: index + 1 })}</span>
                   {timberWeights.length > 1 && (
                     <button onClick={() => removeTimberSlot(index)} className="text-slate-300 hover:text-red-400 p-1">
                       <Trash size={14} />
@@ -649,16 +650,16 @@ const VoiceDesignerEditor: React.FC = () => {
         {/* Summary */}
         <div className="bg-slate-50 rounded-2xl p-3 text-[10px] text-slate-400 space-y-1">
           {/* 只数填了音色编号的声线，刚点「加声线」还没选音色的空槽只算进总数 */}
-          <div>已填声线 {timberWeights.filter(tw => tw.voice_id.trim()).length} / 共 {timberWeights.length}</div>
+          <div>{tx('已填声线')}{' '}{timberWeights.filter(tw => tw.voice_id.trim()).length}{' '}{tx('/ 共 {length}', { length: timberWeights.length })}</div>
           {timberWeights.filter(tw => tw.voice_id.trim()).length > 1 && (
-            <div>配方: {timberWeights.filter(tw => tw.voice_id.trim()).map(tw => `${tw.voice_id}×${tw.weight}`).join(' + ')}</div>
+            <div>{tx('配方:')}{' '}{timberWeights.filter(tw => tw.voice_id.trim()).map(tw => `${tw.voice_id}×${tw.weight}`).join(' + ')}</div>
           )}
           {(modifyPitch !== 0 || modifyIntensity !== 0 || modifyTimbre !== 0) && (
-            <div>微调：音调偏移 {modifyPitch} · 强度 {modifyIntensity} · 音色 {modifyTimbre}</div>
+            <div>{tx('微调：音调偏移 {modifyPitch} · 强度 {modifyIntensity} · 音色 {modifyTimbre}', { modifyPitch, modifyIntensity, modifyTimbre })}</div>
           )}
-          {soundEffect && <div>音效: {soundEffect}</div>}
-          {emotion && <div>情感: {emotion}</div>}
-          <div>参数: {minimaxParamVersion === 'natural-v2' ? t('auto_1ace1de9') : t('auto_fcc391e9')}</div>
+          {soundEffect && <div>{tx('音效: {soundEffect}', { soundEffect })}</div>}
+          {emotion && <div>{tx('情感: {emotion}', { emotion })}</div>}
+          <div>{tx('参数:')}{' '}{minimaxParamVersion === 'natural-v2' ? t('auto_1ace1de9') : t('auto_fcc391e9')}</div>
         </div>
 
         {/* Bottom spacer */}

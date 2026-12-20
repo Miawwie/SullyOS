@@ -7,6 +7,7 @@ import {activeFriendAccounts,friendAccountName,friendAccountRef,knowsFriendAccou
 import FriendFeedAvatar from './FriendFeedAvatar';
 import './friendFeedRelations.css';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 export default function FriendFeedRelations({feed,characters,groups=[],user,onProfile,onChange=updateFriendRelation,initialOwner='user',onOwnerChange}:{feed:FriendFeedState;characters:CharacterProfile[];groups?:CharacterGroup[];user:UserProfile;onProfile?:(id:string)=>void;onChange?:typeof updateFriendRelation;initialOwner?:string;onOwnerChange?:(id:string)=>void}) {
   const { t } = useLanguage();
@@ -35,21 +36,21 @@ export default function FriendFeedRelations({feed,characters,groups=[],user,onPr
         </select></label>}
         {owner!=='user'&&<div className="ff-relation-modes" role="group" aria-label={t('auto_a0734718')}>
             <button type="button" aria-pressed={!preview} onClick={()=>setPreview(false)}>{t('auto_8744fd83')}</button>
-            <button type="button" aria-pressed={preview} onClick={()=>setPreview(true)}>以 {ownerName(owner)} 视角查看</button>
+            <button type="button" aria-pressed={preview} onClick={()=>setPreview(true)}>{tx('以 {p} 视角查看', { p: ownerName(owner) })}</button>
         </div>}
         <p className="ff-relation-caption">{preview?t('auto_3a48929d'):t('auto_1c586306')}</p>
         {error&&<p role="alert" className="friend-feed-error">{error}</p>}
         {owner==='user'&&source&&<section className="ff-preferences-section" aria-label={t('auto_e1afa4dd')}>
-            <h3>谁知道「{name(source)}」是我</h3>
+            <h3>{tx('谁知道「{p}」是我', { p: name(source) })}</h3>
             <p className="ff-relation-caption">{t('auto_a48fb4be')}</p>
-            <FriendFeedGroupedList items={characters.map(c=>({...c,searchText:c.name}))} groups={groups} label={t('auto_9107223f')} searchLabel="搜索知情角色" disabled={busy} renderItem={char=><label className="ff-toggle-row" key={char.id}>
+            <FriendFeedGroupedList items={characters.map(c=>({...c,searchText:c.name}))} groups={groups} label={t('auto_9107223f')} searchLabel={tx('搜索知情角色')} disabled={busy} renderItem={char=><label className="ff-toggle-row" key={char.id}>
                 <span>{char.name}</span><input type="checkbox" aria-label={t('auto_c34b383a').split('{name}').join(String(char.name)).split('{p}').join(String(name(source)))} disabled={busy} checked={knowsFriendAccount(feed,char.id,source)} onChange={e=>void change({kind:'known',viewerId:char.id,targetId:source.id,value:e.target.checked})}/>
             </label>}/>
         </section>}
         <div className="ff-relation-list" aria-label={preview?t('auto_955cab06'):t('auto_e2201c04')}>
             {source&&<h3>{preview?t('auto_a911c513').split('{p}').join(String(ownerName(owner))):t('auto_e8a4c477').split('{p}').join(String(name(source)))}</h3>}
             {source&&<FriendFeedGroupedList key={`${owner}:${preview}`} stateKey={`relations:${owner}:${preview}`} items={targetRows} groups={[{id:'__bibi_user__',name:'我',order:-1},...groups]}
-                label={t('auto_a49b473c')} searchLabel="搜索账号" showGroups={!preview} disabled={busy} renderItem={a=>{
+                label={t('auto_a49b473c')} searchLabel={tx('搜索账号')} showGroups={!preview} disabled={busy} renderItem={a=>{
                 const following=graph?.follows[source.id]?.includes(a.id)===true,back=graph?.follows[a.id]?.includes(source.id)===true,known=knowsFriendAccount(feed,owner,a);
                 return <article className="ff-relation-item" key={a.id}>
                     <div className="ff-relation-person"><FriendFeedAvatar name={name(a)} avatar={a.accountId==='main'?(a.ownerId==='user'?user.avatar:characterMap.get(a.ownerId)?.avatar):undefined}/>
@@ -59,7 +60,7 @@ export default function FriendFeedRelations({feed,characters,groups=[],user,onPr
                     <div className="ff-relation-edges">
                         {preview?<><span>{following?t('auto_f1f896b6'):t('auto_ec6e98fe')}{following&&back?t('auto_c8d5418d'):''}</span><span>{known?t('auto_a4bd1ed4'):t('auto_d2911c5b')}</span></>:<>
                             <label><input type="checkbox" role="switch" aria-label={t('auto_82736c12').split('{p}').join(String(name(a)))} checked={following} disabled={busy} onChange={e=>void change({kind:'follow',sourceId:source.id,targetId:a.id,value:e.target.checked})}/>{following&&back?t('auto_29b6397b'):t('auto_41e913af')}</label>
-                            {owner!=='user'&&<label><input type="checkbox" role="switch" aria-label={t('auto_e2361deb').split('{p}').join(String(name(a)))} checked={known} disabled={busy} onChange={e=>void change({kind:'known',viewerId:owner,targetId:a.id,value:e.target.checked})}/>知道是 {ownerName(a.ownerId)}</label>}
+                            {owner!=='user'&&<label><input type="checkbox" role="switch" aria-label={t('auto_e2361deb').split('{p}').join(String(name(a)))} checked={known} disabled={busy} onChange={e=>void change({kind:'known',viewerId:owner,targetId:a.id,value:e.target.checked})}/>{tx('知道是 {p}', { p: ownerName(a.ownerId) })}</label>}
                         </>}
                     </div>
                 </article>;

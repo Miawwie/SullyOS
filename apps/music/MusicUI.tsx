@@ -11,6 +11,7 @@ import { isBlobRef, useBlobRefUrl } from '../../utils/blobRef';
 import TokenImg from '../../components/os/TokenImg';
 import BackButton from '../../components/os/BackButton';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /* ══════════ 色板 — 水滴 × 星空 ══════════ */
 export const C = {
@@ -331,7 +332,7 @@ const TogetherHeader: React.FC<{
         <span className="font-medium">{userName}</span>
         <span className="mx-1 opacity-60">·</span>
         <span className="font-medium">{main?.name || ''}</span>
-        {extraCount > 0 && <span className="opacity-70"> 等 {companions.length} 人</span>}
+        {extraCount > 0 && <span className="opacity-70">{' '}{tx('等 {length} 人', { length: companions.length })}</span>}
       </div>
       {/* 结束一起听 —— 右上角小 × */}
       {onKick && main && (
@@ -423,9 +424,7 @@ export const MiniPlayer: React.FC<{
     </div>
     {/* 同款歌单提示 */}
     {(!companions || companions.length === 0) && charsWithSong && charsWithSong.length > 0 && (
-      <div className="mt-1.5 text-[9px] italic truncate" style={{ color: C.muted }}>
-        🎵 {charsWithSong[0].name} 的《{charsWithSong[0].playlistTitle}》里也有
-        {charsWithSong.length > 1 && t('auto_cdffc4a9').split('{p}').join(String(charsWithSong.length - 1))}
+      <div className="mt-1.5 text-[9px] italic truncate" style={{ color: C.muted }}>{tx('🎵 {name} 的《{playlistTitle}》里也有', { name: charsWithSong[0].name, playlistTitle: charsWithSong[0].playlistTitle })}{charsWithSong.length > 1 && t('auto_cdffc4a9').split('{p}').join(String(charsWithSong.length - 1))}
       </div>
     )}
   </div>

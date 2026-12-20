@@ -5,6 +5,7 @@ import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import BackButton from '../os/BackButton';
 import type { InstalledCustomApp } from '../../utils/customApps/types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const CustomAppSource: React.FC<{ app: InstalledCustomApp; onClose: () => void }> = ({ app, onClose }) => {
   const { t } = useLanguage();
@@ -15,7 +16,7 @@ const CustomAppSource: React.FC<{ app: InstalledCustomApp; onClose: () => void }
       <div className="bg-white border-b border-slate-100 shrink-0" style={{ paddingTop: 'var(--chrome-top)' }}>
         <div className="h-14 flex items-center gap-2 px-4">
           <BackButton onClick={onClose} className="text-slate-600" />
-          <h1 className="min-w-0 truncate text-lg font-semibold text-slate-800">源码 · {app.manifest.name}</h1>
+          <h1 className="min-w-0 truncate text-lg font-semibold text-slate-800">{tx('源码 · {name}', { name: app.manifest.name })}</h1>
         </div>
       </div>
       <div className="flex-1 min-h-0 flex flex-col gap-3 p-4">

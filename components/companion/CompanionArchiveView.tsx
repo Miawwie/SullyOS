@@ -6,6 +6,7 @@ import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { trackEvent } from '../../utils/analytics';
 import { clipClock, type CompanionArchive } from '../../utils/companion/archive';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Outing { charId: string; sessionId: string; name: string; first: Message; count: number }
 const order = (a: Message, b: Message) => a.timestamp - b.timestamp || a.id - b.id;
@@ -52,7 +53,7 @@ export function CompanionArchiveView({ characters, store, close, onHistoryChange
   const remove = async (whole: boolean) => {
     if (!outing || removing || busy) return;
     const ids = rows.filter(row => whole || selected?.has(row.id)).map(row => row.id);
-    if (!ids.length || !await requestConfirm({ title: whole ? '删除整段同行记录？' : '删除所选记录？',
+    if (!ids.length || !await requestConfirm({ title: whole ? tx('删除整段同行记录？') : tx('删除所选记录？'),
       message: '将从同行记录和角色聊天原文中移除这 ' + ids.length + ' 条记录。已经整理的长期记忆会保留。', confirmText: '删除', variant: 'danger' })) return;
     setRemoving(true);
     try {
@@ -73,7 +74,7 @@ export function CompanionArchiveView({ characters, store, close, onHistoryChange
       {busy ? <p role="status">{t('auto_fcabadb2')}</p> : outing ? <>
         <div className="companion-archive-tools">
           <button disabled={removing || !rows.length} onClick={() => setSelected(selected ? undefined : new Set())}>{selected ? t('auto_43a1210e') : t('auto_83c68005')}</button>
-          {selected ? <button disabled={removing || !selected.size} onClick={() => void remove(false)}>删除所选（{selected.size}）</button>
+          {selected ? <button disabled={removing || !selected.size} onClick={() => void remove(false)}>{tx('删除所选（{size}）', { size: selected.size })}</button>
             : <button disabled={removing || !rows.length} onClick={() => void remove(true)}>{t('auto_dc57b1e9')}</button>}
         </div>
         <ul>{rows.map(row => {
@@ -84,7 +85,7 @@ export function CompanionArchiveView({ characters, store, close, onHistoryChange
           }}/><div>{content}</div></label> : <div>{content}</div>}</li>;
         })}</ul>
       </> : list.length ? <ul>{list.map(item => <li key={item.first.id}><button className="companion-archive-row" onClick={() => setOuting(item)}>
-        <div><strong>{item.name}</strong><small>{when(item.first.timestamp)} · {item.count} 条</small><span>{item.first.content}</span></div><CaretRight size={18}/>
+        <div><strong>{item.name}</strong><small>{tx('{p} · {count} 条', { p: when(item.first.timestamp), count: item.count })}</small><span>{item.first.content}</span></div><CaretRight size={18}/>
       </button></li>)}</ul> : !error && <p>{t('auto_d9dbf059')}</p>}
     </main>{confirmDialog}
   </section>;

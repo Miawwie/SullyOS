@@ -435,8 +435,8 @@ const SongwritingApp: React.FC = () => {
 
     const handleDeleteSong = async (id: string) => {
         const confirmed = await requestConfirm({
-            title: '删除这首歌？',
-            message: '删除后无法恢复。',
+            title: tx('删除这首歌？'),
+            message: tx('删除后无法恢复。'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -706,8 +706,8 @@ const SongwritingApp: React.FC = () => {
     const handleDeleteFeedback = async (groupId: string) => {
         if (!activeSong) return;
         const confirmed = await requestConfirm({
-            title: '删除这条讨论消息？',
-            message: '确定删除这条创作讨论吗？删除后无法恢复。',
+            title: tx('删除这条讨论消息？'),
+            message: tx('确定删除这条创作讨论吗？删除后无法恢复。'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -843,9 +843,9 @@ const SongwritingApp: React.FC = () => {
         const existingLine = (lineDrafts[slot.index] ?? lineAtSlot(activeSong, slot.index)?.content ?? '').trim();
         if (existingLine) {
             const confirmed = await requestConfirm({
-                title: `重写第 ${slot.index + 1} 句歌词？`,
+                title: tx('重写第 {p} 句歌词？', { p: slot.index + 1 }),
                 message: `当前第 ${slot.index + 1} 句已有内容（「${existingLine.length > 24 ? `${existingLine.slice(0, 24)}…` : existingLine}」），重新生成后将被覆盖。`,
-                confirmText: '重写',
+                confirmText: tx('重写'),
                 variant: 'warning',
             });
             if (!confirmed) return;
@@ -1581,9 +1581,9 @@ const SongwritingApp: React.FC = () => {
     const handleRemoveFromAlbum = async () => {
         if (!activeSong) return;
         const confirmed = await requestConfirm({
-            title: '移出「一起写的歌」？',
+            title: tx('移出「一起写的歌」？'),
             message: `确定把《${activeSong.title || '未命名'}》从音乐 App 的「一起写的歌」专辑中移除吗？写歌本里的歌词和音频会保留。`,
-            confirmText: '移除',
+            confirmText: tx('移除'),
             variant: 'danger',
         });
         if (!confirmed) return;
@@ -1761,14 +1761,14 @@ const SongwritingApp: React.FC = () => {
                                                     <div className="flex items-center gap-2 mt-2">
                                                         <span className="text-[10px] text-stone-400">{genreInfo?.label}</span>
                                                         <span className="text-stone-300">·</span>
-                                                        <span className="text-[10px] text-stone-400">{song.lines.filter(l => !l.isDraft).length} 行</span>
+                                                        <span className="text-[10px] text-stone-400">{song.lines.filter(l => !l.isDraft).length}{' '}{tx('行')}</span>
                                                         {song.lines.some(l => l.isDraft) && (
-                                                            <span className="text-[10px] text-stone-300">{song.lines.filter(l => l.isDraft).length} 草稿</span>
+                                                            <span className="text-[10px] text-stone-300">{song.lines.filter(l => l.isDraft).length}{' '}{tx('草稿')}</span>
                                                         )}
                                                         {char && (
                                                             <>
                                                                 <span className="text-stone-300">·</span>
-                                                                <span className="text-[10px] text-stone-400">与 {char.name}</span>
+                                                                <span className="text-[10px] text-stone-400">{tx('与 {name}', { name: char.name })}</span>
                                                             </>
                                                         )}
                                                     </div>
@@ -1814,7 +1814,7 @@ const SongwritingApp: React.FC = () => {
                                                     </div>
                                                     <div className="flex items-center gap-2 mt-1">
                                                         {char && <TokenImg value={char.avatar} className="w-4 h-4 rounded-full object-cover" />}
-                                                        <span className="text-[10px] text-stone-400">与 {char?.name} 创作</span>
+                                                        <span className="text-[10px] text-stone-400">{tx('与 {name} 创作', { name: char?.name })}</span>
                                                     </div>
                                                 </div>
                                                 <button
@@ -2099,9 +2099,7 @@ const SongwritingApp: React.FC = () => {
                                             <span className="text-[14px] leading-none" style={{ color: active ? MusicC.accent : MusicC.primary, fontFamily: 'Georgia, serif' }}>{t.icon}</span>
                                             <span className="text-[12px] font-bold" style={{ color: MusicC.primary }}>{t.label}</span>
                                             {totalLines > 0 && (
-                                                <span className="text-[9px] ml-auto" style={{ color: MusicC.muted }}>
-                                                    {totalLines} 句
-                                                </span>
+                                                <span className="text-[9px] ml-auto" style={{ color: MusicC.muted }}>{tx('{totalLines} 句', { totalLines })}</span>
                                             )}
                                         </div>
                                         <div className="text-[10px] leading-snug" style={{ color: MusicC.muted }}>
@@ -2126,8 +2124,7 @@ const SongwritingApp: React.FC = () => {
                                     <span className="text-[14px] leading-none" style={{ color: MusicC.accent }}>⌘</span>
                                     <span className="text-[12px] font-bold" style={{ color: MusicC.primary }}>{t('auto_62bbd6e1')}</span>
                                     <span className="text-[9px] ml-auto" style={{ color: MusicC.muted }}>
-                                        {tempCustomSections.reduce((sum, section) => sum + section.lines, 0)} 句
-                                    </span>
+                                        {tempCustomSections.reduce((sum, section) => sum + section.lines, 0)}{' '}{tx('句')}</span>
                                 </div>
                                 <div className="text-[10px] leading-snug" style={{ color: MusicC.muted }}>{t('auto_9cb3e776')}</div>
                             </button>
@@ -2372,9 +2369,9 @@ const SongwritingApp: React.FC = () => {
                         <div className="rounded-2xl p-4 shizuku-glass" style={{ border: `1px solid ${MusicC.faint}40` }}>
                             <div className="grid grid-cols-3 gap-3">
                                 {([
-                                    { label: '起点色', color: customCoverFrom, position: 'from' },
-                                    { label: '中间色', color: customCoverVia, position: 'via' },
-                                    { label: '终点色', color: customCoverTo,  position: 'to'   }
+                                    { label: tx('起点色'), color: customCoverFrom, position: 'from' },
+                                    { label: tx('中间色'), color: customCoverVia, position: 'via' },
+                                    { label: tx('终点色'), color: customCoverTo,  position: 'to'   }
                                 ] as const).map(item => (
                                     <label key={item.label} className="space-y-1.5">
                                         <span className="block text-[10px]" style={{ color: MusicC.muted }}>{item.label}</span>
@@ -2466,7 +2463,7 @@ const SongwritingApp: React.FC = () => {
                         {collaborator && (
                             <div className="flex items-center gap-2 mt-3 opacity-50">
                                 <TokenImg value={collaborator.avatar} className="w-5 h-5 rounded-full object-cover" />
-                                <span className="text-[11px]">与 {collaborator.name} 创作</span>
+                                <span className="text-[11px]">{tx('与 {name} 创作', { name: collaborator.name })}</span>
                             </div>
                         )}
                         <div className="w-12 h-[1px] bg-current opacity-20 mt-5" />
@@ -2598,8 +2595,7 @@ const SongwritingApp: React.FC = () => {
                                                 border: `1px solid ${MusicC.glow}30`,
                                             }}
                                             title={cooldownSecsLeft > 0 ? t('auto_ff8fb1d1').split('{cooldownSecsLeft}').join(String(cooldownSecsLeft)) : t('auto_d0cb4cee')}
-                                        >
-                                            ↻ 重录{cooldownSecsLeft > 0 ? ` ${cooldownSecsLeft}s` : ''}
+                                        >{tx('↻ 重录')}{cooldownSecsLeft > 0 ? ` ${cooldownSecsLeft}s` : ''}
                                         </button>
                                     </div>
                                     <GlassProgress
@@ -2825,10 +2821,10 @@ const SongwritingApp: React.FC = () => {
                         {/* 封面来源 */}
                         <div className="grid grid-cols-4 gap-2">
                             {([
-                                { id: 'char' as CoverMode, label: collaborator?.name || '搭档', src: collaborator?.avatar || '' },
+                                { id: 'char' as CoverMode, label: collaborator?.name || tx('搭档'), src: collaborator?.avatar || '' },
                                 { id: 'user' as CoverMode, label: userProfile?.name || '我', src: userProfile?.avatar || '' },
-                                { id: 'dual' as CoverMode, label: '合影', src: dualCoverUrl || '' },
-                                { id: 'upload' as CoverMode, label: uploadedCoverUrl ? '我的图片' : '上传', src: uploadedCoverUrl || '' },
+                                { id: 'dual' as CoverMode, label: tx('合影'), src: dualCoverUrl || '' },
+                                { id: 'upload' as CoverMode, label: uploadedCoverUrl ? tx('我的图片') : tx('上传'), src: uploadedCoverUrl || '' },
                             ]).map(opt => {
                                 const active = opt.id === coverMode;
                                 return (
@@ -2893,7 +2889,7 @@ const SongwritingApp: React.FC = () => {
                                 color: MusicC.muted,
                             }}>
                             <div><span style={{ color: MusicC.primary }}>♪ </span>《{activeSong.title}》</div>
-                            <div className="mt-0.5">作者：{userProfile?.name || t('auto_34f201bc')} & {collaborator?.name || 'AI'}</div>
+                            <div className="mt-0.5">{tx('作者：')}{userProfile?.name || t('auto_34f201bc')} & {collaborator?.name || 'AI'}</div>
                             <div className="mt-0.5">{t('auto_cfb20f5c')}</div>
                         </div>
 
@@ -2998,9 +2994,9 @@ const SongwritingApp: React.FC = () => {
                             </div>
                             {(() => {
                                 const opts: { id: MusicProvider; title: string; sub: string; available: boolean; needs: string }[] = [
-                                    { id: 'minimax-free', title: 'MiniMax 免费', sub: '不花钱 · 完整长歌', available: hasMiniMaxKey, needs: 'MiniMax Key' },
-                                    { id: 'minimax-paid', title: 'MiniMax 付费', sub: 'Token Plan · 完整长歌', available: hasMiniMaxKey, needs: 'MiniMax Key' },
-                                    { id: 'ace-step',     title: 'ACE-Step',       sub: '~$0.015 · 完整长歌', available: hasReplicateKey, needs: 'Replicate Token' },
+                                    { id: 'minimax-free', title: tx('MiniMax 免费'), sub: tx('不花钱 · 完整长歌'), available: hasMiniMaxKey, needs: 'MiniMax Key' },
+                                    { id: 'minimax-paid', title: tx('MiniMax 付费'), sub: tx('Token Plan · 完整长歌'), available: hasMiniMaxKey, needs: 'MiniMax Key' },
+                                    { id: 'ace-step',     title: 'ACE-Step',       sub: tx('~$0.015 · 完整长歌'), available: hasReplicateKey, needs: 'Replicate Token' },
                                 ];
                                 return (
                                     <div className="grid grid-cols-3 gap-1.5">
@@ -3035,7 +3031,7 @@ const SongwritingApp: React.FC = () => {
                                                     </div>
                                                     <div className="text-[9px] opacity-80 leading-tight">{opt.sub}</div>
                                                     {!opt.available && (
-                                                        <div className="text-[8.5px] mt-0.5 leading-tight" style={{ color: MusicC.danger }}>需填 {opt.needs}</div>
+                                                        <div className="text-[8.5px] mt-0.5 leading-tight" style={{ color: MusicC.danger }}>{tx('需填 {needs}', { needs: opt.needs })}</div>
                                                     )}
                                                 </button>
                                             );
@@ -3131,9 +3127,7 @@ const SongwritingApp: React.FC = () => {
                                     </>
                                 )}
                             </button>
-                            <p className="text-[10px] leading-relaxed pl-1" style={{ color: MusicC.muted }}>
-                                AI 会读{collaborator ? `「${collaborator.name}」` : t('auto_47905402')}的人设，**自己拿主意**——你不用懂音乐。
-                            </p>
+                            <p className="text-[10px] leading-relaxed pl-1" style={{ color: MusicC.muted }}>{tx('AI 会读')}{collaborator ? `「${collaborator.name}」` : t('auto_47905402')}{tx('的人设，**自己拿主意**——你不用懂音乐。')}</p>
                         </div>
 
                         {/* Section III — Final editable tag string */}
@@ -3288,7 +3282,7 @@ const SongwritingApp: React.FC = () => {
                             <div className="flex items-center gap-2 min-w-0 flex-1">
                                 <TokenImg value={collaborator.avatar} className="w-7 h-7 rounded-full object-cover" alt="" />
                                 <div className="min-w-0">
-                                    <div className="text-[10px] truncate" style={{ color: paper.muted }}>{collaborator.name} 正在看这本歌词</div>
+                                    <div className="text-[10px] truncate" style={{ color: paper.muted }}>{tx('{name} 正在看这本歌词', { name: collaborator.name })}</div>
                                     <div className="text-[9px] truncate opacity-70">{activeSong.subtitle || t('auto_989f4e4f')}</div>
                                 </div>
                             </div>
@@ -3304,9 +3298,7 @@ const SongwritingApp: React.FC = () => {
                             className="text-[10px] px-2.5 py-1.5 rounded-full shrink-0"
                             style={{ color: paper.muted, border: `1px solid ${paper.rule}` }}
                             title={t('auto_4fc570c8')}
-                        >
-                            共创 · {coWritingStyle.shortLabel}
-                        </button>
+                        >{tx('共创 · {shortLabel}', { shortLabel: coWritingStyle.shortLabel })}</button>
                         <button
                             onClick={() => {
                                 setShowStructureGuide(prev => !prev);
@@ -3408,9 +3400,7 @@ const SongwritingApp: React.FC = () => {
                                     key={`${section.section}-${index}`}
                                     className="shrink-0 px-2.5 py-1 rounded-full text-[9px]"
                                     style={{ color: paper.muted, border: `1px solid ${paper.rule}` }}
-                                >
-                                    {SECTION_LABELS[section.section]?.label} · {section.lines}句 × {section.chars}字
-                                </span>
+                                >{tx('{label} · {lines}句 × {chars}字', { label: SECTION_LABELS[section.section]?.label, lines: section.lines, chars: section.chars })}</span>
                             ))
                         )}
                     </div>
@@ -3428,9 +3418,7 @@ const SongwritingApp: React.FC = () => {
                                         style={currentSection === key
                                             ? { color: '#fff', background: paper.accent }
                                             : { color: paper.muted, border: `1px solid ${paper.rule}` }}
-                                    >
-                                        下一句 · {info.label}
-                                    </button>
+                                    >{tx('下一句 · {label}', { label: info.label })}</button>
                                 ))}
                             </div>
                         )}
@@ -3524,8 +3512,8 @@ const SongwritingApp: React.FC = () => {
                             </div>
 
                             <div className="px-6 pb-7 flex items-center justify-between text-[9px]" style={{ color: paper.muted }}>
-                                <span>{collaborator?.name || 'C'} 会读到整本歌词，但只改你点到的句子</span>
-                                <span>{filledCount} 句已写</span>
+                                <span>{collaborator?.name || 'C'}{' '}{tx('会读到整本歌词，但只改你点到的句子')}</span>
+                                <span>{tx('{filledCount} 句已写', { filledCount })}</span>
                             </div>
                         </div>
                     </div>
@@ -3647,3 +3635,4 @@ export default SongwritingApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

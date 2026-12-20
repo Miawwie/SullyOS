@@ -11,6 +11,7 @@ import { trackEvent } from '../../utils/analytics';
 import { C, Sparkle, MizuHeader, BokehBg, MiniPlayer } from './MusicUI';
 import { AUDIO_FILE_ACCEPT, LocalTrack, deleteLocalTrack, importLocalTracks, listLocalTracks, localTrackToSong } from '../../utils/localMusic';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   onBack: () => void;
@@ -72,8 +73,8 @@ const LocalLibraryPage: React.FC<Props> = ({ onBack, onOpenPlayer }) => {
 
   const remove = async (song: Song) => {
     const confirmed = await requestConfirm({
-      title: '删除这首歌？',
-      message: `《${song.name}》的文件会从本机删除。`,
+      title: tx('删除这首歌？'),
+      message: tx('《{name}》的文件会从本机删除。', { name: song.name }),
       confirmText: '删除',
       variant: 'danger',
     });

@@ -9,6 +9,7 @@ import { takeCustomAppRunning, type RunningCustomApp } from '../../utils/customA
 import { setCustomAppDisabled } from '../../utils/customApps/installed';
 import { trackCustomAppCrashNoticeShown } from '../../utils/customAppAnalytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const CustomAppCrashNotice: React.FC<{ blocked: boolean }> = ({ blocked }) => {
   const { t } = useLanguage();
@@ -37,11 +38,11 @@ const CustomAppCrashNotice: React.FC<{ blocked: boolean }> = ({ blocked }) => {
     setCrashed(null);
     trackCustomAppCrashNoticeShown();
     void requestConfirm({
-      title: `上次「${name}」没有正常退出`,
-      message: '它可能占用了太多资源，连同页面一起崩溃了。',
+      title: tx('上次「{name}」没有正常退出', { name }),
+      message: tx('它可能占用了太多资源，连同页面一起崩溃了。'),
       variant: installed ? 'warning' : 'info',
-      confirmText: installed ? '停用这个 App' : '知道了',
-      cancelText: installed ? '知道了' : '',
+      confirmText: installed ? tx('停用这个 App') : tx('知道了'),
+      cancelText: installed ? tx('知道了') : '',
     }).then(async (confirmed) => {
       if (!confirmed || !installed) return;
       try {

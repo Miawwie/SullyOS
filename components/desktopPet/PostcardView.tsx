@@ -13,6 +13,7 @@ import {shareOrDownloadBlob} from '../../utils/shareExport';
 import {petEvent} from '../../utils/desktopPet/actions';
 import {buildPostcardArtworkSVG,landscapeSlots,portraitFloor,POSTCARDS,renderArchiveStampSVG} from './postcardArt';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const ns='http://www.w3.org/2000/svg';
 const fullCard='0 0 880 440';
@@ -194,7 +195,7 @@ export default function PostcardView({card,characters:roster,album,preview,notif
     }
     return <article className="pet-postcard" data-card={key}>
         <div ref={host} hidden={flipped}/>{failed&&<p role="status">{t('auto_a44ebda9')}</p>}
-        {flipped&&<p className="pet-card-back">{intro}<br/>{note&&<>{note}<br/></>}随信附上 · {spot.souvenir}</p>}
+        {flipped&&<p className="pet-card-back">{intro}<br/>{note&&<>{note}<br/></>}{tx('随信附上 · {souvenir}', { souvenir: spot.souvenir })}</p>}
         <div className="pet-paper-buttons"><button onClick={()=>flip(!flipped)}>{flipped?t('auto_9c2a81e5'):t('auto_56543c08')}</button>
         <button disabled={!ready||saving} onClick={exportCard}>{t('auto_af1769df')}</button>
 </div>

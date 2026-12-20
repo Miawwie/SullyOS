@@ -9,6 +9,7 @@ import FriendFeedAvatar from './FriendFeedAvatar';
 import {isWeiboImageUrl} from '../utils/friendFeedSource';
 import {packageHas} from '../utils/iosPackage';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 /** Session-only UI data; never added to character subscriptions, memory or model context. */
 export function useWeiboFollowing() {
@@ -29,7 +30,7 @@ export function useWeiboFollowing() {
     }, []);
     const load = async (more=false) => {
         if(running.current || more&&!next)return;
-        const current=readWeiboConnection(); if(!current){setConnection(undefined);setError('请先连接微博');return;}
+        const current=readWeiboConnection(); if(!current){setConnection(undefined);setError(tx('请先连接微博'));return;}
         const version=generation.current; running.current=true;setBusy(true);setError('');
         try {
             const data=await fetchWeibo('followingAccounts',more?next:{page:1,cursor:''});
@@ -39,7 +40,7 @@ export function useWeiboFollowing() {
             const old=more?accounts:[], merged=[...new Map([...old,...rows].map(a=>[a.uid,a])).values()];
             setAccounts(merged);setLoaded(true);setFiltered(data.filtered===true || more&&filtered);
             setNext(data.nextPage&&data.nextCursor&&(!more||merged.length>old.length)?{page:data.nextPage,cursor:data.nextCursor}:undefined);
-        } catch(e) {if(version===generation.current)setError(e instanceof Error?e.message:'关注名单读取失败');}
+        } catch(e) {if(version===generation.current)setError(e instanceof Error?e.message:tx('关注名单读取失败'));}
         finally {if(version===generation.current){running.current=false;setBusy(false);}}
     };
     return {connection,accounts,next,loaded,busy,error,filtered,load};
@@ -57,12 +58,12 @@ export default function FriendFeedFollowing({characters, groups=[], weibo, onPro
     return <div className="ff-following-directory">
         <section aria-label={t('auto_6c9f1ba6')}><header><h2>{t('auto_90138491')}{' '}<small>{accounts.length}</small></h2><button className="ff-setting-link" onClick={onManage}>{t('auto_23c541f7')}</button></header>
             {!accounts.length&&<p>{t('auto_04762e01')}</p>}
-            {!!accounts.length&&<FriendFeedGroupedList items={accounts.map(a=>({...a,groupId:characterMap.get(a.ownerId)?.groupId,searchText:`${friendAccountName(feed,a,characters,user.name)} ${characterMap.get(a.ownerId)?.name??''}`}))} groups={groups} label={t('auto_103151b6')} searchLabel="搜索关注账号" renderItem={account=>{const name=friendAccountName(feed,account,characters,user.name);return <button className="ff-following-person" key={account.id} onClick={()=>onProfile(account.id)}>
+            {!!accounts.length&&<FriendFeedGroupedList items={accounts.map(a=>({...a,groupId:characterMap.get(a.ownerId)?.groupId,searchText:`${friendAccountName(feed,a,characters,user.name)} ${characterMap.get(a.ownerId)?.name??''}`}))} groups={groups} label={t('auto_103151b6')} searchLabel={tx('搜索关注账号')} renderItem={account=>{const name=friendAccountName(feed,account,characters,user.name);return <button className="ff-following-person" key={account.id} onClick={()=>onProfile(account.id)}>
                 <FriendFeedAvatar name={name} avatar={account.accountId==='main'?characters.find(c=>c.id===account.ownerId)?.avatar:undefined}/><span><strong>{name}</strong><small>{t('auto_5abb36c7')}</small></span><CaretRight size={16}/>
             </button>;}}/>}
         </section>
         {/* iOS 安装包不带微博接入（docs/ios-package.md）：不显示微博关注名单 */}
-        {packageHas('weibo')&&<section aria-label={t('auto_3d12bbd0')}><header><h2>{t('auto_7af7924d')}</h2>{weibo.loaded&&<span>已读取 {weibo.accounts.length} 人</span>}</header>
+        {packageHas('weibo')&&<section aria-label={t('auto_3d12bbd0')}><header><h2>{t('auto_7af7924d')}</h2>{weibo.loaded&&<span>{tx('已读取 {length} 人', { length: weibo.accounts.length })}</span>}</header>
             <p>{t('auto_e87274c1')}</p>
             {!weibo.connection?<button className="ff-following-load" onClick={onConnect}>{t('auto_85277c00')}</button>:<>
                 <button className="ff-following-load" disabled={weibo.busy} onClick={()=>void weibo.load()}>{weibo.busy?t('auto_fcabadb2'):weibo.loaded?t('auto_46b11671'):t('auto_b15c6d53')}</button>

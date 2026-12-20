@@ -12,6 +12,7 @@ import { isAndroidAlarm } from '../../utils/nativeAlarm';
 import SystemAlarmDialog, { type AlarmTarget } from '../schedule/SystemAlarmDialog';
 import { FourPointStar, LifeIcons } from './OrnatePrimitives';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const INK = 'var(--lf-ink, #2f4358)';
 const FADE = 'var(--lf-muted, #6c8299)';
@@ -185,7 +186,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                         type="button"
                         disabled={saving}
                         onClick={async () => {
-                            if (await requestConfirm({ title: '删除待办？', message: '删除「' + task.title + '」后无法恢复。', confirmText: '删除', variant: 'danger' })) {
+                            if (await requestConfirm({ title: tx('删除待办？'), message: '删除「' + task.title + '」后无法恢复。', confirmText: '删除', variant: 'danger' })) {
                                 if (await write('delete', task) && editing?.id === task.id) closeEditor();
                             }
                         }}
@@ -287,7 +288,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                     <h3 className="text-xs font-bold" style={{ color: ACCENT }}>
                         {day === today ? t('auto_d26fbc53') : `${day.slice(5).replace('-', '月')}日排期`}
                     </h3>
-                    <span className="text-[10.5px] tabular-nums" style={{ color: FAINT }}>{dayTasks.length} 项</span>
+                    <span className="text-[10.5px] tabular-nums" style={{ color: FAINT }}>{tx('{length} 项', { length: dayTasks.length })}</span>
                 </div>
                 {dayTasks.length > 0 ? (
                     <TodoList key={day} tasks={dayTasks} render={row} />
@@ -301,7 +302,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                 <div>
                     <div className="flex items-center justify-between mb-1">
                         <h3 className="text-xs font-bold" style={{ color: ACCENT }}>{t('auto_0c91e388')}</h3>
-                        <span className="text-[10.5px] tabular-nums" style={{ color: FAINT }}>{pendingTasks.length} 项</span>
+                        <span className="text-[10.5px] tabular-nums" style={{ color: FAINT }}>{tx('{length} 项', { length: pendingTasks.length })}</span>
                     </div>
                     <TodoList tasks={pendingTasks} render={row} />
                 </div>
@@ -312,7 +313,7 @@ export default function PersonalTodoModule({ allTasks, day, onSelectDay }: { all
                     className="cursor-pointer select-none py-1.5 text-[11px] font-semibold flex items-center justify-between list-none [&::-webkit-details-marker]:hidden"
                     style={{ color: FADE, borderTop: `1px dashed ${RULE}` }}
                 >
-                    <span>已完成 · {done.length}</span>
+                    <span>{tx('已完成 · {length}', { length: done.length })}</span>
                     <span className="text-[10px] transition-transform group-open:rotate-90" style={{ color: FAINT }}>›</span>
                 </summary>
                 {done.length > 0 ? (

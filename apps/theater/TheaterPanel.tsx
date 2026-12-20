@@ -24,6 +24,7 @@ import type { VRScript, VRStagedPlay, VRCastAssign, VRActorNote, VRStageMode, VR
 import { shareOrDownloadFile } from '../../utils/shareExport';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const tid = (p: string) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 const SERIF = `'Noto Serif SC',serif`;
@@ -143,7 +144,7 @@ const TheaterPanel: React.FC<{ addToast?: (m: string, t?: any) => void }> = ({ a
                             const on = tab === t;
                             return <button key={t} onClick={() => { setTab(t); setView('list'); }}
                                 style={{ fontSize: 12.5, fontWeight: 700, fontFamily: SERIF, padding: '3px 4px', color: on ? TH.gold : TH.sub, borderBottom: on ? `2px solid ${TH.gold}` : '2px solid transparent' }}>
-                                {t === 'scripts' ? '剧本投稿' : '历史舞台剧'}
+                                {t === 'scripts' ? tx('剧本投稿') : tx('历史舞台剧')}
                             </button>;
                         })}
                         <span className="ml-auto" style={{ fontSize: 9, color: TH.sub }}>{tab === 'scripts' ? t('auto_734bd94d').split('{length}').join(String(scripts.length)) : t('auto_3d46eb48').split('{length}').join(String(plays.length))}</span>
@@ -171,7 +172,7 @@ const TheaterPanel: React.FC<{ addToast?: (m: string, t?: any) => void }> = ({ a
                                                 <span className="ml-auto shrink-0" style={{ fontSize: 9, color: TH.goldSoft }}>{s.authorName}</span>
                                             </div>
                                             {s.logline && <p style={{ fontSize: 11, color: TH.sub, marginTop: 3, lineHeight: 1.45 }} className="line-clamp-2">{s.logline}</p>}
-                                            <p style={{ fontSize: 9, color: TH.sub, marginTop: 5, opacity: .8 }}>{s.roles.length} 个角色 · {new Date(s.createdAt).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })}</p>
+                                            <p style={{ fontSize: 9, color: TH.sub, marginTop: 5, opacity: .8 }}>{tx('{length} 个角色 ·', { length: s.roles.length })}{' '}{new Date(s.createdAt).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })}</p>
                                         </button>
                                     ))}
                                     {totalPages > 1 && (
@@ -205,7 +206,7 @@ const TheaterPanel: React.FC<{ addToast?: (m: string, t?: any) => void }> = ({ a
                         )
                     )}
 
-                    {view === 'script' && cur && <ScriptView script={cur} onBack={() => setView('list')} onStage={() => setView('stage')} onDelete={async () => { const target = cur; const ok = await requestConfirm({ title: `删除剧本《${target.title}》？`, message: '删除后无法恢复（已上演的历史舞台剧演出会保留）。', confirmText: '确认删除', variant: 'danger' }); if (!ok) return; await DB.deleteVRScript(target.id); await reload(); setView('list'); addToast?.(t('auto_fb5fe1e2'), 'success'); }} />}
+                    {view === 'script' && cur && <ScriptView script={cur} onBack={() => setView('list')} onStage={() => setView('stage')} onDelete={async () => { const target = cur; const ok = await requestConfirm({ title: tx('删除剧本《{title}》？', { title: target.title }), message: tx('删除后无法恢复（已上演的历史舞台剧演出会保留）。'), confirmText: tx('确认删除'), variant: 'danger' }); if (!ok) return; await DB.deleteVRScript(target.id); await reload(); setView('list'); addToast?.(t('auto_fb5fe1e2'), 'success'); }} />}
                     {view === 'stage' && cur && <StageView script={cur} ctx={ctx} apiConfig={apiConfig} addToast={addToast} onBack={() => setView('list')} onPolished={(body) => setCur({ ...cur, body })} onStaged={async (play) => { await DB.saveVRStagedPlay(play); await reload(); setCurPlay(play); setView('play'); }} />}
                     {view === 'play' && curPlay && <PlaybackView play={curPlay} characters={characters} onBack={() => { setView('list'); setTab('history'); }} onDelete={async () => { await DB.deleteVRStagedPlay(curPlay.id); await reload(); setView('list'); setTab('history'); addToast?.(t('auto_e1fe9d35'), 'success'); }} />}
                 </div>
@@ -229,7 +230,7 @@ const ScriptView: React.FC<{ script: VRScript; onBack: () => void; onStage: () =
             <button onClick={onDelete} style={{ marginLeft: 'auto', color: TH.crimson, padding: 4, opacity: .8 }}><Trash size={15} /></button>
         </div>
         {script.logline && <p style={{ fontSize: 11.5, color: TH.sub, marginBottom: 8, fontStyle: 'italic' }}>{script.logline}</p>}
-        <div style={{ fontSize: 10.5, color: TH.goldSoft, marginBottom: 8 }}>登场：{script.roles.map(r => `${r.name}（${r.persona}）`).join('、') || '—'}</div>
+        <div style={{ fontSize: 10.5, color: TH.goldSoft, marginBottom: 8 }}>{tx('登场：')}{script.roles.map(r => `${r.name}（${r.persona}）`).join('、') || '—'}</div>
         <pre style={{ fontSize: 12, color: TH.text, whiteSpace: 'pre-wrap', lineHeight: 1.75, borderRadius: 10, padding: 12, marginBottom: 12, background: TH.bg2, border: `1px solid ${TH.line}`, fontFamily: SERIF }}>{script.body}</pre>
         <TButton variant="primary" block icon={<FilmSlate size={14} weight="fill" />} onClick={onStage}>{t('auto_f3abfd6d')}</TButton>
     </div>
@@ -249,7 +250,7 @@ const StageView: React.FC<{ script: VRScript; ctx: TheaterCtx; apiConfig: any; a
     const [npcEdit, setNpcEdit] = useState<{ roleName: string } | null>(null);
     const [userReq, setUserReq] = useState('');
 
-    const charOpts = useMemo(() => [{ key: '', label: '— 选演员 —' }, ...ctx.characters.map(c => ({ key: c.id, label: c.name }))], [ctx.characters]);
+    const charOpts = useMemo(() => [{ key: '', label: tx('— 选演员 —') }, ...ctx.characters.map(c => ({ key: c.id, label: c.name }))], [ctx.characters]);
     const cast = useMemo(() => script.roles.map(r => assign[r.name]).filter(Boolean) as VRCastAssign[], [assign, script.roles]);
     const allCast = cast.length === script.roles.length && script.roles.length > 0;
     const charCount = charActorCount(cast);
@@ -321,7 +322,7 @@ const StageView: React.FC<{ script: VRScript; ctx: TheaterCtx; apiConfig: any; a
         <div>
             <div className="flex items-center gap-2 mb-2">
                 <button onClick={onBack} style={{ color: TH.goldSoft, padding: 4, marginLeft: -4 }}><CaretLeft size={18} /></button>
-                <span style={{ fontSize: 14, fontWeight: 800, color: TH.text, fontFamily: SERIF }} className="truncate">编排《{script.title}》</span>
+                <span style={{ fontSize: 14, fontWeight: 800, color: TH.text, fontFamily: SERIF }} className="truncate">{tx('编排《{title}》', { title: script.title })}</span>
             </div>
 
             {step === 'cast' && (
@@ -368,7 +369,7 @@ const StageView: React.FC<{ script: VRScript; ctx: TheaterCtx; apiConfig: any; a
                             </button>;
                         })}
                     </div>
-                    <p style={{ fontSize: 9.5, color: TH.sub, marginBottom: 8, textAlign: 'center' }}>{t('auto_3c398373')}{' '}<b style={{ color: TH.gold }}>{mode === 'two-call' ? (charCount > 0 ? 2 : 1) : charCount + 1}</b> 段{mode === 'per-role' ? t('auto_18783cd8').split('{charCount}').join(String(charCount)) : t('auto_601dc53e')}</p>
+                    <p style={{ fontSize: 9.5, color: TH.sub, marginBottom: 8, textAlign: 'center' }}>{t('auto_3c398373')}{' '}<b style={{ color: TH.gold }}>{mode === 'two-call' ? (charCount > 0 ? 2 : 1) : charCount + 1}</b>{' '}{tx('段')}{mode === 'per-role' ? t('auto_18783cd8').split('{charCount}').join(String(charCount)) : t('auto_601dc53e')}</p>
                     <TButton variant="primary" block disabled={!allCast} onClick={runStaging}>{allCast ? t('auto_5cb1ef14') : t('auto_9d3ebd6d')}</TButton>
                 </>
             )}
@@ -394,7 +395,7 @@ const StageView: React.FC<{ script: VRScript; ctx: TheaterCtx; apiConfig: any; a
                 return (
                     <div style={{ position: 'fixed', inset: 0, zIndex: 330, background: '#180810', display: 'flex', flexDirection: 'column' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: `1px solid ${TH.line}`, color: TH.text, paddingTop: 'calc(var(--chrome-top) + 4px)' }}>
-                            <span style={{ fontWeight: 800, fontFamily: SERIF, fontSize: 14, color: TH.gold }}>捏个群演 · {a?.actorName || 'NPC'}</span>
+                            <span style={{ fontWeight: 800, fontFamily: SERIF, fontSize: 14, color: TH.gold }}>{tx('捏个群演 ·')}{' '}{a?.actorName || 'NPC'}</span>
                             <button onClick={() => setNpcEdit(null)} style={{ marginLeft: 'auto', color: TH.goldSoft, padding: 4 }}><X size={20} /></button>
                         </div>
                         <div style={{ flex: 1, minHeight: 0 }}>
@@ -421,14 +422,14 @@ const ActorNoteCard: React.FC<{ note: VRActorNote; cast: VRCastAssign[]; charact
             <div className="flex items-center gap-2">
                 {img ? <TokenImg value={img} style={{ height: 30, width: 30, objectFit: 'contain' }} alt="" /> : <div style={{ height: 28, width: 28, borderRadius: 999, background: TH.bg3, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: TH.gold }}>{note.actorName.slice(0, 1)}</div>}
                 <span style={{ fontSize: 11.5, fontWeight: 800, color: TH.text }}>{note.actorName}</span>
-                <span style={{ fontSize: 8.5, color: TH.sub }}>饰 {note.roleName}</span>
+                <span style={{ fontSize: 8.5, color: TH.sub }}>{tx('饰 {roleName}', { roleName: note.roleName })}</span>
                 <span className="ml-auto" style={{ fontSize: 9.5, fontWeight: 800, color: attColor, border: `1px solid ${attColor}`, borderRadius: 999, padding: '1px 8px' }}>{att}</span>
             </div>
             <p style={{ fontSize: 11, color: TH.text, marginTop: 4, lineHeight: 1.45 }}>{note.note}</p>
-            {note.taboo && <p style={{ fontSize: 9.5, color: TH.crimson, marginTop: 3, lineHeight: 1.45 }}>⛔ 禁忌：{note.taboo}</p>}
+            {note.taboo && <p style={{ fontSize: 9.5, color: TH.crimson, marginTop: 3, lineHeight: 1.45 }}>{tx('⛔ 禁忌：{taboo}', { taboo: note.taboo })}</p>}
             {(note.lines || note.direction) && <p style={{ fontSize: 9, color: TH.goldSoft, marginTop: 3 }}>{open ? t('auto_11445cfc') : t('auto_f58fac6a')}</p>}
             {open && note.lines && <pre style={{ fontSize: 10.5, color: TH.text, marginTop: 4, padding: 8, background: TH.bg3, borderRadius: 8, borderLeft: `2px solid ${TH.gold}`, lineHeight: 1.5, whiteSpace: 'pre-wrap', fontFamily: SERIF }}>{note.lines}</pre>}
-            {open && note.direction && <p style={{ fontSize: 10, color: TH.goldSoft, marginTop: 4, paddingLeft: 8, borderLeft: `2px solid ${TH.line}`, lineHeight: 1.45 }}>🎬 给导演：{note.direction}</p>}
+            {open && note.direction && <p style={{ fontSize: 10, color: TH.goldSoft, marginTop: 4, paddingLeft: 8, borderLeft: `2px solid ${TH.line}`, lineHeight: 1.45 }}>{tx('🎬 给导演：{direction}', { direction: note.direction })}</p>}
         </button>
     );
 };
@@ -500,7 +501,7 @@ const PlaybackView: React.FC<{ play: VRStagedPlay; characters: CharacterProfile[
             {confirmDel && (
                 <div style={{ position: 'fixed', inset: 0, zIndex: 340, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: 'rgba(10,4,7,.62)' }} onClick={() => setConfirmDel(false)}>
                     <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 300, background: TH.bg2, border: `1px solid ${TH.line}`, borderRadius: 14, padding: 16, color: TH.text, textAlign: 'center' }}>
-                        <div style={{ fontSize: 13, fontFamily: SERIF, marginBottom: 14 }}>删除这场《{play.title}》？</div>
+                        <div style={{ fontSize: 13, fontFamily: SERIF, marginBottom: 14 }}>{tx('删除这场《{title}》？', { title: play.title })}</div>
                         <div className="flex gap-2">
                             <TButton block onClick={() => setConfirmDel(false)}>{t('cancel')}</TButton>
                             <TButton block variant="primary" onClick={() => { setConfirmDel(false); onDelete(); }}>{t('auto_3755f56f')}</TButton>
@@ -582,7 +583,7 @@ const PlaybackView: React.FC<{ play: VRStagedPlay; characters: CharacterProfile[
                             </div>
                         ))}
                     </div>
-                    <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 800, color: TH.warn, fontFamily: SERIF, marginBottom: 12 }}>综合评级：{play.rating}</div>
+                    <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 800, color: TH.warn, fontFamily: SERIF, marginBottom: 12 }}>{tx('综合评级：{rating}', { rating: play.rating })}</div>
                     <div className="flex gap-2">
                         <TButton block onClick={() => setI(0)}>{t('auto_6e74acba')}</TButton>
                         <TButton block variant="primary" onClick={onBack}>{t('auto_78c50de4')}</TButton>
@@ -622,9 +623,9 @@ const PresetChips: React.FC<{ value: string; onChange: (key: string, prompt: str
     };
     const del = async (preset: WritingPreset) => {
         const ok = await requestConfirm({
-            title: `删除风格预设「${preset.name}」？`,
-            message: '删除后无法恢复。',
-            confirmText: '确认删除',
+            title: tx('删除风格预设「{name}」？', { name: preset.name }),
+            message: tx('删除后无法恢复。'),
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;

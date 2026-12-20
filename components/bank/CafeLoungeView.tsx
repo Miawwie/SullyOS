@@ -26,6 +26,7 @@ import { CafeDrinkGlass } from './CafeDrinkGlass';
 import { STRAWBERRY_CREAM_PRESET, buildCakePresetLayers } from './CakeGame';
 import { PatisseriePartImage } from './PatisseriePartImage';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const SWEET_BEAN_WHISPERS: Record<keyof typeof weatherNames, string[]> = {
     sunny_max: ['盘子晒暖啦。我趴了三秒，还给你。', '草莓尖尖给你，绿叶帽子归我。', '窗上那朵小花？我的爪印。'],
@@ -444,8 +445,7 @@ export default function CafeLoungeView({
                                 )}
                             </button>
                             <figcaption className="cafe-bean-badge">
-                                {duty?.name || studio.companionName || t('auto_ce134666')} · 值班中
-                            </figcaption>
+                                {duty?.name || studio.companionName || t('auto_ce134666')}{' '}{tx('· 值班中')}</figcaption>
                         </figure>
                     </div>
 
@@ -517,9 +517,7 @@ export default function CafeLoungeView({
                                         {order.fulfilled ? order.quote || t('auto_0d9a337b') : order.requestLine}
                                     </p>
                                     {order.fulfilled ? (
-                                        <small>
-                                            {order.servedName} · +{order.rewardAp} 甜点币
-                                        </small>
+                                        <small>{tx('{servedName} · +{rewardAp} 甜点币', { servedName: order.servedName, rewardAp: order.rewardAp })}</small>
                                     ) : (
                                         <>
                                             {menu.length > 0 && (
@@ -577,7 +575,7 @@ export default function CafeLoungeView({
                         <section className="cafe-news cafe-journal" aria-label={t('auto_ecc13da2')}>
                             <header className="cafe-journal-masthead">
                                 <div className="cafe-journal-datebox" aria-hidden="true">
-                                    <span>{issue.dateStr.slice(5, 7)}月</span>
+                                    <span>{tx('{p}月', { p: issue.dateStr.slice(5, 7) })}</span>
                                     <strong>{issue.dateStr.slice(8, 10)}</strong>
                                 </div>
                                 <div className="cafe-journal-meta">
@@ -645,7 +643,7 @@ export default function CafeLoungeView({
                                     >
                                         <div className="cafe-shift-choices-head">
                                             <strong>{t('auto_f47ce3bc')}</strong>
-                                            <small>选定收场领 +{shiftDecisionReward} 甜点币</small>
+                                            <small>{tx('选定收场领 +{shiftDecisionReward} 甜点币', { shiftDecisionReward })}</small>
                                         </div>
                                         {shift.choices!.map((option, idx) => (
                                             <button
@@ -655,7 +653,7 @@ export default function CafeLoungeView({
                                                 disabled={shiftBusy}
                                                 onClick={() => void pickShiftOption(idx)}
                                             >
-                                                <span className="cafe-choice-index">批示 {idx + 1}</span>
+                                                <span className="cafe-choice-index">{tx('批示 {p}', { p: idx + 1 })}</span>
                                                 <span>{option.label}</span>
                                             </button>
                                         ))}
@@ -688,7 +686,7 @@ export default function CafeLoungeView({
 
                             {pastShifts.length > 0 && (
                                 <details className="cafe-past-shifts">
-                                    <summary>翻阅往期值班手记 · {pastShifts.length} 篇</summary>
+                                    <summary>{tx('翻阅往期值班手记 · {length} 篇', { length: pastShifts.length })}</summary>
                                     <div className="cafe-past-list">
                                         {pastShifts.map((z) => (
                                             <article key={z.id} className="cafe-past-item">
@@ -780,9 +778,7 @@ export default function CafeLoungeView({
                                             </div>
                                             <div>
                                                 <dt>{t('auto_a1539cd6')}</dt>
-                                                <dd>
-                                                    {MOOD_LABELS[shift.mood]} · 结余 {prepSurplusPct}%
-                                                </dd>
+                                                <dd>{tx('{p} · 结余 {prepSurplusPct}%', { p: MOOD_LABELS[shift.mood], prepSurplusPct })}</dd>
                                             </div>
                                         </dl>
                                     ) : (
@@ -836,9 +832,7 @@ export default function CafeLoungeView({
                                         disabled={safeGbPage <= 0}
                                         onClick={() => setGbPage((p) => Math.max(0, p - 1))}
                                     >{t('auto_5bb9934b')}</button>
-                                    <span>
-                                        第 {safeGbPage + 1} / {totalGbPages} 页 · 共 {guestbook.length} 条
-                                    </span>
+                                    <span>{tx('第 {p} / {totalGbPages} 页 · 共 {length} 条', { p: safeGbPage + 1, totalGbPages, length: guestbook.length })}</span>
                                     <button
                                         type="button"
                                         disabled={safeGbPage >= totalGbPages - 1}

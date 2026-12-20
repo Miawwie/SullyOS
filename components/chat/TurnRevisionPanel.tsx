@@ -7,6 +7,7 @@ import type { DraftBubble, RevisionMode, TurnPreview } from '../../utils/chatTur
 import { trackEvent } from '../../utils/analytics';
 import { useBlobRefUrl } from '../../utils/blobRef';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface TurnRevisionControls {
     roundRows?: Message[];
@@ -23,7 +24,7 @@ function BubbleContent({ row }: { row: DraftBubble }) {
     const displayText = row.metadata?.sarModuleSurface?.surface || row.content;
     const [original, translation] = displayText.split(/\s*%%BILINGUAL%%\s*/);
     return <div className="whitespace-pre-wrap break-words rounded-xl bg-white/10 px-3 py-2">
-        {row.replyTo && <small className="block opacity-65">回复 {row.replyTo.name} · {row.replyTo.content}</small>}
+        {row.replyTo && <small className="block opacity-65">{tx('回复 {name} · {content}', { name: row.replyTo.name, content: row.replyTo.content })}</small>}
         {renderContent(original.replace(/<语音[^>]*>([\s\S]*?)<\/语音>/g, '♫ $1').replace(/<字幕>([\s\S]*?)<\/字幕>/g, '\n$1'))}{translation && <span className="block mt-1 pt-1 border-t border-white/20 text-violet-200">{renderContent(translation)}</span>}
     </div>;
 }
@@ -77,7 +78,7 @@ export default function TurnRevisionPanel({ mode, roundRows = [], canRevise, onP
     };
     return <section className="mt-6 space-y-4 text-sm text-white/90">
         {preview ? <>
-            <details className="rounded-xl border border-white/15 p-3"><summary>查看原版 · {preview.originals.length} 个气泡</summary>
+            <details className="rounded-xl border border-white/15 p-3"><summary>{tx('查看原版 · {length} 个气泡', { length: preview.originals.length })}</summary>
                 <ul className="mt-2 space-y-2">{preview.originals.map(row => <Bubble key={row.id} row={row}/>)}</ul>
             </details>
             <h2 className="font-semibold">{t('auto_4fc1d10d')}</h2>

@@ -30,6 +30,7 @@ import Switch from '../components/os/Switch';
 import './worldbookLibrary.css';
 import BackButton from '../components/os/BackButton';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const WorldbookApp: React.FC = () => {
   const { t } = useLanguage();
@@ -348,8 +349,8 @@ const WorldbookApp: React.FC = () => {
     const requestDelete = async (e: React.MouseEvent, book: Worldbook) => {
         e.stopPropagation();
         const ok = await requestConfirm({
-            title: `删除词条「${book.title}」？`,
-            message: '此操作无法撤销。',
+            title: tx('删除词条「{title}」？', { title: book.title }),
+            message: tx('此操作无法撤销。'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -382,10 +383,10 @@ const WorldbookApp: React.FC = () => {
         if (ids.length === 0) return;
         if (deletingBooks) return;
         const ok = await requestConfirm({
-            title: packageName ? `删除世界书「${packageName}」？` : `删除选中的 ${ids.length} 条词条？`,
+            title: packageName ? tx('删除世界书「{packageName}」？', { packageName }) : tx('删除选中的 {length} 条词条？', { length: ids.length }),
             message: packageName
-                ? `整本 ${ids.length} 条词条会一起删除，并从已挂载的角色中移除，无法撤销。`
-                : '会同时从已挂载的角色中移除，无法撤销。',
+                ? tx('整本 {length} 条词条会一起删除，并从已挂载的角色中移除，无法撤销。', { length: ids.length })
+                : tx('会同时从已挂载的角色中移除，无法撤销。'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -498,9 +499,9 @@ const WorldbookApp: React.FC = () => {
     const handleDissolveGroup = async (event: React.MouseEvent, groupName: string, packageCount: number) => {
         event.stopPropagation();
         const ok = await requestConfirm({
-            title: `解散分组「${groupName}」？`,
-            message: `组内的 ${packageCount} 本世界书将退回「未分组」，世界书内容、开关状态和角色挂载都会保留。`,
-            confirmText: '确认解散',
+            title: tx('解散分组「{groupName}」？', { groupName }),
+            message: tx('组内的 {packageCount} 本世界书将退回「未分组」，世界书内容、开关状态和角色挂载都会保留。', { packageCount }),
+            confirmText: tx('确认解散'),
             variant: 'warning',
         });
         if (!ok) return;
@@ -608,7 +609,7 @@ const WorldbookApp: React.FC = () => {
                         <BookOpen size={22} weight="duotone" aria-hidden="true" />
                         <span>
                             <b>{category}</b>
-                            <small>{books.length} 条词条{bookDisabled && t('auto_6e22179a')}</small>
+                            <small>{tx('{length} 条词条', { length: books.length })}{bookDisabled && t('auto_6e22179a')}</small>
                         </span>
                         <CaretRight size={15} className={isExpanded ? 'rotate-90' : ''} aria-hidden="true" />
                     </button>
@@ -671,8 +672,7 @@ const WorldbookApp: React.FC = () => {
                                         <div className={`w-1.5 h-1.5 rounded-full ${previewBookId === book.id ? 'bg-primary/70' : 'bg-slate-300'}`} />
                                         <h4 className={`text-sm font-bold truncate transition-colors ${book.disable || bookDisabled ? 'text-slate-400' : previewBookId === book.id ? 'text-primary' : 'text-slate-700'}`}>{book.title}</h4>
                                     </div>
-                                    <div className="text-[10px] text-slate-400 pl-3.5">
-                                        更新于 {new Date(book.updatedAt).toLocaleDateString()}
+                                    <div className="text-[10px] text-slate-400 pl-3.5">{tx('更新于')}{' '}{new Date(book.updatedAt).toLocaleDateString()}
                                     </div>
                                     <div className="flex flex-wrap gap-1.5 mt-2 pl-3.5">
                                         <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold ${book.disable ? 'bg-slate-200 text-slate-500' : bookDisabled ? 'bg-amber-50 text-amber-600' : 'bg-primary/10 text-primary'}`}>
@@ -801,13 +801,11 @@ const WorldbookApp: React.FC = () => {
                                         >
                                             <span className={`transition-transform duration-200 inline-block ${showCategoryPicker ? 'rotate-90' : ''}`}>
                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" /></svg>
-                                            </span>
-                                            选择已有世界书 ({categoryNames.length})
-                                        </button>
+                                            </span>{tx('选择已有世界书 ({length})', { length: categoryNames.length })}</button>
                                         {showCategoryPicker && (
                                             <div className="mt-1.5 max-h-36 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/60 p-2 flex flex-wrap gap-1.5 overscroll-contain">
                                                 {filteredCategorySuggestions.length === 0 ? (
-                                                    <span className="text-[10px] text-slate-400 px-1 py-0.5">没有匹配「{tempCategory.trim()}」的世界书，保存后将新建。</span>
+                                                    <span className="text-[10px] text-slate-400 px-1 py-0.5">{tx('没有匹配「{p}」的世界书，保存后将新建。', { p: tempCategory.trim() })}</span>
                                                 ) : (
                                                     filteredCategorySuggestions.map(cat => (
                                                         <button
@@ -1045,7 +1043,7 @@ const WorldbookApp: React.FC = () => {
                         </span>
                         {selectedBookIds.size === worldbooks.length ? t('auto_78fe5b03') : t('auto_3e44b2a9')}
                     </button>
-                    <span className="text-[11px] text-slate-400">已选 {selectedBookIds.size} / {worldbooks.length}</span>
+                    <span className="text-[11px] text-slate-400">{tx('已选 {size} / {length}', { size: selectedBookIds.size, length: worldbooks.length })}</span>
                     <button
                         type="button"
                         onClick={() => void requestBulkDelete([...selectedBookIds])}
@@ -1061,7 +1059,7 @@ const WorldbookApp: React.FC = () => {
                 {hasBooks ? (
                     <div className="wb-intro">
                         <h2 className="wb-title">{t('auto_b273b302')}</h2>
-                        <p className="wb-count">{catalog.packages.length} 本世界书 · {worldbooks.length} 条词条</p>
+                        <p className="wb-count">{tx('{length} 本世界书 · {length2} 条词条', { length: catalog.packages.length, length2: worldbooks.length })}</p>
                         {libraryActions}
                     </div>
                 ) : (
@@ -1131,7 +1129,7 @@ const WorldbookApp: React.FC = () => {
                                         <button type="button" className="wb-group-title" aria-expanded={!isGroupCollapsed} onClick={() => toggleOuterGroupCollapse(section.key)}>
                                             <CaretRight size={16} className={isGroupCollapsed ? '' : 'rotate-90'} aria-hidden="true" />
                                             <span>{section.name}</span>
-                                            <small>{section.enabledPackageCount}/{section.packages.length} 本启用</small>
+                                            <small>{tx('{enabledPackageCount}/{length} 本启用', { enabledPackageCount: section.enabledPackageCount, length: section.packages.length })}</small>
                                         </button>
                                         {!isSelecting && !section.isUngrouped && (
                                             <div className="wb-group-tools">
@@ -1238,7 +1236,7 @@ const WorldbookApp: React.FC = () => {
                         <div>
                             <div className="flex items-center justify-between mb-2">
                                 <span className="text-xs font-bold text-slate-500">{t('auto_b44526c7')}</span>
-                                <span className="text-[11px] text-slate-400">已选 {folderEditor.selectedCategories.size} 本</span>
+                                <span className="text-[11px] text-slate-400">{tx('已选 {size} 本', { size: folderEditor.selectedCategories.size })}</span>
                             </div>
                             <div className="max-h-60 overflow-y-auto rounded-2xl border border-slate-200/80 divide-y divide-slate-100 bg-slate-50/50">
                                 {catalog.packages.map(pkg => {
@@ -1257,8 +1255,7 @@ const WorldbookApp: React.FC = () => {
                                             </span>
                                             <span className="min-w-0 flex-1">
                                                 <span className="block text-xs font-bold text-slate-700 truncate">{pkg.category}</span>
-                                                <span className="block text-[10px] text-slate-400">
-                                                    {pkg.books.length} 条词条{inOtherGroup ? t('auto_3ab761ab').split('{group}').join(String(pkg.group)) : ''}
+                                                <span className="block text-[10px] text-slate-400">{tx('{length} 条词条', { length: pkg.books.length })}{inOtherGroup ? t('auto_3ab761ab').split('{group}').join(String(pkg.group)) : ''}
                                                 </span>
                                             </span>
                                         </button>
@@ -1351,9 +1348,7 @@ const WorldbookApp: React.FC = () => {
                         {groupEditor.scenesMode === 'set' && (
                             <WorldbookSceneEditor label={t('auto_c09d9c5e')} value={groupEditor.scenes} onChange={scenes => setGroupEditor({ ...groupEditor, scenes })} />
                         )}
-                        <p className="text-xs leading-relaxed text-slate-400">
-                            修改本书全部 {catalog.packages.find(item => item.category === groupEditor.category)?.books.length || 0} 条词条，并同步到已经挂载它们的角色。保留原有词条、关键词和挂载关系；不会给其他角色新增挂载。停用的词条仍保持停用。
-                        </p>
+                        <p className="text-xs leading-relaxed text-slate-400">{tx('修改本书全部')}{' '}{catalog.packages.find(item => item.category === groupEditor.category)?.books.length || 0}{' '}{tx('条词条，并同步到已经挂载它们的角色。保留原有词条、关键词和挂载关系；不会给其他角色新增挂载。停用的词条仍保持停用。')}</p>
                     </div>
                 )}
             </Modal>

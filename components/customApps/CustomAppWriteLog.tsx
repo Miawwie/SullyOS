@@ -9,6 +9,7 @@ import { describeWriteRecord, formatWriteTime, showWriteLog, WRITE_UNDO_LOSSES }
 import type { CustomAppWriteRecord } from '../../utils/customApps/types';
 import { trackCustomAppWriteLogViewed, trackCustomAppWriteUndo } from '../../utils/customAppAnalytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const PAGE_SIZE = 20;
 // 超过这个长度或有换行才给「展开」：两行放得下的不用点
@@ -61,14 +62,12 @@ const CustomAppWriteLog: React.FC<Props> = ({ app, requestConfirm }) => {
   const undo = async (record: CustomAppWriteRecord) => {
     const loss = WRITE_UNDO_LOSSES[record.target];
     const confirmed = await requestConfirm({
-      title: '撤销这笔写入？',
+      title: tx('撤销这笔写入？'),
       message: (
-        <>
-          会删掉它写进去的 {record.effects.length} 条内容。
-          {loss && <span className="mt-2 block">{loss}</span>}
+        <>{tx('会删掉它写进去的 {length} 条内容。', { length: record.effects.length })}{loss && <span className="mt-2 block">{loss}</span>}
         </>
       ),
-      confirmText: '撤销',
+      confirmText: tx('撤销'),
     });
     if (!confirmed) return;
     setUndoing(record.id);
@@ -124,7 +123,7 @@ const CustomAppWriteLog: React.FC<Props> = ({ app, requestConfirm }) => {
             </button>
           )}
         </div>
-        {leftover > 0 && record.undoneAt === undefined && <p className="mt-1 text-xs text-red-500">还有 {leftover} 条没删掉</p>}
+        {leftover > 0 && record.undoneAt === undefined && <p className="mt-1 text-xs text-red-500">{tx('还有 {leftover} 条没删掉', { leftover })}</p>}
         <p
           className={`mt-2 whitespace-pre-wrap break-words rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600 ${
             open ? 'max-h-72 overflow-y-auto' : 'line-clamp-2'

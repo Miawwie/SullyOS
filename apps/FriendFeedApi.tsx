@@ -3,6 +3,7 @@ import type { DialogueApiConfig } from '../types';
 import ApiSlotEditor from '../components/settings/ApiSlotEditor';
 import { readFriendFeedApi, saveFriendFeedApi } from '../utils/friendFeedApi';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 export default function FriendFeedApi(_props: { onSaved?: () => void; onBack?: () => void }) {
   const { t } = useLanguage();
@@ -56,7 +57,7 @@ export default function FriendFeedApi(_props: { onSaved?: () => void; onBack?: (
                 setError(e instanceof Error ? e.message : t('auto_40525a73'));
               }
             }}
-            followButtonLabel="恢复跟随角色与全局设置"
+            followButtonLabel={tx('恢复跟随角色与全局设置')}
             helperText={t('auto_6e819116')}
             meta={{ appId: 'friend_feed', appName: '哔哔' }}
           />

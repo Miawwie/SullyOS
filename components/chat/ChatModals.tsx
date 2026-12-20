@@ -23,6 +23,7 @@ import { chatMessageFuzzyMatchesKeyword } from '../../utils/chatMessageSearch';
 import { packageHas } from '../../utils/iosPackage';
 import Switch from '../os/Switch';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface ChatModalsProps {
     compactHome?: boolean;
@@ -407,16 +408,16 @@ const ChatModals: React.FC<ChatModalsProps> = ({
             >
                 {subtitleSettingsOpen && <SubtitleSettingsDialog key={activeCharacter.id} value={subtitleSettings} appearanceFonts={appearanceFonts} appearanceFontId={appearanceFontId} onChange={settings => onSetSubtitleSettings?.(settings)} onClose={() => setSubtitleSettingsOpen(false)} />}
                 <div className="space-y-3">
-                    <ChatSettingsSection title={t('auto_2260152b')} summary="表情联想、回车与自动回复">
+                    <ChatSettingsSection title={t('auto_2260152b')} summary={tx('表情联想、回车与自动回复')}>
                         <ChatInputSettings value={settingsInputPreferences} onChange={setSettingsInputPreferences} />
                     </ChatSettingsSection>
-                    <ChatSettingsSection title={t('auto_76598035')} summary="系统日志显示设置">
+                    <ChatSettingsSection title={t('auto_76598035')} summary={tx('系统日志显示设置')}>
                         <div className="pt-2 border-t border-slate-100">
                             <SettingSwitchRow label={t('auto_a53af531')} checked={settingsHideSysLogs} onToggle={() => setSettingsHideSysLogs(!settingsHideSysLogs)} />
                             <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">{t('auto_d6caa9cf')}</p>
                         </div>
                     </ChatSettingsSection>
-                    <ChatSettingsSection title={t('auto_1e9b1e7d')} summary="智能语境、原文范围与记忆整理">
+                    <ChatSettingsSection title={t('auto_1e9b1e7d')} summary={tx('智能语境、原文范围与记忆整理')}>
                         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
                             <div className="flex items-center gap-3">
                                 <div className="min-w-0 flex-1">
@@ -471,7 +472,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                             ) : (
                                 <>
                                     <div className="flex items-center justify-between gap-2 mb-2">
-                                        <label className="text-xs font-bold text-slate-400 uppercase">上下文最大条数 ({settingsContextLimit})</label>
+                                        <label className="text-xs font-bold text-slate-400 uppercase">{tx('上下文最大条数 ({settingsContextLimit})', { settingsContextLimit })}</label>
                                         {(activeCharacter.autoArchiveEnabled || activeCharacter.contextFollowsMemoryPalaceHwm) && (
                                             <button
                                                 type="button"
@@ -532,7 +533,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                             </div>
                         )}
                     </ChatSettingsSection>
-                    <ChatSettingsSection title={t('auto_eaf17e03')} summary="消息语言、语音与自动播放">
+                    <ChatSettingsSection title={t('auto_eaf17e03')} summary={tx('消息语言、语音与自动播放')}>
                         {/* Translation Settings */}
                         <div className="pt-2 border-t border-slate-100">
                             <SettingSwitchRow label={t('auto_cb14994f')} checked={translationEnabled} onToggle={onToggleTranslation} />
@@ -543,14 +544,14 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                                         label={t('auto_527566ab')}
                                         value={translateSourceLang}
                                         tone="source"
-                                        inputPlaceholder="自定义，如 粤语"
+                                        inputPlaceholder={tx('自定义，如 粤语')}
                                         onSelect={onSetTranslateSourceLang}
                                     />
                                     <TranslationLanguagePicker
                                         label={t('auto_10245527')}
                                         value={translateTargetLang}
                                         tone="target"
-                                        inputPlaceholder="自定义，如 中文（繁體）"
+                                        inputPlaceholder={tx('自定义，如 中文（繁體）')}
                                         onSelect={onSetTranslateLang}
                                     />
                                     <TranslationStylePicker value={translationExpanded ? translationStyle : 'collapsed'} onChange={onSetTranslationMode} />
@@ -591,7 +592,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                             )}
                         </div>
                     </ChatSettingsSection>
-                    <ChatSettingsSection title={t('auto_d4e73974')} summary={packageHas('xiaohongshu') ? '小红书与 HTML 卡片' : 'HTML 卡片'}>
+                    <ChatSettingsSection title={t('auto_d4e73974')} summary={packageHas('xiaohongshu') ? tx('小红书与 HTML 卡片') : tx('HTML 卡片')}>
                         {/* XHS Toggle；iOS 包不带小红书（docs/ios-package.md） */}
                         {packageHas('xiaohongshu') && <div className="pt-2 border-t border-slate-100">
                             <SettingSwitchRow label={t('auto_e2866d08')} checked={xhsEnabled} onToggle={onToggleXhs} />
@@ -616,7 +617,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                             )}
                         </div>
                     </ChatSettingsSection>
-                    <ChatSettingsSection title={t('auto_d03e0f8d')} summary="按范围清理或保留最近消息">
+                    <ChatSettingsSection title={t('auto_d03e0f8d')} summary={tx('按范围清理或保留最近消息')}>
                         {onOpenHistoryCleanup && <div>
                             <button type="button" onClick={onOpenHistoryCleanup} className="w-full rounded-2xl border border-red-100 bg-red-50 py-3 text-sm font-bold text-red-600">{t('auto_804b1cb1')}</button>
                             <p className="mt-2 text-center text-[10px] text-slate-400">{t('auto_7171d04e')}</p>
@@ -665,9 +666,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                     <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 text-center">
                         <div className="text-2xl mb-1">✓</div>
                         <p className="text-sm font-bold text-emerald-800">{t('auto_0076ca95')}</p>
-                        <p className="text-[11px] text-emerald-700/70 mt-1">
-                            处理 {vectorizeResult?.processedMessages || 0} 条内容 · 新增 {vectorizeResult?.storedMemories || 0} 条长期记忆
-                        </p>
+                        <p className="text-[11px] text-emerald-700/70 mt-1">{tx('处理')}{' '}{vectorizeResult?.processedMessages || 0}{' '}{tx('条内容 · 新增')}{' '}{vectorizeResult?.storedMemories || 0}{' '}{tx('条长期记忆')}</p>
                     </div>
                     <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs text-slate-600 leading-relaxed">
                         {(vectorizeResult?.retainedMessages || 0) > 0
@@ -788,8 +787,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                             </details>}
                         </div>
                         <div className="bg-orange-50 border border-orange-200 rounded-xl p-2.5 text-[11px] text-orange-800 leading-relaxed">
-                            <b>{t('auto_e081848d')}</b>：由{contextRangeSnapshot?.mode === 'adaptive' ? (activeCharacter.contextFollowsMemoryPalaceHwm ? t('auto_8afe86e7') : t('auto_60005bfa')) : t('auto_441edca3').split('{settingsContextLimit}').join(String(settingsContextLimit))}决定，用户断点不能越过它读取更早内容。
-                            {contextRangeSnapshot?.mode === 'adaptive' && !contextRangeSnapshot.maxRangeStartMessageId && t('auto_53e718f2')}
+                            <b>{t('auto_e081848d')}</b>{tx('：由')}{contextRangeSnapshot?.mode === 'adaptive' ? (activeCharacter.contextFollowsMemoryPalaceHwm ? t('auto_8afe86e7') : t('auto_60005bfa')) : t('auto_441edca3').split('{settingsContextLimit}').join(String(settingsContextLimit))}{tx('决定，用户断点不能越过它读取更早内容。')}{contextRangeSnapshot?.mode === 'adaptive' && !contextRangeSnapshot.maxRangeStartMessageId && t('auto_53e718f2')}
                         </div>
                         {contextRangeSnapshot?.userStartMessageId && (
                             <div className="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-[11px] text-sky-800 leading-relaxed">
@@ -826,7 +824,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                         const effectiveCut = contextRangeSnapshot?.effectiveStartMessageId;
                         return (<>
                             {query && (
-                                <div className="text-xs text-slate-500 px-1 py-1">{t('auto_6912d039')}{' '}<b className="text-primary">{filtered.length}</b>{' '}{t('auto_1227e5e6')}{filtered.length > HISTORY_SEARCH_MAX && <span className="text-slate-400">（仅显示前 {HISTORY_SEARCH_MAX} 条）</span>}
+                                <div className="text-xs text-slate-500 px-1 py-1">{t('auto_6912d039')}{' '}<b className="text-primary">{filtered.length}</b>{' '}{t('auto_1227e5e6')}{filtered.length > HISTORY_SEARCH_MAX && <span className="text-slate-400">{tx('（仅显示前 {HISTORY_SEARCH_MAX} 条）', { HISTORY_SEARCH_MAX })}</span>}
                                 </div>
                             )}
                             {!query && filtered.length === 0 && (
@@ -838,7 +836,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                             {limited.length > HISTORY_PAGE_SIZE && (
                                 <div className="flex items-center justify-between px-1 py-1">
                                     <button onClick={() => setHistoryPage(p => Math.max(0, p - 1))} disabled={historyPage === 0} className={`px-3 py-1 text-xs rounded-lg ${historyPage === 0 ? 'text-slate-300' : 'text-primary hover:bg-primary/10'}`}>{t('auto_b41561d8')}</button>
-                                    <span className="text-xs text-slate-400">{historyPage + 1} / {totalPages}（共 {limited.length} 条）</span>
+                                    <span className="text-xs text-slate-400">{tx('{p} / {totalPages}（共 {length} 条）', { p: historyPage + 1, totalPages, length: limited.length })}</span>
                                     <button onClick={() => setHistoryPage(p => Math.min(totalPages - 1, p + 1))} disabled={historyPage >= totalPages - 1} className={`px-3 py-1 text-xs rounded-lg ${historyPage >= totalPages - 1 ? 'text-slate-300' : 'text-primary hover:bg-primary/10'}`}>{t('auto_67a246a3')}</button>
                                 </div>
                             )}

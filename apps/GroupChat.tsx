@@ -542,8 +542,8 @@ const GroupChat: React.FC = () => {
         if (!selectedMessage) return;
         const targetId = selectedMessage.id;
         if (!(await requestConfirm({
-            title: '删除这条群消息？',
-            message: '删除后不可恢复。',
+            title: tx('删除这条群消息？'),
+            message: tx('删除后不可恢复。'),
             confirmText: '删除',
         }))) return;
         await DB.deleteMessage(targetId);
@@ -588,9 +588,9 @@ const GroupChat: React.FC = () => {
         if (selectedMsgIds.size === 0) return;
         const ids = Array.from(selectedMsgIds);
         if (!(await requestConfirm({
-            title: `删除选中的 ${ids.length} 条群消息？`,
-            message: '删除后不可恢复。',
-            confirmText: '确认删除',
+            title: tx('删除选中的 {length} 条群消息？', { length: ids.length }),
+            message: tx('删除后不可恢复。'),
+            confirmText: tx('确认删除'),
         }))) return;
         await DB.deleteMessages(ids);
         groupVoice.discardVoice(ids);
@@ -727,9 +727,9 @@ const GroupChat: React.FC = () => {
         if (toDeleteIds.length === 0) return;
 
         if (!(await requestConfirm({
-            title: '重新生成上一轮群聊回复？',
-            message: '当前最后一轮成员回复将被删除并重新生成。',
-            confirmText: '重新生成',
+            title: tx('重新生成上一轮群聊回复？'),
+            message: tx('当前最后一轮成员回复将被删除并重新生成。'),
+            confirmText: tx('重新生成'),
             variant: 'warning',
         }))) return;
         if (!canReroll || isTyping || isTypingRef.current) return;
@@ -821,8 +821,8 @@ const GroupChat: React.FC = () => {
         const targetGroup = groups.find(g => g.id === id);
         if (!(await requestConfirm({
             title: `解散群聊「${targetGroup?.name || ''}」？`,
-            message: '群消息、群记忆以及成员私聊里关联的话题盒卡片都会被永久清除。',
-            confirmText: '解散群聊',
+            message: tx('群消息、群记忆以及成员私聊里关联的话题盒卡片都会被永久清除。'),
+            confirmText: tx('解散群聊'),
         }))) return;
         // 清理旧版本可能留下的群记忆副本，以及公共话题盒投递到成员私聊的卡片。
         try {
@@ -865,9 +865,9 @@ const GroupChat: React.FC = () => {
         }
 
         if (!(await requestConfirm({
-            title: '清空群聊记录？',
+            title: tx('清空群聊记录？'),
             message: `将永久删除 ${msgsToDelete.length} 条群消息${preserveContext ? '（保留最近 10 条）' : ''}。`,
-            confirmText: '确认清空',
+            confirmText: tx('确认清空'),
         }))) return;
 
         await DB.deleteMessages(msgsToDelete.map(m => m.id));
@@ -1375,8 +1375,8 @@ const GroupChat: React.FC = () => {
     const deleteTopicBox = async (boxId: string) => {
         if (!activeGroup) return;
         if (!(await requestConfirm({
-            title: '删除这个公共话题盒？',
-            message: '成员私聊里同步的话题盒卡片也会一并移除。',
+            title: tx('删除这个公共话题盒？'),
+            message: tx('成员私聊里同步的话题盒卡片也会一并移除。'),
             confirmText: '删除',
         }))) return;
         const nextBoxes = (activeGroup.topicBoxes || []).filter(box => box.id !== boxId);
@@ -1498,7 +1498,7 @@ const GroupChat: React.FC = () => {
                     ...(voice ? { voiceLang: member.chatVoiceLang || '' } : {}),
                 }] : [];
             }), voiceMembers.length ? voiceActingGuide() : '');
-            const prompt = `${context}\n\n${buildDirectorInstruction({ ...history, text: '（见下方独立消息历史）' }, emojiContextStr)}${htmlPromptExt}${psychePrompt ? `\n\n${psychePrompt}` : ''}${outputFormatPrompt ? `\n\n${outputFormatPrompt}` : ''}\n`;
+            const prompt = `${context}\n\n${buildDirectorInstruction({ ...history, text: tx('（见下方独立消息历史）') }, emojiContextStr)}${htmlPromptExt}${psychePrompt ? `\n\n${psychePrompt}` : ''}${outputFormatPrompt ? `\n\n${outputFormatPrompt}` : ''}\n`;
 
             // 流式跟主 API 的流式开关走，和私聊同一判断。显式写 stream:true，透明流式升级层就不再改写、把整包拼回去。
             const directorStream = !!(mainApi.stream ?? apiConfig.stream ?? false);
@@ -1707,7 +1707,7 @@ const GroupChat: React.FC = () => {
                     ? buildChatOutputStylePrompt({ charName: member.name, userName: userProfile.name, translationConfig }).prompt
                     : '';
                 const voicePrompt = isGroupVoiceActive(group, member) ? buildChatVoicePrompt(member) : '';
-                const systemPrompt = `${header}${memberBlock.stable}\n\n${buildRoundRobinInstruction(member.name, { ...history, text: '（见下方独立消息历史）' }, emojiContextStr)}${htmlPromptExt}${psychePrompt ? `\n\n${psychePrompt}` : ''}${outputStylePrompt}${voicePrompt}\n`;
+                const systemPrompt = `${header}${memberBlock.stable}\n\n${buildRoundRobinInstruction(member.name, { ...history, text: tx('（见下方独立消息历史）') }, emojiContextStr)}${htmlPromptExt}${psychePrompt ? `\n\n${psychePrompt}` : ''}${outputStylePrompt}${voicePrompt}\n`;
                 return { member, dialogueApi, psycheActive, translationActive: !!translationConfig, systemPrompt, volatileTail: buildGroupVolatileTail(groupGap, [memberBlock.volatile]), history };
             };
             // 草稿和点名共用同一份系统提示与尾段：点名不再召回、不再调决策模型，稳定段逐字相同还能命中前缀缓存
@@ -2035,9 +2035,7 @@ const GroupChat: React.FC = () => {
                             <div className="flex-1 min-w-0">
                                 <div className="font-bold text-slate-700 truncate text-base">{g.name}</div>
                                 <div className="text-xs text-slate-400 mt-1 flex items-center gap-1">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path d="M7 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM14.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.615 16.428a1.224 1.224 0 0 1-.569-1.175 6.002 6.002 0 0 1 11.908 0c.058.467-.172.92-.57 1.174A9.953 9.953 0 0 1 7 18a9.953 9.953 0 0 1-5.385-1.572ZM14.5 16h-.106c.07-.297.088-.611.048-.933a7.47 7.47 0 0 0-1.588-3.755 4.502 4.502 0 0 1 5.874 2.636.818.818 0 0 1-.36.98A7.465 7.465 0 0 1 14.5 16Z" /></svg>
-                                    {g.members.length} 成员
-                                </div>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path d="M7 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM14.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.615 16.428a1.224 1.224 0 0 1-.569-1.175 6.002 6.002 0 0 1 11.908 0c.058.467-.172.92-.57 1.174A9.953 9.953 0 0 1 7 18a9.953 9.953 0 0 1-5.385-1.572ZM14.5 16h-.106c.07-.297.088-.611.048-.933a7.47 7.47 0 0 0-1.588-3.755 4.502 4.502 0 0 1 5.874 2.636.818.818 0 0 1-.36.98A7.465 7.465 0 0 1 14.5 16Z" /></svg>{tx('{length} 成员', { length: g.members.length })}</div>
                             </div>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-slate-300"><path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
                         </div>
@@ -2191,7 +2189,7 @@ const GroupChat: React.FC = () => {
                 tokenBreakdown={tokenBreakdown}
                 statusText={`${activeGroup?.members.length ?? 0} 成员`}
                 extraAction={{
-                    label: '群聊记忆规则',
+                    label: tx('群聊记忆规则'),
                     icon: <Question className="w-5 h-5" weight="bold" />,
                     onClick: () => setModalType('help'),
                 }}
@@ -2232,9 +2230,7 @@ const GroupChat: React.FC = () => {
                             const { messages: moreMsgs, totalCount } = await DB.getRecentGroupMessagesWithCount(activeGroup.id, nextVisibleCount);
                             setMessages(moreMsgs);
                             setTotalMsgCount(totalCount);
-                        }} className="sully-chat-history-load px-4 py-2 bg-white/60 rounded-full text-xs text-slate-500 shadow-sm border border-white hover:bg-white transition-colors">
-                            加载历史消息 ({collapsedCount})
-                        </button>
+                        }} className="sully-chat-history-load px-4 py-2 bg-white/60 rounded-full text-xs text-slate-500 shadow-sm border border-white hover:bg-white transition-colors">{tx('加载历史消息 ({collapsedCount})', { collapsedCount })}</button>
                     </div>
                 )}
                 {renderedMessages.map((m, i) => {
@@ -2524,11 +2520,11 @@ const GroupChat: React.FC = () => {
 
                     {/* 和私聊设置同一种折叠分组 */}
                     <div className="space-y-3">
-                        <ChatSettingsSection title={t('auto_2260152b')} summary="表情联想、回车与自动回复">
+                        <ChatSettingsSection title={t('auto_2260152b')} summary={tx('表情联想、回车与自动回复')}>
                             <ChatInputSettings value={settingsInputPreferences} onChange={setSettingsInputPreferences} scope="group" />
                         </ChatSettingsSection>
 
-                        <ChatSettingsSection title={t('auto_27ab2f3b')} summary="导演或轮询、心象">
+                        <ChatSettingsSection title={t('auto_27ab2f3b')} summary={tx('导演或轮询、心象')}>
                             <div className="flex flex-col gap-2">
                                 <div
                                     onClick={() => { setTempReplyMode('director'); trackEvent('切换群聊回复生成模式', { mode: 'director' }); }}
@@ -2573,7 +2569,7 @@ const GroupChat: React.FC = () => {
                                 members={characters.filter(c => activeGroup?.members.includes(c.id))} />
                         </ChatSettingsSection>
 
-                        <ChatSettingsSection title={t('auto_455af3bc')} summary="成员独立气泡与我的气泡">
+                        <ChatSettingsSection title={t('auto_455af3bc')} summary={tx('成员独立气泡与我的气泡')}>
                             <div className="flex items-center justify-between mb-3">
                                 <div className="flex-1 pr-3">
                                     <div className="text-xs font-bold text-slate-700">{t('auto_4328e7f4')}</div>
@@ -2598,23 +2594,23 @@ const GroupChat: React.FC = () => {
                             </div>
                         </ChatSettingsSection>
 
-                        <ChatSettingsSection title={t('auto_d9aa9fe0')} summary="上下文条数、近期群活动与成员时间线">
+                        <ChatSettingsSection title={t('auto_d9aa9fe0')} summary={tx('上下文条数、近期群活动与成员时间线')}>
                             <div>
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 block">AI 上下文条数 ({contextLimit})</label>
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 block">{tx('AI 上下文条数 ({contextLimit})', { contextLimit })}</label>
                                 <input type="range" min="20" max="5000" step="10" value={contextLimit} onChange={e => { const v = parseInt(e.target.value); setContextLimit(v); localStorage.setItem('groupchat_context_limit', String(v)); }} className="w-full h-2 bg-slate-200 rounded-full appearance-none accent-primary" />
                                 <div className="flex justify-between text-[10px] text-slate-400 mt-1"><span>{t('auto_f184cbd8')}</span><span>{t('auto_06de3fe7')}</span></div>
                                 <p className="text-[9px] text-slate-400 mt-1 leading-tight">{t('auto_eea1ead4')}</p>
                             </div>
 
                             <div>
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 block">私聊里"近期群活动"取条数 ({tempPrivateContextCap})</label>
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 block">{tx('私聊里"近期群活动"取条数 ({tempPrivateContextCap})', { tempPrivateContextCap })}</label>
                                 <input type="range" min="20" max="500" step="10" value={tempPrivateContextCap} onChange={e => setTempPrivateContextCap(parseInt(e.target.value))} className="w-full h-2 bg-slate-200 rounded-full appearance-none accent-primary" />
                                 <div className="flex justify-between text-[10px] text-slate-400 mt-1"><span>{t('auto_f184cbd8')}</span><span>{t('auto_1cf085af')}</span></div>
                                 <p className="text-[9px] text-slate-400 mt-1 leading-tight">{t('auto_8a51d183')}</p>
                             </div>
 
                             <div>
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 block">成员互动时间线条数 ({tempMemberTimelineCap})</label>
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 block">{tx('成员互动时间线条数 ({tempMemberTimelineCap})', { tempMemberTimelineCap })}</label>
                                 <input type="range" min="20" max="200" step="10" value={tempMemberTimelineCap} onChange={e => setTempMemberTimelineCap(parseInt(e.target.value))} className="w-full h-2 bg-slate-200 rounded-full appearance-none accent-primary" />
                                 <div className="flex justify-between text-[10px] text-slate-400 mt-1"><span>{t('auto_f184cbd8')}</span><span>{t('auto_76ddfd1f')}</span></div>
                                 <p className="text-[9px] text-slate-400 mt-1 leading-tight">{t('auto_246e22c4')}</p>
@@ -2626,8 +2622,8 @@ const GroupChat: React.FC = () => {
                         <ChatSettingsSection title={t('auto_15d6e08d')} summary={`${activeGroup?.topicBoxes?.length || 0} 个盒子`}>
                             <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
                                 {([
-                                    { id: 'auto' as const, title: '自动整理', desc: '满100条自动成盒' },
-                                    { id: 'manual' as const, title: '手动整理', desc: '只在点击时成盒' },
+                                    { id: 'auto' as const, title: tx('自动整理'), desc: tx('满100条自动成盒') },
+                                    { id: 'manual' as const, title: tx('手动整理'), desc: tx('只在点击时成盒') },
                                 ]).map(option => {
                                     const active = (activeGroup?.topicArchiveMode || 'auto') === option.id;
                                     return (
@@ -2645,13 +2641,10 @@ const GroupChat: React.FC = () => {
                             </div>
                             <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 space-y-2">
                                 <p className="text-[11px] font-bold text-primary">{t('auto_192684e4')}</p>
-                                <p className="text-[10px] leading-5 text-slate-500">
-                                    最近 {GROUP_TOPIC_HOT_ZONE} 条始终保留原文；更早的记录累计 {GROUP_TOPIC_BUFFER_THRESHOLD} 条后{(activeGroup?.topicArchiveMode || 'auto') === 'auto' ? t('auto_7ea05931') : t('auto_d27c6e03')}成公共话题盒。
-                                    盒子只属于本群，同时会作为卡片送到每位成员私聊，之后可被各自的私聊上下文与归档正常理解。
-                                </p>
+                                <p className="text-[10px] leading-5 text-slate-500">{tx('最近 {GROUP_TOPIC_HOT_ZONE} 条始终保留原文；更早的记录累计 {GROUP_TOPIC_BUFFER_THRESHOLD} 条后', { GROUP_TOPIC_HOT_ZONE, GROUP_TOPIC_BUFFER_THRESHOLD })}{(activeGroup?.topicArchiveMode || 'auto') === 'auto' ? t('auto_7ea05931') : t('auto_d27c6e03')}{tx('成公共话题盒。 盒子只属于本群，同时会作为卡片送到每位成员私聊，之后可被各自的私聊上下文与归档正常理解。')}</p>
                                 <div className="flex items-center justify-between rounded-xl bg-white/70 px-3 py-2 text-[10px]">
                                     <span className="text-slate-500">{t('auto_eb2a0344')}</span>
-                                    <span className={`font-bold ${topicPendingCount >= GROUP_TOPIC_BUFFER_THRESHOLD ? 'text-amber-500' : 'text-slate-500'}`}>{topicPendingCount} / {GROUP_TOPIC_BUFFER_THRESHOLD} 条</span>
+                                    <span className={`font-bold ${topicPendingCount >= GROUP_TOPIC_BUFFER_THRESHOLD ? 'text-amber-500' : 'text-slate-500'}`}>{tx('{topicPendingCount} / {GROUP_TOPIC_BUFFER_THRESHOLD} 条', { topicPendingCount, GROUP_TOPIC_BUFFER_THRESHOLD })}</span>
                                 </div>
                             </div>
 
@@ -2688,7 +2681,7 @@ const GroupChat: React.FC = () => {
                                                         <div className="flex-1 min-w-0">
                                                             <div className="text-xs font-bold text-slate-700">{box.title}</div>
                                                             <GroupTopicDate box={box} />
-                                                            <div className="text-[9px] text-slate-400 mt-0.5">{box.messageCount} 条原文 · 归档于 {new Date(box.createdAt).toLocaleDateString('zh-CN')}</div>
+                                                            <div className="text-[9px] text-slate-400 mt-0.5">{tx('{messageCount} 条原文 · 归档于', { messageCount: box.messageCount })}{' '}{new Date(box.createdAt).toLocaleDateString('zh-CN')}</div>
                                                         </div>
                                                     </div>
                                                     <p className="mt-2.5 text-[11px] leading-5 text-slate-600 whitespace-pre-wrap">{box.summary}</p>
@@ -2707,7 +2700,7 @@ const GroupChat: React.FC = () => {
                             </div>
                         </ChatSettingsSection>
 
-                        <ChatSettingsSection title={t('auto_a589dc17')} summary="清空、按范围清理与解散群聊">
+                        <ChatSettingsSection title={t('auto_a589dc17')} summary={tx('清空、按范围清理与解散群聊')}>
                             <div className="flex items-center justify-between gap-3 mb-3">
                                 <span className="text-xs text-slate-600">{t('auto_0be8f833')}</span>
                                 <Switch size="sm" checked={preserveContext} onChange={next => setPreserveContext(next)} aria-label={t('auto_2e64d77b')} />
@@ -2832,14 +2825,14 @@ const GroupChat: React.FC = () => {
                         <div className="space-y-4">
                             <div className="text-center">
                                 <div className="text-4xl mb-1">🧧</div>
-                                <div className="font-bold text-slate-800">{senderName} 的{meta.packetType === 'lucky' ? t('auto_632aa404') : t('auto_98cbe80c')}红包</div>
+                                <div className="font-bold text-slate-800">{tx('{senderName} 的', { senderName })}{meta.packetType === 'lucky' ? t('auto_632aa404') : t('auto_98cbe80c')}{tx('红包')}</div>
                                 <div className="text-xs text-slate-400 mt-1">「{meta.note}」</div>
                                 <div className="text-2xl font-black text-orange-500 mt-2">¥{meta.totalAmount}</div>
                                 {meta.packetType === 'lucky' && (
-                                    <div className="text-[10px] text-slate-400 mt-1">共 {meta.shares} 份 · 已领 {meta.claims.length} 份{status === 'expired' ? t('auto_a2288d3b') : ''}</div>
+                                    <div className="text-[10px] text-slate-400 mt-1">{tx('共 {shares} 份 · 已领 {length} 份', { shares: meta.shares, length: meta.claims.length })}{status === 'expired' ? t('auto_a2288d3b') : ''}</div>
                                 )}
                                 {meta.packetType === 'direct' && (
-                                    <div className="text-[10px] text-slate-400 mt-1">发给 {nameOf(meta.targetId || '')} · {status === 'pending' ? t('auto_80b7a529') : status === 'done' ? t('auto_2c6dbda1') : status === 'returned' ? t('auto_87c08063') : t('auto_1354374f')}</div>
+                                    <div className="text-[10px] text-slate-400 mt-1">{tx('发给')}{' '}{nameOf(meta.targetId || '')} · {status === 'pending' ? t('auto_80b7a529') : status === 'done' ? t('auto_2c6dbda1') : status === 'returned' ? t('auto_87c08063') : t('auto_1354374f')}</div>
                                 )}
                             </div>
 
@@ -3013,3 +3006,4 @@ export default GroupChat;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

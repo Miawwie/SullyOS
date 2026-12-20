@@ -8,6 +8,7 @@ import { CustomAppLinkError, fetchReviewedCustomAppPackage, parseCustomAppInstal
 import { trackCustomAppLinkInstall, type CustomAppLinkEntry } from '../../utils/customAppAnalytics';
 import type { CustomAppPackage } from '../../utils/customApps/types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   entry: CustomAppLinkEntry;
@@ -29,7 +30,7 @@ const CustomAppLinkInstall: React.FC<Props> = ({ entry, fingerprint, onClose, on
     const parsed = parseCustomAppInstallInput(input);
     if (!parsed) {
       trackCustomAppLinkInstall(entry, 'invalid-input');
-      setError({ message: '链接无效' });
+      setError({ message: tx('链接无效') });
       return;
     }
     const controller = new AbortController();
@@ -46,7 +47,7 @@ const CustomAppLinkInstall: React.FC<Props> = ({ entry, fingerprint, onClose, on
       if (controller.signal.aborted) return;
       const failure = caught instanceof CustomAppLinkError ? caught : null;
       trackCustomAppLinkInstall(entry, failure?.reason ?? 'download-failed');
-      setError(failure ? { message: failure.message, revokeReason: failure.revokeReason } : { message: '下载失败，请稍后再试' });
+      setError(failure ? { message: failure.message, revokeReason: failure.revokeReason } : { message: tx('下载失败，请稍后再试') });
     } finally {
       if (controllerRef.current === controller) {
         controllerRef.current = null;

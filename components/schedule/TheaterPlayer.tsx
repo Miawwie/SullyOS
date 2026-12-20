@@ -5,6 +5,7 @@ import { CharacterProfile, ScheduleSlot, TheaterLine } from '../../types';
 import TokenImg from '../os/TokenImg';
 import { useBlobRefUrl } from '../../utils/blobRef';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface TheaterPlayerProps {
     character: CharacterProfile | null;
@@ -178,7 +179,7 @@ const TheaterPlayer: React.FC<TheaterPlayerProps> = ({
                         </div>
                         <p className="text-base font-black text-white/95 truncate leading-tight mt-0.5">
                             {slot?.activity || t('auto_23d9ac6c')}
-                            <span className="text-white/45 text-xs font-medium"> · 窥视 {charName} 当前行为</span>
+                            <span className="text-white/45 text-xs font-medium">{' '}{tx('· 窥视 {charName} 当前行为', { charName })}</span>
                         </p>
                     </div>
                     <button
@@ -264,7 +265,7 @@ const TheaterPlayer: React.FC<TheaterPlayerProps> = ({
                                 <div className="absolute inset-0 rounded-full border-2 animate-spin" style={{ borderColor: accent, borderTopColor: 'transparent' }} />
                             </div>
                             <div>
-                                <p className="text-sm text-white/70 font-bold">正在窥视 {charName}…</p>
+                                <p className="text-sm text-white/70 font-bold">{tx('正在窥视 {charName}…', { charName })}</p>
                                 <p className="text-[11px] text-white/35 mt-1">{slot?.startTime} · {slot?.activity}</p>
                             </div>
                         </div>

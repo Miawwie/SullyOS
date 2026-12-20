@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import type { ScheduleChangeEventDetail } from '../../utils/scheduleChange';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface ScheduleChangeNoticeProps {
     detail: ScheduleChangeEventDetail;
@@ -72,7 +73,7 @@ const ScheduleChangeNotice: React.FC<ScheduleChangeNoticeProps> = ({ detail, onD
                     <span className="sully-schedule-change-mark" aria-hidden="true">✓</span>
                     <span className="sully-schedule-change-kicker">{t('auto_e17d236e')}</span>
                     {detail.changes.length > 1 && (
-                        <span className="sully-schedule-change-count">{detail.changes.length} 项</span>
+                        <span className="sully-schedule-change-count">{tx('{length} 项', { length: detail.changes.length })}</span>
                     )}
                 </div>
                 <div className="sully-schedule-change-list">

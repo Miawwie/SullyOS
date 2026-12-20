@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { CallChoice } from '../call/CallChoice';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** Device identities stay in this page, never in settings, prompts or telemetry. */
 export function CompanionCameraSource({ selected, active, change, selectRef }: {
@@ -41,9 +42,9 @@ export function CompanionCameraSource({ selected, active, change, selectRef }: {
     <div>
       <div className="companion-device-picker"><span>{t('auto_75774433')}</span>
         <CallChoice label={t('auto_75774433')} summaryRef={selectRef} value={selected} onChange={change} options={[
-          { value: '', label: '自动选择（手机优先后摄）' },
-          ...(selected && !devices.some(device => device.deviceId === selected) ? [{ value: selected, label: '所选设备暂不可见，请刷新设备' }] : []),
-          ...devices.map((device, index) => ({ value: device.deviceId, label: device.label || `摄像头 ${index + 1}（名称待授权）` })),
+          { value: '', label: tx('自动选择（手机优先后摄）') },
+          ...(selected && !devices.some(device => device.deviceId === selected) ? [{ value: selected, label: tx('所选设备暂不可见，请刷新设备') }] : []),
+          ...devices.map((device, index) => ({ value: device.deviceId, label: device.label || tx('摄像头 {p}（名称待授权）', { p: index + 1 }) })),
         ]}/>
       </div>
       <button type="button" onClick={() => void refresh()} disabled={refreshing}>{refreshing ? t('auto_21eaf737') : t('auto_251a0e8c')}</button>

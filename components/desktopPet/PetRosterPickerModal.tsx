@@ -13,6 +13,7 @@ import type {PetState} from '../../utils/desktopPet/state';
 import {isSelfPet} from '../../utils/desktopPet/self';
 import PetFigure from './PetFigure';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const ROW_HEIGHT = 72;
 // Counting members scans the whole roster for each group. Scrolling the
@@ -88,9 +89,9 @@ export const PetRosterPickerModal: React.FC<{
 
     const filterTabs: Array<{id: RosterFilterTab; label: string; count?: number}> = [
         {id: 'all', label: '全部', count: characters.length},
-        {id: 'active', label: '出勤中', count: state.active.length},
-        {id: 'vector', label: '动态造型', count: vectorCount},
-        {id: 'recent', label: '常玩'},
+        {id: 'active', label: tx('出勤中'), count: state.active.length},
+        {id: 'vector', label: tx('动态造型'), count: vectorCount},
+        {id: 'recent', label: tx('常玩')},
     ];
 
     return (
@@ -112,7 +113,7 @@ export const PetRosterPickerModal: React.FC<{
                 <header className="pet-sheet-head">
                     <div>
                         <h2>{targetSlot !== null ? t('auto_afe575a0').split('{p}').join(String(targetSlot + 1)) : t('auto_000b9d6b')}</h2>
-                        <small>已出勤 {state.active.length} / 3 · 共 {characters.length} 位伙伴</small>
+                        <small>{tx('已出勤 {length} / 3 · 共 {length2} 位伙伴', { length: state.active.length, length2: characters.length })}</small>
                     </div>
                     <button type="button" className="pet-icon-btn" onClick={onClose} aria-label={t('auto_668236f5')}>
                         <X size={18} weight="bold"/>
@@ -190,7 +191,7 @@ export const PetRosterPickerModal: React.FC<{
                                                 <div className="pet-person-meta">
                                                     <b>{isSelfPet(c.id) && c.name!=='自己'?'自己 · '+c.name:c.name}</b>
                                                     <div className="pet-person-tags">
-                                                        {isActive && <span className="pet-badge active">{activeIdx + 1}号出勤</span>}
+                                                        {isActive && <span className="pet-badge active">{tx('{p}号出勤', { p: activeIdx + 1 })}</span>}
                                                         {isVector ? (
                                                             <span className="pet-badge vector">
                                                                 <Sparkle size={11} weight="fill"/>{' '}{t('auto_b6d648b3')}</span>

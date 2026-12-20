@@ -55,6 +55,7 @@ import {
     WaxSealStamp,
 } from './OrnatePrimitives';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type BuiltinModule = Exclude<LifeRecordModule, 'custom'>;
 type BinderTab = 'overview' | BuiltinModule | `custom:${string}`;
@@ -413,8 +414,8 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         ? `${rec.payload?.name || '自定义记录'}（${rec.payload?.value ?? '已打卡'}）`
                         : '这条记录';
         const confirmed = await requestConfirm({
-            title: '删除这条记录？',
-            message: `确定删除「${label}」吗？`,
+            title: tx('删除这条记录？'),
+            message: tx('确定删除「{label}」吗？', { label }),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -541,9 +542,9 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
 
     const handleDeleteCustomTrackerDef = async (tracker: CustomLifeTracker) => {
         const ok = await requestConfirm({
-            title: `移除「${tracker.name}」便签？`,
-            message: `确定从便签栏取下「${tracker.name}」吗？以往已记录的历史条目会保留。`,
-            confirmText: '取下',
+            title: tx('移除「{name}」便签？', { name: tracker.name }),
+            message: tx('确定从便签栏取下「{name}」吗？以往已记录的历史条目会保留。', { name: tracker.name }),
+            confirmText: tx('取下'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -575,10 +576,10 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                 && (r.date < date || (append && r.date === date)));
             const endNote = kind === 'end' && !previousStart ? '此前没有开始记录，只会保存结束日期。' : '';
             const ok = await requestConfirm({
-                title: kind === 'clear' ? '清除当日生理期记录？' : '确认生理期日期',
-                message: kind === 'clear' ? `清除 ${date} 的生理期开始和结束记录？`
+                title: kind === 'clear' ? tx('清除当日生理期记录？') : tx('确认生理期日期'),
+                message: kind === 'clear' ? tx('清除 {date} 的生理期开始和结束记录？', { date })
                     : `${date} · ${!append && existing.length ? '将当天已有节点更正为' : '记录生理期'}${label}。${endNote}`,
-                confirmText: kind === 'clear' ? '确认清除' : '确认保存',
+                confirmText: kind === 'clear' ? tx('确认清除') : tx('确认保存'),
                 ...(kind === 'clear' ? { variant: 'danger' as const } : {}),
             });
             if (!ok) return;
@@ -787,8 +788,8 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
 
     const handleDeleteRoutine = async (routine: WorkoutRoutine) => {
         const ok = await requestConfirm({
-            title: '删除跟练动作单？',
-            message: `确定删除「${routine.title}」吗？以往已完成的锻炼打卡会保留。`,
+            title: tx('删除跟练动作单？'),
+            message: tx('确定删除「{title}」吗？以往已完成的锻炼打卡会保留。', { title: routine.title }),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -894,9 +895,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                 onClick={() => setShowHeroPicker(v => !v)}
                 className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold lf-btn-brass"
                 title={t('auto_0236562b')}
-            >
-                置顶 · {effectiveHeroLabel} ▾
-            </button>
+            >{tx('置顶 · {effectiveHeroLabel} ▾', { effectiveHeroLabel })}</button>
         ) : null;
 
     const renderHeroPickerRow = () =>
@@ -931,9 +930,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
             <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                     <FourPointStar size={8} color="var(--lf-brass)" />
-                    <span className="text-[13.5px] font-bold whitespace-nowrap" style={{ color: 'var(--lf-ink)' }}>
-                        {recordDateLabel}待办
-                    </span>
+                    <span className="text-[13.5px] font-bold whitespace-nowrap" style={{ color: 'var(--lf-ink)' }}>{tx('{recordDateLabel}待办', { recordDateLabel })}</span>
                     <span
                         className="text-[10.5px] px-2 py-0.5 rounded-full font-semibold tabular-nums whitespace-nowrap"
                         style={{ background: 'var(--lf-chip-bg)', color: 'var(--lf-crimson)' }}
@@ -946,9 +943,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             onClick={() => setTab('period')}
                             className="px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap"
                             style={{ background: '#fff1f5', color: '#c96f89', border: '1px solid #f2c2d0' }}
-                        >
-                            经期 D{periodStatus.dayN}
-                        </button>
+                        >{tx('经期 D{dayN}', { dayN: periodStatus.dayN })}</button>
                     )}
                 </div>
 
@@ -1033,7 +1028,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             style={{ borderColor: 'var(--lf-rule-strong)', color: 'var(--lf-muted)' }}
                         >
                             <span className="text-[11px] font-bold tabular-nums" style={{ color: 'var(--lf-rose)' }}>01.</span>
-                            <span>{recordDateLabel}还没有排期，轻点「＋ 记待办」添一件小目标吧</span>
+                            <span>{tx('{recordDateLabel}还没有排期，轻点「＋ 记待办」添一件小目标吧', { recordDateLabel })}</span>
                         </div>
                     </button>
                 )}
@@ -1162,7 +1157,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-[13.5px] font-bold flex items-center gap-1.5" style={{ color: 'var(--lf-ink)' }}>
                                             {LifeIcons.water('var(--lf-crimson)')}
-                                            <span>{recordDateLabel}元气补水</span>
+                                            <span>{tx('{recordDateLabel}元气补水', { recordDateLabel })}</span>
                                         </span>
                                         <div className="flex items-center gap-1.5">
                                             {!hiddenModules.includes('period') && periodStatus.inPeriod && (
@@ -1171,9 +1166,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                     onClick={() => setTab('period')}
                                                     className="px-2 py-0.5 rounded-full text-[10px] font-semibold"
                                                     style={{ background: '#fff1f5', color: '#c96f89', border: '1px solid #f2c2d0' }}
-                                                >
-                                                    经期 D{periodStatus.dayN}
-                                                </button>
+                                                >{tx('经期 D{dayN}', { dayN: periodStatus.dayN })}</button>
                                             )}
                                             {renderHeroSwitcherBtn()}
                                         </div>
@@ -1211,7 +1204,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-[13.5px] font-bold flex items-center gap-1.5" style={{ color: 'var(--lf-ink)' }}>
                                             {LifeIcons.diet('var(--lf-crimson)')}
-                                            <span>{recordDateLabel}三餐风味</span>
+                                            <span>{tx('{recordDateLabel}三餐风味', { recordDateLabel })}</span>
                                         </span>
                                         {renderHeroSwitcherBtn()}
                                     </div>
@@ -1256,9 +1249,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             <div className="text-sm font-bold truncate" style={{ color: 'var(--lf-ink)' }}>
                                                 {routines[0] ? routines[0].title : t('auto_bf45ec8d')}
                                             </div>
-                                            <div className="text-xs mt-0.5" style={{ color: 'var(--lf-muted)' }}>
-                                                本周已练 {weekSessions}{weekGoal ? ` / ${weekGoal}` : ''} 次
-                                            </div>
+                                            <div className="text-xs mt-0.5" style={{ color: 'var(--lf-muted)' }}>{tx('本周已练 {weekSessions}', { weekSessions })}{weekGoal ? ` / ${weekGoal}` : ''}{' '}{tx('次')}</div>
                                         </div>
                                         <button
                                             type="button"
@@ -1311,7 +1302,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                     <div className="flex items-center justify-between">
                                         <span className="text-xs font-bold flex items-center gap-1.5" style={{ color: 'var(--lf-crimson)' }}>
                                             {LifeIcons.med('currentColor')}
-                                            <span>{recordDateLabel}待服药盒</span>
+                                            <span>{tx('{recordDateLabel}待服药盒', { recordDateLabel })}</span>
                                         </span>
                                         <button type="button" onClick={() => setTab('med')} className="text-[11px]" style={{ color: 'var(--lf-muted)' }}>{t('auto_e8b80b5f')}</button>
                                     </div>
@@ -1348,9 +1339,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         </span>
                                         <span className="min-w-0 flex-1 space-y-1">
                                             <span className="flex items-center justify-between gap-2">
-                                                <strong className="text-[13px] font-bold" style={{ color: 'var(--lf-ink)' }}>
-                                                    {recordDateLabel}饮水
-                                                </strong>
+                                                <strong className="text-[13px] font-bold" style={{ color: 'var(--lf-ink)' }}>{tx('{recordDateLabel}饮水', { recordDateLabel })}</strong>
                                                 <small className="text-xs font-bold tabular-nums" style={{ color: 'var(--lf-crimson)' }}>
                                                     {dayWaterTotal} <span className="font-normal" style={{ color: 'var(--lf-muted)' }}>/ {waterGoal}ml</span>
                                                 </small>
@@ -1388,13 +1377,9 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         </span>
                                         <span className="min-w-0 flex-1">
                                             <span className="flex items-center gap-1.5">
-                                                <strong className="text-[13px] font-bold" style={{ color: 'var(--lf-ink)' }}>
-                                                    {recordDateLabel}三餐
-                                                </strong>
+                                                <strong className="text-[13px] font-bold" style={{ color: 'var(--lf-ink)' }}>{tx('{recordDateLabel}三餐', { recordDateLabel })}</strong>
                                                 {dayDiet.length > 0 && (
-                                                    <small className="text-[10.5px] px-2 py-0.5 rounded-full font-semibold" style={{ background: 'var(--lf-chip-bg)', color: 'var(--lf-crimson)' }}>
-                                                        已记 {dayDiet.length} 餐
-                                                    </small>
+                                                    <small className="text-[10.5px] px-2 py-0.5 rounded-full font-semibold" style={{ background: 'var(--lf-chip-bg)', color: 'var(--lf-crimson)' }}>{tx('已记 {length} 餐', { length: dayDiet.length })}</small>
                                                 )}
                                             </span>
                                             <span className="block text-xs truncate mt-0.5" style={{ color: 'var(--lf-muted)' }}>
@@ -1428,9 +1413,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         <span className="min-w-0 flex-1">
                                             <span className="flex items-center gap-1.5">
                                                 <strong className="text-[13px] font-bold" style={{ color: 'var(--lf-ink)' }}>{t('auto_914167a1')}</strong>
-                                                <small className="text-[10.5px] tabular-nums" style={{ color: 'var(--lf-muted)' }}>
-                                                    本周 {weekSessions}{weekGoal ? `/${weekGoal}` : ''} 次
-                                                </small>
+                                                <small className="text-[10.5px] tabular-nums" style={{ color: 'var(--lf-muted)' }}>{tx('本周 {weekSessions}', { weekSessions })}{weekGoal ? `/${weekGoal}` : ''}{' '}{tx('次')}</small>
                                             </span>
                                             <span className="block text-xs truncate mt-0.5" style={{ color: 'var(--lf-muted)' }}>
                                                 {routines[0]
@@ -1506,9 +1489,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             className="tabular-nums font-medium text-right ml-auto"
                                             style={{ color: 'var(--lf-ink)' }}
                                         >
-                                            <strong style={{ color: 'var(--lf-crimson)' }}>{t('auto_7acf8fad')}</strong>
-                                            支出 {currency}{formatMoney(dayTotal)} ›
-                                        </button>
+                                            <strong style={{ color: 'var(--lf-crimson)' }}>{t('auto_7acf8fad')}</strong>{tx('支出 {currency}{p} ›', { currency, p: formatMoney(dayTotal) })}</button>
                                     )}
                                 </div>
                             ) : null}
@@ -1549,9 +1530,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
 
                             <OrnateFanCard className="space-y-3">
                                 <OrnateSectionTitle title={t('auto_cca1b3e0').split('{recordDateLabel}').join(String(recordDateLabel))} rightSlot={
-                                    <strong aria-live="polite" className="text-sm tabular-nums" style={{ color: 'var(--lf-crimson)' }}>
-                                        本周 {weekSessions}{weekGoal ? '/' + weekGoal : ''} 次
-                                    </strong>
+                                    <strong aria-live="polite" className="text-sm tabular-nums" style={{ color: 'var(--lf-crimson)' }}>{tx('本周 {weekSessions}', { weekSessions })}{weekGoal ? '/' + weekGoal : ''}{' '}{tx('次')}</strong>
                                 } />
                                 {weekGoal > 0 && <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--lf-rule-soft)' }}>
                                     <div className="h-full rounded-full" style={{ width: Math.min(100, weekSessions / weekGoal * 100) + '%', background: 'var(--lf-crimson)' }} />
@@ -1569,7 +1548,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             }}>{t('auto_a7f814c0')}</button>
                                         <button type="button" disabled={exerciseBusy} className="py-2" style={{ color: 'var(--lf-muted)' }}
                                             onClick={async () => {
-                                                if (await requestConfirm({ title: '移除固定项目？', message: `移除「${plan.activity}」后，历史打卡仍会保留。`, confirmText: '移除', variant: 'danger' })) {
+                                                if (await requestConfirm({ title: tx('移除固定项目？'), message: tx('移除「{activity}」后，历史打卡仍会保留。', { activity: plan.activity }), confirmText: tx('移除'), variant: 'danger' })) {
                                                     await saveExercisePlans(plansForExercise.filter(p => p.id !== plan.id), 'delete');
                                                 }
                                             }}>{t('auto_2f752c00')}</button>
@@ -1767,23 +1746,20 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                             <div className="text-center py-2">
                                 {periodStatus.inPeriod ? (
                                     <>
-                                        <div className="text-xs mb-1" style={{ color: 'var(--lf-muted)' }}>
-                                            {fmtCN(periodStatus.lastStart!)} 开始
-                                        </div>
+                                        <div className="text-xs mb-1" style={{ color: 'var(--lf-muted)' }}>{tx('{p} 开始', { p: fmtCN(periodStatus.lastStart!) })}</div>
                                         <div style={{ color: 'var(--lf-crimson)' }}>
                                             <span className="text-sm mr-1">{t('auto_dae828fe')}</span>
                                             <span className="text-[40px] font-extrabold leading-none tabular-nums">{periodStatus.dayN}</span>
                                             <span className="text-sm ml-1">{t('auto_c3304d1e')}</span>
                                         </div>
                                         <div className="mt-2">
-                                            <WaxSealStamp text="生理期中 · 多喝温热饮" active />
+                                            <WaxSealStamp text={tx('生理期中 · 多喝温热饮')} active />
                                         </div>
                                     </>
                                 ) : periodStatus.lastStart ? (
                                     <>
                                         <div className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>{t('auto_0717445c')}</div>
-                                        <div className="text-xs mt-1" style={{ color: 'var(--lf-muted)' }}>
-                                            上次 {fmtCN(periodStatus.lastStart)}{periodStatus.lastEnd ? ` ～ ${fmtCN(periodStatus.lastEnd)}` : ''}
+                                        <div className="text-xs mt-1" style={{ color: 'var(--lf-muted)' }}>{tx('上次 {p}', { p: fmtCN(periodStatus.lastStart) })}{periodStatus.lastEnd ? ` ～ ${fmtCN(periodStatus.lastEnd)}` : ''}
                                         </div>
                                     </>
                                 ) : (
@@ -1807,9 +1783,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             <span
                                                 className="text-xs px-3 py-1 rounded-full font-semibold"
                                                 style={{ color: '#6b5aa8', background: '#f5f2ff', border: '1px solid #d5cef0' }}
-                                            >
-                                                排卵期预测 {fmtMD(periodStatus.ovulationStart!)}~{fmtMD(periodStatus.ovulationEnd!)}（✦排卵日 {fmtMD(periodStatus.ovulationDate)}）
-                                            </span>
+                                            >{tx('排卵期预测 {p}~{p2}（✦排卵日 {p3}）', { p: fmtMD(periodStatus.ovulationStart!), p2: fmtMD(periodStatus.ovulationEnd!), p3: fmtMD(periodStatus.ovulationDate) })}</span>
                                         )}
                                     </div>
                                 )}
@@ -1819,8 +1793,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                         type="button"
                                         onClick={() => void changePeriod(recordDate, periodStatus.inPeriod ? 'end' : 'start', true)}
                                         className="px-6 py-2.5 text-xs font-bold lf-btn-primary"
-                                    >
-                                        {recordDateLabel} · 记录{periodStatus.inPeriod ? t('auto_76b98808') : t('auto_79cc871c')}
+                                    >{tx('{recordDateLabel} · 记录', { recordDateLabel })}{periodStatus.inPeriod ? t('auto_76b98808') : t('auto_79cc871c')}
                                     </button>
                                     <button
                                             type="button"
@@ -1886,7 +1859,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                         </span>
                                                         {carried && <span className="block text-[11px]" style={{ color: 'var(--lf-crimson)' }}>{t('auto_3cf1f79f')}</span>}
                                                     </span>
-                                                    <WaxSealStamp text={taken ? '已服' : carried ? '核对' : '待服'} active={!!taken} />
+                                                    <WaxSealStamp text={taken ? tx('已服') : carried ? '核对' : tx('待服')} active={!!taken} />
                                                 </button>
                                                 {taken && <button type="button" className="shrink-0 text-xs py-2" style={{ color: 'var(--lf-crimson)' }}
                                                     aria-label={t('auto_a9fccf56').split('{name}').join(String(taken.payload.name))} onClick={() => setEditing(taken)}>{t('auto_a7f814c0')}</button>}
@@ -1940,9 +1913,9 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                             type="button"
                                             onClick={async () => {
                                                 const confirmed = await requestConfirm({
-                                                    title: '移除这项用药计划？',
-                                                    message: `确定从药盒移除「${p.name}」吗？已打卡历史会保留。`,
-                                                    confirmText: '移除',
+                                                    title: tx('移除这项用药计划？'),
+                                                    message: tx('确定从药盒移除「{name}」吗？已打卡历史会保留。', { name: p.name }),
+                                                    confirmText: tx('移除'),
                                                     variant: 'danger',
                                                 });
                                                 if (!confirmed) return;
@@ -1960,13 +1933,13 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                 aria-label={t('auto_8e3af563').split('{name}').join(String(p.name)).split('{time}').join(String(p.time))}
                                                 checked={p.carryForward === true}
                                                 onChange={e => void updateMedPlan({ ...p, carryForward: e.target.checked })} />{t('auto_41af12a3')}{p.carryForward === true && next && next > recordDate &&
-                                                <span className="ml-auto tabular-nums">下次 {fmtMD(next)}</span>}
+                                                <span className="ml-auto tabular-nums">{tx('下次 {p}', { p: fmtMD(next) })}</span>}
                                         </label>
                                     </div>
                                 ))}
 
                                 <div className="space-y-2.5 pt-1" ref={planForm}>
-                                    {editingPlan && <div className="text-xs font-bold" style={{ color: 'var(--lf-crimson)' }}>编辑计划 · {editingPlan.name}</div>}
+                                    {editingPlan && <div className="text-xs font-bold" style={{ color: 'var(--lf-crimson)' }}>{tx('编辑计划 · {name}', { name: editingPlan.name })}</div>}
                                     <div className="flex gap-1.5">
                                         {([['longterm', '长期常服'], ['course', '短期疗程']] as const).map(([k, label]) => (
                                             <button
@@ -2042,21 +2015,19 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
 
                                 <div className="flex items-stretch px-1">
                                     <div className="flex-1">
-                                        <div className="text-xs" style={{ color: 'var(--lf-muted)' }}>{recordDateLabel}支出</div>
+                                        <div className="text-xs" style={{ color: 'var(--lf-muted)' }}>{tx('{recordDateLabel}支出', { recordDateLabel })}</div>
                                         <div className="text-3xl font-extrabold tabular-nums mt-0.5" style={{ color: 'var(--lf-ink)' }}>
                                             {currency}{formatMoney(dayTotal)}
                                         </div>
                                     </div>
                                     <span className="w-px mx-3" style={{ background: 'var(--lf-rule)' }} />
                                     <div className="text-right flex flex-col justify-end">
-                                        <div className="text-xs" style={{ color: 'var(--lf-muted)' }}>{recordMonthLabel}支出</div>
+                                        <div className="text-xs" style={{ color: 'var(--lf-muted)' }}>{tx('{recordMonthLabel}支出', { recordMonthLabel })}</div>
                                         <div className="text-sm font-bold tabular-nums" style={{ color: 'var(--lf-crimson)' }}>{currency}{formatMoney(monthTotal)}</div>
                                     </div>
                                 </div>
 
-                                <p className="text-xs" style={{ color: 'var(--lf-muted)' }}>
-                                    当日收入 {currency}{formatMoney(dayIncome)} · 结余 {currency}{formatMoney(dayIncome - dayTotal)} · 与存钱罐实时同步
-                                </p>
+                                <p className="text-xs" style={{ color: 'var(--lf-muted)' }}>{tx('当日收入 {currency}{p} · 结余 {currency}{p2} · 与存钱罐实时同步', { currency, p: formatMoney(dayIncome), p2: formatMoney(dayIncome - dayTotal) })}</p>
 
                                 <div role="radiogroup" aria-label={t('auto_34463e97')} className="flex items-center gap-1.5 pt-1">
                                     {([['expense', '支出'], ['income', '收入']] as const).map(([value, label]) => (
@@ -2102,19 +2073,19 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                 className="flex items-center gap-2 py-2 text-xs border-b border-dashed last:border-0"
                                                 style={{ borderColor: 'var(--lf-rule-soft)' }}
                                             >
-                                                <span className="flex-1 truncate" style={{ color: 'var(--lf-ink)' }}>{t.note || '未备注'}</span>
+                                                <span className="flex-1 truncate" style={{ color: 'var(--lf-ink)' }}>{t.note || tx('未备注')}</span>
                                                 <span
                                                     className="font-bold tabular-nums"
                                                     style={{ color: isExpense(t) ? 'var(--lf-crimson)' : 'var(--lf-sage)' }}
                                                 >
                                                     {isExpense(t) ? '−' : '+'}{currency}{formatMoney(t.amount)}
                                                 </span>
-                                                <button type="button" onClick={() => setEditing(t)} className="py-1.5 shrink-0" style={{ color: 'var(--lf-crimson)' }}>编辑</button>
+                                                <button type="button" onClick={() => setEditing(t)} className="py-1.5 shrink-0" style={{ color: 'var(--lf-crimson)' }}>{tx('编辑')}</button>
                                                 <button
                                                     type="button"
                                                     onClick={async () => {
                                                         const confirmed = await requestConfirm({
-                                                            title: '删除这条账目？',
+                                                            title: tx('删除这条账目？'),
                                                             message: `确定删除「${t.note || '未备注'}」（${currency}${formatMoney(t.amount)}）吗？`,
                                                             confirmText: '删除',
                                                             variant: 'danger',
@@ -2122,9 +2093,9 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                                                         if (!confirmed) return;
                                                         await DB.deleteTransaction(t.id);
                                                         await readTransactions(); dirty();
-                                                        addToast('账目已删除', 'success');
+                                                        addToast(tx('账目已删除'), 'success');
                                                     }}
-                                                    aria-label="删除这条账目"
+                                                    aria-label={tx('删除这条账目')}
                                                     className="px-1 opacity-60 hover:opacity-100"
                                                     style={{ color: 'var(--lf-muted)' }}
                                                 >
@@ -2154,9 +2125,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         onClick={() => setShowRestore(true)}
                         className="text-[11px] font-semibold underline underline-offset-2"
                         style={{ color: 'var(--lf-crimson)' }}
-                    >
-                        已收起 {hiddenBuiltin.length} 枚便签 · 点击恢复
-                    </button>
+                    >{tx('已收起 {length} 枚便签 · 点击恢复', { length: hiddenBuiltin.length })}</button>
                 )}
             </footer>
 
@@ -2181,7 +2150,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         <span aria-hidden className="lf-washi-tape" />
                         <div>
                             <h3 className="text-sm font-bold" style={{ color: 'var(--lf-ink)' }}>{fmtCN(periodBackfillDay)}</h3>
-                            <p className="text-xs mt-0.5" style={{ color: 'var(--lf-muted)' }}>当前记录 · {editingBoundaries.length ? editingBoundaries.map(r => r.kind === 'start' ? '开始' : '结束').join('、') : t('auto_f1b46a8c')}</p>
+                            <p className="text-xs mt-0.5" style={{ color: 'var(--lf-muted)' }}>{tx('当前记录 ·')}{' '}{editingBoundaries.length ? editingBoundaries.map(r => r.kind === 'start' ? '开始' : '结束').join('、') : t('auto_f1b46a8c')}</p>
                         </div>
                         <label className="block text-xs">{t('auto_c70dc146')}{' '}<input type="date" max={today} value={periodBackfillDay}
                             onChange={e => { if (isRecordableLifeDate(e.target.value)) setPeriodBackfillDay(e.target.value); }} /></label>
@@ -2226,9 +2195,7 @@ const LifeRecordPanel: React.FC<LifeRecordPanelProps> = ({
                         <div className="flex justify-center" style={{ color: 'var(--lf-crimson)' }}>
                             {MODULE_META[hideCandidate].icon('currentColor')}
                         </div>
-                        <h3 className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>
-                            收起「{MODULE_META[hideCandidate].cn}」便签？
-                        </h3>
+                        <h3 className="text-[15px] font-bold" style={{ color: 'var(--lf-ink)' }}>{tx('收起「{cn}」便签？', { cn: MODULE_META[hideCandidate].cn })}</h3>
                         <p className="text-xs leading-relaxed" style={{ color: 'var(--lf-muted)' }}>{t('auto_61953acf')}</p>
                         <div className="flex gap-2">
                             <button

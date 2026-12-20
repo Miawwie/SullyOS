@@ -6,6 +6,7 @@ import { useOS } from '../../../context/OSContext';
 import { deleteStoryVectorMemory, listStoryVectorMemories, updateStoryVectorMemory } from '../../../utils/storyTheaterVectorMemory';
 import { StoryAppearanceButton } from './StoryTheaterTheme';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 interface Props {
     entry: StoryTheaterEntry;
@@ -116,7 +117,7 @@ const StoryVectorMemoryPanel: React.FC<Props> = ({ entry, onBack }) => {
                 <section className='story-cinema-rule pb-6 border-b border-slate-200'>
                     <Database size={34} weight='duotone' className='text-violet-500' />
                     <h2 className='mt-4 text-2xl font-serif font-semibold'>{t('auto_7880d739')}</h2>
-                    <p className='mt-2 text-[11px] leading-5 text-slate-500'>这里只有「{entry.title}」的独立分区，共 {nodes.length} 条。长按任意一条可以编辑或删除；操作不会进入角色记忆，也不会触碰其它剧情。</p>
+                    <p className='mt-2 text-[11px] leading-5 text-slate-500'>{tx('这里只有「{title}」的独立分区，共 {length} 条。长按任意一条可以编辑或删除；操作不会进入角色记忆，也不会触碰其它剧情。', { title: entry.title, length: nodes.length })}</p>
                 </section>
 
                 {loading ? <div className='py-20 grid place-items-center text-slate-400'><SpinnerGap size={24} className='animate-spin' /></div> : nodes.length === 0 ? <div className='py-16 text-center'><div className='text-sm font-semibold'>{t('auto_3a26ac2c')}</div><p className='mt-2 text-[10px] leading-5 text-slate-500'>{t('auto_93892387')}</p></div> : <>
@@ -130,10 +131,10 @@ const StoryVectorMemoryPanel: React.FC<Props> = ({ entry, onBack }) => {
                         className='select-none py-5 flex items-start gap-4'
                     >
                         <div className='shrink-0 pt-0.5 text-[10px] font-serif text-violet-500'>{String(page * PAGE_SIZE + index + 1).padStart(2, '0')}</div>
-                        <div className='min-w-0 flex-1'><p className='whitespace-pre-wrap text-[12px] leading-6'>{node.content}</p><div className='mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-slate-400'><span>{new Date(node.createdAt).toLocaleString()}</span><span>重要度 {node.importance}/10</span><span>{node.embedded ? t('auto_1cf161c8') : t('auto_cbc03a27')}</span>{node.tags?.slice(0, 3).map(tag => <span key={tag}>#{tag}</span>)}</div></div>
+                        <div className='min-w-0 flex-1'><p className='whitespace-pre-wrap text-[12px] leading-6'>{node.content}</p><div className='mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-slate-400'><span>{new Date(node.createdAt).toLocaleString()}</span><span>{tx('重要度 {importance}/10', { importance: node.importance })}</span><span>{node.embedded ? t('auto_1cf161c8') : t('auto_cbc03a27')}</span>{node.tags?.slice(0, 3).map(tag => <span key={tag}>#{tag}</span>)}</div></div>
                         <button onClick={() => setMenuNode(node)} onPointerDown={event => event.stopPropagation()} className='w-9 h-9 shrink-0 rounded-full grid place-items-center text-slate-400' aria-label={t('auto_eff80a1f')}><DotsThree size={18} weight='bold' /></button>
                     </article>)}</div>
-                    {pageCount > 1 && <nav className='pt-6 border-t border-slate-200 flex items-center justify-between'><button disabled={page === 0} onClick={() => setPage(current => Math.max(0, current - 1))} className='w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center disabled:opacity-25'><CaretLeft size={15} /></button><span className='text-[10px] text-slate-500'>第 {page + 1} / {pageCount} 页</span><button disabled={page + 1 >= pageCount} onClick={() => setPage(current => Math.min(pageCount - 1, current + 1))} className='w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center disabled:opacity-25'><CaretRight size={15} /></button></nav>}
+                    {pageCount > 1 && <nav className='pt-6 border-t border-slate-200 flex items-center justify-between'><button disabled={page === 0} onClick={() => setPage(current => Math.max(0, current - 1))} className='w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center disabled:opacity-25'><CaretLeft size={15} /></button><span className='text-[10px] text-slate-500'>{tx('第 {p} / {pageCount} 页', { p: page + 1, pageCount })}</span><button disabled={page + 1 >= pageCount} onClick={() => setPage(current => Math.min(pageCount - 1, current + 1))} className='w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center disabled:opacity-25'><CaretRight size={15} /></button></nav>}
                 </>}
             </div>
         </main>

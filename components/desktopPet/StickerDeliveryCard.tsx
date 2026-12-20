@@ -3,6 +3,7 @@ import TokenImg from '../os/TokenImg';
 import { isBlobRef } from '../../utils/blobRef';
 import type { StickerCard } from '../../utils/desktopPet/stickerCard';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function StickerDeliveryCard({ card }: { card: StickerCard }) {
   const { t } = useLanguage();
@@ -36,9 +37,7 @@ export default function StickerDeliveryCard({ card }: { card: StickerCard }) {
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {received ? card.charName + ' 已收下' : '寄给 ' + card.charName}
             </span>
-            <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap', color: '#726d88' }}>
-                {card.items.length} 张
-            </span>
+            <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap', color: '#726d88' }}>{tx('{length} 张', { length: card.items.length })}</span>
         </footer>
         {!received && <div style={{ margin: '0 13px', padding: '8px 0 10px', borderTop: '1px dashed #ded5c7',
             color: '#756b80', fontSize: 11 }}>{missing ? t('auto_91866580') : t('auto_474477c1')}</div>}

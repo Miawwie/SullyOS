@@ -1,61 +1,62 @@
 import React, { useId } from 'react';
 import { BankMochiPetConfig } from '../../types';
+import { tx } from '../../context/LanguageContext';
 
 export const MOCHI_BODY_COLORS: Array<{ id: string; label: string; fill: string; shade: string }> = [
-    { id: 'cream', label: '糯米奶白', fill: '#FFF6EA', shade: '#EFE0CC' },
-    { id: 'apricot', label: '烘烤杏橘', fill: '#F6C084', shade: '#E4A868' },
-    { id: 'custard', label: '奶黄肥啾', fill: '#FDE396', shade: '#EECD72' },
-    { id: 'sakura', label: '樱花草莓', fill: '#FAD6DF', shade: '#EBBBC8' },
-    { id: 'taro', label: '香芋淡紫', fill: '#E8DCF8', shade: '#D2C0EC' },
-    { id: 'mint', label: '薄荷青提', fill: '#DCF2E4', shade: '#BEE0CB' },
-    { id: 'sesame', label: '大佬芝麻黑', fill: '#2B272C', shade: '#1B181C' },
+    { id: 'cream', label: tx('糯米奶白'), fill: '#FFF6EA', shade: '#EFE0CC' },
+    { id: 'apricot', label: tx('烘烤杏橘'), fill: '#F6C084', shade: '#E4A868' },
+    { id: 'custard', label: tx('奶黄肥啾'), fill: '#FDE396', shade: '#EECD72' },
+    { id: 'sakura', label: tx('樱花草莓'), fill: '#FAD6DF', shade: '#EBBBC8' },
+    { id: 'taro', label: tx('香芋淡紫'), fill: '#E8DCF8', shade: '#D2C0EC' },
+    { id: 'mint', label: tx('薄荷青提'), fill: '#DCF2E4', shade: '#BEE0CB' },
+    { id: 'sesame', label: tx('大佬芝麻黑'), fill: '#2B272C', shade: '#1B181C' },
 ];
 
 export const MOCHI_PATTERNS: Array<{ id: BankMochiPetConfig['pattern']; label: string }> = [
-    { id: 'solid', label: '纯色团子' },
-    { id: 'calico', label: '三花双斑' },
-    { id: 'shiba', label: '豆柴白脸' },
-    { id: 'penguin', label: '企鹅灰披风' },
-    { id: 'panda', label: '熊猫背带爪' },
-    { id: 'sheep_wool', label: '绵羊蓬蓬卷' },
-    { id: 'hedgehog_puff', label: '泡芙刺猬背' },
+    { id: 'solid', label: tx('纯色团子') },
+    { id: 'calico', label: tx('三花双斑') },
+    { id: 'shiba', label: tx('豆柴白脸') },
+    { id: 'penguin', label: tx('企鹅灰披风') },
+    { id: 'panda', label: tx('熊猫背带爪') },
+    { id: 'sheep_wool', label: tx('绵羊蓬蓬卷') },
+    { id: 'hedgehog_puff', label: tx('泡芙刺猬背') },
 ];
 
 export const MOCHI_EARS: Array<{ id: BankMochiPetConfig['ears']; label: string }> = [
-    { id: 'cat', label: '小尖猫耳' },
-    { id: 'bunny', label: '并拢长兔耳' },
-    { id: 'bear', label: '圆圆熊耳' },
-    { id: 'sheep_horns', label: '螺旋绵羊角' },
-    { id: 'chick_tuft', label: '三瓣小呆毛' },
-    { id: 'unicorn_horn', label: '独角兽金角' },
-    { id: 'dragon_antlers', label: '珊瑚小龙角' },
-    { id: 'lop_ears', label: '软垂小狗耳' },
+    { id: 'cat', label: tx('小尖猫耳') },
+    { id: 'bunny', label: tx('并拢长兔耳') },
+    { id: 'bear', label: tx('圆圆熊耳') },
+    { id: 'sheep_horns', label: tx('螺旋绵羊角') },
+    { id: 'chick_tuft', label: tx('三瓣小呆毛') },
+    { id: 'unicorn_horn', label: tx('独角兽金角') },
+    { id: 'dragon_antlers', label: tx('珊瑚小龙角') },
+    { id: 'lop_ears', label: tx('软垂小狗耳') },
 ];
 
 export const MOCHI_FACES: Array<{ id: BankMochiPetConfig['face']; label: string }> = [
-    { id: 'bean', label: '呆萌豆豆眼' },
-    { id: 'whiskers', label: '胡须小猫脸' },
-    { id: 'beak', label: '小黄扁嘴' },
-    { id: 'panda_eyes', label: '八字熊猫眼' },
-    { id: 'pixel_shades', label: '大佬像素墨镜' },
-    { id: 'violet_cat', label: '橡素的紫水晶眼' },
+    { id: 'bean', label: tx('呆萌豆豆眼') },
+    { id: 'whiskers', label: tx('胡须小猫脸') },
+    { id: 'beak', label: tx('小黄扁嘴') },
+    { id: 'panda_eyes', label: tx('八字熊猫眼') },
+    { id: 'pixel_shades', label: tx('大佬像素墨镜') },
+    { id: 'violet_cat', label: tx('橡素的紫水晶眼') },
 ];
 
 export const MOCHI_FANTASY_BACKS: Array<{ id: BankMochiPetConfig['fantasyBack']; label: string }> = [
-    { id: 'none', label: '清爽无尾' },
-    { id: 'shiba_tail', label: '肉桂卷尾' },
-    { id: 'angel_wings', label: '小天使白翼' },
-    { id: 'devil_wings', label: '小恶魔蝠翼' },
-    { id: 'star_wand_tail', label: '流星仙女尾' },
+    { id: 'none', label: tx('清爽无尾') },
+    { id: 'shiba_tail', label: tx('肉桂卷尾') },
+    { id: 'angel_wings', label: tx('小天使白翼') },
+    { id: 'devil_wings', label: tx('小恶魔蝠翼') },
+    { id: 'star_wand_tail', label: tx('流星仙女尾') },
 ];
 
 export const MOCHI_STAFF_PROPS: Array<{ id: BankMochiPetConfig['staffProp']; label: string }> = [
-    { id: 'none', label: '无店员装' },
-    { id: 'chef_hat', label: '歪戴主厨帽' },
-    { id: 'maid_headband', label: '女仆蕾丝箍' },
-    { id: 'bowtie', label: '店长红领结' },
-    { id: 'halo', label: '悬浮金光环' },
-    { id: 'head_berry', label: '头顶红草莓' },
+    { id: 'none', label: tx('无店员装') },
+    { id: 'chef_hat', label: tx('歪戴主厨帽') },
+    { id: 'maid_headband', label: tx('女仆蕾丝箍') },
+    { id: 'bowtie', label: tx('店长红领结') },
+    { id: 'halo', label: tx('悬浮金光环') },
+    { id: 'head_berry', label: tx('头顶红草莓') },
 ];
 
 export const MOCHI_PRESET_TEMPLATES: Array<{ name: string; roleLabel: string; config: BankMochiPetConfig }> = [

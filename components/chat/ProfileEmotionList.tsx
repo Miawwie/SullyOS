@@ -6,6 +6,7 @@ import { trackEvent } from '../../utils/analytics';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function ProfileEmotionList({ character, preview }: { character: CharacterProfile; preview?: boolean }) {
   const { t } = useLanguage();
@@ -36,7 +37,7 @@ export default function ProfileEmotionList({ character, preview }: { character: 
     };
     const save = async (remove = false) => {
         if (!original || writing.current) return;
-        if (remove && !await requestConfirm({ title: '删除情绪', message: `删除「${original.label || original.name}」后，下一轮请求不再携带这条情绪。其他情绪和心声保留。`, confirmText: '删除', variant: 'danger' })) return;
+        if (remove && !await requestConfirm({ title: tx('删除情绪'), message: `删除「${original.label || original.name}」后，下一轮请求不再携带这条情绪。其他情绪和心声保留。`, confirmText: '删除', variant: 'danger' })) return;
         if (writing.current) return;
         writing.current = true; setBusy(true); setError('');
         try {

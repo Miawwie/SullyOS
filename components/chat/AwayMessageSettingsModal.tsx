@@ -7,6 +7,7 @@ import { AWAY_DELAY_OPTIONS, DEFAULT_AWAY_QUIET_HOURS, readAwayQuietHours, resol
 import { isAwayCloudRoute } from '../../utils/awayMessage';
 import { resolveCharTimeZone, tzShortLabel } from '../../utils/timezone';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface AwayMessageSettingsModalProps {
     isOpen: boolean;
@@ -67,9 +68,7 @@ const AwayMessageSettingsModal: React.FC<AwayMessageSettingsModalProps> = ({ isO
             </>
         }>
             <div className="space-y-4">
-                <p className="text-xs text-slate-400 leading-relaxed">
-                    你超过设定的时间没说话，{char.name} 就会来找你。一次离开只找一次，你开口后重新计时。
-                </p>
+                <p className="text-xs text-slate-400 leading-relaxed">{tx('你超过设定的时间没说话，{name} 就会来找你。一次离开只找一次，你开口后重新计时。', { name: char.name })}</p>
 
                 <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-slate-700">{t('auto_7be978a7')}</span>

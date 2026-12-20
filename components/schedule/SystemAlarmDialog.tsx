@@ -4,6 +4,7 @@ import Modal from '../os/Modal';
 import { checkNativeAlarm, createNativeAlarm } from '../../utils/nativeAlarm';
 import { trackDiaryEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface AlarmTarget { title: string; date?: string; kind: 'task' | 'anniversary' }
 export default function SystemAlarmDialog({ target, onClose, onOpened }: { target: AlarmTarget | null; onClose: () => void; onOpened: () => void }) {
@@ -42,7 +43,7 @@ export default function SystemAlarmDialog({ target, onClose, onOpened }: { targe
             <p className="text-sm font-semibold break-words">{target?.title}</p>
             <label className="block text-xs">{t('auto_fd3d6bef')}<input aria-label={t('auto_7527626f')} type="time" value={time} onChange={e => setTime(e.target.value)} className="mt-2 block w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-base text-slate-800 [color-scheme:light]" /></label>
             <div className="rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-                {target?.date && <p className="font-semibold mb-1">条目日期：{target.date.slice(0, 10)}</p>}
+                {target?.date && <p className="font-semibold mb-1">{tx('条目日期：{p}', { p: target.date.slice(0, 10) })}</p>}
                 <p>{t('auto_f156946e')}</p>
                 <p className="mt-2">{t('auto_30136a0b')}</p>
             </div>

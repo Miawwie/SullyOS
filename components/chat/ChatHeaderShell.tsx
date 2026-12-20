@@ -7,6 +7,7 @@ import { chatCharacterDisplayName } from '../../utils/characterRemark';
 import { useReducedBlur } from '../../utils/blurPolicy';
 import { probeElementTone, type StatusBarTone } from '../../utils/statusBarToneProbe';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** header 实际只用到这些字段——放宽类型让群聊传合成对象（群名/群头像）复用本组件 */
 type HeaderCharacter = Pick<CharacterProfile, 'id' | 'name' | 'avatar'> & Partial<Pick<CharacterProfile, 'description' | 'chatShowRemark'>> & { activeBuffs?: CharacterBuff[] };
@@ -422,7 +423,7 @@ const ChatHeaderShell: React.FC<ChatHeaderShellProps> = ({
             {selectionMode ? (
                 <div className="sully-chat-selection-bar flex items-center justify-between w-full">
                     <button onClick={onCancelSelection} className={`sully-chat-selection-cancel text-sm font-bold px-2 py-1 ${secondaryTextClass}`}>{t('cancel')}</button>
-                    <span className={`sully-chat-selection-count text-sm font-bold ${primaryTextClass}`}>已选 {selectedCount} 项</span>
+                    <span className={`sully-chat-selection-count text-sm font-bold ${primaryTextClass}`}>{tx('已选 {selectedCount} 项', { selectedCount })}</span>
                     <div className="w-10" />
                 </div>
             ) : useCenteredLayout ? (
@@ -531,9 +532,7 @@ const ChatHeaderShell: React.FC<ChatHeaderShellProps> = ({
                                 {confirmDeleteBuff.emoji || '🗑'}
                             </div>
                             <div className="font-bold text-slate-800 text-sm">{t('auto_4f846b5f')}</div>
-                            <div className="text-xs text-slate-500 mt-1 leading-relaxed">
-                                确定要删除“{confirmDeleteBuff.label}”吗？
-                                <br />{t('auto_e3d8b658')}</div>
+                            <div className="text-xs text-slate-500 mt-1 leading-relaxed">{tx('确定要删除“{label}”吗？', { label: confirmDeleteBuff.label })}<br />{t('auto_e3d8b658')}</div>
                         </div>
                         <div className="flex gap-2.5">
                             <button

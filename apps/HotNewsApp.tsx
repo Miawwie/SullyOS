@@ -8,6 +8,7 @@ import { trackEvent } from '../utils/analytics';
 import { IS_IOS_PACKAGE } from '../utils/iosPackage';
 import type { HotNewsSnapshot, HotNewsItem } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const SLOT_WINDOW = ['00:00–04:00', '04:00–08:00', '08:00–12:00', '12:00–16:00', '16:00–20:00', '20:00–24:00'];
 
@@ -108,9 +109,7 @@ const HotNewsApp: React.FC = () => {
                     <p className="text-[10px] tracking-[0.4em] text-stone-500 uppercase">{t('auto_788e9c43')}</p>
                     <h2 className="text-3xl font-black tracking-tight mt-1">{t('auto_4705c6be')}</h2>
                     {snapshot && (
-                        <p className="text-[11px] text-stone-500 mt-1.5">
-                            {snapshot.date} · {snapshot.slotLabel}版（{SLOT_WINDOW[snapshot.slot] || ''}） · 更新于 {fetchedTime}
-                        </p>
+                        <p className="text-[11px] text-stone-500 mt-1.5">{tx('{date} · {slotLabel}版（', { date: snapshot.date, slotLabel: snapshot.slotLabel })}{SLOT_WINDOW[snapshot.slot] || ''}{tx('） · 更新于 {fetchedTime}', { fetchedTime })}</p>
                     )}
                 </div>
 

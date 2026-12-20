@@ -18,6 +18,7 @@ import SettingsSelect from '../settings/SettingsSelect';
 import { trackCustomAppAutoWriteLimit, trackCustomAppWriteNoAskRevoked } from '../../utils/customAppAnalytics';
 import { CharacterAvatar } from './CustomAppPromptLayer';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const READ_PERMISSIONS = ['characters', 'user.profile', 'chat.read', 'memory.recall', 'calendar.read'] as const;
 
@@ -67,7 +68,7 @@ const GrantsCard: React.FC<Props> = ({ app, run }) => {
                 <CharacterAvatar name={name} avatar={character?.avatar} className={`w-9 h-9 rounded-full text-sm ${character ? '' : 'opacity-50'}`} />
                 <div className="min-w-0 flex-1">
                   <p className={`truncate text-sm ${character ? 'text-slate-700' : 'text-slate-400'}`}>{name}</p>
-                  {extras.length > 0 && <p className="mt-0.5 truncate text-xs text-slate-400">还能读{extras.join('、')}</p>}
+                  {extras.length > 0 && <p className="mt-0.5 truncate text-xs text-slate-400">{tx('还能读{p}', { p: extras.join('、') })}</p>}
                 </div>
                 <button onClick={() => save(revokeCustomAppCharacter(grants, id))} className={revokeButton}>{t('auto_54a4e76b')}</button>
               </li>
@@ -82,7 +83,7 @@ const GrantsCard: React.FC<Props> = ({ app, run }) => {
               <li key={key} className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm text-slate-700">{label}</p>
-                  <p className="mt-0.5 truncate text-xs text-slate-400">写入不再询问{name && ` · ${name}`}</p>
+                  <p className="mt-0.5 truncate text-xs text-slate-400">{tx('写入不再询问')}{name && ` · ${name}`}</p>
                 </div>
                 <button
                   onClick={() => void run(() => setCustomAppGrants(app.id, revokeCustomAppWriteNoAsk(grants, key)), FAILURE).then((ok) => { if (ok) trackCustomAppWriteNoAskRevoked(); })}
@@ -120,22 +121,25 @@ const LimitRow: React.FC<Pick<Props, 'app' | 'run'> & {
   label: string; todayUsed: number | null; value: number; steps: number[]; limit: keyof CustomAppModelLimits; onSaved?: (value: number) => void;
 }> = ({
   app, run, label, todayUsed, value, steps, limit, onSaved,
-}) => (
+}) => {
+  useLanguage();
+  return (
   <div className="flex items-center justify-between gap-3">
     <div className="min-w-0">
       <p className="text-sm text-slate-700">{label}</p>
-      {todayUsed !== null && <p className="mt-0.5 text-xs text-slate-400">今天已用 {todayUsed} 次</p>}
+      {todayUsed !== null && <p className="mt-0.5 text-xs text-slate-400">{tx('今天已用 {todayUsed} 次', { todayUsed })}</p>}
     </div>
     <div className="w-28 shrink-0">
       <SettingsSelect
         label={label}
         value={String(value)}
-        options={stepsWithCurrent(steps, value).map((n) => ({ value: String(n), label: n === 0 ? '不允许' : `${n} 次` }))}
+        options={stepsWithCurrent(steps, value).map((n) => ({ value: String(n), label: n === 0 ? tx('不允许') : tx('{n} 次', { n }) }))}
         onChange={(next) => void run(() => setCustomAppModelLimits(app.id, { ...app.modelLimits, [limit]: Number(next) }), FAILURE).then((ok) => { if (ok) onSaved?.(Number(next)); })}
       />
     </div>
   </div>
 );
+};
 
 const RecallCard: React.FC<Props> = ({ app, run }) => {
   const { t } = useLanguage();
@@ -173,9 +177,9 @@ const ModelCard: React.FC<Props & { kind: CustomAppModelKind }> = ({ app, run, r
 
   const setAsk = async (next: boolean) => {
     if (!next && !(await requestConfirm({
-      title: '不再逐次询问？',
-      message: `之后「${app.name}」调模型不再问你，会直接消耗你的 API 额度。`,
-      confirmText: '不再询问',
+      title: tx('不再逐次询问？'),
+      message: tx('之后「{name}」调模型不再问你，会直接消耗你的 API 额度。', { name: app.name }),
+      confirmText: tx('不再询问'),
       variant: 'warning',
     }))) return;
     await run(() => setCustomAppGrants(app.id, { ...app.grants, modelNoAsk: !next }), FAILURE);

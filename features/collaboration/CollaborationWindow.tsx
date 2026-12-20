@@ -98,6 +98,7 @@ import {
   collaborationId,
 } from './types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface CollaborationWindowProps {
   open: boolean;
@@ -129,12 +130,12 @@ type PendingAttachment = { attachment: CollaborationAttachment; blob: Blob };
 type SessionFilter = 'active' | 'archived';
 
 const OUTPUT_FORMAT_OPTIONS: Array<{ value: '' | CollaborationArtifactFormat; label: string }> = [
-  { value: '', label: '格式：自动' },
+  { value: '', label: tx('格式：自动') },
   { value: 'docx', label: 'Word (.docx)' },
   { value: 'pdf', label: 'PDF (.pdf)' },
   { value: 'md', label: 'Markdown (.md)' },
-  { value: 'txt', label: '纯文本 (.txt)' },
-  { value: 'html', label: '网页 (.html)' },
+  { value: 'txt', label: tx('纯文本 (.txt)') },
+  { value: 'html', label: tx('网页 (.html)') },
   { value: 'json', label: 'JSON (.json)' },
 ];
 
@@ -153,10 +154,10 @@ const MODE_DESCRIPTIONS: Record<CollaborationMode, string> = {
 };
 
 const CHAT_CONTEXT_OPTIONS: Array<{ value: CollaborationChatContextChoice; label: string; hint: string }> = [
-  { value: 0, label: '不读取', hint: '只看协同窗口' },
-  { value: 10, label: '最近 10 条', hint: '更省上下文' },
-  { value: 20, label: '最近 20 条', hint: '衔接更完整' },
-  { value: 'configured', label: '用户设定范围', hint: '跟随 ChatApp' },
+  { value: 0, label: tx('不读取'), hint: tx('只看协同窗口') },
+  { value: 10, label: tx('最近 10 条'), hint: tx('更省上下文') },
+  { value: 20, label: tx('最近 20 条'), hint: tx('衔接更完整') },
+  { value: 'configured', label: tx('用户设定范围'), hint: tx('跟随 ChatApp') },
 ];
 
 const ANALYTICS_UI_THEMES: readonly CollaborationUiTheme[] = ['sully', 'gpt', 'claude', 'gemini', 'kimi', 'deepseek'];
@@ -349,7 +350,7 @@ const CollaborationMessageEditor: React.FC<{
     <div className="absolute inset-0 z-[140] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="collaboration-message-editor-title">
       <button type="button" aria-label={t('auto_b7969d6b')} onClick={onCancel} className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px]" />
       <section className="relative mx-3 mb-[max(.75rem,env(safe-area-inset-bottom))] w-[calc(100%-1.5rem)] max-w-[520px] rounded-[26px] border border-white/70 bg-white p-5 shadow-[0_28px_90px_rgba(15,23,42,.28)] sm:mb-0">
-        <h2 id="collaboration-message-editor-title" className="text-[17px] font-semibold text-slate-900">编辑{regenerates ? t('auto_e858594d') : t('auto_8928182b')}</h2>
+        <h2 id="collaboration-message-editor-title" className="text-[17px] font-semibold text-slate-900">{tx('编辑')}{regenerates ? t('auto_e858594d') : t('auto_8928182b')}</h2>
         <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
           {regenerates ? t('auto_4582f566') : t('auto_47303691')}
         </p>
@@ -404,7 +405,7 @@ const CollaborationEntryChooser: React.FC<{
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-200 text-slate-600"><List size={22} weight="bold" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] font-semibold text-slate-800">{t('auto_9a92c4bb')}</span>
-              <span className="mt-1 block text-sm text-slate-500">{activeCount} 个进行中{archivedCount > 0 ? t('auto_2c2696e6').split('{archivedCount}').join(String(archivedCount)) : ''}</span>
+              <span className="mt-1 block text-sm text-slate-500">{tx('{activeCount} 个进行中', { activeCount })}{archivedCount > 0 ? t('auto_2c2696e6').split('{archivedCount}').join(String(archivedCount)) : ''}</span>
             </span>
             <span className="text-xl text-slate-300 transition-transform group-hover:translate-x-1">→</span>
           </button>
@@ -429,7 +430,7 @@ const ModePicker: React.FC<{
         <TokenImg value={character.avatar} alt={character.name} className="collab-mode-avatar h-16 w-16 rounded-[22px] object-cover shadow-sm ring-1 ring-black/5" />
         <div className="min-w-0">
           <p className="collab-mode-kicker text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">Collaboration</p>
-          <h2 className="collab-mode-role-title mt-1 text-2xl font-semibold tracking-tight text-slate-800">和 {character.name} 一起做</h2>
+          <h2 className="collab-mode-role-title mt-1 text-2xl font-semibold tracking-tight text-slate-800">{tx('和 {name} 一起做', { name: character.name })}</h2>
           <p className="collab-mode-subtitle mt-1 text-sm text-slate-500">{t('auto_bea65c3b')}</p>
         </div>
        </div>
@@ -437,10 +438,10 @@ const ModePicker: React.FC<{
        <section className="collab-mode-explanation mt-8 border-l-2 border-indigo-200 pl-4 text-left">
          <p className="text-[13px] font-medium leading-6 text-slate-700">{t('auto_626128e4')}</p>
          <dl className="mt-4 space-y-3 text-[11px] leading-5 text-slate-500">
-           <div><dt className="font-semibold text-slate-700">{t('auto_7f626d50')}</dt><dd>独立在 ChatApp 外围的工作窗口。我仍然是 {character.name}，但会把更多注意力放在拆解、制作、检查和交付上。</dd></div>
+           <div><dt className="font-semibold text-slate-700">{t('auto_7f626d50')}</dt><dd>{tx('独立在 ChatApp 外围的工作窗口。我仍然是 {name}，但会把更多注意力放在拆解、制作、检查和交付上。', { name: character.name })}</dd></div>
            <div><dt className="font-semibold text-slate-700">{t('auto_c11a7649')}</dt><dd><b>{t('auto_4482d00a')}</b>{t('auto_93b7edca')}<b>{t('auto_3b2e3b88')}</b>{t('auto_53a0040e')}</dd></div>
            <div><dt className="font-semibold text-slate-700">{t('auto_fe8578c7')}</dt><dd>{t('auto_bc5d2e31')}</dd></div>
-           <div><dt className="font-semibold text-slate-700">{t('auto_a026efa9')}</dt><dd>开启后，{character.name} 会知道你们另有一个独立工作区，也能读取并发送文件柜里已有的文件。普通聊天不会变成工作模式，不能在那里新建、修改或整理文件；真正干活仍要进入这里。</dd></div>
+           <div><dt className="font-semibold text-slate-700">{t('auto_a026efa9')}</dt><dd>{tx('开启后，{name} 会知道你们另有一个独立工作区，也能读取并发送文件柜里已有的文件。普通聊天不会变成工作模式，不能在那里新建、修改或整理文件；真正干活仍要进入这里。', { name: character.name })}</dd></div>
          </dl>
        </section>
 
@@ -721,7 +722,7 @@ const ApiSettingsPanel: React.FC<{
           <section className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-xs font-semibold text-slate-700">{MODE_LABELS[mode]} · API 连接</h3>
+                <h3 className="text-xs font-semibold text-slate-700">{tx('{p} · API 连接', { p: MODE_LABELS[mode] })}</h3>
                 <p className="mt-0.5 text-[10px] text-slate-400">{t('auto_3d89301e')}</p>
               </div>
               <span className="max-w-[45%] truncate text-[10px] font-medium text-indigo-500">
@@ -741,7 +742,7 @@ const ApiSettingsPanel: React.FC<{
                 slotName="协同工作"
                 value={collaborationProfileToSlot(profile)}
                 onCommit={(nextSlot) => handleCommitSlot(mode, nextSlot)}
-                followButtonLabel="跟随当前聊天 API"
+                followButtonLabel={tx('跟随当前聊天 API')}
                 followSummary={describeDialogueApi(chatApi, apiPresets)}
                 helperText={t('auto_14753de0').split('{p}').join(String(MODE_LABELS[mode]))}
                 meta={{
@@ -787,8 +788,7 @@ const ApiSettingsPanel: React.FC<{
                 type="button"
                 onClick={copyModeToPeer}
                 className="text-xs font-medium text-indigo-600 active:opacity-75"
-              >
-                将此配置复制到{mode === 'immersive' ? t('auto_3d09dcae') : t('auto_a2ae3e97')}
+              >{tx('将此配置复制到')}{mode === 'immersive' ? t('auto_3d09dcae') : t('auto_a2ae3e97')}
               </button>
             </div>
           </section>
@@ -1101,7 +1101,7 @@ const CharacterTargetPicker: React.FC<{
         </div>
 
         <footer className="flex shrink-0 items-center justify-between border-t border-slate-200/80 bg-white/80 px-4 pb-[max(.9rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl">
-          <span className="text-[10px] tabular-nums text-slate-400">{filteredCharacters.length} 位角色 · 第 {safePage + 1}/{pageCount} 页</span>
+          <span className="text-[10px] tabular-nums text-slate-400">{tx('{length} 位角色 · 第 {p}/{pageCount} 页', { length: filteredCharacters.length, p: safePage + 1, pageCount })}</span>
           <div className="flex gap-2">
             <button type="button" onClick={() => setPage(value => Math.max(0, value - 1))} disabled={safePage === 0} className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 disabled:opacity-30" aria-label={t('auto_b41561d8')}><CaretLeft size={17} /></button>
             <button type="button" onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))} disabled={safePage >= pageCount - 1} className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-white disabled:opacity-30" aria-label={t('auto_67a246a3')}><CaretRight size={17} /></button>
@@ -1310,11 +1310,14 @@ const CollaborationVoiceBar: React.FC<{
   );
 };
 
-const CollaborationEmojiCard: React.FC<{ name: string; emoji?: Emoji }> = ({ name, emoji }) => (
+const CollaborationEmojiCard: React.FC<{ name: string; emoji?: Emoji }> = ({ name, emoji }) => {
+  useLanguage();
+  return (
   emoji
     ? <TokenImg value={emoji.url} alt={emoji.name} title={emoji.name} className="collab-emoji mt-2 max-h-36 max-w-36 object-contain" />
-    : <div className="mt-2 rounded-xl border border-dashed border-current/15 px-3 py-2 text-[10px] opacity-55">表情包未找到：{name}</div>
+    : <div className="mt-2 rounded-xl border border-dashed border-current/15 px-3 py-2 text-[10px] opacity-55">{tx('表情包未找到：{name}', { name })}</div>
 );
+};
 
 const useCollaborationLongPress = (onLongPress: () => void) => {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1378,6 +1381,7 @@ const MessageBubble: React.FC<{
   onOpenAttachment: (attachment: CollaborationAttachment) => void;
   onLongPress: (message: CollaborationMessage) => void;
 }> = ({ message, character, user, theme, uiTheme, emojis, emojiCategories, voiceState, onPlayVoice, onOpenAttachment, onLongPress }) => {
+  useLanguage();
   const longPressHandlers = useCollaborationLongPress(() => onLongPress(message));
   if (message.role === 'system') {
     return <div {...longPressHandlers} className="collab-message-system mx-auto my-3 max-w-[82%] rounded-full bg-slate-900/6 px-4 py-2 text-center text-[11px] leading-relaxed text-slate-500">{message.content}</div>;
@@ -1399,7 +1403,7 @@ const MessageBubble: React.FC<{
           }}
         >
           {!isUser && message.thinkingChain && <CollaborationThinkingBlock chain={message.thinkingChain} />}
-          {isUser && message.requestedFormat && <div className="mb-1.5 text-[9px] font-semibold opacity-65">交付格式 · {OUTPUT_FORMAT_LABELS[message.requestedFormat]}</div>}
+          {isUser && message.requestedFormat && <div className="mb-1.5 text-[9px] font-semibold opacity-65">{tx('交付格式 · {p}', { p: OUTPUT_FORMAT_LABELS[message.requestedFormat] })}</div>}
           {isUser && message.content && <CollaborationMarkdownView content={message.content} />}
           {!isUser && richOutput?.text && <CollaborationMarkdownView content={richOutput.text} />}
           {!isUser && richOutput?.voice && (
@@ -1511,7 +1515,7 @@ const CollaborationFileLibrary: React.FC<{
         <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-600 active:bg-slate-100" aria-label={t('auto_b70f0a55')}><ArrowLeft size={21} /></button>
         <div className="min-w-0 flex-1">
           <h2 className="text-[16px] font-semibold text-slate-800">{t('auto_d0d23133')}</h2>
-          <p className="text-[10px] text-slate-400">{files.length} 份 · 来自全部协同窗口</p>
+          <p className="text-[10px] text-slate-400">{tx('{length} 份 · 来自全部协同窗口', { length: files.length })}</p>
         </div>
       </header>
 
@@ -2015,8 +2019,8 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
       const semanticMessages = sessionMessages.filter(message => message.role === 'user' || message.role === 'assistant');
       if (semanticMessages.length > 0) {
         const archiveChoice = await requestActionDialog({
-          title: '归档这次协同？',
-          description: `“${session.title}”归档后仍可在旧记录里找到。要不要把这次一起做的事整理进 ${character.name} 的记忆？`,
+          title: tx('归档这次协同？'),
+          description: tx('“{title}”归档后仍可在旧记录里找到。要不要把这次一起做的事整理进 {name} 的记忆？', { title: session.title, name: character.name }),
           detail: `总结会生成 1 条日期范围记忆，写入神经链接${character.memoryPalaceEnabled ? '，并同时存入记忆宫殿' : ''}。协同原文不会整段塞进记忆。`,
           confirmLabel: '总结并归档',
           secondaryLabel: '仅归档，不写记忆',
@@ -2064,9 +2068,9 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
 
   const deleteSession = async (session: CollaborationSession) => {
     const choice = await requestActionDialog({
-      title: '删除这个协同窗口？',
-      description: `“${session.title}”的窗口和消息会被永久删除。`,
-      detail: '窗口里的文件会从协同文件柜列表移除；已经发到 ChatApp 的文件附件仍可打开。此操作不可撤销。',
+      title: tx('删除这个协同窗口？'),
+      description: tx('“{title}”的窗口和消息会被永久删除。', { title: session.title }),
+      detail: tx('窗口里的文件会从协同文件柜列表移除；已经发到 ChatApp 的文件附件仍可打开。此操作不可撤销。'),
       confirmLabel: '永久删除窗口',
       cancelLabel: '保留窗口',
       tone: 'danger',
@@ -2097,9 +2101,9 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
 
   const deleteCategory = async (category: CollaborationCategory) => {
     const choice = await requestActionDialog({
-      title: '删除这个分类？',
-      description: `分类“${category.name}”会被删除，但里面的协同窗口都会保留。`,
-      detail: '这些窗口会回到“未分类”，不会删除消息、文件或记忆。',
+      title: tx('删除这个分类？'),
+      description: tx('分类“{name}”会被删除，但里面的协同窗口都会保留。', { name: category.name }),
+      detail: tx('这些窗口会回到“未分类”，不会删除消息、文件或记忆。'),
       confirmLabel: '删除分类',
       cancelLabel: '保留分类',
       tone: 'danger',
@@ -2235,9 +2239,9 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
 
   const deleteLibraryFile = async (file: CollaborationLibraryFile) => {
     const choice = await requestActionDialog({
-      title: '永久删除这个文件？',
-      description: `“${file.name}”的文件本体会被删除。`,
-      detail: '协同窗口和 ChatApp 中引用它的附件都将无法再次打开。此操作不可撤销。',
+      title: tx('永久删除这个文件？'),
+      description: tx('“{name}”的文件本体会被删除。', { name: file.name }),
+      detail: tx('协同窗口和 ChatApp 中引用它的附件都将无法再次打开。此操作不可撤销。'),
       confirmLabel: '永久删除文件',
       cancelLabel: '保留文件',
       tone: 'danger',
@@ -2288,9 +2292,9 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
       return;
     }
     const choice = await requestActionDialog({
-      title: `让 ${character.name} 在日常聊天中知道协同功能？`,
-      description: `${character.name} 会知道你们另有一个独立工作区，也能读取并发送文件柜里已经做好的文件。`,
-      detail: '普通聊天不会因此变成工作模式：不能在那里新建、修改、整理或重新导出 Word、PDF、美化和可安装作品。真正干活仍要进入「协同工作」。',
+      title: tx('让 {name} 在日常聊天中知道协同功能？', { name: character.name }),
+      description: tx('{name} 会知道你们另有一个独立工作区，也能读取并发送文件柜里已经做好的文件。', { name: character.name }),
+      detail: tx('普通聊天不会因此变成工作模式：不能在那里新建、修改、整理或重新导出 Word、PDF、美化和可安装作品。真正干活仍要进入「协同工作」。'),
       confirmLabel: '仍然开启',
       cancelLabel: '暂不开启',
       tone: 'warning',
@@ -2538,14 +2542,14 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     const replacedMessages = messages.slice(lastUserIndex + 1);
     const hasReplyAttachments = replacedMessages.some(m => (m.attachments?.length ?? 0) > 0);
     const choice = await requestActionDialog({
-      title: '重新生成上一轮回复？',
+      title: tx('重新生成上一轮回复？'),
       description: hasReplyAttachments
-        ? `上一轮的 ${replacedMessages.length} 条回复及其中生成的文件与作品将从「协同文件与作品」移除，并重新生成。`
+        ? tx('上一轮的 {length} 条回复及其中生成的文件与作品将从「协同文件与作品」移除，并重新生成。', { length: replacedMessages.length })
         : replacedMessages.length > 0
-          ? `将删除上一轮的 ${replacedMessages.length} 条回复并重新生成。`
-          : '将基于最后一条用户消息重新发起一次回复生成。',
+          ? tx('将删除上一轮的 {length} 条回复并重新生成。', { length: replacedMessages.length })
+          : tx('将基于最后一条用户消息重新发起一次回复生成。'),
       detail: hasReplyAttachments
-        ? '已发到 ChatApp 的附件仍可打开；此操作不可撤销。'
+        ? tx('已发到 ChatApp 的附件仍可打开；此操作不可撤销。')
         : undefined,
       confirmLabel: '重新生成',
       cancelLabel: '取消',
@@ -2590,11 +2594,11 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     const droppedMessages = editingMessage.role === 'user' ? messages.slice(messageIndex + 1) : [];
     if (droppedMessages.length > 0) {
       const choice = await requestActionDialog({
-        title: '保存修改并重新生成？',
-        description: `此条之后的 ${droppedMessages.length} 条对话及相关生成文件将被永久移除。`,
+        title: tx('保存修改并重新生成？'),
+        description: tx('此条之后的 {length} 条对话及相关生成文件将被永久移除。', { length: droppedMessages.length }),
         detail: droppedMessages.some(m => (m.attachments?.length ?? 0) > 0)
-          ? '其中生成的文件与作品会从「协同文件与作品」移除；已发到 ChatApp 的附件仍可打开。此操作不可撤销。'
-          : '此操作不可撤销。',
+          ? tx('其中生成的文件与作品会从「协同文件与作品」移除；已发到 ChatApp 的附件仍可打开。此操作不可撤销。')
+          : tx('此操作不可撤销。'),
         confirmLabel: '确认重新生成',
         cancelLabel: '继续编辑',
         tone: 'danger',
@@ -2656,13 +2660,13 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     }
     const rowsToDelete = messages.slice(messageIndex, deleteEnd);
     const choice = await requestActionDialog({
-      title: message.role === 'user' ? '删除这一轮协同？' : message.role === 'assistant' ? '删除这条回复？' : '删除这条提示？',
+      title: message.role === 'user' ? tx('删除这一轮协同？') : message.role === 'assistant' ? tx('删除这条回复？') : tx('删除这条提示？'),
       description: message.role === 'user'
-        ? `这条用户消息和 ${character.name} 紧随其后的回复会一起删除。`
-        : '只会删除你刚刚长按的这一条内容。',
+        ? tx('这条用户消息和 {name} 紧随其后的回复会一起删除。', { name: character.name })
+        : tx('只会删除你刚刚长按的这一条内容。'),
       detail: rowsToDelete.some(row => (row.attachments || []).length > 0)
-        ? '消息中的文件会从协同文件柜列表移除；已经发到 ChatApp 的附件仍可打开。此操作不可撤销。'
-        : '删除后不会影响其它协同窗口，也不会改动普通聊天与角色记忆。此操作不可撤销。',
+        ? tx('消息中的文件会从协同文件柜列表移除；已经发到 ChatApp 的附件仍可打开。此操作不可撤销。')
+        : tx('删除后不会影响其它协同窗口，也不会改动普通聊天与角色记忆。此操作不可撤销。'),
       confirmLabel: message.role === 'user' ? '永久删除这一轮' : '永久删除这条内容',
       cancelLabel: '保留内容',
       tone: 'danger',
@@ -2691,11 +2695,11 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
     const canEdit = message.role !== 'system' && !!message.content.trim();
     const canCopy = !!message.content.trim();
     const choice = await requestActionDialog({
-      title: message.role === 'user' ? '处理自己的消息' : message.role === 'assistant' ? `处理 ${character.name} 的回复` : '处理这条提示',
+      title: message.role === 'user' ? tx('处理自己的消息') : message.role === 'assistant' ? tx('处理 {name} 的回复', { name: character.name }) : tx('处理这条提示'),
       description: canEdit && message.role === 'user'
-        ? '可以修改后从这一条重新生成，也可以复制或删除。'
-        : '选择要对刚刚长按的这条内容执行的操作。',
-      detail: (message.attachments || []).length > 0 ? '编辑正文不会移除这条消息里已有的附件。' : undefined,
+        ? tx('可以修改后从这一条重新生成，也可以复制或删除。')
+        : tx('选择要对刚刚长按的这条内容执行的操作。'),
+      detail: (message.attachments || []).length > 0 ? tx('编辑正文不会移除这条消息里已有的附件。') : undefined,
       confirmLabel: canEdit ? (message.role === 'user' ? '编辑并重新生成' : '编辑内容') : canCopy ? '复制内容' : undefined,
       secondaryLabel: canEdit && canCopy ? '复制内容' : undefined,
       destructiveLabel: message.role === 'user' ? '删除这一轮' : '删除这条内容',
@@ -2883,7 +2887,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
                 <button key={maker.kind} type="button" aria-pressed={activeSession.makerKind === maker.kind} title={activeSession.makerKind === maker.kind ? t('auto_96070914') : maker.label} onClick={() => void chooseMaker(maker.kind)} disabled={isGenerating || makerSaving} className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-medium transition-colors disabled:opacity-40 ${activeSession.makerKind === maker.kind ? 'collab-accent-chip bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500'}`}>{maker.shortLabel}{activeSession.makerKind === maker.kind && <X size={12} />}</button>
               ))}
             </OverflowRow>
-            {activeSession.makerKind && <div className="mb-2 flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500"><span>正在制作：{COLLABORATION_MAKER_MAP[activeSession.makerKind].shortLabel}</span><button type="button" disabled={isGenerating || makerSaving} onClick={() => void chooseMaker()} className="flex min-h-8 items-center gap-1 rounded-full px-3 text-slate-600 disabled:opacity-40"><X size={13} />{t('auto_15835379')}</button></div>}
+            {activeSession.makerKind && <div className="mb-2 flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500"><span>{tx('正在制作：{shortLabel}', { shortLabel: COLLABORATION_MAKER_MAP[activeSession.makerKind].shortLabel })}</span><button type="button" disabled={isGenerating || makerSaving} onClick={() => void chooseMaker()} className="flex min-h-8 items-center gap-1 rounded-full px-3 text-slate-600 disabled:opacity-40"><X size={13} />{t('auto_15835379')}</button></div>}
             {(pendingAttachments.length > 0 || uploadStatus) && (
               <div className="mb-2 flex gap-2 overflow-x-auto no-scrollbar">
                 {pendingAttachments.map(item => (
@@ -2933,7 +2937,7 @@ const CollaborationWindow: React.FC<CollaborationWindowProps> = ({
         <div className="min-h-0 flex-1 overflow-y-auto px-4">
           {messages.filter(message => message.sessionId === activeSession.id && (message.role === 'user' || message.role === 'assistant')).map(message => <label key={message.id} className="mb-3 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3">
             <input type="checkbox" className="mt-1" checked={transferIds.has(message.id)} onChange={() => setTransferIds(prev => { const next = new Set(prev); if (next.has(message.id)) next.delete(message.id); else next.add(message.id); return next; })}/>
-            <span className="min-w-0 flex-1"><span className="block text-[10px] font-semibold text-slate-400">{message.role === 'user' ? user.name : character.name}</span><span className="mt-1 block whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-700">{message.content || t('auto_1fb19236')}</span>{message.attachments?.map(attachment => <span key={attachment.id} className="mt-2 block break-all text-[10px] text-indigo-500">文件：{attachment.name}</span>)}</span>
+            <span className="min-w-0 flex-1"><span className="block text-[10px] font-semibold text-slate-400">{message.role === 'user' ? user.name : character.name}</span><span className="mt-1 block whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-700">{message.content || t('auto_1fb19236')}</span>{message.attachments?.map(attachment => <span key={attachment.id} className="mt-2 block break-all text-[10px] text-indigo-500">{tx('文件：{name}', { name: attachment.name })}</span>)}</span>
           </label>)}
         </div>
         <footer className="flex items-center gap-3 border-t border-slate-200 p-4"><button onClick={() => setTransferIds(new Set())} className="text-xs text-slate-400">{t('auto_a6d3de0e')}</button><button onClick={() => void transferToChat()} disabled={!transferIds.size || transferring} className="flex-1 rounded-xl bg-slate-900 py-3 text-sm text-white disabled:opacity-40">{transferring ? t('auto_c1b89448') : '发送 ' + transferIds.size + ' 条到 ChatApp'}</button></footer>

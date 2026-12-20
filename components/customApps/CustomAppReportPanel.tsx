@@ -30,6 +30,7 @@ import {
 import Checkbox from '../os/Checkbox';
 import CustomAppIcon from './CustomAppIcon';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const button = 'flex-1 py-2.5 rounded-xl text-sm font-bold active:scale-95 transition-transform disabled:opacity-40';
 const secondary = `${button} bg-slate-100 text-slate-600`;
@@ -127,7 +128,7 @@ const CustomAppReportPanel: React.FC<{ appId: string; write?: RejectedCustomAppW
     body = (
       <>
         <p className="text-base font-bold text-slate-800">{phase === 'rate-limited' ? t('auto_93e446ce') : t('auto_f227c8b6')}</p>
-        <p className="mt-1 text-xs text-slate-500 select-text">联系邮箱：{CUSTOM_APP_REPORT_EMAIL}</p>
+        <p className="mt-1 text-xs text-slate-500 select-text">{tx('联系邮箱：{CUSTOM_APP_REPORT_EMAIL}', { CUSTOM_APP_REPORT_EMAIL })}</p>
         <pre className="mt-3 max-h-[30vh] overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 font-sans text-xs text-slate-700 select-text">
           {customAppReportText(loaded.prepared, choices)}
         </pre>

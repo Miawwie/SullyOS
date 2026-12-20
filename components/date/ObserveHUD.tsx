@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DateObservation, DateObserveConfig, DateObserveStyleId } from '../../types';
 import { resolveObserveFields } from '../../utils/datePrompts';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 「观测协议 OBSERVE」观测面板。把 char 此刻的 时间 / 地点 / 状态 / 细节 摊开给用户看。
@@ -35,11 +36,11 @@ export interface ObserveStyleMeta {
 }
 
 export const OBSERVE_STYLES: ObserveStyleMeta[] = [
-    { id: 'hologram', name: '全息', desc: '默认。暗色玻璃 + 青紫描边 + 扫描线，中二全息感。', swatch: 'linear-gradient(135deg,#7dd3fc,#a78bfa 50%,#f472b6)' },
-    { id: 'ink',      name: '水墨', desc: '宣纸暖底 + 墨线 + 朱印，文艺克制。',               swatch: 'linear-gradient(135deg,#efe6d4,#cdbfa3 60%,#b04a3a)' },
-    { id: 'neon',     name: '霓虹', desc: '近黑底 + 玫红/青霓虹强发光，赛博夜店感。',          swatch: 'linear-gradient(135deg,#ff2bd6,#22d3ee)' },
-    { id: 'crystal',  name: '水晶', desc: '柔和粉紫磨砂玻璃，梦幻轻盈。',                     swatch: 'linear-gradient(135deg,#fbcfe8,#c4b5fd 60%,#a5f3fc)' },
-    { id: 'terminal', name: '终端', desc: '纯黑等宽绿字，复古控制台读出。',                   swatch: 'linear-gradient(135deg,#022c22,#34d399)' },
+    { id: 'hologram', name: '全息', desc: tx('默认。暗色玻璃 + 青紫描边 + 扫描线，中二全息感。'), swatch: 'linear-gradient(135deg,#7dd3fc,#a78bfa 50%,#f472b6)' },
+    { id: 'ink',      name: '水墨', desc: tx('宣纸暖底 + 墨线 + 朱印，文艺克制。'),               swatch: 'linear-gradient(135deg,#efe6d4,#cdbfa3 60%,#b04a3a)' },
+    { id: 'neon',     name: '霓虹', desc: tx('近黑底 + 玫红/青霓虹强发光，赛博夜店感。'),          swatch: 'linear-gradient(135deg,#ff2bd6,#22d3ee)' },
+    { id: 'crystal',  name: '水晶', desc: tx('柔和粉紫磨砂玻璃，梦幻轻盈。'),                     swatch: 'linear-gradient(135deg,#fbcfe8,#c4b5fd 60%,#a5f3fc)' },
+    { id: 'terminal', name: '终端', desc: tx('纯黑等宽绿字，复古控制台读出。'),                   swatch: 'linear-gradient(135deg,#022c22,#34d399)' },
 ];
 
 interface Theme {

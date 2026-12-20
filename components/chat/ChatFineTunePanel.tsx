@@ -2,6 +2,7 @@ import React from 'react';
 import type { ChatAvatarChoice, ChatFineTuneFields } from '../../types';
 import Switch from '../os/Switch';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 聊天细节微调控件组（头像显隐/位置/贴边/对齐/垂直微调、字号、行距、气泡缩进等）。
@@ -58,8 +59,8 @@ export const ChatAvatarControls: React.FC<{value:ChatAvatarChoice;onChange:(patc
             <div>
                 <h3 className="text-[11px] font-bold text-slate-500 mb-2">{t('auto_204e28b0')}</h3>
                 <div className="flex gap-2 flex-wrap">
-                    <OptionButton active={(value.chatAvatarPlacement || 'beside') === 'beside'} label={t('auto_d4b8533b')} desc="跟随头像出现频率" onClick={() => choosePlacement('beside')} />
-                    <OptionButton active={value.chatAvatarPlacement === 'above_group'} label={t('auto_50af8a81')} desc="连续气泡共用一次头像" onClick={() => choosePlacement('above_group')} />
+                    <OptionButton active={(value.chatAvatarPlacement || 'beside') === 'beside'} label={t('auto_d4b8533b')} desc={tx('跟随头像出现频率')} onClick={() => choosePlacement('beside')} />
+                    <OptionButton active={value.chatAvatarPlacement === 'above_group'} label={t('auto_50af8a81')} desc={tx('连续气泡共用一次头像')} onClick={() => choosePlacement('above_group')} />
                 </div>
             </div>
         </div>
@@ -117,8 +118,8 @@ export const ChatFineTunePanel: React.FC<Props> = ({ value, onChange }) => {
             <div>
                 <h3 className="text-[11px] font-bold text-slate-500 mb-2">{t('auto_8d623ed8')}</h3>
                 <div className="flex gap-2 flex-wrap">
-                    <OptionButton active={(value.chatModuleAlign || 'center') === 'center'} label={t('auto_9364d645')} desc="卡片类内容居中显示" onClick={() => onChange({ chatModuleAlign: 'center' })} />
-                    <OptionButton active={value.chatModuleAlign === 'anchor'} label={t('auto_12b9bb06')} desc="跟气泡同侧，旧版观感" onClick={() => onChange({ chatModuleAlign: 'anchor' })} />
+                    <OptionButton active={(value.chatModuleAlign || 'center') === 'center'} label={t('auto_9364d645')} desc={tx('卡片类内容居中显示')} onClick={() => onChange({ chatModuleAlign: 'center' })} />
+                    <OptionButton active={value.chatModuleAlign === 'anchor'} label={t('auto_12b9bb06')} desc={tx('跟气泡同侧，旧版观感')} onClick={() => onChange({ chatModuleAlign: 'anchor' })} />
                 </div>
                 <p className="mt-1.5 text-[10px] text-slate-400">{t('auto_4b33a6b1')}</p>
             </div>

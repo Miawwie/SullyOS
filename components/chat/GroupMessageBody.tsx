@@ -3,6 +3,7 @@ import type { Message } from '../../types';
 import HtmlCard from './HtmlCard';
 import { type GroupPacketMeta, type PacketReceiptMeta, effectivePacketStatus } from '../../utils/groupChat/redpacket';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 群聊特有的消息内容。群消息经共用的 MessageItem 渲染，这两种内容通过它的 renderCustomBody 插槽套进同一个消息外壳。
 
@@ -21,7 +22,7 @@ export const GroupPacketCard = ({ msg, nameOf, onOpen }: {
         return (
             <div className={`sully-chat-card-face px-3 py-2 rounded-xl border text-[11px] flex items-center gap-2 ${claimed ? 'bg-emerald-50 border-emerald-100 text-emerald-600' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
                 <span>🧧</span>
-                <span>{meta.claimantName} {claimed ? t('auto_920e752a') : t('auto_bdfb40dc')} {meta.senderName} 的红包{claimed && meta.amount != null ? ` ¥${meta.amount}` : ''}</span>
+                <span>{meta.claimantName} {claimed ? t('auto_920e752a') : t('auto_bdfb40dc')}{' '}{tx('{senderName} 的红包', { senderName: meta.senderName })}{claimed && meta.amount != null ? ` ¥${meta.amount}` : ''}</span>
             </div>
         );
     }

@@ -16,6 +16,7 @@ import { isBlobRef } from '../../utils/blobRef';
 import { trackEvent } from '../../utils/analytics';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Playlist {
   id: number;
@@ -113,9 +114,7 @@ const LocalAlbumCard: React.FC<LocalAlbumCardProps> = ({ songs, expanded, setExp
             OURS
           </span>
         </div>
-        <div className="text-[10px] truncate mt-0.5" style={{ color: C.muted }}>
-          {songs.length} 首 · 你和 char 共同创作
-        </div>
+        <div className="text-[10px] truncate mt-0.5" style={{ color: C.muted }}>{tx('{length} 首 · 你和 char 共同创作', { length: songs.length })}</div>
       </div>
       <div className="text-[10px] shrink-0" style={{ color: C.sakura }}>
         {expanded ? t('auto_5d581564') : t('auto_b0e24833')}
@@ -184,9 +183,9 @@ const NeteaseProfilePage: React.FC<Props> = ({ onBack, onOpenPlayer, onOpenSearc
   } = useMusic();
   const handleRemoveLocalSong = useCallback(async (song: Song) => {
     const confirmed = await requestConfirm({
-      title: '从专辑移除歌曲？',
-      message: `确定从「一起写的歌」移除《${song.name}》吗？`,
-      confirmText: '移除',
+      title: tx('从专辑移除歌曲？'),
+      message: tx('确定从「一起写的歌」移除《{name}》吗？', { name: song.name }),
+      confirmText: tx('移除'),
       variant: 'danger',
     });
     if (!confirmed) return;
@@ -643,9 +642,9 @@ const NeteaseProfilePage: React.FC<Props> = ({ onBack, onOpenPlayer, onOpenSearc
         {/* Tabs */}
         <div className="mx-4 mt-5 flex items-center gap-1 shizuku-glass rounded-full p-1">
           {([
-            { k: 'playlist', label: '歌单' },
-            { k: 'record', label: '最近' },
-            { k: 'cloud', label: '云盘' },
+            { k: 'playlist', label: tx('歌单') },
+            { k: 'record', label: tx('最近') },
+            { k: 'cloud', label: tx('云盘') },
           ] as const).map(t => (
             <button
               key={t.k}
@@ -700,8 +699,7 @@ const NeteaseProfilePage: React.FC<Props> = ({ onBack, onOpenPlayer, onOpenSearc
                     style={{ border: `1px solid ${C.faint}30` }} />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm truncate" style={{ color: C.text }}>{pl.name}</div>
-                    <div className="text-[10px] truncate" style={{ color: C.muted }}>
-                      {pl.trackCount} 首 · {pl.subscribed ? t('auto_d07cee78') : t('auto_fcbd0932')}
+                    <div className="text-[10px] truncate" style={{ color: C.muted }}>{tx('{trackCount} 首 ·', { trackCount: pl.trackCount })}{' '}{pl.subscribed ? t('auto_d07cee78') : t('auto_fcbd0932')}
                       {pl.creatorNickname && ` · ${pl.creatorNickname}`}
                     </div>
                   </div>

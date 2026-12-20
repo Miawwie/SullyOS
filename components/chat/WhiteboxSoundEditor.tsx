@@ -15,6 +15,7 @@ import {
     decodeSoundShare,
 } from '../../utils/whiteboxSound';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 白框「提示音」编辑器（独立于白框 CSS）。
 //
@@ -233,7 +234,7 @@ const WhiteboxSoundEditor: React.FC<Props> = ({ sound, onChangeSound, showBind =
             {pendingOverwrite !== null && (
                 <BeautyConfirmDialog
                     title={pendingOverwrite.kind === 'clear' ? t('auto_efa115cd') : t('auto_41825932')}
-                    confirm={pendingOverwrite.kind === 'clear' ? '确认清除' : '确认替换'}
+                    confirm={pendingOverwrite.kind === 'clear' ? tx('确认清除') : tx('确认替换')}
                     danger
                     onClose={() => setPendingOverwrite(null)}
                     onConfirm={async () => {
@@ -279,7 +280,7 @@ const WhiteboxSoundEditor: React.FC<Props> = ({ sound, onChangeSound, showBind =
                 </label>
                 <button disabled={!sound} className="rounded-lg px-2.5 py-1 text-[10px] font-semibold text-primary disabled:opacity-30" onClick={async () => {
                     if (!sound) return;
-                    try { await shareOrDownloadFile({ content: encodeSoundShare(sound), fileName: '白框提示音.txt', mimeType: 'text/plain', card: { kind: 'whitebox-sound', title: '白框提示音' } }); }
+                    try { await shareOrDownloadFile({ content: encodeSoundShare(sound), fileName: '白框提示音.txt', mimeType: 'text/plain', card: { kind: 'whitebox-sound', title: tx('白框提示音') } }); }
                     catch (error: any) { addToast(error?.message || t('auto_f6d7c25e'), 'error'); }
                 }}>{t('auto_2a61d1e7')}</button>
             </div>

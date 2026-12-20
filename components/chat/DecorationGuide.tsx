@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import './DecorationGuide.css';
 import {packageHas} from '../../utils/iosPackage';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 const steps=[
  ['collection','你的聊天装扮，都在这里','这里展示你制作和导入的白框、气泡、头像框、聊天背景、心象与提示音。按分类挑选，点开就能预览。','下一步'],
  ['mine','看看当前角色穿了什么','点右上角「我的」，进入这个角色的搭配。',''],
@@ -36,7 +37,7 @@ export default function DecorationGuide({step,onNext,onSkip}:{step:number;onNext
  return createPortal(<div className="dress-guide-layer">
   {rect&&<div aria-hidden="true" className="dress-guide-focus" style={rect}/>}
   <section role="region" aria-label={t('auto_3fd2351d')} aria-live="polite" className="dress-guide-note">
-   <header><small>认识聊天装扮 · {step+1}/{steps.length}</small><button onClick={onSkip}>{t('auto_b1bc20fa')}</button></header>
+   <header><small>{tx('认识聊天装扮 · {p}/{length}', { p: step+1, length: steps.length })}</small><button onClick={onSkip}>{t('auto_b1bc20fa')}</button></header>
    <h3>{item[1]}</h3><p>{item[2]}</p>
    {item[3]?<button className="dress-guide-next" onClick={onNext}>{item[3]} →</button>:<small className="dress-guide-wait">{t('auto_078a5966')}</small>}
   </section>

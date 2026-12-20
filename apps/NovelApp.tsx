@@ -177,8 +177,8 @@ const NovelApp: React.FC = () => {
 
     const handleDeleteBook = async (id: string) => {
         const confirmed = await requestConfirm({
-            title: '删除这本书稿？',
-            message: '删除后无法恢复。',
+            title: tx('删除这本书稿？'),
+            message: tx('删除后无法恢复。'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -344,7 +344,7 @@ const NovelApp: React.FC = () => {
                                 </div>
                                 <div className="p-4 flex-1 flex flex-col justify-between">
                                     <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed mb-3">{book.summary || t('auto_449fb4c6')}</p>
-                                    <div className="flex items-center justify-between pt-3 border-t border-slate-50"><div className="flex -space-x-2">{characters.filter(c => book.collaboratorIds.includes(c.id)).map(c => (<TokenImg key={c.id} value={c.avatar} className="w-6 h-6 rounded-full border-2 border-white object-cover" />))}</div><span className="text-[10px] text-slate-400 font-mono bg-slate-50 px-2 py-0.5 rounded-full">{(wordCount/1000).toFixed(1)}k 字</span></div>
+                                    <div className="flex items-center justify-between pt-3 border-t border-slate-50"><div className="flex -space-x-2">{characters.filter(c => book.collaboratorIds.includes(c.id)).map(c => (<TokenImg key={c.id} value={c.avatar} className="w-6 h-6 rounded-full border-2 border-white object-cover" />))}</div><span className="text-[10px] text-slate-400 font-mono bg-slate-50 px-2 py-0.5 rounded-full">{tx('{p}k 字', { p: (wordCount/1000).toFixed(1) })}</span></div>
                                 </div>
                                 <button onClick={(e) => { e.stopPropagation(); handleDeleteBook(book.id); }} aria-label={t('auto_3755f56f')} className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-xs text-slate-500 hover:text-red-500 transition-colors bg-white/70 backdrop-blur rounded-full">×</button>
                             </div>
@@ -432,3 +432,4 @@ export default NovelApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

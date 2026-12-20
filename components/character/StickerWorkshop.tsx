@@ -15,6 +15,7 @@ import {
   stickerGroups,
 } from '../../utils/desktopPet/stickerCatalog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 const StickerGrid = React.lazy(() => import('./StickerGrid'));
 
 type Renderer = Awaited<
@@ -93,13 +94,13 @@ function PackPreview({ name, scenes, draw, cancel, confirm }: {
   return <dialog className="sw-mail" data-pet-private ref={ref} aria-label={t('auto_10e90b4b')}
     onClick={e=>{if(e.target===e.currentTarget)cancel();}} onCancel={e=>{e.preventDefault();cancel();}}>
     <div>
-      <div className="sw-mail-title"><Sparkle weight="fill" />致 {name}<Sparkle weight="fill" /></div>
+      <div className="sw-mail-title"><Sparkle weight="fill" />{tx('致 {name}', { name })}<Sparkle weight="fill" /></div>
       <div className="sw-mail-art">
         {draw ? scenes.slice(0,3).map(s=>
           <canvas key={s.pose} aria-label={s.name} width={chatSize} height={chatSize} />
         ) : <Gift weight="duotone" size={58}/>}
       </div>
-      <strong>给你挑了 {scenes.length} 张专属表情，请查收！</strong>
+      <strong>{tx('给你挑了 {length} 张专属表情，请查收！', { length: scenes.length })}</strong>
       <p>{t('auto_266e8662')}</p>
       <div className="sw-actions">
         <button type="button" onClick={cancel}>{t('auto_314196a6')}</button>
@@ -413,8 +414,7 @@ export default function StickerWorkshop({
                 play('');
                 setReview(!review);
               }}
-            >
-              已选 {chosen.length} 张{chosen.length > 0 && !review ? ' ›' : ''}
+            >{tx('已选 {length} 张', { length: chosen.length })}{chosen.length > 0 && !review ? ' ›' : ''}
             </button>
             <div className="sw-format" role="group" aria-label={t('auto_e68694c0')}>
               {(['gif','apng'] as const).map(value=>

@@ -37,18 +37,18 @@ import {
 type LayoutId = NonNullable<PhoneCustomApp['layout']>;
 
 const APP_LAYOUTS: { id: LayoutId; name: string; desc: string; icon: string }[] = [
-    { id: 'generic', name: '通用卡片', desc: '标题 + 内容信息流', icon: '🗂️' },
-    { id: 'shop', name: '购物风格', desc: '商品 / 价格 / 状态', icon: '🛍️' },
-    { id: 'feed', name: '社交动态', desc: '头像 / 正文 / 点赞', icon: '💬' },
-    { id: 'forum', name: '论坛风格', desc: '帖子 / 楼层 / 回复', icon: '📋' },
-    { id: 'novel', name: '小说风格', desc: '章节 / 正文阅读', icon: '📖' },
+    { id: 'generic', name: '通用卡片', desc: tx('标题 + 内容信息流'), icon: '🗂️' },
+    { id: 'shop', name: '购物风格', desc: tx('商品 / 价格 / 状态'), icon: '🛍️' },
+    { id: 'feed', name: '社交动态', desc: tx('头像 / 正文 / 点赞'), icon: '💬' },
+    { id: 'forum', name: '论坛风格', desc: tx('帖子 / 楼层 / 回复'), icon: '📋' },
+    { id: 'novel', name: '小说风格', desc: tx('章节 / 正文阅读'), icon: '📖' },
 ];
 
 // 智能体 App：机主自己在玩的三类 AI 服务
 const AI_SERVICES: { id: AiServiceKind; name: string; tagline: string; accent: string }[] = [
-    { id: 'assistant', name: 'AI 助手', tagline: '工具型 · 问东问西，搜索记录即日记', accent: '#34d399' },
-    { id: 'claude', name: '深度对话', tagline: '树洞 · 当面不会说的真心话都在这', accent: '#a78bfa' },
-    { id: 'tavern', name: '酒馆', tagline: '角色扮演 · TA 自己捏卡跟 AI 对戏', accent: '#fb7185' },
+    { id: 'assistant', name: 'AI 助手', tagline: tx('工具型 · 问东问西，搜索记录即日记'), accent: '#34d399' },
+    { id: 'claude', name: '深度对话', tagline: tx('树洞 · 当面不会说的真心话都在这'), accent: '#a78bfa' },
+    { id: 'tavern', name: '酒馆', tagline: tx('角色扮演 · TA 自己捏卡跟 AI 对戏'), accent: '#fb7185' },
 ];
 
 // 智能体长会话自动总结（参考 TRPG 范式）：超过这么多「条」(行) 触发一次总结
@@ -129,13 +129,13 @@ const getVendorTheme = (name: string, service: AiServiceKind): VendorTheme => {
             bg: '#212121', text: '#ececec', sub: '#9a9a9a', accent: '#19c37d',
             userBg: '#2f2f2f', userText: '#ececec', aiBg: 'transparent', aiText: '#ececec',
             font: "'Noto Sans SC',sans-serif" };
-        case 'doubao': return { key: 'doubao', label: '豆包', dark: false,
+        case 'doubao': return { key: 'doubao', label: tx('豆包'), dark: false,
             bg: 'linear-gradient(180deg,#eef3ff,#e4ecff)', text: '#1b2540', sub: '#6b7691', accent: '#4d6fff',
             userBg: '#4d6fff', userText: '#fff', aiBg: '#ffffff', aiText: '#1b2540' };
-        case 'qwen': return { key: 'qwen', label: '通义千问', dark: false,
+        case 'qwen': return { key: 'qwen', label: tx('通义千问'), dark: false,
             bg: 'linear-gradient(180deg,#f5f0ff,#ece2ff)', text: '#241b3a', sub: '#6f6385', accent: '#7c4dff',
             userBg: '#7c4dff', userText: '#fff', aiBg: '#ffffff', aiText: '#241b3a' };
-        case 'wenxin': return { key: 'wenxin', label: '文心一言', dark: false,
+        case 'wenxin': return { key: 'wenxin', label: tx('文心一言'), dark: false,
             bg: 'linear-gradient(180deg,#eef4ff,#e0ecff)', text: '#15233a', sub: '#5d6b84', accent: '#2b6cff',
             userBg: '#2b6cff', userText: '#fff', aiBg: '#ffffff', aiText: '#15233a' };
         case 'kimi': return { key: 'kimi', label: 'Kimi', dark: true,
@@ -153,10 +153,10 @@ const getVendorTheme = (name: string, service: AiServiceKind): VendorTheme => {
 // 酒馆阅读皮肤：让喜欢素 / 小说风 / 暗色的 user 各取所需。layout: card=楼层卡片，flat=纯文素排
 type TavernStyle = { key: string; label: string; dark: boolean; bg: string; text: string; sub: string; accent: string; font?: string; layout: 'card' | 'flat'; indent?: boolean };
 const TAVERN_STYLES: TavernStyle[] = [
-    { key: 'dark', label: '暗夜', dark: true, bg: 'radial-gradient(140% 90% at 50% 0%, #241319 0%, #120a0f 70%)', text: '#fbe9ef', sub: 'rgba(251,233,239,0.5)', accent: '#fb7185', font: "'Shippori Mincho','Noto Serif SC',serif", layout: 'card' },
-    { key: 'plain', label: '素白', dark: false, bg: '#f7f6f4', text: '#2b2b2b', sub: '#9a9a9a', accent: '#b06a6a', font: "'Noto Sans SC',sans-serif", layout: 'flat' },
-    { key: 'book', label: '书页', dark: false, bg: 'linear-gradient(180deg,#f5efe2,#efe7d6)', text: '#3a3328', sub: '#a89a82', accent: '#a8794a', font: "'Shippori Mincho','Noto Serif SC',serif", layout: 'flat', indent: true },
-    { key: 'midnight', label: '午夜', dark: true, bg: '#0c0d10', text: '#d8dae0', sub: '#6b6f78', accent: '#7c8cff', font: "'Noto Sans SC',sans-serif", layout: 'flat' },
+    { key: 'dark', label: tx('暗夜'), dark: true, bg: 'radial-gradient(140% 90% at 50% 0%, #241319 0%, #120a0f 70%)', text: '#fbe9ef', sub: 'rgba(251,233,239,0.5)', accent: '#fb7185', font: "'Shippori Mincho','Noto Serif SC',serif", layout: 'card' },
+    { key: 'plain', label: tx('素白'), dark: false, bg: '#f7f6f4', text: '#2b2b2b', sub: '#9a9a9a', accent: '#b06a6a', font: "'Noto Sans SC',sans-serif", layout: 'flat' },
+    { key: 'book', label: tx('书页'), dark: false, bg: 'linear-gradient(180deg,#f5efe2,#efe7d6)', text: '#3a3328', sub: '#a89a82', accent: '#a8794a', font: "'Shippori Mincho','Noto Serif SC',serif", layout: 'flat', indent: true },
+    { key: 'midnight', label: tx('午夜'), dark: true, bg: '#0c0d10', text: '#d8dae0', sub: '#6b6f78', accent: '#7c8cff', font: "'Noto Sans SC',sans-serif", layout: 'flat' },
 ];
 
 // ============================================================
@@ -364,8 +364,8 @@ const CheckPhone: React.FC = () => {
     const askConfirm = (opts: { title: string; desc?: string; confirmLabel?: string; danger?: boolean; onConfirm: () => void }) => {
         void requestConfirm({
             title: opts.title,
-            message: opts.desc || '此操作无法撤销。',
-            confirmText: opts.confirmLabel || '确定',
+            message: opts.desc || tx('此操作无法撤销。'),
+            confirmText: opts.confirmLabel || tx('确定'),
             variant: opts.danger ? 'danger' : 'warning',
         }).then(ok => { if (ok) opts.onConfirm(); });
     };
@@ -570,8 +570,8 @@ const CheckPhone: React.FC = () => {
     };
 
     const confirmDeleteRecord = (record: PhoneEvidence) => askConfirm({
-        title: '删除这条记录？',
-        desc: '删除后不可恢复，聊天里同步的卡片也会一并移除。',
+        title: tx('删除这条记录？'),
+        desc: tx('删除后不可恢复，聊天里同步的卡片也会一并移除。'),
         confirmLabel: '删除',
         danger: true,
         onConfirm: () => { void handleDeleteRecord(record); },
@@ -644,7 +644,7 @@ const CheckPhone: React.FC = () => {
         const app = (targetChar.phoneState?.customApps || []).find(a => a.id === appId);
         askConfirm({
             title: `卸载「${app?.name || '该应用'}」？`,
-            desc: '将删除这个自定义应用及其设定。',
+            desc: tx('将删除这个自定义应用及其设定。'),
             confirmLabel: '卸载',
             danger: true,
             onConfirm: () => {
@@ -1077,7 +1077,7 @@ ${AI_VENDOR_LORE}
                     if (!sess?.transcript) continue;
                     newSessions.push(normalizePhoneAiSession({
                         id: `ai-${now}-${rid()}`, service, serviceName: sess.serviceName || sess.cardName || '酒馆',
-                        title: sess.title || '一段扮演', transcript: sess.transcript, cardId: nameToId[normName(sess.cardName || '')], updatedAt: now,
+                        title: sess.title || tx('一段扮演'), transcript: sess.transcript, cardId: nameToId[normName(sess.cardName || '')], updatedAt: now,
                     }));
                 }
             } else {
@@ -1087,7 +1087,7 @@ ${AI_VENDOR_LORE}
                     if (!sess?.transcript) continue;
                     newSessions.push(normalizePhoneAiSession({
                         id: `ai-${now}-${rid()}`, service, serviceName: sess.serviceName || (service === 'claude' ? 'Claude' : 'AI 助手'),
-                        title: sess.title || '一段对话', transcript: sess.transcript, updatedAt: now,
+                        title: sess.title || tx('一段对话'), transcript: sess.transcript, updatedAt: now,
                     }));
                 }
             }
@@ -1417,7 +1417,7 @@ ${olderText}
             const now = Date.now();
             const sess: AiSession = normalizePhoneAiSession({
                 id: `ai-${now}-${Math.random().toString(36).slice(2, 6)}`, service: 'tavern',
-                serviceName: card.name, title: obj.title || `与${card.name}的一局`, transcript: obj.transcript, cardId: card.id, updatedAt: now,
+                serviceName: card.name, title: obj.title || tx('与{name}的一局', { name: card.name }), transcript: obj.transcript, cardId: card.id, updatedAt: now,
             });
             updateCharacter(targetChar.id, (cur) => ({
                 phoneState: {
@@ -1480,8 +1480,8 @@ ${olderText}
                         actor: 'user',
                         by: userProfile.name,
                         contactName: contact.name,
-                        title: `好友被${verb}`,
-                        detail: `${userProfile.name} 把你和「${contact.name}」${verb}了。`,
+                        title: tx('好友被{verb}', { verb }),
+                        detail: tx('{name} 把你和「{name2}」{verb}了。', { name: userProfile.name, name2: contact.name, verb }),
                     },
                 },
             } as any);
@@ -1665,7 +1665,7 @@ ${olderText}
             ? `将「${contact.name}」转为虚构联系人后，原绑定角色手机里的镜像记录与相关卡片将被清除（当前对话、备注、了解与好感会保留）。`
             : `将「${contact.name}」绑定到「${targetCharName || ''}」后，原错绑角色的镜像记录与卡片将被清除，新绑定角色手机中已有的对应记录也可能被覆盖。`;
         askConfirm({
-            title: '确认更改绑定关系？',
+            title: tx('确认更改绑定关系？'),
             desc,
             confirmLabel: '确认更改',
             danger: true,
@@ -1971,7 +1971,7 @@ ${olderText}
     // ----- 人格模拟：后台生成（生成期间用户可离开本 App 去别处逛） -----
     const runSim = async (m: 'daily' | 'event', t: string, presence: 'default' | 'light' | 'none' = 'default', tone: 'mix' | 'depressive' | 'darkhumor' | 'cute' = 'mix') => {
         if (!targetChar) return;
-        if (!effectiveApiConfig.apiKey) { addToast('请先配置 API', 'error'); return; }
+        if (!effectiveApiConfig.apiKey) { addToast(tx('请先配置 API'), 'error'); return; }
         const cid = targetChar.id, cname = targetChar.name;
         personaSimStore.set({ status: 'loading', mode: m, theme: t, charId: cid, charName: cname });
         // 只报模式（日常/事件）这个固定枚举；主题 t 是用户自己写的文本，不上报
@@ -1993,11 +1993,11 @@ ${olderText}
                 },
             }));
             personaSimStore.set({ status: 'ready', mode: m, theme: t, script: generated, logId: log.id, charId: cid, charName: cname });
-            addToast('演出已就绪', 'success');
+            addToast(tx('演出已就绪'), 'success');
         } catch (e) {
             console.error(e);
             personaSimStore.set({ status: 'error', mode: m, theme: t, charId: cid, charName: cname });
-            addToast('演出生成失败，请重试', 'error');
+            addToast(tx('演出生成失败，请重试'), 'error');
         }
     };
 
@@ -2005,8 +2005,8 @@ ${olderText}
         if (!targetChar) return;
         const charId = targetChar.id;
         askConfirm({
-            title: `删除生活记录「${log.title}」？`,
-            desc: '这条记录和用于重播的演出脚本会一并删除，无法撤销。已经发送给 TA 的回忆不会被撤回。',
+            title: tx('删除生活记录「{title}」？', { title: log.title }),
+            desc: tx('这条记录和用于重播的演出脚本会一并删除，无法撤销。已经发送给 TA 的回忆不会被撤回。'),
             confirmLabel: '删除',
             danger: true,
             onConfirm: () => {
@@ -2117,8 +2117,8 @@ ${olderText}
     const RING_C = 2 * Math.PI * 42;
 
     const activity = (() => {
-        const items = allSorted.slice(0, 4).reverse().map(r => ({ t: r.timestamp, label: `打开${appLabel(r.type)}` }));
-        if (lastTs) items.push({ t: Date.now(), label: '锁屏' });
+        const items = allSorted.slice(0, 4).reverse().map(r => ({ t: r.timestamp, label: tx('打开{p}', { p: appLabel(r.type) }) }));
+        if (lastTs) items.push({ t: Date.now(), label: tx('锁屏') });
         return items;
     })();
 
@@ -2140,10 +2140,10 @@ ${olderText}
         const list = records.filter(r => r.type === 'chat').sort((a, b) => b.timestamp - a.timestamp);
         return (
             <SubAppShell>
-                <TermHeader title={t('auto_dc6de3fa')} sub="已归档 · 只读" accent={accent} onBack={() => setActiveAppId('home')}
+                <TermHeader title={t('auto_dc6de3fa')} sub={tx('已归档 · 只读')} accent={accent} onBack={() => setActiveAppId('home')}
                     right={list.length > 0 ? (
                         <button onClick={() => askConfirm({
-                            title: '清空全部聊天记录？', desc: `将删除这台手机里归档的全部 ${list.length} 段聊天记录，且无法恢复。`,
+                            title: tx('清空全部聊天记录？'), desc: tx('将删除这台手机里归档的全部 {length} 段聊天记录，且无法恢复。', { length: list.length }),
                             confirmLabel: '清空', danger: true, onConfirm: handleClearAllChats,
                         })} className="text-rose-300/80 active:scale-90 transition"><Trash size={18} weight="bold" /></button>
                     ) : undefined} />
@@ -2152,7 +2152,7 @@ ${olderText}
                     <div className="rounded-xl px-3 py-2 bg-white/[0.04] border border-white/[0.07] text-[11px] text-white/55 leading-relaxed">{t('auto_a9bf9bc1')}</div>
                 </div>
                 <div className="flex-1 overflow-y-auto px-4 pt-1 space-y-2.5 no-scrollbar pb-28 overscroll-contain">
-                    {list.length === 0 && <EmptyState text="归档里没有聊天记录" />}
+                    {list.length === 0 && <EmptyState text={tx('归档里没有聊天记录')} />}
                     {list.map(r => {
                         const segs = parseTranscript(r.detail);
                         const last = segs.length ? segs[segs.length - 1].text : '...';
@@ -2180,7 +2180,7 @@ ${olderText}
                                     <div className="text-[11.5px] text-white/45 truncate mt-0.5">{last}</div>
                                 </div>
                                 <button onClick={(e) => { e.stopPropagation(); askConfirm({
-                                    title: '删除这段聊天记录？', desc: `「${r.title}」的这段归档记录将被删除。`,
+                                    title: tx('删除这段聊天记录？'), desc: tx('「{title}」的这段归档记录将被删除。', { title: r.title }),
                                     confirmLabel: '删除', danger: true, onConfirm: () => handleDeleteRecord(r),
                                 }); }}
                                     className="absolute top-2 right-2 w-5 h-5 bg-rose-500/80 text-white rounded-full flex items-center justify-center text-[11px] leading-none opacity-0 group-hover:opacity-100 transition">×</button>
@@ -2207,13 +2207,11 @@ ${olderText}
 
         return (
             <SubAppShell>
-                <TermHeader title={selectedChatRecord.title} sub="归档 · 只读" accent={accent} onBack={() => setActiveAppId('chat')} />
+                <TermHeader title={selectedChatRecord.title} sub={tx('归档 · 只读')} accent={accent} onBack={() => setActiveAppId('chat')} />
                 <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 no-scrollbar overscroll-contain min-h-0">
                     {hiddenCount > 0 && (
                         <button onClick={() => setTranscriptExpanded(true)}
-                            className="w-full py-2 mb-1 rounded-xl text-[11.5px] font-semibold text-white/55 bg-white/[0.04] border border-white/[0.07] active:scale-[0.99] transition">
-                            ▲ 展开更早的 {hiddenCount} 条消息
-                        </button>
+                            className="w-full py-2 mb-1 rounded-xl text-[11.5px] font-semibold text-white/55 bg-white/[0.04] border border-white/[0.07] active:scale-[0.99] transition">{tx('▲ 展开更早的 {hiddenCount} 条消息', { hiddenCount })}</button>
                     )}
                     {shownLines.map((msg, idx) => (
                         <div key={idx} className={`flex items-end gap-2 ${msg.isMe ? 'justify-end' : 'justify-start'}`}>
@@ -2243,10 +2241,10 @@ ${olderText}
                 {/* 归档只读：不再生成后续；改为「绑定到人际关系」（真人会双向同步） */}
                 <div className="shrink-0 w-full p-4 pb-6">
                     <button onClick={() => askConfirm({
-                        title: '绑定到联系人？',
+                        title: tx('绑定到联系人？'),
                         desc: linkedReal
-                            ? `已与神经链接里的「${selectedChatRecord.title}」匹配，绑定后这段对话会同步到对方手机。`
-                            : `将把「${selectedChatRecord.title}」加进联系人（未匹配到真实角色，按虚构联系人处理）。`,
+                            ? tx('已与神经链接里的「{title}」匹配，绑定后这段对话会同步到对方手机。', { title: selectedChatRecord.title })
+                            : tx('将把「{title}」加进联系人（未匹配到真实角色，按虚构联系人处理）。', { title: selectedChatRecord.title }),
                         confirmLabel: '绑定',
                         onConfirm: () => handleBindRecordToRelationship(selectedChatRecord),
                     })}
@@ -2285,7 +2283,7 @@ ${olderText}
 
         return (
             <SubAppShell>
-                <TermHeader title={title} sub="记录详情" accent={accent}
+                <TermHeader title={title} sub={tx('记录详情')} accent={accent}
                     onBack={() => { setSelectedEvidenceRecord(null); setActiveAppId(evidenceBackAppId); }}
                     right={<span style={{ color: accent }}>{detailIcon}</span>} />
                 <div className="flex-1 overflow-y-auto no-scrollbar overscroll-contain px-5 pt-3 pb-10">
@@ -2304,8 +2302,8 @@ ${olderText}
                                 {r.detail || t('auto_d9160f30')}
                             </div>
                             <div className="flex items-center gap-7 py-3 border-y border-white/[0.07] text-white/45">
-                                <span className="flex items-center gap-2 text-[12px]"><Heart size={16} weight="fill" style={{ color: accent }} /> {3 + (r.id.length % 30)} 个赞</span>
-                                <span className="flex items-center gap-2 text-[12px]"><ChatCircle size={16} /> {1 + (r.id.length % 9)} 条互动</span>
+                                <span className="flex items-center gap-2 text-[12px]"><Heart size={16} weight="fill" style={{ color: accent }} />{' '}{tx('{p} 个赞', { p: 3 + (r.id.length % 30) })}</span>
+                                <span className="flex items-center gap-2 text-[12px]"><ChatCircle size={16} />{' '}{tx('{p} 条互动', { p: 1 + (r.id.length % 9) })}</span>
                             </div>
                         </article>
                     ) : (
@@ -2365,7 +2363,7 @@ ${olderText}
                     </button>
                     <p className="mt-2 text-center text-[10px] text-white/40">{t('auto_98fe66f2')}</p>
                     <button onClick={() => askConfirm({
-                        title: '删除这条记录？', desc: '删除「' + r.title + '」后无法恢复。', confirmLabel: '删除', danger: true,
+                        title: tx('删除这条记录？'), desc: '删除「' + r.title + '」后无法恢复。', confirmLabel: '删除', danger: true,
                         onConfirm: () => handleDeleteRecord(r),
                     })} className="w-full mt-2 py-3 rounded-2xl text-[12px] font-semibold text-rose-200 bg-rose-400/10 border border-rose-400/20 active:scale-[0.99] transition flex items-center justify-center gap-2">
                         <Trash size={15} weight="bold" />{' '}{t('auto_8f22c990')}</button>
@@ -2381,7 +2379,7 @@ ${olderText}
             <SubAppShell>
                 <TermHeader title={t('auto_b8f8adbc')} sub="最近通话" accent={accent} onBack={() => setActiveAppId('home')} />
                 <div className="flex-1 overflow-y-auto px-4 pt-2 no-scrollbar pb-28 overscroll-contain space-y-2">
-                    {list.length === 0 && <EmptyState text="暂无通话记录" />}
+                    {list.length === 0 && <EmptyState text={tx('暂无通话记录')} />}
                     {list.map(r => {
                         const isMissed = r.value?.includes('未接') || r.value?.includes('Missed');
                         const isOutgoing = r.value?.includes('呼出') || r.value?.includes('Outgoing');
@@ -2417,7 +2415,7 @@ ${olderText}
         const list = records.filter(r => r.type === 'order').sort((a, b) => b.timestamp - a.timestamp);
         return (
             <SubAppShell>
-                <TermHeader title={t('auto_c600f966')} sub="我的订单" accent={accent} onBack={() => setActiveAppId('home')}
+                <TermHeader title={t('auto_c600f966')} sub={tx('我的订单')} accent={accent} onBack={() => setActiveAppId('home')}
                     right={<ShoppingBag size={20} weight="fill" style={{ color: accent }} />} />
                 {/* banner */}
                 <div className="px-4 pb-2 shrink-0">
@@ -2425,13 +2423,13 @@ ${olderText}
                         style={{ background: `linear-gradient(120deg, ${accent}26, ${accent}08)` }}>
                         <Storefront size={26} weight="fill" style={{ color: accent }} />
                         <div className="min-w-0">
-                            <div className="text-[13px] font-semibold text-white">{charName} 的购物车</div>
-                            <div className="text-[10.5px] text-white/50">{list.length} 件商品 · 待付款 / 待收货</div>
+                            <div className="text-[13px] font-semibold text-white">{tx('{charName} 的购物车', { charName })}</div>
+                            <div className="text-[10.5px] text-white/50">{tx('{length} 件商品 · 待付款 / 待收货', { length: list.length })}</div>
                         </div>
                     </div>
                 </div>
                 <div className="flex-1 overflow-y-auto px-4 pt-1 no-scrollbar pb-28 overscroll-contain space-y-3">
-                    {list.length === 0 && <EmptyState text="还没有订单" />}
+                    {list.length === 0 && <EmptyState text={tx('还没有订单')} />}
                     {list.map(r => (
                         <div key={r.id} {...evidenceEntryProps(r, 'taobao')}
                             className="group relative flex gap-3 rounded-2xl p-3 pr-8 bg-white/[0.035] border border-white/[0.06] animate-slide-up cursor-pointer active:scale-[0.99] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/60">
@@ -2461,10 +2459,10 @@ ${olderText}
         const list = records.filter(r => r.type === 'delivery').sort((a, b) => b.timestamp - a.timestamp);
         return (
             <SubAppShell>
-                <TermHeader title={t('auto_79464d53')} sub="最近订单" accent={accent} onBack={() => setActiveAppId('home')}
+                <TermHeader title={t('auto_79464d53')} sub={tx('最近订单')} accent={accent} onBack={() => setActiveAppId('home')}
                     right={<Hamburger size={20} weight="fill" style={{ color: accent }} />} />
                 <div className="flex-1 overflow-y-auto px-4 pt-2 no-scrollbar pb-28 overscroll-contain space-y-3">
-                    {list.length === 0 && <EmptyState text="还没有外卖记录" />}
+                    {list.length === 0 && <EmptyState text={tx('还没有外卖记录')} />}
                     {list.map(r => (
                         <div key={r.id} {...evidenceEntryProps(r, 'waimai')}
                             className="group relative rounded-2xl p-3.5 pr-8 bg-white/[0.035] border border-white/[0.06] animate-slide-up cursor-pointer active:scale-[0.99] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60">
@@ -2475,7 +2473,7 @@ ${olderText}
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="text-[13.5px] font-semibold text-white/95 truncate">{r.title}</div>
-                                    <div className="text-[10px] text-white/35 mt-0.5">{fmtClock(r.timestamp)} · 已送达</div>
+                                    <div className="text-[10px] text-white/35 mt-0.5">{tx('{p} · 已送达', { p: fmtClock(r.timestamp) })}</div>
                                 </div>
                                 {r.value && <span className="text-[14px] font-bold shrink-0" style={{ color: accent }}>{r.value}</span>}
                             </div>
@@ -2496,10 +2494,10 @@ ${olderText}
         const list = records.filter(r => r.type === 'social').sort((a, b) => b.timestamp - a.timestamp);
         return (
             <SubAppShell>
-                <TermHeader title={t('auto_bb5809e1')} sub="动态" accent={accent} onBack={() => setActiveAppId('home')}
+                <TermHeader title={t('auto_bb5809e1')} sub={tx('动态')} accent={accent} onBack={() => setActiveAppId('home')}
                     right={<ImagesSquare size={20} weight="fill" style={{ color: accent }} />} />
                 <div className="flex-1 overflow-y-auto px-4 pt-2 no-scrollbar pb-28 overscroll-contain space-y-3">
-                    {list.length === 0 && <EmptyState text="还没有动态" />}
+                    {list.length === 0 && <EmptyState text={tx('还没有动态')} />}
                     {list.map(r => (
                         <div key={r.id} {...evidenceEntryProps(r, 'social')}
                             className="group relative rounded-2xl p-4 pr-8 bg-white/[0.035] border border-white/[0.06] animate-slide-up cursor-pointer active:scale-[0.99] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60">
@@ -2542,7 +2540,7 @@ ${olderText}
         const list = contacts.filter(c => !isUserName(c.name)).sort((a, b) => (b.lastInteraction || b.createdAt) - (a.lastInteraction || a.createdAt));
         return (
             <SubAppShell>
-                <TermHeader title={contactSelectMode ? t('auto_37e4bccb').split('{length}').join(String(selectedContactIds.length)) : t('auto_2425bd4b')} sub={contactSelectMode ? '长按进入了多选' : `${list.length} 位联系人`} accent={accent}
+                <TermHeader title={contactSelectMode ? t('auto_37e4bccb').split('{length}').join(String(selectedContactIds.length)) : t('auto_2425bd4b')} sub={contactSelectMode ? tx('长按进入了多选') : tx('{length} 位联系人', { length: list.length })} accent={accent}
                     onBack={() => { if (contactSelectMode) exitContactSelect(); else setActiveAppId('home'); }}
                     right={contactSelectMode
                         ? <button onClick={exitContactSelect} className="text-[12px] font-semibold text-white/80 active:scale-90 transition">{t('cancel')}</button>
@@ -2571,12 +2569,12 @@ ${olderText}
                     <button onClick={openChat}
                         className="w-full flex items-center gap-2 mt-1.5 px-3 py-1.5 text-white/35 active:text-white/60 transition">
                         <ChatCircleDots size={13} weight="light" className="shrink-0" />
-                        <span className="text-[10.5px] flex-1 text-left">旧版聊天归档{chatRecords.length ? ` · ${chatRecords.length}` : ''}</span>
+                        <span className="text-[10.5px] flex-1 text-left">{tx('旧版聊天归档')}{chatRecords.length ? ` · ${chatRecords.length}` : ''}</span>
                         <CaretRight size={11} weight="bold" className="shrink-0" />
                     </button>
                 </div>
                 <div className="flex-1 overflow-y-auto px-4 pt-2 space-y-2.5 no-scrollbar pb-28 overscroll-contain">
-                    {list.length === 0 && <EmptyState text="还没有联系人 · 扫描通讯录看看" />}
+                    {list.length === 0 && <EmptyState text={tx('还没有联系人 · 扫描通讯录看看')} />}
                     {list.map(c => {
                         const badge = kindBadge(c);
                         const dimmed = c.status === 'deleted' || c.status === 'blocked';
@@ -2630,12 +2628,12 @@ ${olderText}
                         </button>
                         <button disabled={!selectedContactIds.length}
                             onClick={() => askConfirm({
-                                title: `清空选中的 ${selectedContactIds.length} 段对话？`,
-                                desc: '只清掉这几段聊天记录（保留联系人；真人对方手机里的镜像、相关私聊卡片、话题盒记忆一并清），之后可重新生成。',
+                                title: tx('清空选中的 {length} 段对话？', { length: selectedContactIds.length }),
+                                desc: tx('只清掉这几段聊天记录（保留联系人；真人对方手机里的镜像、相关私聊卡片、话题盒记忆一并清），之后可重新生成。'),
                                 confirmLabel: '清空对话', danger: true, onConfirm: handleBatchClearConversations,
                             })}
                             className="pointer-events-auto px-6 py-3 rounded-full text-[12px] font-semibold text-white bg-rose-500 disabled:opacity-40 active:scale-95 transition flex items-center gap-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
-                            <ChatCircle size={14} weight="bold" /> 清空对话 {selectedContactIds.length || ''}
+                            <ChatCircle size={14} weight="bold" />{' '}{tx('清空对话')}{' '}{selectedContactIds.length || ''}
                         </button>
                     </div>
                 ) : (
@@ -2653,7 +2651,7 @@ ${olderText}
         const list = aiSessions.filter(s => s.service === aiService).sort((a, b) => b.updatedAt - a.updatedAt);
         return (
             <SubAppShell>
-                <TermHeader title={t('auto_bbae54d5')} sub="TA 的小手机" accent={svc.accent} onBack={() => setActiveAppId('home')}
+                <TermHeader title={t('auto_bbae54d5')} sub={tx('TA 的小手机')} accent={svc.accent} onBack={() => setActiveAppId('home')}
                     right={<Robot size={20} weight="fill" style={{ color: svc.accent }} />} />
                 {/* 服务 tab */}
                 <div className="px-4 pb-2 shrink-0 flex gap-2">
@@ -2685,9 +2683,9 @@ ${olderText}
                                     </div>
                                     <div className="text-[12.5px] font-semibold text-white mt-1.5 truncate">{c.name}</div>
                                     {c.basedOnUser ? <div className="text-[9px] text-rose-300/90 mt-0.5">{t('auto_0a2b75dd')}</div>
-                                        : c.basedOn ? <div className="text-[9px] text-rose-300/90 mt-0.5 truncate">⚑ 照着「{c.basedOn}」</div> : null}
+                                        : c.basedOn ? <div className="text-[9px] text-rose-300/90 mt-0.5 truncate">{tx('⚑ 照着「{basedOn}」', { basedOn: c.basedOn })}</div> : null}
                                     <div className="text-[10px] text-white/45 mt-1 line-clamp-2 leading-snug">{c.persona}</div>
-                                    {c.scenario && <div className="text-[9.5px] text-white/35 mt-1 line-clamp-2 italic leading-snug">场景：{c.scenario}</div>}
+                                    {c.scenario && <div className="text-[9.5px] text-white/35 mt-1 line-clamp-2 italic leading-snug">{tx('场景：{scenario}', { scenario: c.scenario })}</div>}
                                 </div>
                             ))}
                             {/* 用户自己加一张卡 */}
@@ -2698,7 +2696,7 @@ ${olderText}
                             </button>
                         </div>
                     )}
-                    {list.length === 0 && <EmptyState text={`还没偷看到 TA 用「${svc.name}」`} />}
+                    {list.length === 0 && <EmptyState text={tx('还没偷看到 TA 用「{name}」', { name: svc.name })} />}
                     {list.map(s => {
                         const lines = parseTranscript(s.transcript);
                         const last = lines[lines.length - 1];
@@ -2718,10 +2716,10 @@ ${olderText}
                                         <div className="font-semibold text-[13.5px] text-white/95 truncate">{s.title}</div>
                                         <span className="text-[10px] text-white/30 tabular-nums shrink-0">{fmtClock(s.updatedAt)}</span>
                                     </div>
-                                    <div className="text-[10.5px] text-white/40 mt-0.5">{s.serviceName} · {lines.length} 条</div>
+                                    <div className="text-[10.5px] text-white/40 mt-0.5">{tx('{serviceName} · {length} 条', { serviceName: s.serviceName, length: lines.length })}</div>
                                     {last && <div className="text-[11px] text-white/55 mt-1 truncate italic">「{last.text}」</div>}
                                 </div>
-                                <button onClick={(e) => { e.stopPropagation(); askConfirm({ title: `删除会话「${s.title}」？`, desc: '这段对话记录会被删除，无法撤销。', confirmLabel: '删除', danger: true, onConfirm: () => handleDeleteAiSession(s.id) }); }}
+                                <button onClick={(e) => { e.stopPropagation(); askConfirm({ title: tx('删除会话「{title}」？', { title: s.title }), desc: tx('这段对话记录会被删除，无法撤销。'), confirmLabel: '删除', danger: true, onConfirm: () => handleDeleteAiSession(s.id) }); }}
                                     className="absolute top-2 right-2 w-5 h-5 bg-rose-500/80 text-white rounded-full flex items-center justify-center text-[11px] leading-none opacity-0 group-hover:opacity-100 transition">×</button>
                             </button>
                         );
@@ -2786,17 +2784,17 @@ ${olderText}
                         <div className="min-w-0 text-center">
                             <div className="text-[15px] font-semibold tracking-wide truncate">{isTavern ? s.title : t.label}</div>
                             <div className="text-[10px] tracking-[0.15em] uppercase truncate" style={{ color: t.accent }}>
-                                {isTavern ? `${partnerName} · 潜入对戏` : `${s.title} · 你来当 AI`}
+                                {isTavern ? tx('{partnerName} · 潜入对戏', { partnerName }) : tx('{title} · 你来当 AI', { title: s.title })}
                             </div>
                         </div>
                     </div>
                     <div className="flex items-center">
                         {isTavern && (
-                            <button onClick={() => setShowTavernStyle(true)} aria-label="阅读皮肤" className="w-9 h-9 rounded-full flex items-center justify-center active:scale-90 transition" style={{ color: t.sub }}>
+                            <button onClick={() => setShowTavernStyle(true)} aria-label={tx('阅读皮肤')} className="w-9 h-9 rounded-full flex items-center justify-center active:scale-90 transition" style={{ color: t.sub }}>
                                 <PaintBrush size={16} />
                             </button>
                         )}
-                        <button onClick={() => askConfirm({ title: `删除会话「${s.title}」？`, desc: '这段对话记录会被删除，无法撤销。', confirmLabel: '删除', danger: true, onConfirm: () => handleDeleteAiSession(s.id) })} className="w-9 h-9 rounded-full flex items-center justify-center active:scale-90 transition" style={{ color: t.sub }}>
+                        <button onClick={() => askConfirm({ title: tx('删除会话「{title}」？', { title: s.title }), desc: tx('这段对话记录会被删除，无法撤销。'), confirmLabel: '删除', danger: true, onConfirm: () => handleDeleteAiSession(s.id) })} className="w-9 h-9 rounded-full flex items-center justify-center active:scale-90 transition" style={{ color: t.sub }}>
                             <Trash size={16} />
                         </button>
                     </div>
@@ -2806,14 +2804,14 @@ ${olderText}
                     <div className="absolute inset-0 z-[80] flex items-end justify-center" onClick={() => setShowTavernStyle(false)}>
                         <div className="absolute inset-0 bg-black/40" />
                         <div className="relative w-full max-w-sm m-3 mb-6 rounded-2xl overflow-hidden bg-[#1c1d22] border border-white/10" onClick={e => e.stopPropagation()}>
-                            <div className="px-4 py-2.5 text-[12px] text-white/50 border-b border-white/10">阅读皮肤</div>
+                            <div className="px-4 py-2.5 text-[12px] text-white/50 border-b border-white/10">{tx('阅读皮肤')}</div>
                             <div className="grid grid-cols-2 gap-2 p-3">
                                 {TAVERN_STYLES.map(st => (
                                     <button key={st.key} onClick={() => { setTavernStyle(st.key); setShowTavernStyle(false); trackEvent('切换酒馆阅读皮肤', { style: st.key }); }}
                                         className={`rounded-xl p-3 text-left border transition ${tavernStyle === st.key ? 'border-white/40' : 'border-white/10'}`}
                                         style={{ background: st.bg }}>
                                         <div className="text-[13px] font-semibold" style={{ color: st.text, fontFamily: st.font }}>{st.label}</div>
-                                        <div className="text-[10px] mt-1" style={{ color: st.sub }}>{st.layout === 'card' ? '楼层卡片' : st.indent ? '书页排版' : '素文排版'}</div>
+                                        <div className="text-[10px] mt-1" style={{ color: st.sub }}>{st.layout === 'card' ? tx('楼层卡片') : st.indent ? tx('书页排版') : tx('素文排版')}</div>
                                         <div className="mt-1.5 h-1 w-10 rounded-full" style={{ background: st.accent }} />
                                     </button>
                                 ))}
@@ -2828,12 +2826,12 @@ ${olderText}
                             <div className="min-w-0 flex-1">
                                 <div className="text-[12.5px] font-semibold flex items-center gap-1.5 flex-wrap" style={{ color: t.text }}>
                                     {card.name}
-                                    <span className="text-[8.5px] px-1.5 py-0.5 rounded-full" style={{ background: `${t.accent}26`, color: t.accent }}>{card.kind === 'world' ? '世界卡 · 跑团' : '角色卡'}</span>
-                                    {card.basedOnUser ? <span className="text-[8.5px] px-1.5 py-0.5 rounded-full" style={{ background: `${t.accent}26`, color: t.accent }}>⚑ 照着你捏的</span>
-                                        : card.basedOn ? <span className="text-[8.5px] px-1.5 py-0.5 rounded-full" style={{ background: `${t.accent}26`, color: t.accent }}>⚑ 照着「{card.basedOn}」捏的</span> : null}
+                                    <span className="text-[8.5px] px-1.5 py-0.5 rounded-full" style={{ background: `${t.accent}26`, color: t.accent }}>{card.kind === 'world' ? tx('世界卡 · 跑团') : '角色卡'}</span>
+                                    {card.basedOnUser ? <span className="text-[8.5px] px-1.5 py-0.5 rounded-full" style={{ background: `${t.accent}26`, color: t.accent }}>{tx('⚑ 照着你捏的')}</span>
+                                        : card.basedOn ? <span className="text-[8.5px] px-1.5 py-0.5 rounded-full" style={{ background: `${t.accent}26`, color: t.accent }}>{tx('⚑ 照着「{basedOn}」捏的', { basedOn: card.basedOn })}</span> : null}
                                 </div>
                                 <div className="text-[10px] mt-0.5 line-clamp-2" style={{ color: t.sub }}>{card.persona}</div>
-                                {card.scenario && <div className="text-[10px] mt-1 line-clamp-2 italic" style={{ color: t.sub }}>场景：{card.scenario}</div>}
+                                {card.scenario && <div className="text-[10px] mt-1 line-clamp-2 italic" style={{ color: t.sub }}>{tx('场景：{scenario}', { scenario: card.scenario })}</div>}
                             </div>
                         </div>
                     </div>
@@ -2842,7 +2840,7 @@ ${olderText}
                     {/* 前情提要：长会话自动总结出的小说梗概（可展开被折叠的早期原文） */}
                     {!!s.summaries?.length && (
                         <div className="rounded-2xl p-3.5 space-y-2" style={{ background: `${t.accent}10`, border: `1px dashed ${t.accent}55` }}>
-                            <div className="text-[10px] tracking-[0.25em] uppercase font-bold" style={{ color: t.accent }}>前情提要 · {s.summaries.length} 段</div>
+                            <div className="text-[10px] tracking-[0.25em] uppercase font-bold" style={{ color: t.accent }}>{tx('前情提要 · {length} 段', { length: s.summaries.length })}</div>
                             {s.summaries.map((sm, i) => (
                                 <p key={sm.id} className="text-[12px] leading-[1.85] whitespace-pre-wrap" style={{ color: t.sub }}>
                                     {s.summaries!.length > 1 && <span className="font-semibold" style={{ color: t.accent }}>{i + 1}. </span>}{sm.content}
@@ -2851,7 +2849,7 @@ ${olderText}
                             {!!s.archived && (
                                 <button onClick={() => setAiArchiveOpen(o => !o)}
                                     className="text-[11px] font-semibold pt-1 active:scale-95 transition" style={{ color: t.accent }}>
-                                    {aiArchiveOpen ? '收起折叠的原文 ▲' : '展开折叠的原文 ▼'}
+                                    {aiArchiveOpen ? tx('收起折叠的原文 ▲') : tx('展开折叠的原文 ▼')}
                                 </button>
                             )}
                             {aiArchiveOpen && !!s.archived && (
@@ -2871,7 +2869,7 @@ ${olderText}
                                 <div key={i} {...longPress(() => setAiTurnMenu(i))} className="px-1 py-1.5 select-none">
                                     <div className="flex items-center gap-1.5 mb-1">
                                         <span className="text-[12px] font-semibold" style={{ color: f.isMe ? t.accent : t.text }}>{who}</span>
-                                        {f.isMe && <span className="text-[9px]" style={{ color: t.sub }}>· 玩家</span>}
+                                        {f.isMe && <span className="text-[9px]" style={{ color: t.sub }}>{tx('· 玩家')}</span>}
                                     </div>
                                     <div className="text-[14px] whitespace-pre-wrap" style={{ color: t.text, lineHeight: 1.95, textIndent: tStyle.indent ? '2em' : undefined }}>{renderProse(f.text)}</div>
                                 </div>
@@ -2886,7 +2884,7 @@ ${olderText}
                                         {f.isMe ? <TokenImg value={targetChar.avatar} className="w-7 h-7 object-cover" /> : <span className="text-base">{partnerEmoji}</span>}
                                     </div>
                                     <span className="text-[12.5px] font-semibold" style={{ color: f.isMe ? t.accent : t.text }}>{who}</span>
-                                    {f.isMe && <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{ background: `${t.accent}26`, color: t.accent }}>玩家</span>}
+                                    {f.isMe && <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{ background: `${t.accent}26`, color: t.accent }}>{tx('玩家')}</span>}
                                 </div>
                                 <div className="text-[13px] leading-[1.95] whitespace-pre-wrap" style={{ color: t.text }}>{renderProse(f.text)}</div>
                             </div>
@@ -2935,7 +2933,7 @@ ${olderText}
                     <button onClick={handleAiAutoContinue} disabled={aiSending}
                         className="w-full py-2 rounded-xl text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.99] transition disabled:opacity-40"
                         style={{ background: `${t.accent}1a`, border: `1px dashed ${t.accent}66`, color: t.accent }}>
-                        <Sparkle size={14} weight="fill" /> {isTavern ? '让剧情自己往下走一轮' : '让 TA 接着问下去'}
+                        <Sparkle size={14} weight="fill" /> {isTavern ? tx('让剧情自己往下走一轮') : tx('让 TA 接着问下去')}
                     </button>
                 </div>
                 {/* 互动输入：替 TA 问 / 潜入对戏（回车换行，点按钮发送） */}
@@ -2987,7 +2985,7 @@ ${olderText}
                             {avatarNode('w-9 h-9', 'text-base')}
                             <div className="min-w-0 text-left">
                                 <div className="text-[14px] font-semibold text-white truncate leading-tight">{contactDisplayName(c)}</div>
-                                <div className="text-[9.5px] text-white/40 leading-tight">{badge.label} · 轻触头像看资料</div>
+                                <div className="text-[9.5px] text-white/40 leading-tight">{tx('{label} · 轻触头像看资料', { label: badge.label })}</div>
                             </div>
                         </button>
                         <button onClick={() => setShowProfile(true)} aria-label={t('auto_adfadb31')} className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 bg-white/[0.05] border border-white/[0.08] active:scale-90 transition shrink-0">
@@ -3006,9 +3004,7 @@ ${olderText}
                     )}
                     {hidden > 0 && (
                         <button onClick={() => setConvExpanded(true)}
-                            className="w-full py-2 rounded-xl text-[11.5px] font-semibold text-white/55 bg-white/[0.04] border border-white/[0.07] active:scale-[0.99] transition">
-                            ▲ 展开更早的 {hidden} 条消息
-                        </button>
+                            className="w-full py-2 rounded-xl text-[11.5px] font-semibold text-white/55 bg-white/[0.04] border border-white/[0.07] active:scale-[0.99] transition">{tx('▲ 展开更早的 {hidden} 条消息', { hidden })}</button>
                     )}
                     {shown.map((m, i) => {
                         const realIdx = hidden + i; // 映射回完整脚本下标
@@ -3052,12 +3048,12 @@ ${olderText}
                                 className="px-5 py-3 rounded-2xl text-[13px] font-semibold text-white/75 bg-white/[0.06] border border-white/[0.08] active:scale-[0.99] transition">{t('cancel')}</button>
                             <button disabled={!selectedMsgIdx.length}
                                 onClick={() => askConfirm({
-                                    title: `删除选中的 ${selectedMsgIdx.length} 条消息？`,
-                                    desc: c.kind === 'real' && c.linkedCharId ? '这几条会从两边手机里一并删除。' : '从这段对话里删掉这几条。',
+                                    title: tx('删除选中的 {length} 条消息？', { length: selectedMsgIdx.length }),
+                                    desc: c.kind === 'real' && c.linkedCharId ? tx('这几条会从两边手机里一并删除。') : tx('从这段对话里删掉这几条。'),
                                     confirmLabel: '删除', danger: true, onConfirm: handleDeleteSelectedMessages,
                                 })}
                                 className="flex-1 py-3 rounded-2xl text-[13px] font-semibold text-white bg-rose-500 disabled:opacity-40 active:scale-[0.99] transition flex items-center justify-center gap-2">
-                                <Trash size={16} weight="bold" /> 删除选中 {selectedMsgIdx.length || ''}
+                                <Trash size={16} weight="bold" />{' '}{tx('删除选中')}{' '}{selectedMsgIdx.length || ''}
                             </button>
                         </div>
                     ) : isReal ? (
@@ -3159,18 +3155,18 @@ ${olderText}
                                             </div>
                                         ))}
                                     </div>
-                                    <p className="text-[9.5px] text-white/25 mt-2">※ 每聊满 {ARCHIVE_EVERY} 条自动浓缩成一条第一人称记忆让 TA 记住；原文仍在聊天里可看</p>
+                                    <p className="text-[9.5px] text-white/25 mt-2">{tx('※ 每聊满 {ARCHIVE_EVERY} 条自动浓缩成一条第一人称记忆让 TA 记住；原文仍在聊天里可看', { ARCHIVE_EVERY })}</p>
                                 </div>
                             )}
 
                             {/* 了解（印象，未必属实，自动累积） */}
                             <div className="rounded-2xl p-4 bg-white/[0.02] border border-white/[0.06] border-dashed">
                                 <div className="flex items-center justify-between mb-1.5">
-                                    <span className="text-[10px] tracking-[0.2em] uppercase text-white/40">了解 · {targetChar.name} 眼中的 TA</span>
+                                    <span className="text-[10px] tracking-[0.2em] uppercase text-white/40">{tx('了解 · {name} 眼中的 TA', { name: targetChar.name })}</span>
                                     {c.learned && c.learned.trim() && (
                                         <button onClick={() => askConfirm({
-                                            title: '清空对 TA 的了解？',
-                                            desc: '已记录的关系印象内容将被清空。',
+                                            title: tx('清空对 TA 的了解？'),
+                                            desc: tx('已记录的关系印象内容将被清空。'),
                                             confirmLabel: '清空',
                                             danger: true,
                                             onConfirm: () => mutateContacts(cs => cs.map(x => x.id === c.id ? { ...x, learned: '' } : x)),
@@ -3205,13 +3201,13 @@ ${olderText}
                                 )}
                                 {c.status === 'friend' && (
                                     <button onClick={() => { closeProfile(); askConfirm({
-                                        title: `删除好友「${c.name}」？`, desc: `${targetChar.name} 会察觉是你在偷看 TA 手机时删的。`,
+                                        title: tx('删除好友「{name}」？', { name: c.name }), desc: tx('{name} 会察觉是你在偷看 TA 手机时删的。', { name: targetChar.name }),
                                         confirmLabel: '删好友', danger: true, onConfirm: () => handleSetContactStatus(c, 'deleted'),
                                     }); }} className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold text-rose-200 bg-rose-400/15 border border-rose-400/20 active:scale-[0.99] transition flex items-center justify-center gap-1.5"><Trash size={14} weight="bold" />{' '}{t('auto_574a3aa2')}</button>
                                 )}
                                 {c.status !== 'blocked' && (
                                     <button onClick={() => { closeProfile(); askConfirm({
-                                        title: `拉黑「${c.name}」？`, desc: `${targetChar.name} 会察觉是你在偷看 TA 手机时拉黑的。`,
+                                        title: tx('拉黑「{name}」？', { name: c.name }), desc: tx('{name} 会察觉是你在偷看 TA 手机时拉黑的。', { name: targetChar.name }),
                                         confirmLabel: '拉黑', danger: true, onConfirm: () => handleSetContactStatus(c, 'blocked'),
                                     }); }} className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold text-white/60 bg-white/[0.05] border border-white/[0.08] active:scale-[0.99] transition flex items-center justify-center gap-1.5"><Prohibit size={14} weight="bold" />{' '}{t('auto_38c3e32c')}</button>
                                 )}
@@ -3221,18 +3217,18 @@ ${olderText}
                             <div className="flex gap-2">
                                 {rec && (
                                     <button onClick={() => { closeProfile(); askConfirm({
-                                        title: '清空这段对话？',
+                                        title: tx('清空这段对话？'),
                                         desc: c.kind === 'real' && c.linkedCharId
-                                            ? `会把「${c.name}」这段聊天记录、话题盒记忆清掉（对方手机里的镜像也一并清除），回到干净起点、之后可重新生成。`
-                                            : `会把「${c.name}」这段聊天记录和话题盒记忆清掉，回到干净起点、之后可重新生成。`,
+                                            ? tx('会把「{name}」这段聊天记录、话题盒记忆清掉（对方手机里的镜像也一并清除），回到干净起点、之后可重新生成。', { name: c.name })
+                                            : tx('会把「{name}」这段聊天记录和话题盒记忆清掉，回到干净起点、之后可重新生成。', { name: c.name }),
                                         confirmLabel: '清空', danger: true, onConfirm: () => handleClearContactConversation(c),
                                     }); }} className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold text-white/60 bg-white/[0.05] border border-white/[0.08] active:scale-[0.99] transition flex items-center justify-center gap-1.5"><ChatCircle size={14} weight="bold" />{' '}{t('auto_35c974a3')}</button>
                                 )}
                                 <button onClick={() => { closeProfile(); askConfirm({
-                                    title: '彻底移除该联系人？',
+                                    title: tx('彻底移除该联系人？'),
                                     desc: c.kind === 'real' && c.linkedCharId
-                                        ? `会把「${c.name}」连同 TA 的聊天记录、私聊里的卡片一起删除；绑定的真实角色那边的镜像联系人和记录也一并清除（绑错了就用这个清干净）。`
-                                        : `会把「${c.name}」连同 TA 的聊天记录、私聊里的卡片一起彻底删除。`,
+                                        ? tx('会把「{name}」连同 TA 的聊天记录、私聊里的卡片一起删除；绑定的真实角色那边的镜像联系人和记录也一并清除（绑错了就用这个清干净）。', { name: c.name })
+                                        : tx('会把「{name}」连同 TA 的聊天记录、私聊里的卡片一起彻底删除。', { name: c.name }),
                                     confirmLabel: '彻底移除', danger: true, onConfirm: () => handleRemoveContact(c),
                                 }); }} className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold text-rose-200 bg-rose-400/15 border border-rose-400/20 active:scale-[0.99] transition flex items-center justify-center gap-1.5"><Trash size={14} weight="bold" />{' '}{t('auto_d7b512a2')}</button>
                             </div>
@@ -3291,7 +3287,7 @@ ${olderText}
                         <div className="text-[12px] text-white/55 leading-relaxed line-clamp-3 whitespace-pre-wrap">{r.detail}</div>
                         <div className="flex items-center gap-3 mt-2.5 text-[10px] text-white/35">
                             <span className="flex items-center gap-1">{app.icon} {charName}</span>
-                            <span>· {1 + (r.id.length % 200)} 回复</span>
+                            <span>{tx('· {p} 回复', { p: 1 + (r.id.length % 200) })}</span>
                             <span>· {fmtClock(r.timestamp)}</span>
                         </div>
                         <DelBtn onDelete={() => confirmDeleteRecord(r)} />
@@ -3334,10 +3330,10 @@ ${olderText}
         const list = records.filter(r => r.type === app.id).sort((a, b) => b.timestamp - a.timestamp);
         return (
             <SubAppShell>
-                <TermHeader title={app.name} sub={layoutMeta?.name || '自定义 App'} accent={accent} onBack={() => setActiveAppId('home')}
+                <TermHeader title={app.name} sub={layoutMeta?.name || tx('自定义 App')} accent={accent} onBack={() => setActiveAppId('home')}
                     right={<button onClick={() => openCustomAppEditor(app)} className="px-3 py-2 text-xs" aria-label={t('auto_c672985b').split('{name}').join(String(app.name))}>{t('auto_a7f814c0')}</button>} />
                 <div className="flex-1 overflow-y-auto px-4 pt-2 no-scrollbar pb-28 overscroll-contain space-y-3">
-                    {list.length === 0 && <EmptyState text="暂无数据" />}
+                    {list.length === 0 && <EmptyState text={tx('暂无数据')} />}
                     {list.map((r, idx) => renderCustomItem(r, idx, list.length, accent, layout, app))}
                 </div>
                 <RefreshFab onClick={() => handleGenerate(app.id, app.prompt, layout)} label={t('auto_048f7692')} accent={accent} loading={isLoading} />
@@ -3390,8 +3386,7 @@ ${olderText}
                     <div className="text-[11px] text-white/55 mt-1.5">{t('auto_326f7feb')}</div>
                     <div className="flex items-center justify-between mt-4">
                         <span className="text-[11px] text-white/45 flex items-center gap-1.5">
-                            <ClockCounterClockwise size={13} /> 生活记录 · {simLogCount}
-                        </span>
+                            <ClockCounterClockwise size={13} />{' '}{tx('生活记录 · {simLogCount}', { simLogCount })}</span>
                         <span className="text-[11px] font-semibold flex items-center gap-1" style={{ color: '#c9b6ff' }}>{t('auto_d32e48d9')}{' '}<CaretRight size={11} weight="bold" /></span>
                     </div>
                 </div>
@@ -3437,7 +3432,7 @@ ${olderText}
                     <button onClick={() => setPage(1)}
                         className="rounded-[20px] p-4 border border-white/[0.07] bg-white/[0.03] flex flex-col items-center justify-center gap-2 active:scale-[0.98] transition min-h-[90px]">
                         <DotsThree size={26} weight="bold" className="text-white/60" />
-                        <span className="text-[11px] tracking-[0.25em] uppercase text-white/50">我的 App · {customApps.length}</span>
+                        <span className="text-[11px] tracking-[0.25em] uppercase text-white/50">{tx('我的 App · {length}', { length: customApps.length })}</span>
                     </button>
                 )}
             </div>
@@ -3512,7 +3507,7 @@ ${olderText}
                                 </div>
                                 <div className="relative z-10">
                                     <div className="text-[14px] font-semibold text-white truncate">{app.name}</div>
-                                    <div className="text-[10.5px] text-white/40 mt-0.5">{count} 条记录</div>
+                                    <div className="text-[10.5px] text-white/40 mt-0.5">{tx('{count} 条记录', { count })}</div>
                                     <div className="h-[3px] w-8 rounded-full mt-2" style={{ background: `linear-gradient(90deg, ${accent}, transparent)` }} />
                                 </div>
                             </button>
@@ -3686,7 +3681,7 @@ ${olderText}
                             setRawPhoneSlot(next ?? null);
                             setPhoneApiOverride(getCheckPhoneApi());
                         }}
-                        followButtonLabel="跟随聊天默认"
+                        followButtonLabel={tx('跟随聊天默认')}
                         helperText={t('auto_e8acb787')}
                         meta={{ appId: 'check_phone', appName: '查手机' }}
                     />
@@ -3769,7 +3764,7 @@ ${olderText}
                     <div className="absolute inset-0 bg-black/50" />
                     <div className="relative w-full max-w-sm m-3 mb-6 space-y-2" onClick={event => event.stopPropagation()}>
                         <div className="rounded-2xl overflow-hidden bg-[#1c1d22] border border-white/10">
-                            <div className="px-4 py-2.5 text-[12px] text-white/50 border-b border-white/10 truncate">查手机记录：{evidenceMenu.record.title}</div>
+                            <div className="px-4 py-2.5 text-[12px] text-white/50 border-b border-white/10 truncate">{tx('查手机记录：{title}', { title: evidenceMenu.record.title })}</div>
                             <button
                                 onClick={() => void syncEvidenceRecordToChat(evidenceMenu.record)}
                                 disabled={evidenceSyncBusy}
@@ -3779,7 +3774,7 @@ ${olderText}
                             <button onClick={() => {
                                 const record = evidenceMenu.record;
                                 setEvidenceMenu(null);
-                                askConfirm({ title: '删除这条记录？', desc: `删除「${record.title}」后无法恢复。`, confirmLabel: '删除', danger: true, onConfirm: () => handleDeleteRecord(record) });
+                                askConfirm({ title: tx('删除这条记录？'), desc: tx('删除「{title}」后无法恢复。', { title: record.title }), confirmLabel: '删除', danger: true, onConfirm: () => handleDeleteRecord(record) });
                             }} className="w-full px-4 py-3.5 text-left text-[14px] text-rose-400 active:bg-white/5 transition flex items-center gap-3 border-t border-white/10"><Trash size={17} />{' '}{t('auto_8f22c990')}</button>
                         </div>
                         <button onClick={() => setEvidenceMenu(null)} className="w-full rounded-2xl bg-[#1c1d22] border border-white/10 py-3.5 text-[14px] font-semibold text-white/80">{t('cancel')}</button>
@@ -3802,7 +3797,7 @@ ${olderText}
                                 <div className="px-4 py-2.5 text-[12px] text-white/50 border-b border-white/10 truncate">{isSession ? t('auto_836ffe0e') : (cObj!.kind === 'world' ? t('auto_cf351ba3') : t('auto_5faece5e'))}：{name}</div>
                                 <button onClick={() => { setAiEdit(isSession ? { kind: 'session', id: aiMenu.id, title: sObj!.title } : { kind: 'card', id: aiMenu.id, name: cObj!.name, emoji: cObj!.emoji, persona: cObj!.persona, scenario: cObj!.scenario }); setAiMenu(null); }}
                                     className="w-full px-4 py-3.5 text-left text-[14px] text-white active:bg-white/5 transition flex items-center gap-3"><PencilSimple size={17} />{' '}{t('auto_a7f814c0')}</button>
-                                <button onClick={() => { const id = aiMenu.id; const k = isSession; setAiMenu(null); askConfirm({ title: k ? `删除会话「${sObj!.title}」？` : `删除${cObj!.kind === 'world' ? '世界卡' : '角色卡'}「${cObj!.name}」？`, desc: k ? '这段对话记录会被删除，无法撤销。' : '这张卡会被删除（已有对戏记录保留），无法撤销。', confirmLabel: '删除', danger: true, onConfirm: () => (k ? handleDeleteAiSession : handleDeleteAiCard)(id) }); }}
+                                <button onClick={() => { const id = aiMenu.id; const k = isSession; setAiMenu(null); askConfirm({ title: k ? tx('删除会话「{title}」？', { title: sObj!.title }) : `删除${cObj!.kind === 'world' ? '世界卡' : '角色卡'}「${cObj!.name}」？`, desc: k ? tx('这段对话记录会被删除，无法撤销。') : tx('这张卡会被删除（已有对戏记录保留），无法撤销。'), confirmLabel: '删除', danger: true, onConfirm: () => (k ? handleDeleteAiSession : handleDeleteAiCard)(id) }); }}
                                     className="w-full px-4 py-3.5 text-left text-[14px] text-rose-400 active:bg-white/5 transition flex items-center gap-3 border-t border-white/10"><Trash size={17} />{' '}{t('auto_3755f56f')}</button>
                             </div>
                             <button onClick={() => setAiMenu(null)} className="w-full rounded-2xl bg-[#1c1d22] border border-white/10 py-3.5 text-[14px] font-semibold text-white/80">{t('cancel')}</button>
@@ -3822,10 +3817,10 @@ ${olderText}
                         <div className="absolute inset-0 bg-black/50" />
                         <div className="relative w-full max-w-sm m-3 mb-6 space-y-2" onClick={e => e.stopPropagation()}>
                             <div className="rounded-2xl overflow-hidden bg-[#1c1d22] border border-white/10">
-                                <div className="px-4 py-2.5 text-[12px] text-white/50 border-b border-white/10 truncate">这条内容：{preview}…</div>
+                                <div className="px-4 py-2.5 text-[12px] text-white/50 border-b border-white/10 truncate">{tx('这条内容：{preview}…', { preview })}</div>
                                 <button onClick={() => { setAiTurnEdit({ idx: aiTurnMenu, text: turn.text }); setAiTurnMenu(null); }}
                                     className="w-full px-4 py-3.5 text-left text-[14px] text-white active:bg-white/5 transition flex items-center gap-3"><PencilSimple size={17} />{' '}{t('auto_a7f814c0')}</button>
-                                <button onClick={() => { const idx = aiTurnMenu; setAiTurnMenu(null); askConfirm({ title: '删除这条内容？', desc: '只删这一条对话/楼层，无法撤销。', confirmLabel: '删除', danger: true, onConfirm: () => handleDeleteAiTurn(idx) }); }}
+                                <button onClick={() => { const idx = aiTurnMenu; setAiTurnMenu(null); askConfirm({ title: tx('删除这条内容？'), desc: tx('只删这一条对话/楼层，无法撤销。'), confirmLabel: '删除', danger: true, onConfirm: () => handleDeleteAiTurn(idx) }); }}
                                     className="w-full px-4 py-3.5 text-left text-[14px] text-rose-400 active:bg-white/5 transition flex items-center gap-3 border-t border-white/10"><Trash size={17} />{' '}{t('auto_3755f56f')}</button>
                             </div>
                             <button onClick={() => setAiTurnMenu(null)} className="w-full rounded-2xl bg-[#1c1d22] border border-white/10 py-3.5 text-[14px] font-semibold text-white/80">{t('cancel')}</button>
@@ -3895,20 +3890,20 @@ ${olderText}
                                     <div className="text-base font-bold text-slate-800 flex items-center gap-2 flex-wrap">{c.name}
                                         <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-500">{c.kind === 'world' ? t('auto_cf351ba3') : t('auto_5faece5e')}</span>
                                     </div>
-                                    {(c.basedOnUser || c.basedOn) && <div className="text-[11px] text-rose-400 mt-0.5">⚑ 照着{c.basedOnUser ? t('auto_5630b886') : `「${c.basedOn}」`}捏的</div>}
+                                    {(c.basedOnUser || c.basedOn) && <div className="text-[11px] text-rose-400 mt-0.5">{tx('⚑ 照着')}{c.basedOnUser ? t('auto_5630b886') : `「${c.basedOn}」`}{tx('捏的')}</div>}
                                 </div>
                             </div>
                             {c.persona && <div className="text-[12px] text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-3 whitespace-pre-wrap">{c.persona}</div>}
-                            {c.scenario && <div className="text-[12px] text-slate-500 leading-relaxed bg-slate-50 rounded-xl p-3 italic whitespace-pre-wrap">场景：{c.scenario}</div>}
+                            {c.scenario && <div className="text-[12px] text-slate-500 leading-relaxed bg-slate-50 rounded-xl p-3 italic whitespace-pre-wrap">{tx('场景：{scenario}', { scenario: c.scenario })}</div>}
                             <div>
-                                <div className="text-[10px] font-bold text-slate-400 uppercase mb-1.5">TA 用这张卡玩过 · {plays.length}</div>
+                                <div className="text-[10px] font-bold text-slate-400 uppercase mb-1.5">{tx('TA 用这张卡玩过 · {length}', { length: plays.length })}</div>
                                 {plays.length === 0 && <div className="text-[12px] text-slate-400">{t('auto_7465fe71')}</div>}
                                 <div className="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar">
                                     {plays.map(s => (
                                         <button key={s.id} onClick={() => { setAiCardView(null); setSelectedAiSessionId(s.id); setActiveAppId('ai_session'); }}
                                             className="w-full text-left rounded-xl p-2.5 bg-slate-50 active:bg-slate-100 transition">
                                             <div className="text-[13px] font-semibold text-slate-700 truncate">{s.title}</div>
-                                            <div className="text-[10px] text-slate-400">{parseTranscript(s.transcript).length} 条 · {fmtClock(s.updatedAt)}</div>
+                                            <div className="text-[10px] text-slate-400">{tx('{length} 条 · {p}', { length: parseTranscript(s.transcript).length, p: fmtClock(s.updatedAt) })}</div>
                                         </button>
                                     ))}
                                 </div>
@@ -3977,8 +3972,8 @@ ${olderText}
                             <label className="text-[10px] font-bold text-white/40 block mb-2">{t('auto_e4e46c72')}</label>
                             <div className="grid grid-cols-2 gap-2">
                                 {([
-                                    { id: 'npc', name: 'NPC', desc: '虚构路人' },
-                                    { id: 'real', name: '真人', desc: '绑定神经链接角色' },
+                                    { id: 'npc', name: 'NPC', desc: tx('虚构路人') },
+                                    { id: 'real', name: '真人', desc: tx('绑定神经链接角色') },
                                 ] as const).map(opt => {
                                     const active = ncKind === opt.id;
                                     return (
@@ -4024,7 +4019,7 @@ ${olderText}
                             <span className="w-8 h-8 rounded-lg bg-slate-200 flex items-center justify-center text-slate-500 shrink-0"><User size={16} weight="bold" /></span>
                             <div className="min-w-0">
                                 <div className="text-[13px] font-bold text-slate-700">{t('auto_042e9687')}</div>
-                                <div className="text-[10px] text-slate-400">不绑定真实角色 · 当成 NPC{selectedContact.kind === 'npc' ? t('auto_01e637fd') : ''}</div>
+                                <div className="text-[10px] text-slate-400">{tx('不绑定真实角色 · 当成 NPC')}{selectedContact.kind === 'npc' ? t('auto_01e637fd') : ''}</div>
                             </div>
                         </button>
                         {/* 绑定到真实角色 */}
@@ -4060,8 +4055,8 @@ ${olderText}
                         <button onClick={() => {
                             const { contactId, topicId } = topicEdit;
                             askConfirm({
-                                title: '删除这段聊天记忆？',
-                                desc: '这段已总结的对话记忆删除后不可恢复。',
+                                title: tx('删除这段聊天记忆？'),
+                                desc: tx('这段已总结的对话记忆删除后不可恢复。'),
                                 confirmLabel: '删除',
                                 danger: true,
                                 onConfirm: () => {
@@ -4098,3 +4093,4 @@ export default CheckPhone;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

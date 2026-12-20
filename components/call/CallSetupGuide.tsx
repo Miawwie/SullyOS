@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Cube, FileZip, FolderOpen, Gear, ImageSqu
 import type { UserCameraMode } from './UserCameraModePicker';
 import type { CompanionAvatarSource } from '../../utils/companionAvatar';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export type CallSetupGuideStep = 'model' | 'camera';
 
@@ -39,10 +40,10 @@ const CAMERA_OPTIONS: Array<{
   detail: string;
   data: string;
 }> = [
-  { id: 'off', index: '0', title: '不打开', detail: '默认与最私密的选择', data: '不采集 · 不注入' },
-  { id: 'fake', index: '1', title: '静态机位', detail: '放一张图，只用于通话画面和截图', data: '图片不发送' },
-  { id: 'emotion', index: '2', title: '本地情绪', detail: '本机识别表情，用文字轻量矫正回复', data: '仅注入情绪文字' },
-  { id: 'snapshot', index: '3', title: '每轮快照', detail: '点击发送时截一帧；本地记录只保留最近 3 轮', data: '旧图显示 [图片]' },
+  { id: 'off', index: '0', title: tx('不打开'), detail: tx('默认与最私密的选择'), data: '不采集 · 不注入' },
+  { id: 'fake', index: '1', title: tx('静态机位'), detail: tx('放一张图，只用于通话画面和截图'), data: '图片不发送' },
+  { id: 'emotion', index: '2', title: tx('本地情绪'), detail: tx('本机识别表情，用文字轻量矫正回复'), data: '仅注入情绪文字' },
+  { id: 'snapshot', index: '3', title: tx('每轮快照'), detail: tx('点击发送时截一帧；本地记录只保留最近 3 轮'), data: '旧图显示 [图片]' },
 ];
 
 type AvatarOptionsProps = Pick<CallSetupGuideProps,

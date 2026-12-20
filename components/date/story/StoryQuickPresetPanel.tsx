@@ -4,6 +4,7 @@ import type { StoryTheaterPresetDocument } from '../../../types';
 import { applyStoryPresetChoice, estimateStoryTokens } from '../../../utils/storyTheater';
 import { STORY_PRESET_SIMPLE_CHOICES } from './StoryPresetMaker';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 interface Props {
     document: StoryTheaterPresetDocument;
@@ -37,7 +38,7 @@ const StoryQuickPresetPanel: React.FC<Props> = ({ document, hasOverride, onApply
         <section onClick={event => event.stopPropagation()} className='w-full max-w-xl max-h-[82%] rounded-t-[28px] sm:rounded-[28px] bg-stone-100 shadow-2xl flex flex-col overflow-hidden'>
             <header className='shrink-0 px-5 pt-5 pb-4 border-b border-slate-200'>
                 <div className='flex items-center gap-3'><span className='w-9 h-9 rounded-full bg-slate-900 text-white grid place-items-center'><SlidersHorizontal size={17} /></span><div className='min-w-0 flex-1'><div className='text-[9px] tracking-[.2em] uppercase font-bold text-violet-500'>Quick preset</div><h2 className='text-sm font-bold truncate'>{document.name}</h2></div><button onClick={onClose} className='w-9 h-9 rounded-full grid place-items-center'><X size={18} /></button></div>
-                <div className='mt-3 flex items-center justify-between text-[9px] text-slate-400'><span>{t('auto_64acc705')}</span><span>当前预设约 {tokenEstimate.toLocaleString()} tokens</span></div>
+                <div className='mt-3 flex items-center justify-between text-[9px] text-slate-400'><span>{t('auto_64acc705')}</span><span>{tx('当前预设约 {p} tokens', { p: tokenEstimate.toLocaleString() })}</span></div>
             </header>
 
             <main className='flex-1 overflow-y-auto px-5 py-6'>

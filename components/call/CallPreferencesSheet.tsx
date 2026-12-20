@@ -4,6 +4,7 @@ import type { CallPreferences } from '../../utils/callPreferences';
 import type { APIConfig, SttProvider } from '../../types';
 import { STT_PROVIDER_OPTIONS, isSttProviderConfigured, resolveSttProvider } from '../../utils/speechToText';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface CallPreferencesSheetProps {
   incrementalVoice?: boolean;
@@ -84,8 +85,8 @@ const CallPreferencesSheet: React.FC<CallPreferencesSheetProps> = ({
             </div>
             <div className="ml-12 mt-3 grid grid-cols-2 gap-2" role="group" aria-label={t('auto_2b6ddb22')}>
               {([
-                { value: true, label: '对方先说' },
-                { value: false, label: '我先说' },
+                { value: true, label: tx('对方先说') },
+                { value: false, label: tx('我先说') },
               ]).map(option => {
                 const selected = preferences.characterInitiative === option.value;
                 return (

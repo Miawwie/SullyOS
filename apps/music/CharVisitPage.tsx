@@ -28,6 +28,7 @@ import { resolveCharTimeZone } from '../../utils/timezone';
 import { trackEvent } from '../../utils/analytics';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   charId: string;
@@ -191,9 +192,9 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
   const doRegenerate = useCallback(async () => {
     if (!char || initializing) return;
     const ok = await requestConfirm({
-      title: '重新生成音乐人格？',
-      message: `清空 ${char.name} 现有的音乐人格，重新让 LLM 生成？（歌单里已填的歌也会丢失）`,
-      confirmText: '重新生成',
+      title: tx('重新生成音乐人格？'),
+      message: tx('清空 {name} 现有的音乐人格，重新让 LLM 生成？（歌单里已填的歌也会丢失）', { name: char.name }),
+      confirmText: tx('重新生成'),
       variant: 'warning',
     });
     if (!ok) return;
@@ -220,9 +221,9 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
     if (!char || !profile || selectedSongIds.size === 0) return;
     const n = selectedSongIds.size;
     const ok = await requestConfirm({
-      title: '移除选中歌曲？',
-      message: `确定从《${pl.title}》移除选中的 ${n} 首歌吗？`,
-      confirmText: '移除',
+      title: tx('移除选中歌曲？'),
+      message: tx('确定从《{title}》移除选中的 {n} 首歌吗？', { title: pl.title, n }),
+      confirmText: tx('移除'),
       variant: 'danger',
     });
     if (!ok) return;
@@ -417,9 +418,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
         {/* 未初始化 CTA */}
         {!initialized && (
           <div className="mx-4 mt-4 rounded-2xl p-4 shizuku-glass text-center">
-            <div className="text-xs mb-2" style={{ color: C.muted, fontFamily: `'Noto Serif', serif` }}>
-              {char.name} 的音乐角落还是一片空白
-            </div>
+            <div className="text-xs mb-2" style={{ color: C.muted, fontFamily: `'Noto Serif', serif` }}>{tx('{name} 的音乐角落还是一片空白', { name: char.name })}</div>
             <div className="text-[10px] mb-3 italic" style={{ color: C.faint }}>{t('auto_f707dba2')}</div>
             <button
               onClick={doInitialize}
@@ -489,7 +488,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
         {/* 歌单 */}
         {initialized && (profile?.playlists?.length || 0) > 0 && (
           <div className="mx-4 mt-4">
-            <SectionTitle>歌单 · {profile!.playlists.length}</SectionTitle>
+            <SectionTitle>{tx('歌单 · {length}', { length: profile!.playlists.length })}</SectionTitle>
             <div className="space-y-2">
               {profile!.playlists.map(pl => {
                 const isExpanded = expandedPl === pl.id;
@@ -524,9 +523,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                       <div className="px-3 pb-3 border-t" style={{ borderColor: `${C.faint}30` }}>
                         {pl.songs.length === 0 ? (
                           <div className="text-center py-3">
-                            <div className="text-[10px] italic mb-2" style={{ color: C.faint }}>
-                              还空着。让 {char.name} 根据品味挑几首？
-                            </div>
+                            <div className="text-[10px] italic mb-2" style={{ color: C.faint }}>{tx('还空着。让 {name} 根据品味挑几首？', { name: char.name })}</div>
                             <button
                               onClick={() => fillPlaylistFromTaste(pl)}
                               disabled={isFilling}
@@ -548,9 +545,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                                     className="text-[11px] px-1 py-0.5"
                                     style={{ color: C.muted }}
                                   >{t('cancel')}</button>
-                                  <span className="text-[10px]" style={{ color: C.faint }}>
-                                    已选 {selectedSongIds.size} 首
-                                  </span>
+                                  <span className="text-[10px]" style={{ color: C.faint }}>{tx('已选 {size} 首', { size: selectedSongIds.size })}</span>
                                   <button
                                     onClick={() => deleteSelected(pl)}
                                     disabled={selectedSongIds.size === 0}
@@ -561,7 +556,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                                 </>
                               ) : (
                                 <>
-                                  <span className="text-[10px]" style={{ color: C.faint }}>{pl.songs.length} 首</span>
+                                  <span className="text-[10px]" style={{ color: C.faint }}>{tx('{length} 首', { length: pl.songs.length })}</span>
                                   <button
                                     onClick={() => enterSelectMode(pl.id)}
                                     className="text-[11px] px-1 py-0.5"
@@ -688,9 +683,7 @@ const CharVisitPage: React.FC<Props> = ({ charId, onBack, onOpenPlayer }) => {
                   });
                 }}
                 className="w-3 h-3"
-              />
-              聊天时让 {char.name} 知道你正在听的歌
-            </label>
+              />{tx('聊天时让 {name} 知道你正在听的歌', { name: char.name })}</label>
             <div>
               <button
                 onClick={doRegenerate}

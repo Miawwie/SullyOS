@@ -462,8 +462,8 @@ const StudyApp: React.FC = () => {
     const deletePreset = async (id: string) => {
         const preset = tutorPresets.find(p => p.id === id);
         const confirmed = await requestConfirm({
-            title: '删除讲课预设？',
-            message: preset ? `确定删除预设「${preset.name}」吗？` : '确定删除这条提示词预设吗？',
+            title: tx('删除讲课预设？'),
+            message: preset ? tx('确定删除预设「{name}」吗？', { name: preset.name }) : tx('确定删除这条提示词预设吗？'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -777,9 +777,9 @@ You are now acting as a private tutor for ${userProfile.name}.
         const chapter = activeCourse.chapters[activeCourse.currentChapterIndex];
         if (chapter?.content) {
             const confirmed = await requestConfirm({
-                title: '重新生成本章讲解？',
-                message: `「${chapter.title}」已有的黑板讲解内容将被替换。`,
-                confirmText: '重新生成',
+                title: tx('重新生成本章讲解？'),
+                message: tx('「{title}」已有的黑板讲解内容将被替换。', { title: chapter.title }),
+                confirmText: tx('重新生成'),
                 variant: 'warning',
             });
             if (!confirmed) return;
@@ -904,7 +904,7 @@ Note: Use "我" (I) to refer to yourself.
                 },
             } as RequestInit).then(res => safeResponseJson(res)).then(data => {
                 const mem = data.choices[0].message.content;
-                const newMem = { id: `mem-${Date.now()}`, date: new Date().toLocaleDateString(), summary: `[教学] ${mem}`, mood: 'proud' };
+                const newMem = { id: `mem-${Date.now()}`, date: new Date().toLocaleDateString(), summary: tx('[教学] {mem}', { mem }), mood: 'proud' };
                 updateCharacter(selectedChar.id, { memories: [...(selectedChar.memories || []), newMem] });
             }).catch(() => {});
         }
@@ -931,8 +931,8 @@ Note: Use "我" (I) to refer to yourself.
     const requestDeleteCourse = async (e: React.MouseEvent, course: StudyCourse) => {
         e.stopPropagation();
         const ok = await requestConfirm({
-            title: '删除课程',
-            message: `确定要删除课程「${course.title}」吗？删除后无法恢复，学习进度将丢失。`,
+            title: tx('删除课程'),
+            message: tx('确定要删除课程「{title}」吗？删除后无法恢复，学习进度将丢失。', { title: course.title }),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -1192,8 +1192,8 @@ ${resultsText}
 
     const confirmDeleteQuiz = async (quiz: QuizSession) => {
         const ok = await requestConfirm({
-            title: '删除试卷',
-            message: '确定要删除这份试卷吗？试卷和锐评内容将被永久删除。',
+            title: tx('删除试卷'),
+            message: tx('确定要删除这份试卷吗？试卷和锐评内容将被永久删除。'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -1426,11 +1426,11 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                 )}
                                 {q.type !== 'choice' && (
                                     <div className="ml-6 text-xs space-y-1 mb-2">
-                                        <div className={`${q.isCorrect ? 'text-emerald-300' : 'text-red-300'}`}>你的答案: {q.userAnswer || t('auto_2842ae58')}</div>
-                                        {!q.isCorrect && <div className="text-emerald-300">正确答案: {q.answer}</div>}
+                                        <div className={`${q.isCorrect ? 'text-emerald-300' : 'text-red-300'}`}>{tx('你的答案:')}{' '}{q.userAnswer || t('auto_2842ae58')}</div>
+                                        {!q.isCorrect && <div className="text-emerald-300">{tx('正确答案: {answer}', { answer: q.answer })}</div>}
                                     </div>
                                 )}
-                                {q.explanation && <div className="ml-6 text-[10px] text-white/40 mt-1">解析: {q.explanation}</div>}
+                                {q.explanation && <div className="ml-6 text-[10px] text-white/40 mt-1">{tx('解析: {explanation}', { explanation: q.explanation })}</div>}
 
                                 {/* Existing Notes */}
                                 {q.notes && q.notes.length > 0 && (
@@ -1482,7 +1482,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                         <div className="mb-6">
                             <div className="flex items-center gap-2 mb-3">
                                 {selectedChar && <TokenImg value={selectedChar?.avatar} className="w-8 h-8 rounded-full object-cover border-2 border-emerald-500/30" />}
-                                <span className="text-emerald-400 text-sm font-bold">{selectedChar?.name || t('auto_57a9c6d5')} 的锐评</span>
+                                <span className="text-emerald-400 text-sm font-bold">{selectedChar?.name || t('auto_57a9c6d5')}{' '}{tx('的锐评')}</span>
                             </div>
                             <div className="bg-white/5 rounded-2xl p-5 border border-white/10">
                                 <BlackboardRenderer text={viewQuiz.aiReview} katexRenderer={katexRenderer} />
@@ -1568,7 +1568,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
 
                                         {q.type === 'true_false' && (
                                             <div className="flex gap-3 ml-1">
-                                                {[{ val: 'true', label: '正确' }, { val: 'false', label: '错误' }].map(opt => {
+                                                {[{ val: 'true', label: tx('正确') }, { val: 'false', label: '错误' }].map(opt => {
                                                     const isSelected = quizUserAnswers[q.id] === opt.val;
                                                     return (
                                                         <button key={opt.val} onClick={() => handleQuizAnswer(q.id, opt.val)} className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${isSelected ? (opt.val === 'true' ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white') : 'bg-slate-50 text-slate-600 hover:bg-slate-100 active:scale-[0.98]'}`}>
@@ -1675,7 +1675,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                 <div className="p-4 flex flex-col h-full text-white relative z-10">
                                     <div className="flex-1 pr-5 font-serif font-bold text-lg leading-tight line-clamp-3 drop-shadow-md">{course.title}</div>
                                     <div className="mt-2">
-                                        <div className="text-[10px] font-bold opacity-80 mb-1">进度 {course.totalProgress}%</div>
+                                        <div className="text-[10px] font-bold opacity-80 mb-1">{tx('进度 {totalProgress}%', { totalProgress: course.totalProgress })}</div>
                                         <div className="h-1 bg-white/30 rounded-full overflow-hidden">
                                             <div className="h-full bg-white transition-all duration-500" style={{ width: `${course.totalProgress}%` }}></div>
                                         </div>
@@ -1735,7 +1735,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                                     if (next) localStorage.setItem('study_api_config', JSON.stringify(next));
                                     else localStorage.removeItem('study_api_config');
                                 }}
-                                followButtonLabel="恢复跟随主 API"
+                                followButtonLabel={tx('恢复跟随主 API')}
                                 helperText={t('auto_584c6194')}
                                 meta={{ appId: 'study', appName: '自习室' }}
                             />
@@ -1915,7 +1915,7 @@ Answer in character. Be helpful and clear. If they're confused about a concept, 
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block">题目数量: {quizCount}</label>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block">{tx('题目数量: {quizCount}', { quizCount })}</label>
                         <input type="range" min={3} max={15} value={quizCount} onChange={e => setQuizCount(Number(e.target.value))} className="w-full accent-amber-500" />
                         <div className="flex justify-between text-[10px] text-slate-400 mt-1">
                             <span>{t('auto_bc835dda')}</span><span>{t('auto_319e351a')}</span>
@@ -1932,3 +1932,4 @@ export default StudyApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

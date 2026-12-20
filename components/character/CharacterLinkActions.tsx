@@ -11,6 +11,7 @@ import { sortCharacterGroups, filterCharactersByGroup, GROUP_FILTER_UNGROUPED } 
 import TokenImg from '../os/TokenImg';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function CharacterLinkActions({ onCreate }: { onCreate: () => void }) {
   const { t } = useLanguage();
@@ -39,13 +40,13 @@ export default function CharacterLinkActions({ onCreate }: { onCreate: () => voi
     const inherit = async (skipMissingVoices = false) => {
         setBusy(true);
         try {
-            if (remove && !await requestConfirm({ title: '复制后删除来源角色', message: '复制成功后，将删除来源用户下所选角色。未勾选的聊天和记忆不会复制。请确认已选择需要保留的内容。', confirmText: '确认复制并删除', confirmDelaySeconds: 5, variant: 'danger' })) return;
+            if (remove && !await requestConfirm({ title: tx('复制后删除来源角色'), message: tx('复制成功后，将删除来源用户下所选角色。未勾选的聊天和记忆不会复制。请确认已选择需要保留的内容。'), confirmText: tx('确认复制并删除'), confirmDelaySeconds: 5, variant: 'danger' })) return;
             setError('');
             const result = await transferSpaceCharacters(source, selected, { chat, memory, remove, skipMissingVoices });
             trackEvent('跨用户角色载入完成');
             if (result.retained) {
                 trackEvent('跨用户来源角色删除失败');
-                await requestConfirm({ title: '复制成功，来源未删除', message: '来源角色删除未完成，源角色已保留。请勿重复复制；可稍后在来源用户中删除角色。', confirmText: '知道了', variant: 'warning' });
+                await requestConfirm({ title: tx('复制成功，来源未删除'), message: tx('来源角色删除未完成，源角色已保留。请勿重复复制；可稍后在来源用户中删除角色。'), confirmText: tx('知道了'), variant: 'warning' });
             }
             addToast(t('auto_9c4f7948'), 'success');
             window.location.reload();
@@ -66,7 +67,7 @@ export default function CharacterLinkActions({ onCreate }: { onCreate: () => voi
                 <p className="text-xs text-slate-500 leading-relaxed">{t('auto_460a1f4a')}</p>
                 <select aria-label={t('auto_2999af2d')} disabled={busy} value={source} onChange={e => { setSource(e.target.value); setSelected([]); setChars([]); setLoading(true); }} className="w-full p-2 border rounded-xl">{spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
                 {loading && <p className="text-sm text-slate-400">{t('auto_88d695c5')}</p>}
-                {!loading && chars.length > 0 && <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" disabled={busy} checked={selected.length === chars.length} ref={el => { if (el) el.indeterminate = selected.length > 0 && selected.length < chars.length; }} onChange={e => toggle(chars.map(c => c.id), e.target.checked)} />{t('auto_3e26ad94')}{' '}<span className="ml-auto text-xs text-slate-400">已选 {selected.length} / {chars.length}</span></label>}
+                {!loading && chars.length > 0 && <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" disabled={busy} checked={selected.length === chars.length} ref={el => { if (el) el.indeterminate = selected.length > 0 && selected.length < chars.length; }} onChange={e => toggle(chars.map(c => c.id), e.target.checked)} />{t('auto_3e26ad94')}{' '}<span className="ml-auto text-xs text-slate-400">{tx('已选 {length} / {length2}', { length: selected.length, length2: chars.length })}</span></label>}
                 {sections.map(section => {
                     const count = section.characters.filter(c => selected.includes(c.id)).length;
                     return <section key={section.id} className="border-t border-slate-100 pt-3">

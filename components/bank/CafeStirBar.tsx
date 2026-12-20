@@ -10,6 +10,7 @@ import {
 import type { PatisserieCategorySpec } from '../../utils/bankPatisseriePsd';
 import { CafeDrinkGlass } from './CafeDrinkGlass';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     category: DrinkCategory;
@@ -167,7 +168,7 @@ export function CafeStirBar({
                 <aside className="atelier-tasting-note" role="status" onClick={() => setShowNote(false)}>
                     <header>
                         <strong>{verdict.title}</strong>
-                        <span>{verdict.total}分</span>
+                        <span>{tx('{total}分', { total: verdict.total })}</span>
                     </header>
                     <p>
                         {companion}：「{verdict.line}」

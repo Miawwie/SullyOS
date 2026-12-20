@@ -1,6 +1,7 @@
 import React from 'react';
 import { formatChatTimestamp } from '../../utils/chatMessageGrouping';
 import { getLocalDateKey } from '../../utils/localDate';
+import { tx, useLanguage } from '../../context/LanguageContext';
 
 export function ChatDayDivider({ timestamp, now = new Date(), visibleByDefault = false, hover = false }: {
     timestamp: number;
@@ -8,6 +9,7 @@ export function ChatDayDivider({ timestamp, now = new Date(), visibleByDefault =
     visibleByDefault?: boolean;
     hover?: boolean;
 }) {
+  useLanguage();
     const day = new Date(timestamp);
     const dayKey = getLocalDateKey(day);
     const prefix = dayKey === getLocalDateKey(now) ? '今日 · ' : day.getFullYear() !== now.getFullYear() ? day.getFullYear() + '年' : '';
@@ -15,7 +17,7 @@ export function ChatDayDivider({ timestamp, now = new Date(), visibleByDefault =
     const visibility = hover ? ' opacity-0 hover:opacity-100 transition-opacity' : '';
     return <div className={`sully-chat-day-divider${layout}${visibility}`}
         style={{display: `var(--sully-chat-day-divider-display, ${visibleByDefault ? 'grid' : 'none'})`}}>
-        <time dateTime={dayKey}>{prefix}{day.getMonth() + 1}月{day.getDate()}日</time>
+        <time dateTime={dayKey}>{tx('{prefix}{p}月{p2}日', { prefix, p: day.getMonth() + 1, p2: day.getDate() })}</time>
     </div>;
 }
 

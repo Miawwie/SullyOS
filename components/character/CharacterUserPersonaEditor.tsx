@@ -1,11 +1,12 @@
 import React from 'react';
 import type { CharacterUserPersona } from '../../utils/userPersona';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const FIELDS = [
-    { key: 'name', label: '名字 / 称呼', placeholder: '留空沿用档案里的名字' },
-    { key: 'appearance', label: '外貌', placeholder: '在 TA 面前的样子' },
-    { key: 'supplement', label: '补充设定', placeholder: '只对这个角色补充的设定' },
+    { key: 'name', label: tx('名字 / 称呼'), placeholder: tx('留空沿用档案里的名字') },
+    { key: 'appearance', label: tx('外貌'), placeholder: tx('在 TA 面前的样子') },
+    { key: 'supplement', label: tx('补充设定'), placeholder: tx('只对这个角色补充的设定') },
 ] as const;
 
 export default function CharacterUserPersonaEditor({ value = {}, onChange }: { value?: CharacterUserPersona; onChange: (value: CharacterUserPersona) => void }) {

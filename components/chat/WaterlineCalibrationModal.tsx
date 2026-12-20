@@ -7,6 +7,7 @@ import { calibrateWaterline, loadCalibrationMemories, WaterlineBusyError, Waterl
 import Modal from '../os/Modal';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     charId: string;
@@ -67,15 +68,15 @@ export default function WaterlineCalibrationModal({ charId, name, messages, onCl
         const reviewedMessages = pending.slice(0, through);
         setConfirming(true);
         const confirmed = await requestConfirm({
-            title: '确定推进记忆水位线？',
+            title: tx('确定推进记忆水位线？'),
             variant: 'danger',
             message: <div className="space-y-2">
-                <p><b>{name}</b>{' '}{t('auto_21a1c7c8')}{' '}<b>{through} 条</b>{t('auto_dc67a9f4')}</p>
+                <p><b>{name}</b>{' '}{t('auto_21a1c7c8')}{' '}<b>{tx('{through} 条', { through })}</b>{t('auto_dc67a9f4')}</p>
                 <blockquote className="border-l-2 pl-3 break-words">{describe(selected)}<br />{preview(selected).slice(0, 160)}</blockquote>
                 <p>{t('auto_4caab82c')}</p>
             </div>,
-            cancelText: '返回核对',
-            confirmText: '整段已整理，推进水位',
+            cancelText: tx('返回核对'),
+            confirmText: tx('整段已整理，推进水位'),
             confirmDelaySeconds: 3,
         });
         if (!mounted.current) return;
@@ -111,7 +112,7 @@ export default function WaterlineCalibrationModal({ charId, name, messages, onCl
             className="flex-1 py-3 rounded-2xl bg-violet-700 text-white font-bold disabled:opacity-40">{saving ? t('auto_6644f061') : t('auto_db231917')}</button>}
     </>}>
         <div className="space-y-3 text-sm text-slate-700">
-            <h4 className="font-bold">{name} · 日期最新的宫殿记忆</h4>
+            <h4 className="font-bold">{tx('{name} · 日期最新的宫殿记忆', { name })}</h4>
             {error && <p role="alert" className="text-red-700">{error}</p>}
             {hwm === null ? !error && <p>{t('auto_0fc4578b')}</p> : references.length === 0 ? <p>{t('auto_78770053')}</p> :
                 <ol className="space-y-2">{references.map(m => <li key={m.id} className="rounded-xl bg-violet-50 p-3">
@@ -122,7 +123,7 @@ export default function WaterlineCalibrationModal({ charId, name, messages, onCl
                 <h4 className="font-bold">{t('auto_adab5014')}</h4>
                 <p className="text-xs">{describe(selected)}</p>
                 <p className="whitespace-pre-wrap break-words">{preview(selected)}</p>
-                <p>从旧水位到这句（含）共 {through} 条，将全部标为已处理。请确认中间的原文都已整理。</p>
+                <p>{tx('从旧水位到这句（含）共 {through} 条，将全部标为已处理。请确认中间的原文都已整理。', { through })}</p>
                 <p className="text-xs">{pending[through] ? '下一条待整理 · ' + describe(pending[through]) + ' · ' + preview(pending[through]).slice(0, 100) : t('auto_614750e2')}</p>
                 <button type="button" disabled={saving || stale} onClick={() => { setSelected(null); setError(''); }} className="text-violet-700 underline">{t('auto_04f8be83')}</button>
             </section> : <section className="space-y-2">

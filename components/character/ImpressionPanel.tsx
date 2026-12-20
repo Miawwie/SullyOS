@@ -3,6 +3,7 @@ import { UserImpression } from '../../types';
 import { normalizeUserImpression } from '../../utils/impression';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const TagGroup: React.FC<{ title: string; tags: string[]; color: string; onRemove?: (t: string) => void }> = ({ title, tags, color, onRemove }) => {
   const { t } = useLanguage();
@@ -116,24 +117,24 @@ const ImpressionPanel: React.FC<ImpressionPanelProps> = ({ impression, isGenerat
         <div className="space-y-6 animate-fade-in pb-10">
             <div className="flex justify-between items-center bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
                 <div>
-                    <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">版本 {safeImpression.version.toFixed(1)}</div>
-                    <div className="text-xs text-slate-600">上次更新: {new Date(safeImpression.lastUpdated || Date.now()).toLocaleDateString()}</div>
+                    <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">{tx('版本 {p}', { p: safeImpression.version.toFixed(1) })}</div>
+                    <div className="text-xs text-slate-600">{tx('上次更新:')}{' '}{new Date(safeImpression.lastUpdated || Date.now()).toLocaleDateString()}</div>
                 </div>
                 <div className="flex gap-2">
                     {onDelete && <button onClick={async () => {
                         // 删整份印象档案走统一确认框；单个印象标签的删除仍是单击直达（见 docs/destructive-confirmations.md 第三节）。
                         const ok = await requestConfirm({
-                            title: '删除印象档案？',
-                            message: '这份深度分析报告将被彻底删除，删除后可以重新生成。',
+                            title: tx('删除印象档案？'),
+                            message: tx('这份深度分析报告将被彻底删除，删除后可以重新生成。'),
                             confirmText: '删除',
                         });
                         if (ok) onDelete?.();
                     }} className="px-3 py-1.5 text-xs font-bold text-red-400 bg-red-50 rounded-lg hover:bg-red-100">{t('auto_3755f56f')}</button>}
                     <button onClick={async () => {
                         const ok = await requestConfirm({
-                            title: '重置印象档案？',
-                            message: '将重新进行深度分析，现有的核心印象、MBTI 侧写与标签会被全部覆盖。',
-                            confirmText: '确认重置',
+                            title: tx('重置印象档案？'),
+                            message: tx('将重新进行深度分析，现有的核心印象、MBTI 侧写与标签会被全部覆盖。'),
+                            confirmText: tx('确认重置'),
                             variant: 'danger',
                         });
                         if (ok) onGenerate('initial');

@@ -8,6 +8,7 @@ import {resolveThinkingChainStyle,type ThinkingChainStyleId,type PsycheAppearanc
 import {PSYCHE_STYLE_LIST as STYLE_LIST} from '../../utils/psycheStyleCatalog';
 import {validateScopedCss} from '../../utils/scopedCss';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 type ThinkingChainSettingsValue={customColors:{bg:string;accent:string;text:string}};
 // 心象卡片自定义 CSS 的作用域白名单（.sully-psyche 及其 -card/-title/-preview/-body 子类）
 const PSYCHE_SELECTOR_REGEX = /^\.sully-psyche\b/;
@@ -271,7 +272,7 @@ return <div className="space-y-5">                    {/* 2. 卡片风格 */}
                     {confirmClearOpen && (
                         <BeautyConfirmDialog
                             title={t('auto_eab630ae')}
-                            confirm="清空还原"
+                            confirm={tx('清空还原')}
                             danger
                             onClose={() => setConfirmClearOpen(false)}
                             onConfirm={async () => {

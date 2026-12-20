@@ -12,6 +12,7 @@ import { groupLive2DTouchElements } from '../../utils/live2dTouchClassifier';
 import { LIVE2D_TOUCH_ZONE_COLORS, LIVE2D_TOUCH_ZONE_LABELS } from '../../utils/live2dTouchGeometry';
 import './live2dTouchCalibration.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const noBindings: Live2DTouchBinding[] = [];
 const noRegions: AvatarTouchRegion[] = [];
@@ -147,7 +148,7 @@ export function useLive2DTouchCalibration(config: Live2DAvatarConfig, characterI
 }
 
 type Calibration = ReturnType<typeof useLive2DTouchCalibration>;
-const partOptions = AVATAR_TOUCH_PARTS.map(part => <option key={part} value={part}>{part === 'other' ? '其他（角色身边）' : avatarTouchPartLabel(part)}</option>);
+const partOptions = AVATAR_TOUCH_PARTS.map(part => <option key={part} value={part}>{part === 'other' ? tx('其他（角色身边）') : avatarTouchPartLabel(part)}</option>);
 
 export function Live2DTouchCalibrationPanel({ calibration: c }: { calibration: Calibration }) {
   const { t } = useLanguage();

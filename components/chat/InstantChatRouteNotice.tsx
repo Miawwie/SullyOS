@@ -21,31 +21,32 @@
  */
 import React, { useEffect, useState } from 'react';
 import { AMSG_INSTANT_CHAT_ROUTE_EVENT, type InstantChatRouteDetail } from '../../utils/amsgInstantChat';
+import { tx } from '../../context/LanguageContext';
 
 export const NOTICES: Record<string, { title: string; hint: string }> = {
     'worker-outdated': {
-        title: '这一轮在本地生成',
-        hint: '云端 Worker 版本较旧，暂不支持即时对话，请去设置里更新一下',
+        title: tx('这一轮在本地生成'),
+        hint: tx('云端 Worker 版本较旧，暂不支持即时对话，请去设置里更新一下'),
     },
     'worker-unreachable': {
-        title: '这一轮在本地生成',
-        hint: '一时连不上云端，网络恢复后会自动恢复',
+        title: tx('这一轮在本地生成'),
+        hint: tx('一时连不上云端，网络恢复后会自动恢复'),
     },
     'sar-module-worker-outdated': {
-        title: '这一轮在本地生成',
-        hint: 'SAR 模块生效中，云端那台 Worker 还是旧版本，去设置里更新一下',
+        title: tx('这一轮在本地生成'),
+        hint: tx('SAR 模块生效中，云端那台 Worker 还是旧版本，去设置里更新一下'),
     },
     'sar-module-worker-unverified': {
-        title: '这一轮在本地生成',
-        hint: 'SAR 模块生效中，正在确认云端 Worker 版本，确认后会自动恢复',
+        title: tx('这一轮在本地生成'),
+        hint: tx('SAR 模块生效中，正在确认云端 Worker 版本，确认后会自动恢复'),
     },
     'mcp-worker-unreachable': {
-        title: '这一轮在本地生成',
-        hint: '云端连不到你的 MCP 服务器，服务器能从公网访问后云端才用得上',
+        title: tx('这一轮在本地生成'),
+        hint: tx('云端连不到你的 MCP 服务器，服务器能从公网访问后云端才用得上'),
     },
     'xhs-worker-unreachable': {
-        title: '这一轮在本地生成',
-        hint: '云端连不到你的小红书服务器，服务器能从公网访问后云端才用得上',
+        title: tx('这一轮在本地生成'),
+        hint: tx('云端连不到你的小红书服务器，服务器能从公网访问后云端才用得上'),
     },
 };
 

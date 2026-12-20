@@ -809,9 +809,9 @@ const DateApp: React.FC = () => {
     const handleHistoryDelete = async (msg: Message) => {
         setHistoryMenuMsg(null);
         const ok = await requestConfirm({
-            title: '删除这条见面记录？',
-            message: '删除后无法恢复，对应对话片段也会从见面记录里移除。',
-            confirmText: '确认删除',
+            title: tx('删除这条见面记录？'),
+            message: tx('删除后无法恢复，对应对话片段也会从见面记录里移除。'),
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -1152,9 +1152,7 @@ const DateApp: React.FC = () => {
                                     <div className="text-[10px] text-slate-400 mt-1">
                                         {historyView === 'encounter'
                                             ? (group.hasOpeningAnchor ? t('auto_ae988914') : t('auto_529c4dc8'))
-                                            : (group.encounterCount > 0 ? t('auto_f2b13b88').split('{encounterCount}').join(String(group.encounterCount)) : t('auto_b44bd1fb'))}
-                                        {' · '}{group.messages.length} 句
-                                    </div>
+                                            : (group.encounterCount > 0 ? t('auto_f2b13b88').split('{encounterCount}').join(String(group.encounterCount)) : t('auto_b44bd1fb'))}{tx('{p}{length} 句', { p: ' · ', length: group.messages.length })}</div>
                                 </button>
                                 <button
                                     onClick={(event) => {
@@ -1163,7 +1161,7 @@ const DateApp: React.FC = () => {
                                     }}
                                     disabled={historyBusy}
                                     className="shrink-0 text-[11px] font-bold text-blue-500 bg-blue-50 px-3 py-1.5 rounded-full disabled:opacity-40"
-                                >导出{historyView === 'encounter' ? t('auto_7fd47e10') : t('auto_972ed20a')}</button>
+                                >{tx('导出')}{historyView === 'encounter' ? t('auto_7fd47e10') : t('auto_972ed20a')}</button>
                             </div>
                             {expandedHistory.has(group.id) && <div className="p-4 space-y-4">
                                 {group.messages.map(m => {
@@ -1294,7 +1292,7 @@ const DateApp: React.FC = () => {
                     以前这里什么都不渲染，页面只剩角色名的纯黑屏，连退出按钮都没有 */}
                 {!peekLoading && !peekStatus && (
                     <div className="flex-1 flex flex-col items-center justify-center gap-8 -mt-20 z-10 animate-fade-in">
-                        <p className="text-sm font-light text-neutral-500 italic tracking-widest">未能感知到 {char.name} 的状态</p>
+                        <p className="text-sm font-light text-neutral-500 italic tracking-widest">{tx('未能感知到 {name} 的状态', { name: char.name })}</p>
                         <button onClick={() => { trackEvent('重新感知一次角色状态'); startPeek(char); }} className="h-12 px-10 bg-white text-black rounded-full font-bold tracking-[0.1em] text-sm active:scale-95 transition-transform hover:bg-neutral-200">{t('auto_6938b052')}</button>
                         <button onClick={handleBack} className="text-[10px] text-neutral-600 font-medium tracking-wider hover:text-neutral-400 transition-colors">{t('auto_645249a5')}</button>
                     </div>
@@ -1356,9 +1354,7 @@ const DateApp: React.FC = () => {
                                 className="shrink-0 inline-block w-3.5 h-3.5 rounded-full border-2 border-slate-200 animate-spin"
                                 style={{ borderTopColor: '#6366f1', animationDuration: '0.9s' }}
                             />
-                            <span className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">
-                                {char.name}正在沉思
-                            </span>
+                            <span className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">{tx('{name}正在沉思', { name: char.name })}</span>
                             <span className="text-[10px] text-slate-400 truncate">{memoryPalaceStatus}</span>
                         </div>
                     </div>
@@ -1397,9 +1393,7 @@ const DateApp: React.FC = () => {
                                 </div>
                                 <div className="text-[10px] tracking-[0.25em] uppercase font-semibold" style={{ color: '#6366f1' }}>Memory Palace</div>
                                 <p className="text-[17px] font-bold mt-1" style={{ color: '#0f172a' }}>{t('auto_9884f655')}</p>
-                                <p className="text-[11px] text-slate-400 mt-1">
-                                    新增 {memoryPalaceResult.stored} 条 · 去重跳过 {memoryPalaceResult.skipped} 条
-                                    {memoryPalaceResult.batches.length > 1 && t('auto_5756f27e').split('{length}').join(String(memoryPalaceResult.batches.length))}
+                                <p className="text-[11px] text-slate-400 mt-1">{tx('新增 {stored} 条 · 去重跳过 {skipped} 条', { stored: memoryPalaceResult.stored, skipped: memoryPalaceResult.skipped })}{memoryPalaceResult.batches.length > 1 && t('auto_5756f27e').split('{length}').join(String(memoryPalaceResult.batches.length))}
                                 </p>
                                 {memoryPalaceResult.batches.some(b => !b.ok) && (
                                     <p className="text-[10px] text-red-500 mt-1">
@@ -1413,10 +1407,10 @@ const DateApp: React.FC = () => {
                                         living_room: { label: '客厅', color: '#f59e0b' },
                                         bedroom: { label: '卧室', color: '#8b5cf6' },
                                         study: { label: '书房', color: '#0ea5e9' },
-                                        user_room: { label: '用户房间', color: '#ec4899' },
-                                        self_room: { label: '自我房间', color: '#10b981' },
+                                        user_room: { label: tx('用户房间'), color: '#ec4899' },
+                                        self_room: { label: tx('自我房间'), color: '#10b981' },
                                         attic: { label: '阁楼', color: '#6366f1' },
-                                        windowsill: { label: '窗台', color: '#14b8a6' },
+                                        windowsill: { label: tx('窗台'), color: '#14b8a6' },
                                     };
                                     const meta = roomMeta[m.room] || { label: m.room, color: '#64748b' };
                                     const roomLabel = getRoomLabel(m.room as any, userProfile?.name) || meta.label;
@@ -1485,3 +1479,4 @@ export default DateApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

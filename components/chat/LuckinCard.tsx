@@ -3,6 +3,7 @@ import { luckinItemEmoji } from '../../utils/luckinEmoji';
 import PayQr from '../luckin/PayQr';
 import { trackEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 瑞幸 MCP 工具结果卡片 (与 McdCard 同构, 瑞幸蓝主题)
@@ -204,7 +205,7 @@ const OrderSummary: React.FC<{ data: any }> = ({ data }) => {
             {items && items.length > 0 && (
                 <div className="bg-white/70 rounded-lg overflow-hidden border border-[#EFE9DC]">
                     {items.slice(0, 5).map((it, i) => <MenuItemRow key={i} item={it} />)}
-                    {items.length > 5 && <div className="text-[10px] text-slate-400 text-center py-1.5">还有 {items.length - 5} 项…</div>}
+                    {items.length > 5 && <div className="text-[10px] text-slate-400 text-center py-1.5">{tx('还有 {p} 项…', { p: items.length - 5 })}</div>}
                 </div>
             )}
             {total != null && (
@@ -252,7 +253,7 @@ const StoreList: React.FC<{ data: any }> = ({ data }) => {
                     </div>
                 );
             })}
-            {stores.length > 5 && <div className="text-[10px] text-slate-400 text-center">还有 {stores.length - 5} 家门店…</div>}
+            {stores.length > 5 && <div className="text-[10px] text-slate-400 text-center">{tx('还有 {p} 家门店…', { p: stores.length - 5 })}</div>}
         </div>
     );
 };
@@ -338,9 +339,7 @@ const MenuList: React.FC<{ items: any[]; pageSize?: number; onSendCart?: (items:
                             onClick={() => setPage(p => Math.max(0, p - 1))}
                             className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold transition ${safePage === 0 ? 'text-slate-300' : 'text-[#16386F] active:bg-[#EFE9DC] active:scale-90'}`}
                         >‹</button>
-                        <div className="text-[11px] text-[#0B1F3A] font-bold">
-                            第 {safePage + 1} / {totalPages} 页
-                            <span className="text-[9px] text-[#16386F]/60 font-normal ml-1.5">（共 {items.length} 项）</span>
+                        <div className="text-[11px] text-[#0B1F3A] font-bold">{tx('第 {p} / {totalPages} 页', { p: safePage + 1, totalPages })}<span className="text-[9px] text-[#16386F]/60 font-normal ml-1.5">{tx('（共 {length} 项）', { length: items.length })}</span>
                         </div>
                         <button
                             type="button"
@@ -354,7 +353,7 @@ const MenuList: React.FC<{ items: any[]; pageSize?: number; onSendCart?: (items:
             {onSendCart && totalCount > 0 && (
                 <div className="mt-2 flex items-center gap-2 bg-[#F2ECDD]/90 rounded-lg p-2 border border-[#DDD3BC]">
                     <div className="flex-1 min-w-0">
-                        <div className="text-[10px] text-[#0B1F3A]/70">已选 {totalCount} 件</div>
+                        <div className="text-[10px] text-[#0B1F3A]/70">{tx('已选 {totalCount} 件', { totalCount })}</div>
                         {totalPrice > 0 && <div className="text-[14px] font-bold text-[#0B1F3A]">{fmtMoney(totalPrice)}</div>}
                     </div>
                     <button
@@ -401,7 +400,7 @@ const CartCard: React.FC<{ items: LuckinCartItem[] }> = ({ items }) => {
                 ))}
             </div>
             <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] text-slate-600">共 {totalCount} 件</span>
+                <span className="text-[11px] text-slate-600">{tx('共 {totalCount} 件', { totalCount })}</span>
                 {total > 0 && <span className="text-[15px] font-bold text-[#16386F]">{fmtMoney(total)}</span>}
             </div>
         </div>
@@ -483,7 +482,7 @@ const AddressList: React.FC<{ data: any }> = ({ data }) => {
                     </div>
                 );
             })}
-            {list.length > 5 && <div className="text-[10px] text-slate-400 text-center">还有 {list.length - 5} 条…</div>}
+            {list.length > 5 && <div className="text-[10px] text-slate-400 text-center">{tx('还有 {p} 条…', { p: list.length - 5 })}</div>}
         </div>
     );
 };
@@ -505,7 +504,7 @@ const CouponList: React.FC<{ data: any }> = ({ data }) => {
                     <div key={i} className="flex items-center justify-between bg-white/70 rounded-lg p-2 border border-[#EFE9DC]">
                         <div className="min-w-0">
                             <div className="font-bold text-[12px] text-slate-800 truncate">🎟️ {title}</div>
-                            {expire && <div className="text-[10px] text-slate-400">有效期至 {expire}</div>}
+                            {expire && <div className="text-[10px] text-slate-400">{tx('有效期至 {expire}', { expire })}</div>}
                         </div>
                         {value != null && <div className="text-[12px] font-bold text-[#16386F] shrink-0 ml-2">{typeof value === 'number' ? fmtMoney(value) : String(value)}</div>}
                     </div>
@@ -574,9 +573,7 @@ const EmptyResultNotice: React.FC<{ toolName: string }> = ({ toolName }) => {
   return (
     <div className="rounded-lg border p-3 bg-slate-50/70 border-slate-200">
         <div className="text-[12px] font-bold text-slate-600">{t('auto_440f784f')}</div>
-        <div className="text-[10px] text-slate-500 mt-1 leading-relaxed">
-            {toolName} 返回了空列表。常见原因：门店/时段不支持、参数组合不匹配、或服务端临时无可用结果。可以换门店或调整参数重试。
-        </div>
+        <div className="text-[10px] text-slate-500 mt-1 leading-relaxed">{tx('{toolName} 返回了空列表。常见原因：门店/时段不支持、参数组合不匹配、或服务端临时无可用结果。可以换门店或调整参数重试。', { toolName })}</div>
     </div>
 );
 };
@@ -790,9 +787,7 @@ const LuckinCard: React.FC<LuckinCardProps> = ({ toolName, args, result, error, 
                 )}
                 {!isError && args && Object.keys(args).length > 0 && (
                     <details className="text-[9px] text-slate-400 font-mono">
-                        <summary className="cursor-pointer truncate select-none active:text-[#16386F]">
-                            参数: {Object.keys(args).join(', ')}
-                        </summary>
+                        <summary className="cursor-pointer truncate select-none active:text-[#16386F]">{tx('参数: {p}', { p: Object.keys(args).join(', ') })}</summary>
                         <pre className="text-[10px] text-slate-600 mt-1 px-1 py-1 bg-slate-50/80 rounded overflow-auto max-h-40 whitespace-pre-wrap break-all">{(() => { try { return JSON.stringify(args, null, 2); } catch { return String(args); } })()}</pre>
                     </details>
                 )}

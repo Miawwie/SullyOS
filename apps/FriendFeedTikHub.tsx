@@ -3,6 +3,7 @@ import {CaretDown} from '@phosphor-icons/react';
 import {readTikHubKey, saveTikHubKey} from '../utils/tikhub';
 import {sourceLabel, type FriendFeedSource} from '../utils/friendFeedSource';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 export function FriendFeedTikHubSettings() {
   const { t } = useLanguage();
@@ -32,7 +33,7 @@ export function FriendFeedTikHubSettings() {
 export function FriendFeedSourceQuote({source}: {source: FriendFeedSource}) {
   const { t } = useLanguage();
     return <aside className="friend-feed-source">
-        <div><strong>{source.author}</strong><span>{sourceLabel(source)} · 真实帖子</span></div>
+        <div><strong>{source.author}</strong><span>{tx('{p} · 真实帖子', { p: sourceLabel(source) })}</span></div>
         <details><summary>{source.text.slice(0, 180)}{source.text.length > 180 ? t('auto_26f5526f') : t('auto_ff0ede34')}</summary><p>{source.text}</p></details>
         {source.truncated && <small>{t('auto_9bc26421')}</small>}
         <a href={source.url} target="_blank" rel="noopener noreferrer">{t('auto_319919b8')}</a>

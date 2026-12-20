@@ -179,9 +179,9 @@ const FAKE_USER_CAMERA_IMAGE_KEY = 'sully-call-fake-camera-image-v1';
 const USER_CAMERA_PREVIEW_SIZE_KEY = 'sully-call-camera-preview-size-v1';
 const CALL_SETUP_GUIDE_KEY = 'sully-call-setup-guide-v2';
 const VIDEO_CALL_LAYOUTS: Array<{ id: VideoCallLayout; name: string; hint: string }> = [
-  { id: 'stage', name: '沉浸', hint: '展开角色画面，聊天收成字幕' },
-  { id: 'story', name: '剧情', hint: '角色与完整对话均衡展示' },
-  { id: 'mini', name: '轻巧', hint: '缩小舞台，留更多聊天空间' },
+  { id: 'stage', name: '沉浸', hint: tx('展开角色画面，聊天收成字幕') },
+  { id: 'story', name: '剧情', hint: tx('角色与完整对话均衡展示') },
+  { id: 'mini', name: '轻巧', hint: tx('缩小舞台，留更多聊天空间') },
 ];
 const loadVideoCallLayout = (): VideoCallLayout => {
   try {
@@ -192,8 +192,8 @@ const loadVideoCallLayout = (): VideoCallLayout => {
   }
 };
 const USER_CAMERA_PREVIEW_SIZES: Array<{ id: UserCameraPreviewSize; label: string; frameClass: string }> = [
-  { id: 'small', label: '小', frameClass: 'h-[5rem] w-[3.75rem]' },
-  { id: 'medium', label: '中', frameClass: 'h-[7.25rem] w-[5.45rem]' },
+  { id: 'small', label: tx('小'), frameClass: 'h-[5rem] w-[3.75rem]' },
+  { id: 'medium', label: tx('中'), frameClass: 'h-[7.25rem] w-[5.45rem]' },
   { id: 'large', label: '大', frameClass: 'h-[10rem] w-[7.5rem]' },
 ];
 const loadUserCameraPreviewSize = (): UserCameraPreviewSize => {
@@ -759,9 +759,9 @@ const CallApp: React.FC = () => {
   };
   const removeFakeUserCameraImage = async () => {
     const confirmed = await requestConfirm({
-      title: '移除虚拟摄像头图片？',
-      message: '确定移除当前保存的虚拟摄像头静态图片吗？',
-      confirmText: '移除',
+      title: tx('移除虚拟摄像头图片？'),
+      message: tx('确定移除当前保存的虚拟摄像头静态图片吗？'),
+      confirmText: tx('移除'),
       variant: 'danger',
     });
     if (!confirmed) return;
@@ -2685,9 +2685,9 @@ ${sentencePlan}`;
     const prevUser = bubbles[idx - 1];
     if (!prevUser || prevUser.role !== 'user') return;
     const confirmed = await requestConfirm({
-      title: '换个说法？',
-      message: '将重新生成这句回复，并覆盖当前的台词和语音。',
-      confirmText: '重新生成',
+      title: tx('换个说法？'),
+      message: tx('将重新生成这句回复，并覆盖当前的台词和语音。'),
+      confirmText: tx('重新生成'),
       variant: 'warning',
     });
     if (!confirmed) return;
@@ -2925,7 +2925,7 @@ ${sentencePlan}`;
         {showCallSetupGuide && (
           <CallSetupGuide
             step={callSetupGuideStep}
-            characterName={selectedChar?.name || '当前角色'}
+            characterName={selectedChar?.name || tx('当前角色')}
             modelName={selectedChar?.videoAvatar?.fileName}
             modelFormat={selectedChar?.videoAvatar?.format}
             avatarSource={selectedVisualSource}
@@ -3093,13 +3093,13 @@ ${sentencePlan}`;
                     <Cube size={15} weight="fill" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[10px] tracking-[0.16em] text-white/35">角色形象 · {selectedVisualSource === 'upload' ? t('auto_6314178b') : selectedVisualSource === 'date' ? t('auto_8fb9dec8') : selectedChar?.videoAvatar?.format === 'live2d' ? 'LIVE2D' : selectedChar?.videoAvatar?.format === 'vrm' ? 'VRM' : t('auto_53e2db70')}</span>
+                    <span className="block text-[10px] tracking-[0.16em] text-white/35">{tx('角色形象 ·')}{' '}{selectedVisualSource === 'upload' ? t('auto_6314178b') : selectedVisualSource === 'date' ? t('auto_8fb9dec8') : selectedChar?.videoAvatar?.format === 'live2d' ? 'LIVE2D' : selectedChar?.videoAvatar?.format === 'vrm' ? 'VRM' : t('auto_53e2db70')}</span>
                     <span className="mt-0.5 block truncate text-xs text-white/70">{selectedVisualSource === 'upload' ? selectedChar?.companionAvatar?.fileName || 'PNG / GIF' : selectedVisualSource === 'date' ? selectedDateOutfit?.name || t('auto_ef3721d9') : selectedChar?.videoAvatar?.fileName || t('auto_9af3ab97')}</span>
                   </span>
                   <span className="text-xs text-white/30">{hasSelectedVideoVisual ? t('settings') : t('auto_e3b92fe9')}</span>
                 </button>
                 <div className="flex items-center justify-between gap-2 px-2 text-xs text-white/80 [color-scheme:dark]">
-                  <button type="button" aria-pressed={roleCamera.enabled} onClick={roleCamera.toggle}>角色镜头 · {roleCamera.enabled ? t('auto_d78cde07') : t('auto_f628761b')}</button>
+                  <button type="button" aria-pressed={roleCamera.enabled} onClick={roleCamera.toggle}>{tx('角色镜头 ·')}{' '}{roleCamera.enabled ? t('auto_d78cde07') : t('auto_f628761b')}</button>
                   <RoleCameraSelect char={selectedChar} camera={roleCamera}/>
                 </div>
                 <RolePlacementSettings key={selectedChar?.id} control={placement}/>
@@ -3117,8 +3117,8 @@ ${sentencePlan}`;
                     </div>
                     <div className="mt-2 grid grid-cols-2 gap-1.5">
                       {([
-                        { value: 'balanced' as const, label: '轻量 2K', detail: '推荐' },
-                        { value: 'hd' as const, label: '高清 4K', detail: '高性能设备' },
+                        { value: 'balanced' as const, label: tx('轻量 2K'), detail: '推荐' },
+                        { value: 'hd' as const, label: tx('高清 4K'), detail: tx('高性能设备') },
                       ]).map(option => {
                         const active = selectedBuiltinSullyAvatar.builtinQuality === option.value;
                         return (
@@ -3174,8 +3174,8 @@ ${sentencePlan}`;
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-1.5">
                     {([
-                      { value: 'basic' as const, label: '基础版', detail: '零额外请求' },
-                      { value: 'high' as const, label: '高质量版', detail: '副 API 排练' },
+                      { value: 'basic' as const, label: tx('基础版'), detail: tx('零额外请求') },
+                      { value: 'high' as const, label: tx('高质量版'), detail: tx('副 API 排练') },
                     ]).map(option => {
                       const active = (selectedChar?.videoCallPerformanceQuality || 'basic') === option.value;
                       return (
@@ -3297,7 +3297,7 @@ ${sentencePlan}`;
                 <div className="w-10 h-10 shrink-0 overflow-hidden rounded-full border border-white/20 flex items-center justify-center text-sm" style={{ backgroundColor: `${accentColor}35` }}>{recordAvatar ? <TokenImg value={recordAvatar} alt={record.characterName} className="w-full h-full object-cover" /> : (record.characterName[0] || t('auto_198631ac'))}</div>
                 <div className="min-w-0 flex-1">
                   <div className="font-medium text-sm">{record.characterName}</div>
-                  <div className="text-xs text-white/45 mt-0.5">{record.mode === 'video' ? t('auto_fa4e33b6') : record.mode === 'voice' ? t('auto_7a73e125') : t('auto_b8f8adbc')} · {formatDuration(record.durationSec)} · {turnCount}轮对话</div>
+                  <div className="text-xs text-white/45 mt-0.5">{record.mode === 'video' ? t('auto_fa4e33b6') : record.mode === 'voice' ? t('auto_7a73e125') : t('auto_b8f8adbc')}{' '}{tx('· {p} · {turnCount}轮对话', { p: formatDuration(record.durationSec), turnCount })}</div>
                 </div>
                 <button onClick={(e) => { e.stopPropagation(); handleDeleteRecord(record); }} className="text-xs px-2 py-1 rounded-lg text-white/35 transition hover:text-rose-300">{t('auto_3755f56f')}</button>
               </div>
@@ -3312,7 +3312,7 @@ ${sentencePlan}`;
           <div className="absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center px-6">
             <div className={`w-full max-w-sm rounded-3xl border border-white/15 bg-gradient-to-b p-5 shadow-2xl ${lightTheme ? 'from-white to-[#f0edf9]' : 'from-[#1a1130] to-[#0a0613]'}`}>
               <div className="text-base font-semibold text-white">{t('auto_aa65f48c')}</div>
-              <p className="mt-2 text-sm text-white/55 leading-relaxed">和 {deleteConfirmRecord.characterName} 的这通通话将被永久删除。</p>
+              <p className="mt-2 text-sm text-white/55 leading-relaxed">{tx('和 {characterName} 的这通通话将被永久删除。', { characterName: deleteConfirmRecord.characterName })}</p>
               <div className="mt-5 grid grid-cols-2 gap-2">
                 <button onClick={() => setDeleteConfirmRecord(null)} className="py-2.5 rounded-2xl border border-white/20 text-white/80 transition active:scale-[0.97]">{t('cancel')}</button>
                 <button onClick={confirmDeleteRecord} className="keep-white py-2.5 rounded-2xl bg-rose-500/80 text-white font-semibold transition active:scale-[0.97]">{t('auto_3755f56f')}</button>
@@ -3533,9 +3533,7 @@ ${sentencePlan}`;
             </div>
           )}
           {memoryPalaceStatus && (
-            <div className="mt-1 text-[10px] text-white/55 animate-pulse">
-              记忆整理 · {memoryPalaceStatus}
-            </div>
+            <div className="mt-1 text-[10px] text-white/55 animate-pulse">{tx('记忆整理 · {memoryPalaceStatus}', { memoryPalaceStatus })}</div>
           )}
         </div>
       </div>
@@ -3554,7 +3552,7 @@ ${sentencePlan}`;
               </RolePlacementLayer> : t('auto_6ddba5a2')}
             </div>
           ) : <VRMVideoCallStage
-            characterName={selectedChar?.name || '未选择'}
+            characterName={selectedChar?.name || tx('未选择')}
             fallbackAvatar={selectedChar?.avatar}
             model={!showLive2DSettings && roleCamera.view === 'model' ? selectedChar?.videoAvatar : undefined}
             staticAvatarSource={staticVideoSource}
@@ -3865,9 +3863,7 @@ ${sentencePlan}`;
             </div>
           )}
           {!isListening && isTranscribing && (
-            <div className="text-[10px] text-white/45 mt-1 px-1 animate-pulse">
-              正在通过 {getSttProviderLabel(activeSttProvider)} 识别刚才那句话……
-            </div>
+            <div className="text-[10px] text-white/45 mt-1 px-1 animate-pulse">{tx('正在通过 {p} 识别刚才那句话……', { p: getSttProviderLabel(activeSttProvider) })}</div>
           )}
         </div>
       )}
@@ -3967,8 +3963,8 @@ ${sentencePlan}`;
               <button
                 onClick={async () => {
                   const confirmed = await requestConfirm({
-                    title: '恢复默认背景？',
-                    message: '将移除当前自定义视频通话背景并恢复默认画面。',
+                    title: tx('恢复默认背景？'),
+                    message: tx('将移除当前自定义视频通话背景并恢复默认画面。'),
                     confirmText: '恢复默认',
                     variant: 'warning',
                   });
@@ -4005,7 +4001,7 @@ ${sentencePlan}`;
         <div className="absolute inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center px-6">
           <div className={`w-full max-w-sm rounded-3xl border border-white/15 bg-gradient-to-b p-5 shadow-2xl ${lightTheme ? 'from-white to-[#f0edf9]' : 'from-[#1a1130] to-[#0a0613]'}`}>
             <div className="text-lg font-semibold text-white">{t('auto_566cbb3c')}</div>
-            <p className="mt-2 text-sm text-white/65 leading-relaxed">和{selectedChar?.name || t('auto_51c29d67')}聊了 {formatDuration(elapsedSeconds)}，这通电话会好好保存下来。</p>
+            <p className="mt-2 text-sm text-white/65 leading-relaxed">{tx('和')}{selectedChar?.name || t('auto_51c29d67')}{tx('聊了 {p}，这通电话会好好保存下来。', { p: formatDuration(elapsedSeconds) })}</p>
             <div className="mt-5 space-y-2">
               <button onClick={() => {
                 setShowHangupConfirm(false);
@@ -4087,3 +4083,4 @@ export default CallApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

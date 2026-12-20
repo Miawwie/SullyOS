@@ -11,6 +11,7 @@ import BackButton from '../components/os/BackButton';
 import Switch from '../components/os/Switch';
 import { Camera, ImageSquare, GlobeSimple, MagnifyingGlass, Lightning } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const TWEMOJI_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72';
 const twemojiUrl = (codepoint: string) => `${TWEMOJI_BASE}/${codepoint}.png`;
@@ -555,7 +556,7 @@ Generate realistic results linking to hypothetical URLs.`;
                             className="w-full bg-slate-100 rounded-xl px-4 py-3 text-sm focus:outline-blue-500 font-mono" 
                         />
                         <p className="text-[10px] text-slate-400 mt-2 leading-relaxed bg-slate-50 p-2 rounded">
-                            <span className="font-bold">{t('auto_4c956186')}</span> 配置 Key 后可搜索现实世界的内容（如B站{packageHas('xiaohongshu') ? t('auto_893adec8') : ''}）。<br/>{t('auto_35fa343c')}</p>
+                            <span className="font-bold">{t('auto_4c956186')}</span>{' '}{tx('配置 Key 后可搜索现实世界的内容（如B站')}{packageHas('xiaohongshu') ? t('auto_893adec8') : ''}）。<br/>{t('auto_35fa343c')}</p>
                     </div>
                     <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
                         <div className="flex-1">

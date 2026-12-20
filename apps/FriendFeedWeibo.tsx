@@ -10,6 +10,7 @@ import {followedAuthors} from '../utils/friendFeedActivity';
 import type {CharacterGroup,CharacterProfile} from '../types';
 import {FriendFeedGroupedList} from './FriendFeedGroupedList';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 export function FriendFeedWeiboConnection({circleId,onTimeline}:{circleId?:string;onTimeline?:()=>void}={}) {
   const { t } = useLanguage();
@@ -116,7 +117,7 @@ export function FriendFeedWeiboTimeline({feed,circleId,onConnect,showConnectionL
     const stream=feed.weiboStreams?.find(s=>s.circleId===circleId);
     const [busy,setBusy]=useState(false),[status,setStatus]=useState('');
     const run=async(action:()=>Promise<void|WeiboSyncResult>)=>{if(busy)return;setBusy(true);setStatus('');try{const result=await action();setStatus(result?weiboSyncMessage(result):t('auto_cb84a961'));}catch(e){setStatus(e instanceof Error?e.message:t('auto_a8f14c99'));}finally{setBusy(false);}};
-    return <details open className="friend-feed-profile-controls ff-disclosure"><summary><span>{t('auto_baae0421')}</span><small>{feed.syncLimit||50} 条</small><CaretDown size={16} aria-hidden="true"/></summary>
+    return <details open className="friend-feed-profile-controls ff-disclosure"><summary><span>{t('auto_baae0421')}</span><small>{feed.syncLimit||50}{' '}{tx('条')}</small><CaretDown size={16} aria-hidden="true"/></summary>
         <div className="ff-disclosure-body">
         <label className="ff-setting-field">{t('auto_d8d0bb39')}<select aria-label={t('auto_d8d0bb39')} value={resolveFriendFeedSettings(feed.settings).weiboHomeMode} disabled={busy} onChange={e=>void run(()=>saveWeiboHomeMode(e.target.value==='latest'?'latest':'default'))}>
             <option value="default">{t('auto_337dae4c')}</option><option value="latest">{t('auto_c3c1adc8')}</option></select></label>

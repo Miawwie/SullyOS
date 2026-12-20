@@ -9,6 +9,7 @@ import { useCallAvatarSetup } from '../call/useCallAvatarSetup';
 import Live2DActionSettings from '../call/Live2DActionSettings';
 import type { RolePlacementControl } from '../call/RolePlacement';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function CompanionAvatarSettings({ char, close, placement }: { char: CharacterProfile; close(): void; placement?: RolePlacementControl }) {
   const { t } = useLanguage();
@@ -29,7 +30,7 @@ export default function CompanionAvatarSettings({ char, close, placement }: { ch
   return <div className="sully-stage-dark absolute inset-0 z-[40] flex flex-col bg-[#1d1827] text-white" role="dialog" aria-modal="true" aria-label={t('auto_6e63cf9b')}
     onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); back(); } }}>
     <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-      <h2 className="text-lg font-semibold">{char.name}的角色形象</h2>
+      <h2 className="text-lg font-semibold">{tx('{name}的角色形象', { name: char.name })}</h2>
       <button type="button" autoFocus onClick={close} className="rounded-lg border border-white/20 px-3 py-2">{t('auto_33246f6a')}</button>
     </header>
     <div className="min-h-0 flex-1 overflow-y-auto">

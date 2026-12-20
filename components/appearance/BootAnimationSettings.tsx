@@ -1,6 +1,7 @@
 import React from 'react';
 import type { OSTheme } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function BootAnimationSettings({theme,updateTheme}: {
   theme: OSTheme;
@@ -12,8 +13,8 @@ export default function BootAnimationSettings({theme,updateTheme}: {
     <p className="mt-1 text-[10px] leading-relaxed text-slate-400">{t('auto_58716879')}</p>
     <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label={t('auto_e145cd1c')}>
       {([
-        {id:'classic',name:'原版',description:'壁纸柔光 · 文字浮现'},
-        {id:'jellyfish',name:'水母',description:'紫色星光 · 小水母'},
+        {id:'classic',name:'原版',description:tx('壁纸柔光 · 文字浮现')},
+        {id:'jellyfish',name:'水母',description:tx('紫色星光 · 小水母')},
       ] as const).map(option => <button key={option.id} type="button"
         aria-pressed={(theme.bootAnimationStyle || 'jellyfish') === option.id}
         onClick={()=>updateTheme({bootAnimationStyle:option.id})}

@@ -14,6 +14,7 @@ import {
   resolveAmsgLimits,
 } from '../../utils/amsgLimits';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 「主动频率」：用户给这个角色定的几条上限（主动消息 2.0 面板里点「调整」打开）。
@@ -135,11 +136,11 @@ const ActiveMsg2PacingModal: React.FC<ActiveMsg2PacingModalProps> = ({
           <Field
             label={t('auto_ca7be7bc')}
             hint={t('auto_a0198647')}
-            warning={maxUnanswered === '0' ? '选了不限，你不回的时候 TA 可以一直接着找你，每一次都要消耗 API 额度。' : null}
+            warning={maxUnanswered === '0' ? tx('选了不限，你不回的时候 TA 可以一直接着找你，每一次都要消耗 API 额度。') : null}
           >
             <select value={maxUnanswered} onChange={(e) => setMaxUnanswered(e.target.value)} className={selectClass}>
-              <option value="">默认（{DEFAULT_MAX_UNANSWERED_SENDS} 次）</option>
-              {range(1, 10).map((n) => <option key={n} value={String(n)}>{n} 次</option>)}
+              <option value="">{tx('默认（{DEFAULT_MAX_UNANSWERED_SENDS} 次）', { DEFAULT_MAX_UNANSWERED_SENDS })}</option>
+              {range(1, 10).map((n) => <option key={n} value={String(n)}>{tx('{n} 次', { n })}</option>)}
               <option value="0">{t('auto_09c4fc25')}</option>
             </select>
           </Field>
@@ -149,7 +150,7 @@ const ActiveMsg2PacingModal: React.FC<ActiveMsg2PacingModalProps> = ({
             hint={t('auto_3abdaa62')}
           >
             <select value={minGap} onChange={(e) => setMinGap(e.target.value)} className={selectClass}>
-              <option value="">默认（{describeMinutes(DEFAULT_MIN_SEND_GAP_MINUTES)}）</option>
+              <option value="">{tx('默认（{p}）', { p: describeMinutes(DEFAULT_MIN_SEND_GAP_MINUTES) })}</option>
               {GAP_OPTIONS.map((m) => <option key={m} value={String(m)}>{describeMinutes(m)}</option>)}
               <option value="0">{t('auto_204f25ff')}</option>
             </select>
@@ -161,7 +162,7 @@ const ActiveMsg2PacingModal: React.FC<ActiveMsg2PacingModalProps> = ({
           >
             <select value={dailyCap} onChange={(e) => setDailyCap(e.target.value)} className={selectClass}>
               <option value="">{t('auto_17bdc5ff')}</option>
-              {DAILY_CAP_OPTIONS.map((n) => <option key={n} value={String(n)}>{n} 次</option>)}
+              {DAILY_CAP_OPTIONS.map((n) => <option key={n} value={String(n)}>{tx('{n} 次', { n })}</option>)}
             </select>
           </Field>
 
@@ -170,8 +171,8 @@ const ActiveMsg2PacingModal: React.FC<ActiveMsg2PacingModalProps> = ({
             hint={t('auto_b601e3e2')}
           >
             <select value={recurringStop} onChange={(e) => setRecurringStop(e.target.value)} className={selectClass}>
-              <option value="">默认（{DEFAULT_RECURRING_STOP_AFTER} 次）</option>
-              {range(1, 10).map((n) => <option key={n} value={String(n)}>{n} 次</option>)}
+              <option value="">{tx('默认（{DEFAULT_RECURRING_STOP_AFTER} 次）', { DEFAULT_RECURRING_STOP_AFTER })}</option>
+              {range(1, 10).map((n) => <option key={n} value={String(n)}>{tx('{n} 次', { n })}</option>)}
               <option value="0">{t('auto_8a796502')}</option>
             </select>
           </Field>
@@ -181,8 +182,8 @@ const ActiveMsg2PacingModal: React.FC<ActiveMsg2PacingModalProps> = ({
             hint={t('auto_4a469e06')}
           >
             <select value={maxTasks} onChange={(e) => setMaxTasks(e.target.value)} className={selectClass}>
-              <option value="">默认（{DEFAULT_MAX_ACTIVE_TASKS} 次）</option>
-              {range(1, MAX_ACTIVE_TASKS_CEILING).map((n) => <option key={n} value={String(n)}>{n} 次</option>)}
+              <option value="">{tx('默认（{DEFAULT_MAX_ACTIVE_TASKS} 次）', { DEFAULT_MAX_ACTIVE_TASKS })}</option>
+              {range(1, MAX_ACTIVE_TASKS_CEILING).map((n) => <option key={n} value={String(n)}>{tx('{n} 次', { n })}</option>)}
             </select>
           </Field>
         </section>
@@ -198,9 +199,7 @@ const ActiveMsg2PacingModal: React.FC<ActiveMsg2PacingModalProps> = ({
             </div>
             <p className="amsg-pacing-hint">{t('auto_4fc6b6b4')}</p>
               {willCancelRecurring ? (
-                <p className="amsg-pacing-warning">
-                  TA 排过 {selfRecurringTaskCount} 次重复消息，保存后会一起取消。
-                </p>
+                <p className="amsg-pacing-warning">{tx('TA 排过 {selfRecurringTaskCount} 次重复消息，保存后会一起取消。', { selfRecurringTaskCount })}</p>
               ) : null}
           </div>
 

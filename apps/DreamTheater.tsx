@@ -18,6 +18,7 @@ import {
     CaretLeft, MoonStars, ArrowClockwise, X, Eye, Sparkle, Lock, Question, Trash,
 } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 // ============================================================
 //  Dream Theater · 梦境演出系统
@@ -41,19 +42,19 @@ type Ambient = 'stars' | 'petals' | 'bubbles' | 'feathers' | 'dust' | 'sparkle' 
 interface DreamTheme { label: string; sub: string; accent: string; bg: string; ambient: Ambient; serif?: boolean; }
 
 const THEMES: Record<DreamArchetype, DreamTheme> = {
-    sweet:     { label: '甜梦',     sub: 'Sweet Dream',     accent: '#ffc2e0', bg: 'radial-gradient(130% 90% at 50% 20%, #3a2436 0%, #1c1620 60%, #120e16 100%)', ambient: 'sparkle', serif: true },
-    nightmare: { label: '噩梦',     sub: 'Nightmare',       accent: '#ff5f6d', bg: 'radial-gradient(120% 100% at 50% 0%, #2a0f12 0%, #100608 55%, #050304 100%)', ambient: 'dust' },
-    flower:    { label: '花之梦',   sub: 'Flower Dream',    accent: '#a8e6a0', bg: 'radial-gradient(130% 90% at 50% 25%, #1f3326 0%, #15211a 60%, #0d130f 100%)', ambient: 'petals', serif: true },
-    flying:    { label: '飞翔之梦', sub: 'Flying Dream',    accent: '#9fd8ff', bg: 'radial-gradient(140% 100% at 50% 10%, #1d2c40 0%, #14202f 55%, #0b1018 100%)', ambient: 'feathers', serif: true },
-    falling:   { label: '坠落之梦', sub: 'Falling Dream',   accent: '#9a8cff', bg: 'linear-gradient(180deg, #221c3a 0%, #15102a 45%, #0a0712 100%)', ambient: 'dust' },
-    starry:    { label: '星空之梦', sub: 'Starry Dream',    accent: '#cdd6ff', bg: 'radial-gradient(130% 110% at 50% 0%, #161a3a 0%, #0c0e22 55%, #05060f 100%)', ambient: 'stars', serif: true },
-    ocean:     { label: '海之梦',   sub: 'Ocean Dream',     accent: '#6fd3e0', bg: 'radial-gradient(130% 110% at 50% 80%, #103040 0%, #0a1d2a 55%, #060f16 100%)', ambient: 'bubbles', serif: true },
-    childhood: { label: '童年之梦', sub: 'Childhood Dream', accent: '#ffd98a', bg: 'radial-gradient(130% 95% at 50% 25%, #34281a 0%, #211a12 60%, #14100b 100%)', ambient: 'dust', serif: true },
-    anxiety:   { label: '焦虑之梦', sub: 'Anxiety Dream',   accent: '#ff9a9a', bg: 'radial-gradient(120% 100% at 50% 50%, #2a1f22 0%, #181214 60%, #0d0a0b 100%)', ambient: 'none' },
-    forgotten: { label: '遗忘之梦', sub: 'Forgotten Dream', accent: '#c9cdd6', bg: 'radial-gradient(130% 100% at 50% 40%, #232529 0%, #16171a 60%, #0c0d0f 100%)', ambient: 'dust', serif: true },
-    prophetic: { label: '预言之梦', sub: 'Prophetic Dream', accent: '#c9a8ff', bg: 'radial-gradient(130% 100% at 50% 15%, #271a3a 0%, #181029 60%, #0d0816 100%)', ambient: 'sparkle', serif: true },
-    lucid:     { label: '清醒梦',   sub: 'Lucid Dream',     accent: '#7ef0d0', bg: 'radial-gradient(140% 110% at 50% 30%, #15302e 0%, #0e201f 55%, #081413 100%)', ambient: 'sparkle' },
-    deepsleep: { label: '深眠',     sub: 'Deep Sleep',      accent: 'rgba(255,255,255,0.35)', bg: 'radial-gradient(120% 120% at 50% 50%, #0a0b10 0%, #050608 70%, #000 100%)', ambient: 'none', serif: true },
+    sweet:     { label: tx('甜梦'),     sub: 'Sweet Dream',     accent: '#ffc2e0', bg: 'radial-gradient(130% 90% at 50% 20%, #3a2436 0%, #1c1620 60%, #120e16 100%)', ambient: 'sparkle', serif: true },
+    nightmare: { label: tx('噩梦'),     sub: 'Nightmare',       accent: '#ff5f6d', bg: 'radial-gradient(120% 100% at 50% 0%, #2a0f12 0%, #100608 55%, #050304 100%)', ambient: 'dust' },
+    flower:    { label: tx('花之梦'),   sub: 'Flower Dream',    accent: '#a8e6a0', bg: 'radial-gradient(130% 90% at 50% 25%, #1f3326 0%, #15211a 60%, #0d130f 100%)', ambient: 'petals', serif: true },
+    flying:    { label: tx('飞翔之梦'), sub: 'Flying Dream',    accent: '#9fd8ff', bg: 'radial-gradient(140% 100% at 50% 10%, #1d2c40 0%, #14202f 55%, #0b1018 100%)', ambient: 'feathers', serif: true },
+    falling:   { label: tx('坠落之梦'), sub: 'Falling Dream',   accent: '#9a8cff', bg: 'linear-gradient(180deg, #221c3a 0%, #15102a 45%, #0a0712 100%)', ambient: 'dust' },
+    starry:    { label: tx('星空之梦'), sub: 'Starry Dream',    accent: '#cdd6ff', bg: 'radial-gradient(130% 110% at 50% 0%, #161a3a 0%, #0c0e22 55%, #05060f 100%)', ambient: 'stars', serif: true },
+    ocean:     { label: tx('海之梦'),   sub: 'Ocean Dream',     accent: '#6fd3e0', bg: 'radial-gradient(130% 110% at 50% 80%, #103040 0%, #0a1d2a 55%, #060f16 100%)', ambient: 'bubbles', serif: true },
+    childhood: { label: tx('童年之梦'), sub: 'Childhood Dream', accent: '#ffd98a', bg: 'radial-gradient(130% 95% at 50% 25%, #34281a 0%, #211a12 60%, #14100b 100%)', ambient: 'dust', serif: true },
+    anxiety:   { label: tx('焦虑之梦'), sub: 'Anxiety Dream',   accent: '#ff9a9a', bg: 'radial-gradient(120% 100% at 50% 50%, #2a1f22 0%, #181214 60%, #0d0a0b 100%)', ambient: 'none' },
+    forgotten: { label: tx('遗忘之梦'), sub: 'Forgotten Dream', accent: '#c9cdd6', bg: 'radial-gradient(130% 100% at 50% 40%, #232529 0%, #16171a 60%, #0c0d0f 100%)', ambient: 'dust', serif: true },
+    prophetic: { label: tx('预言之梦'), sub: 'Prophetic Dream', accent: '#c9a8ff', bg: 'radial-gradient(130% 100% at 50% 15%, #271a3a 0%, #181029 60%, #0d0816 100%)', ambient: 'sparkle', serif: true },
+    lucid:     { label: tx('清醒梦'),   sub: 'Lucid Dream',     accent: '#7ef0d0', bg: 'radial-gradient(140% 110% at 50% 30%, #15302e 0%, #0e201f 55%, #081413 100%)', ambient: 'sparkle' },
+    deepsleep: { label: tx('深眠'),     sub: 'Deep Sleep',      accent: 'rgba(255,255,255,0.35)', bg: 'radial-gradient(120% 120% at 50% 50%, #0a0b10 0%, #050608 70%, #000 100%)', ambient: 'none', serif: true },
 };
 
 // 选择器/调试用的固定顺序与「修正后的连续编号」。
@@ -107,7 +108,7 @@ const DREAM_BOX_FILE: Record<DreamArchetype, string> = {
 const boxPath = (a: DreamArchetype): string => DREAM_BOX_DIR + encodeURIComponent(DREAM_BOX_FILE[a]);
 
 // 盲盒系列（目前就这一款；保留结构便于以后扩成多套）
-const DREAM_BOX_SERIES = { id: 'dreamcats-01', title: '小小梦境 · 喵梦盲盒', sub: 'Dream Cats' };
+const DREAM_BOX_SERIES = { id: 'dreamcats-01', title: tx('小小梦境 · 喵梦盲盒'), sub: 'Dream Cats' };
 
 // 收藏册：账号级，localStorage。记录每个原型的首次解锁时间与累计抽到次数（含重复）。
 const DREAM_COLLECTION_KEY = 'os_dream_collection';
@@ -603,7 +604,7 @@ const DreamTheater: React.FC<{ char: CharacterProfile; onExit: () => void }> = (
             const outcome = await trySubmitCloudGeneration({
                 purpose: 'dream', char: { id: cid, name: cname }, messages, params: DREAM_REQUEST_PARAMS,
                 api: apiConfig, context: { archetype: chosenArchetype }, apiMeta: dreamApiMeta(char),
-                notifyCopy: { title: `${cname}的梦已成形`, body: '点开看看 TA 梦见了什么' },
+                notifyCopy: { title: tx('{cname}的梦已成形', { cname }), body: '点开看看 TA 梦见了什么' },
             }).catch((e): { route: 'local' } => {
                 // 云端那道门自己出错不能连累本机生成
                 console.warn('[cloud-gen] 梦境交云端出错，改在本机生成', e);
@@ -740,9 +741,9 @@ const DreamTheater: React.FC<{ char: CharacterProfile; onExit: () => void }> = (
     const handlePlayExit = async () => {
         if (savedRef.current) { onExit(); return; }
         const ok = await requestConfirm({
-            title: '放弃本次生成的梦境？',
-            message: '离开后这段梦境将不会保留。',
-            confirmText: '确认离开',
+            title: tx('放弃本次生成的梦境？'),
+            message: tx('离开后这段梦境将不会保留。'),
+            confirmText: tx('确认离开'),
             variant: 'warning',
         });
         if (!ok) return;
@@ -768,13 +769,11 @@ const DreamTheater: React.FC<{ char: CharacterProfile; onExit: () => void }> = (
                 actions={<>
                     <button onClick={() => setDayPrompt(null)} className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold text-white/70 bg-white/[0.06] border border-white/[0.1]">{t('auto_e8b67408')}</button>
                     <button onClick={() => { setDayPrompt(null); trackEvent('无视今日提醒再看一场梦'); start({ override: true }); }} className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold text-[#15121c]" style={{ background: '#cdd6ff' }}>{t('auto_e2b53ba3')}</button>
-                </>}>{t('auto_8e654f4a')}<br />真要再看一场吗？（今天最多 {DREAM_DAILY_TYPE_CAP} 种）
-            </DreamPopup>
+                </>}>{t('auto_8e654f4a')}<br />{tx('真要再看一场吗？（今天最多 {DREAM_DAILY_TYPE_CAP} 种）', { DREAM_DAILY_TYPE_CAP })}</DreamPopup>
         )}
         {dayPrompt === 'limit' && (
             <DreamPopup title={t('auto_1c05d7dd').split('{name}').join(String(char.name))} onClose={() => setDayPrompt(null)}
-                actions={<button onClick={() => setDayPrompt(null)} className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold text-[#15121c]" style={{ background: '#cdd6ff' }}>{t('auto_e4030c77')}</button>}>
-                同一天最多只能窥见 {DREAM_DAILY_TYPE_CAP} 种不同的梦。<br />{t('auto_eae53c00')}</DreamPopup>
+                actions={<button onClick={() => setDayPrompt(null)} className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold text-[#15121c]" style={{ background: '#cdd6ff' }}>{t('auto_e4030c77')}</button>}>{tx('同一天最多只能窥见 {DREAM_DAILY_TYPE_CAP} 种不同的梦。', { DREAM_DAILY_TYPE_CAP })}<br />{t('auto_eae53c00')}</DreamPopup>
         )}
     </>);
 
@@ -801,8 +800,7 @@ const DreamTheater: React.FC<{ char: CharacterProfile; onExit: () => void }> = (
                         <div className="absolute inset-0 blur-2xl rounded-full" style={{ background: '#cdd6ff44' }} />
                     </div>
                     <div className="text-[10px] tracking-[0.4em] uppercase mb-3" style={{ color: '#cdd6ff' }}>Dream Theater</div>
-                    <h1 className="text-[24px] font-light text-white leading-snug mb-4" style={{ fontFamily: SERIF }}>{t('auto_bfbb7eff')}<br />{char.name} 已经忘记的梦
-                    </h1>
+                    <h1 className="text-[24px] font-light text-white leading-snug mb-4" style={{ fontFamily: SERIF }}>{t('auto_bfbb7eff')}<br />{tx('{name} 已经忘记的梦', { name: char.name })}</h1>
                     <p className="text-[12px] text-white/45 leading-relaxed max-w-[270px] mb-1" style={{ fontFamily: SERIF }}>{t('auto_5d45432a')}<br />{t('auto_41fa2c83')}<br />{t('auto_c7e1ee12')}<br />{t('auto_35a6b064')}</p>
 
                     {phase === 'error' && (
@@ -862,8 +860,8 @@ const DreamTheater: React.FC<{ char: CharacterProfile; onExit: () => void }> = (
                     <DreamPopup title={t('auto_3763d027')} onClose={() => setShowHelp(false)}
                         actions={<button onClick={() => setShowHelp(false)} className="flex-1 py-2.5 rounded-xl text-[12px] font-semibold text-[#15121c]" style={{ background: '#cdd6ff' }}>{t('auto_3278ce79')}</button>}>
                         <div className="text-left space-y-2">
-                            <p>{t('auto_c4c770a4')}{' '}<b className="text-white/80">{t('auto_d8e3ae22')}</b> {char.name} 的梦。重复生成会被提醒，你仍可选「少管我！」继续。</p>
-                            <p>{t('auto_b8e0653e')}{' '}<b className="text-white/80">{DREAM_DAILY_TYPE_CAP} 种</b>{t('auto_01d0ea51')}</p>
+                            <p>{t('auto_c4c770a4')}{' '}<b className="text-white/80">{t('auto_d8e3ae22')}</b>{' '}{tx('{name} 的梦。重复生成会被提醒，你仍可选「少管我！」继续。', { name: char.name })}</p>
+                            <p>{t('auto_b8e0653e')}{' '}<b className="text-white/80">{tx('{DREAM_DAILY_TYPE_CAP} 种', { DREAM_DAILY_TYPE_CAP })}</b>{t('auto_01d0ea51')}</p>
                             <p>{t('auto_5b09e5a8')}{' '}<b className="text-white/80">{ALL_ARCHETYPES.length}</b>{' '}{t('auto_a55e0539')}{' '}<b style={{ color: '#ffe08a' }}>{t('auto_30342152')}</b>{t('auto_f10f2635')}</p>
                             <p>{t('auto_b33eb145')}</p>
                             <p>{t('auto_bf96375b')}</p>
@@ -972,7 +970,7 @@ const DreamTheater: React.FC<{ char: CharacterProfile; onExit: () => void }> = (
                                     {/* 隐藏款角标：无论解锁与否都标出来，制造「特别款」的存在感 */}
                                     {isSecret && (
                                         <span className="absolute top-0 left-0 z-10 px-1.5 py-0.5 text-[7.5px] font-bold tracking-wider rounded-br-lg"
-                                            style={{ background: GOLD, color: '#15121c' }}>✦ 隐藏款</span>
+                                            style={{ background: GOLD, color: '#15121c' }}>{tx('✦ 隐藏款')}</span>
                                     )}
                                     {owned ? (
                                         <>
@@ -993,7 +991,7 @@ const DreamTheater: React.FC<{ char: CharacterProfile; onExit: () => void }> = (
                                         <div className="aspect-square flex flex-col items-center justify-center gap-2"
                                             style={{ background: `radial-gradient(circle at 50% 42%, ${GOLD}1f, transparent 70%)` }}>
                                             <Sparkle size={22} weight="fill" style={{ color: GOLD }} />
-                                            <span className="text-[8px] tracking-wider" style={{ color: `${GOLD}aa` }}>某种很罕见的梦</span>
+                                            <span className="text-[8px] tracking-wider" style={{ color: `${GOLD}aa` }}>{tx('某种很罕见的梦')}</span>
                                         </div>
                                     ) : (
                                         <div className="aspect-square flex flex-col items-center justify-center gap-2 text-white/20"
@@ -1073,8 +1071,8 @@ const DreamTheater: React.FC<{ char: CharacterProfile; onExit: () => void }> = (
                             <div className="mt-1 flex items-center gap-2">
                                 {boxReveal.isNew
                                     ? <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider" style={{ background: theme.accent, color: '#15121c' }}>NEW ✦</span>
-                                    : <span className="px-2 py-0.5 rounded-full text-[10px] text-white/60 border border-white/15">已有 · 再抽到 ×{boxReveal.count}</span>}
-                                <span className="text-[12px] text-white/80" style={{ fontFamily: SERIF }}>{THEMES[boxReveal.archetype].label}喵</span>
+                                    : <span className="px-2 py-0.5 rounded-full text-[10px] text-white/60 border border-white/15">{tx('已有 · 再抽到 ×{count}', { count: boxReveal.count })}</span>}
+                                <span className="text-[12px] text-white/80" style={{ fontFamily: SERIF }}>{tx('{label}喵', { label: THEMES[boxReveal.archetype].label })}</span>
                             </div>
                             <button onClick={() => { setPhase('collection'); trackEvent('打开梦境盲盒收藏册'); }} className="mt-2 text-[11px] text-white/45 underline active:scale-95">
                                 {boxReveal.isNew ? t('auto_a6d3b138') : t('auto_bd1bc3e8')}

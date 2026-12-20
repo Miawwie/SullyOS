@@ -8,6 +8,7 @@ import {enqueuePreviewBuild} from '../../utils/previewRenderQueue';
 import { beautyPreviewDocument, PREVIEW_WIDTH, PREVIEW_HEIGHT } from '../../utils/beautyPreview';
 import {bindDecorationPreview,type DecorationPreviewState} from '../../utils/decorationPreviewInteraction';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface BeautyPreviewHandle { capture: () => Promise<HTMLCanvasElement> }
 interface Props { data: unknown; compact?: boolean; sceneScope?: 'preset'|'all'; thumbnailPart?:DecorationThumbnailPart|'full' }
@@ -159,7 +160,7 @@ export default memo(forwardRef<BeautyPreviewHandle, Props>(function BeautyPreset
   return <div className="beauty-preset-preview" data-thumbnail-part={part} ref={container}>
     {!isChat && !compact && desktopPages > 1 && <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:16,marginBottom:10}}>
       <button type="button" aria-label={t('auto_4846ad1a')} title={t('auto_4846ad1a')} disabled={desktopPage === 0} onClick={() => setDesktopPage(p => p - 1)}>←</button>
-      <select aria-label={t('auto_97a8baa8')} value={desktopPage} onChange={e => setDesktopPage(Number(e.target.value))} style={{padding:'6px 10px',borderRadius:8,background:'#f2f2f2',color:'#333'}}>{Array.from({length:desktopPages},(_,i)=><option key={i} value={i}>第 {i + 1} / {desktopPages} 页</option>)}</select>
+      <select aria-label={t('auto_97a8baa8')} value={desktopPage} onChange={e => setDesktopPage(Number(e.target.value))} style={{padding:'6px 10px',borderRadius:8,background:'#f2f2f2',color:'#333'}}>{Array.from({length:desktopPages},(_,i)=><option key={i} value={i}>{tx('第 {p} / {desktopPages} 页', { p: i + 1, desktopPages })}</option>)}</select>
       <button type="button" aria-label={t('auto_8e483552')} title={t('auto_8e483552')} disabled={desktopPage >= desktopPages - 1} onClick={() => setDesktopPage(p => p + 1)}>→</button>
     </div>}
     {isChat && !compact && scenes.length>1 && <div style={{display:'flex',alignItems:'center',gap:5,marginBottom:10,fontSize:12,color:'#666'}}><select aria-label={t('auto_5e4525a7')} value={sceneId} onChange={event=>setScene(event.target.value)} style={{flex:1,minWidth:0,padding:'8px 10px',borderRadius:8,background:'#f2f2f2',color:'#333'}}>{scenes.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select><button type="button" aria-label={t('auto_4372b6e1')} title={t('auto_4372b6e1')} disabled={sceneIndex<=0} onClick={()=>setScene(scenes[sceneIndex-1].id)} style={{padding:0,width:32,minHeight:36,flexShrink:0}}>↑</button><button type="button" aria-label={t('auto_b11ab036')} title={t('auto_b11ab036')} disabled={sceneIndex>=scenes.length-1} onClick={()=>setScene(scenes[sceneIndex+1].id)} style={{padding:0,width:32,minHeight:36,flexShrink:0}}>↓</button></div>}

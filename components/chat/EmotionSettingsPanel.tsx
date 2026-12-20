@@ -4,6 +4,7 @@ import { useOS } from '../../context/OSContext';
 import { isScheduleFeatureOn } from '../../utils/scheduleGenerator';
 import ApiSlotEditor from '../settings/ApiSlotEditor';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface EmotionSettingsPanelProps {
     char: CharacterProfile;
@@ -50,8 +51,8 @@ const EmotionSettingsPanel: React.FC<EmotionSettingsPanelProps> = ({
                     updateApiConfig({ emotionApi: next });
                     onSave?.({ enabled: isScheduleFeatureOn(char) });
                 }}
-                followButtonLabel="清空并回退主 API"
-                globalScopeNotice="全局共用 · 修改后对所有角色的情绪与意识流评估生效"
+                followButtonLabel={tx('清空并回退主 API')}
+                globalScopeNotice={tx('全局共用 · 修改后对所有角色的情绪与意识流评估生效')}
                 helperText={t('auto_a757fe80')}
                 meta={{ appId: 'chat', appName: '消息', charId: char.id, charName: char.name }}
             />

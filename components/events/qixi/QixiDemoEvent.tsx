@@ -48,6 +48,7 @@ import {
     selectQixiWordTurn,
 } from '../../../utils/qixiSessionState';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 export const QIXI_DEMO_RECORD_KEY = 'qixi_2026_dual_layer_v7';
 
@@ -126,13 +127,13 @@ const WORD_PICK_COUNT = 3;
 export const QIXI_MODEL_API_CALL_COUNT = 4;
 
 const SCENES: Record<QixiSceneId, SceneMeta> = {
-    lostLayer: { title: '失联层', ritual: '等待响应', intention: '遥寄 · 双星失联', userColor: '#f2c4d8', charColor: '#a8d9ff' },
-    doubleWish: { title: '双面祈愿处', ritual: '翻面见字', intention: '拜七姐 · 写愿', userColor: '#f6c6d8', charColor: '#b8d8ff' },
-    threadNeedle: { title: '穿针乞巧处', ritual: '共同穿线', intention: '穿针 · 乞巧', userColor: '#f1b3ca', charColor: '#9fd7ff' },
-    offerings: { title: '供果与记忆陈列', ritual: '交换供物', intention: '供果 · 供桌', userColor: '#f2c7a6', charColor: '#b7d5ff' },
-    reflection: { title: '投针照影', ritual: '双层水纹', intention: '投针 · 照影', userColor: '#efb8d4', charColor: '#91dcff' },
-    nightMarket: { title: '乞巧市', ritual: '记忆夜市', intention: '七夕夜市 · 小事', userColor: '#f3c39e', charColor: '#a5d2ff' },
-    wordCloud: { title: '葡萄架下的词云', ritual: '听见另一边', intention: '葡萄架 · 私语', userColor: '#efbadb', charColor: '#9fdcff' },
+    lostLayer: { title: tx('失联层'), ritual: '等待响应', intention: '遥寄 · 双星失联', userColor: '#f2c4d8', charColor: '#a8d9ff' },
+    doubleWish: { title: tx('双面祈愿处'), ritual: '翻面见字', intention: '拜七姐 · 写愿', userColor: '#f6c6d8', charColor: '#b8d8ff' },
+    threadNeedle: { title: tx('穿针乞巧处'), ritual: '共同穿线', intention: '穿针 · 乞巧', userColor: '#f1b3ca', charColor: '#9fd7ff' },
+    offerings: { title: tx('供果与记忆陈列'), ritual: '交换供物', intention: '供果 · 供桌', userColor: '#f2c7a6', charColor: '#b7d5ff' },
+    reflection: { title: tx('投针照影'), ritual: '双层水纹', intention: '投针 · 照影', userColor: '#efb8d4', charColor: '#91dcff' },
+    nightMarket: { title: tx('乞巧市'), ritual: '记忆夜市', intention: '七夕夜市 · 小事', userColor: '#f3c39e', charColor: '#a5d2ff' },
+    wordCloud: { title: tx('葡萄架下的词云'), ritual: '听见另一边', intention: '葡萄架 · 私语', userColor: '#efbadb', charColor: '#9fdcff' },
 };
 
 const createPlannedJourney = (bundle: QixiMemoryBundle): QixiJourneyBeat[] => QIXI_SCENE_IDS.map(sceneId => ({
@@ -362,7 +363,7 @@ const QixiFlappyLoader = React.forwardRef<QixiFlappyHandle, {
         simRef.current.vy = -315;
     };
 
-    return <main className="q7-loading-game"><ExitButton onClose={onClose} /><section><p className="q7-kicker">MEMORY SORTING · FLAPPY CHAR</p><h2>{t('auto_a86a05a6')}<br />{t('auto_5d8af8fa')}</h2>{notice && <small className="q7-loading-status">{notice}</small>}</section><div className="q7-flappy-shell"><canvas ref={canvasRef} width={360} height={520} onPointerDown={flap} aria-label={t('auto_9442713c')} />{!ui.alive && !ready && <button type="button" onClick={reset}>{t('auto_e9c34ad1')}</button>}{!ui.alive && ready && <div className="q7-flappy-ready"><small>MEMORIES READY</small><b>{t('auto_dd13bcc6')}</b><button type="button" data-qixi-action="loading-continue" onClick={onContinue}>{t('auto_dc034857')}</button></div>}</div><footer>点击 / 触摸，让 {char.name} 上升</footer></main>;
+    return <main className="q7-loading-game"><ExitButton onClose={onClose} /><section><p className="q7-kicker">MEMORY SORTING · FLAPPY CHAR</p><h2>{t('auto_a86a05a6')}<br />{t('auto_5d8af8fa')}</h2>{notice && <small className="q7-loading-status">{notice}</small>}</section><div className="q7-flappy-shell"><canvas ref={canvasRef} width={360} height={520} onPointerDown={flap} aria-label={t('auto_9442713c')} />{!ui.alive && !ready && <button type="button" onClick={reset}>{t('auto_e9c34ad1')}</button>}{!ui.alive && ready && <div className="q7-flappy-ready"><small>MEMORIES READY</small><b>{t('auto_dd13bcc6')}</b><button type="button" data-qixi-action="loading-continue" onClick={onContinue}>{t('auto_dc034857')}</button></div>}</div><footer>{tx('点击 / 触摸，让 {name} 上升', { name: char.name })}</footer></main>;
 });
 QixiFlappyLoader.displayName = 'QixiFlappyLoader';
 
@@ -619,7 +620,7 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
             })
             .catch((error: any) => {
                 setGenerationStatus(current => ({ ...current, part3: 'error' }));
-                setGenerationError({ part: 'part3', message: error?.message || '最终见面生成失败。' });
+                setGenerationError({ part: 'part3', message: error?.message || tx('最终见面生成失败。') });
                 return null;
             })
             .finally(() => { reunionGenerationRef.current = null; });
@@ -647,7 +648,7 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
             })
             .catch((error: any) => {
                 setGenerationStatus(current => ({ ...current, part2: 'error', part3: 'idle' }));
-                setGenerationError({ part: 'part2', message: error?.message || '记忆鹊生成失败。' });
+                setGenerationError({ part: 'part2', message: error?.message || tx('记忆鹊生成失败。') });
                 return null;
             })
             .finally(() => { bridgeGenerationRef.current = null; });
@@ -694,7 +695,7 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
             .catch((error: any) => {
                 setMemoryStatus('idle');
                 setGenerationStatus(current => ({ ...current, part1: 'error' }));
-                setGenerationError({ part: 'part1', message: error?.message || '记忆与开场生成失败。' });
+                setGenerationError({ part: 'part1', message: error?.message || tx('记忆与开场生成失败。') });
                 throw error;
             })
             .finally(() => { materialGenerationRef.current = null; });
@@ -1172,7 +1173,7 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
     );
 
     const renderEntry = () => (
-        <main className="q7-story q7-entry"><CelestialBackdrop /><ExitButton onClose={onClose} /><div className="q7-entry-fragments" aria-hidden="true">{sceneFragments.slice(0, 5).map((item, index) => <i key={item.id} style={{ '--fragment-index': index } as React.CSSProperties}>{item.label}</i>)}</div><section><p className="q7-kicker">{t('auto_3088edc4')}</p><h2>{t('auto_9aa6af5b')}<br />{t('auto_6c9c2d2f')}</h2><p>{t('auto_cc1b88f3')}</p><aside>{t('auto_184ada84')}</aside><button data-qixi-action="entry-explore" onClick={() => enterInterlayer('explore')}>{t('auto_abaed588')}{' '}<i>→</i></button><button data-qixi-action="entry-shout" onClick={() => enterInterlayer('shout')}>对着裂缝喊 {char.name} <i>→</i></button><button data-qixi-action="entry-stay" onClick={() => enterInterlayer('stay')}>{t('auto_c5954cab')}{' '}<i>→</i></button></section></main>
+        <main className="q7-story q7-entry"><CelestialBackdrop /><ExitButton onClose={onClose} /><div className="q7-entry-fragments" aria-hidden="true">{sceneFragments.slice(0, 5).map((item, index) => <i key={item.id} style={{ '--fragment-index': index } as React.CSSProperties}>{item.label}</i>)}</div><section><p className="q7-kicker">{t('auto_3088edc4')}</p><h2>{t('auto_9aa6af5b')}<br />{t('auto_6c9c2d2f')}</h2><p>{t('auto_cc1b88f3')}</p><aside>{t('auto_184ada84')}</aside><button data-qixi-action="entry-explore" onClick={() => enterInterlayer('explore')}>{t('auto_abaed588')}{' '}<i>→</i></button><button data-qixi-action="entry-shout" onClick={() => enterInterlayer('shout')}>{tx('对着裂缝喊 {name}', { name: char.name })}{' '}<i>→</i></button><button data-qixi-action="entry-stay" onClick={() => enterInterlayer('stay')}>{t('auto_c5954cab')}{' '}<i>→</i></button></section></main>
     );
 
     const renderSceneTransition = () => {
@@ -1182,10 +1183,10 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
             <div className="q7-transition-orbit" aria-hidden="true"><i className="is-user" /><i className="is-char" /><span /></div>
             <div className={`q7-transition-emblem is-${currentSceneId}`} aria-hidden="true"><i /><i /><i /><span /><b /></div>
             <section>
-                <small>前往 {String(game.sceneIndex + 1).padStart(2, '0')} · {sceneMeta.title}</small>
+                <small>{tx('前往 {p} · {title}', { p: String(game.sceneIndex + 1).padStart(2, '0'), title: sceneMeta.title })}</small>
                 <div>{currentSceneMaterialReady
                     ? lines.map((line, index) => <p key={`${line}-${index}`}><AnimatedText text={line} /></p>)
-                    : <p><AnimatedText text="这一段还在从另一层赶来。" /></p>}</div>
+                    : <p><AnimatedText text={tx('这一段还在从另一层赶来。')} /></p>}</div>
                 <button type="button" data-qixi-action="enter-scene" disabled={!currentSceneMaterialReady} onClick={() => setGame(current => currentSceneMaterialReady ? ({ ...current, stage: 'scene' }) : current)}>{currentSceneMaterialReady ? t('auto_1fc1afc5') : t('auto_2db7f2df')} <i>{currentSceneMaterialReady ? '→' : '···'}</i></button>
             </section>
         </main>;
@@ -1221,7 +1222,7 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
                 <div className="q7-interaction">
                     {!sceneCompleted && game.sceneBeat === 'idle' && currentSceneId === 'lostLayer' && <div className="q7-lost-instruction"><small>{t('auto_0cd4b58b')}</small><p>{t('auto_4acadfe5')}</p></div>}
                     {!sceneCompleted && game.sceneBeat === 'idle' && !['lostLayer', 'wordCloud'].includes(currentSceneId) && <><small>{sceneChoicePrompt[currentSceneId] || t('auto_829b04a0')}</small>{scenePayload.options.map(option => <button key={option.id} type="button" data-qixi-action={`choose-${currentSceneId}-${option.id}`} onClick={() => chooseOption(option.id, option.result)}>{option.label}<i>→</i></button>)}</>}
-                    {!sceneCompleted && game.sceneBeat === 'idle' && currentSceneId === 'wordCloud' && (wordPickTarget > 0 ? <><small>选 {wordPickTarget} 个词：你想到的那个人是什么性格 · {Math.min(sceneDecisions.length, wordPickTarget)} / {wordPickTarget}</small><div className={`q7-words is-turn-taking ${wordTurnWaiting ? 'is-waiting' : ''}`}>{wordArtifacts.map(item => <button key={item.id} type="button" disabled={wordTurnWaiting || sceneDecisions.includes(item.id)} className={`${sceneDecisions.includes(item.id) ? 'is-user' : ''} ${visibleCharWordSelections.includes(item.id) ? 'is-char' : ''}`} data-qixi-action={`word-${item.id}`} onClick={() => toggleWord(item.id)}>{item.label}</button>)}</div><p className={`q7-word-turn-status ${wordTurnWaiting ? 'is-char' : 'is-user'}`}><i />{wordTurnWaiting ? t('auto_078e9e1a') : game.wordCloudCharRevealed ? t('auto_bf610eda') : t('auto_f5a68b3a')}</p></> : <div className="q7-word-cloud-recovery"><small>{t('auto_41ca29d1')}</small><button type="button" data-qixi-action="continue-empty-word-cloud" onClick={continueEmptyWordCloud}>{t('auto_1fc1afc5')}{' '}<i>→</i></button></div>)}
+                    {!sceneCompleted && game.sceneBeat === 'idle' && currentSceneId === 'wordCloud' && (wordPickTarget > 0 ? <><small>{tx('选 {wordPickTarget} 个词：你想到的那个人是什么性格 · {p} / {wordPickTarget}', { wordPickTarget, p: Math.min(sceneDecisions.length, wordPickTarget) })}</small><div className={`q7-words is-turn-taking ${wordTurnWaiting ? 'is-waiting' : ''}`}>{wordArtifacts.map(item => <button key={item.id} type="button" disabled={wordTurnWaiting || sceneDecisions.includes(item.id)} className={`${sceneDecisions.includes(item.id) ? 'is-user' : ''} ${visibleCharWordSelections.includes(item.id) ? 'is-char' : ''}`} data-qixi-action={`word-${item.id}`} onClick={() => toggleWord(item.id)}>{item.label}</button>)}</div><p className={`q7-word-turn-status ${wordTurnWaiting ? 'is-char' : 'is-user'}`}><i />{wordTurnWaiting ? t('auto_078e9e1a') : game.wordCloudCharRevealed ? t('auto_bf610eda') : t('auto_f5a68b3a')}</p></> : <div className="q7-word-cloud-recovery"><small>{t('auto_41ca29d1')}</small><button type="button" data-qixi-action="continue-empty-word-cloud" onClick={continueEmptyWordCloud}>{t('auto_1fc1afc5')}{' '}<i>→</i></button></div>)}
                     {!sceneCompleted && game.sceneBeat === 'user' && currentSceneId === 'lostLayer' && <div className="q7-beat-prompt is-user is-error-beat"><small>{t('auto_911635a5')}</small><p>{(game.results[currentSceneId] || [])[0]}</p><button type="button" data-qixi-action="scene-reveal-char" onClick={advanceSceneBeat}>{t('auto_88d62500')}{' '}<i>→</i></button></div>}
                     {!sceneCompleted && game.sceneBeat === 'user' && currentSceneId !== 'lostLayer' && <div className="q7-beat-prompt is-user"><small>{t('auto_d194e1f2')}</small><p>{(game.results[currentSceneId] || [])[0]}</p><button type="button" data-qixi-action="scene-reveal-char" onClick={advanceSceneBeat}>{t('auto_1fc1afc5')}{' '}<i>→</i></button></div>}
                     {!sceneCompleted && game.sceneBeat === 'char' && <div className="q7-beat-prompt is-char"><small>{currentSceneId === 'lostLayer' ? t('auto_e310d409') : t('auto_e3b6f52e')}</small><p className="q7-char-stage-direction">{scenePayload.charAction}</p>{currentSceneId === 'wordCloud' && <div className="q7-words is-reveal">{wordArtifacts.map((item, index) => <span key={item.id} style={{ '--word-index': index } as React.CSSProperties} className={`${sceneDecisions.includes(item.id) ? 'is-user' : ''} ${visibleCharWordSelections.includes(item.id) ? 'is-char' : ''}`}>{item.label}</span>)}</div>}<button type="button" data-qixi-action="scene-complete-beat" onClick={advanceSceneBeat}>{t('auto_1fc1afc5')}{' '}<i>→</i></button></div>}
@@ -1278,10 +1279,10 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
     const renderReunion = () => {
         const reunion = game.reunion!;
         const pages: Array<{ label: string; lines: string[]; portraitStage: QixiPortraitStage; expressionGroup: 'reunion' | 'metaReflection' | 'companionshipReflection' | 'blessing' }> = [
-            { label: '终于看见', lines: reunion.reunion.lines, portraitStage: 'arrival', expressionGroup: 'reunion' },
-            ...(reunion.metaReflection.length ? [{ label: '隔层回声', lines: reunion.metaReflection, portraitStage: 'reflection' as QixiPortraitStage, expressionGroup: 'metaReflection' as const }] : []),
+            { label: tx('终于看见'), lines: reunion.reunion.lines, portraitStage: 'arrival', expressionGroup: 'reunion' },
+            ...(reunion.metaReflection.length ? [{ label: tx('隔层回声'), lines: reunion.metaReflection, portraitStage: 'reflection' as QixiPortraitStage, expressionGroup: 'metaReflection' as const }] : []),
             { label: '想起彼此', lines: reunion.companionshipReflection, portraitStage: 'reflection', expressionGroup: 'companionshipReflection' },
-            { label: '七夕祝愿', lines: reunion.blessing, portraitStage: 'blessing', expressionGroup: 'blessing' },
+            { label: tx('七夕祝愿'), lines: reunion.blessing, portraitStage: 'blessing', expressionGroup: 'blessing' },
         ];
         const page = pages[Math.min(game.reunionPage, pages.length - 1)];
         const lineIndex = Math.min(game.reunionLineIndex, Math.max(0, page.lines.length - 1));
@@ -1354,7 +1355,7 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
             onKeyDown={event => {
                 if (event.key === 'Enter' || event.key === ' ') void finishToChatRef.current();
             }}
-        ><CelestialBackdrop /><div className="q7-returning-knot"><i /><b /></div><section><small>THE MOMENT REMAINS</small><p>七夕快乐，{user.name}。</p><span>{char.name}</span></section></main>
+        ><CelestialBackdrop /><div className="q7-returning-knot"><i /><b /></div><section><small>THE MOMENT REMAINS</small><p>{tx('七夕快乐，{name}。', { name: user.name })}</p><span>{char.name}</span></section></main>
     );
 
     const renderColorSelect = () => (
@@ -1364,7 +1365,7 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
                 <header className="q7-color-select-copy">
                     <p className="q7-kicker">01 · DEFINE YOUR TRACE</p>
                     <h2><span>{t('auto_215b4bae')}</span><strong>{t('auto_e3f27a2c')}</strong></h2>
-                    <p>进入夹层后，它会标记你碰过的文字与星线。{char.name} 会拥有属于自己的另一种颜色。</p>
+                    <p>{tx('进入夹层后，它会标记你碰过的文字与星线。{name} 会拥有属于自己的另一种颜色。', { name: char.name })}</p>
                 </header>
                 <div className="q7-layer-color-picker">
                     <small><span>{t('auto_9ece2b82')}</span><b className="q7-layer-color-current"><i style={{ '--swatch': selectedUserLayerColor } as React.CSSProperties} />{QIXI_USER_LAYER_COLORS.find(color => color.value === selectedUserLayerColor)?.label || t('auto_743aaf95')}</b></small>
@@ -1394,7 +1395,7 @@ export const QixiDemoSession: React.FC<QixiDemoSessionProps> = ({ char, user, ap
                 <small>{t('auto_a9153274')}</small>
                 <h2 id="q7-api-confirm-title">{t('auto_db59a01b')}</h2>
                 <div className="q7-api-confirm__count"><strong>{QIXI_MODEL_API_CALL_COUNT}</strong><span>{t('auto_32503e09')}</span></div>
-                <p>本次旅程共会调用 {QIXI_MODEL_API_CALL_COUNT} 次模型 API，请确认当前 API 配置与额度合适。</p>
+                <p>{tx('本次旅程共会调用 {QIXI_MODEL_API_CALL_COUNT} 次模型 API，请确认当前 API 配置与额度合适。', { QIXI_MODEL_API_CALL_COUNT })}</p>
                 <p className="q7-api-confirm__note">{t('auto_63c38db5')}</p>
                 <div className="q7-api-confirm__actions">
                     <button type="button" data-qixi-action="confirm-api-and-start" onClick={confirmApiAndStart}>{t('auto_4dbb8d30')}</button>

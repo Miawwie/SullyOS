@@ -8,6 +8,7 @@ import {readSlot, saveSlot, type Slot} from '../../utils/desktopPet/commentary';
 import type {PetState} from '../../utils/desktopPet/state';
 import './tideSettings.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export function PetSettings({state, change}: {state: PetState; change: (update: (s: PetState) => void) => void}) {
   const { t } = useLanguage();
@@ -79,7 +80,7 @@ export function PetSettings({state, change}: {state: PetState; change: (update: 
                             <path d="M14 2Q8 6 3 6q0 15 11 20Q25 21 25 6q-5 0-11-4Z" opacity=".24"/>
                             <path d="M16 14a3 3 0 1 0-4 0l-1 5h6Z"/>
                         </svg>{t('auto_67dab633')}</span>
-                    <span>{state.muted.length} 个</span>
+                    <span>{tx('{length} 个', { length: state.muted.length })}</span>
                 </summary>
                 <p className="pet-hint">{t('auto_693998cd')}</p>
                 <input

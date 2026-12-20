@@ -6,6 +6,7 @@ import ObserveHUD, { OBSERVE_STYLES } from './ObserveHUD';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { DateFeatureHeader, DateSettingSwitch } from './DateSettingsControls';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 见面设置里的「观测协议 OBSERVE」配置块（默认折叠）：
@@ -27,7 +28,7 @@ const SAMPLE: DateObservation = {
     time: '傍晚六点过，天刚擦黑',
     place: '便利店门口的塑料凳上',
     state: '有点疲惫，但见到你眼神亮了一下',
-    detail: '指尖无意识地敲着关东煮的纸杯',
+    detail: tx('指尖无意识地敲着关东煮的纸杯'),
 };
 
 const MAX_CUSTOM = 6;
@@ -84,9 +85,9 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
         const target = customs.find(c => c.id === id);
         const label = (target?.label || '').trim();
         const ok = await requestConfirm({
-            title: label ? `删除自定义维度「${label}」？` : '删除这个自定义维度？',
-            message: '删除后该维度的显示标签与生成提示将一并清除。',
-            confirmText: '确认删除',
+            title: label ? tx('删除自定义维度「{label}」？', { label }) : tx('删除这个自定义维度？'),
+            message: tx('删除后该维度的显示标签与生成提示将一并清除。'),
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -103,9 +104,9 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
 
     const resetAll = async () => {
         const ok = await requestConfirm({
-            title: '重置观测协议设置？',
-            message: '将清除所有自定义标题、生成提示词与自定义维度，面板样式恢复默认（总开关状态保留）。',
-            confirmText: '确认重置',
+            title: tx('重置观测协议设置？'),
+            message: tx('将清除所有自定义标题、生成提示词与自定义维度，面板样式恢复默认（总开关状态保留）。'),
+            confirmText: tx('确认重置'),
             variant: 'warning',
         });
         if (!ok) return;
@@ -126,7 +127,7 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
     return (
         <section className="date-feature">
             <DateFeatureHeader title={t('auto_a764f8ba')} description={t('auto_71deebc5').split('{name}').join(String(char.name))}
-                open={open} onExpand={() => setOpen(o => !o)} checked={enabled} onChange={enabled => patchObserve({ enabled })} switchLabel="切换观测协议" />
+                open={open} onExpand={() => setOpen(o => !o)} checked={enabled} onChange={enabled => patchObserve({ enabled })} switchLabel={tx('切换观测协议')} />
 
             {open && (
                 !enabled ? (
@@ -212,7 +213,7 @@ const ObserveSettings: React.FC<ObserveSettingsProps> = ({ char }) => {
                                 onClick={addCustom}
                                 disabled={customs.length >= MAX_CUSTOM}
                                 className="text-[10px] font-bold text-primary px-2.5 py-1 rounded-full bg-primary/5 hover:bg-primary/10 disabled:opacity-40 active:scale-95 transition-all"
-                            >+ 添加（{customs.length}/{MAX_CUSTOM}）</button>
+                            >{tx('+ 添加（{length}/{MAX_CUSTOM}）', { length: customs.length, MAX_CUSTOM })}</button>
                         </div>
                         <p className="text-[10px] text-slate-400 mb-2.5 leading-snug">{t('auto_a0a36446')}</p>
                         {customs.length === 0 ? (

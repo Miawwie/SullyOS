@@ -18,6 +18,7 @@ import {
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import Switch from '../os/Switch';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Draft = ImportSticker & { hash: string; size: number; compact?: { blob: Blob; hash: string }; error?: string; done?: boolean; savedName?: string; savedHash?: string };
 const createFolder = '__new_sticker_folder__';
@@ -399,10 +400,10 @@ export default function StickerImportPanel({
             {!!rows.length && (
                 <>
                     <div className="st-heading">
-                        <strong>{rows.length} 张图片</strong>
-                        <span>{preview.filter((r) => r.duplicate).length} 张同名同图</span>
+                        <strong>{tx('{length} 张图片', { length: rows.length })}</strong>
+                        <span>{preview.filter((r) => r.duplicate).length}{' '}{tx('张同名同图')}</span>
                     </div>
-                    <p>本批图片文件 {stickerBytes(rows.reduce((sum, row, i) => sum + (preview[i].duplicate ? 0 : (compress ? row.compact?.blob.size : undefined) ?? row.size), 0))}，外链仅保存链接。</p>
+                    <p>{tx('本批图片文件')}{' '}{stickerBytes(rows.reduce((sum, row, i) => sum + (preview[i].duplicate ? 0 : (compress ? row.compact?.blob.size : undefined) ?? row.size), 0))}{tx('，外链仅保存链接。')}</p>
                     {rows.slice(page * 24, (page + 1) * 24).map((item, n) => {
                         const i = page * 24 + n,
                             plan = preview[i];
@@ -447,9 +448,7 @@ export default function StickerImportPanel({
                     </div>
                     <div className="st-commit">
                         {!busy && imported.length > 0 && (
-                            <button onClick={() => onNameImported(imported)}>
-                                为新导入的 {imported.length} 张看图起名
-                            </button>
+                            <button onClick={() => onNameImported(imported)}>{tx('为新导入的 {length} 张看图起名', { length: imported.length })}</button>
                         )}
                         <button
                             className="st-primary"

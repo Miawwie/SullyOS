@@ -20,6 +20,7 @@ import TokenImg from '../os/TokenImg';
 import OverflowRow from '../os/OverflowRow';
 import { useSegmentMenuGesture } from './useSegmentMenuGesture';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface NovelWriterProps {
     activeBook: NovelBook;
@@ -107,10 +108,10 @@ const PersonaPanel: React.FC<PersonaPanelProps> = ({
                 <button onClick={async () => {
                     if(!targetCharId) return; 
                     const confirmed = await requestConfirm({
-                        title: '重新生成风格',
-                        message: '确定要重新分析该角色的写作人格吗？这将消耗一定量的 Token。',
+                        title: tx('重新生成风格'),
+                        message: tx('确定要重新分析该角色的写作人格吗？这将消耗一定量的 Token。'),
                         variant: 'info',
-                        confirmText: '重新生成',
+                        confirmText: tx('重新生成'),
                     });
                     if (!confirmed) return;
                     addToast(t('auto_800dd314'), 'info'); 
@@ -210,7 +211,7 @@ const NovelWriter: React.FC<NovelWriterProps> = ({
             const end = summaryIndices[ci];
             const chapterSegs = segments.slice(start, end).filter(s => s.type === 'story');
             chapters.push({
-                title: `第 ${ci + 1} 章`,
+                title: tx('第 {p} 章', { p: ci + 1 }),
                 segments: chapterSegs,
                 summary: segments[summaryIndices[ci]].content
             });
@@ -334,9 +335,9 @@ const NovelWriter: React.FC<NovelWriterProps> = ({
         }
         if (deletedCount === 0) { addToast(t('auto_f7bc8a52'), 'info'); return; }
         const confirmed = await requestConfirm({
-            title: '重新生成最后一段？',
-            message: `将删除末尾的 ${deletedCount} 段 AI 内容，并让 ${selectedChar.name} 重新生成。`,
-            confirmText: '重新生成',
+            title: tx('重新生成最后一段？'),
+            message: tx('将删除末尾的 {deletedCount} 段 AI 内容，并让 {name} 重新生成。', { deletedCount, name: selectedChar.name }),
+            confirmText: tx('重新生成'),
             variant: 'warning',
         });
         if (!confirmed) return;
@@ -363,8 +364,8 @@ const NovelWriter: React.FC<NovelWriterProps> = ({
 
     const handleDeleteSegment = async (id: string) => {
         const confirmed = await requestConfirm({
-            title: '删除这个段落？',
-            message: '删除后无法恢复。',
+            title: tx('删除这个段落？'),
+            message: tx('删除后无法恢复。'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -452,7 +453,7 @@ ${chapterText.substring(0, 200000)}
         for (const cId of activeBook.collaboratorIds) {
             const char = characters.find(c => c.id === cId);
             if (char) {
-                const memory = { id: `mem-${Date.now()}-${Math.random()}`, date: currentDate, summary: `与${collabNames}一起为《${activeBook.title}》创作了第${chapterNum}章，已完成归档。`, mood: 'creative' };
+                const memory = { id: `mem-${Date.now()}-${Math.random()}`, date: currentDate, summary: tx('与{collabNames}一起为《{title}》创作了第{chapterNum}章，已完成归档。', { collabNames, title: activeBook.title, chapterNum }), mood: 'creative' };
                 updateCharacter(char.id, { memories: [...(char.memories || []), memory] });
             }
         }
@@ -539,7 +540,7 @@ ${chapterText.substring(0, 200000)}
                     <div className="flex flex-col items-center cursor-pointer active:opacity-70 transition-opacity" onClick={onOpenSettings}>
                         <span className={`font-bold text-base ${activeTheme.text} truncate max-w-[150px]`}>{activeBook.title}</span>
                         <div className="flex items-center gap-2">
-                            <span className={`text-[10px] opacity-60 ${activeTheme.text}`}>第 {chapterCount} 章</span>
+                            <span className={`text-[10px] opacity-60 ${activeTheme.text}`}>{tx('第 {chapterCount} 章', { chapterCount })}</span>
                             {!!lastTokenUsage && <span className={`text-[9px] px-1.5 py-0.5 rounded opacity-50 font-mono border border-current ${activeTheme.text}`} title={t('auto_e3f96037')}>{lastTokenUsage} tok</span>}
                         </div>
                     </div>
@@ -596,7 +597,7 @@ ${chapterText.substring(0, 200000)}
 
             {/* Content Stream */}
             <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar pb-40" ref={scrollRef}>
-                {displaySegments.length === 0 && <div className="text-center py-20 opacity-40"><p className="text-sm italic font-serif">第 {chapterCount} 章<br/>{t('auto_001b3d7d')}</p></div>}
+                {displaySegments.length === 0 && <div className="text-center py-20 opacity-40"><p className="text-sm italic font-serif">{tx('第 {chapterCount} 章', { chapterCount })}<br/>{t('auto_001b3d7d')}</p></div>}
                 {displaySegments.map(seg => {
                     const isUser = seg.authorId === 'user';
                     const char = !isUser ? characters.find(c => c.id === seg.authorId) : null;
@@ -611,7 +612,7 @@ ${chapterText.substring(0, 200000)}
                     if (role === 'writer') return (
                         <div key={seg.id} {...menuProps} className={`p-6 rounded-sm shadow-sm leading-loose text-justify text-[17px] relative transition-all ${touchNoSelect} ${activeTheme.paper} ${activeTheme.text} ${isUser ? 'border-l-4 border-slate-300' : ''}`}>
                             <div className="absolute -top-3 left-4 bg-white/90 border border-black/5 px-2 py-0.5 rounded text-[9px] font-sans font-bold uppercase tracking-wider text-slate-500 shadow-sm flex items-center gap-1.5">
-                                {isUser ? null : <TokenImg value={char?.avatar} className="w-3 h-3 rounded-full object-cover" />}<span>{isUser ? t('auto_34f201bc') : char?.name} 执笔</span>{!isUser && seg.meta?.mood && <span className="bg-slate-100 px-1.5 rounded text-[9px] text-slate-600 normal-case">{seg.meta.mood}</span>}
+                                {isUser ? null : <TokenImg value={char?.avatar} className="w-3 h-3 rounded-full object-cover" />}<span>{isUser ? t('auto_34f201bc') : char?.name}{' '}{tx('执笔')}</span>{!isUser && seg.meta?.mood && <span className="bg-slate-100 px-1.5 rounded text-[9px] text-slate-600 normal-case">{seg.meta.mood}</span>}
                             </div>
                             <div className="whitespace-pre-wrap">{seg.content}</div>
                         </div>
@@ -624,7 +625,7 @@ ${chapterText.substring(0, 200000)}
                     );
                     if (role === 'analyst') return (
                         <div key={seg.id} {...menuProps} className={`mx-4 bg-gradient-to-br from-slate-50 to-blue-50/30 rounded-xl border border-slate-200 p-4 text-xs font-sans text-slate-600 shadow-sm relative ${touchNoSelect}`}>
-                            <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-200"><img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f9e0.png" alt="" className="w-5 h-5" /><span className="font-bold text-slate-800">{char?.name} 的分析</span>{seg.focus && <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold">{seg.focus}</span>}</div>
+                            <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-200"><img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f9e0.png" alt="" className="w-5 h-5" /><span className="font-bold text-slate-800">{tx('{name} 的分析', { name: char?.name })}</span>{seg.focus && <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold">{seg.focus}</span>}</div>
                             {seg.meta?.reaction && <div className="mb-2 pb-2 border-b border-dashed border-slate-200"><span className="text-slate-400 text-[10px] uppercase">{t('auto_080a12bc')}</span><p className="text-sm font-bold text-slate-700 mt-0.5">"{seg.meta.reaction}"</p></div>}<p className="leading-relaxed whitespace-pre-wrap">{seg.content}</p>
                         </div>
                     );
@@ -674,9 +675,7 @@ ${chapterText.substring(0, 200000)}
                             {allChaptersSelected ? t('auto_78fe5b03') : t('auto_3e44b2a9')}
                         </button>
                         <button onClick={openForwardModal} disabled={selectedChapterIds.size === 0} className="text-[10px] bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-bold shadow-sm hover:bg-indigo-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path d="M3.105 2.288a.75.75 0 0 0-.826.95l1.414 4.926A1.5 1.5 0 0 0 5.135 9.25h6.115a.75.75 0 0 1 0 1.5H5.135a1.5 1.5 0 0 0-1.442 1.086l-1.414 4.926a.75.75 0 0 0 .826.95 28.897 28.897 0 0 0 15.293-7.155.75.75 0 0 0 0-1.114A28.897 28.897 0 0 0 3.105 2.288Z" /></svg>
-                            转发到聊天 ({selectedChapterIds.size})
-                        </button>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path d="M3.105 2.288a.75.75 0 0 0-.826.95l1.414 4.926A1.5 1.5 0 0 0 5.135 9.25h6.115a.75.75 0 0 1 0 1.5H5.135a1.5 1.5 0 0 0-1.442 1.086l-1.414 4.926a.75.75 0 0 0 .826.95 28.897 28.897 0 0 0 15.293-7.155.75.75 0 0 0 0-1.114A28.897 28.897 0 0 0 3.105 2.288Z" /></svg>{tx('转发到聊天 ({size})', { size: selectedChapterIds.size })}</button>
                     </div>
                 )}
                 <div className="max-h-[55vh] overflow-y-auto space-y-4 p-1">
@@ -688,7 +687,7 @@ ${chapterText.substring(0, 200000)}
                                 <div className="flex items-center justify-between mb-2">
                                     <div className="flex items-center gap-2">
                                         <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${selected ? 'bg-indigo-500 border-indigo-500 text-white' : 'border-slate-300 bg-white'}`}>{selected && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" /></svg>}</span>
-                                        <div className="font-bold text-sm text-slate-700">第 {i + 1} 章</div>
+                                        <div className="font-bold text-sm text-slate-700">{tx('第 {p} 章', { p: i + 1 })}</div>
                                     </div>
                                     <button onClick={(e) => { e.stopPropagation(); setReadingChapterIndex(i); setShowHistoryModal(false); }} className="text-[10px] bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-lg font-bold hover:bg-indigo-100 border border-indigo-100 transition-colors">{t('auto_f81b2a00')}</button>
                                 </div>
@@ -736,7 +735,7 @@ ${chapterText.substring(0, 200000)}
                                     <div key={seg.id} className={`${activeTheme.paper} p-5 rounded-sm leading-loose text-justify text-[15px] ${activeTheme.text} ${isUser ? 'border-l-4 border-slate-300' : ''}`}>
                                         <div className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
                                             {!isUser && char && <TokenImg value={char.avatar} className="w-3 h-3 rounded-full object-cover" />}
-                                            <span>{isUser ? t('auto_34f201bc') : char?.name} 执笔</span>
+                                            <span>{isUser ? t('auto_34f201bc') : char?.name}{' '}{tx('执笔')}</span>
                                         </div>
                                         <div className="whitespace-pre-wrap font-serif">{seg.content}</div>
                                     </div>

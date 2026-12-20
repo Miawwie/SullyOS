@@ -175,6 +175,7 @@ import {
 } from '../features/collaboration/makers';
 import { resolveWorldbookCategoryMeta, upsertMountedWorldbooks } from '../utils/worldbook';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const CollaborationWindow = React.lazy(() => import('../features/collaboration/CollaborationWindow'));
 
@@ -1862,9 +1863,9 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         resolvingLifeCards.current.add(msg.id);
         try {
             if (action === 'rejected' && !(await requestConfirm({
-                title: '否决这条代记记录？',
-                message: '否决后对应的账本流水也会一并删除，无法恢复。',
-                confirmText: '确认否决',
+                title: tx('否决这条代记记录？'),
+                message: tx('否决后对应的账本流水也会一并删除，无法恢复。'),
+                confirmText: tx('确认否决'),
             }))) return;
             if (activeCharIdRef.current !== msg.charId) return;
 
@@ -1924,10 +1925,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
         let skipNext = false;
         if (!inputPreferences.skipRerollConfirm && !(await requestConfirm({
-            title: '重新生成上一轮回复？',
+            title: tx('重新生成上一轮回复？'),
             message: <span>{t('auto_0e66d9a6')}<span className="mt-4 flex"><DontRemindAgain onChange={next => { skipNext = next; }} /></span>
                 </span>,
-            confirmText: '重新生成',
+            confirmText: tx('重新生成'),
             variant: 'warning',
         }))) return;
         if (activeCharIdRef.current !== char.id || isTypingRef.current || getInstantChatPending(char.id)) return;
@@ -2437,9 +2438,9 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         if (!char || isScheduleGenerating) return;
         if (scheduleData?.slots?.length && char.scheduleStyle !== style) {
             if (!(await requestConfirm({
-                title: '切换日程风格并重新生成？',
-                message: '今日已生成的日程将被替换。',
-                confirmText: '确认切换',
+                title: tx('切换日程风格并重新生成？'),
+                message: tx('今日已生成的日程将被替换。'),
+                confirmText: tx('确认切换'),
                 variant: 'warning',
             }))) return;
         }
@@ -2596,7 +2597,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         const target = archivePrompts.find(p => p.id === id);
         if (!(await requestConfirm({
             title: `删除归档提示词「${target?.name || ''}」？`,
-            message: '删除后不可恢复。',
+            message: tx('删除后不可恢复。'),
             confirmText: '删除',
         }))) return;
         setArchivePrompts(prev => {
@@ -3210,8 +3211,8 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         if (!selectedMessage) return;
         const deletedId = selectedMessage.id;
         if (!(await requestConfirm({
-            title: '删除这条消息？',
-            message: '删除后不可恢复，关联的合成语音也会一并清除。',
+            title: tx('删除这条消息？'),
+            message: tx('删除后不可恢复，关联的合成语音也会一并清除。'),
             confirmText: '删除',
         }))) return;
         await DB.deleteMessage(deletedId);
@@ -3357,7 +3358,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         if (!(await requestConfirm({
             title: `确认${summaryParts.join('并')}？`,
             message: confirmMessage,
-            confirmText: '确认删除',
+            confirmText: tx('确认删除'),
         }))) return;
 
         // 删消息时，如果它身上的思维链没被勾选，就尝试迁移到同一轮里下一条 assistant 消息上，
@@ -4074,8 +4075,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                              style={{ borderTopColor: '#6366f1', animationDuration: '0.9s' }}
                          />
                          <span className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">
-                             {char?.name || t('auto_6b26695e')}正在沉思
-                         </span>
+                             {char?.name || t('auto_6b26695e')}{tx('正在沉思')}</span>
                          <span className="text-[10px] text-slate-400 truncate">{memoryPalaceStatus}</span>
                      </div>
                  </div>
@@ -4137,7 +4137,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                             visibleCountRef.current = nextVisibleCount;
                             setVisibleCount(nextVisibleCount);
                             await reloadMessages(nextVisibleCount);
-                        }} className="sully-chat-history-load px-4 py-2 bg-white/60 bg-white/50 backdrop-blur-sm rounded-full text-xs text-slate-500 shadow-sm border border-white hover:bg-white transition-colors">加载历史消息 ({collapsedCount})</button>
+                        }} className="sully-chat-history-load px-4 py-2 bg-white/60 bg-white/50 backdrop-blur-sm rounded-full text-xs text-slate-500 shadow-sm border border-white hover:bg-white transition-colors">{tx('加载历史消息 ({collapsedCount})', { collapsedCount })}</button>
                     </div>
                 )}
                 {windowedFocusMsgId !== null && (
@@ -4490,9 +4490,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                             </div>
                             <div className="text-[10px] tracking-[0.25em] uppercase font-semibold" style={{ color: '#6366f1' }}>Memory Palace</div>
                             <p className="text-[17px] font-bold mt-1" style={{ color: '#0f172a' }}>{t('auto_9884f655')}</p>
-                            <p className="text-[11px] text-slate-400 mt-1">
-                                新增 {memoryPalaceResult.stored} 条 · 去重跳过 {memoryPalaceResult.skipped} 条
-                                {memoryPalaceResult.batches.length > 1 && t('auto_5756f27e').split('{length}').join(String(memoryPalaceResult.batches.length))}
+                            <p className="text-[11px] text-slate-400 mt-1">{tx('新增 {stored} 条 · 去重跳过 {skipped} 条', { stored: memoryPalaceResult.stored, skipped: memoryPalaceResult.skipped })}{memoryPalaceResult.batches.length > 1 && t('auto_5756f27e').split('{length}').join(String(memoryPalaceResult.batches.length))}
                             </p>
                             {memoryPalaceResult.batches.some(b => !b.ok) && (
                                 <p className="text-[10px] text-red-500 mt-1">
@@ -4506,10 +4504,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                                     living_room: { label: '客厅', color: '#f59e0b' },
                                     bedroom: { label: '卧室', color: '#8b5cf6' },
                                     study: { label: '书房', color: '#0ea5e9' },
-                                    user_room: { label: '用户房间', color: '#ec4899' },
-                                    self_room: { label: '自我房间', color: '#10b981' },
+                                    user_room: { label: tx('用户房间'), color: '#ec4899' },
+                                    self_room: { label: tx('自我房间'), color: '#10b981' },
                                     attic: { label: '阁楼', color: '#6366f1' },
-                                    windowsill: { label: '窗台', color: '#14b8a6' },
+                                    windowsill: { label: tx('窗台'), color: '#14b8a6' },
                                 };
                                 const meta = roomMeta[m.room] || { label: m.room, color: '#64748b' };
                                 const roomLabel = getRoomLabel(m.room as any, userProfile?.name) || meta.label;
@@ -4572,7 +4570,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             {emojiExport && <EmojiExportDialog {...emojiExport} groups={categories} onClose={() => setEmojiExport(null)} />}
             <ConfirmDialog isOpen={linkCardQuestion !== null}
                 title={linkCardQuestion === 'xhsCards' ? t('auto_882e64a3') : t('auto_8a44c5e0')}
-                message="检测到分享链接，要关闭自动转卡片吗？关闭后，本条及之后的链接会按原文发送，方便角色用你配置的 MCP 读取。保留卡片也会带上原链接。两类解析可在加号 → 设置中分别调整。"
+                message={tx('检测到分享链接，要关闭自动转卡片吗？关闭后，本条及之后的链接会按原文发送，方便角色用你配置的 MCP 读取。保留卡片也会带上原链接。两类解析可在加号 → 设置中分别调整。')}
                 confirmText={t('auto_4e7e1a6c')} cancelText={t('auto_91995c24')}
                 onConfirm={() => answerLinkCard(false)} onCancel={() => answerLinkCard(true)} />
             {recordManagerOpen && char && <ChatRecordManager owner={{ id: char.id }} name={char.name} onClose={() => setRecordManagerOpen(false)} onImported={() => { void reloadMessages(visibleCountRef.current); }} />}
@@ -4746,18 +4744,18 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                     accent: string;       // base hue for chip/dot
                     items: Array<{ content: string; sub?: string }>;
                 }> = [];
-                if (r.resolved.length) groups.push({ key: 'resolved', label: '困惑化解', icon: '🕊️', accent: '#10b981', items: r.resolved.map(e => ({ content: e.content })) });
-                if (r.deepened.length) groups.push({ key: 'deepened', label: '创伤加深', icon: '💢', accent: '#f43f5e', items: r.deepened.map(e => ({ content: e.content })) });
-                if (r.internalized.length) groups.push({ key: 'internalized', label: '知识内化', icon: '🪞', accent: '#8b5cf6', items: r.internalized.map(e => ({ content: e.content })) });
-                if (r.selfInsights.length) groups.push({ key: 'insights', label: '自我领悟', icon: '💡', accent: '#f59e0b', items: r.selfInsights.map(t => ({ content: t })) });
-                if (r.selfConfused.length) groups.push({ key: 'confused', label: '新的自我困惑', icon: '🌀', accent: '#6366f1', items: r.selfConfused.map(e => ({ content: e.content })) });
-                if (r.synthesizedUser.length) groups.push({ key: 'synth', label: '用户认知整合', icon: '👤', accent: '#0ea5e9', items: r.synthesizedUser.map(e => ({ content: e.content, sub: e.category })) });
-                if (r.worries?.length) groups.push({ key: 'worries', label: '回看引发的担忧', icon: '😟', accent: '#f97316', items: r.worries.map(e => ({ content: e.content })) });
-                if (r.aspirations?.length) groups.push({ key: 'aspirations', label: '新的期盼', icon: '🌟', accent: '#eab308', items: r.aspirations.map(e => ({ content: e.content })) });
-                if (r.distilled?.length) groups.push({ key: 'distilled', label: '沉淀到门牌', icon: '🚪', accent: '#a855f7', items: r.distilled.map(e => ({ content: e.content })) });
-                if (r.fulfilled.length) groups.push({ key: 'fulfilled', label: '期盼实现', icon: '✨', accent: '#22c55e', items: r.fulfilled.map(e => ({ content: e.content })) });
-                if (r.disappointed.length) groups.push({ key: 'disappointed', label: '期盼落空', icon: '🍂', accent: '#94a3b8', items: r.disappointed.map(e => ({ content: e.content })) });
-                if (r.faded.length) groups.push({ key: 'faded', label: '淡忘', icon: '🌫️', accent: '#cbd5e1', items: r.faded.map(e => ({ content: e.content })) });
+                if (r.resolved.length) groups.push({ key: 'resolved', label: tx('困惑化解'), icon: '🕊️', accent: '#10b981', items: r.resolved.map(e => ({ content: e.content })) });
+                if (r.deepened.length) groups.push({ key: 'deepened', label: tx('创伤加深'), icon: '💢', accent: '#f43f5e', items: r.deepened.map(e => ({ content: e.content })) });
+                if (r.internalized.length) groups.push({ key: 'internalized', label: tx('知识内化'), icon: '🪞', accent: '#8b5cf6', items: r.internalized.map(e => ({ content: e.content })) });
+                if (r.selfInsights.length) groups.push({ key: 'insights', label: tx('自我领悟'), icon: '💡', accent: '#f59e0b', items: r.selfInsights.map(t => ({ content: t })) });
+                if (r.selfConfused.length) groups.push({ key: 'confused', label: tx('新的自我困惑'), icon: '🌀', accent: '#6366f1', items: r.selfConfused.map(e => ({ content: e.content })) });
+                if (r.synthesizedUser.length) groups.push({ key: 'synth', label: tx('用户认知整合'), icon: '👤', accent: '#0ea5e9', items: r.synthesizedUser.map(e => ({ content: e.content, sub: e.category })) });
+                if (r.worries?.length) groups.push({ key: 'worries', label: tx('回看引发的担忧'), icon: '😟', accent: '#f97316', items: r.worries.map(e => ({ content: e.content })) });
+                if (r.aspirations?.length) groups.push({ key: 'aspirations', label: tx('新的期盼'), icon: '🌟', accent: '#eab308', items: r.aspirations.map(e => ({ content: e.content })) });
+                if (r.distilled?.length) groups.push({ key: 'distilled', label: tx('沉淀到门牌'), icon: '🚪', accent: '#a855f7', items: r.distilled.map(e => ({ content: e.content })) });
+                if (r.fulfilled.length) groups.push({ key: 'fulfilled', label: tx('期盼实现'), icon: '✨', accent: '#22c55e', items: r.fulfilled.map(e => ({ content: e.content })) });
+                if (r.disappointed.length) groups.push({ key: 'disappointed', label: tx('期盼落空'), icon: '🍂', accent: '#94a3b8', items: r.disappointed.map(e => ({ content: e.content })) });
+                if (r.faded.length) groups.push({ key: 'faded', label: tx('淡忘'), icon: '🌫️', accent: '#cbd5e1', items: r.faded.map(e => ({ content: e.content })) });
                 if (groups.length === 0) return null;
                 return (
                     <div
@@ -4796,8 +4794,8 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                                     <span style={{ fontSize: 28 }}>🧠</span>
                                 </div>
                                 <div className="text-[11px] tracking-[0.2em] uppercase font-semibold" style={{ color: '#059669' }}>Cognitive Digest</div>
-                                <div className="text-[17px] font-bold mt-1" style={{ color: '#0f172a' }}>{char.name} 完成了一次认知消化</div>
-                                <div className="text-[11px] text-slate-400 mt-1">内心整理 · {groups.reduce((s, g) => s + g.items.length, 0)} 项变化</div>
+                                <div className="text-[17px] font-bold mt-1" style={{ color: '#0f172a' }}>{tx('{name} 完成了一次认知消化', { name: char.name })}</div>
+                                <div className="text-[11px] text-slate-400 mt-1">{tx('内心整理 ·')}{' '}{groups.reduce((s, g) => s + g.items.length, 0)}{' '}{tx('项变化')}</div>
                             </div>
 
                             {/* 内容列表 */}
@@ -4831,7 +4829,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                                                 </div>
                                             ))}
                                             {g.items.length > 3 && (
-                                                <div className="text-[10px] text-slate-400 pl-3">还有 {g.items.length - 3} 条…</div>
+                                                <div className="text-[10px] text-slate-400 pl-3">{tx('还有 {p} 条…', { p: g.items.length - 3 })}</div>
                                             )}
                                         </div>
                                     </div>

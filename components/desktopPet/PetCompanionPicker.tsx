@@ -7,6 +7,7 @@ import {useBlobRefUrl} from '../../utils/blobRef';
 import {TideSheet} from './PetTide';
 import './petCompanionPicker.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 function Face({member}:{member?:CharacterProfile}){
     const vector=member?.chibiStudio?.vectorPet?.img;
@@ -64,7 +65,7 @@ export function PetCompanionPicker({active,resting,pet,primary,all,state,section
             {section==='journal'&&<div className="companion-list">
                 <button type="button" aria-current={all} onClick={()=>choose('')}>
                     <Face/><span className="companion-title">{t('auto_04c96b2b')}</span>
-                    <small>{state.journal.length} 篇手记</small>{all?<Check weight="bold" aria-hidden="true"/>:<i/>}
+                    <small>{tx('{length} 篇手记', { length: state.journal.length })}</small>{all?<Check weight="bold" aria-hidden="true"/>:<i/>}
                 </button>
             </div>}
             {!!active.length&&<section>

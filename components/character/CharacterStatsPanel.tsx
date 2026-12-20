@@ -6,6 +6,7 @@ import { resolveMemoryPalaceWaterline } from '../../utils/memoryPalace/waterline
 import { DB } from '../../utils/db';
 import { WORLDBOOK_POSITION_LABELS, WORLDBOOK_ROLE_LABELS } from '../../utils/worldbook';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const EMPTY_EMOJIS: Emoji[] = [];
 const number = (n: number) => n.toLocaleString('zh-CN');
@@ -18,11 +19,11 @@ function TextRows({ rows }: { rows: { title: string; content: string; note?: str
         {rows.slice(0, limit).map((row, i) => <details key={`${row.title}-${i}`} className="group py-3">
             <summary className="flex cursor-pointer list-none items-start justify-between gap-3 text-xs hover:text-primary">
                 <span className="min-w-0 break-words leading-5">{row.title}{row.note && <span className="block text-[10px] text-slate-400">{row.note}</span>}</span>
-                <span className="shrink-0 pt-1 font-mono text-slate-500">{number(countContextCharacters(row.content))} 字 <span className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span></span>
+                <span className="shrink-0 pt-1 font-mono text-slate-500">{tx('{p} 字', { p: number(countContextCharacters(row.content)) })}{' '}<span className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span></span>
             </summary>
             <p className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-xs leading-6 text-slate-600">{row.content || t('auto_7b9517c2')}</p>
         </details>)}
-        {rows.length > limit && <button className="w-full py-3 text-xs text-primary" onClick={() => setLimit(n => n + 50)}>继续显示（剩余 {rows.length - limit} 条）</button>}
+        {rows.length > limit && <button className="w-full py-3 text-xs text-primary" onClick={() => setLimit(n => n + 50)}>{tx('继续显示（剩余 {p} 条）', { p: rows.length - limit })}</button>}
         {!rows.length && <p className="py-4 text-xs text-slate-400">{t('auto_6d912729')}</p>}
     </div>;
 }
@@ -59,7 +60,7 @@ export default function CharacterStatsPanel({ character, user, emojis = EMPTY_EM
                 <div className="flex items-center justify-between text-xs"><span>{t('auto_9c56897b')}</span><span className={character.memoryPalaceEnabled ? 'text-primary' : 'text-slate-400'}>● {character.memoryPalaceEnabled ? t('auto_0eeffdd7') : t('auto_5464aca4')}</span></div>
                 <div className="mt-4 flex items-start justify-between gap-4 text-xs"><span>{t('auto_3f77c6cf')}</span><span className="text-right font-medium">{stats.range.mode === 'adaptive' ? t('auto_21079c5a') : t('auto_808afb83').split('{p}').join(String(clampManualContextLimit(character.contextLimit)))}</span></div>
                 <p className="mt-3 text-[11px] leading-5 text-slate-400">{stats.range.mode === 'adaptive' ? t('auto_ef2de59e') : t('auto_cbdd053e')}{stats.range.effectiveStartMessageId ? t('auto_9fddfb81').split('{length}').join(String(stats.range.messages.length)) : t('auto_d5471053')}{stats.range.userStartMessageId ? t('auto_51909505') : ''}{stats.range.userBreakpointExpired ? t('auto_e7fe6d39') : ''}</p>
-                <p className="mt-1 text-[11px] leading-5 text-slate-400">自动归档{character.autoArchiveEnabled ? t('auto_256783b7') : t('auto_6c14bd7f')} · 平时保留 {waterline.hotZoneSize} 条原文 / 每满 {waterline.bufferThreshold} 条整理一次（整理节奏，不是上下文条数上限）</p>
+                <p className="mt-1 text-[11px] leading-5 text-slate-400">{tx('自动归档')}{character.autoArchiveEnabled ? t('auto_256783b7') : t('auto_6c14bd7f')}{' '}{tx('· 平时保留 {hotZoneSize} 条原文 / 每满 {bufferThreshold} 条整理一次（整理节奏，不是上下文条数上限）', { hotZoneSize: waterline.hotZoneSize, bufferThreshold: waterline.bufferThreshold })}</p>
             </div>
             <div className="py-7"><p className="text-xs text-slate-500">{t('auto_4e8fe542')}</p><p className="mt-2 font-mono text-4xl tracking-tight text-slate-900">{number(stats.total)}<span className="ml-2 font-sans text-xs tracking-normal text-slate-400">{t('auto_2618f373')}</span></p>
                 <div className="mt-5 flex h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">{[stats.historyCharacters, stats.memoryCharacters, stats.worldbookCharacters, stats.otherCharacters].map((v, i) => <div key={i} className={['bg-primary', 'bg-slate-500', 'bg-primary/20', 'bg-slate-300'][i]} style={{ width: `${stats.total ? v / stats.total * 100 : 0}%` }} />)}</div>
@@ -67,25 +68,25 @@ export default function CharacterStatsPanel({ character, user, emojis = EMPTY_EM
                 <p className="mt-4 text-[11px] leading-5 text-slate-400">{t('auto_54a14aa2')}</p>
             </div>
             <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4">
-                <p className="text-sm font-semibold text-amber-900">≈ {number(stats.estimatedTokens)} Token · 估计值，非真实用量</p>
+                <p className="text-sm font-semibold text-amber-900">{tx('≈ {p} Token · 估计值，非真实用量', { p: number(stats.estimatedTokens) })}</p>
                 <p className="mt-2 text-[11px] leading-5 text-amber-800">{t('auto_49c746d7')}</p>
                 <details className="mt-3 text-xs text-amber-900"><summary className="cursor-pointer">{t('auto_7281bcf8')}</summary><p className="mt-2 text-[11px] leading-5">{t('auto_49c514f3')}</p><div className="mt-2 flex flex-wrap gap-3 text-[11px] underline"><a href="https://api-docs.deepseek.com/zh-cn/quick_start/token_usage/" target="_blank" rel="noreferrer">{t('auto_f1e7de73')}</a><a href="https://ai.google.dev/gemini-api/docs/tokens" target="_blank" rel="noreferrer">{t('auto_d17b1c8b')}</a><a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" target="_blank" rel="noreferrer">{t('auto_2a94b9d8')}</a></div></details>
             </div>
-            <details open className="border-t border-slate-200 py-5"><summary className="cursor-pointer text-sm font-semibold">{t('auto_c9e70687')}{' '}<span className="float-right font-mono text-xs font-normal text-slate-400">{stats.memoryRows.length} 条 / {number(stats.memoryCharacters)} 字</span></summary>
+            <details open className="border-t border-slate-200 py-5"><summary className="cursor-pointer text-sm font-semibold">{t('auto_c9e70687')}{' '}<span className="float-right font-mono text-xs font-normal text-slate-400">{tx('{length} 条 / {p} 字', { length: stats.memoryRows.length, p: number(stats.memoryCharacters) })}</span></summary>
                 <div className="my-4 border-l-2 border-primary/50 bg-primary/5 px-3 py-3 text-xs leading-6 text-primary">
                     {stats.memories.daily.length ? `小眼睛已开启：${stats.memories.daily.map(g => `${g.month}（${g.entries.length} 条）`).join('、')}。这些日度记忆仍可被读取。` : t('auto_913b56b1')}
-                    <span className="block">月度总结 {stats.memories.monthly.length} 条，关闭小眼睛后仍然可读。</span>
+                    <span className="block">{tx('月度总结 {length} 条，关闭小眼睛后仍然可读。', { length: stats.memories.monthly.length })}</span>
                     <button onClick={onOpenMemory} className="mt-1 underline underline-offset-4">{t('auto_779015ad')}</button>
                 </div><TextRows rows={stats.memoryRows} />
             </details>
-            <details open className="border-t border-slate-200 py-5"><summary className="cursor-pointer text-sm font-semibold">{t('auto_fb67f57f')}{' '}<span className="float-right font-mono text-xs font-normal text-slate-400">{stats.books.filter(b => b.status === 'readable').length} 条 / {number(stats.worldbookCharacters)} 字</span></summary>
+            <details open className="border-t border-slate-200 py-5"><summary className="cursor-pointer text-sm font-semibold">{t('auto_fb67f57f')}{' '}<span className="float-right font-mono text-xs font-normal text-slate-400">{stats.books.filter(b => b.status === 'readable').length}{' '}{tx('条 / {p} 字', { p: number(stats.worldbookCharacters) })}</span></summary>
                 <p className="my-3 text-[11px] leading-5 text-slate-400">{t('auto_fc009ecb')}</p>
-                <TextRows rows={stats.books.map(({ book, content, status, probability }) => ({ title: book.title || '未命名世界书', content, note: `${statuses[status]}${status === 'probability' ? ` ${probability}%` : ''} · ${WORLDBOOK_POSITION_LABELS[book.position ?? 1]}${book.position === 4 ? ` · 深度 ${book.depth ?? 4} · ${WORLDBOOK_ROLE_LABELS[book.role ?? 0]}` : ''} · 顺序 ${book.order ?? 100}` }))} />
+                <TextRows rows={stats.books.map(({ book, content, status, probability }) => ({ title: book.title || tx('未命名世界书'), content, note: `${statuses[status]}${status === 'probability' ? ` ${probability}%` : ''} · ${WORLDBOOK_POSITION_LABELS[book.position ?? 1]}${book.position === 4 ? ` · 深度 ${book.depth ?? 4} · ${WORLDBOOK_ROLE_LABELS[book.role ?? 0]}` : ''} · 顺序 ${book.order ?? 100}` }))} />
             </details>
-            <details className="border-t border-slate-200 py-5"><summary className="cursor-pointer text-sm font-semibold">{t('auto_65346552')}{' '}<span className="float-right font-mono text-xs font-normal text-slate-400">{number(stats.otherCharacters)} 字</span></summary><TextRows rows={stats.otherRows} /></details>
-            <details open className="border-t border-slate-200 py-5"><summary className="cursor-pointer text-sm font-semibold">{t('auto_bcebbbd1')}{' '}<span className="float-right font-mono text-xs font-normal text-slate-400">{stats.sources.reduce((n, s) => n + s.count, 0)} 条</span></summary>
+            <details className="border-t border-slate-200 py-5"><summary className="cursor-pointer text-sm font-semibold">{t('auto_65346552')}{' '}<span className="float-right font-mono text-xs font-normal text-slate-400">{tx('{p} 字', { p: number(stats.otherCharacters) })}</span></summary><TextRows rows={stats.otherRows} /></details>
+            <details open className="border-t border-slate-200 py-5"><summary className="cursor-pointer text-sm font-semibold">{t('auto_bcebbbd1')}{' '}<span className="float-right font-mono text-xs font-normal text-slate-400">{stats.sources.reduce((n, s) => n + s.count, 0)}{' '}{tx('条')}</span></summary>
                 <p className="my-3 text-[11px] leading-5 text-slate-400">{t('auto_40df0e8a')}</p>
-                {stats.sources.map(source => <div key={source.name} className="border-b border-slate-100 py-3"><div className="flex justify-between gap-3 text-xs"><span className="break-all">{source.name}</span><span className="shrink-0 font-mono text-slate-500">{number(source.characters)} 字</span></div><div className="mt-2 flex items-center gap-3"><div className="h-1 flex-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary/30" style={{ width: `${stats.historyCharacters ? source.characters / stats.historyCharacters * 100 : 0}%` }} /></div><span className="text-[10px] text-slate-400">{source.count} 条</span></div></div>)}
+                {stats.sources.map(source => <div key={source.name} className="border-b border-slate-100 py-3"><div className="flex justify-between gap-3 text-xs"><span className="break-all">{source.name}</span><span className="shrink-0 font-mono text-slate-500">{tx('{p} 字', { p: number(source.characters) })}</span></div><div className="mt-2 flex items-center gap-3"><div className="h-1 flex-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary/30" style={{ width: `${stats.historyCharacters ? source.characters / stats.historyCharacters * 100 : 0}%` }} /></div><span className="text-[10px] text-slate-400">{tx('{count} 条', { count: source.count })}</span></div></div>)}
                 {!stats.sources.length && <p className="py-4 text-xs text-slate-400">{t('auto_2311764f')}</p>}
             </details>
         </>}

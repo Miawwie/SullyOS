@@ -8,6 +8,7 @@ import { playVoiceAudio, primeVoiceAudio, stopVoiceAudio, voicePlaybackErrorMess
 import { voiceLanguageLabel } from '../../utils/voiceLanguage';
 import { trackEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
   lines: CompanionLine[]; charId: string; charName: string; userName: string;
@@ -114,7 +115,7 @@ export function CompanionHistory({ lines, charId, charName, userName, liveSpeaki
           <button disabled={busy !== undefined} onClick={() => void save(line, true)}>{t('auto_2b9d0131')}</button>
           {(line.voiceFailed || line.status === 'interrupted') && <small>{t('auto_d5b4cc9e')}</small>}
         </> : <small>{line.status === 'speaking' ? t('auto_921600b7') : t('auto_58356c4a')}</small>}
-        {line.language && !line.translation && <small>未收到{voiceLanguageLabel(line.language)}译文</small>}
+        {line.language && !line.translation && <small>{tx('未收到{p}译文', { p: voiceLanguageLabel(line.language) })}</small>}
       </div>}
     </article>)}
     <div ref={latest}/>{message && <p role="status">{message}</p>}

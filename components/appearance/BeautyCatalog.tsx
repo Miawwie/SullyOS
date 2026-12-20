@@ -17,6 +17,7 @@ import './BeautyCatalog.css';
 import OverflowRow from '../os/OverflowRow';
 import {BEAUTY_REPORT_EMAIL,beautyReportMailto} from '../../utils/beautyReport';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 举报入口只展示联系方式和作品标识，由用户自己发邮件；不发请求，也没有后端。
 function CatalogReport({code}:{code:string}){
@@ -53,10 +54,10 @@ function CatalogDetail({entry,onClose,onReceive}:{entry:BeautyCatalogEntry;onClo
     <header><button disabled={busy} aria-label={t('auto_a0ad537e')} onClick={onClose}>‹</button><span>{t('auto_551ec269')}</span><span className="wardrobe-detail-label">{t('auto_cd74ed1a')}</span></header>
     <div className="wardrobe-detail-scroll">
       <div className="wardrobe-detail-stage">{pack?<BeautyPresetPreview data={pack}/>:<><img className="catalog-detail-cover" src={BEAUTY_CATALOG_URL+'/'+entry.cover} alt={entry.metadata.name+'封面'}/><button className="catalog-preview-button" disabled={busy} onClick={()=>void run(async()=>setPack(await loadCatalogPreview(entry)))}>{t('auto_07a76764')}</button></>}</div>
-      <div className="wardrobe-detail-info"><h2>{terms.metadata.name}</h2><p>作者 · {terms.metadata.credit}</p>
+      <div className="wardrobe-detail-info"><h2>{terms.metadata.name}</h2><p>{tx('作者 · {credit}', { credit: terms.metadata.credit })}</p>
         <p>{terms.metadata.allowRemix?t('auto_3e01c2ea'):t('auto_29cb321c')} · {terms.metadata.allowRedistribute?t('auto_c8851d2a'):t('auto_83d9d7c7')}</p>
         <p className="wardrobe-message">{terms.metadata.message}</p><p>Repo：{terms.metadata.platforms.join('、')}{terms.metadata.contact&&' · '+terms.metadata.contact}</p>
-        <p>导出版本：{terms.metadata.exportVersion}</p><p>{terms.metadata.bugFeedback==='welcome'?t('auto_31e46e75'):t('auto_e18a2392')}</p>
+        <p>{tx('导出版本：{exportVersion}', { exportVersion: terms.metadata.exportVersion })}</p><p>{terms.metadata.bugFeedback==='welcome'?t('auto_31e46e75'):t('auto_e18a2392')}</p>
         <label className="catalog-accept"><Checkbox className={BEAUTY_CHECKBOX_CLASS} disabled={busy} checked={accepted} onChange={next=>setAccepted(next)}/>{t('auto_7c2836db')}</label>
         {error&&<p role="alert">{error}</p>}
         <CatalogReport code={entry.code}/>
@@ -96,7 +97,7 @@ export default function BeautyCatalog({onBack,onReceive,initialCategory='all'}:{
     </div>
     <div className="wardrobe-content">
       {search&&<input autoFocus className="wardrobe-search" aria-label={t('auto_b38dbe86')} placeholder={t('auto_50b0d0e1')} value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/>}
-      <div className="wardrobe-list-caption"><h3>{t('auto_614be792')}</h3><span>{filtered.length} 款 <button disabled={loading} onClick={()=>{setPage(0);setAttempt(v=>v+1);}}>{t('auto_5ce653f3')}</button> <button onClick={()=>{setEntries(v=>shuffleCatalog(v));setPage(0);}}>{t('auto_b0d66234')}</button></span></div>
+      <div className="wardrobe-list-caption"><h3>{t('auto_614be792')}</h3><span>{tx('{length} 款', { length: filtered.length })}{' '}<button disabled={loading} onClick={()=>{setPage(0);setAttempt(v=>v+1);}}>{t('auto_5ce653f3')}</button> <button onClick={()=>{setEntries(v=>shuffleCatalog(v));setPage(0);}}>{t('auto_b0d66234')}</button></span></div>
       {loading?<p role="status">{t('auto_cefe40f5')}</p>:error?<div role="alert"><p>{error}</p><button onClick={()=>setAttempt(v=>v+1)}>{t('auto_e2d53a6d')}</button></div>:<>
         <div className="wardrobe-grid">{filtered.slice(current*12,current*12+12).map(entry=><article className="wardrobe-item" key={entry.code}><button className="wardrobe-tile" aria-label={'预览 '+entry.metadata.name} onClick={()=>setSelected(entry)}><div className="wardrobe-cover"><img loading="lazy" decoding="async" src={BEAUTY_CATALOG_URL+'/'+entry.cover} alt={entry.metadata.name} onError={e=>{e.currentTarget.style.visibility='hidden';}}/></div><strong>{entry.metadata.name}</strong><span className="wardrobe-credit">{entry.metadata.credit}</span></button></article>)}</div>
         {!filtered.length&&<div className="wardrobe-empty"><span>✧</span><h3>{needle?t('auto_0be9012d'):t('auto_47c05d3f')}</h3><p>{needle?t('auto_951131eb'):t('auto_272282b9')}</p></div>}

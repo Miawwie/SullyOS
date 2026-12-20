@@ -10,6 +10,7 @@ import {FriendFeedCoverLayer} from './FriendFeedCover';
 import {FriendFeedSourceQuote} from './FriendFeedTikHub';
 import {IS_IOS_PACKAGE} from '../utils/iosPackage';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 type Theme = 'island' | 'moments' | 'insta' | 'journal';
 
 export function ClassicHeader({theme, onBack, onSettings, onProfile, onHome, notifications, backLabel}: {notifications?: React.ReactNode; theme: Theme; onBack: () => void; onSettings: () => void; onProfile: () => void; onHome: () => void; backLabel?: string}) {
@@ -46,7 +47,7 @@ export function ClassicProfile({theme, name, avatar, posts, onSettings, onFollow
   const { t } = useLanguage();
     return <section className={`ff-classic-profile ff-${theme}-profile`}>
         {(theme === 'moments'||coverImage||onEditCover) && <div className="ff-profile-landscape"><Landscape/><FriendFeedCoverLayer value={coverImage} onEdit={onEditCover}/></div>}
-        <FriendFeedAvatar name={name} avatar={avatar}/><div><small>{theme === 'journal' ? 'CONTRIBUTOR' : t('auto_d04c1f47')}</small><h2>{name}</h2><p>{posts.length} 条动态 · {posts.filter(p=>friendPostMediaCount(p)).length} 篇图文</p>
+        <FriendFeedAvatar name={name} avatar={avatar}/><div><small>{theme === 'journal' ? 'CONTRIBUTOR' : t('auto_d04c1f47')}</small><h2>{name}</h2><p>{tx('{length} 条动态 ·', { length: posts.length })}{' '}{posts.filter(p=>friendPostMediaCount(p)).length}{' '}{tx('篇图文')}</p>
             {onFollowing&&<button className="ff-profile-following" aria-label={t('auto_5bc67bd0')} onClick={onFollowing}><b>{followingCount}</b>{' '}{t('auto_c72c68c5')}</button>}</div>
         {onSettings&&<button onClick={onSettings}>{t('auto_0c5d90e2')}</button>}
     </section>;

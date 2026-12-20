@@ -24,6 +24,7 @@ import { luckinItemEmoji } from '../../utils/luckinEmoji';
 import PayQr from './PayQr';
 import TokenImg from '../os/TokenImg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface LuckinMiniAppProps {
     open: boolean;
@@ -330,8 +331,7 @@ const ProductSheet: React.FC<{
                     <button
                         onClick={() => onAdd({ skuCode: working.skuCode, productId: working.productId, name: working.productName, price, spec: buildSpecDesc(attrs) })}
                         disabled={switching}
-                        className="w-full px-3 py-2.5 bg-[#0B1F3A] text-white text-[13px] font-bold rounded-xl active:scale-95 disabled:opacity-50">
-                        加入购物车 {price != null ? `· ${fmtMoney(price)}` : ''}
+                        className="w-full px-3 py-2.5 bg-[#0B1F3A] text-white text-[13px] font-bold rounded-xl active:scale-95 disabled:opacity-50">{tx('加入购物车')}{' '}{price != null ? `· ${fmtMoney(price)}` : ''}
                     </button>
                 </div>
             </div>
@@ -463,7 +463,7 @@ const MenuStep: React.FC<{
             <div className="flex-1 overflow-y-auto luckin-scroll p-2 space-y-2">
                 {!loading && !err && items.length > 0 && (
                     <div className="flex items-center justify-between px-1 pb-0.5">
-                        <span className="text-[11px] font-bold text-[#0B1F3A]/70">{mode === 'browse' ? t('auto_72384739') : t('auto_87e9b35b').split('{p}').join(String(query.trim()))} · {items.length} 款</span>
+                        <span className="text-[11px] font-bold text-[#0B1F3A]/70">{mode === 'browse' ? t('auto_72384739') : t('auto_87e9b35b').split('{p}').join(String(query.trim()))}{' '}{tx('· {length} 款', { length: items.length })}</span>
                         {mode === 'search' && (
                             <button onClick={() => { setQuery(''); browseLoad(); }} className="text-[11px] text-[#16386F] active:scale-95">{t('auto_1f7f1764')}</button>
                         )}
@@ -518,7 +518,7 @@ const MenuStep: React.FC<{
                 <div className="border-t border-[#DDD3BC] bg-gradient-to-r from-[#EFE9DC] to-[#E7DFC9] px-3 py-2.5 flex items-center gap-3">
                     <div className="text-2xl">🛒</div>
                     <div className="flex-1 min-w-0">
-                        <div className="text-[10px] text-[#0B1F3A]/60">已选 {cartCount} 件</div>
+                        <div className="text-[10px] text-[#0B1F3A]/60">{tx('已选 {cartCount} 件', { cartCount })}</div>
                         {cartTotal > 0 && <div className="text-[15px] font-bold text-[#0B1F3A]">{fmtMoney(cartTotal)}</div>}
                     </div>
                     <button onClick={onReview} className="px-4 py-2 bg-[#0B1F3A] text-white text-[12px] font-bold rounded-xl shadow active:scale-95">{t('auto_1c216755')}</button>
@@ -615,7 +615,7 @@ const ReviewStep: React.FC<{
             </div>
             <div className="flex-1 overflow-y-auto luckin-scroll p-3 space-y-2">
                 <div className="text-[10px] text-[#16386F]/70 font-bold uppercase">{t('auto_ddbdaca3')}</div>
-                <div className="bg-white rounded-xl border border-[#EFE9DC] p-2.5 text-[12px] text-slate-700">🏪 {ctx.storeName || t('auto_6e5deda6').split('{deptId}').join(String(ctx.deptId))} (到店自提)</div>
+                <div className="bg-white rounded-xl border border-[#EFE9DC] p-2.5 text-[12px] text-slate-700">🏪 {ctx.storeName || t('auto_6e5deda6').split('{deptId}').join(String(ctx.deptId))}{' '}{tx('(到店自提)')}</div>
 
                 <div className="text-[10px] text-[#16386F]/70 font-bold uppercase mt-2">{t('auto_00492206')}</div>
                 <div className="bg-white rounded-xl border border-[#EFE9DC] overflow-hidden">
@@ -644,12 +644,12 @@ const ReviewStep: React.FC<{
                             <span className="text-[11px]">{t('auto_272eadbd')}</span>
                         </div>
                     ) : priceErr ? (
-                        <div className="text-[11px] text-amber-600 leading-relaxed whitespace-pre-wrap break-all">算价未通过 (可先按本地合计下单): {priceErr}</div>
+                        <div className="text-[11px] text-amber-600 leading-relaxed whitespace-pre-wrap break-all">{tx('算价未通过 (可先按本地合计下单): {priceErr}', { priceErr })}</div>
                     ) : preview ? (
                         <>
                             {original != null && <div className="flex justify-between text-[10px] text-slate-400"><span>{t('auto_da6fc1a6')}</span><span>{fmtMoney(original)}</span></div>}
                             {privilege != null && Number(privilege) > 0 && <div className="flex justify-between text-emerald-600"><span>{t('auto_fa6621cf')}</span><span>-{fmtMoney(privilege)}</span></div>}
-                            {Array.isArray(preview.couponCodeList) && preview.couponCodeList.length > 0 && <div className="flex justify-between text-[11px] text-[#16386F]"><span>{t('auto_cd0c366c')}</span><span>{preview.couponCodeList.length} 张</span></div>}
+                            {Array.isArray(preview.couponCodeList) && preview.couponCodeList.length > 0 && <div className="flex justify-between text-[11px] text-[#16386F]"><span>{t('auto_cd0c366c')}</span><span>{tx('{length} 张', { length: preview.couponCodeList.length })}</span></div>}
                             {(!privilege || Number(privilege) <= 0) && !(Array.isArray(preview.couponCodeList) && preview.couponCodeList.length > 0) && (
                                 <div className="text-[10px] text-slate-400 leading-snug">{t('auto_39c322bc')}</div>
                             )}
@@ -835,7 +835,7 @@ const InAppChat: React.FC<{
                 <div className="flex-1 min-w-0 text-left">
                     {!expanded && lastChar
                         ? <div className="text-[11px] text-slate-700 truncate"><span className="text-[#16386F] font-bold">{charName}: </span>{lastChar.content}</div>
-                        : <div className="text-[11px] font-bold text-[#0B1F3A]">跟 {charName} 一起选 · {expanded ? t('auto_2478d7c4') : t('auto_3a43ee30')}</div>}
+                        : <div className="text-[11px] font-bold text-[#0B1F3A]">{tx('跟 {charName} 一起选 ·', { charName })}{' '}{expanded ? t('auto_2478d7c4') : t('auto_3a43ee30')}</div>}
                 </div>
                 <span className="text-[#16386F] text-xs shrink-0">{expanded ? '▼' : '▲'}</span>
             </button>
@@ -844,8 +844,7 @@ const InAppChat: React.FC<{
                 <>
                     <div ref={scrollRef} className="flex-1 overflow-y-auto luckin-scroll px-3 py-2 space-y-2 min-h-0">
                         {visibleMessages.length === 0 && (
-                            <div className="text-center py-4 text-[11px] text-slate-500 leading-relaxed">
-                                可以这样问 {charName}:<br />
+                            <div className="text-center py-4 text-[11px] text-slate-500 leading-relaxed">{tx('可以这样问 {charName}:', { charName })}<br />
                                 <span className="text-[#16386F]">{t('auto_b709e54b')}</span><br />
                                 <span className="text-[#16386F]">{t('auto_798c675a')}</span><br />
                                 <span className="text-[#16386F]">{t('auto_04e9ee83')}</span>

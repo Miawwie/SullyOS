@@ -34,6 +34,7 @@ import ContractActivityFooter from '../components/schedule/ContractActivityFoote
 import ContractEditor, { anniversaryKinds, type ContractEntry, type SavedEntry } from '../components/schedule/ContractEditor';
 import './ScheduleApp.css';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 type Tab = 'quest' | 'server_events';
 type Filter = 'all' | 'upcoming' | 'elapsed' | 'past';
@@ -156,7 +157,7 @@ export default function ScheduleApp() {
     }
 
     async function deleteNote(entry: SavedEntry) {
-        if (!await requestConfirm({title:'删除这段留言？',message:'对应的未归档私聊卡片也会删除。',confirmText:'删除',variant:'danger'})) return;
+        if (!await requestConfirm({title:tx('删除这段留言？'),message:tx('对应的未归档私聊卡片也会删除。'),confirmText:'删除',variant:'danger'})) return;
         try {
             const saved = entry.type === 'task' ? await DB.saveTaskWitness(entry.record) : await DB.saveAnniversaryThought(entry.record);
             if (!saved) throw new Error('条目已变更，请重新打开');
@@ -181,9 +182,9 @@ export default function ScheduleApp() {
         let finish: (() => void) | undefined;
         try {
             if (!isTask && entry.record.aiThought?.trim() && !await requestConfirm({
-                title: '让' + source.name + '再说一句？', message: '这会使用对话 API 额度。收到新留言后会替换原来那句。', confirmText: '再听一句', variant: 'danger',
+                title: '让' + source.name + '再说一句？', message: tx('这会使用对话 API 额度。收到新留言后会替换原来那句。'), confirmText: tx('再听一句'), variant: 'danger',
             })) return;
-            if (isTask && entry.record.witnessNote && !await requestConfirm({title:'重新写见证？', message:'新回复会替换履约册中的这段见证。',confirmText:'重新写'})) return;
+            if (isTask && entry.record.witnessNote && !await requestConfirm({title:tx('重新写见证？'), message:tx('新回复会替换履约册中的这段见证。'),confirmText:tx('重新写')})) return;
             finish = startContractActivity(source.name + (isTask ? '正在读你的完成记录…' : '正在为你写纪念日留言…'));
             setAIError(null);
             trackDiaryEvent(isTask ? '手动生成待办评价' : '手动生成纪念日留言');
@@ -299,7 +300,7 @@ export default function ScheduleApp() {
             </div>
             <div className="tc-appointment-body">
                 <span>{appt.activity} · {date} <span className="tc-appointment-zone">{appt.time}（{tzShortLabel(appt.timeZone)}）</span></span>
-                {preview && (preview.date !== date || preview.time !== appt.time) && <span className="tc-appointment-local">角色当地 {preview.date} {preview.time}{preview.date !== date && t('auto_9e0f835a')}</span>}
+                {preview && (preview.date !== date || preview.time !== appt.time) && <span className="tc-appointment-local">{tx('角色当地 {date}  {time}', { date: preview.date, time: preview.time })}{preview.date !== date && t('auto_9e0f835a')}</span>}
             </div>
             {proposal && <div className="tc-actions">
                 <button className="tc-btn-accept" disabled={!char || !preview} onClick={() => void decide(true)}>{t('auto_27412169')}</button>
@@ -401,7 +402,7 @@ export default function ScheduleApp() {
                                 <span className="tc-habit-fill" style={{ width: `${Math.min(100, Math.round((count / target) * 100))}%` }} />
                             </span>
                         )}
-                        <span className="tc-habit-count">{count} / {target} 次</span>
+                        <span className="tc-habit-count">{tx('{count} / {target} 次', { count, target })}</span>
                         {!task.isCompleted && <button className="tc-checkin-btn" disabled={!canCheckInToday(task,today)} onClick={async () => {
                             const next = applyHabitCheckIn(task,today);
                             const saved = await save({type:'task',record:next},true);
@@ -412,7 +413,7 @@ export default function ScheduleApp() {
                     {kind === 'capsule' && <div className={'tc-capsule-sealed' + (opened ? ' is-open' : '')}>
                         {opened ? <p>{task.capsuleNote}</p>
                             : unlocked ? <div className="tc-capsule-ready"><span>{t('auto_ee71846a')}</span><button className="tc-checkin-btn" onClick={async()=>{if (await finish()) trackDiaryEvent('手动拆开时光胶囊');}}>{t('auto_9da3dd31')}</button></div>
-                            : <span>✦ 距拆封还有 {getCalendarDayDifference(today,task.deadline?.slice(0,10) || '') ?? '—'} 天 · {task.deadline?.slice(0,10).replaceAll('-','.')} 解锁</span>}
+                            : <span>{tx('✦ 距拆封还有')}{' '}{getCalendarDayDifference(today,task.deadline?.slice(0,10) || '') ?? '—'}{' '}{tx('天 · {p} 解锁', { p: task.deadline?.slice(0,10).replaceAll('-','.') })}</span>}
                     </div>}
                     {kind === 'appointment' && task.appointment && !task.isCompleted && <div className="tc-actions">
                         {pastAppointment && <small>{t('auto_e0467a5b')}</small>}<button disabled={!pastAppointment} onClick={finish}>{t('auto_7c2728fc')}</button>
@@ -481,7 +482,7 @@ export default function ScheduleApp() {
                                             <strong>{c.name}</strong>
                                             {c.id === activeCharacterId && <em className="tc-chooser-tag">{t('auto_089abeda')}</em>}
                                         </span>
-                                        <small className={hasRecords ? 'is-recorded' : ''}>{evCount} 个纪念日 · {pdCount} 项进行中</small>
+                                        <small className={hasRecords ? 'is-recorded' : ''}>{tx('{evCount} 个纪念日 · {pdCount} 项进行中', { evCount, pdCount })}</small>
                                     </span>
                                     <span className="tc-chooser-arrow" aria-hidden="true">›</span>
                                 </button>;
@@ -504,7 +505,7 @@ export default function ScheduleApp() {
                 {tab === 'server_events' && filter === 'all' && loaded && !featured && selectedRole && pair &&
                     <section className="tc-cover" aria-label={t('auto_65bccce7')}><div className="tc-cover-frame"><div className="tc-cover-stage" data-photo="false">
                         <DualAvatars pair={pair} user={userProfile.name} person={selectedRole.name} />
-                        <h2 className="tc-cover-title text-center">{userProfile.name}与{selectedRole.name}的纪念日</h2>
+                        <h2 className="tc-cover-title text-center">{tx('{name}与{name2}的纪念日', { name: userProfile.name, name2: selectedRole.name })}</h2>
                     </div></div></section>}
                 {tab === 'server_events' && filter === 'all' && featured && <ContractCover key={featured.id} record={featured} pair={pair}
                     onChangeCoverImage={async (record,token)=>{await DB.saveAnniversary({...record,coverImage:token},true,record); notifyTimeContractChanged();}} today={today} user={userProfile.name}
@@ -530,7 +531,7 @@ export default function ScheduleApp() {
                     <div className="tc-keepsakes">{shown.slice(currentPage*PAGE_SIZE,(currentPage+1)*PAGE_SIZE).map(({ record, info }) => {
                         const entry = { type: 'anniversary', record } as const;
                         return <ContractEntryRow key={record.id} id={rowId('server_events', record.id)} title={record.title} onOptions={() => setMenu({entry, alarmDate:info.date})}>
-                            {info.date && <time className="tc-margin-date" data-state={info.state} dateTime={info.date}><span>{Number(info.date.slice(5,7))}月</span><b>{info.date.slice(-2)}</b></time>}
+                            {info.date && <time className="tc-margin-date" data-state={info.state} dateTime={info.date}><span>{tx('{p}月', { p: Number(info.date.slice(5,7)) })}</span><b>{info.date.slice(-2)}</b></time>}
                             <div className="tc-entry">
                                 <div className="tc-row-head">
                                     <h3>{record.title}</h3>

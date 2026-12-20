@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export function CompanionVideoStatus({ active, analyzing, paused, configured, clip, lastSeen, problem, retry, configure }: {
   active: boolean; analyzing: boolean; paused: boolean; configured: boolean;
@@ -22,6 +23,6 @@ export function CompanionVideoStatus({ active, analyzing, paused, configured, cl
     </div>
     <small>{analyzing && clip ? t('auto_39f22b69').split('{p}').join(String(Math.max(1, Math.round((clip.to - clip.from) / 1000)))).split('{p2}').join(String(age(clip.to))) : ''}
       {lastSeen !== undefined ? ` 最近已理解的画面结束于 ${age(lastSeen)} 秒前${age(lastSeen) > 20 ? '，可能已过时' : ''}。` : t('auto_55fc8331')}</small>
-    {problem && <p role="alert">{problem} 实时预览仍保留。</p>}
+    {problem && <p role="alert">{tx('{problem} 实时预览仍保留。', { problem })}</p>}
   </div>;
 }

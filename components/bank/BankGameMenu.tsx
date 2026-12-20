@@ -10,6 +10,7 @@ import { BankMochiPetSvg, MOCHI_PRESET_TEMPLATES } from './BankMochiPetSvg';
 import { candidates, drawCandidate } from '../../utils/bank/cafeRecruitment';
 import TokenImg from '../os/TokenImg';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     room: boolean;
@@ -103,10 +104,7 @@ export default function BankGameMenu({
                                         <span className="cafe-genre-pill">{t('auto_6cd28612')}</span>
                                     )}
                                 </div>
-                                <p>
-                                    {staffOwnerLabel(s, characters)} ·{' '}
-                                    精力 {Math.max(0, s.maxFatigue - s.fatigue)}/{s.maxFatigue}
-                                </p>
+                                <p>{tx('{p} ·{p2}精力 {p3}/{maxFatigue}', { p: staffOwnerLabel(s, characters), p2: ' ', p3: Math.max(0, s.maxFatigue - s.fatigue), maxFatigue: s.maxFatigue })}</p>
                                 <div className="cafe-row">
                                     <button onClick={() => onEdit(s)}>{t('auto_8c59a69b')}</button>
                                     <button
@@ -132,7 +130,7 @@ export default function BankGameMenu({
                         <section className="cafe-flow">
                             <div className="cafe-row">
                                 <h3>{t('auto_7266e861')}</h3>
-                                <span className="cafe-genre-pill">共 {candidates.length} 只限定团子</span>
+                                <span className="cafe-genre-pill">{tx('共 {length} 只限定团子', { length: candidates.length })}</span>
                             </div>
                             <small>{t('auto_934f7289')}</small>
                             {!candidate ? (
@@ -250,7 +248,7 @@ export default function BankGameMenu({
                                     </div>
                                     {!application?.signed && (
                                         <div className="cafe-picker-field">{t('auto_5a022d9e')}<SettingsSelect label={t('auto_5a022d9e')} value={applicantOwner}
-                                options={[{value: '', label: '咖啡店公用班底'}, {value: '@player', label: '我自己'}, ...characters.map(c => ({value: c.id, label: c.name}))]} onChange={setApplicantOwner} />
+                                options={[{value: '', label: tx('咖啡店公用班底')}, {value: '@player', label: tx('我自己')}, ...characters.map(c => ({value: c.id, label: c.name}))]} onChange={setApplicantOwner} />
                                         </div>
                                     )}
                                     {!application?.signed && (
@@ -294,7 +292,7 @@ export default function BankGameMenu({
                     )}
                     {roomTab === 'create' && (!Number.isFinite(hirePrice(state)) ? <p>{t('auto_47286123')}</p> : (
                         <div>
-                            <strong>签入排班表 · {hirePrice(state)} 币</strong>
+                            <strong>{tx('签入排班表 · {p} 币', { p: hirePrice(state) })}</strong>
                             <div className="cafe-flow">
                                 <label>{t('auto_235f62f0')}<input
                                         maxLength={24}
@@ -304,7 +302,7 @@ export default function BankGameMenu({
                                 </label>
                                 <CafePetDesigner value={pet} onChange={setPet} />
                                 <div className="cafe-picker-field">{t('auto_7bbd19da')}<SettingsSelect label={t('auto_7bbd19da')} value={owner}
-                                options={[{value: '', label: '小店员工'}, {value: '@player', label: '我的店员'}, ...characters.map(c => ({value: c.id, label: c.name}))]} onChange={setOwner} />
+                                options={[{value: '', label: tx('小店员工')}, {value: '@player', label: tx('我的店员')}, ...characters.map(c => ({value: c.id, label: c.name}))]} onChange={setOwner} />
                                 </div>
                                 <button
                                     disabled={!petName.trim() || shop.actionPoints < hirePrice(state)}
@@ -365,9 +363,7 @@ export default function BankGameMenu({
                             onChange={(e) => setShopName(e.target.value)}
                         />
                     </label>
-                    <label>
-                        每日预算（{state.config.currencySymbol}）
-                        <input
+                    <label>{tx('每日预算（{currencySymbol}）', { currencySymbol: state.config.currencySymbol })}<input
                             type="number"
                             min="0"
                             step=".01"
@@ -444,7 +440,7 @@ export default function BankGameMenu({
                                     </span>
                                     <span>
                                         {t.name}
-                                        {isCurrent ? ' · 使用中' : cost ? ` · ${cost} 币` : ' · 免费'}
+                                        {isCurrent ? tx(' · 使用中') : cost ? tx(' · {cost} 币', { cost }) : tx(' · 免费')}
                                     </span>
                                 </button>
                             );
@@ -457,7 +453,7 @@ export default function BankGameMenu({
                 </section>
                 <button className="cafe-sheet cafe-roster-entry" onClick={() => { setRoomTab('staff'); onRoom(true); }}>
                     {duty && <StaffPortrait staff={duty} />}
-                    <span><strong>今日当班 · {duty ? duty.name + ' · ' + staffOwnerLabel(duty, characters) : t('auto_835fe603')}</strong>
+                    <span><strong>{tx('今日当班 ·')}{' '}{duty ? duty.name + ' · ' + staffOwnerLabel(duty, characters) : t('auto_835fe603')}</strong>
                     <span className="cafe-mini-roster">{shop.staff.map(s => <StaffPortrait key={s.id} staff={s} />)}</span>{t('auto_79167b0f')}</span>
                 </button>
                 <section className="cafe-sheet cafe-flow">
@@ -523,9 +519,7 @@ export default function BankGameMenu({
                     {Object.entries(studio.charFavorites || {}).map(([id, f]) => (
                         <article key={id}>
                             <b>{characters.find((c) => c.id === id)?.name || t('auto_be533521')}</b>
-                            <p>
-                                {f.count} 次上餐 · {f.lastDishName}
-                                {f.chefSpecial ? ' · 主厨特批「' + f.chefSpecial + '」' : ''}
+                            <p>{tx('{count} 次上餐 · {lastDishName}', { count: f.count, lastDishName: f.lastDishName })}{f.chefSpecial ? ' · 主厨特批「' + f.chefSpecial + '」' : ''}
                             </p>
                             <p>「{f.lastQuote}」</p>
                         </article>
@@ -546,7 +540,7 @@ export default function BankGameMenu({
                     )}
                     {!!shop.guestbook?.length && (
                         <details>
-                            <summary>门廊留言簿存档 · {shop.guestbook.length}（可在「茶席」续写与管理）</summary>
+                            <summary>{tx('门廊留言簿存档 · {length}（可在「茶席」续写与管理）', { length: shop.guestbook.length })}</summary>
                             {shop.guestbook.map((g) => (
                                 <p key={g.id}>
                                     <b>{g.authorName}</b>　{g.content}

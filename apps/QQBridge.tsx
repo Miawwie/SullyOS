@@ -11,6 +11,7 @@ import TokenImg from '../components/os/TokenImg';
 import BackButton from '../components/os/BackButton';
 import { trackEvent } from '../utils/analytics';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const LS = {
   wsUrl: 'qqBridge:wsUrl',
@@ -409,9 +410,7 @@ const QQBridge: React.FC = () => {
                   ? t('auto_20a83301')
                   : t('auto_3878d63a')}
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">
-                收到 {stats.received} 条 · 已回复 {stats.sent} 条
-              </div>
+              <div className="text-[10px] text-slate-400 mt-1">{tx('收到 {received} 条 · 已回复 {sent} 条', { received: stats.received, sent: stats.sent })}</div>
             </div>
             <button
               onClick={() => { setEnabled(v => !v); trackEvent('切换 QQ 桥接开关', { action: enabled ? 'off' : 'on' }); }}
@@ -427,9 +426,7 @@ const QQBridge: React.FC = () => {
           </div>
           {chatAI.isTyping && (
             <div className="mt-3 text-[11px] text-sky-600 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
-              {char?.name} 正在生成回复…
-            </div>
+              <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>{tx('{name} 正在生成回复…', { name: char?.name })}</div>
           )}
         </section>
 

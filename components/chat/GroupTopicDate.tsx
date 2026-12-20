@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import type { GroupTopicBox } from '../../types';
 import { DB } from '../../utils/db';
 import { groupTopicDateRange } from '../../utils/groupChat/topicBoxes';
+import { tx, useLanguage } from '../../context/LanguageContext';
 
 /** Older archives reference the first and last original message but store no dates. */
 export default function GroupTopicDate({ box }: { box: Partial<GroupTopicBox> }) {
+  useLanguage();
     const { groupId, sourceStartMessageId: start, sourceEndMessageId: end, sourceDateRange } = box;
     const [legacy, setLegacy] = useState<{ groupId: string; start: number; end: number; range?: string }>();
     useEffect(() => {
@@ -19,5 +21,5 @@ export default function GroupTopicDate({ box }: { box: Partial<GroupTopicBox> })
     }, [groupId, start, end, sourceDateRange]);
     const matchesBox = legacy && legacy.groupId === groupId && legacy.start === start && legacy.end === end;
     const range = sourceDateRange || (matchesBox ? legacy.range : undefined);
-    return range ? <div className="text-[10px] text-slate-500">聊天日期 · {range}</div> : null;
+    return range ? <div className="text-[10px] text-slate-500">{tx('聊天日期 · {range}', { range })}</div> : null;
 }

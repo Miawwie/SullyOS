@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { getCurrentPositionSmart } from '../../utils/geo';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 瑞幸定位选择 (点"瑞一杯"时弹出)
@@ -82,7 +83,7 @@ const LuckinLocationModal: React.FC<{
                         return (
                             <div className={`rounded-xl p-2.5 border ${poor ? 'bg-amber-50 border-amber-200' : 'bg-emerald-50 border-emerald-200'}`}>
                                 <div className="text-[11px] font-bold text-slate-700">
-                                    {poor ? t('auto_5283277c') : t('auto_05b5f974')} · 精度 ±{geo.acc >= 1000 ? `${accKm.toFixed(1)}km` : `${Math.round(geo.acc)}m`}
+                                    {poor ? t('auto_5283277c') : t('auto_05b5f974')}{' '}{tx('· 精度 ±')}{geo.acc >= 1000 ? `${accKm.toFixed(1)}km` : `${Math.round(geo.acc)}m`}
                                 </div>
                                 <div className="text-[10px] text-slate-500 font-mono mt-0.5">{geo.lat.toFixed(5)}, {geo.lng.toFixed(5)}</div>
                                 {poor && <div className="text-[10px] text-amber-700 mt-1 leading-snug">{t('auto_845c3c5b')}</div>}

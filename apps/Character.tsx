@@ -63,6 +63,7 @@ import {
     getExternalMemoryOverLimitMessage,
 } from '../utils/memoryPalace/externalMemory';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 // ── 神经链接 · 列表页视觉件（主题色留白风）────────────────────
 // 之前的「星点 + 玻璃饰带 + 华丽头像框」看久了眼花、低端机也重绘卡。
@@ -1126,9 +1127,9 @@ ${isInitialGeneration ? `
   const requestDeleteCharacter = async (targetId: string) => {
       if (isDeleting) return;
       const confirmed = await requestConfirm({
-          title: '断开连接',
-          message: '确定要删除与该角色的所有连接吗？该操作不可恢复，记忆将被清空，仅对 TA 可见的专属表情分类也会一并删除。',
-          confirmText: '断开连接',
+          title: tx('断开连接'),
+          message: tx('确定要删除与该角色的所有连接吗？该操作不可恢复，记忆将被清空，仅对 TA 可见的专属表情分类也会一并删除。'),
+          confirmText: tx('断开连接'),
           variant: 'danger',
       });
       if (confirmed) void runDeleteCharacter(targetId);
@@ -1225,7 +1226,7 @@ ${isInitialGeneration ? `
                   ...resolveWorldbookCategoryMeta(worldbooks, category),
                   scenes: sanitizeWorldbookScenes(wb.scenes),
                   id: wb.id,
-                  title: wb.title || '未命名设定',
+                  title: wb.title || tx('未命名设定'),
                   content: wb.content || '',
                   category,
                   createdAt: Date.now(),
@@ -1409,11 +1410,11 @@ ${isInitialGeneration ? `
                    </div>
                    <OverflowRow className="flex gap-5 overflow-x-auto whitespace-nowrap no-scrollbar [&>button]:shrink-0 text-sm font-medium text-slate-400 pl-1">
                        <button onClick={() => { setDetailTab('identity'); trackEvent('切换角色详情标签页', { tab: 'identity' }); }} className={`pb-2 transition-colors relative ${detailTab === 'identity' ? 'text-slate-800' : ''}`}>设定{detailTab === 'identity' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
-                       <button onClick={() => { setDetailTab('memory'); trackEvent('切换角色详情标签页', { tab: 'memory' }); }} className={`pb-2 transition-colors relative ${detailTab === 'memory' ? 'text-slate-800' : ''}`}>记忆 ({(formData.memories || []).length}){detailTab === 'memory' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
-                       <button onClick={() => { setDetailTab('impression'); trackEvent('切换角色详情标签页', { tab: 'impression' }); }} className={`pb-2 transition-colors relative ${detailTab === 'impression' ? 'text-slate-800' : ''}`}>印象{detailTab === 'impression' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
-                       <button onClick={() => { setDetailTab('plates'); trackEvent('切换角色详情标签页', { tab: 'plates' }); }} className={`pb-2 transition-colors relative ${detailTab === 'plates' ? 'text-slate-800' : ''}`}>门牌{detailTab === 'plates' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
-                       <button onClick={() => { setDetailTab('chibi'); trackEvent('切换角色详情标签页', { tab: 'chibi' }); }} className={`pb-2 transition-colors relative ${detailTab === 'chibi' ? 'text-slate-800' : ''}`}>手办{detailTab === 'chibi' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
-                       <button onClick={() => setDetailTab('stats')} className={`pb-2 transition-colors relative ${detailTab === 'stats' ? 'text-slate-800' : ''}`}>角色统计{detailTab === 'stats' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />}</button>
+                       <button onClick={() => { setDetailTab('memory'); trackEvent('切换角色详情标签页', { tab: 'memory' }); }} className={`pb-2 transition-colors relative ${detailTab === 'memory' ? 'text-slate-800' : ''}`}>{tx('记忆 (')}{(formData.memories || []).length}){detailTab === 'memory' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
+                       <button onClick={() => { setDetailTab('impression'); trackEvent('切换角色详情标签页', { tab: 'impression' }); }} className={`pb-2 transition-colors relative ${detailTab === 'impression' ? 'text-slate-800' : ''}`}>{tx('印象')}{detailTab === 'impression' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
+                       <button onClick={() => { setDetailTab('plates'); trackEvent('切换角色详情标签页', { tab: 'plates' }); }} className={`pb-2 transition-colors relative ${detailTab === 'plates' ? 'text-slate-800' : ''}`}>{tx('门牌')}{detailTab === 'plates' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
+                       <button onClick={() => { setDetailTab('chibi'); trackEvent('切换角色详情标签页', { tab: 'chibi' }); }} className={`pb-2 transition-colors relative ${detailTab === 'chibi' ? 'text-slate-800' : ''}`}>{tx('手办')}{detailTab === 'chibi' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full"></div>}</button>
+                       <button onClick={() => setDetailTab('stats')} className={`pb-2 transition-colors relative ${detailTab === 'stats' ? 'text-slate-800' : ''}`}>{tx('角色统计')}{detailTab === 'stats' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />}</button>
                    </OverflowRow>
                  </div>
                </div>}
@@ -1525,7 +1526,7 @@ ${isInitialGeneration ? `
                                 />
                            </div>
 
-                           <CharacterSettingsSection title={t('auto_8f2e4c55')} summary={formData.customTimezoneEnabled ? formData.customTimezone || '自定义时区' : '跟随本机时区'}>
+                           <CharacterSettingsSection title={t('auto_8f2e4c55')} summary={formData.customTimezoneEnabled ? formData.customTimezone || tx('自定义时区') : tx('跟随本机时区')}>
                            {/* 时间感知 & 时区：三个独立开关，可任意组合（聊天时间感知 / 自定义时区 / 线下时间感知） */}
                            <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-4">
                                <div>
@@ -1596,7 +1597,7 @@ ${isInitialGeneration ? `
 
                            </CharacterSettingsSection>
 
-                           <CharacterSettingsSection title={t('auto_2f7bb8ec')} summary={formData.lifeRecordEnabled ? '已开启' : '未开启'}>
+                           <CharacterSettingsSection title={t('auto_2f7bb8ec')} summary={formData.lifeRecordEnabled ? tx('已开启') : tx('未开启')}>
                            {/* 生活记录注入：总开关 + 4 个模块小开关（数据在档案 App「生活记录」里维护） */}
                            <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-4">
                                <div>
@@ -1649,7 +1650,7 @@ ${isInitialGeneration ? `
 
                            </CharacterSettingsSection>
 
-                           <CharacterSettingsSection title={t('auto_cf421e9b')} summary={formData.appLockEnabled ? '已开启' : '未开启'}>
+                           <CharacterSettingsSection title={t('auto_cf421e9b')} summary={formData.appLockEnabled ? tx('已开启') : tx('未开启')}>
                            {/* 应用锁：允许上锁 + 允许主动上锁（docs/app-lock.md）；能锁哪些在设置页的名单里选 */}
                            <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
                                <p className="text-[11px] text-slate-400 leading-relaxed">{t('auto_bc24af80')}</p>
@@ -1672,7 +1673,7 @@ ${isInitialGeneration ? `
                            </div>
                            </CharacterSettingsSection>
 
-                           <CharacterSettingsSection title={t('auto_c466b285')} summary={formData.voiceProfile?.voiceName || '音色与合成参数'}>
+                           <CharacterSettingsSection title={t('auto_c466b285')} summary={formData.voiceProfile?.voiceName || tx('音色与合成参数')}>
                            <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
                                <div className="flex items-center justify-between">
                                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest flex items-center gap-1"><SpeakerHigh size={12} />{' '}{t('auto_c466b285')}</label>
@@ -1878,7 +1879,7 @@ ${isInitialGeneration ? `
                                                    <span className={bookDisabled ? 'text-slate-400' : 'text-slate-700'}>{category}</span>
                                                    {group && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary/5 text-primary">{group}</span>}
                                                    {bookDisabled && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">{t('auto_683c50db')}</span>}
-                                                   <span className="font-normal text-slate-400">· {books.length} 条</span>
+                                                   <span className="font-normal text-slate-400">{tx('· {length} 条', { length: books.length })}</span>
                                                    {/* 只解除本角色的挂载、可再挂回，放在标题行不加二次确认；阻止冒泡以免顺带展开收起 */}
                                                    <button type="button" onClick={event => {
                                                        event.preventDefault(); event.stopPropagation();
@@ -2009,9 +2010,7 @@ ${isInitialGeneration ? `
                        {getExternalMemoryOverLimitMessage(importText)}
                    </div>
                )}
-               <div className={`text-right text-[10px] ${importLengthInfo.overLimit ? 'text-red-500 font-bold' : 'text-slate-400'}`}>
-                   {importLengthInfo.count.toLocaleString()} / {EXTERNAL_MEMORY_MAX_CHARS.toLocaleString()} 字（本地统计）
-               </div>
+               <div className={`text-right text-[10px] ${importLengthInfo.overLimit ? 'text-red-500 font-bold' : 'text-slate-400'}`}>{tx('{p} / {p2} 字（本地统计）', { p: importLengthInfo.count.toLocaleString(), p2: EXTERNAL_MEMORY_MAX_CHARS.toLocaleString() })}</div>
            </div>
        </Modal>
 
@@ -2035,9 +2034,9 @@ ${isInitialGeneration ? `
                                        <button onClick={async (e) => {
                                            e.stopPropagation();
                                            const ok = await requestConfirm({
-                                               title: `删除模板「${p.name}」？`,
-                                               message: '删除后该自定义总结提示词无法恢复。',
-                                               confirmText: '确认删除',
+                                               title: tx('删除模板「{name}」？', { name: p.name }),
+                                               message: tx('删除后该自定义总结提示词无法恢复。'),
+                                               confirmText: tx('确认删除'),
                                                variant: 'danger',
                                            });
                                            if (!ok) return;
@@ -2144,9 +2143,7 @@ ${isInitialGeneration ? `
                                     })
                                 )}
                                 {wbModalSearchResults.total > wbModalSearchResults.books.length && (
-                                    <div className="text-center text-[10px] text-slate-400 py-1">
-                                        共 {wbModalSearchResults.total} 条匹配，仅显示前 {wbModalSearchResults.books.length} 条，请继续输入缩小范围。
-                                    </div>
+                                    <div className="text-center text-[10px] text-slate-400 py-1">{tx('共 {total} 条匹配，仅显示前 {length} 条，请继续输入缩小范围。', { total: wbModalSearchResults.total, length: wbModalSearchResults.books.length })}</div>
                                 )}
                             </div>
                         ) : (() => {
@@ -2202,7 +2199,7 @@ ${isInitialGeneration ? `
                                 <div key={section.key} className="rounded-2xl border border-primary/15 bg-white p-2.5 space-y-2">
                                     <div className="flex items-center justify-between gap-2 px-1">
                                         <span className="text-xs font-bold text-primary truncate">
-                                            {section.name} <span className="font-normal text-slate-400">· {section.packages.length} 本</span>
+                                            {section.name} <span className="font-normal text-slate-400">{tx('· {length} 本', { length: section.packages.length })}</span>
                                         </span>
                                         {!section.isUngrouped && (
                                             <button
@@ -2248,13 +2245,13 @@ ${isInitialGeneration ? `
                                     onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                                     className="flex-1 min-w-0 bg-transparent text-sm text-slate-700 outline-none border-b border-transparent focus:border-slate-300 py-0.5"
                                 />
-                                <span className="text-xs text-slate-400 tabular-nums shrink-0">{characters.filter(c => c.groupId === g.id).length} 个角色</span>
+                                <span className="text-xs text-slate-400 tabular-nums shrink-0">{characters.filter(c => c.groupId === g.id).length}{' '}{tx('个角色')}</span>
                                 <button
                                     onClick={async () => {
                                         const ok = await requestConfirm({
-                                            title: `删除分组「${g.name}」？`,
-                                            message: '分组内的角色不会被删除，只会移回「未分组」。',
-                                            confirmText: '删除分组',
+                                            title: tx('删除分组「{name}」？', { name: g.name }),
+                                            message: tx('分组内的角色不会被删除，只会移回「未分组」。'),
+                                            confirmText: tx('删除分组'),
                                             variant: 'danger',
                                         });
                                         if (!ok) return;

@@ -49,6 +49,7 @@ import './friendFeedSocialThemes.css';
 import './friendFeedClassicThemes.css';
 import './friendFeedNavigation.css';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 export interface FriendFeedProps {embedded?: boolean; initialCharacterId?: string; onBack?: () => void}
 type Panel = {kind: 'post'; circleId: string}
@@ -340,7 +341,7 @@ export default function FriendFeedApp({embedded = false, initialCharacterId, onB
     };
     const removePost = (postId: string) => void confirmDelete('删除动态', '这条动态和下面的评论会一起删除。', () => deleteFriendPost(postId));
     const removeComment = (postId: string, comment: {id: string; text: string; authorName: string}) => void confirmDelete('删除评论',
-        <>删除 {comment.authorName} 的这条评论？其他人的回复会保留。<span className="block mt-2 line-clamp-3 text-slate-400">「{comment.text}」</span></>,
+        <>{tx('删除 {authorName} 的这条评论？其他人的回复会保留。', { authorName: comment.authorName })}<span className="block mt-2 line-clamp-3 text-slate-400">「{comment.text}」</span></>,
         () => deleteFriendComment(postId, comment.id, comment.text));
     const commentPost=panel?.kind==='comment'?feed.posts.find(p=>p.id===panel.postId):undefined;
     const replyTarget=panel?.kind==='comment'?panel.replyTarget:undefined;
@@ -356,7 +357,7 @@ export default function FriendFeedApp({embedded = false, initialCharacterId, onB
         data-pet-scene={panel?.kind==='detail'?'在读一条动态':profileId?'在浏览个人主页':'在翻阅生活圈'} data-layout={settings.layout} data-cover={settings.showCover} data-theme={theme}
         style={{'--ff-body-size': `${settings.fontSize}px`} as React.CSSProperties}>
         {social&&!panel ? <SocialHeader notifications={inboxButton} theme={theme} profileId={profileId} profileName={profileName} count={profilePosts.length}
-            onBack={back} onProfile={navigateProfile} onSettings={()=>open({kind:'settings'})}/> : !panel ? <ClassicHeader backLabel={profileId || showSetup ? '返回上一级' : undefined} notifications={inboxButton} theme={theme as 'island'|'moments'|'insta'|'journal'} onBack={back} onSettings={()=>open({kind:'settings'})} onProfile={()=>navigateProfile('user')} onHome={()=>navigateProfile('')}/> : <header className={`friend-feed-header${settingsPageTitle?' ff-preferences-header':''}`}>
+            onBack={back} onProfile={navigateProfile} onSettings={()=>open({kind:'settings'})}/> : !panel ? <ClassicHeader backLabel={profileId || showSetup ? tx('返回上一级') : undefined} notifications={inboxButton} theme={theme as 'island'|'moments'|'insta'|'journal'} onBack={back} onSettings={()=>open({kind:'settings'})} onProfile={()=>navigateProfile('user')} onHome={()=>navigateProfile('')}/> : <header className={`friend-feed-header${settingsPageTitle?' ff-preferences-header':''}`}>
             <BackButton aria-label={t('auto_f3ba9caa')} onClick={back}/>
             {/* 二级页标题统一写页面名，不带副标题 */}
             <div>{panel.kind==='detail'?<h1><button type="button" className="ff-detail-title" aria-label={t('auto_fa0e35b5')} title={t('auto_e169dfb9')} onClick={scrollDetailToTop}>{t('auto_753ccc8e')}</button></h1>:<h1>{settingsPageTitle||(panel.kind==='inbox'?t('auto_7b49c2af'):panel.kind==='following'?t('auto_5bc67bd0'):panel.kind==='share'?t('auto_ac609bb9'):panel.kind==='comment'?t('auto_a44f48c8'):panel.kind==='edit-comment'?t('auto_9d5e1577'):t('auto_d93814f4'))}</h1>}</div>
@@ -423,7 +424,7 @@ export default function FriendFeedApp({embedded = false, initialCharacterId, onB
                     <label>{panel.kind === 'post' ? t('auto_5db07581') : t('auto_e69812f3')}<textarea autoFocus required={panel.kind!=='post'||!draftImages.length} value={body} onChange={e => setBody(e.target.value)}
                         maxLength={panel.kind === 'post' ? FRIEND_POST_TEXT_LIMIT : FRIEND_COMMENT_TEXT_LIMIT} rows={6} disabled={busy}/></label>
                     <small>{body.length} / {panel.kind === 'post' ? FRIEND_POST_TEXT_LIMIT : FRIEND_COMMENT_TEXT_LIMIT}</small>
-                    {panel.kind === 'post' && <small>发布到「{feed.circles.find(c => c.id === panel.circleId)?.name}」</small>}
+                    {panel.kind === 'post' && <small>{tx('发布到「')}{feed.circles.find(c => c.id === panel.circleId)?.name}」</small>}
                     {panel.kind === 'post' && <FriendFeedImagePicker value={draftImages} onChange={setDraftImages} disabled={busy} onBusy={setProcessingImages} onError={setError}/>}
                     {panel.kind === 'comment' && <small>{t('auto_44a691d0')}</small>}
                 </>}
@@ -446,7 +447,7 @@ export default function FriendFeedApp({embedded = false, initialCharacterId, onB
                 {weiboInPackage&&!profileId&&<nav className="ff-weibo-home-entry"><button className="ff-setting-link" onClick={()=>open({kind:'weibo-home'})}>{t('auto_c6733cfd')}{' '}<span>›</span></button></nav>}
                 {weiboInPackage&&!social&&<nav className="ff-source-filter" aria-label={t('auto_a30ea0ad')} title={t('auto_febe1139')}>{([['all','全部'],['weibo','真实微博'],['local','本地动态']] as const).map(([value,label])=><button key={value} type="button" aria-pressed={sourceFilter===value} onClick={()=>{setSourceFilter(value);setLimit(5);}}>{label}</button>)}</nav>}
                 {!posts.length && <div className="friend-feed-empty friend-feed-empty-small"><ChatCircle size={35} weight="light"/><h2>{sourceFilter==='weibo'?t('auto_b1d2acde'):social&&postFilter==='photos'?t('auto_f00f6279'):t('auto_857740e0')}</h2><p>{sourceFilter==='weibo'?(profileOwner==='user'?t('auto_c407e0fb'):t('auto_c415b795')):weiboInPackage?t('auto_552f6010'):t('auto_b567de9f')}</p></div>}
-                {!!posts.length&&theme==='island' && <div className="friend-feed-list-heading"><span>{t('auto_7e502850')}</span><span>{posts.length} 条动态</span></div>}
+                {!!posts.length&&theme==='island' && <div className="friend-feed-list-heading"><span>{t('auto_7e502850')}</span><span>{tx('{length} 条动态', { length: posts.length })}</span></div>}
                 <div className="friend-feed-posts">{posts.slice(0, limit).map(post => social ? <SocialPost key={post.id} theme={theme} post={post} user={displayUser} characters={displayCharacters}
                     onProfile={(id,accountId)=>{if(!openRealProfile(id))setProfileId(accountProfile(id,accountId));}} onComment={()=>open({kind:'detail',postId:post.id})} onDelete={()=>removePost(post.id)}>
                     {replying===post.id&&<p role="status">{t('auto_c3b0cac2')}</p>}

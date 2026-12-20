@@ -3,6 +3,7 @@ import type { ApiPreset, DialogueApiConfig } from '../../types';
 import { describeDialogueApi } from '../../utils/characterApi';
 import ApiSlotEditor from '../settings/ApiSlotEditor';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function ThinkingTranslationSettings({ value, dialogueApi, presets, onChange }: {
     value?: DialogueApiConfig;
@@ -21,9 +22,9 @@ export default function ThinkingTranslationSettings({ value, dialogueApi, preset
                 slotName="心象翻译"
                 value={value}
                 onCommit={(next) => onChange(next)}
-                followButtonLabel="清空并回退主 API"
+                followButtonLabel={tx('清空并回退主 API')}
                 followSummary={describeDialogueApi(dialogueApi, presets)}
-                globalScopeNotice="全局共用 · 所有角色共用，译文保存后不重复调用"
+                globalScopeNotice={tx('全局共用 · 所有角色共用，译文保存后不重复调用')}
                 helperText={t('auto_4300cf68')}
                 meta={{ appId: 'chat', appName: '心象翻译' }}
             />

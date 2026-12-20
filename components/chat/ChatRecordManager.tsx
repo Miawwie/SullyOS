@@ -8,6 +8,7 @@ import { shareOrDownloadFile } from '../../utils/shareExport';
 import { trackEvent } from '../../utils/analytics';
 import type { Message } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** senderNameOf：群聊里每条消息的发言成员名；私聊不传，角色消息统一显示会话名。 */
 export default function ChatRecordManager({ owner, name, senderNameOf, onClose, onImported }: { owner: RecordOwner; name: string; senderNameOf?: (m: Message) => string; onClose: () => void; onImported: () => void }) {
@@ -28,7 +29,7 @@ export default function ChatRecordManager({ owner, name, senderNameOf, onClose, 
     }, [view, page, owner.id, owner.group, revision]);
     return <>{confirmDialog}<Modal isOpen title={view ? t('auto_63577aaf') : t('auto_b1dc3655')} onClose={() => { if (!busy) onClose(); }}>
         <div className="space-y-4 text-slate-800 [color-scheme:light]">
-            <p className="text-sm">{name} · 共 {total === null ? '…' : total} 条</p>
+            <p className="text-sm">{tx('{name} · 共', { name })}{' '}{total === null ? '…' : total}{' '}{tx('条')}</p>
             {status && <p role="status" className="text-sm text-primary">{status}</p>}
             {!view ? <div className="flex flex-col gap-3">
                 <button disabled={busy} onClick={() => fileInput.current?.click()} className="p-3 rounded-xl bg-slate-100">{t('auto_31c7546d')}</button>
@@ -50,12 +51,12 @@ export default function ChatRecordManager({ owner, name, senderNameOf, onClose, 
                     try {
                         if (file.size > 50 * 1024 * 1024) throw new Error('文件超过 50MB，请分批导入');
                         const text = await file.text(), count = parseChatRecordText(text).length;
-                        if (!await requestConfirm({ title: '导入聊天记录', message: `向「${name}」追加 ${count} 条记录，不覆盖现有记录。重复导入会产生重复记录。`, confirmText: '确认导入', variant: 'warning' })) return;
+                        if (!await requestConfirm({ title: tx('导入聊天记录'), message: tx('向「{name}」追加 {count} 条记录，不覆盖现有记录。重复导入会产生重复记录。', { name, count }), confirmText: tx('确认导入'), variant: 'warning' })) return;
                         await importChatRecordText(owner, text); setStatus(t('auto_2e56f485').split('{count}').join(String(count))); setBounds([undefined]); setPage(0); setRevision(n => n + 1); onImported(); trackEvent('导入聊天记录完成');
                     } catch (e) { setStatus(e instanceof Error ? e.message : t('auto_a01a8d53')); trackEvent('导入聊天记录失败'); } finally { setBusy(false); }
                 }} />
             </div> : <>
-                <div className="flex items-center gap-3 text-sm"><button disabled={loading || page === 0} onClick={() => setPage(p => p - 1)}>{t('auto_b41561d8')}</button><span>第 {page + 1} 页 · 每页 50 条</span><button disabled={loading || !more} onClick={() => { setBounds(b => [...b.slice(0, page + 1), rows[0].id]); setPage(p => p + 1); }}>{t('auto_67a246a3')}</button><button onClick={() => setView(false)}>{t('auto_9ef07f14')}</button></div>
+                <div className="flex items-center gap-3 text-sm"><button disabled={loading || page === 0} onClick={() => setPage(p => p - 1)}>{t('auto_b41561d8')}</button><span>{tx('第 {p} 页 · 每页 50 条', { p: page + 1 })}</span><button disabled={loading || !more} onClick={() => { setBounds(b => [...b.slice(0, page + 1), rows[0].id]); setPage(p => p + 1); }}>{t('auto_67a246a3')}</button><button onClick={() => setView(false)}>{t('auto_9ef07f14')}</button></div>
                 <div className="max-h-[55vh] overflow-y-auto space-y-3" key={page}>
                     {loading ? <p>{t('auto_fcabadb2')}</p> : !rows.length ? <p>{t('auto_4f9ba235')}</p> : rows.map(m => <article key={m.id} className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">{m.role === 'user' ? t('auto_34f201bc') : m.role === 'assistant' ? (senderNameOf?.(m) || name) : t('auto_1a1f6dff')} · {new Date(m.timestamp).toLocaleString()}</p><p className="whitespace-pre-wrap break-words text-sm mt-2">{m.content.slice(0, 2000)}</p>{m.content.length > 2000 && <details><summary>{t('auto_cf485ca7')}</summary><p className="whitespace-pre-wrap break-words text-sm">{m.content.slice(2000)}</p></details>}</article>)}
                 </div>

@@ -8,6 +8,7 @@ import { DEFAULT_REFINE_PROMPTS } from '../../components/chat/ChatConstants';
 import { buildMemoryArchiveIndex } from '../../utils/memoryArchiveIndex';
 import { CUSTOM_APP_MEMORY_MOOD } from '../../utils/customApps/types';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface MemoryArchivistProps {
     memories: MemoryFragment[];
@@ -123,9 +124,9 @@ const MemoryArchivist: React.FC<MemoryArchivistProps> = ({ memories, refinedMemo
         const monthKey = `${viewState.selectedYear}-${viewState.selectedMonth}`;
         if (refinedMemories?.[monthKey]) {
             const ok = await requestConfirm({
-                title: '重新精炼本月核心记忆？',
-                message: '现有的月度核心记忆及手动修改将被覆盖。',
-                confirmText: '确认精炼',
+                title: tx('重新精炼本月核心记忆？'),
+                message: tx('现有的月度核心记忆及手动修改将被覆盖。'),
+                confirmText: tx('确认精炼'),
                 variant: 'warning',
             });
             if (!ok) return;
@@ -173,8 +174,8 @@ const MemoryArchivist: React.FC<MemoryArchivistProps> = ({ memories, refinedMemo
         if (selectedIds.size === 0) return;
         const hasPalaceLink = memories.some(memory => selectedIds.has(memory.id) && memory.palaceMemoryId);
         const ok = await requestConfirm({
-            title: '删除记忆',
-            message: <>确定删除选中的 {selectedIds.size} 条记忆吗？此操作不可恢复。{hasPalaceLink && <span className="block mt-1">{t('auto_52a5fed5')}</span>}</>,
+            title: tx('删除记忆'),
+            message: <>{tx('确定删除选中的 {size} 条记忆吗？此操作不可恢复。', { size: selectedIds.size })}{hasPalaceLink && <span className="block mt-1">{t('auto_52a5fed5')}</span>}</>,
             confirmText: '删除',
         });
         if (!ok) return;
@@ -209,8 +210,8 @@ const MemoryArchivist: React.FC<MemoryArchivistProps> = ({ memories, refinedMemo
         if (!editingCore) return;
         const { year, month } = editingCore;
         const ok = await requestConfirm({
-            title: '删除核心记忆',
-            message: '确定要删除该月的核心记忆吗？删除后会丢失该月给角色用的核心记忆摘要。',
+            title: tx('删除核心记忆'),
+            message: tx('确定要删除该月的核心记忆吗？删除后会丢失该月给角色用的核心记忆摘要。'),
             confirmText: '删除',
         });
         if (!ok) return;
@@ -234,8 +235,7 @@ const MemoryArchivist: React.FC<MemoryArchivistProps> = ({ memories, refinedMemo
                     <div className="flex justify-between items-start">
                          <div className="p-2 bg-amber-100/50 rounded-lg text-amber-600"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6"><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" /></svg></div>
                          <span className="text-[10px] bg-slate-100 px-2 py-1 rounded-full text-slate-500 font-mono">
-                             {Object.values(tree[year]).reduce((acc, curr) => acc + curr.length, 0)}日度
-                             {Object.keys(tree[year]).some(month => !!refinedMemories?.[`${year}-${month}`])
+                             {Object.values(tree[year]).reduce((acc, curr) => acc + curr.length, 0)}{tx('日度')}{Object.keys(tree[year]).some(month => !!refinedMemories?.[`${year}-${month}`])
                                  ? ` · ${Object.keys(tree[year]).filter(month => !!refinedMemories?.[`${year}-${month}`]).length}核心`
                                  : ''}
                          </span>
@@ -339,7 +339,7 @@ const MemoryArchivist: React.FC<MemoryArchivistProps> = ({ memories, refinedMemo
                 <div className="flex items-center justify-between px-1">
                     <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">{t('auto_a6f9b6a8')}</h4>
                     <div className="flex gap-2">
-                        {isManageMode && selectedIds.size > 0 && <button onClick={(e) => { e.stopPropagation(); void requestDelete(); }} className="text-[10px] bg-red-500 text-white px-3 py-1 rounded-full font-bold shadow-sm active:scale-95 transition-transform">删除 ({selectedIds.size})</button>}
+                        {isManageMode && selectedIds.size > 0 && <button onClick={(e) => { e.stopPropagation(); void requestDelete(); }} className="text-[10px] bg-red-500 text-white px-3 py-1 rounded-full font-bold shadow-sm active:scale-95 transition-transform">{tx('删除 ({size})', { size: selectedIds.size })}</button>}
                         {rawMemories.length > 0 && <button onClick={() => { setIsManageMode(!isManageMode); setSelectedIds(new Set()); }} className={`text-[10px] px-3 py-1 rounded-full border transition-colors ${isManageMode ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-500 border-slate-200'}`}>{isManageMode ? t('auto_33246f6a') : t('auto_4989b5cf')}</button>}
                     </div>
                 </div>
@@ -354,7 +354,7 @@ const MemoryArchivist: React.FC<MemoryArchivistProps> = ({ memories, refinedMemo
                             <div className="absolute left-[-7px] top-0 w-3.5 h-3.5 bg-slate-300 rounded-full border-4 border-slate-50 z-10"></div>
                             <div className="mb-3 -mt-1.5 flex items-center gap-2">
                                 <span className="text-xs font-bold text-slate-500 font-mono tracking-tight">{date}</span>
-                                {dayMemories.length > 1 && <span className="text-[9px] px-1.5 py-0.5 bg-slate-100 rounded-md text-slate-400 font-normal">{dayMemories.length} 记录</span>}
+                                {dayMemories.length > 1 && <span className="text-[9px] px-1.5 py-0.5 bg-slate-100 rounded-md text-slate-400 font-normal">{tx('{length} 记录', { length: dayMemories.length })}</span>}
                                 {onForceArchiveDate && (
                                     <button
                                         onClick={(e) => { e.stopPropagation(); openForcePicker(date); }}
@@ -414,7 +414,7 @@ const MemoryArchivist: React.FC<MemoryArchivistProps> = ({ memories, refinedMemo
                     {viewState.level === 'root' ? <span>{t('auto_c05bbf59')}</span> : (
                         <>
                             <button onClick={() => setViewState({level: 'root', selectedYear: null, selectedMonth: null})} className="hover:text-primary">{t('auto_3ca928cd')}</button><span className="text-slate-300">/</span>
-                            {viewState.level === 'year' ? <span className="text-slate-800">{viewState.selectedYear}</span> : (<><button onClick={() => setViewState(prev => ({...prev, level: 'year', selectedMonth: null}))} className="hover:text-primary">{viewState.selectedYear}</button><span className="text-slate-300">/</span><span className="text-slate-800">{parseInt(viewState.selectedMonth!)}月</span></>)}
+                            {viewState.level === 'year' ? <span className="text-slate-800">{viewState.selectedYear}</span> : (<><button onClick={() => setViewState(prev => ({...prev, level: 'year', selectedMonth: null}))} className="hover:text-primary">{viewState.selectedYear}</button><span className="text-slate-300">/</span><span className="text-slate-800">{tx('{p}月', { p: parseInt(viewState.selectedMonth!) })}</span></>)}
                         </>
                     )}
                 </div>
@@ -424,7 +424,7 @@ const MemoryArchivist: React.FC<MemoryArchivistProps> = ({ memories, refinedMemo
             {viewState.level === 'month' && <><div className="mb-4 flex items-center gap-2"><button onClick={handleBack} className="p-1.5 bg-white rounded-full text-slate-400 hover:text-slate-600 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4"><path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clipRule="evenodd" /></svg></button><h3 className="text-sm font-medium text-slate-600">{t('auto_657db9c8')}</h3></div>{renderMemories()}</>}
 
             <Modal isOpen={!!editMemory} title={t('auto_ba78d587')} onClose={() => { if (!savingMemory) setEditMemory(null); }} footer={<button disabled={savingMemory || !editMemory?.summary.trim()} onClick={() => void saveEditedMemory()} className="w-full py-3 bg-primary text-white font-bold rounded-2xl disabled:opacity-50">{savingMemory ? t('auto_6644f061') : t('auto_60b4ae90')}</button>}>
-                {editMemory && <div className="space-y-3"><div className="text-xs text-slate-400">日期: {editMemory.date}</div>{linkedMemoryEnabled && editMemory.palaceMemoryId && <p className="text-xs text-primary">{t('auto_15252786')}</p>}<textarea disabled={savingMemory} value={editMemory.summary} onChange={e => setEditMemory({...editMemory, summary: e.target.value})} className="w-full h-40 bg-slate-100 rounded-xl p-3 text-sm resize-none focus:outline-primary"/>{memorySaveError && <p role="alert" className="text-xs text-red-500">{memorySaveError}</p>}</div>}
+                {editMemory && <div className="space-y-3"><div className="text-xs text-slate-400">{tx('日期: {date}', { date: editMemory.date })}</div>{linkedMemoryEnabled && editMemory.palaceMemoryId && <p className="text-xs text-primary">{t('auto_15252786')}</p>}<textarea disabled={savingMemory} value={editMemory.summary} onChange={e => setEditMemory({...editMemory, summary: e.target.value})} className="w-full h-40 bg-slate-100 rounded-xl p-3 text-sm resize-none focus:outline-primary"/>{memorySaveError && <p role="alert" className="text-xs text-red-500">{memorySaveError}</p>}</div>}
             </Modal>
             
 
@@ -442,7 +442,7 @@ const MemoryArchivist: React.FC<MemoryArchivistProps> = ({ memories, refinedMemo
             >
                 {editingCore && (
                     <div className="space-y-2">
-                        <div className="text-xs text-slate-400">{editingCore.year}年{editingCore.month}月</div>
+                        <div className="text-xs text-slate-400">{tx('{year}年{month}月', { year: editingCore.year, month: editingCore.month })}</div>
                         <textarea 
                             value={editingCore.content} 
                             onChange={e => setEditingCore({...editingCore, content: e.target.value})} 

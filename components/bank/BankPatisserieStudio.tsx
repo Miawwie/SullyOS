@@ -47,6 +47,7 @@ import { StaffPortrait, staffOwnerLabel } from './CafePosterTheme';
 import { CakePartColors } from './CakePartColors';
 import './cakeGame.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface BankPatisserieStudioProps {
     shopState: BankShopState;
@@ -72,9 +73,9 @@ const CATEGORY_META: Array<{
     defaultPrice: number;
     Icon: typeof Cake;
 }> = [
-    { key: 'cake', title: '圆鼓甜品', defaultPrice: 38, Icon: Cake },
-    { key: 'drink', title: '微弧冰饮', defaultPrice: 28, Icon: PintGlass },
-    { key: 'coffee', title: '黑猫咖啡', defaultPrice: 34, Icon: Coffee },
+    { key: 'cake', title: tx('圆鼓甜品'), defaultPrice: 38, Icon: Cake },
+    { key: 'drink', title: tx('微弧冰饮'), defaultPrice: 28, Icon: PintGlass },
+    { key: 'coffee', title: tx('黑猫咖啡'), defaultPrice: 34, Icon: Coffee },
 ];
 
 const DRINK_SLOT_LABELS: Record<string, string> = {
@@ -275,9 +276,9 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
         if (shopState.actionPoints < cost) return onToast('甜点币不足', 'info');
         if (
             !(await onRequestConfirm({
-                title: '解锁进阶食材包？',
+                title: tx('解锁进阶食材包？'),
                 message: '花 ' + cost + ' 甜点币解锁本品类的全部进阶食材。',
-                confirmText: '解锁',
+                confirmText: tx('解锁'),
             }))
         )
             return;
@@ -446,9 +447,9 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
 
     const handleDeleteCreation = async (item: BankPatisserieCreation) => {
         const ok = await onRequestConfirm({
-            title: '下架这款招牌作品？',
-            message: `确定从本店招牌单移除「${item.name}」吗？`,
-            confirmText: '移除',
+            title: tx('下架这款招牌作品？'),
+            message: tx('确定从本店招牌单移除「{name}」吗？', { name: item.name }),
+            confirmText: tx('移除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -602,12 +603,12 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                         onClick={() => setDrawer(drawer === 'menu' ? null : 'menu')}
                     >
                         <BookBookmark size={16} weight="regular" />
-                        <span>餐牌 ({savedCreations.length}/{rank.capacity})</span>
+                        <span>{tx('餐牌 ({length}/{capacity})', { length: savedCreations.length, capacity: rank.capacity })}</span>
                     </button>
                 </div>
             </div>
 
-            {orderLabel && <div className="atelier-order-note">点单制作中 · {orderLabel}</div>}
+            {orderLabel && <div className="atelier-order-note">{tx('点单制作中 · {orderLabel}', { orderLabel })}</div>}
             {/* 2. Maximized Center Hero Stage */}
             <div className="atelier-stage">
                 <svg className="atelier-sparkles" viewBox="0 0 320 260" aria-hidden="true">
@@ -686,15 +687,10 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                     <div className="atelier-completed" role="status">
                         <span className="atelier-completed-kicker">{t('auto_15beb7ba')}</span>
                         <h2>{completed.dish.name}</h2>
-                        <p className="atelier-completed-meta">
-                            定价 {currencySymbol}
-                            {completed.dish.price}
-                            {completed.tags.length > 0 ? ` · ${completed.tags.join(' / ')}` : ''}
+                        <p className="atelier-completed-meta">{tx('定价 {currencySymbol}{price}', { currencySymbol, price: completed.dish.price })}{completed.tags.length > 0 ? ` · ${completed.tags.join(' / ')}` : ''}
                         </p>
                         {completed.earned.length > 0 && (
-                            <p className="atelier-completed-stamp">
-                                点亮新邮票：{stamps.filter((s) => completed.earned.includes(s.id)).map((s) => s.name).join('、')}（+{completed.earned.length * 50} 甜点币）
-                            </p>
+                            <p className="atelier-completed-stamp">{tx('点亮新邮票：')}{stamps.filter((s) => completed.earned.includes(s.id)).map((s) => s.name).join('、')}{tx('（+{p} 甜点币）', { p: completed.earned.length * 50 })}</p>
                         )}
                         <div className="atelier-completed-actions">
                             <button
@@ -725,9 +721,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                         }}
                     >
                         {flavor.tags.length > 0 && (
-                            <small style={{ fontSize: 11, opacity: 0.7 }}>
-                                风味印记：{flavor.tags.slice(0, 6).join(' · ')}
-                            </small>
+                            <small style={{ fontSize: 11, opacity: 0.7 }}>{tx('风味印记：{p}', { p: flavor.tags.slice(0, 6).join(' · ') })}</small>
                         )}
                         <div className="atelier-finish-fields">
                             <input
@@ -992,9 +986,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                                                                 : art.id,
                                                     })
                                                 }
-                                            >
-                                                拉花·{art.label}
-                                            </button>
+                                            >{tx('拉花·{label}', { label: art.label })}</button>
                                         ))}
                                 </div>
                             </div>
@@ -1091,8 +1083,7 @@ export const BankPatisserieStudio: React.FC<BankPatisserieStudioProps> = ({
                                 )}
 
                                 <details className="text-xs pt-2">
-                                    <summary className="cursor-pointer font-semibold py-1">
-                                        名品邮票册 · {studioState?.discoveredStamps?.length || 0}/24
+                                    <summary className="cursor-pointer font-semibold py-1">{tx('名品邮票册 ·')}{' '}{studioState?.discoveredStamps?.length || 0}/24
                                     </summary>
                                     <div className="space-y-1 pt-2 opacity-85">
                                         {stamps.map((stamp) => (

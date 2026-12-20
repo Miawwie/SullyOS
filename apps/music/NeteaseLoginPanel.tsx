@@ -10,6 +10,7 @@ import { useMusic, musicApi, normalizeCookie } from '../../context/MusicContext'
 import { C, Sparkle, MizuHeader, BokehBg, FIELD_BORDER } from './MusicUI';
 import { trackEvent } from '../../utils/analytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Mode = 'qr' | 'phone' | 'manual';
 
@@ -159,8 +160,8 @@ const NeteaseLoginPanel: React.FC<Props> = ({ onBack, onLoggedIn }) => {
       {/* Mode switcher */}
       <div className="mx-4 mt-3 flex items-center gap-1 shizuku-glass rounded-full p-1 relative z-10">
         {([
-          { k: 'qr' as const, label: '扫码' },
-          { k: 'phone' as const, label: '手机号' },
+          { k: 'qr' as const, label: tx('扫码') },
+          { k: 'phone' as const, label: tx('手机号') },
           { k: 'manual' as const, label: 'Cookie' },
         ]).map(t => (
           <button key={t.k} onClick={() => { setMode(t.k); setShowManualCookie(false); }}

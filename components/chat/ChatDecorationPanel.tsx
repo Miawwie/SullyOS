@@ -17,6 +17,7 @@ import ChatDecorationPresets from './ChatDecorationPresets';
 import {exportDecoration,decorationPatches,resolveDecorationTheme,decorationCssPatch,type DecorationPreset,type DecorationPart} from '../../utils/chatDecoration';
 import {useBlobRefUrl,putImageBlob} from '../../utils/blobRef';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export type DecorationTab = 'library'|'layout'|'bubbles'|'background'|'sound'|'css'|'presets'|'psyche';
 const tabs: {id:DecorationTab;name:string}[] = [{id:'layout',name:'布局'},{id:'bubbles',name:'气泡'},{id:'background',name:'背景'},{id:'psyche',name:'心象'},{id:'sound',name:'声音'},{id:'css',name:'白框'},{id:'presets',name:'预设'}];
@@ -71,14 +72,14 @@ export default function ChatDecorationPanel({character:char,theme,themes,updateC
     <div className="chat-decoration-tools"><button type="button" disabled={presetBusy} onClick={()=>setCollapsed(!collapsed)}>{collapsed?t('auto_b0e24833'):t('auto_ecae8268')}</button><button type="button" disabled={presetBusy} onClick={onClose}>{t('auto_33246f6a')}</button></div>
    </header>
    {!collapsed&&<>
-    <div className="chat-decoration-scope"><span>{t('auto_187887c7')}</span><div className="chat-decoration-scope-buttons" role="group" aria-label={t('auto_187887c7')}><button type="button" aria-pressed={!global} disabled={presetBusy} onClick={()=>setScope('character')} title={t('auto_b2453013').split('{name}').join(String(char.name))}>{char.name}专属</button><button type="button" aria-pressed={global} disabled={presetBusy} onClick={()=>setScope('global')}>{t('auto_e0523a66')}</button></div></div>
+    <div className="chat-decoration-scope"><span>{t('auto_187887c7')}</span><div className="chat-decoration-scope-buttons" role="group" aria-label={t('auto_187887c7')}><button type="button" aria-pressed={!global} disabled={presetBusy} onClick={()=>setScope('character')} title={t('auto_b2453013').split('{name}').join(String(char.name))}>{tx('{name}专属', { name: char.name })}</button><button type="button" aria-pressed={global} disabled={presetBusy} onClick={()=>setScope('global')}>{t('auto_e0523a66')}</button></div></div>
     <p className="chat-decoration-summary">{global?t('auto_52dc83c1'):`布局${customized?'已单独定制':'跟随全局'} · 气泡 ${activeBubble?.name||'默认'}`}</p>
     <nav className="chat-decoration-tabs" aria-label={t('auto_41c2508e')}>{tabs.map(item=><button key={item.id} type="button" aria-pressed={tab===item.id} disabled={presetBusy} onClick={()=>switchTab(item.id)}>{item.name}</button>)}</nav>
     <div className="chat-decoration-body" key={tab}>
      {tab==='presets'&&<ChatDecorationPresets onBusyChange={setPresetBusy} target={global?'全局默认':`${char.name}专属`} scope={scope} currentBubble={activeBubble} exportCurrent={name=>exportDecoration(name,theme,global?undefined:char,activeBubble)} onApply={async(preset,parts)=>{await applyPreset(preset,parts);await startBeautyUsage(await decorationSourceKey(preset),global?'chat:global':'chat:'+char.id);}}/>}
      {tab==='layout'&&<>
       <h3>{t('auto_efd1307c')}</h3>
-      {!global&&<label className="chat-decoration-toggle"><span>为 {char.name} 单独调整布局<small>{t('auto_877cbcce')}</small></span><Switch aria-label={t('auto_756be0b1').split('{name}').join(String(char.name))} checked={customized} onChange={()=>updateCharacter({chatFineTune:{...override,enabled:!customized}})}/></label>}
+      {!global&&<label className="chat-decoration-toggle"><span>{tx('为 {name} 单独调整布局', { name: char.name })}<small>{t('auto_877cbcce')}</small></span><Switch aria-label={t('auto_756be0b1').split('{name}').join(String(char.name))} checked={customized} onChange={()=>updateCharacter({chatFineTune:{...override,enabled:!customized}})}/></label>}
       {(global||customized)?<ChatLayoutSettings theme={effective} updateTheme={patch=>{
         if(global){void updateTheme(patch);return;}
         const fine=Object.fromEntries(Object.entries(patch).filter(([key])=>(CHAT_FINE_TUNE_KEYS as readonly string[]).includes(key)));
@@ -107,7 +108,7 @@ export default function ChatDecorationPanel({character:char,theme,themes,updateC
      {tab==='css'&&<>
       <h3>{t('auto_c55ee5c1')}{' '}<span className="chat-decoration-former">{t('auto_e342b1e5')}</span></h3>
       <p className="chat-decoration-note">{global?t('auto_6231f567'):char.chatDecorationCssIsolated?t('auto_b13ec488'):t('auto_338cccd0')}</p>
-      <details className="chat-decoration-sources"><summary>{t('auto_73919ac2')}</summary><p>全局 CSS：{theme.chatChromeCustomCss?.trim()?t('auto_c7424765'):t('auto_55a04b58')}<br/>角色 CSS：{char.chromeCustomCss?.trim()?t('auto_c7424765'):t('auto_55a04b58')}<br/>气泡主题：{activeBubble?.name||t('auto_c8d09cf9')}{activeBubble?.customCss?t('auto_efb64d97'):''}</p></details>
+      <details className="chat-decoration-sources"><summary>{t('auto_73919ac2')}</summary><p>{tx('全局 CSS：')}{theme.chatChromeCustomCss?.trim()?t('auto_c7424765'):t('auto_55a04b58')}<br/>{tx('角色 CSS：')}{char.chromeCustomCss?.trim()?t('auto_c7424765'):t('auto_55a04b58')}<br/>{tx('气泡主题：')}{activeBubble?.name||t('auto_c8d09cf9')}{activeBubble?.customCss?t('auto_efb64d97'):''}</p></details>
       <fieldset className="min-w-0 border-0 p-0" disabled={presetBusy} aria-busy={presetBusy}>
        <ChromeCssEditor key={scope} value={css||''} onChange={value=>setCss(value)} onSelectPreset={async value=>{
         setPresetBusy(true);
@@ -122,20 +123,20 @@ export default function ChatDecorationPanel({character:char,theme,themes,updateC
   {confirmAction === 'resetPsyche' && (
    <BeautyConfirmDialog
     title={t('auto_a1cd1dd7')}
-    confirm="确认恢复"
+    confirm={tx('确认恢复')}
     danger
     onClose={() => setConfirmAction(null)}
     onConfirm={async () => {
      await updateCharacter({ thinkingChainStyle: undefined, thinkingChainCustomColors: undefined, thinkingChainCustomCss: undefined });
     }}
    >
-    <p>将清除 {char.name} 的专属心象风格、配色和自定义 CSS，改用全局默认设置。</p>
+    <p>{tx('将清除 {name} 的专属心象风格、配色和自定义 CSS，改用全局默认设置。', { name: char.name })}</p>
    </BeautyConfirmDialog>
   )}
   {confirmAction === 'removeBackground' && (
    <BeautyConfirmDialog
     title={t('auto_642a6849')}
-    confirm="确认移除"
+    confirm={tx('确认移除')}
     danger
     onClose={() => setConfirmAction(null)}
     onConfirm={async () => {

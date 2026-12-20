@@ -6,6 +6,7 @@ import LifeRecordPanel from '../components/lifeRecord/LifeRecordPanel';
 import { FourPointStar, LifeIcons } from '../components/lifeRecord/OrnatePrimitives';
 import './LifeRecordApp.css';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const VALID_MODULES = new Set<string>([
     'overview',
@@ -21,14 +22,14 @@ const VALID_MODULES = new Set<string>([
 ]);
 
 const PALETTE_SWATCHES: ReadonlyArray<{ id: LifeRecordThemeId; label: string; dot: string; bg: string }> = [
-    { id: 'mizuiro', label: '冰透水色', dot: '#68a8dc', bg: '#dff0fc' },
-    { id: 'lilac', label: '薄雾丁香', dot: '#8b7ac9', bg: '#e9e4fa' },
-    { id: 'sakura', label: '初樱奶粉', dot: '#de879e', bg: '#fce4ec' },
-    { id: 'mint', label: '海盐薄荷', dot: '#4ea892', bg: '#daf5ec' },
-    { id: 'peach', label: '白桃乌龙', dot: '#de8568', bg: '#ffe8de' },
-    { id: 'butter', label: '奶盐柠檬', dot: '#c79c3e', bg: '#fbf1cc' },
-    { id: 'starlight', label: '星夜雾蓝', dot: '#6577bf', bg: '#dde4f8' },
-    { id: 'ios', label: '云朵纯白', dot: '#6382b8', bg: '#e9edf5' },
+    { id: 'mizuiro', label: tx('冰透水色'), dot: '#68a8dc', bg: '#dff0fc' },
+    { id: 'lilac', label: tx('薄雾丁香'), dot: '#8b7ac9', bg: '#e9e4fa' },
+    { id: 'sakura', label: tx('初樱奶粉'), dot: '#de879e', bg: '#fce4ec' },
+    { id: 'mint', label: tx('海盐薄荷'), dot: '#4ea892', bg: '#daf5ec' },
+    { id: 'peach', label: tx('白桃乌龙'), dot: '#de8568', bg: '#ffe8de' },
+    { id: 'butter', label: tx('奶盐柠檬'), dot: '#c79c3e', bg: '#fbf1cc' },
+    { id: 'starlight', label: tx('星夜雾蓝'), dot: '#6577bf', bg: '#dde4f8' },
+    { id: 'ios', label: tx('云朵纯白'), dot: '#6382b8', bg: '#e9edf5' },
 ];
 
 const LifeRecordApp: React.FC = () => {
@@ -138,9 +139,7 @@ const LifeRecordApp: React.FC = () => {
                                 type="button"
                                 onClick={() => openRestoreRef.current?.()}
                                 className="px-2.5 py-1 text-[10.5px] font-bold lf-btn-brass bg-white/80"
-                            >
-                                已收 {hiddenCount}
-                            </button>
+                            >{tx('已收 {hiddenCount}', { hiddenCount })}</button>
                         )}
 
                         {/* 单键调色盘弹出待选配色面板 */}
@@ -181,9 +180,7 @@ const LifeRecordApp: React.FC = () => {
                                 >
                                     <div className="flex items-center justify-between px-1">
                                         <span className="text-[11px] font-bold" style={{ color: 'var(--lf-ink)' }}>{t('auto_4a459e28')}</span>
-                                        <span className="text-[10px]" style={{ color: 'var(--lf-muted)' }}>
-                                            共 {PALETTE_SWATCHES.length} 款
-                                        </span>
+                                        <span className="text-[10px]" style={{ color: 'var(--lf-muted)' }}>{tx('共 {length} 款', { length: PALETTE_SWATCHES.length })}</span>
                                     </div>
                                     <div className="grid grid-cols-2 gap-1.5">
                                         {PALETTE_SWATCHES.map(sw => {

@@ -12,6 +12,7 @@ import {changePets} from '../../utils/desktopPet/store';
 import {TideSheet} from './PetTide';
 import {Crossing} from './PetSailing';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 const Postcard=lazy(()=>import('./PostcardView'));
 
 // Move the presentation out of the settlement transaction. A hidden page or a
@@ -116,10 +117,10 @@ export function PetTripNotice({traveler,primary,voyage,letter,closeDeparture,rea
         <div className="sail-notice-copy">
             <h3>{site.name}</h3>
             {writing?<>
-                <p role="status">{names}正在旅行归来…<br/>{t('auto_1d6c7ac9')}</p>
+                <p role="status">{tx('{names}正在旅行归来…', { names })}<br/>{t('auto_1d6c7ac9')}</p>
                 <button className="sail-ticket" type="button" onClick={skip}>{t('auto_bcfd9726')}</button>
             </>:<>
-            <p>{letter?<>{names}带回了「{site.souvenir}」</>:<>{names}正前往{regionNames[regions.findIndex(r=>r===site.region)]}，预计 {new Date(voyage!.ends).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 回来</>}{notice&&<><br/>{notice}</>}</p>
+            <p>{letter?<>{tx('{names}带回了「{souvenir}」', { names, souvenir: site.souvenir })}</>:<>{tx('{names}正前往', { names })}{regionNames[regions.findIndex(r=>r===site.region)]}{tx('，预计')}{' '}{new Date(voyage!.ends).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}{' '}{tx('回来')}</>}{notice&&<><br/>{notice}</>}</p>
             <button className="sail-ticket" type="button" onClick={()=>close(true)}>
                 {letter?<><BookOpenText aria-hidden="true" weight="fill"/>{t('auto_0816d188')}</>:t('auto_865f50eb')}
             </button>

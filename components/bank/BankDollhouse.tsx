@@ -17,6 +17,7 @@ import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import OverflowRow from '../os/OverflowRow';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const ROOM_UNLOCK_COSTS: Record<string, number> = {
     'room-1f-left': 0,
@@ -42,12 +43,12 @@ const DECOR_TAB_ICONS: Record<DecorTab, PhosphorIcon> = {
 };
 
 const DECOR_TABS: { id: DecorTab; label: string }[] = [
-    { id: 'furniture', label: '家具' },
-    { id: 'wallpaper', label: '墙纸' },
-    { id: 'floor', label: '地板' },
-    { id: 'roomTexture', label: '全屋贴图' },
-    { id: 'layout', label: '房型' },
-    { id: 'rename', label: '改名' },
+    { id: 'furniture', label: tx('家具') },
+    { id: 'wallpaper', label: tx('墙纸') },
+    { id: 'floor', label: tx('地板') },
+    { id: 'roomTexture', label: tx('全屋贴图') },
+    { id: 'layout', label: tx('房型') },
+    { id: 'rename', label: tx('改名') },
 ];
 
 interface CustomFurnitureAsset {
@@ -664,8 +665,8 @@ const BankDollhouse: React.FC<Props> = ({
     const handleDeleteCustomAsset = async (id: string) => {
         const asset = customAssets.find(a => a.id === id);
         const confirmed = await requestConfirm({
-            title: '删除自定义家具？',
-            message: asset ? `确定删除「${asset.name}」吗？（已摆进房间的不会消失）` : '确定删除这个自定义家具吗？',
+            title: tx('删除自定义家具？'),
+            message: asset ? tx('确定删除「{name}」吗？（已摆进房间的不会消失）', { name: asset.name }) : tx('确定删除这个自定义家具吗？'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -998,7 +999,7 @@ const BankDollhouse: React.FC<Props> = ({
                         >
                             <div className="bg-white/90 backdrop-blur-sm px-5 py-4 rounded-2xl shadow-lg text-center">
                                 <div className="text-2xl mb-1">🔒</div>
-                                <div className="text-sm font-bold text-[#8A5A3D]">解锁 {ROOM_UNLOCK_COSTS[room.id] || 150} AP</div>
+                                <div className="text-sm font-bold text-[#8A5A3D]">{tx('解锁')}{' '}{ROOM_UNLOCK_COSTS[room.id] || 150} AP</div>
                             </div>
                         </button>
                     )}
@@ -1010,10 +1011,10 @@ const BankDollhouse: React.FC<Props> = ({
     const builtinFurniture = STICKER_LIBRARY.map(s => ({ id: s.id, name: s.name, url: s.url, category: s.category }));
     const furnitureCategories = [
         { id: 'all', label: '全部' },
-        { id: 'furniture', label: '家具' },
-        { id: 'decor', label: '装饰' },
-        { id: 'wall', label: '挂饰' },
-        { id: 'food', label: '美食' },
+        { id: 'furniture', label: tx('家具') },
+        { id: 'decor', label: tx('装饰') },
+        { id: 'wall', label: tx('挂饰') },
+        { id: 'food', label: tx('美食') },
         { id: 'pet', label: '宠物' },
     ];
     const [furnitureFilter, setFurnitureFilter] = useState('all');
@@ -1221,7 +1222,7 @@ const BankDollhouse: React.FC<Props> = ({
                             {decorTab === 'rename' && (
                                 <div className="flex flex-col items-center py-6">
                                     <div className="text-3xl mb-3">✏️</div>
-                                    <div className="text-xs text-[#B8956E] mb-4 text-center">为「{activeRoom.name}」取一个新名字</div>
+                                    <div className="text-xs text-[#B8956E] mb-4 text-center">{tx('为「{name}」取一个新名字', { name: activeRoom.name })}</div>
                                     <button
                                         onClick={() => handleRenameRoom(activeRoom)}
                                         className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF8E6B] to-[#FF7D5A] text-white text-sm font-bold shadow-md active:scale-95 transition-transform"
@@ -1297,9 +1298,9 @@ const BankDollhouse: React.FC<Props> = ({
                                                 <button
                                                     onClick={async () => {
                                                         const confirmed = await requestConfirm({
-                                                            title: '清除全屋贴图？',
-                                                            message: `确定清除「${activeRoom.name}」当前的全屋贴图吗？`,
-                                                            confirmText: '清除',
+                                                            title: tx('清除全屋贴图？'),
+                                                            message: tx('确定清除「{name}」当前的全屋贴图吗？', { name: activeRoom.name }),
+                                                            confirmText: tx('清除'),
                                                             variant: 'danger',
                                                         });
                                                         if (!confirmed) return;
@@ -1643,8 +1644,8 @@ const BankDollhouse: React.FC<Props> = ({
                         <div className="w-full max-w-xs bg-white rounded-3xl p-5 shadow-xl" onClick={e => e.stopPropagation()}>
                             <div className="text-center mb-4">
                                 <div className="text-3xl mb-2">🔓</div>
-                                <div className="text-sm font-bold text-[#6B4528]">解锁「{room?.name || t('auto_dab2ced9')}」</div>
-                                <div className="text-xs text-[#B8956E] mt-1">需要消耗 {cost} AP</div>
+                                <div className="text-sm font-bold text-[#6B4528]">{tx('解锁「')}{room?.name || t('auto_dab2ced9')}」</div>
+                                <div className="text-xs text-[#B8956E] mt-1">{tx('需要消耗 {cost} AP', { cost })}</div>
                             </div>
                             <div className="flex gap-2">
                                 <button

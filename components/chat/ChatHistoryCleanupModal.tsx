@@ -6,6 +6,7 @@ import SecretNote from './SecretNote';
 import { formatRangeTimestamp, loadRangeMessagePage } from '../../utils/memoryPalace/rangeMessagePage';
 import { CHAT_CLEANUP_CONFIRMATION, deleteChatHistoryCleanup, prepareChatHistoryCleanup, type ChatCleanupPlan } from '../../utils/chatHistoryCleanup';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Props {
     /** 群聊传 { id: 群编号, name: 群名 }，同时给 group。 */
@@ -113,11 +114,11 @@ export default function ChatHistoryCleanupModal({ character, onClose, onDeleted,
     };
 
     const summary = plan && <div className='rounded-2xl border border-red-200 bg-red-50 p-4 space-y-2 text-xs text-red-900'>
-        <p className='font-bold text-sm'>{group ? t('auto_89ed6783') : t('auto_6b26695e')}：{character.name} · 永久删除 {plan.ids.length.toLocaleString()} 条</p>
-        <p>起点：{formatRangeTimestamp(plan.firstTimestamp)}</p>
-        <p>终点：{formatRangeTimestamp(plan.lastTimestamp)}</p>
+        <p className='font-bold text-sm'>{group ? t('auto_89ed6783') : t('auto_6b26695e')}{tx('：{name} · 永久删除 {p} 条', { name: character.name, p: plan.ids.length.toLocaleString() })}</p>
+        <p>{tx('起点：{p}', { p: formatRangeTimestamp(plan.firstTimestamp) })}</p>
+        <p>{tx('终点：{p}', { p: formatRangeTimestamp(plan.lastTimestamp) })}</p>
         <p>{t('auto_857ff718')}</p>
-        {plan.afterWaterlineCount > 0 && <p className='font-bold'>其中 {plan.afterWaterlineCount.toLocaleString()} 条位于记忆宫殿整理水位之后，可能尚未整理成记忆。</p>}
+        {plan.afterWaterlineCount > 0 && <p className='font-bold'>{tx('其中 {p} 条位于记忆宫殿整理水位之后，可能尚未整理成记忆。', { p: plan.afterWaterlineCount.toLocaleString() })}</p>}
     </div>;
     const cancelButton = <button type='button' onClick={backToSelection} className='flex-1 rounded-2xl bg-slate-100 p-3 text-sm font-bold text-slate-600'>{t('auto_3fb611ac')}</button>;
 
@@ -138,8 +139,8 @@ export default function ChatHistoryCleanupModal({ character, onClose, onDeleted,
                     <span className='block text-slate-500'>{t('auto_7aeecd35')}</span>
                 </label> : <>
                     <div className='rounded-xl border border-slate-200 p-3 space-y-2'>
-                        <p>起点：{start ? `${formatRangeTimestamp(start.timestamp)}` : t('auto_53e2db70')}</p>
-                        <p>终点：{end ? `${formatRangeTimestamp(end.timestamp)}` : t('auto_53e2db70')}</p>
+                        <p>{tx('起点：')}{start ? `${formatRangeTimestamp(start.timestamp)}` : t('auto_53e2db70')}</p>
+                        <p>{tx('终点：')}{end ? `${formatRangeTimestamp(end.timestamp)}` : t('auto_53e2db70')}</p>
                         <div className='flex flex-wrap gap-3 text-violet-700'>
                             <button type='button' disabled={preparing || loading} onClick={() => void selectEdge('start')}>{t('auto_9d8c5122')}</button>
                             <button type='button' disabled={preparing || loading} onClick={() => void selectEdge('end')}>{t('auto_dfd4c48a')}</button>
@@ -179,6 +180,6 @@ export default function ChatHistoryCleanupModal({ character, onClose, onDeleted,
             <div className='space-y-4'>{summary}<p className='text-sm font-bold text-red-700'>{t('auto_3d4f220a')}</p><p className='select-text rounded-xl bg-slate-100 p-3 text-sm font-bold text-slate-800'>{CHAT_CLEANUP_CONFIRMATION}</p><input aria-label={t('auto_df9b3936')} autoComplete='off' value={confirmation} disabled={phase === 'deleting'} onChange={event => setConfirmation(event.target.value)} placeholder={t('auto_51ad978d')} className='w-full rounded-xl border border-red-200 p-3 text-sm' /></div>
         </Modal>
 
-        <Modal isOpen={phase === 'done'} title={t('auto_1ca5ee97')} onClose={close}><p className='text-sm text-slate-700'>已永久删除 {plan?.ids.length.toLocaleString()} 条选中记录，其余记录保留。</p></Modal>
+        <Modal isOpen={phase === 'done'} title={t('auto_1ca5ee97')} onClose={close}><p className='text-sm text-slate-700'>{tx('已永久删除 {p} 条选中记录，其余记录保留。', { p: plan?.ids.length.toLocaleString() })}</p></Modal>
     </>;
 }

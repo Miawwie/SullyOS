@@ -39,14 +39,15 @@ import {loadPetRuntime,segmentedProject,type PetAct} from '../../utils/desktopPe
 import {capturePetView,type PetViewMode} from '../../utils/desktopPet/view';
 import './desktopPet.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const TRICK_ACTIONS: ReadonlyArray<{id: Motion; label: string; reaction?: 'hello' | 'dance' | 'sleepy' | 'observe' | 'pout'}> = [
-    {id: 'wave', label: '打招呼', reaction: 'hello'},
-    {id: 'cheer', label: '撒花'},
-    {id: 'dance', label: '跳舞', reaction: 'dance'},
-    {id: 'sleepy', label: '打盹', reaction: 'sleepy'},
-    {id: 'observe', label: '偷看', reaction: 'observe'},
-    {id: 'pout', label: '炸毛', reaction: 'pout'},
+    {id: 'wave', label: tx('打招呼'), reaction: 'hello'},
+    {id: 'cheer', label: tx('撒花')},
+    {id: 'dance', label: tx('跳舞'), reaction: 'dance'},
+    {id: 'sleepy', label: tx('打盹'), reaction: 'sleepy'},
+    {id: 'observe', label: tx('偷看'), reaction: 'observe'},
+    {id: 'pout', label: tx('炸毛'), reaction: 'pout'},
 ];
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));

@@ -19,6 +19,7 @@ import Live2DAvatarCanvas, { type Live2DActionTrigger, type Live2DParameterInfo 
 import { BUILTIN_SULLY_DEFAULT_FRAMING, isBuiltinSullyLive2D } from '../../utils/builtinSullyLive2D';
 import OverflowRow from '../os/OverflowRow';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface Live2DActionSettingsProps {
   config: Live2DAvatarConfig;
@@ -38,9 +39,9 @@ const permissionOptions: Array<{
   label: string;
   Icon: typeof Robot;
 }> = [
-  { value: 'ai', label: 'AI 可用', Icon: Robot },
-  { value: 'manual', label: '仅手动', Icon: HandTap },
-  { value: 'blocked', label: '禁用', Icon: Prohibit },
+  { value: 'ai', label: tx('AI 可用'), Icon: Robot },
+  { value: 'manual', label: tx('仅手动'), Icon: HandTap },
+  { value: 'blocked', label: tx('禁用'), Icon: Prohibit },
 ];
 
 const Live2DActionSettings: React.FC<Live2DActionSettingsProps> = ({
@@ -247,30 +248,30 @@ const Live2DActionSettings: React.FC<Live2DActionSettingsProps> = ({
 
   const cancelDraft = async () => {
     if (savingParameterRef.current) return;
-    if (await requestConfirm({ title: '放弃这个动作的编辑？', message: '已保存的动作仍在模型动作库中。', confirmText: '放弃编辑', cancelText: '继续编辑' })) setCustomDraft(null);
+    if (await requestConfirm({ title: tx('放弃这个动作的编辑？'), message: tx('已保存的动作仍在模型动作库中。'), confirmText: tx('放弃编辑'), cancelText: tx('继续编辑') })) setCustomDraft(null);
   };
   const openAuthor = (action?: Live2DAction) => { tuning.close(); author.open(action); };
   const leaveTuning = async () => {
     if (tuning.dirty && !await requestConfirm({
-      title: '放弃本次微调？', message: '返回后可以继续编辑进入微调前的版本。',
-      confirmText: '放弃微调', cancelText: '继续微调', variant: 'danger',
+      title: tx('放弃本次微调？'), message: tx('返回后可以继续编辑进入微调前的版本。'),
+      confirmText: tx('放弃微调'), cancelText: tx('继续微调'), variant: 'danger',
     })) return;
     setSettingsPanelOpen(true);
     tuning.close();
   };
   const returnToActions = async () => {
     if (author.saving) return;
-    if (author.dirty && !await requestConfirm({ title: '放弃本次动作编辑？', message: '这次未保存的描述和动作版本会丢失。', confirmText: '放弃编辑', cancelText: '继续编辑', variant: 'danger' })) return;
+    if (author.dirty && !await requestConfirm({ title: tx('放弃本次动作编辑？'), message: tx('这次未保存的描述和动作版本会丢失。'), confirmText: tx('放弃编辑'), cancelText: tx('继续编辑'), variant: 'danger' })) return;
     author.close(); setPreviewAction(null);
   };
   const saveAuthored = () => author.save(onSaveAction, () => requestConfirm({
-    title: '保存当前试播版本？', message: '输入框里的修改要求还没有应用。', confirmText: '保存当前版本', cancelText: '继续编辑',
+    title: tx('保存当前试播版本？'), message: tx('输入框里的修改要求还没有应用。'), confirmText: tx('保存当前版本'), cancelText: tx('继续编辑'),
   }), action => {
     setActions(current => withDraftAction(action, current));
     setPreviewAction(null);
   });
   const removeAuthored = async (action: Live2DAction) => {
-    if (!await requestConfirm({ title: '删除这个动作？', message: `保存并完成后，将从此模型的动作库移除「${action.name}」。`, confirmText: '删除动作', cancelText: '取消', variant: 'danger' })) return;
+    if (!await requestConfirm({ title: tx('删除这个动作？'), message: tx('保存并完成后，将从此模型的动作库移除「{name}」。', { name: action.name }), confirmText: tx('删除动作'), cancelText: '取消', variant: 'danger' })) return;
     setActions(current => current.filter(item => item.id !== action.id));
     if (previewAction?.id === action.id) setPreviewAction(null);
   };
@@ -280,7 +281,7 @@ const Live2DActionSettings: React.FC<Live2DActionSettingsProps> = ({
     const changed = customDraft || author.dirty || calibration.dirty || JSON.stringify(actions) !== JSON.stringify(configActions)
       || activeWardrobeActionId !== savedWardrobeId
       || JSON.stringify(framing) !== JSON.stringify(config.framing || { scale: 1, offsetX: 0, offsetY: 0 });
-    if (changed && !await requestConfirm({ title: '放弃未保存的调整？', message: '继续编辑可以保存当前调整。已经保存的自定义动作会保留。', confirmText: '放弃并退出', cancelText: '继续编辑', variant: 'danger' })) return;
+    if (changed && !await requestConfirm({ title: tx('放弃未保存的调整？'), message: tx('继续编辑可以保存当前调整。已经保存的自定义动作会保留。'), confirmText: tx('放弃并退出'), cancelText: tx('继续编辑'), variant: 'danger' })) return;
     if (author.draft) author.close();
     onClose();
   };
@@ -439,9 +440,9 @@ const Live2DActionSettings: React.FC<Live2DActionSettingsProps> = ({
           </div>
         </div>
         {([
-          { key: 'scale' as const, label: '大小', min: 0.55, max: 6, step: 0.01, display: `${Math.round(framing.scale * 100)}%` },
-          { key: 'offsetX' as const, label: '左右', min: -1.4, max: 1.4, step: 0.01, display: `${Math.round(framing.offsetX * 100)}` },
-          { key: 'offsetY' as const, label: '上下', min: -3.2, max: 3.2, step: 0.01, display: `${Math.round(framing.offsetY * 100)}` },
+          { key: 'scale' as const, label: tx('大小'), min: 0.55, max: 6, step: 0.01, display: `${Math.round(framing.scale * 100)}%` },
+          { key: 'offsetX' as const, label: tx('左右'), min: -1.4, max: 1.4, step: 0.01, display: `${Math.round(framing.offsetX * 100)}` },
+          { key: 'offsetY' as const, label: tx('上下'), min: -3.2, max: 3.2, step: 0.01, display: `${Math.round(framing.offsetY * 100)}` },
         ]).map(control => (
           <label key={control.key} className="grid grid-cols-[2.2rem_1fr_2.8rem] items-center gap-2 py-1 text-[9px] text-white/40">
             <span>{control.label}</span>
@@ -474,9 +475,9 @@ const Live2DActionSettings: React.FC<Live2DActionSettingsProps> = ({
         >
           <Plus size={10} weight="bold" />{' '}{t('auto_bc604276')}</button>
         <span className="shrink-0 rounded-full bg-violet-400/15 px-2.5 py-1 text-[10px] text-violet-200">AI {counts.ai}</span>
-        <span className="shrink-0 rounded-full bg-sky-400/15 px-2.5 py-1 text-[10px] text-sky-200">手动 {counts.manual}</span>
-        <span className="shrink-0 rounded-full bg-rose-400/15 px-2.5 py-1 text-[10px] text-rose-200">禁用 {counts.blocked}</span>
-        <span className="shrink-0 rounded-full bg-fuchsia-400/15 px-2.5 py-1 text-[10px] text-fuchsia-100">衣橱 {counts.wardrobe}</span>
+        <span className="shrink-0 rounded-full bg-sky-400/15 px-2.5 py-1 text-[10px] text-sky-200">{tx('手动 {manual}', { manual: counts.manual })}</span>
+        <span className="shrink-0 rounded-full bg-rose-400/15 px-2.5 py-1 text-[10px] text-rose-200">{tx('禁用 {blocked}', { blocked: counts.blocked })}</span>
+        <span className="shrink-0 rounded-full bg-fuchsia-400/15 px-2.5 py-1 text-[10px] text-fuchsia-100">{tx('衣橱 {wardrobe}', { wardrobe: counts.wardrobe })}</span>
         <span className="min-w-4 flex-1" />
         <button onClick={() => setActions(current => current.map(action => ({ ...action, permission: 'manual' })))} className="shrink-0 text-[10px] text-white/45">{t('auto_ec11631c')}</button>
         <button onClick={() => setActions(current => current.map(action => action.wardrobe ? { ...action, permission: 'manual' } : { ...action, permission: 'blocked' }))} className="shrink-0 text-[10px] text-rose-300/65">{t('auto_db02efed')}</button>
@@ -603,7 +604,7 @@ const Live2DActionSettings: React.FC<Live2DActionSettingsProps> = ({
             </div>
             <div className="mt-2 flex items-center justify-between text-[9px] text-white/35">
               <span>{t('auto_b7ef4564')}</span>
-              <span className="tabular-nums">{customDraft.params.length} 项参数</span>
+              <span className="tabular-nums">{tx('{length} 项参数', { length: customDraft.params.length })}</span>
             </div>
           </div>
 
@@ -712,9 +713,7 @@ const Live2DActionSettings: React.FC<Live2DActionSettingsProps> = ({
                       <span className="text-white/38">{semantics.positiveLabel} · {max.toFixed(2)}</span>
                     </div>
                     <div className="mt-2 flex items-center justify-between">
-                      <span className="text-[10px] tabular-nums text-emerald-100/75">
-                        目标 {param.value.toFixed(2)}
-                        <span className="ml-2 text-white/28">默认 {defaultValue.toFixed(2)}</span>
+                      <span className="text-[10px] tabular-nums text-emerald-100/75">{tx('目标 {p}', { p: param.value.toFixed(2) })}<span className="ml-2 text-white/28">{tx('默认 {p}', { p: defaultValue.toFixed(2) })}</span>
                       </span>
                       <button
                         onClick={() => {

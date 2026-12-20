@@ -56,6 +56,7 @@ import '../components/desktopPet/petTide.css';
 import '../components/desktopPet/tideChapters.css';
 import '../components/desktopPet/tideCare.css';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const VoiceWorkshop=lazy(()=>import('../components/desktopPet/VoiceWorkshop'));
 const StickerWorkshop=lazy(()=>import('../components/character/StickerWorkshop'));
@@ -92,12 +93,12 @@ function useAppPetLooks(people: CharacterProfile[], state: PetState | null, show
 }
 
 const STAGE_TRICKS: ReadonlyArray<{id: Motion; label: string}> = [
-    {id: 'wave', label: '打招呼'},
-    {id: 'cheer', label: '撒花'},
-    {id: 'dance', label: '跳舞'},
-    {id: 'sleepy', label: '打盹'},
-    {id: 'observe', label: '偷看'},
-    {id: 'pout', label: '炸毛'},
+    {id: 'wave', label: tx('打招呼')},
+    {id: 'cheer', label: tx('撒花')},
+    {id: 'dance', label: tx('跳舞')},
+    {id: 'sleepy', label: tx('打盹')},
+    {id: 'observe', label: tx('偷看')},
+    {id: 'pout', label: tx('炸毛')},
 ];
 
 const SIZES = [['sm','迷你'], ['md','标准'], ['lg','大号']] as const;
@@ -147,9 +148,9 @@ function PetSizeControl({px, save}: {px:number; save:(value:number)=>void}) {
 
 
 const THEMES: ReadonlyArray<{id: PetTheme; label: string}> = [
-    {id: 'sakura', label: '樱花牛奶'},
-    {id: 'mint', label: '薄荷苏打'},
-    {id: 'peach', label: '奶油蜜桃'},
+    {id: 'sakura', label: tx('樱花牛奶')},
+    {id: 'mint', label: tx('薄荷苏打')},
+    {id: 'peach', label: tx('奶油蜜桃')},
 ];
 
 export default function DesktopPetApp() {
@@ -392,8 +393,8 @@ export default function DesktopPetApp() {
         if(!targets.size)return;
         const shared=entries.some(e=>targets.has(e.id)&&!personalEntry(e,e.lines[0]?.charId));
         if(!await requestConfirm({
-            title:id?'删除这条手记？':'清空所有伙伴的手记？',
-            message:shared?'这会同时移除相关伙伴的共同记录，删除后无法恢复。':'删除后无法恢复。',
+            title:id?tx('删除这条手记？'):tx('清空所有伙伴的手记？'),
+            message:shared?tx('这会同时移除相关伙伴的共同记录，删除后无法恢复。'):tx('删除后无法恢复。'),
             confirmText:'删除',
         }))return;
         change(s=>{
@@ -408,9 +409,9 @@ export default function DesktopPetApp() {
     };
     async function confirmReplacement(slot:number,member:CharacterProfile){
         if(!await requestConfirm({
-            title:'替换这位桌宠？',
-            message:`为第 ${slot+1} 位的「${member.name}」挑选替换伙伴。原来的造型和记录都会保留。`,
-            confirmText:'挑选伙伴',variant:'info',
+            title:tx('替换这位桌宠？'),
+            message:tx('为第 {p} 位的「{name}」挑选替换伙伴。原来的造型和记录都会保留。', { p: slot+1, name: member.name }),
+            confirmText:tx('挑选伙伴'),variant:'info',
         }))return;
         if(latestRoster.current[slot]?.id!==member.id){
             os.addToast(changedRoster,'info');
@@ -688,7 +689,7 @@ export default function DesktopPetApp() {
                         <StickerWorkshop key={char.id} char={char} paper standalone openStudio={()=>{closeMore();setStudio(char.id);}}/>
                     </Suspense>
                     : <div className="pet-sticker-start">
-                        <p>先为{char.name}保存造型就能导出透明立绘。制作动态表情请选择分片素体 01 或 02。</p>
+                        <p>{tx('先为{name}保存造型就能导出透明立绘。制作动态表情请选择分片素体 01 或 02。', { name: char.name })}</p>
                         <button type="button" onClick={()=>{closeMore();setStudio(char.id);}}>{t('auto_6fa193db')}</button>
                     </div>}
             </TideSheet>}
@@ -711,7 +712,7 @@ export default function DesktopPetApp() {
                     <div className="pet-tide-segments" role="group" aria-label={t('auto_4070480e')}>
                         {(['day','night'] as const).map(t=><button type="button" key={t} data-on={(state.tide||'day')===t}
                             aria-current={(state.tide||'day')===t?'true':undefined} onClick={()=>change(s=>{s.tide=t})}>
-                            {t==='day'?<><Sun size={18} weight="fill"/>亮版</>:<><MoonStars size={18} weight="fill"/>暗版</>}
+                            {t==='day'?<><Sun size={18} weight="fill"/>{tx('亮版')}</>:<><MoonStars size={18} weight="fill"/>{tx('暗版')}</>}
                         </button>)}
                     </div>
                     <label className="pet-tide-row">{t('auto_41b17eac')}<input type="checkbox" checked={state.glints!==false}

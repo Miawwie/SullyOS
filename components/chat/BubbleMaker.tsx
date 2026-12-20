@@ -21,6 +21,7 @@ import TokenImg from '../../components/os/TokenImg';
 import Switch from '../os/Switch';
 import { CssCodeExpandModal } from './CssCodeEditor';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const cloneTheme = (theme: ChatTheme): ChatTheme => {
     if (typeof structuredClone === 'function') {
@@ -345,31 +346,31 @@ const CSS_SCOPE_SNIPPETS: CssSnippet[] = [
     {
         id: 'scope-shadow',
         name: '阴影',
-        description: '给两侧气泡添加柔和投影',
+        description: tx('给两侧气泡添加柔和投影'),
         code: `.sully-bubble-user, .sully-bubble-ai {\n  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);\n}`
     },
     {
         id: 'scope-stroke',
         name: '描边',
-        description: '统一边框轮廓',
+        description: tx('统一边框轮廓'),
         code: `.sully-bubble-user, .sully-bubble-ai {\n  border: 1px solid rgba(148, 163, 184, 0.45);\n}`
     },
     {
         id: 'scope-gradient',
         name: '渐变',
-        description: '区分用户与角色气泡层次',
+        description: tx('区分用户与角色气泡层次'),
         code: `.sully-bubble-user {\n  background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;\n}\n.sully-bubble-ai {\n  background: linear-gradient(135deg, #ffffff, #e2e8f0) !important;\n}`
     },
     {
         id: 'scope-glass',
         name: '玻璃',
-        description: '毛玻璃 + 高光边框',
+        description: tx('毛玻璃 + 高光边框'),
         code: `.sully-bubble-user, .sully-bubble-ai {\n  backdrop-filter: blur(10px);\n  border: 1px solid rgba(255, 255, 255, 0.45);\n}\n.sully-bubble-user {\n  background: rgba(99, 102, 241, 0.62) !important;\n}\n.sully-bubble-ai {\n  background: rgba(255, 255, 255, 0.62) !important;\n}`
     },
     {
         id: 'scope-voice-bar',
         name: '语音条',
-        description: '单独修改语音条、播放键和波形',
+        description: tx('单独修改语音条、播放键和波形'),
         code: `.sully-voice-bar {\n  min-width: 220px;\n  border-radius: 10px !important;\n  background: rgba(255,255,255,.72) !important;\n}\n.sully-voice-bar-button {\n  transform: rotate(-4deg);\n}\n.sully-voice-bar-wave-segment {\n  border-radius: 0 !important;\n}`
     }
 ];
@@ -378,7 +379,7 @@ const STYLE_TEMPLATES: StyleTemplate[] = [
     {
         id: 'cream',
         name: '奶油',
-        description: '温暖低饱和，柔和阴影',
+        description: tx('温暖低饱和，柔和阴影'),
         user: { textColor: '#7c2d12', backgroundColor: 'rgba(254, 243, 199, 0.92)', borderRadius: 20, opacity: 1, backgroundImageOpacity: 0.45, decorationX: 88, decorationY: -12, avatarDecorationX: 52, avatarDecorationY: 50 },
         ai: { textColor: '#78350f', backgroundColor: 'rgba(255, 251, 235, 0.9)', borderRadius: 20, opacity: 1, backgroundImageOpacity: 0.4, decorationX: 12, decorationY: -10, avatarDecorationX: 48, avatarDecorationY: 50 },
         userShadow: '0 8px 24px rgba(217, 119, 6, 0.18)',
@@ -387,7 +388,7 @@ const STYLE_TEMPLATES: StyleTemplate[] = [
     {
         id: 'glass',
         name: '玻璃',
-        description: '半透明磨砂，轻薄边缘',
+        description: tx('半透明磨砂，轻薄边缘'),
         user: { textColor: '#0f172a', backgroundColor: 'rgba(191, 219, 254, 0.78)', borderRadius: 18, opacity: 0.98, backgroundImageOpacity: 0.6, decorationX: 90, decorationY: -14, avatarDecorationX: 50, avatarDecorationY: 48 },
         ai: { textColor: '#0f172a', backgroundColor: 'rgba(255, 255, 255, 0.72)', borderRadius: 18, opacity: 0.98, backgroundImageOpacity: 0.55, decorationX: 10, decorationY: -14, avatarDecorationX: 50, avatarDecorationY: 48 },
         userShadow: '0 10px 28px rgba(30, 41, 59, 0.16)',
@@ -396,7 +397,7 @@ const STYLE_TEMPLATES: StyleTemplate[] = [
     {
         id: 'neon',
         name: '霓虹',
-        description: '高对比荧光，发光轮廓',
+        description: tx('高对比荧光，发光轮廓'),
         user: { textColor: '#faf5ff', backgroundColor: 'rgba(88, 28, 135, 0.9)', borderRadius: 16, opacity: 1, backgroundImageOpacity: 0.32, decorationX: 94, decorationY: -8, avatarDecorationX: 50, avatarDecorationY: 46 },
         ai: { textColor: '#e0f2fe', backgroundColor: 'rgba(12, 74, 110, 0.9)', borderRadius: 16, opacity: 1, backgroundImageOpacity: 0.32, decorationX: 8, decorationY: -8, avatarDecorationX: 50, avatarDecorationY: 46 },
         userShadow: '0 0 18px rgba(217, 70, 239, 0.55)',
@@ -405,7 +406,7 @@ const STYLE_TEMPLATES: StyleTemplate[] = [
     {
         id: 'paper',
         name: '纸感',
-        description: '微黄纸张，细节颗粒感',
+        description: tx('微黄纸张，细节颗粒感'),
         user: { textColor: '#3f3f46', backgroundColor: 'rgba(254, 249, 195, 0.93)', borderRadius: 14, opacity: 1, backgroundImageOpacity: 0.7, decorationX: 90, decorationY: -6, avatarDecorationX: 54, avatarDecorationY: 52 },
         ai: { textColor: '#44403c', backgroundColor: 'rgba(254, 252, 232, 0.93)', borderRadius: 14, opacity: 1, backgroundImageOpacity: 0.68, decorationX: 10, decorationY: -6, avatarDecorationX: 46, avatarDecorationY: 52 },
         userShadow: '2px 2px 0 rgba(120, 113, 108, 0.32)',
@@ -414,7 +415,7 @@ const STYLE_TEMPLATES: StyleTemplate[] = [
     {
         id: 'minimal',
         name: '极简',
-        description: '低阴影，清爽留白',
+        description: tx('低阴影，清爽留白'),
         user: { textColor: '#0f172a', backgroundColor: 'rgba(226, 232, 240, 0.86)', borderRadius: 20, opacity: 0.97, backgroundImageOpacity: 0.25, decorationX: 92, decorationY: -10, avatarDecorationX: 50, avatarDecorationY: 50 },
         ai: { textColor: '#1e293b', backgroundColor: 'rgba(248, 250, 252, 0.85)', borderRadius: 20, opacity: 0.97, backgroundImageOpacity: 0.22, decorationX: 8, decorationY: -10, avatarDecorationX: 50, avatarDecorationY: 50 },
         userShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
@@ -755,7 +756,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
             const origin=await readDecorationOrigin('bubble-'+theme.id);
             if(origin.allowRedistribute===false){addToast(t('auto_b84f4109'),'error');return;}
             const result = await shareOrDownloadFile({
-                card: { kind: 'chat-theme', title: theme.name || '自定义气泡' },
+                card: { kind: 'chat-theme', title: theme.name || tx('自定义气泡') },
                 content: JSON.stringify({ kind: 'sullyos-chat-theme', version: 1, theme: portable,beautyOrigin:{...origin,share:undefined} }, null, 2),
                 fileName: `${(theme.name || '自定义气泡').replace(/[\\/:*?\"<>|]/g, '_')}.sully-bubble.json`,
                 mimeType: 'application/json;charset=utf-8',
@@ -1237,8 +1238,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                         )}
 
                         {isActive && (
-                            <div className="absolute -top-2.5 left-3 px-2 py-0.5 rounded-full bg-primary text-white text-[9px] font-bold tracking-wider z-20">
-                                正在编辑{isUser ? t('auto_9ba763ea') : t('auto_6b26695e')}
+                            <div className="absolute -top-2.5 left-3 px-2 py-0.5 rounded-full bg-primary text-white text-[9px] font-bold tracking-wider z-20">{tx('正在编辑')}{isUser ? t('auto_9ba763ea') : t('auto_6b26695e')}
                             </div>
                         )}
                     </div>
@@ -1285,10 +1285,10 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 <button type="button" onClick={() => { setIsThemeLibraryOpen(prev => !prev); if (!isThemeLibraryOpen) trackEvent('展开我的气泡作品库'); }} aria-expanded={isThemeLibraryOpen} className="w-full flex items-center justify-between text-left">
                     <div>
                         <h2 className="text-xs font-bold text-slate-600">{t('auto_10c7a888')}</h2>
-                        <p className="text-[10px] text-slate-400 mt-0.5">点击{isThemeLibraryOpen ? t('auto_5d581564') : t('auto_bc5a4d7b')} · 可搜索、导入、修改或导出</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">{tx('点击')}{isThemeLibraryOpen ? t('auto_5d581564') : t('auto_bc5a4d7b')}{' '}{tx('· 可搜索、导入、修改或导出')}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-400">{customThemes.length} 套</span>
+                        <span className="text-[10px] text-slate-400">{tx('{length} 套', { length: customThemes.length })}</span>
                         <span className={`text-slate-400 transition-transform ${isThemeLibraryOpen ? 'rotate-180' : ''}`} aria-hidden>⌄</span>
                     </div>
                 </button>
@@ -1330,7 +1330,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                             </div>
                         ))}
                         </div>
-                        {visibleSavedThemes.length === 0 && <div className="py-4 text-center text-[10px] text-slate-400">没有找到「{themeLibrarySearch.trim()}」</div>}
+                        {visibleSavedThemes.length === 0 && <div className="py-4 text-center text-[10px] text-slate-400">{tx('没有找到「{p}」', { p: themeLibrarySearch.trim() })}</div>}
                     </div>
                 ) : (
                     <div className="mt-3 rounded-2xl border border-dashed border-slate-200 px-3 py-2.5 text-[11px] text-slate-400">{t('auto_f21fd667')}</div>
@@ -1353,9 +1353,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 `}</style>
 
                 <div className="w-full max-w-sm relative z-10 bg-white/70 dark:bg-black/20 backdrop-blur-sm rounded-2xl p-3 border border-white/30 shadow-sm">
-                    <div className={`absolute right-3 top-3 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${overallContrastScore.grade === 'A' ? 'bg-emerald-100 text-emerald-700' : overallContrastScore.grade === 'B' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>
-                        可读性 {overallContrastScore.grade}
-                    </div>
+                    <div className={`absolute right-3 top-3 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${overallContrastScore.grade === 'A' ? 'bg-emerald-100 text-emerald-700' : overallContrastScore.grade === 'B' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>{tx('可读性 {grade}', { grade: overallContrastScore.grade })}</div>
                     <div className="flex flex-wrap gap-2 mb-3">
                         {PREVIEW_SCENES.map(scene => (
                             <button
@@ -1401,7 +1399,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 {/* Simulated Chat Conversation */}
                 {previewCompareMode === 'split' ? (
                     <div className="w-full max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-3 relative z-10">
-                        {[{ label: 'A 当前编辑', theme: editingTheme, panel: 'A' as const }, { label: 'B 上次保存', theme: lastSavedTheme, panel: 'B' as const }].map(item => (
+                        {[{ label: tx('A 当前编辑'), theme: editingTheme, panel: 'A' as const }, { label: tx('B 上次保存'), theme: lastSavedTheme, panel: 'B' as const }].map(item => (
                             <div key={item.label} className={`space-y-4 p-4 rounded-2xl ${isPreviewDark ? 'bg-slate-950/60 border border-white/10' : 'bg-white/70 border border-white/60'}`}>
                                 <div className="text-[10px] text-slate-500">{item.label}</div>
                                 {currentScene.messages.map((msg, index) => {
@@ -1500,7 +1498,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                                 ? t('auto_6a60b94b')
                                                 : cssValidation.isValid ? t('auto_a4701484') : t('auto_92610196')}
                                         </div>
-                                        <div className="text-[10px] text-slate-500">{t('auto_e8a18275')}{' '}<code className="text-red-500">!important</code> {cssValidation.importantCount} 处</div>
+                                        <div className="text-[10px] text-slate-500">{t('auto_e8a18275')}{' '}<code className="text-red-500">!important</code>{' '}{tx('{importantCount} 处', { importantCount: cssValidation.importantCount })}</div>
                                     </div>
                                     <button
                                         onClick={restoreLastUsableCss}
@@ -1645,7 +1643,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                 <div className={`rounded-xl border p-3 ${showLowContrastWarning ? 'border-amber-200 bg-amber-50/80' : 'border-emerald-200 bg-emerald-50/70'}`}>
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div>
-                                            <div className="text-[11px] font-semibold text-slate-700">实时可读性评分：{activeContrastScore.grade}（{activeContrastScore.ratio.toFixed(2)}:1）</div>
+                                            <div className="text-[11px] font-semibold text-slate-700">{tx('实时可读性评分：{grade}（{p}:1）', { grade: activeContrastScore.grade, p: activeContrastScore.ratio.toFixed(2) })}</div>
                                             <div className={`text-[10px] mt-1 ${showLowContrastWarning ? 'text-amber-700' : 'text-emerald-700'}`}>
                                                 {showLowContrastWarning ? t('auto_d4a00068') : t('auto_5590d9cb')}
                                             </div>
@@ -1914,10 +1912,10 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                                     <input type="range" min="-50" max="150" value={activeStyle.decorationY ?? -10} onChange={(e) => updateStyle('decorationY', parseInt(e.target.value))} className="flex-1 h-1.5 bg-slate-200 rounded-full accent-primary" />
                                                 </div>
                                             </div>
-                                            <div><label className="text-[10px] text-slate-400 uppercase block mb-2">缩放 ({activeStyle.decorationScale ?? 1}x)</label>
+                                            <div><label className="text-[10px] text-slate-400 uppercase block mb-2">{tx('缩放 (')}{activeStyle.decorationScale ?? 1}x)</label>
                                                 <input type="range" min="0.2" max="3" step="0.1" value={activeStyle.decorationScale ?? 1} onChange={(e) => updateStyle('decorationScale', parseFloat(e.target.value))} className="w-full h-1.5 bg-slate-200 rounded-full accent-primary" />
                                             </div>
-                                            <div><label className="text-[10px] text-slate-400 uppercase block mb-2">旋转 ({activeStyle.decorationRotate ?? 0}°)</label>
+                                            <div><label className="text-[10px] text-slate-400 uppercase block mb-2">{tx('旋转 (')}{activeStyle.decorationRotate ?? 0}°)</label>
                                                 <input type="range" min="-180" max="180" value={activeStyle.decorationRotate ?? 0} onChange={(e) => updateStyle('decorationRotate', parseInt(e.target.value))} className="w-full h-1.5 bg-slate-200 rounded-full accent-primary" />
                                             </div>
                                         </div>
@@ -1957,10 +1955,10 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                                     <input type="range" min="-50" max="150" value={activeStyle.avatarDecorationY ?? 50} onChange={(e) => updateStyle('avatarDecorationY', parseInt(e.target.value))} className="flex-1 h-1.5 bg-slate-200 rounded-full accent-primary" />
                                                 </div>
                                             </div>
-                                            <div><label className="text-[10px] text-slate-400 uppercase block mb-2">缩放 ({activeStyle.avatarDecorationScale ?? 1}x)</label>
+                                            <div><label className="text-[10px] text-slate-400 uppercase block mb-2">{tx('缩放 (')}{activeStyle.avatarDecorationScale ?? 1}x)</label>
                                                 <input type="range" min="0.5" max="3" step="0.1" value={activeStyle.avatarDecorationScale ?? 1} onChange={(e) => updateStyle('avatarDecorationScale', parseFloat(e.target.value))} className="w-full h-1.5 bg-slate-200 rounded-full accent-primary" />
                                             </div>
-                                            <div><label className="text-[10px] text-slate-400 uppercase block mb-2">旋转 ({activeStyle.avatarDecorationRotate ?? 0}°)</label>
+                                            <div><label className="text-[10px] text-slate-400 uppercase block mb-2">{tx('旋转 (')}{activeStyle.avatarDecorationRotate ?? 0}°)</label>
                                                 <input type="range" min="-180" max="180" value={activeStyle.avatarDecorationRotate ?? 0} onChange={(e) => updateStyle('avatarDecorationRotate', parseInt(e.target.value))} className="w-full h-1.5 bg-slate-200 rounded-full accent-primary" />
                                             </div>
                                         </div>
@@ -1993,7 +1991,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                 <div className="absolute inset-0 z-[999] bg-black/40 flex items-center justify-center px-6">
                     <div className="w-full max-w-sm bg-white text-slate-800 rounded-3xl p-5 shadow-2xl">
                         <div className="text-base font-bold text-slate-700">{t('auto_42cf0012')}</div>
-                        <p className="mt-2 text-sm text-slate-500">「{pendingDeleteTheme.name}」将从气泡库中移除，正在使用它的角色会回落到默认气泡。此操作无法撤销，删除前可先导出备份。</p>
+                        <p className="mt-2 text-sm text-slate-500">{tx('「{name}」将从气泡库中移除，正在使用它的角色会回落到默认气泡。此操作无法撤销，删除前可先导出备份。', { name: pendingDeleteTheme.name })}</p>
                         <div className="mt-5 flex gap-3">
                             <button onClick={() => setPendingDeleteTheme(null)} className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold">{t('cancel')}</button>
                             <button onClick={confirmDeleteTheme} className="flex-1 py-2.5 rounded-2xl bg-red-500 text-white font-bold">{t('auto_3755f56f')}</button>
@@ -2025,9 +2023,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                     >
                         <div className="px-5 pt-5 pb-3 border-b border-slate-100 shrink-0">
                             <div className="text-base font-bold text-slate-700">{t('auto_fae9bf57')}</div>
-                            <p className="mt-1.5 text-[11px] text-slate-400 leading-relaxed">
-                                勾选角色，「{editingTheme.name}」就会用在 ta 的聊天里；取消勾选则换回默认气泡。
-                                想全局生效就点「全选」。之后也能随时在 <b>{t('auto_41491937')}</b>{' '}{t('auto_2797842a')}</p>
+                            <p className="mt-1.5 text-[11px] text-slate-400 leading-relaxed">{tx('勾选角色，「{name}」就会用在 ta 的聊天里；取消勾选则换回默认气泡。 想全局生效就点「全选」。之后也能随时在', { name: editingTheme.name })}{' '}<b>{t('auto_41491937')}</b>{' '}{t('auto_2797842a')}</p>
                             <p className="mt-1 text-[10px] text-slate-400 leading-relaxed">{t('auto_934b2dc6')}</p>
                             <div className="mt-2.5 flex items-center gap-2">
                                 <button
@@ -2038,7 +2034,7 @@ const ThemeMaker: React.FC<ThemeMakerProps> = ({embedded=false,initialTheme,onCl
                                     onClick={() => setApplySelection(new Set())}
                                     className="text-[10px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 font-bold active:scale-95 transition"
                                 >{t('auto_ba20eba2')}</button>
-                                <span className="text-[10px] text-slate-400 ml-auto">已选 {applySelection.size}/{characters.length}</span>
+                                <span className="text-[10px] text-slate-400 ml-auto">{tx('已选 {size}/{length}', { size: applySelection.size, length: characters.length })}</span>
                             </div>
                         </div>
                         <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-3 space-y-2">

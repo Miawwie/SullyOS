@@ -8,6 +8,7 @@ import {
     WaxSealStamp,
 } from './OrnatePrimitives';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const QUICK_TAB_PRESETS: ReadonlyArray<{
     name: string;
@@ -243,7 +244,7 @@ export const CustomTrackerSheet: React.FC<CustomTrackerSheetProps> = ({
                         <h3 className="text-[15px] font-bold truncate" style={{ color: 'var(--lf-ink)' }}>
                             {dateLabel} · {tracker.name}
                         </h3>
-                        {latestToday && <WaxSealStamp text="已记" active />}
+                        {latestToday && <WaxSealStamp text={tx('已记')} active />}
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">

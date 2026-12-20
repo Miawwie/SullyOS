@@ -8,6 +8,7 @@ import { formatBytes } from '../../utils/format';
 import { trackEvent } from '../../utils/analytics';
 import { fontBytesBucket, fontCountBucket, fontFailureReason } from '../../utils/fontLibraryAnalytics';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 外观「全局字体」里的已导入字体列表：看每个字体多大、被谁用着，切换使用或删除。
@@ -75,7 +76,7 @@ const FontLibraryPanel: React.FC<{
             usage.presetNames.length ? `外观预设「${usage.presetNames.join('」「')}」带着这个字体，之后应用这些预设时会用默认字体。` : '',
         ].filter(Boolean);
         const ok = await requestConfirm({
-            title: `删除字体「${font.name}」？`,
+            title: tx('删除字体「{name}」？', { name: font.name }),
             message: <>
                 <p>{t('auto_a9cdbfae')}</p>
                 {effects.map(text => <p key={text} className="mt-2">{text}</p>)}
@@ -121,7 +122,7 @@ const FontLibraryPanel: React.FC<{
                 <>
                     <div className="flex items-baseline justify-between text-xs text-slate-500 mb-1.5 px-1">
                         <span>{t('auto_53da978e')}</span>
-                        <span className="tabular-nums text-slate-400">{fonts.length} 个{totalBytes ? ` · ${formatBytes(totalBytes)}` : ''}</span>
+                        <span className="tabular-nums text-slate-400">{tx('{length} 个', { length: fonts.length })}{totalBytes ? ` · ${formatBytes(totalBytes)}` : ''}</span>
                     </div>
                     <ul className="divide-y divide-slate-100 rounded-xl bg-slate-50 border border-slate-100">
                         {fonts.map(font => {

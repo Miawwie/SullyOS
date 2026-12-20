@@ -14,6 +14,7 @@ import {homePositionLabel} from '../../utils/homeSchedule';
 import { putImageBlob } from '../../utils/blobRef';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface ScheduleCardProps {
     schedule: DailySchedule | null;
@@ -228,9 +229,9 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                             onClick={async () => {
                                 if (schedule?.slots?.length) {
                                     const confirmed = await requestConfirm({
-                                        title: '重新生成今日日程？',
-                                        message: `当前的 ${schedule.slots.length} 条日程安排将被覆盖。`,
-                                        confirmText: '重新生成',
+                                        title: tx('重新生成今日日程？'),
+                                        message: tx('当前的 {length} 条日程安排将被覆盖。', { length: schedule.slots.length }),
+                                        confirmText: tx('重新生成'),
                                         variant: 'warning',
                                     });
                                     if (!confirmed) return;
@@ -477,10 +478,10 @@ export const ScheduleCardView: React.FC<ScheduleCardProps & {theme:OSTheme;previ
                                 if (i !== null && onDelete) {
                                     const targetSlot = schedule.slots[i];
                                     const confirmed = await requestConfirm({
-                                        title: '删除这条日程？',
+                                        title: tx('删除这条日程？'),
                                         message: targetSlot
-                                            ? `确定删除「${targetSlot.startTime} · ${targetSlot.activity}」吗？`
-                                            : '确定删除这条日程安排吗？',
+                                            ? tx('确定删除「{startTime} · {activity}」吗？', { startTime: targetSlot.startTime, activity: targetSlot.activity })
+                                            : tx('确定删除这条日程安排吗？'),
                                         confirmText: '删除',
                                         variant: 'danger',
                                     });

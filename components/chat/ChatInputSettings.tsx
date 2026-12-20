@@ -4,6 +4,7 @@ import type { ChatInputPreferences } from '../../utils/chatInputPreferences';
 import { packageHas } from '../../utils/iosPackage';
 import Switch from '../os/Switch';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 interface ChatInputSettingsProps {
     value: ChatInputPreferences;
@@ -20,34 +21,34 @@ const ChatInputSettings: React.FC<ChatInputSettingsProps> = ({ value, onChange, 
             {([
                 {
                     key: 'sendButtonGenerates',
-                    label: '发送按钮代替生成按钮',
+                    label: tx('发送按钮代替生成按钮'),
                     help: '开启后，不用够右上角的闪电了。输入框里有光标时，右下角发文字；点一下聊天空白处，右下角就变成闪电，让对方回复已发送的消息。只收起键盘可能还留着光标，点一下空白处就好。没发出的草稿会保留。',
                 },
                 {
                     key: 'enterToSend',
-                    label: '回车发送文字',
+                    label: tx('回车发送文字'),
                     help: '开启时，按回车发送文字，Shift + 回车换行；关闭时，回车只换行，点发送按钮发出文字。输入法选字时按回车不会误发。',
                 },
                 {
                     key: 'autoReply',
-                    label: '发完后自动生成回复',
+                    label: tx('发完后自动生成回复'),
                     help: '发过文字、图片或表情后，等输入框没有草稿和光标、加号等底部面板全部收起，再等 2 秒让对方回复。继续输入、打开面板或发送新消息，就重新等待。倒计时可以取消。' + (scope === 'group' ? '群聊沿用本群的导演或轮询模式；退出群聊会取消等待。' : ''),
                 },
                 {
                     key: 'emojiSuggestions',
-                    label: '表情包智能匹配',
+                    label: tx('表情包智能匹配'),
                     help: '输入框里只有“抱”时，会联想名称里有“抱”的表情包，点击候选即可发送，并清空输入框。输入框里还有其他文字时不联想。私聊匹配当前角色可见的所有分类，群聊匹配群聊表情库的所有分类。两者共用开关，默认关闭。',
                 },
                 {
-                    key: 'voiceInMenuOnly', label: '语音键只放在＋里',
+                    key: 'voiceInMenuOnly', label: tx('语音键只放在＋里'),
                     help: '开启后，输入框会腾出麦克风的位置。要发语音，点「＋」翻到最后一页。关闭后也可以直接点输入框里的麦克风。',
                 },
                 {
-                    key: 'linkCards', label: '分享链接自动转卡片（私聊）',
+                    key: 'linkCards', label: tx('分享链接自动转卡片（私聊）'),
                     help: '自动解析抖音、网易云等网页分享链接。关闭后原文和链接直接发给角色，可交给你配置的 MCP 处理；小红书由下面的独立开关控制。卡片也会保留原链接和附带文字。',
                 },
                 {
-                    key: 'xhsCards', label: '小红书链接自动转卡片（私聊）',
+                    key: 'xhsCards', label: tx('小红书链接自动转卡片（私聊）'),
                     help: packageHas('xiaohongshu') ? '独立识别小红书官网和 xhslink.com / xhslink.cn 分享链接。关闭后直接发送原文；不影响角色主动浏览小红书的配置。' : '独立识别小红书官网和 xhslink.com / xhslink.cn 分享链接。关闭后直接发送原文。',
                 },
             ] as const).filter(item => scope === 'private' || !['voiceInMenuOnly', 'linkCards', 'xhsCards'].includes(item.key)).map(({ key, label, help }) => (

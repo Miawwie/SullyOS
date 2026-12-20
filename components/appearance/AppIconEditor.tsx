@@ -13,6 +13,7 @@ import { putImageBlob, useBlobRefUrl } from '../../utils/blobRef';
 import { isStandaloneDisplayMode } from '../../utils/iosStandalone';
 import { injectPwaIcon, clearPwaIcon, PWA_ICON_APP_ID, PWA_CLASSIC_ICON_VALUE, PWA_DEFAULT_ICON_URL, PWA_CLASSIC_ICON_URL } from '../../utils/appIcon';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Mode = 'upload' | 'url';
 
@@ -116,9 +117,9 @@ const PwaAppIconEditor: React.FC = () => {
       return;
     }
     const ok = await requestConfirm({
-      title: '恢复默认 PWA 图标？',
-      message: '将清除当前自定义或已选的 PWA 图标，恢复为默认水母图标。',
-      confirmText: '确认重置',
+      title: tx('恢复默认 PWA 图标？'),
+      message: tx('将清除当前自定义或已选的 PWA 图标，恢复为默认水母图标。'),
+      confirmText: tx('确认重置'),
       variant: 'warning',
     });
     if (!ok) return;
@@ -132,8 +133,8 @@ const PwaAppIconEditor: React.FC = () => {
     if (hasCustomUpload) {
       const ok = await requestConfirm({
         title: `切换为「${classic ? '经典' : '水母'}」图标？`,
-        message: '将清除当前上传的自定义 PWA 图标。',
-        confirmText: '确认切换',
+        message: tx('将清除当前上传的自定义 PWA 图标。'),
+        confirmText: tx('确认切换'),
         variant: 'warning',
       });
       if (!ok) return;

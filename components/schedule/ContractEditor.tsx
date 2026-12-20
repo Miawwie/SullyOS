@@ -9,6 +9,7 @@ import { deviceContractTimeZone, nextContractDate, previewContractAppointment } 
 import { parseLocalDateKey } from '../../utils/localDate';
 import { tzShortLabel } from '../../utils/timezone';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export type ContractEntry = { type: 'task'; record?: Task; initialPact?: keyof typeof pactLabels } | { type: 'anniversary'; record?: Anniversary };
 export type SavedEntry = { type: 'task'; record: Task } | { type: 'anniversary'; record: Anniversary };
@@ -146,9 +147,9 @@ export default function ContractEditor({ entry, characters, groups, activeCharac
                 <select aria-label={t('auto_51d80639')} value={month} onChange={e => {
                     const m = Number(e.target.value);
                     setDate(annualDate(m, Math.min(day || 1, new Date(2000, m, 0).getDate())));
-                }}>{Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1} 月</option>)}</select>
+                }}>{Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{tx('{p} 月', { p: i + 1 })}</option>)}</select>
                 <select aria-label={t('auto_15917f3b')} value={day} onChange={e => setDate(annualDate(month, Number(e.target.value)))}>
-                    {Array.from({ length: new Date(2000, month || 1, 0).getDate() }, (_, i) => <option key={i} value={i + 1}>{i + 1} 日</option>)}</select>
+                    {Array.from({ length: new Date(2000, month || 1, 0).getDate() }, (_, i) => <option key={i} value={i + 1}>{tx('{p} 日', { p: i + 1 })}</option>)}</select>
                 <label className="tc-year">{t('auto_72209375')}<input inputMode="numeric" maxLength={4} value={annualYear} onChange={e => setAnnualYear(e.target.value.replace(/\D/g, ''))} placeholder={t('auto_9c0112c2')} /></label>
                 {month === 2 && day === 29 && <small>{t('auto_2d5482e8')}</small>}
             </fieldset> : <label>{isTask ? pact === 'capsule' ? t('auto_39a536a7') : withAppointment ? t('auto_e444a09b') : t('auto_08d8f0e0') : kind === 'elapsed' ? t('auto_fbcbfd56') : t('auto_b6fed9af')}
@@ -165,9 +166,9 @@ export default function ContractEditor({ entry, characters, groups, activeCharac
             {withAppointment && <div className="tc-appointment-fields">
                 {!isTask && <label>{t('auto_a68dff37')}<select value={partner} onChange={e => setPartner(e.target.value)}>
                     <option value="">{t('auto_382f4b55')}</option>{characters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
-                <label>约定时间 · {tzShortLabel(zone)}<input type="time" aria-label={t('auto_67977357')} value={time} onChange={e => setTime(e.target.value)} /></label>
+                <label>{tx('约定时间 · {p}', { p: tzShortLabel(zone) })}<input type="time" aria-label={t('auto_67977357')} value={time} onChange={e => setTime(e.target.value)} /></label>
                 <label>{t('auto_684f8305')}<input value={activity} onChange={e => setActivity(e.target.value)} placeholder={t('auto_aa4138ec')} /></label>
-                {preview && <p className="tc-preview">{partnerProfile?.name} 当地时间 <strong>{preview.date} {preview.time}</strong>{preview.date !== previewDate && t('auto_9e0f835a')}</p>}
+                {preview && <p className="tc-preview">{tx('{name} 当地时间', { name: partnerProfile?.name })}{' '}<strong>{preview.date} {preview.time}</strong>{preview.date !== previewDate && t('auto_9e0f835a')}</p>}
             </div>}
             {error && <p role="alert" className="tc-error">{error}</p>}
         </div>

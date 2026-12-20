@@ -16,6 +16,7 @@ import {
 import { useModalOpenMarker } from '../../utils/modalOpenMarker';
 import './CssCodeEditor.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export type CssCodeEditorTone = 'light' | 'dark';
 
@@ -388,7 +389,7 @@ export function CssCodeExpandModal({
                         onClick={() => jumpToIndex(safeActiveIndex, true)}
                         title={t('auto_f2a1b3a9')}
                     >
-                        <span className="css-code-match-line">第 {activeSnippet.line} 行</span>
+                        <span className="css-code-match-line">{tx('第 {line} 行', { line: activeSnippet.line })}</span>
                         <span className="css-code-match-snippet">
                             {activeSnippet.before}
                             <mark>{activeSnippet.hit}</mark>
@@ -496,7 +497,7 @@ export default function CssCodeEditor({
     return (
         <div className="css-code-editor">
             <div className="css-code-toolbar">
-                {lineCount > 0 && <span className="css-code-meta">共 {lineCount} 行</span>}
+                {lineCount > 0 && <span className="css-code-meta">{tx('共 {lineCount} 行', { lineCount })}</span>}
                 <div className="css-code-toolbar-actions">
                     <button
                         type="button"

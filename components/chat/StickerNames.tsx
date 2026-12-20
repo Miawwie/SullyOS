@@ -6,6 +6,7 @@ import { trackEvent } from '../../utils/analytics';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import EmojiImage from './EmojiImage';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /** 单张识图预览最大约 256 KB，40 张一批把单个请求压在十来 MB。 */
 const STICKER_NAMING_BATCH = 40;
@@ -152,10 +153,7 @@ export default function StickerNames({
                 <button onClick={back}>{busy ? t('auto_a17f70a8') : t('back')}</button>
                 <h2>{t('auto_7a3c8241')}</h2>
             </header>
-            <p>
-                将选中的 {items.length} 张表情一起发给主 API「{api.model || t('auto_5838d014')}」，按图片内容起 2～5
-                个字的名字。你可以直接整批保存，也可以先改几个。
-            </p>
+            <p>{tx('将选中的 {length} 张表情一起发给主 API「', { length: items.length })}{api.model || t('auto_5838d014')}{tx('」，按图片内容起 2～5 个字的名字。你可以直接整批保存，也可以先改几个。')}</p>
             {!api.baseUrl || !api.model ? (
                 <p>{t('auto_d4800bc6')}</p>
             ) : (
@@ -184,9 +182,7 @@ export default function StickerNames({
                     </label>
                 ))}
             {review && remaining.length > 0 && (
-                <button disabled={busy} onClick={() => void recognize()}>
-                    重试剩余 {remaining.length} 张
-                </button>
+                <button disabled={busy} onClick={() => void recognize()}>{tx('重试剩余 {length} 张', { length: remaining.length })}</button>
             )}
             {review && (
                 <div className="st-commit">

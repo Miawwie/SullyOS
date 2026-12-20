@@ -34,6 +34,7 @@ import { readShareText } from '../utils/pngShare';
 import { homelyPaletteStyle } from '../components/os/homelyPalette';
 import OverflowRow from '../components/os/OverflowRow';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const TWEMOJI_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72';
 const twemojiUrl = (codepoint: string) => `${TWEMOJI_BASE}/${codepoint}.png`;
@@ -212,7 +213,7 @@ const BUILTIN_ROOM_TEMPLATES: BuiltInRoomTemplate[] = [
         id: 'forest-cottage',
         label: 'A',
         name: '森系小屋',
-        description: '绿意、木纹和柔软生活感。',
+        description: tx('绿意、木纹和柔软生活感。'),
         templateUrl: publicAsset('room-templates/forest-cottage/template.json'),
         thumbnail: publicAsset('room-templates/forest-cottage/preview.png'),
     },
@@ -220,7 +221,7 @@ const BUILTIN_ROOM_TEMPLATES: BuiltInRoomTemplate[] = [
         id: 'blue-minimal',
         label: 'B',
         name: '蓝色系简约风',
-        description: '清爽蓝调和干净利落的布置。',
+        description: tx('清爽蓝调和干净利落的布置。'),
         templateUrl: publicAsset('room-templates/blue-minimal/template.json'),
         thumbnail: publicAsset('room-templates/blue-minimal/preview.png'),
     },
@@ -743,7 +744,7 @@ const RoomApp: React.FC = () => {
         } catch (e) {
             console.error("Fallback Failed", e);
             // 连简化版都彻底失败（网络/接口错误）：给个柔和的兜底气泡，别只显示冷冰冰的 (...)
-            setAiBubble({ text: "（似乎有点走神……过会儿再来看看吧）", visible: true });
+            setAiBubble({ text: tx('（似乎有点走神……过会儿再来看看吧）'), visible: true });
         } finally {
             setIsInitializing(false);
         }
@@ -1006,7 +1007,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
             }
         } else {
             setObservationText(`${item.name}静静地摆放在那里。`);
-            setAiBubble({ text: "(盯...)", visible: true });
+            setAiBubble({ text: tx('(盯...)'), visible: true });
         }
     };
 
@@ -1033,9 +1034,9 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
         if (!todaysTodo) return;
         const item = todaysTodo.items[index];
         const ok = await requestConfirm({
-            title: '删除这条今日计划？',
-            message: item ? `「${item.text}」将被移除。` : '该条计划将被移除。',
-            confirmText: '确认删除',
+            title: tx('删除这条今日计划？'),
+            message: item ? tx('「{text}」将被移除。', { text: item.text }) : tx('该条计划将被移除。'),
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -1049,11 +1050,11 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
     const handleDeleteNote = async (id: string) => {
         const note = notebookEntries.find(n => n.id === id);
         const ok = await requestConfirm({
-            title: '删除这页私密记事？',
+            title: tx('删除这页私密记事？'),
             message: note?.relatedMessageId
-                ? '将同时清除关联的对话记录，彻底粉碎后无法恢复。'
-                : '彻底粉碎后这页记事将无法恢复。',
-            confirmText: '确认删除',
+                ? tx('将同时清除关联的对话记录，彻底粉碎后无法恢复。')
+                : tx('彻底粉碎后这页记事将无法恢复。'),
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -1306,9 +1307,9 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
         if (!editingAsset) return;
         const target = editingAsset;
         const ok = await requestConfirm({
-            title: `删除自定义素材「${target.name}」？`,
-            message: '将从家具素材库永久移除，无法恢复。',
-            confirmText: '确认删除',
+            title: tx('删除自定义素材「{name}」？', { name: target.name }),
+            message: tx('将从家具素材库永久移除，无法恢复。'),
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -1330,9 +1331,9 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
     const resetSullyRoom = async () => {
         if (!char) return;
         const ok = await requestConfirm({
-            title: '还原 Sully 的初始样板房？',
-            message: '当前房间内的家具布置将被替换为默认样板房布局。',
-            confirmText: '确认还原',
+            title: tx('还原 Sully 的初始样板房？'),
+            message: tx('当前房间内的家具布置将被替换为默认样板房布局。'),
+            confirmText: tx('确认还原'),
             variant: 'warning',
         });
         if (!ok) return;
@@ -1844,9 +1845,9 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                     {/* Tab 栏：三个分区都在这一页内切换，不跳走 */}
                     <div className="mt-5 rounded-2xl p-1.5 flex gap-1" style={{ background: th.tabWrapBg, border: `1px solid ${th.tabWrapBorder}`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.06)' }}>
                         {([
-                            { id: 'room', label: '🏠 小小窝' },
-                            { id: 'worldHome', label: '🌍 家园' },
-                            { id: 'home3D', label: '拜访（测试版）3D' },
+                            { id: 'room', label: tx('🏠 小小窝') },
+                            { id: 'worldHome', label: tx('🌍 家园') },
+                            { id: 'home3D', label: tx('拜访（测试版）3D') },
                         ] as const).map(tab => {
                             const active = homeTab === tab.id;
                             return (
@@ -2136,7 +2137,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                 <div className="flex-1 overflow-y-auto p-6 bg-[#fcfcfc] no-scrollbar" style={{ paddingBottom: 'calc(1.5rem + var(--safe-bottom, 0px))' }}>
                     {activePanel === 'todo' && (
                         <div className="space-y-6">
-                            <div className="flex items-center justify-between"><span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{todaysTodo?.date || t('auto_17e83cc2')}</span><span className="text-[10px] bg-slate-100 px-2 py-1 rounded text-slate-500">完成度: {todaysTodo ? getRoomTodoCompletion(todaysTodo.items) : 0}%</span></div>
+                            <div className="flex items-center justify-between"><span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{todaysTodo?.date || t('auto_17e83cc2')}</span><span className="text-[10px] bg-slate-100 px-2 py-1 rounded text-slate-500">{tx('完成度:')}{' '}{todaysTodo ? getRoomTodoCompletion(todaysTodo.items) : 0}%</span></div>
                             {todaysTodo ? <ul className="space-y-3">{todaysTodo.items.map((item, idx) => (
                                 <li key={idx} className="flex items-start gap-3 group">
                                     <div onClick={() => handleToggleTodo(idx)} className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center transition-colors cursor-pointer ${item.done ? 'bg-green-400 border-green-400' : 'border-slate-300 group-hover:border-primary'}`}>
@@ -2156,7 +2157,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                                     </button>
                                 </div>
                             )}
-                            <div className="mt-8 p-4 bg-yellow-50 rounded-xl border border-yellow-100 text-xs text-yellow-800 leading-relaxed italic relative"><span className="absolute -top-3 left-4"><img src={twemojiUrl('1f4cc')} alt="pin" className="w-6 h-6" /></span>这是 {char?.name} 今天的自动行程表。虽然你不能帮TA做，但可以监督TA哦。</div>
+                            <div className="mt-8 p-4 bg-yellow-50 rounded-xl border border-yellow-100 text-xs text-yellow-800 leading-relaxed italic relative"><span className="absolute -top-3 left-4"><img src={twemojiUrl('1f4cc')} alt="pin" className="w-6 h-6" /></span>{tx('这是 {name} 今天的自动行程表。虽然你不能帮TA做，但可以监督TA哦。', { name: char?.name })}</div>
                         </div>
                     )}
                     {activePanel === 'schedule' && (
@@ -2237,7 +2238,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                         <Door size={22} className="text-primary" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-slate-700 leading-tight">今天还没走进 {char?.name} 的一天</p>
+                        <p className="text-sm font-bold text-slate-700 leading-tight">{tx('今天还没走进 {name} 的一天', { name: char?.name })}</p>
                         <p className="text-[11px] text-slate-400 leading-snug mt-0.5">{t('auto_01137aac')}</p>
                     </div>
                     <button onClick={handleGenerateToday} className="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-md active:scale-95 transition-transform">{t('auto_ca66ffbe')}</button>
@@ -2275,7 +2276,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                             return (
                             <div className="flex flex-col gap-3">
                                 <div className="flex justify-between items-center gap-2">
-                                    <span className="text-xs font-bold text-slate-500 truncate">调整 · {sel.name}</span>
+                                    <span className="text-xs font-bold text-slate-500 truncate">{tx('调整 · {name}', { name: sel.name })}</span>
                                     <div className="flex gap-2 shrink-0">
                                         <button onClick={duplicateSelectedItem} className="text-xs text-primary font-bold bg-primary/10 px-3 py-1 rounded-full flex items-center gap-1"><CopySimple size={13} weight="bold" />{' '}{t('auto_4edd1d00')}</button>
                                         <button onClick={deleteSelectedItem} className="text-xs text-red-500 font-bold bg-red-50 px-3 py-1 rounded-full">{t('auto_3755f56f')}</button>
@@ -2309,7 +2310,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                                 </div>
                                 {/* 类型切换：把已摆好的物品就地改成地毯（沉到底层）或改回家具 */}
                                 <div className="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-                                    <span className="text-[10px] text-slate-400">图层类型{isRug ? t('auto_9e73888a') : ''}</span>
+                                    <span className="text-[10px] text-slate-400">{tx('图层类型')}{isRug ? t('auto_9e73888a') : ''}</span>
                                     <button onClick={() => updateSelectedItem({ type: isRug ? 'furniture' : 'rug' }, 'op')} className={`text-xs font-bold px-3 py-1 rounded-full transition-colors ${isRug ? 'bg-purple-100 text-purple-600' : 'bg-slate-200 text-slate-500'}`}>
                                         {isRug ? t('auto_1a63ba45') : t('auto_0a15a3b3')}
                                     </button>
@@ -2520,7 +2521,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                     <div className="space-y-4">
                         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2">{t('auto_ffb9544b')}</h4>
                         <div>
-                            <div className="flex justify-between mb-1"><label className="text-xs font-bold text-slate-600">墙纸缩放 ({char?.roomConfig?.wallScale || 0}%)</label><span className="text-[10px] text-slate-400">{char?.roomConfig?.wallScale ? `${char.roomConfig.wallScale}%` : 'Cover (Default)'}</span></div>
+                            <div className="flex justify-between mb-1"><label className="text-xs font-bold text-slate-600">{tx('墙纸缩放 (')}{char?.roomConfig?.wallScale || 0}%)</label><span className="text-[10px] text-slate-400">{char?.roomConfig?.wallScale ? `${char.roomConfig.wallScale}%` : 'Cover (Default)'}</span></div>
                             <input type="range" min="0" max="200" step="10" value={char?.roomConfig?.wallScale || 0} onChange={e => updateBgConfig({ wallScale: parseInt(e.target.value) })} className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-500" />
                             <div className="flex items-center gap-2 mt-2">
                                 <input type="checkbox" id="wallRepeat" checked={char?.roomConfig?.wallRepeat || false} onChange={e => updateBgConfig({ wallRepeat: e.target.checked })} className="accent-blue-500" />
@@ -2528,7 +2529,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                             </div>
                         </div>
                         <div>
-                            <div className="flex justify-between mb-1"><label className="text-xs font-bold text-slate-600">地板缩放 ({char?.roomConfig?.floorScale || 0}%)</label><span className="text-[10px] text-slate-400">{char?.roomConfig?.floorScale ? `${char.roomConfig.floorScale}%` : 'Cover (Default)'}</span></div>
+                            <div className="flex justify-between mb-1"><label className="text-xs font-bold text-slate-600">{tx('地板缩放 (')}{char?.roomConfig?.floorScale || 0}%)</label><span className="text-[10px] text-slate-400">{char?.roomConfig?.floorScale ? `${char.roomConfig.floorScale}%` : 'Cover (Default)'}</span></div>
                             <input type="range" min="0" max="200" step="10" value={char?.roomConfig?.floorScale || 0} onChange={e => updateBgConfig({ floorScale: parseInt(e.target.value) })} className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-500" />
                             <div className="flex items-center gap-2 mt-2">
                                 <input type="checkbox" id="floorRepeat" checked={char?.roomConfig?.floorRepeat || false} onChange={e => updateBgConfig({ floorRepeat: e.target.checked })} className="accent-blue-500" />
@@ -2578,9 +2579,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                         <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">{t('auto_98c3d6a4')}</label>
                         <textarea value={exportDescription} onChange={e => setExportDescription(e.target.value)} rows={3} placeholder={t('auto_8e655aec')} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-emerald-500 resize-none" />
                     </div>
-                    <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2.5 text-[10px] text-emerald-700 leading-relaxed">
-                        导出内容：名称、描述、墙面/地板配置，以及 {items.length} 件物品各自的图像与相对摆放位置（x/y 为房间百分比坐标，任何屏幕都能原样复原）。
-                        <br />{t('auto_6f792b8d')}</div>
+                    <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2.5 text-[10px] text-emerald-700 leading-relaxed">{tx('导出内容：名称、描述、墙面/地板配置，以及 {length} 件物品各自的图像与相对摆放位置（x/y 为房间百分比坐标，任何屏幕都能原样复原）。', { length: items.length })}<br />{t('auto_6f792b8d')}</div>
                 </div>
             </Modal>
 
@@ -2603,7 +2602,7 @@ ${!shouldGenerateTodo ? `(系统: 今日待办已存在，无需生成，请忽�
                             {typeof pendingImport.description === 'string' && pendingImport.description && (
                                 <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{pendingImport.description}</p>
                             )}
-                            <p className="text-[10px] text-slate-400 mt-1.5">共 {pendingImport.items.length} 件物品{pendingImport.room?.wallImage || pendingImport.room?.floorImage ? t('auto_1f678103') : ''}</p>
+                            <p className="text-[10px] text-slate-400 mt-1.5">{tx('共 {length} 件物品', { length: pendingImport.items.length })}{pendingImport.room?.wallImage || pendingImport.room?.floorImage ? t('auto_1f678103') : ''}</p>
                         </div>
                         <div className="bg-sky-50 border border-sky-100 rounded-xl px-3 py-2.5 text-[10px] text-sky-700 leading-relaxed">
                             <b>{t('auto_855241c2')}</b>{t('auto_e05ad6de')}<br /><b>{t('auto_e5badf90')}</b>{t('auto_83b34577')}<br />{t('auto_cea45343')}</div>

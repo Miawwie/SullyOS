@@ -23,6 +23,7 @@ import { processImage } from '../../utils/file';
 import { useHorizontalDragScroll } from '../../hooks/useHorizontalDragScroll';
 import { FourPointStar, LifeIcons, OrnateFanCard } from './OrnatePrimitives';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export interface FoodQuickLookupModalProps {
     initialTab: 'barcode' | 'quickdb';
@@ -421,11 +422,8 @@ export const FoodQuickLookupModal: React.FC<FoodQuickLookupModalProps> = ({
                             {/* 未收录国货一键拍营养表引导 */}
                             {notFoundCode && !busyMsg && (
                                 <OrnateFanCard alt className="space-y-2">
-                                    <div className="text-xs font-bold" style={{ color: 'var(--lf-crimson)' }}>
-                                        公开库暂未收录条码 {notFoundCode}
-                                    </div>
-                                    <div className="text-[10.5px] leading-relaxed" style={{ color: 'var(--lf-muted)' }}>
-                                        {describeBarcodeRegion(notFoundCode)}部分新款零食尚未被社区录入。点下方拍一下包装背面的<strong>{t('auto_dac6a205')}</strong>{t('auto_b43159fa')}</div>
+                                    <div className="text-xs font-bold" style={{ color: 'var(--lf-crimson)' }}>{tx('公开库暂未收录条码 {notFoundCode}', { notFoundCode })}</div>
+                                    <div className="text-[10.5px] leading-relaxed" style={{ color: 'var(--lf-muted)' }}>{tx('{p}部分新款零食尚未被社区录入。点下方拍一下包装背面的', { p: describeBarcodeRegion(notFoundCode) })}<strong>{t('auto_dac6a205')}</strong>{t('auto_b43159fa')}</div>
                                     <button
                                         type="button"
                                         onClick={() => labelFileRef.current?.click()}
@@ -440,7 +438,7 @@ export const FoodQuickLookupModal: React.FC<FoodQuickLookupModalProps> = ({
                                     <div>
                                         <div className="flex items-center justify-between gap-2 text-[10px]" style={{ color: 'var(--lf-muted)' }}>
                                             <span>{matchedItem.barcode ? describeBarcodeRegion(matchedItem.barcode) : t('auto_20ea863e')}</span>
-                                            <span>基准：{matchedItem.servingHint || (matchedItem.basis === '100g' ? t('auto_abfb525a') : t('auto_9b554f4e'))}</span>
+                                            <span>{tx('基准：')}{matchedItem.servingHint || (matchedItem.basis === '100g' ? t('auto_abfb525a') : t('auto_9b554f4e'))}</span>
                                         </div>
                                         <div className="text-[13.5px] font-bold mt-0.5" style={{ color: 'var(--lf-ink)' }}>
                                             {matchedItem.brand ? `${matchedItem.brand} · ` : ''}{matchedItem.name}
@@ -450,8 +448,7 @@ export const FoodQuickLookupModal: React.FC<FoodQuickLookupModalProps> = ({
                                     {/* 食用分量快速点选 */}
                                     <div className="space-y-1.5">
                                         <div className="flex items-center justify-between text-[11px]">
-                                            <span style={{ color: 'var(--lf-muted)' }}>
-                                                本次食用{matchedItem.basis === '100g' ? t('auto_37fbedda') : t('auto_2d158ad0')}：
+                                            <span style={{ color: 'var(--lf-muted)' }}>{tx('本次食用')}{matchedItem.basis === '100g' ? t('auto_37fbedda') : t('auto_2d158ad0')}：
                                             </span>
                                             <label className="flex items-baseline gap-1">
                                                 <input

@@ -4,6 +4,7 @@ import type {CharacterGroup, CharacterProfile} from '../types';
 import {useLocalBackHandler} from '../hooks/useLocalBackHandler';
 import './friendFeedDirectory.css';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const PAGE_SIZE = 10;
 const ALL = '__all__', UNGROUPED = '__ungrouped__';
@@ -42,9 +43,9 @@ export function FriendFeedGroupedList<T extends DirectoryItem>({items, groups = 
         <div className="ff-directory-filters">
             <input type="search" aria-label={searchLabel} placeholder={searchLabel} value={query} disabled={disabled} onChange={e=>update({query:e.target.value,page:0})}/>
             {showGroups&&<select aria-label={t('auto_f03dcbbe').split('{label}').join(String(label))} value={activeGroup} disabled={disabled} onChange={e=>update({group:e.target.value,page:0})}>
-                <option value={ALL}>全部分组 · {items.length}</option>
+                <option value={ALL}>{tx('全部分组 · {length}', { length: items.length })}</option>
                 {orderedGroups.map(g=><option key={g.id} value={g.id}>{g.name} · {counts.get(g.id)??0}</option>)}
-                <option value={UNGROUPED}>未分组 · {counts.get(UNGROUPED)??0}</option>
+                <option value={UNGROUPED}>{tx('未分组 ·')}{' '}{counts.get(UNGROUPED)??0}</option>
             </select>}
         </div>
         {!filtered.length&&<p className="ff-directory-empty">{t('auto_0ba12b74')}</p>}
@@ -54,7 +55,7 @@ export function FriendFeedGroupedList<T extends DirectoryItem>({items, groups = 
         </React.Fragment>)}</div>
         <div className="ff-directory-pagination">
             <button type="button" aria-label={t('auto_06a9450f').split('{label}').join(String(label))} disabled={disabled||current===0} onClick={()=>changePage(current-1)}>{t('auto_b41561d8')}</button>
-            <span role="status">{current+1} / {pages} 页 · {filtered.length} 项</span>
+            <span role="status">{tx('{p} / {pages} 页 · {length} 项', { p: current+1, pages, length: filtered.length })}</span>
             <button type="button" aria-label={t('auto_5c53e08f').split('{label}').join(String(label))} disabled={disabled||current>=pages-1} onClick={()=>changePage(current+1)}>{t('auto_67a246a3')}</button>
         </div>
     </div>;

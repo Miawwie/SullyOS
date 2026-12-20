@@ -19,6 +19,7 @@ import { swallowLiftClick } from '../components/novel/useSegmentMenuGesture';
 import { displayGameLocation } from '../components/game/gameLocation';
 import { createOutputLimitError, isEmptyCompletionAtOutputLimit, MIN_FIXED_OUTPUT_TOKENS } from '../utils/outputLimit';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 // --- Themes Configuration (Enhanced) ---
 const GAME_THEMES: Record<GameTheme, { bg: string, text: string, accent: string, font: string, border: string, cardBg: string, gradient: string, optionNormal: string, optionChaotic: string, optionEvil: string }> = {
@@ -974,9 +975,9 @@ ${logText}
         }
 
         if (!await requestConfirm({
-            title: '重新生成上一轮？',
-            message: '上一轮的旁白与角色行动将被删除并重新生成。',
-            confirmText: '重新生成',
+            title: tx('重新生成上一轮？'),
+            message: tx('上一轮的旁白与角色行动将被删除并重新生成。'),
+            confirmText: tx('重新生成'),
             variant: 'warning',
         })) return;
 
@@ -995,9 +996,9 @@ ${logText}
     const handleRollbackLog = async (index: number) => {
         if (!activeGame) return;
         if (!await requestConfirm({
-            title: '回退到此条记录？',
-            message: '此操作将删除该条记录之后的所有内容，但不会自动重置 HP / 物品状态，请手动调整。',
-            confirmText: '确认回退',
+            title: tx('回退到此条记录？'),
+            message: tx('此操作将删除该条记录之后的所有内容，但不会自动重置 HP / 物品状态，请手动调整。'),
+            confirmText: tx('确认回退'),
             variant: 'danger',
         })) return;
         
@@ -1012,9 +1013,9 @@ ${logText}
     const handleRestart = async () => {
         if (!activeGame) return;
         if (!await requestConfirm({
-            title: '重置当前游戏？',
-            message: '当前游戏的全部进度、剧情记录与背包状态都将被清空，无法恢复。',
-            confirmText: '确认重置',
+            title: tx('重置当前游戏？'),
+            message: tx('当前游戏的全部进度、剧情记录与背包状态都将被清空，无法恢复。'),
+            confirmText: tx('确认重置'),
             variant: 'danger',
         })) return;
 
@@ -1182,8 +1183,8 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
 
     const requestDeleteGame = async (id: string) => {
         if (!await requestConfirm({
-            title: '删除存档？',
-            message: '这个存档的剧情记录和进度会一起删除，无法恢复。',
+            title: tx('删除存档？'),
+            message: tx('这个存档的剧情记录和进度会一起删除，无法恢复。'),
             confirmText: '删除',
             variant: 'danger',
         })) return;
@@ -1339,10 +1340,10 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
     // 2. Create View
     if (view === 'create') {
         const THEME_META: Record<GameTheme, { label: string; en: string; gradient: string }> = {
-            fantasy: { label: '奇幻', en: 'FANTASY', gradient: 'from-amber-700 to-orange-900' },
+            fantasy: { label: tx('奇幻'), en: 'FANTASY', gradient: 'from-amber-700 to-orange-900' },
             cyber: { label: '赛博', en: 'CYBER', gradient: 'from-cyan-600 to-indigo-900' },
-            horror: { label: '恐怖', en: 'HORROR', gradient: 'from-red-800 to-black' },
-            modern: { label: '现代', en: 'MODERN', gradient: 'from-sky-500 to-slate-700' },
+            horror: { label: tx('恐怖'), en: 'HORROR', gradient: 'from-red-800 to-black' },
+            modern: { label: tx('现代'), en: 'MODERN', gradient: 'from-sky-500 to-slate-700' },
         };
         const canStart = newTitle.trim() && newWorld.trim() && selectedPlayers.size > 0;
         const playerChars = filterCharactersByGroup(characters, characterGroups, playerGroupId); // 邀请队友：按分组筛选后的候选
@@ -1403,7 +1404,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                                 disabled={isGeneratingWorld}
                                 className="w-full text-xs font-bold py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-60 shadow-lg shadow-purple-500/20"
                             >
-                                {isGeneratingWorld ? <><div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> 正在生成「{worldStyle}」世界...</> : <>{t('auto_1a04a7f6')}</>}
+                                {isGeneratingWorld ? <><div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>{' '}{tx('正在生成「{worldStyle}」世界...', { worldStyle })}</> : <>{t('auto_1a04a7f6')}</>}
                             </button>
                         </div>
                     </div>
@@ -1483,7 +1484,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                     <div>
                         <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider block mb-2 flex items-center justify-between">
                             <span>{t('auto_74f870e4')}</span>
-                            {selectedPlayers.size > 0 && <span className="text-purple-300 normal-case font-mono">已选 {selectedPlayers.size} 人</span>}
+                            {selectedPlayers.size > 0 && <span className="text-purple-300 normal-case font-mono">{tx('已选 {size} 人', { size: selectedPlayers.size })}</span>}
                         </label>
                         {characters.length === 0 ? (
                             <p className="text-xs text-white/30 py-4 text-center bg-white/5 rounded-xl border border-white/10">{t('auto_d21d2c58')}</p>
@@ -1600,8 +1601,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                         onClick={toggleSanityLock}
                         className={`flex flex-col items-center rounded p-1 border cursor-pointer active:scale-95 transition-all ${activeGame.theme === 'modern' ? `bg-blue-50 ${sanityLocked ? 'border-blue-500 ring-1 ring-blue-400/50' : 'border-blue-200'}` : `bg-blue-500/20 ${sanityLocked ? 'border-blue-400 ring-1 ring-blue-400/50' : 'border-blue-500/30'}`}`}
                     >
-                        <span className={`text-[8px] font-bold uppercase flex items-center gap-1 ${activeGame.theme === 'modern' ? 'text-blue-500' : 'text-blue-300'}`}>
-                            SAN (理智) {sanityLocked && <LockSimple size={10} weight="fill" className={`${activeGame.theme === 'modern' ? 'text-blue-500' : 'text-blue-400'} inline`} />}
+                        <span className={`text-[8px] font-bold uppercase flex items-center gap-1 ${activeGame.theme === 'modern' ? 'text-blue-500' : 'text-blue-300'}`}>{tx('SAN (理智)')}{' '}{sanityLocked && <LockSimple size={10} weight="fill" className={`${activeGame.theme === 'modern' ? 'text-blue-500' : 'text-blue-400'} inline`} />}
                         </span>
                         <span className={`text-xs font-mono font-bold ${activeGame.theme === 'modern' ? 'text-blue-700' : 'text-blue-100'}`}>{activeGame.status.sanity || 100}</span>
                     </div>
@@ -1653,8 +1653,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                             <button
                                 onClick={() => setShowArchived(v => !v)}
                                 className={`w-full text-[11px] py-2 px-3 rounded-lg border border-dashed ${theme.border} opacity-60 hover:opacity-100 transition-opacity flex items-center justify-center gap-2 font-mono`}
-                            >
-                                已归档 {archivedLogs.length} 条剧情 · {summaries.length} 段前情提要 {showArchived ? t('auto_f8f75ca9') : t('auto_e9370d23')}
+                            >{tx('已归档 {length} 条剧情 · {length2} 段前情提要', { length: archivedLogs.length, length2: summaries.length })}{' '}{showArchived ? t('auto_f8f75ca9') : t('auto_e9370d23')}
                             </button>
                             {showArchived && (
                                 <div className="mt-3 space-y-4">
@@ -1668,12 +1667,12 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                                                     className={`w-full text-left text-[10px] font-mono opacity-50 hover:opacity-90 transition-opacity flex items-center gap-1.5`}
                                                 >
                                                     <span>{open ? '▾' : '▸'}</span>
-                                                    <span>第 {g.index + 1} 段 · 完整原文 {g.logs.length} 条 {open ? '' : t('auto_2fefd6f5')}</span>
+                                                    <span>{tx('第 {p} 段 · 完整原文 {length} 条', { p: g.index + 1, length: g.logs.length })}{' '}{open ? '' : t('auto_2fefd6f5')}</span>
                                                 </button>
                                                 {open && <div>{renderLogs(g.logs)}</div>}
                                                 {/* 原文下面就是这段的总结 */}
                                                 <div className={`p-4 rounded-lg border ${theme.border} ${theme.cardBg} text-xs italic leading-relaxed opacity-80`}>
-                                                    <div className="text-[10px] font-bold uppercase tracking-widest mb-1 not-italic opacity-70">前情提要 · 第 {g.index + 1} 段</div>
+                                                    <div className="text-[10px] font-bold uppercase tracking-widest mb-1 not-italic opacity-70">{tx('前情提要 · 第 {p} 段', { p: g.index + 1 })}</div>
                                                     <GameMarkdown content={g.summary.content} theme={theme} />
                                                 </div>
                                             </div>
@@ -1779,7 +1778,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
             {selectMode && (
                 <div className={`p-4 pb-[calc(1rem+var(--safe-bottom,0px))] border-t ${theme.border} ${activeGame.theme === 'modern' ? 'bg-white/95' : 'bg-black/50'} backdrop-blur shrink-0 z-20 flex items-center gap-3 animate-slide-down`}>
                     <button onClick={exitSelectMode} className={`px-4 h-11 rounded-xl border text-sm font-bold active:scale-95 transition-transform ${activeGame.theme === 'modern' ? 'border-slate-300 text-slate-600' : 'border-white/15 text-white/70'}`}>{t('cancel')}</button>
-                    <span className={`text-xs flex-1 text-center ${activeGame.theme === 'modern' ? 'text-slate-500' : 'text-white/50'}`}>已选 {selectedLogIds.size} 条 · 长按可多选剧情</span>
+                    <span className={`text-xs flex-1 text-center ${activeGame.theme === 'modern' ? 'text-slate-500' : 'text-white/50'}`}>{tx('已选 {size} 条 · 长按可多选剧情', { size: selectedLogIds.size })}</span>
                     <button
                         onClick={handleForwardToChat}
                         disabled={selectedLogIds.size === 0 || isForwarding}
@@ -1821,7 +1820,7 @@ Output: A concise summary in Chinese (e.g. "探索了地牢并击败了史莱姆
                     <div className="flex gap-2 mb-3 animate-fade-in items-center">
                         <span className={`text-[10px] opacity-50 flex items-center gap-1 shrink-0 ${activeGame.diceDisabled ? 'opacity-30 line-through' : theme.accent}`}>
                             <DiceFive size={16} weight="fill" /> {activeGame.diceDisabled ? t('auto_2e4f50fa') : t('auto_3eb6ec0d')}
-                            {!activeGame.diceDisabled && lastRoll !== null && <span className="font-mono font-bold no-underline">上次 {lastRoll}</span>}
+                            {!activeGame.diceDisabled && lastRoll !== null && <span className="font-mono font-bold no-underline">{tx('上次 {lastRoll}', { lastRoll })}</span>}
                         </span>
                         {['调查', '攻击', '交涉', '潜行', '逃跑'].map(action => (
                             <button key={action} disabled={isTyping} onClick={() => handleAction(action)} className={`flex-1 px-3 py-2 rounded border ${theme.border} ${activeGame.theme === 'modern' ? 'hover:bg-slate-100' : 'hover:bg-white/10'} text-xs font-bold transition-colors active:scale-95 disabled:opacity-40`}>{action}</button>

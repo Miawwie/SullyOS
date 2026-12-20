@@ -11,6 +11,7 @@ import {buildUnpackStoryArchiveConfirmMessage,getLatestUnpackableStoryArchive,re
 import {trackEvent} from '../../../utils/analytics';
 import {useConfirmDialog} from '../../../hooks/useConfirmDialog';
 import { useLanguage } from '../../../context/LanguageContext';
+import { tx } from '../../../context/LanguageContext';
 
 export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:StoryTheaterEntry;masks:StoryTheaterMask[];onBack:()=>void;onUpdated:(entry:StoryTheaterEntry)=>void}){
   const { t } = useLanguage();
@@ -36,9 +37,9 @@ export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:
   if(!target)return;
   const boxNumber=boxes.indexOf(target)+1;
   const ok=await requestConfirm({
-   title:`拆开事件盒 ${boxNumber}？`,
+   title:tx('拆开事件盒 {boxNumber}？', { boxNumber }),
    message:buildUnpackStoryArchiveConfirmMessage(entry,target,actors),
-   confirmText:'拆开还原',
+   confirmText:tx('拆开还原'),
    variant:'warning',
   });
   if(!ok||running.current)return;
@@ -61,9 +62,9 @@ export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:
   const target=boxes.find(b=>b.id===id);
   if(target?.summary?.trim()){
    const ok=await requestConfirm({
-    title:`重新总结事件盒 ${boxes.indexOf(target)+1}？`,
-    message:'将从该事件盒的原文重新提炼摘要，成功后会替换当前摘要并消耗一次 API 调用（失败时保留原内容）。',
-    confirmText:'重新总结',
+    title:tx('重新总结事件盒 {p}？', { p: boxes.indexOf(target)+1 }),
+    message:tx('将从该事件盒的原文重新提炼摘要，成功后会替换当前摘要并消耗一次 API 调用（失败时保留原内容）。'),
+    confirmText:tx('重新总结'),
     variant:'warning',
    });
    if(!ok||running.current)return;
@@ -111,16 +112,16 @@ export default function StoryArchivePanel({entry,masks,onBack,onUpdated}:{entry:
    </section>
    {!boxes.length?<p className='text-sm leading-7 text-slate-500'>{t('auto_10163813')}</p>:<>
     <label className='block text-xs font-semibold'>{t('auto_562adf71')}<select aria-label={t('auto_562adf71')} disabled={busy} value={charId} onChange={e=>{setCharId(e.target.value);setSelected([]);setError('');setStatus('');}} className='mt-2 w-full p-3 rounded-xl bg-white border border-slate-200'>{actors.map(actor=><option key={actor.id} value={actor.id}>{actor.name}</option>)}</select></label>
-    <p className='text-xs leading-6 text-slate-500'>{char?.memoryPalaceEnabled?t('auto_6d7ac566'):t('auto_d6d4d823')}记忆会保留「剧情经历」的说明。请填写希望这段记忆归属的日期；跨多日的盒子暂统一归到所填日期。</p>
+    <p className='text-xs leading-6 text-slate-500'>{char?.memoryPalaceEnabled?t('auto_6d7ac566'):t('auto_d6d4d823')}{tx('记忆会保留「剧情经历」的说明。请填写希望这段记忆归属的日期；跨多日的盒子暂统一归到所填日期。')}</p>
     <p className='text-[11px] leading-5 text-slate-500'>{t('auto_9c618908')}</p>
-    <div className='flex items-center justify-between gap-2'><span className='text-xs text-slate-500'>共 {boxes.length} 个 · 选中 {selected.length} 个</span><button disabled={busy} onClick={()=>setSelected(selected.length?[]:boxes.map(b=>b.id))} className='text-xs text-violet-700 disabled:opacity-30'>{selected.length?t('auto_78fe5b03'):t('auto_3e44b2a9')}</button><button disabled={busy||!available.length} onClick={()=>setSelected(available.map(b=>b.id))} className='text-xs text-violet-700 disabled:opacity-30'>{t('auto_64319d9e')}</button></div>
+    <div className='flex items-center justify-between gap-2'><span className='text-xs text-slate-500'>{tx('共 {length} 个 · 选中 {length2} 个', { length: boxes.length, length2: selected.length })}</span><button disabled={busy} onClick={()=>setSelected(selected.length?[]:boxes.map(b=>b.id))} className='text-xs text-violet-700 disabled:opacity-30'>{selected.length?t('auto_78fe5b03'):t('auto_3e44b2a9')}</button><button disabled={busy||!available.length} onClick={()=>setSelected(available.map(b=>b.id))} className='text-xs text-violet-700 disabled:opacity-30'>{t('auto_64319d9e')}</button></div>
     <div className='divide-y divide-slate-200'>{boxes.map((box,index)=>{
      const receipt=box.memoryConversions?.[charId],checked=selected.includes(box.id);
      const isLastSummary=index===boxes.length-1;
      const canUnpack=latestUnpackable?.archive.id===box.id;
      const blockedByVector=isLastSummary&&!canUnpack&&entry.archives[entry.archives.length-1]?.strategy==='vector';
      return <section key={box.id} className='py-4 space-y-3'>
-      <label className='flex gap-3 items-start cursor-pointer'><input type='checkbox' aria-label={t('auto_f804198f').split('{p}').join(String(index+1))} checked={checked} disabled={busy} onChange={()=>toggle(box.id)} className='mt-1 accent-violet-600'/><span><strong className='text-sm'>事件盒 {index+1}</strong><span className='block mt-1 text-[11px] text-slate-500'>{box.messageCount} 条原文{receipt?` · 已转化给 ${char?.name} · ${receipt.date} · ${receipt.memoryIds.length} 条记忆${receipt.skipped?`，去重跳过 ${receipt.skipped} 条`:''}`:''}</span></span></label>
+      <label className='flex gap-3 items-start cursor-pointer'><input type='checkbox' aria-label={t('auto_f804198f').split('{p}').join(String(index+1))} checked={checked} disabled={busy} onChange={()=>toggle(box.id)} className='mt-1 accent-violet-600'/><span><strong className='text-sm'>{tx('事件盒 {p}', { p: index+1 })}</strong><span className='block mt-1 text-[11px] text-slate-500'>{tx('{messageCount} 条原文', { messageCount: box.messageCount })}{receipt?` · 已转化给 ${char?.name} · ${receipt.date} · ${receipt.memoryIds.length} 条记忆${receipt.skipped?`，去重跳过 ${receipt.skipped} 条`:''}`:''}</span></span></label>
       <details className='ml-6'><summary className='cursor-pointer text-xs text-violet-700 py-2'>{t('auto_cea76c31')}</summary><p className='whitespace-pre-wrap text-sm leading-7'>{box.summary||t('auto_02dde22a')}</p></details>
       <div className='ml-6'>
        <div className='flex flex-wrap items-center gap-2'>

@@ -43,6 +43,7 @@ import { DATE_ACTION_KINDS, getDateActionChoices, type DateActionChoice } from '
 import DateActionOverlay from './DateActionOverlay';
 import { hasSeenDateInputGuide, markDateInputGuideSeen } from '../../utils/dateEntryGuide';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 // 语音情绪标记 [v:xxx]：跟立绘情绪 [emotion] 分开的独立通道。立绘的 happy 是
 // 夸张的表情、语音的 happy 是音色情绪，两者强度/语义差异大，不能一概而论。
@@ -892,9 +893,9 @@ const DateSession: React.FC<DateSessionProps> = ({
     const handleRerollClick = async () => {
         if (isTyping) return;
         const ok = await requestConfirm({
-            title: '重新生成上一条回复？',
-            message: '将替换当前最后一条回复并重新生成，本次会重新发起一次 API 请求。',
-            confirmText: '重新生成',
+            title: tx('重新生成上一条回复？'),
+            message: tx('将替换当前最后一条回复并重新生成，本次会重新发起一次 API 请求。'),
+            confirmText: tx('重新生成'),
             variant: 'warning',
         });
         if (!ok || isTyping) return;
@@ -994,9 +995,9 @@ const DateSession: React.FC<DateSessionProps> = ({
     const handleBatchDelete = async () => {
         if (selectedMsgIds.size === 0) return;
         const ok = await requestConfirm({
-            title: `删除选中的 ${selectedMsgIds.size} 条记录？`,
-            message: '删除后无法恢复。',
-            confirmText: '确认删除',
+            title: tx('删除选中的 {size} 条记录？', { size: selectedMsgIds.size }),
+            message: tx('删除后无法恢复。'),
+            confirmText: tx('确认删除'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -1074,8 +1075,7 @@ const DateSession: React.FC<DateSessionProps> = ({
                                 {voiceEnabled
                                     ? <path strokeLinecap="round" strokeLinejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
                                     : <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />}
-                            </svg>
-                            语音{voiceEnabled ? (voiceLang ? ` · ${voiceLanguageLabel(voiceLang)}` : t('auto_59db8957')) : t('auto_efb6db51')}
+                            </svg>{tx('语音')}{voiceEnabled ? (voiceLang ? ` · ${voiceLanguageLabel(voiceLang)}` : t('auto_59db8957')) : t('auto_efb6db51')}
                         </button>
                         {voiceEnabled && showVoiceLangPicker && (
                             <div className="flex flex-wrap justify-end gap-1 max-w-[200px] animate-fade-in">
@@ -1113,8 +1113,7 @@ const DateSession: React.FC<DateSessionProps> = ({
                                 setShowMenu(false); setShowVoiceLangPicker(false);
                             }}
                             className={`h-9 px-3.5 rounded-full flex items-center gap-2 text-xs font-bold border shadow-lg active:scale-95 transition-all backdrop-blur-md ${observeEnabled ? 'bg-cyan-400/20 border-cyan-300/40 text-cyan-50' : 'bg-black/40 border-white/15 text-white/60 hover:bg-white/20'}`}>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
-                            观测{observeEnabled ? t('auto_59db8957') : t('auto_efb6db51')}
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>{tx('观测')}{observeEnabled ? t('auto_59db8957') : t('auto_efb6db51')}
                         </button>
 
                         <button onClick={() => { setShowSettings(true); setShowMenu(false); setShowVoiceLangPicker(false); }} className="h-9 px-3.5 rounded-full flex items-center gap-2 text-xs font-bold border shadow-lg active:scale-95 transition-all bg-black/40 backdrop-blur-md border-white/15 text-white hover:bg-white/20">
@@ -1151,7 +1150,7 @@ const DateSession: React.FC<DateSessionProps> = ({
                         <div className="max-w-2xl mx-auto animate-fade-in space-y-6">
                             {isBatchSelectMode && (
                                 <div className="meeting-batch-toolbar sticky top-0 z-20 flex flex-col items-center gap-2 bg-white/90 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-700">
-                                    <span>已选 {selectedMsgIds.size} 条</span>
+                                    <span>{tx('已选 {size} 条', { size: selectedMsgIds.size })}</span>
                                     <div className="flex justify-center gap-3">
                                         <button
                                             onClick={(e) => { e.stopPropagation(); exitBatchMode(); }}
@@ -1479,9 +1478,9 @@ const DateSession: React.FC<DateSessionProps> = ({
                         setModalType('none');
                         if (!target) return;
                         const ok = await requestConfirm({
-                            title: '删除这条见面记录？',
-                            message: '删除后无法恢复。',
-                            confirmText: '确认删除',
+                            title: tx('删除这条见面记录？'),
+                            message: tx('删除后无法恢复。'),
+                            confirmText: tx('确认删除'),
                             variant: 'danger',
                         });
                         if (ok) onDeleteMessage(target);

@@ -321,7 +321,7 @@ const SocialApp: React.FC = () => {
         const acct = (characterHandles[charId] || []).find(a => a.id === acctId);
         const ok = await requestConfirm({
             title: `删除角色马甲「${acct?.handle || ''}」？`,
-            message: '删除后会立即从列表移除并保存。',
+            message: tx('删除后会立即从列表移除并保存。'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -345,7 +345,7 @@ const SocialApp: React.FC = () => {
         }
         if (count > 0) {
             const ok = await requestConfirm({
-                title: `删除 ${count} 条帖子？`,
+                title: tx('删除 {count} 条帖子？', { count }),
                 message: `改成「最多留 ${sparkMaxPostsLabel(next.maxPosts)} · 保存 ${next.keepDays ? sparkKeepDaysLabel(next.keepDays) : '不限时'}」后，会马上删掉 ${count} 条较早的帖子和它们下面的评论，删了找不回来。收藏的和你自己发的不删。`,
                 confirmText: '删除',
                 variant: 'danger',
@@ -684,7 +684,7 @@ ${buildSparkCommentHistory(post)}
             id: `user-post-${Date.now()}`,
             authorName: socialProfile.name, // Use Local Identity
             authorAvatar: socialProfile.avatar, // Use Local Identity
-            title: newPostTitle || '无标题',
+            title: newPostTitle || tx('无标题'),
             content: newPostContent,
             // Sticker selector stores twemoji codepoints (eg "2728"); convert to the real emoji char
             // so that the feed/detail views render an emoji instead of the raw codepoint text.
@@ -707,8 +707,8 @@ ${buildSparkCommentHistory(post)}
 
     const handleDeletePost = async (postId: string) => {
         const ok = await requestConfirm({
-            title: '删除这条帖子？',
-            message: '帖子及所有评论删除后不可恢复。',
+            title: tx('删除这条帖子？'),
+            message: tx('帖子及所有评论删除后不可恢复。'),
             confirmText: '删除',
             variant: 'danger',
         });
@@ -765,9 +765,9 @@ ${buildSparkCommentHistory(post)}
 
     const handleClearFeed = async () => {
         const ok = await requestConfirm({
-            title: '清空全部动态？',
-            message: '将永久清空全部推荐流动态，包括你自己发布的笔记和收藏的帖子！',
-            confirmText: '确认清空',
+            title: tx('清空全部动态？'),
+            message: tx('将永久清空全部推荐流动态，包括你自己发布的笔记和收藏的帖子！'),
+            confirmText: tx('确认清空'),
             variant: 'danger',
         });
         if (!ok) return;
@@ -869,7 +869,7 @@ ${buildSparkCommentHistory(post)}
                         {/* Comments Section */}
                         <div className="px-6 pb-6">
                             <div className="text-sm font-bold text-slate-800 mb-6 flex items-center gap-2">
-                                <span>共 {selectedPost.comments.length} 条评论</span>
+                                <span>{tx('共 {length} 条评论', { length: selectedPost.comments.length })}</span>
                                 {(loadingComments || isReplyingToUser) && <div className="w-3 h-3 border-2 border-slate-300 border-t-[#ff2442] rounded-full animate-spin"></div>}
                             </div>
                             
@@ -1247,3 +1247,4 @@ export default SocialApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

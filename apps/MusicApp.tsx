@@ -331,7 +331,7 @@ const MusicApp: React.FC = () => {
               }}
             >
               <Sparkle size={9} color={C.sakura} delay={0} />
-              <span>新版本即将到来 · {regeneratingStatus || t('auto_fcb979ef')}</span>
+              <span>{tx('新版本即将到来 ·')}{' '}{regeneratingStatus || t('auto_fcb979ef')}</span>
               <Sparkle size={9} color={C.lavender} delay={0.5} />
             </div>
           )}
@@ -504,7 +504,7 @@ const MusicApp: React.FC = () => {
               style={{ color: C.text, border: FIELD_BORDER }} />
             <div className="text-[9px] mt-1.5 italic" style={{ color: C.faint }}>
               {followsCentral
-                ? <>跟随「设置 → 网络代理」：{effectiveWorkerUrl}</>
+                ? <>{tx('跟随「设置 → 网络代理」：{effectiveWorkerUrl}', { effectiveWorkerUrl })}</>
                 : <>{t('auto_67f99aa4')}</>}
             </div>
           </div>
@@ -518,7 +518,7 @@ const MusicApp: React.FC = () => {
             </div>
             {cfg.cookie.trim() && !showMusicCookie ? (
               <div className="w-full rounded-xl px-3 py-2.5 text-[11px] shizuku-glass flex items-center justify-between" style={{ color: C.muted }}>
-                <span>已填写（{cfg.cookie.trim().length} 字符，已隐藏）</span>
+                <span>{tx('已填写（{length} 字符，已隐藏）', { length: cfg.cookie.trim().length })}</span>
                 <button type="button" onClick={() => setShowMusicCookie(true)} className="text-[10px] font-medium shrink-0 ml-2" style={{ color: C.primary }}>{t('auto_f3fe98bb')}</button>
               </div>
             ) : (
@@ -778,7 +778,7 @@ const MusicApp: React.FC = () => {
                             border: `1px solid ${C.primary}30`,
                             color: C.primary,
                           }}
-                          title="把这一句设到当前播放时间"
+                          title={tx('把这一句设到当前播放时间')}
                         >
                           ⊙
                         </button>
@@ -802,7 +802,7 @@ const MusicApp: React.FC = () => {
                               onClick={() => seek(duration > 0 ? t / duration : 0)}
                               className="text-[9px] px-1 rounded ml-auto"
                               style={{ color: C.accent }}
-                            >跳到此处</button>
+                            >{tx('跳到此处')}</button>
                           </div>
                         </div>
                       </div>
@@ -830,3 +830,4 @@ export default MusicApp;
 import { useAppShortcut } from '../utils/appShortcutLaunch';
 import { AppID as ShortcutAppID } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';

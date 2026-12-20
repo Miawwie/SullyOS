@@ -5,6 +5,7 @@ import BankMochiPetSvg, { MOCHI_PRESET_TEMPLATES } from './BankMochiPetSvg';
 import { isBlobRef, useBlobRefUrl } from '../../utils/blobRef';
 import './cafePoster.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export const DEFAULT_POSTER_THEME: BankPosterThemeId = 'cloud';
 
@@ -20,7 +21,7 @@ export const themes: {
         id: 'cloud',
         name: '云朵甜盒',
         title: 'Petit Patisse',
-        subtitle: '奶油粉雾 · 默认店装',
+        subtitle: tx('奶油粉雾 · 默认店装'),
         cost: 0,
         colors: ['#FCE7EF', '#FFFDFB', '#FFF3F7', '#593F46', '#EE6387', '#BFE8DF', '#7A4254'],
     },
@@ -28,7 +29,7 @@ export const themes: {
         id: 'zakka',
         name: '少女吊牌',
         title: 'Quiet Sip Time',
-        subtitle: '樱桃波点 · 甜系手账',
+        subtitle: tx('樱桃波点 · 甜系手账'),
         cost: 260,
         colors: ['#FAD4E0', '#FFF9FB', '#FCE8EF', '#61404B', '#D14D72', '#FAD8E4', '#964C62'],
     },
@@ -36,7 +37,7 @@ export const themes: {
         id: 'craft',
         name: '宣纸可可',
         title: 'PATISSERIE',
-        subtitle: '烘焙牛皮 · 暖棕拿铁',
+        subtitle: tx('烘焙牛皮 · 暖棕拿铁'),
         cost: 0,
         colors: ['#E6DACD', '#FBF7F2', '#F0E6DA', '#3B2418', '#B83B2E', '#EBD3B0', '#6E3B1E'],
     },
@@ -44,7 +45,7 @@ export const themes: {
         id: 'felt',
         name: '深蓝毛毡',
         title: 'tea time',
-        subtitle: '午后静谧 · 复古画报',
+        subtitle: tx('午后静谧 · 复古画报'),
         cost: 0,
         colors: ['#263F5C', '#FAF3E6', '#EFE5D4', '#362C28', '#C94A5E', '#A8DDD5', '#EAD7B7'],
     },
@@ -52,7 +53,7 @@ export const themes: {
         id: 'band',
         name: '夜场票根',
         title: 'NIGHT SETLIST',
-        subtitle: '霓虹树莓 · 深夜特调',
+        subtitle: tx('霓虹树莓 · 深夜特调'),
         cost: 360,
         colors: ['#1A1721', '#272231', '#332C40', '#F3ECF7', '#FF4D8D', '#4A3963', '#FF75A8'],
     },

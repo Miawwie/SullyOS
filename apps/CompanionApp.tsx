@@ -53,6 +53,7 @@ import { useCallComposerViewport } from '../components/call/useCallComposerViewp
 import { markAmsgStateDirty } from '../utils/amsgStateSync';
 import { runCallMemoryPalacePostFlow } from '../utils/memoryPalace/callPostFlow';
 import { useLanguage } from '../context/LanguageContext';
+import { tx } from '../context/LanguageContext';
 
 const AvatarSettings = React.lazy(() => import('../components/companion/CompanionAvatarSettings'));
 const layouts = { overlay: '同屏叠放', rows: '上下分屏', columns: '左右分屏', pip: '大小窗' } as const;
@@ -378,8 +379,8 @@ function CompanionCall({ archive, char, returnToPartners, user, api: storedApi, 
       return;
     }
     if (!canListen) return;
-    if (fileSpeech && !isSttProviderConfigured(speechProvider, api)) { setError({ message: '请先配置所选听写平台的 Key。', setting: 'stt' }); return; }
-    if (useDoubao && !api.companionStt?.apiKey.trim()) { setError({ message: '豆包听写需要语音 Key。', setting: 'stt' }); return; }
+    if (fileSpeech && !isSttProviderConfigured(speechProvider, api)) { setError({ message: tx('请先配置所选听写平台的 Key。'), setting: 'stt' }); return; }
+    if (useDoubao && !api.companionStt?.apiKey.trim()) { setError({ message: tx('豆包听写需要语音 Key。'), setting: 'stt' }); return; }
     setError(''); micLevels.update(); primeVoice();
     try {
       interim.current = '';
@@ -428,7 +429,7 @@ function CompanionCall({ archive, char, returnToPartners, user, api: storedApi, 
       for (const track of stream.getVideoTracks()) track.onended = () => {
         if (generation === cameraGeneration.current) {
           stopCamera(true);
-          setError({ message: '摄像头已断开。请重新连接设备，或打开', setting: 'camera' });
+          setError({ message: tx('摄像头已断开。请重新连接设备，或打开'), setting: 'camera' });
         }
       };
       if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play(); }
@@ -538,8 +539,8 @@ function CompanionCall({ archive, char, returnToPartners, user, api: storedApi, 
     try { rerollNoticeSeen.current ||= localStorage.getItem(key) === 'seen'; } catch { /* use session state */ }
     if (!rerollNoticeSeen.current) {
       setConfirmingReroll(true);
-      const accepted = await requestConfirm({ title: '重新生成这条回复？', confirmText: '重新生成', variant: 'info',
-        message: '角色会重新读取当前聊天记录、记忆和已经解析的镜头。刚到的画面也可能影响回答。新回复会替换上一条正式回复及其本轮语音。' });
+      const accepted = await requestConfirm({ title: tx('重新生成这条回复？'), confirmText: tx('重新生成'), variant: 'info',
+        message: tx('角色会重新读取当前聊天记录、记忆和已经解析的镜头。刚到的画面也可能影响回答。新回复会替换上一条正式回复及其本轮语音。') });
       setConfirmingReroll(false);
       if (!accepted || !mounted.current) return;
       rerollNoticeSeen.current = true;
@@ -600,8 +601,7 @@ function CompanionCall({ archive, char, returnToPartners, user, api: storedApi, 
       <footer className="companion-controls">
         {error && <div className="companion-error" role="alert">
           <span>{typeof error === 'string' ? error : error.setting === 'camera' ? <>
-            {error.message}{cameraSettingLink('摄像头来源')}选择设备。
-            {error.suggestVts && <>用 VTS 时，先开启虚拟输出，再选{cameraSettingLink('VTubeStudioCam')}。</>}
+            {error.message}{cameraSettingLink('摄像头来源')}{tx('选择设备。')}{error.suggestVts && <>{tx('用 VTS 时，先开启虚拟输出，再选{p}。', { p: cameraSettingLink('VTubeStudioCam') })}</>}
           </> : <>{error.message} <button type="button" className="companion-error-action" onClick={() => error.setting === 'stt' ? openSettings('stt', speechProvider) : openService('dialogue')}>{error.setting === 'stt' ? t('auto_e9930743') : t('auto_3b980b0d')}</button></>}</span>
           <button type="button" className="companion-error-close" aria-label={t('auto_c620893e')} onClick={() => setError('')}>×</button>
         </div>}
@@ -636,7 +636,7 @@ function CompanionCall({ archive, char, returnToPartners, user, api: storedApi, 
           <h3>{t('auto_2af8c70f')}</h3>
           <div className="companion-tool-row"><Timer size={22} aria-hidden="true"/>
             <span className="companion-tool-copy"><strong>{t('auto_ebecdcbc')}</strong><small>{t('auto_f1291cd8')}</small></span>
-            <CallChoice label={t('auto_ebecdcbc')} value={String(idleSeconds)} options={[{ value: '0', label: '关闭' }, { value: '30', label: '30 秒' }, { value: '60', label: '1 分钟' }]} onChange={value => {
+            <CallChoice label={t('auto_ebecdcbc')} value={String(idleSeconds)} options={[{ value: '0', label: '关闭' }, { value: '30', label: tx('30 秒') }, { value: '60', label: tx('1 分钟') }]} onChange={value => {
               const next = Number(value);
               if (next !== 0 && next !== 30 && next !== 60) return;
               if (!next) session.current?.stopIdleConversation(); else primeVoice();
@@ -740,14 +740,14 @@ function CompanionCall({ archive, char, returnToPartners, user, api: storedApi, 
           <dt>{t('auto_c883ee59')}</dt><dd>{t('auto_45c9c699')}</dd></dl>
         <p>{t('auto_f4c8d9c5')}</p>
         <div className="companion-option"><span>{t('auto_5985932f')}</span><CallChoice label={t('auto_5985932f')} value={config.companionQuickApi?.presetId || (config.companionQuickApi ? 'snapshot' : '')}
-          options={[{ value: '', label: '跟随正式回复' }, ...(config.companionQuickApi && !quickPresets.some(p => p.id === config.companionQuickApi?.presetId)
+          options={[{ value: '', label: tx('跟随正式回复') }, ...(config.companionQuickApi && !quickPresets.some(p => p.id === config.companionQuickApi?.presetId)
             ? [{ value: config.companionQuickApi.presetId || 'snapshot', label: config.companionQuickApi.model }] : []),
             ...quickPresets.map(p => ({ value: p.id, label: p.name }))]}
           onChange={id => { const preset = quickPresets.find(p => p.id === id); savePreference({ companionQuickApi: preset ? slotFromPreset(preset) : undefined }); }}/></div>
         {quickEnabled && <label>{t('auto_8c7b044b')}<textarea value={style} maxLength={2400} disabled={!!session.current} onChange={event => setStyle(event.target.value)}/></label>}
       </section>}
       {settings === 'debug' && <><section><h3>{t('auto_49515bd0')}</h3>
-        <p>正式回复沿用{char.name}的聊天设置，{resolveContextRangeMode(char) === 'adaptive' ? t('auto_d992756a') : t('auto_0432d43d').split('{p}').join(String(clampManualContextLimit(char.contextLimit)))}。</p>
+        <p>{tx('正式回复沿用{name}的聊天设置，', { name: char.name })}{resolveContextRangeMode(char) === 'adaptive' ? t('auto_d992756a') : t('auto_0432d43d').split('{p}').join(String(clampManualContextLimit(char.contextLimit)))}。</p>
         <CompanionReplyProgress store={debug}/><CompanionDebugPanel store={debug}/>
       </section>{(listening || camera || observation) && <section><h3>{t('auto_1061383c')}</h3>
         {listening && <p>{micStatus}</p>}<LiveCompanionMicMeter levels={micLevels} active={listening}/>

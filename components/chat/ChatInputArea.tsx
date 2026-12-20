@@ -21,6 +21,7 @@ import { useEmojiThumbnailCache } from '../../utils/useEmojiThumbnailCache';
 import { useReducedBlur } from '../../utils/blurPolicy';
 import { IS_IOS_PACKAGE } from '../../utils/iosPackage';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 const EMOJI_PAGE_SIZE = 40;
 const ACTION_PAGE_SIZE = 8;
@@ -753,7 +754,7 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
             )}
             {autoReplySeconds !== null && !selectionMode && (
                 <div className={`sully-chat-auto-reply shrink-0 relative z-40 flex min-h-10 items-center justify-center gap-1 px-4 text-xs text-slate-500 ${shellClass}`}>
-                    <span role="status">即将回复 · {autoReplySeconds} 秒</span>
+                    <span role="status">{tx('即将回复 · {autoReplySeconds} 秒', { autoReplySeconds })}</span>
                     <button type="button" onClick={onCancelAutoReply} className="min-h-11 px-3 font-bold text-primary" aria-label={t('auto_2729d6e9')}>{t('cancel')}</button>
                 </div>
             )}
@@ -762,25 +763,20 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 <div className={`p-3 flex gap-2 ${isPixelStyle ? 'bg-[#f3e7d6]' : isDiscordStyle ? (reducedBlur ? 'bg-slate-900/95' : 'bg-slate-900/60 backdrop-blur-md') : (reducedBlur ? 'bg-white/95' : 'bg-white/50 backdrop-blur-md')}`}>
                     {onFavoriteSelected && <button type="button" onClick={onFavoriteSelected} disabled={!favoriteSelectedCount}
                         className="flex-1 min-w-0 py-3 text-xs font-bold rounded-xl bg-amber-100 text-amber-900 disabled:opacity-40 flex flex-col items-center justify-center gap-1">
-                        <Star size={18} weight="bold" />合并收藏 ({favoriteSelectedCount})
-                    </button>}
+                        <Star size={18} weight="bold" />{tx('合并收藏 ({favoriteSelectedCount})', { favoriteSelectedCount })}</button>}
                     {onForwardSelected && (
                         <button
                             onClick={() => { onForwardSelected?.(); trackEvent('转发选中的消息'); }}
                             disabled={selectedCount === 0}
                             className={`flex-1 py-3 font-bold rounded-xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 ${selectedCount === 0 ? 'bg-slate-200 text-slate-400 shadow-none' : 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-blue-200'}`}
                         >
-                            <ShareNetwork className="w-5 h-5" weight="bold" />
-                            转发 ({selectedCount})
-                        </button>
+                            <ShareNetwork className="w-5 h-5" weight="bold" />{tx('转发 ({selectedCount})', { selectedCount })}</button>
                     )}
                     <button
                         onClick={onDeleteSelected}
                         className={`${onForwardSelected ? 'flex-1' : 'w-full'} py-3 bg-red-500 text-white font-bold rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2`}
                     >
-                        <Trash className="w-5 h-5" weight="bold" />
-                        删除 ({selectedCount})
-                    </button>
+                        <Trash className="w-5 h-5" weight="bold" />{tx('删除 ({selectedCount})', { selectedCount })}</button>
                 </div>
             ) : (
                 <div className="sully-chat-composer p-3 px-4 flex gap-3 items-end relative">
@@ -991,9 +987,7 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                         >
                                             ‹
                                         </button>
-                                        <span>
-                                            {emojiPage + 1}/{emojiPageCount} 页 · {emojiPageStart + 1}-{Math.min(emojiPageStart + EMOJI_PAGE_SIZE, emojis.length)}/{emojis.length}
-                                        </span>
+                                        <span>{tx('{p}/{emojiPageCount} 页 · {p2}-{p3}/{length}', { p: emojiPage + 1, emojiPageCount, p2: emojiPageStart + 1, p3: Math.min(emojiPageStart + EMOJI_PAGE_SIZE, emojis.length), length: emojis.length })}</span>
                                         <button
                                             type="button"
                                             aria-label={t('auto_2067f5b6')}
@@ -1090,7 +1084,7 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                                         {t.name}
                                                         {activeThemeId === t.id && <span aria-hidden>✓</span>}
                                                         {inUseCount > 0 && activeThemeId !== t.id && (
-                                                            <span className="text-[9px] font-normal opacity-70">{inUseCount}人在用</span>
+                                                            <span className="text-[9px] font-normal opacity-70">{tx('{inUseCount}人在用', { inUseCount })}</span>
                                                         )}
                                                     </button>
                                                     {/* 删除两步确认：第一下变红色「确删」，3 秒不点自动还原 */}
@@ -1098,9 +1092,7 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                                         <button
                                                             onClick={(e) => { e.stopPropagation(); setPendingDeleteThemeId(null); onRemoveTheme(t.id); }}
                                                             className="sully-chat-bubble-danger px-2 py-2 text-[10px] font-bold bg-red-500 text-white self-stretch"
-                                                        >
-                                                            确删
-                                                        </button>
+                                                        >{tx('确删')}</button>
                                                     ) : (
                                                         <button
                                                             onClick={(e) => {
@@ -1108,7 +1100,7 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                                                 setPendingDeleteThemeId(t.id);
                                                                 setTimeout(() => setPendingDeleteThemeId(cur => (cur === t.id ? null : cur)), 3000);
                                                             }}
-                                                            aria-label={`删除气泡 ${t.name}`}
+                                                            aria-label={tx('删除气泡 {name}', { name: t.name })}
                                                             className={`pr-2.5 pl-1 py-2 text-sm leading-none opacity-45 hover:opacity-100 transition-opacity ${activeThemeId === t.id ? 'text-white' : 'text-indigo-400'}`}
                                                         >
                                                             ×
@@ -1118,7 +1110,7 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                             );
                                         })}
                                     {bubbleSearch.trim() && customThemes.every(t => !(t.name || '').toLowerCase().includes(bubbleSearch.trim().toLowerCase())) && (
-                                        <div className="text-[11px] text-slate-400 px-1 py-2">没有叫「{bubbleSearch.trim()}」的气泡～</div>
+                                        <div className="text-[11px] text-slate-400 px-1 py-2">{tx('没有叫「{p}」的气泡～', { p: bubbleSearch.trim() })}</div>
                                     )}
                                 </div>
                                 </div>}

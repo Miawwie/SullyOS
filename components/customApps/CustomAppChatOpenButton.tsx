@@ -4,8 +4,10 @@
 import React from 'react';
 import { useOS } from '../../context/OSContext';
 import { customAppOpenButton, useInstalledCustomApps } from '../../utils/customApps/installed';
+import { tx, useLanguage } from '../../context/LanguageContext';
 
 const CustomAppChatOpenButton: React.FC<{ origin: unknown }> = ({ origin }) => {
+  useLanguage();
   const { openCustomApp } = useOS();
   const { apps } = useInstalledCustomApps();
   const button = customAppOpenButton(origin, apps);
@@ -20,7 +22,7 @@ const CustomAppChatOpenButton: React.FC<{ origin: unknown }> = ({ origin }) => {
         openCustomApp(button.appId, { source: 'card', writeId: button.writeId });
       }}
     >
-      <span className="min-w-0 truncate">打开{button.name}</span>
+      <span className="min-w-0 truncate">{tx('打开{name}', { name: button.name })}</span>
     </button>
   );
 };

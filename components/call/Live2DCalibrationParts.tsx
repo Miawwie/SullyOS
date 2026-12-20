@@ -4,6 +4,7 @@ import type { Live2DTouchElement } from '../../types';
 import { avatarTouchPartLabel, partForTouchZone, type AvatarTouchPart } from '../../utils/avatarTouch';
 import type { useLive2DTouchCalibration } from './Live2DTouchCalibration';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 type Calibration = ReturnType<typeof useLive2DTouchCalibration>;
 const PAGE_SIZE = 16;
@@ -70,9 +71,7 @@ function GroupMembers({ members, checked, toggle }: {
     {searchActive && <label className="live2d-calibration__member">
       <input type="checkbox" aria-label={t('auto_9aab3ce0')} checked={matchedChecked === list.count}
         ref={el => { if (el) el.indeterminate = matchedChecked > 0 && matchedChecked < list.count; }}
-        onChange={e => toggle(list.matched.map(item => item.id), e.target.checked)} />
-      全选搜索结果 · {list.count} 件
-    </label>}
+        onChange={e => toggle(list.matched.map(item => item.id), e.target.checked)} />{tx('全选搜索结果 · {count} 件', { count: list.count })}</label>}
     {list.visible.map(item => <label className="live2d-calibration__member" key={item.id}>
       <input type="checkbox" aria-label={'选择成员 ' + item.id} aria-description={item.name} checked={checked.has(item.id)} onChange={e => toggle([item.id], e.target.checked)} />
       <span>{item.name || item.id}<small>{[item.parentName, item.id].filter(Boolean).join(' · ')}</small></span>
@@ -94,7 +93,7 @@ export function Live2DCalibrationParts({ c, options, probeLabel }: { c: Calibrat
     const assigned = new Set(c.groups.flatMap(group => group.elementIds));
     const pending = c.groupCandidates.filter(item => !assigned.has(item.id)).map(item => item.id);
     const result = c.groups.map(group => ({ ...group, key: group.elementIds[0] }));
-    return pending.length ? [...result, { label: '待分组', key: 'pending', elementIds: pending }] : result;
+    return pending.length ? [...result, { label: tx('待分组'), key: 'pending', elementIds: pending }] : result;
   }, [c.groups, c.groupCandidates]);
   const page = Math.min(requestedPage, Math.max(0, Math.ceil(groups.length / PAGE_SIZE) - 1));
   const selected = useMemo(() => [...checked].filter(id => members.has(id)), [checked, members]);
@@ -139,7 +138,7 @@ export function Live2DCalibrationParts({ c, options, probeLabel }: { c: Calibrat
     {singleOpen && <SinglePart c={c} options={options} />}
     {groups.length > 0 && <div className="live2d-calibration__groups" aria-label={t('auto_bd122b91')} role="group">
       {selected.length > 0 && <div className="live2d-calibration__batch">
-        <span aria-live="polite">已选 {selected.length} 件</span>
+        <span aria-live="polite">{tx('已选 {length} 件', { length: selected.length })}</span>
         <select aria-label={t('auto_ab675208')} value={target} onChange={e => setTarget(e.target.value as typeof target)}>
           <option value="" disabled>{t('auto_4d1cbfdc')}</option>{options}<option value="default">{t('auto_ec208ea6')}</option>
         </select>
@@ -164,7 +163,7 @@ export function Live2DCalibrationParts({ c, options, probeLabel }: { c: Calibrat
                 onChange={e => toggle(elementIds, e.target.checked)} />
               <span title={label}>{label}</span>
             </label>
-            <span className="live2d-calibration__group-meta">{elementIds.length} 件 · {currentPart}</span>
+            <span className="live2d-calibration__group-meta">{tx('{length} 件 · {currentPart}', { length: elementIds.length, currentPart })}</span>
             <button type="button" aria-expanded={expanded} aria-label={(expanded ? '收起' : '展开') + label + '成员'} onClick={() => setOpenGroup(expanded ? '' : key)}>
               {expanded ? <CaretDown size={14} aria-hidden /> : <CaretRight size={14} aria-hidden />}
             </button>

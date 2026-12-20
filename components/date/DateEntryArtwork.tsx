@@ -1,11 +1,12 @@
 import React, { useId } from 'react';
+import { tx } from '../../context/LanguageContext';
 
 export type DateEntryChoice = 'approach' | 'invite' | 'direct';
 
 export const DATE_ENTRY_CHOICES: { id: DateEntryChoice; label: string; detail: string }[] = [
-    { id: 'approach', label: '靠近 TA', detail: '走进 TA 的此刻' },
-    { id: 'invite', label: '让 TA 靠近', detail: '等 TA 来到身边' },
-    { id: 'direct', label: '直接见面', detail: '从这一刻开始' },
+    { id: 'approach', label: tx('靠近 TA'), detail: tx('走进 TA 的此刻') },
+    { id: 'invite', label: tx('让 TA 靠近'), detail: tx('等 TA 来到身边') },
+    { id: 'direct', label: tx('直接见面'), detail: tx('从这一刻开始') },
 ];
 
 const outline = 'M17 3H103Q106 15 117 18V207C104 210 104 222 117 225V262Q106 265 103 277H17Q14 265 3 262V225C16 222 16 210 3 207V18Q14 15 17 3Z';

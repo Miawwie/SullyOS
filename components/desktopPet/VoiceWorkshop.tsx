@@ -13,6 +13,7 @@ import {activities,memories,corpusFields,cleanLines,lineLimit,memoryField,recent
 import {petEvent} from '../../utils/desktopPet/actions';
 import {isSelfPet} from '../../utils/desktopPet/self';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 
 const keys=Object.keys(corpusFields);
@@ -58,7 +59,7 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
     }
     async function leave(){
         if(saving)return;
-        if((phase||dirty)&&!await requestConfirm({title:'离开语料工坊？',message:'未保存的修改会丢失，进行中的生成会停止。也可以先收起工坊。',confirmText:'离开'}))return;
+        if((phase||dirty)&&!await requestConfirm({title:tx('离开语料工坊？'),message:tx('未保存的修改会丢失，进行中的生成会停止。也可以先收起工坊。'),confirmText:'离开'}))return;
         stop();close();
     }
     useLocalBackHandler(()=>{void leave();return true;},105,!mini);
@@ -67,8 +68,8 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
         if(control.current||saving)return;
         let existing:Corpus;
         try{existing=collect(draft);}catch(e){fail((e as Error).message);return;}
-        if((field?existing[field]:count)&&!await requestConfirm({title:field?'改写这一项？':self?'重新生成整包？':'重新扫描角色？',
-            message:'将生成新的预览稿。点「保存语料包」后才会替换已保存的内容。',confirmText:'生成预览',variant:'info'}))return;
+        if((field?existing[field]:count)&&!await requestConfirm({title:field?tx('改写这一项？'):self?tx('重新生成整包？'):tx('重新扫描角色？'),
+            message:tx('将生成新的预览稿。点「保存语料包」后才会替换已保存的内容。'),confirmText:tx('生成预览'),variant:'info'}))return;
         const request=new AbortController();control.current=request;
         fail('');status('');setPhase('reading');petEvent(field?'语料改写':'语料扫描');
         try{
@@ -91,7 +92,7 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
         if(busy)return;
         let next:Corpus;
         try{next=collect(draft);}catch(e){fail((e as Error).message);return;}
-        if(keys.some(k=>base[k]?.length)&&!await requestConfirm({title:'替换已保存的语料？',message:'今后的日常互动和生活回忆会用这一版。',confirmText:'确认保存',variant:'info'}))return;
+        if(keys.some(k=>base[k]?.length)&&!await requestConfirm({title:tx('替换已保存的语料？'),message:tx('今后的日常互动和生活回忆会用这一版。'),confirmText:tx('确认保存'),variant:'info'}))return;
         save(true);
         try{
             await changePets(s=>{
@@ -168,11 +169,11 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
                             fail('');status('');
                         }}/>
                     <div>
-                        <small>{lines.length} / 6 句 · 每句 {lineLimit(key)} 字</small>
+                        <small>{tx('{length} / 6 句 · 每句 {p} 字', { length: lines.length, p: lineLimit(key) })}</small>
                         <button disabled={busy} aria-label={t('auto_da339527')} onClick={()=>void scan(key)}><MagicWand weight="duotone"/>{t('auto_f7624bef')}</button>
                     </div>
                 </div>
-                {memoryField(key)&&<p>每句保留「{t('auto_d267072f')}」，试读时用{example}代入。</p>}
+                {memoryField(key)&&<p>{tx('每句保留「{p}」，试读时用{example}代入。', { p: t('auto_d267072f'), example })}</p>}
                 <label className="pv-hint">
                     <PencilSimpleLine weight="duotone"/>
                     <input value={direction} maxLength={300} disabled={busy} aria-label={t('auto_db72626b')} placeholder={t('auto_4972d66b')} onChange={e=>instruct(e.target.value)}/>
@@ -182,7 +183,7 @@ export default function VoiceWorkshop({char,state,close}:{char:CharacterProfile;
         </section>
         <footer className="pv-foot">
             {error?<p role="alert">{error}</p>:<div className="pv-state" role="status">
-                <span><BookOpenText weight="duotone"/>{count} / {keys.length} 场景</span>
+                <span><BookOpenText weight="duotone"/>{tx('{count} / {length} 场景', { count, length: keys.length })}</span>
                 {progress||message||(dirty?t('auto_d14ac285'):count?t('auto_cdfab96f'):t('auto_5daddd40'))}
             </div>}
             <div className="pv-actions">

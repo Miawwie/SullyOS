@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocalBackHandler } from '../../hooks/useLocalBackHandler';
 import './thinkingActions.css';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 export default function ThinkingActionsMenu({ onCopy, onTranslate, translated, parallel, hasTranslation, onSettings, onClose, busy }: {
     onCopy: () => void; onTranslate?: () => void; translated: boolean; parallel: boolean; hasTranslation: boolean;
@@ -22,7 +23,7 @@ export default function ThinkingActionsMenu({ onCopy, onTranslate, translated, p
         onClick={event => event.stopPropagation()} onPointerDown={event => event.stopPropagation()}
         onKeyDown={event => event.stopPropagation()}>
         <p>{t('auto_8fa6a119')}</p>
-        <button type="button" onClick={onCopy}>复制全文{parallel ? t('auto_c7bcad9a') : translated ? t('auto_82e0b87c') : ''}</button>
+        <button type="button" onClick={onCopy}>{tx('复制全文')}{parallel ? t('auto_c7bcad9a') : translated ? t('auto_82e0b87c') : ''}</button>
         {onTranslate && <button type="button" disabled={busy} onClick={onTranslate}>{busy ? t('auto_fe213b43') : translated ? t('auto_46145cd3') : hasTranslation ? t('auto_7596f457') : t('auto_82d91fea')}</button>}
         {onSettings && <button type="button" onClick={onSettings}>{t('auto_f09b043f')}</button>}
         <button type="button" className="thinking-actions-cancel" onClick={onClose}>{t('cancel')}</button>

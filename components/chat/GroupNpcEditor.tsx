@@ -25,6 +25,7 @@ import {
     reservedGroupNpcNames,
 } from '../../utils/groupChat/npc';
 import { useLanguage } from '../../context/LanguageContext';
+import { tx } from '../../context/LanguageContext';
 
 /**
  * 群友列表的编辑器：建群弹窗和群设置共用。改动只进父组件的草稿，点保存时才落库
@@ -79,7 +80,7 @@ export default function GroupNpcEditor({ npcs, onChange, groupName, members }: {
         // 空白的一行直接删；写过内容的照删除规范先确认
         if ((npc.name.trim() || npc.persona.trim()) && !(await requestConfirm({
             title: `删除群友「${npc.name.trim() || '未命名'}」？`,
-            message: 'TA 不再在群里发言，已经发过的消息保留。',
+            message: tx('TA 不再在群里发言，已经发过的消息保留。'),
             confirmText: '删除',
         }))) return;
         patch(npc.id, { removedAt: Date.now() });
