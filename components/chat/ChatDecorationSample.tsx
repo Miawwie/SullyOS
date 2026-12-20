@@ -30,8 +30,10 @@ import qixiCss from './QixiEventCard.css?inline';
 import sarCss from '../sar/sar-speech.css?inline';
 import {formatAmsgToolTrace} from '../../utils/amsgToolTrace';
 import { tx } from '../../context/LanguageContext';
+import {LanguageProvider} from '../../context/LanguageContext';
 
 const noop=()=>{};
+const renderWithLanguage=(node:React.ReactNode)=>renderToStaticMarkup(<LanguageProvider>{node}</LanguageProvider>);
 // Fictional fixture states only; never read or update a real character's emotions.
 const previewBuffs:CharacterBuff[]=[
  {id:'preview-calm',name:'preview_calm',label:tx('安心'),description:tx('一起待在店里，心慢慢静了下来。'),emoji:'🍃',color:'#059669',intensity:2},
@@ -46,13 +48,13 @@ export function renderChatDecorationSample(value:unknown,sceneId:string,thumbnai
   const tab=sceneId==='profile-settings'?'设定':sceneId==='profile-schedule'?'日程':'当前';
   const character={id:'profile-preview',name:'林遥',avatar:BEAUTY_PREVIEW_AVATAR,description:tx('旧书店的朋友'),scheduleFeatureEnabled:true,emotionConfig:{enabled:true},activeBuffs:previewBuffs} as CharacterProfile;
   const schedule={id:'preview',charId:character.id,date:'2026-09-26',generatedAt:0,slots:[{startTime:'09:00',activity:'整理书架',innerThought:'把靠窗的位置留给你。'},{startTime:'14:00',activity:'河边散步'}]};
-  const markup=renderToStaticMarkup(<ChatCharacterProfile preview character={character} schedule={schedule} initialTab={tab} onClose={noop} onSchedule={noop} onPlayTheater={noop} onMemory={noop}/>);
+  const markup=renderWithLanguage(<ChatCharacterProfile preview character={character} schedule={schedule} initialTab={tab} onClose={noop} onSchedule={noop} onPlayTheater={noop} onMemory={noop}/>);
   return {markup,css:baseCss+'\n'+profileCss+'\n.beauty-preview-body{display:grid;place-items:center;width:360px;height:'+ (thumbnailPart?'360':'600')+'px;background:#e8e5eb}.beauty-preview-body .chat-profile-dialog{position:relative;inset:auto;max-height:95%}\n'+(p.profile?.customCss||'')};
  }
  if(p.collaboration)return renderCollaborationBeautySample(p.collaboration,!!thumbnailPart);
  if(p.date||p.story){
   const style=meetingAppearance(p.date||p.story);
-  const markup=renderToStaticMarkup(p.story ? <main className="meeting-reading flex flex-col" data-reading-preset={style.id} style={{height:thumbnailPart?360:600}}>
+  const markup=renderWithLanguage(p.story ? <main className="meeting-reading flex flex-col" data-reading-preset={style.id} style={{height:thumbnailPart?360:600}}>
     <header className="meeting-story-header border-b"><div className="meeting-story-summary flex flex-col px-5 py-3">
       <strong className="meeting-story-label">{tx('你 · 角色：林遥')}</strong>
       <span className="meeting-story-meta">{tx('虚构剧场 · 共 1 层 · 1 层未归档')}</span>
@@ -72,12 +74,12 @@ export function renderChatDecorationSample(value:unknown,sceneId:string,thumbnai
  }
  if(thumbnailPart==='journal'||sceneId==='journal-app'){
   const preset=p.journal?.preset||'original';
-  const markup=renderToStaticMarkup(<main className={`sully-journal-root sully-journal-select h-full w-full bg-amber-50 flex flex-col font-light${preset==='original'?'':` sully-journal-designed sully-journal-theme-${preset}`}`}><JournalThemeArtwork preset={preset} scene="select"/><header className="sully-journal-header border-b border-amber-100 bg-amber-50/80 relative z-20"><div className="h-12 px-6 flex items-center justify-between"><span className="sully-journal-back">‹</span><b className="sully-journal-header-title text-amber-900">{tx('选择日记本')}</b><span>⋯</span></div></header><div className="sully-journal-notebook-grid p-6 grid grid-cols-2 gap-5 overflow-y-auto">{['示例角色','另一本日记'].map(name=><div key={name} className="sully-journal-notebook aspect-[3/4] bg-white rounded-r-2xl rounded-l-md border-l-4 border-l-amber-800 shadow-lg p-4 flex flex-col items-center justify-center gap-3 relative overflow-hidden"><div className="sully-journal-notebook-avatar w-16 h-16 rounded-full border border-amber-100 bg-amber-50"><img src={BEAUTY_PREVIEW_AVATAR} className="w-full h-full rounded-full object-cover" alt={tx('示例头像')}/></div><b className="sully-journal-notebook-name text-amber-900 text-sm">{name}</b><span className="sully-journal-notebook-label text-[9px] text-amber-600">JOURNAL</span></div>)}</div></main>);
+  const markup=renderWithLanguage(<main className={`sully-journal-root sully-journal-select h-full w-full bg-amber-50 flex flex-col font-light${preset==='original'?'':` sully-journal-designed sully-journal-theme-${preset}`}`}><JournalThemeArtwork preset={preset} scene="select"/><header className="sully-journal-header border-b border-amber-100 bg-amber-50/80 relative z-20"><div className="h-12 px-6 flex items-center justify-between"><span className="sully-journal-back">‹</span><b className="sully-journal-header-title text-amber-900">{tx('选择日记本')}</b><span>⋯</span></div></header><div className="sully-journal-notebook-grid p-6 grid grid-cols-2 gap-5 overflow-y-auto">{['示例角色','另一本日记'].map(name=><div key={name} className="sully-journal-notebook aspect-[3/4] bg-white rounded-r-2xl rounded-l-md border-l-4 border-l-amber-800 shadow-lg p-4 flex flex-col items-center justify-center gap-3 relative overflow-hidden"><div className="sully-journal-notebook-avatar w-16 h-16 rounded-full border border-amber-100 bg-amber-50"><img src={BEAUTY_PREVIEW_AVATAR} className="w-full h-full rounded-full object-cover" alt={tx('示例头像')}/></div><b className="sully-journal-notebook-name text-amber-900 text-sm">{name}</b><span className="sully-journal-notebook-label text-[9px] text-amber-600">JOURNAL</span></div>)}</div></main>);
   return {markup,css:`${baseCss}\n.beauty-preview-body{width:360px;height:${thumbnailPart?360:600}px;font:14px/1.5 system-ui;--app-font:system-ui;--chrome-top:0px}.sully-journal-root{position:relative;overflow:hidden}\n${resolveJournalAppearanceCss(p.journal)}\n${JOURNAL_APPEARANCE_SAFETY_CSS}`};
  }
  if(thumbnailPart==='schedule' ||sceneId==='schedule-card'){
   const schedule={id:'preview',charId:'preview',date:'2026-09-27',generatedAt:0,slots:[{startTime:'08:00',activity:'慢慢吃一顿早餐',description:tx('留一点时间给自己。'),emoji:'☕'},{startTime:'10:00',activity:'去街角的书店',description:tx('挑一本喜欢的书，再写下今天的小计划。'),emoji:'📖'},{startTime:'18:00',activity:'一起散步',description:tx('沿着熟悉的小路走走。'),emoji:'🌿'}]};
-  const markup=renderToStaticMarkup(<div style={{padding:16}}><ScheduleCardView schedule={schedule as any} character={{id:'preview',name:'示例角色',avatar:BEAUTY_PREVIEW_AVATAR} as any} theme={{hue:260,scheduleCardAppearance:p.schedule} as any} previewNow={new Date(2026,8,27,10,30)} compact={!!thumbnailPart}/></div>);
+  const markup=renderWithLanguage(<div style={{padding:16}}><ScheduleCardView schedule={schedule as any} character={{id:'preview',name:'示例角色',avatar:BEAUTY_PREVIEW_AVATAR} as any} theme={{hue:260,scheduleCardAppearance:p.schedule} as any} previewNow={new Date(2026,8,27,10,30)} compact={!!thumbnailPart}/></div>);
   return {markup,css:`${baseCss}\n.beauty-preview-body{width:360px;height:${thumbnailPart?360:600}px;overflow:auto;scrollbar-width:none;background:#f4f2f5;font:14px/1.5 system-ui;--app-font:system-ui;--safe-top:0px}\n${p.schedule?.customCss||''}`};
  }
  const scene=CHAT_PREVIEW_SCENES.find(item=>item.id===sceneId)||CHAT_PREVIEW_SCENES[0];
@@ -91,7 +93,7 @@ export function renderChatDecorationSample(value:unknown,sceneId:string,thumbnai
    ||Boolean(!cssSlots.shared&&!cssSlots.user&&!cssSlots.ai&&p.bubbles?.user.avatarDecoration&&p.bubbles.user.avatarDecoration===p.bubbles?.ai.avatarDecoration);
   const splitAvatar=hasUserFrame&&hasAiFrame&&!sameSharedOnly;
   const singleAvatarSide=hasUserFrame&&!hasAiFrame?'user':'ai';
- const markup=renderToStaticMarkup(thumbnailPart?<main className={`sully-chat-root sample-chat sample-part sample-part-${thumbnailPart}`}>
+ const markup=renderWithLanguage(thumbnailPart?<main className={`sully-chat-root sample-chat sample-part sample-part-${thumbnailPart}`}>
   {thumbnailPart==='avatar'&&(splitAvatar?<div className="sample-avatar sample-avatar-pair" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:28}}>{(['ai','user'] as const).map(side=><div key={side} className={`sully-chat-message sully-chat-message-${side}`}><span className="sully-chat-avatar-wrap" style={{position:'relative',display:'block',width:84,height:84}}><img className="sully-chat-message-avatar-img" src={BEAUTY_PREVIEW_AVATAR} alt={tx('示例头像')} style={{width:'100%',height:'100%',borderRadius:'50%'}}/>{p.bubbles?.[side].avatarDecoration&&<img className="sully-chat-avatar-frame" src={p.bubbles[side].avatarDecoration} alt="" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain'}}/>}</span></div>)}</div>:<div className={`sample-avatar sully-chat-message sully-chat-message-${singleAvatarSide}`}><span className="sully-chat-avatar-wrap" style={{position:'relative',display:'block',width:100,height:100,margin:'auto'}}><img className="sully-chat-message-avatar-img" src={BEAUTY_PREVIEW_AVATAR} alt={tx('示例头像')} style={{width:'100%',height:'100%',borderRadius:'50%'}}/>{p.bubbles?.[singleAvatarSide].avatarDecoration&&<img className="sully-chat-avatar-frame" src={p.bubbles[singleAvatarSide].avatarDecoration} alt="" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain'}}/>}</span></div>)}
   {thumbnailPart==='psyche'&&<div className="sample-psyche"><ThinkingChainBlock chain={tx('听到开门的声音，忽然想把刚才看到的那朵云也分享给你。')} styleId={p.psyche?.styleId} customColors={p.psyche?.customColors}/></div>}
   {thumbnailPart==='bubbles'&&<div className="sully-chat-messages sample-bubbles">{CHAT_PREVIEW_SCENES.find(item=>item.id==='conversation')!.messages.map((message,index)=><MessageItem key={message.id} msg={message} activeTheme={p.bubbles||defaultBubble} isFirstInGroup={index%2===0} isLastInGroup={index%2===1} charAvatar={BEAUTY_PREVIEW_AVATAR} userAvatar={BEAUTY_PREVIEW_AVATAR} charName="示例角色" onLongPress={noop} onReply={noop} selectionMode={false} isSelected={false} onToggleSelect={noop} showTimestamp="never" suppressEntranceAnimation/>)}</div>}
