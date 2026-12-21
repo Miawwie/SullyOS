@@ -8,6 +8,7 @@ import {resolveDecorationTheme} from '../../utils/chatDecoration';
 import {useBlobRefUrl} from '../../utils/blobRef';
 import {buildChatFineTuneCss,mergeChatFineTune} from '../../utils/chatFineTuneCss';
 import type {CharacterProfile,OSTheme} from '../../types';
+import { LanguageProvider } from '../../context/LanguageContext';
 const initial={id:'decoration-preview',name:'Sully',avatar:'',systemPrompt:'',bubbleStyle:'default',chromeCustomCss:'.sully-chat-name { letter-spacing: .05em; }',chatFineTune:{enabled:true,chatBubbleFontSize:15}} as CharacterProfile;
 function Preview(){
  const [char,setChar]=useState(initial);const [theme,setTheme]=useState({chatBackgroundStyle:'plain'} as OSTheme);const [open,setOpen]=useState(true);const [workshop,setWorkshop]=useState(false);const [importedThemes,setImportedThemes]=useState<any[]>([]);const [draft,setDraft]=useState('');const [sent,setSent]=useState<string[]>([]);
@@ -33,4 +34,4 @@ function Preview(){
   {open&&<ChatDecorationPanel initialTab={new URLSearchParams(location.search).has('presets')?'presets':'layout'} character={char} theme={theme} themes={[...Object.values(PRESET_THEMES),...importedThemes]} onSaveBubble={bubble=>setImportedThemes(all=>[...all,bubble])} updateCharacter={patch=>setChar(c=>({...c,...patch}))} updateTheme={patch=>setTheme(t=>({...t,...patch}))} backgroundUrl={char.chatBackground} onBgUpload={file=>setChar(c=>({...c,chatBackground:URL.createObjectURL(file)}))} onOpenWorkshop={()=>setWorkshop(true)} onClose={()=>setOpen(false)}/>}
  </>;
 }
-createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('appearance')?<OSProvider><Appearance/></OSProvider>:<Preview/>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider>{new URLSearchParams(location.search).has('appearance')?<OSProvider><Appearance/></OSProvider>:<Preview/>}</LanguageProvider>);

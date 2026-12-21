@@ -1,0 +1,128 @@
+# DOCTOR — pemeriksaan LanguageProvider / useLanguage
+
+File dipindai: 2205 · ERROR 0 · WARN 0 · INFO 116
+
+## INFO (116)
+
+- **C4-extra-root** `apps/room3d/ResourcePackPanel.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `components/share/BeautyPosterDialog.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `components/share/ShareCardDialog.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/aiven-chimera.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/amsg-backup.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/amsg-settings.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/android-icon-choice.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/app-icon-choice.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/appearance-rescue.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/bibi-compose.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/bibi-icon.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/bibi-image-cards.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/bibi-relations.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/bibi-settings.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/boot-choice.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/boot-jellyfish.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/canary-channel.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/character-api.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/character-awareness.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-camera.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-character-profile.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-decoration.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-header-status.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-input-style.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-secret-note.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-stop.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-stream-handover.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-translation-library.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-translation.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-voice-beauty.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-voice-gallery.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chat-voice.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chibi-body-shape.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chibi-eye-dye.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chibi-face-controls.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chibi-hair-dye.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chibi-layers.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chibi-performance.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/chibi-toon.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/collaboration-appearance.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/collaboration-beauty.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/collaboration-mcp.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/community-fixes.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/companion-api-tests.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/companion-camera.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/companion.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/contract-studio.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/conversation-favorites.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/creator-cache.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/database-guard.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/date-companion.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/date-reading-scroll.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/elevenlabs-streaming.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/feedback-invitation.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/fishing-characters.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/fishing.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/friend-feed-note.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/friend-feed-share.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/friend-feed.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/group-chat-input.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-figure.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-life.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-pets.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-phone.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-presence.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-release-scenes.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-release.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-resource-packs.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-review.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-secret-reveal.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-setup.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-social-life.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-starter.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home-waves.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/home3d.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/homely.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/inbox-qa.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/kanata-halloween.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/kanata.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/live2d-calibration.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/memory-backup-bench.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/navigation-ball.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/october-update.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/pet-release.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/png-share.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-bathroom.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-bedroom.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-body-comparison.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-botanical.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-gaming.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-home-social.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-kitchen.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-photo.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-seating.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-showrooms.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-social.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/room3d-topology.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-commerce.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-dialogue.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-facilities.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-module-chat.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-module-presentation.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-release.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-room.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-roster.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-simulation.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sar-user-module.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/story-archive.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/story-manual.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/sully-support.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/thinking-translation.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/time-contract.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/trpg-archive.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/user-location.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/weather-sources.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+- **C4-extra-root** `test/fixtures/worldbook-cowork.tsx` — File ini membuat React root sendiri tanpa <LanguageProvider> langsung (cek apakah merender komponen berhook useLanguage; lihat A1/A2).
+
+## Batasan
+
+- Analisis statis: rantai impor dipakai sebagai pendekatan; komponen yang diimpor tetapi tidak benar-benar dirender dalam render terpisah bisa memberi WARN palsu.
+- Tidak mendeteksi render lewat pustaka luar atau string HTML/iframe yang dibuat dari kode yang tidak terlihat.
+- Setelah memperbaiki, tetap jalankan `pnpm build` dan buka fitur terkait di browser.

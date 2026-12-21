@@ -8,6 +8,7 @@ import CanaryChannelControl, { CanaryJoinGlow } from '../../components/settings/
 import { CanaryArrival, CanaryBird } from '../../components/CanaryBird';
 import CanaryChangelog from '../../components/CanaryChangelog';
 import '../../components/WebUpdateNotice.css';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 const SAMPLE_CHANGELOG = [
   { date: '2026-11-24', items: ['canary 有了更新日志：每次更新后第一次打开，会按天列出新加的改动。', '设置里的通道标签加了小金丝雀。'] },
@@ -17,7 +18,7 @@ const SAMPLE_CHANGELOG = [
 
 const params = new URLSearchParams(location.search);
 createRoot(document.getElementById('root')!).render(
-  <div className="flex h-full flex-col items-center justify-center gap-6">
+  <LanguageProvider><div className="flex h-full flex-col items-center justify-center gap-6">
     <div className="text-[10px] font-mono tracking-widest text-slate-300">V3.17 (PREVIEW)</div>
     <CanaryChannelControl unlocked />
     {params.has('glow') && <CanaryJoinGlow />}
@@ -31,5 +32,5 @@ createRoot(document.getElementById('root')!).render(
         <div><button type="button">立即更新</button><button type="button">稍后</button></div>
       </aside>
     )}
-  </div>,
+  </div></LanguageProvider>,
 );

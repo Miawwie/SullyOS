@@ -7,6 +7,7 @@ import { samples as audioClips, playFixtureSpeech } from './companionAudio';
 import { createBuiltinSullyLive2DConfig } from '../../utils/builtinSullyLive2D';
 import roomUrl from '../../assets/sar-club-room.png';
 import chibi from '../../assets/sar/aiven-chibi.png';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 // Explicit fixture: generated moving frames + real MediaRecorder, simulated analysis, no camera/API/storage.
 const sample = new URLSearchParams(location.search).get('sample');
@@ -98,7 +99,7 @@ function SampleBar() {
   return <nav className="fixture-samples" aria-label="排版预览">{Object.entries(samples).map(([id, name]) =>
     <a key={id} aria-current={id === sample ? 'page' : undefined} href={location.pathname + '?sample=' + id}>{name}</a>)}</nav>;
 }
-createRoot(document.getElementById('root')!).render(<>
+createRoot(document.getElementById('root')!).render(<LanguageProvider><>
   {sampleView && <SampleBar/>}
   <div className="fixture-controls" hidden={scenePreview}>合成镜头 · 真实 MP4 录制 · 模拟分析（不调用 API）<br/>
     {busyCamera && <span>点自己的镜头，体验从占用提示切换到模拟 VTubeStudioCam。</span>}
@@ -120,4 +121,4 @@ createRoot(document.getElementById('root')!).render(<>
           + (language === 'en' ? '\n<语音>' + audioClips.map(clip => clip.english).join(' ') + '</语音>' : '');
         return (context.replyFormat?.().includes('[[AVATAR') ? '[[AVATAR: emotion=happy; model_action=expression-4]]\n' : '') + '这是固定示例回复。';
       } })}/>
-</>);
+</></LanguageProvider>);

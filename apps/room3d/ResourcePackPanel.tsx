@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {useLocalBackHandler} from '../../hooks/useLocalBackHandler';
 import {downloadResourcePack,pauseResourcePack,resourcePacks,resourcePackStatus,subscribeResourcePacks,packImageURL,isPackResource,resourcePackTransfers,subscribePackTransfers,type ResourcePack} from './resourcePacks';
 import './resourcePacks.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage, LanguageProvider } from '../../context/LanguageContext';
 import { tx } from '../../context/LanguageContext';
 
 const statusReads=new Map<string,Promise<boolean>>();
@@ -52,7 +52,7 @@ export async function confirmResourcePack(id:string,signal?:AbortSignal):Promise
   let closed=false;
   const close=(use:boolean)=>{if(closed)return;closed=true;signal?.removeEventListener('abort',abort);if(dismiss===abort)dismiss=undefined;root.unmount();host.remove();if(previous?.isConnected)previous.focus();resolve(use&&!signal?.aborted);};
   const abort=()=>{pauseResourcePack(id);close(false);};
-  dismiss=abort;signal?.addEventListener('abort',abort,{once:true});root.render(<DownloadDialog pack={pack} update={status.installed} onClose={close}/>);
+  dismiss=abort;signal?.addEventListener('abort',abort,{once:true});root.render(<LanguageProvider><DownloadDialog pack={pack} update={status.installed} onClose={close}/></LanguageProvider>);
  });
 }
 

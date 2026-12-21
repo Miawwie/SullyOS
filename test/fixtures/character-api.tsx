@@ -11,6 +11,7 @@ import { requestSettingsFocus } from '../../utils/settingsNavigation';
 import NavigationBall from '../../components/os/NavigationBall';
 import { setNavigationBallEnabled, setNavigationBallSlot, useNavigationBallSlots } from '../../utils/navigationBall';
 import { AppID } from '../../types';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 // The demo presets can exercise the real refresh path without credentials.
 const originalFetch = window.fetch.bind(window);
@@ -108,6 +109,6 @@ function FloatingSettingsPreview() {
     <NavigationBall />
   </main>;
 }
-createRoot(document.getElementById('root')!).render(<OSProvider>
+createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider>
   {new URLSearchParams(location.search).has('floating') ? <FloatingSettingsPreview /> : <Preview />}
-</OSProvider>);
+</OSProvider></LanguageProvider>);

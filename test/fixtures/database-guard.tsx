@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import DatabaseGuard from '../../components/DatabaseGuard';
 import DatabaseDiagnosticDetails from '../../components/DatabaseDiagnosticDetails';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 // Simulated open failure only; never open or modify the user's actual database.
 indexedDB.open = (() => {
@@ -10,6 +11,6 @@ indexedDB.open = (() => {
   return request as unknown as IDBOpenDBRequest;
 }) as typeof indexedDB.open;
 const recovered = new URLSearchParams(location.search).get('mode') === 'recovered';
-createRoot(document.getElementById('root')!).render(recovered
+createRoot(document.getElementById('root')!).render(<LanguageProvider>{recovered
   ? <main style={{ maxWidth: 640, margin: '40px auto', padding: 16 }}><h1>恢复后的诊断入口测试</h1><DatabaseDiagnosticDetails /></main>
-  : <DatabaseGuard><p>不应挂载的桌面</p></DatabaseGuard>);
+  : <DatabaseGuard><p>不应挂载的桌面</p></DatabaseGuard>}</LanguageProvider>);

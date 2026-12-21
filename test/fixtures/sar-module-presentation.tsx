@@ -6,6 +6,7 @@ import DateSession from '../../components/date/DateSession';
 import { SARModuleMonitor } from '../../components/sar/SARModuleMonitor';
 import { DB } from '../../utils/db';
 import type { DateState, Message } from '../../types';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 function Harness() {
     const os = useOS();
@@ -32,4 +33,4 @@ function Harness() {
         <SARModuleMonitor/>
     </>;
 }
-createRoot(document.getElementById('root')!).render(<OSProvider><Harness/></OSProvider>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider><Harness/></OSProvider></LanguageProvider>);

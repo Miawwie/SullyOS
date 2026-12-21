@@ -15,6 +15,7 @@ import { ensureSARCommerce, readSARCommerce } from '../../utils/vrWorld/sarComme
 import { SAR_MODULE_CATALOG } from '../../utils/vrWorld/sarModuleShop';
 import { getSARModules } from '../../utils/vrWorld/sarGacha';
 import { SAR_FACILITY_IDS, sarFacilityGuideKey } from '../../utils/vrWorld/sarFacilityGuides';
+import { LanguageProvider } from '../../context/LanguageContext';
 const Garden = React.lazy(() => import('../../apps/vrWorld/dinosaur/DinosaurGarden').then(module => ({ default: module.DinosaurGarden })));
 function Harness() {
     const os = useOS(), backRef = useRef<(() => boolean) | null>(null);
@@ -58,6 +59,6 @@ async function boot() {
         if ((window as any).failCabinetRead) { (window as any).failCabinetRead = false; throw new Error('QA cabinet read failure'); }
         return read(id);
     };
-    createRoot(document.getElementById('root')!).render(<OSProvider><Harness/></OSProvider>);
+    createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider><Harness/></OSProvider></LanguageProvider>);
 }
 void boot();

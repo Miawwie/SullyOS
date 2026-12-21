@@ -4,7 +4,7 @@ import { embedShareInPng, MAX_SHARE_BYTES, safeShareFileName, SHARE_KINDS, type 
 import { canvasToPng, loadCardImage, renderShareCard } from '../../utils/shareCardCanvas';
 import { fetchBlobForShare, shareOrDownloadBlob, type ShareOrDownloadBlobOptions } from '../../utils/shareExport';
 import './shareCard.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage, LanguageProvider } from '../../context/LanguageContext';
 import { tx } from '../../context/LanguageContext';
 
 type Result = 'shared' | 'downloaded' | 'cancelled';
@@ -202,9 +202,9 @@ export async function openShareCardDialog(options: ShareOrDownloadBlobOptions, c
     const root = createRoot(host);
     return new Promise(resolve => {
         let done = false;
-        root.render(<ShareCardDialog options={options} card={card} onDone={result => {
+        root.render(<LanguageProvider><ShareCardDialog options={options} card={card} onDone={result => {
             if (done) return; done = true;
             setTimeout(() => { root.unmount(); host.remove(); open = false; resolve(result); }, 0);
-        }} />);
+        }} /></LanguageProvider>);
     });
 }

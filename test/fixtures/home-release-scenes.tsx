@@ -6,6 +6,7 @@ import Home3DView from '../../apps/room3d/Home3DView';
 import {createStarterHome} from '../../apps/room3d/starterHome.js';
 import {testCharacter} from './room3d-test-character';
 import {DB} from '../../utils/db';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 // Only use the isolated screenshot origin. Never seed the user's development database.
 if(location.port!=='5190')throw Error('请在独立截图端口 5190 打开');
@@ -28,5 +29,5 @@ const api={baseUrl:'/__release_demo__',apiKey:'fixture',model:'local-demo'};
 const original=window.fetch.bind(window);
 window.fetch=async(input,init)=>String(input).startsWith('/__release_demo__')?new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({text:'刚才看了会儿窗外，突然很想和你说说话。',actionIds:[]})}}]}),{headers:{'Content-Type':'application/json'}}):original(input,init);
 function Scene(){const [value,setValue]=useState(home);return <Home3DView value={value} onChange={setValue} character={character} user={{name:'你'} as any} api={api as any} residents={[{id:'user',label:'你',state:testCharacter.state,hair:{bodyShape:'blank'}}]} onBack={()=>{}}/>;}
-const root=createRoot(document.getElementById('root')!);root.render(<OSProvider><MusicProvider><Scene/></MusicProvider></OSProvider>);
+const root=createRoot(document.getElementById('root')!);root.render(<LanguageProvider><OSProvider><MusicProvider><Scene/></MusicProvider></OSProvider></LanguageProvider>);
 import.meta.hot?.dispose(()=>{root.unmount();window.fetch=original;});

@@ -7,7 +7,7 @@ import { safeShareFileName } from '../../utils/pngShare';
 import { shareOrDownloadBlob } from '../../utils/shareExport';
 import BeautyPresetPreview, { type BeautyPreviewHandle } from './BeautyPresetPreview';
 import './BeautySharePanel.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage, LanguageProvider } from '../../context/LanguageContext';
 
 function BeautyPosterDialog({ code, close }: { code: string; close: () => void }) {
   const { t } = useLanguage();
@@ -54,6 +54,6 @@ export function openBeautyPoster(code: string): Promise<void> {
   return new Promise(resolve => {
     const host = document.createElement('div'); document.body.append(host);
     const root = createRoot(host);
-    root.render(<BeautyPosterDialog code={code} close={() => { root.unmount(); host.remove(); resolve(); }}/>);
+    root.render(<LanguageProvider><BeautyPosterDialog code={code} close={() => { root.unmount(); host.remove(); resolve(); }}/></LanguageProvider>);
   });
 }

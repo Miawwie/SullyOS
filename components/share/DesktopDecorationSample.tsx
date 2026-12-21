@@ -8,6 +8,7 @@ import { resolveBlobRefsDeep } from '../../utils/blobRef';
 import type { CharacterProfile } from '../../types';
 import {BEAUTY_PREVIEW_AVATAR} from '../../utils/beautyPreviewAssets';
 import baseCss from '../chat/chatPreview.generated.css?inline';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 const noop = () => {};
 
@@ -35,12 +36,12 @@ export async function renderDesktopDecorationSample(value: unknown, page: number
     } as unknown as React.ComponentProps<typeof OSPreviewProvider>['value'];
     const music = { current: null, playing: false, progress: 0, duration: 0, togglePlay: noop, nextSong: noop, prevSong: noop } as React.ComponentProps<typeof MusicPreviewProvider>['value'];
     const background = sampleWallpaperBackground(data.theme.wallpaper);
-    const markup = renderToStaticMarkup(<OSPreviewProvider value={os}><MusicPreviewProvider value={music}>
+    const markup = renderToStaticMarkup(<LanguageProvider><OSPreviewProvider value={os}><MusicPreviewProvider value={music}>
         <div style={{ width: 360, height: 720, background, position: 'relative' }}>
             <div style={{ position: 'absolute', top: 8, left: 24, right: 24, zIndex: 40, color: data.theme.contentColor || '#fff', fontSize: 11 }}>09:41<span style={{ float: 'right' }}>● ▰</span></div>
             <Launcher staticPreview />
         </div>
-    </MusicPreviewProvider></OSPreviewProvider>);
+    </MusicPreviewProvider></OSPreviewProvider></LanguageProvider>);
     return { markup, css: `${baseCss}
         .beauty-preview-body{width:360px;height:720px;font:14px/1.5 system-ui;--app-font:system-ui;--chrome-top:24px;--safe-top:0px;--safe-bottom:0px}
         .launcher-pages{overflow-x:hidden!important}

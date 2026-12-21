@@ -8,6 +8,7 @@ import { DB } from '../../utils/db';
 import { AppID } from '../../types';
 import { installSARModuleOnUser, installSARModuleOnCharacter } from '../../utils/vrWorld/sarModuleRuntime';
 import { SAR_MODULE_CATALOG } from '../../utils/vrWorld/sarModuleShop';
+import { LanguageProvider } from '../../context/LanguageContext';
 (window as any).sarQA = { DB, installSARModuleOnUser, installSARModuleOnCharacter, module: SAR_MODULE_CATALOG[0] };
 function App() {
     const { openApp, characters, activeCharacterId } = useOS();
@@ -15,4 +16,4 @@ function App() {
     return characters.some(character => character.id === activeCharacterId)
         ? <><Chat/><SARModuleMonitor/></> : <p>等待角色载入</p>;
 }
-createRoot(document.getElementById('root')!).render(<OSProvider><MusicProvider><App/></MusicProvider></OSProvider>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider><MusicProvider><App/></MusicProvider></OSProvider></LanguageProvider>);

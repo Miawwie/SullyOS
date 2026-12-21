@@ -9,6 +9,7 @@ import { DB } from '../../utils/db';
 import { characterLaunch } from '../../utils/characterLaunch';
 import { getScheduleDateKey } from '../../utils/scheduleTime';
 import { lastInnerStateKey } from '../../utils/emotionState';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 const character: CharacterProfile = {
     id: 'preview-bookshop-cat', name: 'Sully-11', avatar: '/sully/sully-11.png', description: '海边书店的猫',
@@ -90,5 +91,5 @@ function Preview() {
 }
 
 const root = createRoot(document.getElementById('root')!);
-prepareExample().then(() => root.render(<OSProvider><MusicProvider><Preview /></MusicProvider></OSProvider>))
+prepareExample().then(() => root.render(<LanguageProvider><OSProvider><MusicProvider><Preview /></MusicProvider></OSProvider></LanguageProvider>))
     .catch(error => root.render(<p>预览载入失败。{String(error)}</p>));

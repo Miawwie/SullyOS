@@ -13,6 +13,7 @@ import StreamingVoiceBar from '../../components/voice/StreamingVoiceBar';
 import { useStreamingVoice } from '../../hooks/useStreamingVoice';
 import { IncrementalCallSpeech } from '../../utils/incrementalCallSpeech';
 import { safeFetchJson } from '../../utils/safeApi';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 // Standalone QA origin only. All model/audio requests use synthetic text and PCM.
 const characters = ['甲', '乙'].map((name, i) => ({ id: `qa-voice-${i}`, name: `配音${name}`, avatar: '', systemPrompt: '用于语音模拟验收。', voiceProfile: { elevenLabsVoiceId: `voice_test_${i}` }, chatVoiceEnabled: true, chatVoiceAutoPlay: true, dateVoiceEnabled: true, dateAppearance: { preset: 'paper' }, showThinkingChain: false } as CharacterProfile));
@@ -111,5 +112,5 @@ function Lab() {
   </div>;
 }
 const root = createRoot(document.getElementById('root')!);
-root.render(<OSProvider><MusicProvider><Lab /></MusicProvider></OSProvider>);
+root.render(<LanguageProvider><OSProvider><MusicProvider><Lab /></MusicProvider></OSProvider></LanguageProvider>);
 import.meta.hot?.dispose(() => { root.unmount(); window.fetch = originalFetch; AudioContext.prototype.createBufferSource = originalCreateSource; });

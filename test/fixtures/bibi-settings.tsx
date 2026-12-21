@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {OSPreviewProvider} from '../../context/OSContext';
 import FriendFeedApp from '../../apps/FriendFeedApp';
 import {handleLocalBack} from '../../utils/localBackHandlers';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 // Used by the isolated Playwright context; never mounts the live OS provider.
 const many=new URLSearchParams(location.search).has('many');
@@ -16,7 +17,7 @@ const state = {
 window.addEventListener('keydown', event => {
     if (event.key === 'Escape') handleLocalBack();
 });
-createRoot(document.getElementById('root')!).render(<>
+createRoot(document.getElementById('root')!).render(<LanguageProvider><>
     <style>{`html,body,#root{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif}:where(:root){--chrome-top:0px;--safe-bottom:0px}button,input,textarea{font-family:inherit}`}</style>
     <OSPreviewProvider value={state as React.ComponentProps<typeof OSPreviewProvider>['value']}><FriendFeedApp embedded={embedded}/></OSPreviewProvider>
-</>);
+</></LanguageProvider>);

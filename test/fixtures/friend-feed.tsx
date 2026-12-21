@@ -7,6 +7,7 @@ import {DB} from '../../utils/db';
 import {readFriendFeed, saveFriendCircle, publishFriendPost, commentOnFriendPost} from '../../utils/friendFeed';
 import type {CharacterProfile} from '../../types';
 import {setProxyWorkerUrlOverride} from '../../utils/proxyWorker';
+import { LanguageProvider } from '../../context/LanguageContext';
 if(new URLSearchParams(location.search).get('localWeibo')==='1')setProxyWorkerUrlOverride('http://127.0.0.1:5188');
 // Use a dedicated preview origin. No live API calls or model-created sample posts.
 const characters = ['小白', '小绿'].map((name, i) => ({
@@ -21,10 +22,10 @@ if (!state.circles.length) {
 }
 const editor = {setPhoneReply() {}, getHomeScene: () => ({present: true, roomName: '客厅'})};
 createRoot(document.getElementById('root')!).render(
-    <OSPreviewProvider value={{characters, userProfile: {name: '小雨'}, closeApp() {}} as any}>
+    <LanguageProvider><OSPreviewProvider value={{characters, userProfile: {name: '小雨'}, closeApp() {}} as any}>
         <div className="preview">
             <div className="preview-frame"><FriendFeedApp/></div>
             <div className="preview-frame preview-home"><p>家园手机 · 双入口共享预览</p><HomePhone editor={editor as any} characterId={characters[0].id} onOpenChange={() => {}}/></div>
         </div>
-    </OSPreviewProvider>,
+    </OSPreviewProvider></LanguageProvider>,
 );

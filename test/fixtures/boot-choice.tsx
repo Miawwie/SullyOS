@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {OSProvider,useOS} from '../../context/OSContext';
 import BootAnimationSettings from '../../components/appearance/BootAnimationSettings';
 import BootSequence from '../../components/os/BootSequence';
+import { LanguageProvider } from '../../context/LanguageContext';
 function Settings(){
   const {theme,updateTheme,isDataLoaded}=useOS(); const [preview,setPreview]=useState(false); const [saved,setSaved]=useState(false);
   if(!isDataLoaded)return <p>加载中</p>;
@@ -13,4 +14,4 @@ function Settings(){
     {preview&&<BootSequence dataReady={false} style={theme.bootAnimationStyle} wallpaper={theme.wallpaper} onDone={()=>setPreview(false)}/>}
   </main>;
 }
-createRoot(document.getElementById('root')!).render(<OSProvider><Settings/></OSProvider>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider><Settings/></OSProvider></LanguageProvider>);

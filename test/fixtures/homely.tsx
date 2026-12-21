@@ -10,6 +10,7 @@ import {createStarterHome} from '../../apps/room3d/starterHome.js';
 import {DB} from '../../utils/db';
 import {getLocalDateKey} from '../../utils/localDate';
 import type {HomeEditor} from '../../apps/room3d/editor';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 const nativeFetch=window.fetch.bind(window);
 window.fetch=async(input,init)=>{
@@ -72,5 +73,5 @@ function Preview(){
  </OSPreviewProvider>;
 }
 const root=createRoot(document.getElementById('root')!);
-root.render(<OSProvider><MusicProvider><Preview/></MusicProvider></OSProvider>);
+root.render(<LanguageProvider><OSProvider><MusicProvider><Preview/></MusicProvider></OSProvider></LanguageProvider>);
 import.meta.hot?.dispose(()=>{root.unmount();window.fetch=nativeFetch;});

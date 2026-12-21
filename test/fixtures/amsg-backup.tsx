@@ -13,6 +13,7 @@ import { exportUserLocationSettings } from '../../utils/userLocationBackup';
 import { USER_LOCATION_STORAGE_KEY } from '../../utils/userLocationPrivacy';
 import { rememberFontDataUrl, readSavedFont } from '../../utils/fontLibrary';
 import { commitSpaceRows, readSpaceStore } from '../../utils/userSpaceData';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 function Harness() {
     const os = useOS();
@@ -26,4 +27,4 @@ function Harness() {
     return showChat ? <MusicProvider><Chat /></MusicProvider> : <Settings />;
 }
 installSpaceStorage();
-createRoot(document.getElementById('root')!).render(<OSProvider><Harness /></OSProvider>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider><Harness /></OSProvider></LanguageProvider>);

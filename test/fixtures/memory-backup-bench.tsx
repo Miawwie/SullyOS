@@ -7,6 +7,7 @@ import { openBackupZip } from '../../utils/backupZipReader';
 import { shardFileName } from '../../utils/backupFormat';
 import { retrieveMemories } from '../../utils/memoryPalace/pipeline';
 import { cosineSimilarity } from '../../utils/memoryPalace/embedding';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 function Benchmark() {
     const os = useOS();
@@ -16,4 +17,4 @@ function Benchmark() {
     return null;
 }
 installSpaceStorage();
-createRoot(document.getElementById('root')!).render(<OSProvider><Benchmark /></OSProvider>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider><Benchmark /></OSProvider></LanguageProvider>);

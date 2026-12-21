@@ -6,6 +6,7 @@ import { SARGachaOverlay } from '../../apps/vrWorld/SARGacha';
 import { SARModuleShopOverlay } from '../../apps/vrWorld/SARModuleShop';
 import { createFishingMarketState, FISHING_MARKET_STORAGE_KEY } from '../../utils/vrWorld/fishingMarket';
 import { createSARModuleShopState, SAR_MODULE_SHOP_STORAGE_KEY } from '../../utils/vrWorld/sarModuleShop';
+import { LanguageProvider } from '../../context/LanguageContext';
 if (!localStorage.getItem(FISHING_MARKET_STORAGE_KEY)) {
     localStorage.setItem(FISHING_MARKET_STORAGE_KEY, JSON.stringify({ ...createFishingMarketState(42), accounts: { user: 200, friend: 500 } }));
     localStorage.setItem(SAR_MODULE_SHOP_STORAGE_KEY, JSON.stringify(createSARModuleShopState(new Date(), () => .2)));
@@ -17,6 +18,6 @@ function Fixture() {
 async function boot() {
     const characters = await DB.getAllCharacters();
     if (!characters.some(char=>char.id==='commerce-char')) await DB.saveCharacter({id:'commerce-char',name:'商店测试员',avatar:'',systemPrompt:'仅供本地界面测试。',vrState:{enabled:true,activityMode:'manual',intervalMinutes:120,currentRoom:'living'}} as any);
-    createRoot(document.getElementById('root')!).render(<OSProvider><Fixture/></OSProvider>);
+    createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider><Fixture/></OSProvider></LanguageProvider>);
 }
 void boot();

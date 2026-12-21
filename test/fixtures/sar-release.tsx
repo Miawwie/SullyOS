@@ -5,6 +5,7 @@ import { OSProvider, useOS } from '../../context/OSContext';
 import { SARUpdatePopup } from '../../components/os/SARUpdatePopup';
 import { UpdateNotificationController } from '../../components/UpdateNotificationEvent';
 import { MusicProvider } from '../../context/MusicContext';
+import { LanguageProvider } from '../../context/LanguageContext';
 const Chat = React.lazy(() => import('../../apps/Chat'));
 const homes = {
     mobilegame: React.lazy(() => import('../../components/os/MobileGameHome')),
@@ -27,4 +28,4 @@ function Harness() {
     if (new URLSearchParams(location.search).has('queue')) return <UpdateNotificationController onClose={() => setClosed('queue-closed')}/>;
     return <SARUpdatePopup onDone={() => setClosed('dismissed')} onVisit={() => setClosed('visit')} onGuide={() => setClosed('guide')}/>;
 }
-createRoot(document.getElementById('root')!).render(<OSProvider><Harness/></OSProvider>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider><Harness/></OSProvider></LanguageProvider>);

@@ -5,6 +5,7 @@ import { MusicProvider } from '../../context/MusicContext';
 import Chat from '../../apps/Chat';
 import { DB } from '../../utils/db';
 import { AppID } from '../../types';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 // Test-only gate: delay each persisted bubble so intermediate renders can be inspected.
 const gate = { enabled: false, attempts: 0, failAt: 0, release: null as null | (() => void) };
@@ -23,4 +24,4 @@ function App() {
     useEffect(() => { openApp(AppID.Chat); }, []);
     return characters.some(character => character.id === activeCharacterId) ? <Chat/> : <p>等待角色载入</p>;
 }
-createRoot(document.getElementById('root')!).render(<OSProvider><MusicProvider><App/></MusicProvider></OSProvider>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><OSProvider><MusicProvider><App/></MusicProvider></OSProvider></LanguageProvider>);

@@ -11,6 +11,7 @@ import { OSProvider } from '../../context/OSContext';
 import Settings from '../../apps/Settings';
 import InstantChatSendHelp from '../../components/chat/InstantChatSendHelp';
 import SendProgressPreview from './chat-send-progress';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 const params = new URLSearchParams(location.search);
 const characterGroups = [{ id: 'friends', name: '朋友', order: 0 }, { id: 'story', name: '故事', order: 1 }, { id: 'empty', name: '空分类', order: 2 }];
@@ -58,4 +59,4 @@ function Preview() {
     {chatOpen && <CharacterSettings isOpen char={characters[0]} onClose={() => setChatOpen(false)} apiConfig={{} as APIConfig} userProfile={{} as UserProfile} groups={[]} realtimeConfig={{} as RealtimeConfig} addToast={() => {}} onSave={updater => saveCharacter(characters[0].id, updater)} />}
   </div>;
 }
-createRoot(document.getElementById('root')!).render(<>{params.has('send') ? <SendProgressPreview /> : params.has('full') ? <OSProvider><Settings /></OSProvider> : <Preview />}<InstantChatSendHelp /></>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><>{params.has('send') ? <SendProgressPreview /> : params.has('full') ? <OSProvider><Settings /></OSProvider> : <Preview />}<InstantChatSendHelp /></></LanguageProvider>);
