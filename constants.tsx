@@ -92,7 +92,7 @@ export const Icons: Record<string, React.FC<{ className?: string }>> = {
 
 export const INSTALLED_APPS: AppConfig[] = [
   { id: AppID.Character, name: 'Character', icon: 'Character', color: 'indigo' },
-  { id: AppID.MemoryPalace, name: 'MemoryPalace', icon: 'MemoryPalace', color: 'violet' },
+  { id: AppID.MemoryPalace, name: 'Memory', icon: 'MemoryPalace', color: 'violet' },
   { id: AppID.Chat, name: 'Message', icon: 'Chat', color: 'green' },
   { id: AppID.Call, name: 'Call', icon: 'Call', color: 'emerald' },
   { id: AppID.Companion, name: 'Companion', icon: 'Companion', color: 'emerald' },
@@ -100,13 +100,13 @@ export const INSTALLED_APPS: AppConfig[] = [
   { id: AppID.Room, name: 'Room', icon: 'Room', color: 'rose' },
   // 家园不再做独立桌面图标，改从「小小窝 · 像素家园」里进入（openApp(AppID.WorldHome) 仍可渲染）
   // { id: AppID.WorldHome, name: '家园', icon: 'WorldHome', color: 'emerald' },
-  { id: AppID.CheckPhone, name: 'CheckPhone', icon: 'CheckPhone', color: 'slate' },
-  { id: AppID.DesktopPet, name: 'DesktopPet', icon: 'DesktopPet', color: 'amber' },
-  { id: AppID.FriendFeed, name: 'FriendFeed', icon: 'FriendFeed', color: 'emerald' },
+  { id: AppID.CheckPhone, name: 'Check Phone', icon: 'CheckPhone', color: 'slate' },
+  { id: AppID.DesktopPet, name: 'Pet', icon: 'DesktopPet', color: 'amber' },
+  { id: AppID.FriendFeed, name: 'Friend Feed', icon: 'FriendFeed', color: 'emerald' },
   // { id: AppID.Browser, name: '浏览器', icon: 'Browser', color: 'blue' }, // Hidden
   { id: AppID.Date, name: 'Date', icon: 'Date', color: 'pink' },
   { id: AppID.User, name: 'User', icon: 'User', color: 'blue' },
-  { id: AppID.LifeRecord, name: 'LifeRecord', icon: 'LifeRecord', color: 'emerald' },
+  { id: AppID.LifeRecord, name: 'Life Record', icon: 'LifeRecord', color: 'emerald' },
   { id: AppID.Bank, name: 'Bank', icon: 'Bank', color: 'lime' }, // Hidden
   { id: AppID.Journal, name: 'Journal', icon: 'Journal', color: 'amber' },
   // { id: AppID.Handbook, name: '手账', icon: 'Handbook', color: 'fuchsia' }, // Hidden temporarily, pending update
@@ -114,7 +114,7 @@ export const INSTALLED_APPS: AppConfig[] = [
   { id: AppID.Study, name: 'Study', icon: 'Study', color: 'emerald' },
   { id: AppID.Game, name: 'TRPG', icon: 'Game', color: 'orange' },
   { id: AppID.Novel, name: 'Novel', icon: 'Novel', color: 'amber' },
-  { id: AppID.Songwriting, name: 'Songwriting', icon: 'Songwriting', color: 'fuchsia' },
+  { id: AppID.Songwriting, name: 'Song writing', icon: 'Songwriting', color: 'fuchsia' },
   { id: AppID.VRWorld, name: 'VRWorld', icon: 'VRWorld', color: 'indigo' },
   { id: AppID.Schedule, name: 'Schedule', icon: 'Schedule', color: 'cyan' },
   { id: AppID.Worldbook, name: 'Worldbook', icon: 'Worldbook', color: 'indigo' },
@@ -133,9 +133,9 @@ export const INSTALLED_APPS: AppConfig[] = [
   { id: AppID.SpecialMoments, name: 'SpecialMoments', icon: 'SpecialMoments', color: 'pink' },
   { id: AppID.Music, name: 'Music', icon: 'Music', color: 'rose' },
   // 新 App 接在末尾：没整理过、也没存过图标顺序的桌面按这份顺序排，插在中间会让后面的图标全挪一格
-  { id: AppID.AppManager, name: 'AppManager', icon: 'AppManager', color: 'slate' },
+  { id: AppID.AppManager, name: 'Manager', icon: 'AppManager', color: 'slate' },
   { id: AppID.CharCreatorDev, name: 'CharCreatorDev', icon: 'CharCreatorDev', color: 'amber' }, // 仅开发模式显示（Launcher 过滤）
-  { id: AppID.SpaceManager, name: 'SpaceManager', icon: 'SpaceManager', color: 'violet' },
+  { id: AppID.SpaceManager, name: 'Space Manager', icon: 'SpaceManager', color: 'violet' },
   // { id: AppID.QQBridge, name: 'QQ 桥', icon: 'QQBridge', color: 'sky' }, // Hidden temporarily
 ];
 
