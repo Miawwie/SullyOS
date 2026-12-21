@@ -1,5 +1,5 @@
 {
-  "buildCommand": "vite build",
+  "buildCommand": "node scripts/build-chat-preview-css.mjs && pnpm run build:workers && pnpm exec vite build --config my-i18n/vite.config.ts",
   "outputDirectory": "dist",
   "headers": [
     {
