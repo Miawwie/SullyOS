@@ -8,7 +8,7 @@ const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
 const dict = read('./dictionary.json'), extra = read('./extra.json');
 const CJK = /[\u3400-\u9fff]/, found = new Set();
-const ROOTS = ['apps', 'components', 'context', 'hooks', 'App.tsx', 'constants.tsx'];
+const ROOTS = ['apps', 'art', 'experiments/chibi', 'components', 'context', 'hooks', 'App.tsx', 'constants.tsx'];
 
 function scan(p) {
   if (!fs.existsSync(p)) return;
