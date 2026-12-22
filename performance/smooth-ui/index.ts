@@ -1,3 +1,4 @@
+import type { ProfilerOnRenderCallback } from 'react';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 
@@ -16,6 +17,7 @@ type PerfDiagnostics = {
   tier: PerformanceTier;
   platform: string;
   longTasks: PerfEntry[];
+  reactCommits: Array<{ id: string; phase: string; actualDuration: number; baseDuration: number; timestamp: number }>;
   lastResumeAt: number | null;
 };
 
@@ -103,6 +105,7 @@ export const installSmoothUI = (): (() => void) => {
     tier,
     platform: Capacitor.getPlatform(),
     longTasks: [],
+    reactCommits: [],
     lastResumeAt: null,
   };
 
@@ -142,6 +145,22 @@ export const installSmoothUI = (): (() => void) => {
     delete window.__SULLY_PERFORMANCE__;
     installed = false;
   };
+};
+
+export const recordSmoothUIReactCommit: ProfilerOnRenderCallback = (id, phase, actualDuration, baseDuration) => {
+  if (!import.meta.env.DEV) return;
+  const diagnostics = getSmoothUIDiagnostics();
+  if (!diagnostics?.enabled) return;
+  diagnostics.reactCommits.push({
+    id,
+    phase,
+    actualDuration: Math.round(actualDuration * 10) / 10,
+    baseDuration: Math.round(baseDuration * 10) / 10,
+    timestamp: Date.now(),
+  });
+  if (diagnostics.reactCommits.length > DIAGNOSTICS_LIMIT) {
+    diagnostics.reactCommits.splice(0, diagnostics.reactCommits.length - DIAGNOSTICS_LIMIT);
+  }
 };
 
 export const getSmoothUIDiagnostics = (): PerfDiagnostics | null =>

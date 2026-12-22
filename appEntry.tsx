@@ -16,7 +16,7 @@ import { VRScheduler } from './utils/vrWorld/scheduler';
 import { installIOSStandaloneWorkaround } from './utils/iosStandalone';
 import { installIOSStatusBarEdge } from './utils/iosStatusBarEdge';
 import { installReducedBlurPolicy } from './utils/blurPolicy';
-import { installSmoothUI } from './performance/smooth-ui';
+import { installSmoothUI, recordSmoothUIReactCommit } from './performance/smooth-ui';
 import { initAnalytics } from './utils/analytics';
 import { installLocalGenInterruptionWatch } from './utils/localGenInterruption';
 import { Capacitor } from '@capacitor/core';
@@ -103,9 +103,11 @@ document.documentElement.dataset.releaseChannel = RELEASE_CHANNEL;
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
-    {databaseReady
-      ? <LegalConsentGate needed={legalConsentNeeded}><DatabaseGuard readiness={databaseReady}><App /></DatabaseGuard></LegalConsentGate>
-      : <LegalDocumentPage doc={legalDocFromUrl!} />}
+    <React.Profiler id="SullyOS-root" onRender={recordSmoothUIReactCommit}>
+      {databaseReady
+        ? <LegalConsentGate needed={legalConsentNeeded}><DatabaseGuard readiness={databaseReady}><App /></DatabaseGuard></LegalConsentGate>
+        : <LegalDocumentPage doc={legalDocFromUrl!} />}
+    </React.Profiler>
   </React.StrictMode>
 );
 // canary 挂载稳住了就清掉启动计数，否则正式版会以为它打不开而自动退回（docs/canary-channel.md）。

@@ -12,6 +12,7 @@ export default defineConfig({
     setupFiles: ['./test-setup.ts'],
     include: [
       'utils/**/*.test.ts',
+      'performance/smooth-ui/**/*.test.ts',
       'utils/contractActivity.test.tsx',
       'worker/**/*.test.ts',
       'scripts/**/*.test.ts',
