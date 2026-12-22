@@ -1,5 +1,5 @@
 // Cari teks Mandarin baru, terjemahkan dengan Gemini, simpan ke extra.json.
-// Pakai: GEMINI_API_KEY=xxx node my-i18n/translate-new.mjs
+// Pakai: GEMINI_API_KEY=XXX node my-i18n/translate-new.mjs
 import fs from 'node:fs';
 import ts from 'typescript';
 
@@ -32,15 +32,34 @@ if (!key) { console.log('Isi GEMINI_API_KEY untuk menerjemahkan.'); process.exit
 
 for (let i = 0; i < list.length; i += 40) {
   const batch = list.slice(i, i + 40);
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: 'Translate these Chinese UI strings. Keep {placeholders}. Return a JSON array, same order and length, each item [indonesian, english].\n' + JSON.stringify(batch) }] }],
-      generationConfig: { responseMimeType: 'application/json' },
-    }),
-  });
-  if (!res.ok) { console.log('Berhenti:', res.status, '(jalankan lagi nanti, progres tersimpan)'); break; }
+  const delays = [5000, 10000, 20000];
+let res;
+let ok = false;
+
+for (let attempt = 0; attempt <= delays.length; attempt++) {
+  res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: "Translate these Chinese UI strings. Keep {placeholders}. Return a JSON array, same order and length, each item [indonesian, english].\n" + JSON.stringify(batch) }] }],
+        generationConfig: { responseMimeType: "application/json" },
+      }),
+    }
+  );
+  if (res.ok) { ok = true; break; }
+  if ((res.status === 503 || res.status === 429) && attempt < delays.length) {
+    console.log(`Retry ${attempt + 1}/${delays.length} (${res.status}) dalam ${delays[attempt] / 1000}s...`);
+    await new Promise((r) => setTimeout(r, delays[attempt]));
+    continue;
+  }
+  break;
+}
+if (!ok) {
+  console.log("Berhenti:", res.status, "(jalankan lagi nanti, progres tersimpan)");
+  break;
+}
   try {
     const out = JSON.parse((await res.json()).candidates[0].content.parts[0].text);
     if (out.length !== batch.length) throw new Error('jumlah tidak cocok');
