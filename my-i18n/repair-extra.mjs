@@ -1,8 +1,9 @@
 /*
 cp my-i18n/extra.json my-i18n/extra.backup.json
-GEMINI_API_KEY=API_KEY_KAMU node my-i18n/repair-extra.mjs
+GEMINI_API_KEY=XXX node my-i18n/repair-extra.mjs
 node --input-type=module -e "import fs from 'node:fs'; const d=JSON.parse(fs.readFileSync('my-i18n/extra.json')); const c=/[\u3400-\u9fff]/; const bad=Object.entries(d).filter(([k,v])=>Array.isArray(v)&&c.test(v[0])); console.log('Masih bermasalah:',bad.length); console.log(bad.slice(0,10));"
-
+periksa gagal
+node -e "const d=require('./my-i18n/repair-failed.json'); console.log('Total gagal:',d.length); console.log(d)"
 */
 
 import fs from 'node:fs';
@@ -37,6 +38,7 @@ if (!entries.length) {
 }
 
 const delays = [5000, 10000, 20000];
+const failedEntries = [];
 let repaired = 0;
 let failed = 0;
 
@@ -97,7 +99,11 @@ for (let i = 0; i < entries.length; i += 20) {
 
   if (!success) {
     failed += batch.length;
-    console.log(`Batch gagal: ${res?.status ?? 'network error'}`);
+    const reason = `HTTP ${res?.status ?? 'network error'}`;
+    for (const [source, pair] of batch) {
+      failedEntries.push({ key: source, original: pair[0], reason });
+    }
+    console.log(`Batch gagal: ${reason}`);
     continue;
   }
 
@@ -120,6 +126,11 @@ for (let i = 0; i < entries.length; i += 20) {
         CJK.test(translated)
       ) {
         failed++;
+        failedEntries.push({
+          key: source,
+          original: oldPair[0],
+          reason: 'Hasil kosong, bukan string, atau masih mengandung Mandarin'
+        });
         return;
       }
 
@@ -128,6 +139,11 @@ for (let i = 0; i < entries.length; i += 20) {
         JSON.stringify(placeholders(translated))
       ) {
         failed++;
+        failedEntries.push({
+          key: source,
+          original: oldPair[0],
+          reason: 'Placeholder tidak cocok'
+        });
         return;
       }
 
@@ -138,6 +154,13 @@ for (let i = 0; i < entries.length; i += 20) {
 
   } catch (e) {
     failed += batch.length;
+    for (const [source, pair] of batch) {
+      failedEntries.push({
+        key: source,
+        original: pair[0],
+        reason: `Gagal memproses respons: ${e.message}`
+      });
+    }
     console.log('Batch dilewati:', e.message);
   }
 
@@ -155,3 +178,12 @@ console.log('\nSelesai.');
 console.log(`Berhasil diperbaiki: ${repaired}`);
 console.log(`Belum diperbaiki: ${failed}`);
 console.log('Jalankan ulang script jika masih ada entri yang gagal.');
+
+
+// Simpan laporan kegagalan agar bisa diperiksa dan diproses ulang.
+fs.writeFileSync(
+  new URL("./repair-failed.json", import.meta.url),
+  JSON.stringify(failedEntries, null, 2),
+  "utf8"
+);
+console.log(`Daftar kegagalan disimpan: ${failedEntries.length} entri`);
