@@ -1,8 +1,6 @@
 import RecalledSoundNotice from './os/RecalledSoundNotice';
 import UsageReminder from './os/UsageReminder';
 import FirstUseGuide from './FirstUseGuide';
-import DeploymentNotice from './os/DeploymentNotice';
-import { useDeploymentNotice } from '../hooks/useDeploymentNotice';
 import FeedbackInvitation from './FeedbackInvitation';
 import BeautyRepoInvitation from './share/BeautyRepoInvitation';
 import { useFirstUseGuideStep } from '../utils/firstUseGuide';
@@ -459,7 +457,6 @@ const PhoneShell: React.FC = () => {
   const sysIdle = useOSStatus(s => s.sysOperation.status === 'idle');
   const useIOSStandaloneLayout = isIOSStandaloneWebApp();
   const reducedBlur = useReducedBlur();
-  const deploymentNotice = useDeploymentNotice();
   const [settledApp, setSettledApp] = useState<AppID>(activeApp);
   const appLocks = useAppLocks();
   // 通话 App 卸载时不会挂起正在打的电话。进来时没锁的那一次就不再中途换成遮罩页，否则通话直接丢；下次进来再拦。
@@ -493,14 +490,10 @@ const PhoneShell: React.FC = () => {
   const finishBoot = React.useCallback(() => setBootDone(true), []);
   useEffect(() => {
     if (!spaceArrival) return;
-    if (deploymentNotice.blocked) {
-      if (deploymentNotice.source !== 'checking') cancelUserSpaceTransition();
-      return;
-    }
     if (!isDataLoaded) return;
     if (isLocked) unlock();
     else finishUserSpaceTransition();
-  }, [spaceArrival, isDataLoaded, isLocked, deploymentNotice.blocked, deploymentNotice.source, unlock]);
+  }, [spaceArrival, isDataLoaded, isLocked, unlock]);
   const bootAnimationEnabled = theme.bootAnimationEnabled !== false;
   useEffect(() => {
     // 本次启动一旦选择跳过，就记为已经完成；用户稍后重新打开开关时不在桌面中途补播。
@@ -532,7 +525,7 @@ const PhoneShell: React.FC = () => {
     void whenAnalyticsNoticeResolved().then(() => setShowAnalyticsNotice(shouldShowAnalyticsNotice()));
   }, []);
 
-  const startupNoticesBlocked = deploymentNotice.blocked || showDisclaimer || showAnalyticsNotice;
+  const startupNoticesBlocked = showDisclaimer || showAnalyticsNotice;
 
   /**
    * 这次开机已经问过一轮了。
@@ -829,14 +822,14 @@ const PhoneShell: React.FC = () => {
     }
 
     return listenForAppBrowserBack(window, () => {
-      if (!deploymentNotice.blocked) handleBack();
+      handleBack();
     });
-  }, [activeApp, handleBack, deploymentNotice.blocked]);
+  }, [activeApp, handleBack]);
 
   // Capacitor Native Handling
   useEffect(() => {
     const initNative = async () => {
-        if (!deploymentNotice.blocked && Capacitor.isNativePlatform()) {
+        if (Capacitor.isNativePlatform()) {
             try {
                 // 以下只在安卓包里做。iOS 包保留系统状态栏、由系统按底色切换字色，应用自带的那条默认隐藏
                 // （setOverlaysWebView 在 iOS 上未实现，调了会抛错）；通知权限用到时再问（见 utils/chatParser.ts）。
@@ -858,19 +851,19 @@ const PhoneShell: React.FC = () => {
     };
     initNative();
 
-  }, [deploymentNotice.blocked]);
+  }, []);
 
   // Keep one native listener through in-app navigation and provider re-renders.
-  const nativeBack = useRef({isLocked, blocked: deploymentNotice.blocked, handleBack});
+  const nativeBack = useRef({isLocked, handleBack});
   useLayoutEffect(() => {
-    nativeBack.current = {isLocked, blocked: deploymentNotice.blocked, handleBack};
-  }, [isLocked, deploymentNotice.blocked, handleBack]);
+    nativeBack.current = {isLocked, handleBack};
+  }, [isLocked, handleBack]);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     let disposed = false;
     const registration = CapApp.addListener('backButton', () => {
-      const {isLocked, blocked, handleBack} = nativeBack.current;
-      if (disposed || blocked) return;
+      const {isLocked, handleBack} = nativeBack.current;
+      if (disposed) return;
       if (isLocked) void CapApp.exitApp();
       else handleBack();
     });
@@ -919,16 +912,6 @@ const PhoneShell: React.FC = () => {
   // 兜底：理论上 bootDone 时数据已就绪；万一未就绪（极端慢）退化为最简静态深色屏，不闪 spinner。
   if (!isDataLoaded) {
     return <div className="w-full h-full" style={{ background: '#05060f' }} />;
-  }
-
-  // Before the lock screen and all startup prompts. The dialog's own mount starts
-  // the countdown, so neither the boot animation nor native identity lookup counts.
-  if (deploymentNotice.blocked) {
-    return <div className="w-full h-full" style={{ background: '#05060f' }}>
-      {deploymentNotice.source === 'checking'
-        ? <p role="status" className="p-6 text-center text-sm text-slate-300">正在确认版本来源…</p>
-        : deploymentNotice.source !== 'official' && <DeploymentNotice source={deploymentNotice.source} onAccept={deploymentNotice.accept} />}
-    </div>;
   }
 
   const getBgStyle = (wp: string) => {
