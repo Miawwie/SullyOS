@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { watchChatDecorations } from './chatDecorationViewport';
+import { isNativeAndroidApp } from './iosStandalone';
 import '../components/chat/ChatDecorationViewport.css';
 
 /** Install before the first scrollHeight read, including async history loads. */
@@ -34,6 +35,8 @@ export function useChatViewportAnchor(
         let height = element.clientHeight;
         const atBottom = () => element.scrollHeight - element.scrollTop - element.clientHeight <= 96;
         let followBottom = atBottom();
+        const nativeAndroid = isNativeAndroidApp();
+        let settleTimer: number | undefined;
         const onScroll = () => {
             // WebKit 可先派发尺寸变化引起的 scroll，再通知 ResizeObserver。
             // 此时不能把原本贴底的用户误判为正在上翻历史。
@@ -43,7 +46,16 @@ export function useChatViewportAnchor(
             const nextHeight = element.clientHeight;
             if (!nextHeight || nextHeight === height) return;
             height = nextHeight;
-            if (followBottom) element.scrollTop = element.scrollHeight;
+            if (nativeAndroid) {
+                // Native resize animates through intermediate heights; correct scroll once settled.
+                if (settleTimer !== undefined) window.clearTimeout(settleTimer);
+                settleTimer = window.setTimeout(() => {
+                    settleTimer = undefined;
+                    if (followBottom) element.scrollTop = element.scrollHeight;
+                }, 140);
+            } else if (followBottom) {
+                element.scrollTop = element.scrollHeight;
+            }
         };
         const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onResize);
         observer?.observe(element);
@@ -64,6 +76,7 @@ export function useChatViewportAnchor(
             window.removeEventListener('resize', onViewportResize);
             window.visualViewport?.removeEventListener('resize', onViewportResize);
             cancelAnimationFrame(frame);
+            if (settleTimer !== undefined) window.clearTimeout(settleTimer);
         };
     }, [scrollRef, conversationId, enabled]);
 }
