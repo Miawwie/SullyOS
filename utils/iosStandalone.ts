@@ -6,6 +6,9 @@ let stableStandaloneHeight = 0;
 // 仅在移动端装载。由同一次视口测量同步键盘态标记和外层滚动拦截。
 let syncKeyboardMode: ((open: boolean) => void) | undefined;
 let nativeAndroidDvh = false;
+
+// True only for the installed Capacitor Android app, not Android browsers.
+export const isNativeAndroidApp = (): boolean => nativeAndroidDvh;
 // 安全区只在旋转 / 窗口尺寸变化时才变，缓存探测结果，避免 visualViewport 滚动、聚焦时反复同步重排。
 // 上下各自独立缓存：某边读到非 0 才锁定；iOS 启动早期某边可能瞬时为 0，此时该边不锁、下次继续探测，
 // 避免「一边真值、一边瞬时 0」被整体锁死（否则 home 条避让会失效，直到旋转/尺寸变化才恢复）。
@@ -280,6 +283,7 @@ export const installIOSStandaloneWorkaround = () => {
             root.setProperty('--ios-inputbar-color', window.getComputedStyle(bar).backgroundColor || 'transparent');
             root.setProperty('--ios-chat-stage-color', window.getComputedStyle(stage).backgroundColor || 'transparent');
         }
+        if (nativeAndroidDvh) return;
         setViewportVars();
 
         // 安卓聊天输入栏随外壳高度一起移动，消息区由 useChatViewportAnchor 保持位置。
@@ -301,6 +305,7 @@ export const installIOSStandaloneWorkaround = () => {
     // 键盘收起由 visualViewport 变化驱动，这里只做一次兜底重算，
     // 防 iOS 偶发漏发 resize 让高度停在键盘态。
     const handleFocusOut = (event: FocusEvent) => {
+        if (nativeAndroidDvh) return;
         if (android && !isTextEntryElement(event.target)) return;
         window.setTimeout(handleViewportChange, 180);
     };
@@ -315,10 +320,12 @@ export const installIOSStandaloneWorkaround = () => {
         event.preventDefault();
     };
 
-    window.addEventListener('resize', handleSafeAreaChange);
+    window.addEventListener('resize', nativeAndroidDvh ? handleViewportChange : handleSafeAreaChange);
     window.addEventListener('orientationchange', handleSafeAreaChange);
-    window.visualViewport?.addEventListener('resize', handleViewportChange);
-    window.visualViewport?.addEventListener('scroll', handleViewportChange);
+    if (!nativeAndroidDvh) {
+        window.visualViewport?.addEventListener('resize', handleViewportChange);
+        window.visualViewport?.addEventListener('scroll', handleViewportChange);
+    }
     if (android) {
         window.addEventListener('pageshow', handleViewportChange);
         document.addEventListener('visibilitychange', () => {
