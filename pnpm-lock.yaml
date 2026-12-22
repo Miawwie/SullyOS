@@ -159,6 +159,9 @@ importers:
       '@remote-dom/core':
         specifier: 1.12.1
         version: 1.12.1
+      '@types/node':
+        specifier: ^25.9.0
+        version: 25.9.0
       '@types/qrcode':
         specifier: ^1.5.6
         version: 1.5.6
