@@ -270,15 +270,18 @@ describe('iOS 全屏 PWA 键盘态', () => {
             expect(write).not.toHaveBeenCalled();
             expect(visibleAppHeight()).toBe('100dvh');
             expect(document.documentElement.style.getPropertyValue('--visual-viewport-height')).toBe('100dvh');
+            // Native Android owns keyboard geometry. VisualViewport-only events must not
+            // trigger JS compensation or overwrite the CSS 100dvh sizing.
             window.innerHeight = SCREEN_H;
             emitViewportResize(SCREEN_H - KEYBOARD_H);
-            expect(inKeyboardMode()).toBe(true);
-            expect(appHeight()).toBe((SCREEN_H - KEYBOARD_H) + 'px');
+            expect(inKeyboardMode()).toBe(false);
+            expect(appHeight()).toBe('100dvh');
             visualViewport.offsetTop = 15;
             emitViewportResize(SCREEN_H);
-            expect(appHeight()).toBe((SCREEN_H + 15) + 'px');
+            expect(appHeight()).toBe('100dvh');
             visualViewport.offsetTop = 0;
             emitViewportResize(SCREEN_H);
+            window.dispatchEvent(new Event('resize'));
             expect(inKeyboardMode()).toBe(false);
             expect(appHeight()).toBe('100dvh');
         } finally {
