@@ -1,5 +1,5 @@
 // Cari teks Mandarin baru, terjemahkan dengan Gemini, simpan ke extra.json.
-// Pakai: GEMINI_API_KEY=xxx node my-i18n/translate-new.mjs
+// Pakai: GEMINI_API_KEY=XXX node my-i18n/translate-neww.mjs 
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -25,6 +25,8 @@ function scan(p) {
       if (CJK.test(t) && t.length <= 120 && !dict[t] && !extra[t]) found.add(t);
     } else if (ts.isTemplateExpression(node)) {
       const parts = [node.head.text, ...node.templateSpans.map((span) => span.literal.text)];
+      const skipped = new Set();
+
       for (const part of parts) {
         const t = part.trim().replace(/\s+/g, ' ');
         if (CJK.test(t) && t.length <= 120 && !dict[t] && !extra[t]) found.add(t);
@@ -44,6 +46,7 @@ if (!key) { console.log('Isi GEMINI_API_KEY untuk menerjemahkan.'); process.exit
 
 const getPlaceholders = (value) => value.match(/\{[^{}]+\}/g) || [];
 
+const skipped = new Set();
 for (let i = 0; i < list.length; i += 40) {
   const batch = list.slice(i, i + 40);
   const delays = [5000, 10000, 20000];
@@ -113,6 +116,7 @@ for (let i = 0; i < list.length; i += 40) {
       extra[source] = pair;
     });
   } catch (e) {
+    batch.forEach((item) => skipped.add(item));
     console.log('Satu kelompok dilewati:', e.message);
   }
 
@@ -120,3 +124,12 @@ for (let i = 0; i < list.length; i += 40) {
   console.log(`${Math.min(i + 40, list.length)}/${list.length}`);
   await new Promise((r) => setTimeout(r, 6000));
 }
+
+const _srcList = typeof list !== 'undefined' ? list : [];
+const remaining = [...new Set([..._srcList.filter((item) => !extra[item]), ...skipped])];
+fs.writeFileSync(
+  new URL('./untranslated.bak.json', import.meta.url),
+  JSON.stringify(remaining, null, 2) + '\n',
+  'utf8'
+);
+console.log(`Backup belum diterjemahkan: ${remaining.length} item -> my-i18n/untranslated.bak.json`);
