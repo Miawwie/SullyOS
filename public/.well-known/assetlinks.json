@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.sully_os_delta_ten.twa",
+      "sha256_cert_fingerprints": [
+        "73:8D:E1:6A:9A:0C:30:41:0D:2A:A6:A9:5B:D7:4D:61:24:99:48:B3:89:1C:D1:6B:53:6A:AB:47:0C:5A:20:81"
+      ]
+    }
+  }
+]
