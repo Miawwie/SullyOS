@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useOS } from '../../context/OSContext';
 import { C, MizuHeader, BokehBg } from './MusicUI';
 
@@ -29,7 +29,7 @@ type SpotifyPlayback = { is_playing: boolean; progress_ms: number; item?: Spotif
 function base64Url(bytes: Uint8Array): string {
   let binary = '';
   bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/g, '');
 }
 function randomString(length = 64): string {
   const bytes = new Uint8Array(length);
@@ -77,9 +77,17 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [profile, setProfile] = useState<any>(null);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SpotifyTrack[]>([]);
+  const [searchType, setSearchType] = useState<'track' | 'album' | 'artist' | 'playlist'>('track');
+  const [searchAlbums, setSearchAlbums] = useState<any[]>([]);
+  const [searchArtists, setSearchArtists] = useState<any[]>([]);
+  const [searchPlaylists, setSearchPlaylists] = useState<any[]>([]);
+  const [artistAlbums, setArtistAlbums] = useState<any[]>([]);
+  const [selectedArtist, setSelectedArtist] = useState<any>(null);
+  const [selectedAlbum, setSelectedAlbum] = useState<any>(null);
   const [playlists, setPlaylists] = useState<any[]>([]);
   const [savedTracks, setSavedTracks] = useState<SpotifyTrack[]>([]);
   const [devices, setDevices] = useState<SpotifyDevice[]>([]);
+  const [selectedDeviceId, setSelectedDeviceId] = useState('');
   const [playback, setPlayback] = useState<SpotifyPlayback | null>(null);
   const [busy, setBusy] = useState(false);
   const [activeTab, setActiveTab] = useState<'search' | 'playlists' | 'library'>('search');
@@ -111,7 +119,9 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
   const loadAccount = useCallback(async () => {
     const [me, lists, saved, deviceData, now] = await Promise.all([
-      api('/me'), api('/me/playlists?limit=50'), api('/me/tracks?limit=50'),
+      api('/me'),
+      api('/me/playlists?limit=50').catch(() => ({ items: [] })),
+      api('/me/tracks?limit=50').catch(() => ({ items: [] })),
       api('/me/player/devices').catch(() => ({ devices: [] })),
       api('/me/player').catch(() => null),
     ]);
@@ -119,6 +129,7 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     setPlaylists(lists.items || []);
     setSavedTracks((saved.items || []).map((item: any) => item.track).filter(Boolean));
     setDevices(deviceData.devices || []);
+    setSelectedDeviceId(deviceData.devices?.find((d: SpotifyDevice) => d.is_active)?.id || deviceData.devices?.[0]?.id || '');
     setPlayback(now);
   }, [api]);
 
@@ -189,8 +200,12 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     if (!query.trim()) return;
     setBusy(true); setError('');
     try {
-      const data = await api(`/search?type=track&limit=30&q=${encodeURIComponent(query.trim())}`);
+      const data = await api(`/search?type=track,album,artist,playlist&limit=30&q=${encodeURIComponent(query.trim())}`);
       setResults(data.tracks?.items || []);
+      setSearchAlbums(data.albums?.items || []);
+      setSearchArtists(data.artists?.items || []);
+      setSearchPlaylists(data.playlists?.items || []);
+      setSelectedPlaylist(null); setSelectedAlbum(null); setSelectedArtist(null);
       setActiveTab('search');
     } catch (e: any) { setError(e.message || 'Pencarian gagal.'); }
     finally { setBusy(false); }
@@ -205,9 +220,29 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     finally { setBusy(false); }
   };
 
+  const loadAlbum = async (album: any) => {
+    setSelectedAlbum(album); setSelectedPlaylist(null); setBusy(true); setError('');
+    try {
+      const data = await api(`/albums/${encodeURIComponent(album.id)}/tracks?limit=50`);
+      setPlaylistTracks((data.items || []).map((track: any) => ({
+        ...track, album: { name: album.name, images: album.images || [] },
+      })));
+    } catch (e: any) { setError(e.message || 'Gagal membuka album.'); }
+    finally { setBusy(false); }
+  };
+
+  const loadArtist = async (artist: any) => {
+    setSelectedArtist(artist); setSelectedAlbum(null); setSelectedPlaylist(null); setBusy(true); setError('');
+    try {
+      const data = await api(`/artists/${encodeURIComponent(artist.id)}/albums?include_groups=album,single&limit=20`);
+      setArtistAlbums(data.items || []);
+    } catch (e: any) { setError(e.message || 'Gagal membuka artis.'); }
+    finally { setBusy(false); }
+  };
+
   const play = async (uri: string) => {
     try {
-      const activeDevice = devices.find(d => d.is_active) || devices[0];
+      const activeDevice = devices.find(d => d.id === selectedDeviceId) || devices.find(d => d.is_active) || devices[0];
       await api(`/me/player/play${activeDevice?.id ? `?device_id=${encodeURIComponent(activeDevice.id)}` : ''}`, {
         method: 'PUT', body: JSON.stringify({ uris: [uri] }),
       });
@@ -232,12 +267,12 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
   const disconnect = () => {
     localStorage.removeItem(TOKEN_KEY);
-    setToken(null); setProfile(null); setPlayback(null); setDevices([]);
+    setToken(null); setProfile(null); setPlayback(null); setDevices([]); setSelectedDeviceId('');
     setPlaylists([]); setSavedTracks([]); setResults([]);
     addToast('Spotify diputus dari SullyOS', 'info');
   };
 
-  const currentTracks = selectedPlaylist ? playlistTracks : activeTab === 'library' ? savedTracks : results;
+  const currentTracks = selectedPlaylist || selectedAlbum ? playlistTracks : activeTab === 'library' ? savedTracks : results;
   const formatTime = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
   const currentTitle = playback?.item?.name || 'Belum ada yang diputar';
   const currentArtist = playback?.item?.artists?.map(a => a.name).join(', ') || 'Buka Spotify di perangkatmu';
@@ -283,7 +318,18 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 <button onClick={() => void control(playback?.is_playing ? 'pause' : 'play')} className="w-10 h-10 rounded-full text-lg" style={{ background: '#1DB954', color: 'white' }}>{playback?.is_playing ? 'Ⅱ' : '▶'}</button>
                 <button onClick={() => void control('next')} className="text-lg" style={{ color: C.primary }}>⏭</button>
               </div>
-              {devices.length > 0 && <div className="text-[9px] text-center mt-2" style={{ color: C.faint }}>Perangkat aktif: {devices.find(d => d.is_active)?.name || devices[0].name}</div>}
+              {devices.length > 0 && (
+                <div className="mt-2 flex items-center justify-center gap-2">
+                  <span className="text-[9px]" style={{ color: C.faint }}>Perangkat</span>
+                  <select value={selectedDeviceId} onChange={async e => {
+                    const id = e.target.value; setSelectedDeviceId(id);
+                    try { await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play: false }) }); }
+                    catch (err: any) { setError(err.message || 'Gagal mengganti perangkat.'); }
+                  }} className="max-w-[65%] rounded-lg px-2 py-1 text-[9px] shizuku-glass" style={{ color: C.muted, background: 'white' }}>
+                    {devices.map(device => <option key={device.id} value={device.id}>{device.name} · {device.type}</option>)}
+                  </select>
+                </div>
+              )}
             </div>
 
             <div className="flex gap-2 mb-3">
@@ -297,10 +343,62 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             </div>
 
             {activeTab === 'search' && (
-              <form className="flex gap-2 mb-3" onSubmit={e => { e.preventDefault(); void search(); }}>
-                <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari lagu di Spotify…" className="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs outline-none shizuku-glass" style={{ color: C.text }} />
-                <button disabled={busy} className="px-4 rounded-xl text-xs text-white disabled:opacity-50" style={{ background: '#1DB954' }}>Cari</button>
-              </form>
+              <>
+                <form className="flex gap-2 mb-3" onSubmit={e => { e.preventDefault(); void search(); }}>
+                  <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari lagu, album, artis, playlist…" className="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs outline-none shizuku-glass" style={{ color: C.text }} />
+                  <button disabled={busy} className="px-4 rounded-xl text-xs text-white disabled:opacity-50" style={{ background: '#1DB954' }}>Cari</button>
+                </form>
+                <div className="grid grid-cols-4 gap-1.5 mb-3">
+                  {(['track', 'album', 'artist', 'playlist'] as const).map(kind => (
+                    <button key={kind} onClick={() => { setSearchType(kind); setSelectedAlbum(null); setSelectedArtist(null); setSelectedPlaylist(null); }}
+                      className="py-2 rounded-lg text-[10px]"
+                      style={{ background: searchType === kind ? '#1DB954' : 'rgba(255,255,255,.55)', color: searchType === kind ? 'white' : C.muted }}>
+                      {kind === 'track' ? 'Lagu' : kind === 'album' ? 'Album' : kind === 'artist' ? 'Artis' : 'Playlist'}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {activeTab === 'search' && searchType === 'album' && !selectedAlbum && (
+              <div className="space-y-2">
+                {searchAlbums.map(album => (
+                  <button key={album.id} onClick={() => void loadAlbum(album)} className="w-full rounded-xl p-2 flex items-center gap-3 text-left shizuku-glass">
+                    {album.images?.[0]?.url ? <img src={album.images[0].url} className="w-10 h-10 rounded-lg object-cover" alt="" /> : <div className="w-10 h-10 rounded-lg" style={{ background: '#1DB95420' }} />}
+                    <span className="min-w-0 flex-1"><span className="block text-xs truncate" style={{ color: C.text }}>{album.name}</span><span className="block text-[9px]" style={{ color: C.muted }}>{album.artists?.map((a: any) => a.name).join(', ')}</span></span>
+                    <span style={{ color: C.accent }}>›</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {activeTab === 'search' && searchType === 'artist' && !selectedArtist && (
+              <div className="space-y-2">
+                {searchArtists.map(artist => (
+                  <button key={artist.id} onClick={() => void loadArtist(artist)} className="w-full rounded-xl p-2 flex items-center gap-3 text-left shizuku-glass">
+                    {artist.images?.[0]?.url ? <img src={artist.images[0].url} className="w-10 h-10 rounded-full object-cover" alt="" /> : <div className="w-10 h-10 rounded-full" style={{ background: '#1DB95420' }} />}
+                    <span className="min-w-0 flex-1 text-xs truncate" style={{ color: C.text }}>{artist.name}</span><span style={{ color: C.accent }}>›</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {activeTab === 'search' && searchType === 'artist' && selectedArtist && (
+              <div className="mb-2">
+                <button onClick={() => setSelectedArtist(null)} className="text-[10px] underline" style={{ color: C.primary }}>← Hasil artis</button>
+                <div className="text-sm mt-2 mb-2" style={{ color: C.text }}>{selectedArtist.name} · Album</div>
+                <div className="space-y-2">{artistAlbums.map(album => (
+                  <button key={album.id} onClick={() => void loadAlbum(album)} className="w-full rounded-xl p-2 flex items-center gap-3 text-left shizuku-glass">
+                    {album.images?.[0]?.url ? <img src={album.images[0].url} className="w-10 h-10 rounded-lg object-cover" alt="" /> : <div className="w-10 h-10 rounded-lg" style={{ background: '#1DB95420' }} />}
+                    <span className="text-xs truncate" style={{ color: C.text }}>{album.name}</span>
+                  </button>
+                ))}</div>
+              </div>
+            )}
+            {activeTab === 'search' && searchType === 'playlist' && !selectedPlaylist && (
+              <div className="space-y-2">{searchPlaylists.map(list => (
+                <button key={list.id} onClick={() => void loadPlaylist(list)} className="w-full rounded-xl p-2 flex items-center gap-3 text-left shizuku-glass">
+                  {list.images?.[0]?.url ? <img src={list.images[0].url} className="w-10 h-10 rounded-lg object-cover" alt="" /> : <div className="w-10 h-10 rounded-lg" style={{ background: '#1DB95420' }} />}
+                  <span className="min-w-0 flex-1"><span className="block text-xs truncate" style={{ color: C.text }}>{list.name}</span><span className="block text-[9px]" style={{ color: C.muted }}>{list.owner?.display_name || 'Playlist'}</span></span><span style={{ color: C.accent }}>›</span>
+                </button>
+              ))}</div>
             )}
             {activeTab === 'playlists' && !selectedPlaylist && (
               <div className="space-y-2">
@@ -316,8 +414,14 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             {activeTab === 'playlists' && selectedPlaylist && (
               <div className="mb-2"><button onClick={() => setSelectedPlaylist(null)} className="text-[10px] underline" style={{ color: C.primary }}>← Semua playlist</button><div className="text-sm mt-2 mb-2" style={{ color: C.text }}>{selectedPlaylist.name}</div></div>
             )}
+            {activeTab === 'search' && selectedPlaylist && (
+              <div className="mb-2"><button onClick={() => setSelectedPlaylist(null)} className="text-[10px] underline" style={{ color: C.primary }}>← Hasil pencarian playlist</button><div className="text-sm mt-2 mb-2" style={{ color: C.text }}>{selectedPlaylist.name}</div></div>
+            )}
+            {activeTab === 'search' && selectedAlbum && (
+              <div className="mb-2"><button onClick={() => setSelectedAlbum(null)} className="text-[10px] underline" style={{ color: C.primary }}>← Hasil album</button><div className="text-sm mt-2 mb-2" style={{ color: C.text }}>{selectedAlbum.name}</div></div>
+            )}
             {activeTab === 'library' && <div className="text-[10px] mb-2" style={{ color: C.muted }}>Lagu tersimpan · {savedTracks.length}</div>}
-            {activeTab !== 'playlists' || selectedPlaylist ? (
+            {(activeTab === 'library' || (activeTab === 'playlists' && selectedPlaylist) || (activeTab === 'search' && (searchType === 'track' || selectedPlaylist || selectedAlbum))) ? (
               <div className="space-y-1">
                 {currentTracks.map(track => (
                   <button key={track.id} onClick={() => void play(track.uri)} className="w-full rounded-xl p-2 flex items-center gap-2 text-left hover:bg-white/40">
