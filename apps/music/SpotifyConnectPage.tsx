@@ -121,6 +121,13 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     }
     if (response.status === 204) return null;
     const data = await response.json().catch(() => ({}));
+    if (response.status === 403) {
+      throw new Error('Spotify menolak akses. Periksa status Premium pemilik aplikasi, daftar pengguna yang diizinkan, dan izin endpoint Development Mode.');
+    }
+    if (response.status === 429) {
+      const wait = response.headers.get('Retry-After');
+      throw new Error(`Batas permintaan Spotify tercapai. Coba lagi ${wait ? `dalam ${wait} detik` : 'sebentar lagi'}.`);
+    }
     if (!response.ok) throw new Error(data.error?.message || `Spotify API error (${response.status})`);
     return data;
   }, []);
