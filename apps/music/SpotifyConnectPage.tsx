@@ -165,8 +165,8 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     setBusy(true);
     loadAccount().catch(e => {
       if (!active) return;
-      setError(e.message || 'Gagal memuat akun Spotify.');
-      if (/expired|invalid grant|revoked/i.test(e.message || '')) {
+      setError(/403|forbidden/i.test(e.message || '') ? 'Akses Spotify ditolak. Pastikan akun pemilik aplikasi memiliki Spotify Premium dan akun yang dipakai termasuk daftar pengguna aplikasi di Developer Dashboard.' : (e.message || 'Gagal memuat akun Spotify.'));
+      if (/expired|invalid[_ ]grant|revoked/i.test(e.message || '')) {
         localStorage.removeItem(TOKEN_KEY); setToken(null);
       }
     }).finally(() => { if (active) setBusy(false); });
@@ -249,7 +249,7 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       setPlayback(await api('/me/player').catch(() => null));
     } catch (e: any) {
       setError(e.message || 'Gagal memulai playback.');
-      if (/premium|device|active/i.test(e.message || '')) setError('Playback Spotify memerlukan akun Premium dan perangkat Spotify Connect yang aktif (misalnya aplikasi Spotify di HP/PC).');
+      if (/premium|device|active|403|forbidden/i.test(e.message || '')) setError('Playback Spotify memerlukan akun Premium dan perangkat Spotify Connect yang aktif (misalnya aplikasi Spotify di HP/PC). Pastikan juga akun termasuk daftar pengguna aplikasi.');
     }
   };
 
@@ -334,7 +334,7 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
             <div className="flex gap-2 mb-3">
               {(['search', 'playlists', 'library'] as const).map(tab => (
-                <button key={tab} onClick={() => { setActiveTab(tab); setSelectedPlaylist(null); }}
+                <button key={tab} onClick={() => { setActiveTab(tab); setSelectedPlaylist(null); setSelectedAlbum(null); setSelectedArtist(null); }}
                   className="flex-1 py-2 rounded-xl text-[11px]"
                   style={{ background: activeTab === tab ? '#1DB954' : 'rgba(255,255,255,.55)', color: activeTab === tab ? 'white' : C.muted }}>
                   {tab === 'search' ? 'Cari lagu' : tab === 'playlists' ? 'Playlist' : 'Koleksi'}
