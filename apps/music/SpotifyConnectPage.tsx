@@ -71,6 +71,14 @@ async function refreshToken(token: SpotifyToken): Promise<SpotifyToken> {
   }));
 }
 
+let spotifyRefreshPromise: Promise<SpotifyToken> | null = null;
+function refreshTokenOnce(token: SpotifyToken): Promise<SpotifyToken> {
+  if (!spotifyRefreshPromise) {
+    spotifyRefreshPromise = refreshToken(token).finally(() => { spotifyRefreshPromise = null; });
+  }
+  return spotifyRefreshPromise;
+}
+
 const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const { addToast } = useOS();
   const [token, setToken] = useState<SpotifyToken | null>(() => readToken());
@@ -99,7 +107,7 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     let current = readToken();
     if (!current) throw new Error('Akun Spotify belum terhubung.');
     if (current.expires_at < Date.now() + 60000) {
-      current = await refreshToken(current);
+      current = await refreshTokenOnce(current);
       setToken(current);
     }
     const response = await fetch(`https://api.spotify.com/v1${path}`, {
@@ -107,7 +115,7 @@ const SpotifyConnectPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       headers: { Authorization: `Bearer ${current.access_token}`, 'Content-Type': 'application/json', ...(init.headers || {}) },
     });
     if (response.status === 401 && retry && current.refresh_token) {
-      const renewed = await refreshToken(current);
+      const renewed = await refreshTokenOnce(current);
       setToken(renewed);
       return api(path, init, false);
     }
