@@ -13,6 +13,7 @@ import {
 import NeteaseProfilePage from './music/NeteaseProfilePage';
 import CharVisitPage from './music/CharVisitPage';
 import LocalLibraryPage from './music/LocalLibraryPage';
+import SpotifyConnectPage from './music/SpotifyConnectPage';
 import { shareOrDownloadBlob } from '../utils/shareExport';
 import { packageHas } from '../utils/iosPackage';
 
@@ -24,7 +25,7 @@ const fmtTime = (s: number) => {
   return `${m}:${ss.toString().padStart(2, '0')}`;
 };
 
-type View = 'search' | 'settings' | 'player' | 'profile' | 'visit_char' | 'local';
+type View = 'search' | 'settings' | 'player' | 'profile' | 'visit_char' | 'local' | 'spotify';
 
 // ========================= 主组件 =========================
 // 音质档位：值是网易云接口的枚举，按钮上显示中文
@@ -114,9 +115,14 @@ const MusicApp: React.FC = () => {
   const neteaseOn = packageHas('neteaseMusic');
   const homeView: View = neteaseOn ? 'profile' : 'local';
   const [view, setView] = useState<View>(homeView);
+  // Spotify OAuth kembali ke Redirect URI root; buka otomatis halaman koneksi.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('code') || params.has('error')) setView('spotify');
+  }, []);
   // 显示开关挂在整个 App 上，离开设置页要收回，否则下次进来 Cookie 还是明文
   useEffect(() => { if (view !== 'settings') setShowMusicCookie(false); }, [view]);
-  const needsAccount = view !== 'settings';
+  const needsAccount = view !== 'settings' && view !== 'spotify';
   useEffect(() => {
     setAccountViewOpen(needsAccount);
     return () => setAccountViewOpen(false);
@@ -665,6 +671,13 @@ const MusicApp: React.FC = () => {
           onBack={neteaseOn ? () => setView('profile') : closeApp}
           onOpenPlayer={() => setView('player')}
         />
+      )}
+      {view === 'spotify' && <SpotifyConnectPage onBack={() => setView(homeView)} />}
+      {view !== 'spotify' && view !== 'player' && view !== 'settings' && (
+        <button onClick={() => setView('spotify')}
+          className="absolute right-3 z-40 flex items-center gap-1.5 rounded-full px-3 py-2 text-[10px] font-semibold shadow-lg"
+          style={{ bottom: 'calc(var(--chrome-bottom, 0px) + 5.25rem)', background: '#1DB954', color: 'white', boxShadow: '0 3px 14px #1DB95450' }}
+          aria-label="Buka Spotify">♫ Spotify</button>
       )}
       {/* 手动对轴 modal — 全屏覆盖，不开新 view */}
       {showLyricSync && current && current.local && (() => {
