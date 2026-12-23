@@ -13,6 +13,8 @@ import {
 import NeteaseProfilePage from './music/NeteaseProfilePage';
 import CharVisitPage from './music/CharVisitPage';
 import LocalLibraryPage from './music/LocalLibraryPage';
+import SpotifyConnectPage from './music/SpotifyConnectPage';
+import MusicProvidersPage from './music/MusicProvidersPage';
 import { shareOrDownloadBlob } from '../utils/shareExport';
 import { packageHas } from '../utils/iosPackage';
 
@@ -24,7 +26,7 @@ const fmtTime = (s: number) => {
   return `${m}:${ss.toString().padStart(2, '0')}`;
 };
 
-type View = 'search' | 'settings' | 'player' | 'profile' | 'visit_char' | 'local';
+type View = 'search' | 'settings' | 'player' | 'profile' | 'visit_char' | 'local' | 'spotify' | 'providers';
 
 // ========================= 主组件 =========================
 // 音质档位：值是网易云接口的枚举，按钮上显示中文
@@ -112,8 +114,13 @@ const MusicApp: React.FC = () => {
 
   // iOS 包没有网易云音源（docs/ios-package.md）：搜索、登录、歌单、角色音乐角落都不出现，打开就是本地音乐
   const neteaseOn = packageHas('neteaseMusic');
-  const homeView: View = neteaseOn ? 'profile' : 'local';
+  const homeView: View = 'providers';
   const [view, setView] = useState<View>(homeView);
+  // Spotify OAuth callback uses the registered root Redirect URI.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('code') || params.has('error')) setView('spotify');
+  }, []);
   // 显示开关挂在整个 App 上，离开设置页要收回，否则下次进来 Cookie 还是明文
   useEffect(() => { if (view !== 'settings') setShowMusicCookie(false); }, [view]);
   const needsAccount = view !== 'settings';
@@ -647,12 +654,13 @@ const MusicApp: React.FC = () => {
 
   return (
     <div className="absolute inset-0 overflow-hidden">
+      {view === 'providers' && <MusicProvidersPage onBack={closeApp} onOpenLocal={() => setView('local')} onOpenNetease={() => setView('profile')} onOpenSpotify={() => setView('spotify')} />}
       {neteaseOn && view === 'search' && renderSearch()}
       {view === 'player' && renderPlayer()}
       {neteaseOn && view === 'settings' && renderSettings()}
       {neteaseOn && view === 'profile' && (
         <NeteaseProfilePage
-          onBack={closeApp}
+          onBack={() => setView('providers')}
           onOpenPlayer={() => setView('player')}
           onOpenSearch={() => setView('search')}
           onOpenSettings={() => setView('settings')}
@@ -660,9 +668,10 @@ const MusicApp: React.FC = () => {
           onVisitChar={id => { setVisitCharId(id); setView('visit_char'); trackEvent('进入角色音乐角落'); }}
         />
       )}
+      {view === 'spotify' && <SpotifyConnectPage onBack={() => setView('providers')} />}
       {view === 'local' && (
         <LocalLibraryPage
-          onBack={neteaseOn ? () => setView('profile') : closeApp}
+          onBack={() => setView('providers')}
           onOpenPlayer={() => setView('player')}
         />
       )}
