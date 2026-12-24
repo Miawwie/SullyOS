@@ -83,6 +83,15 @@ const CharCreatorDevApp = lazyApp(() => import('../apps/CharCreatorDevApp'));
 const CustomAppRunner = lazyApp(() => import('../apps/CustomAppRunner'));
 const AppManagerApp = lazyApp(() => import('../apps/AppManagerApp'));
 const SpecialMomentsApp = lazyApp(() => import('./ValentineEvent').then(m => ({ default: m.SpecialMomentsApp })));
+const LiliumHealthApp = lazyApp(() => import('../apps/LiliumApps').then(m => ({ default: m.HealthApp })));
+const LiliumShoppingApp = lazyApp(() => import('../apps/LiliumApps').then(m => ({ default: m.ShoppingApp })));
+const LiliumSmartHomeApp = lazyApp(() => import('../apps/LiliumApps').then(m => ({ default: m.SmartHomeApp })));
+const LiliumMomentsApp = lazyApp(() => import('../apps/LiliumApps').then(m => ({ default: m.MomentsApp })));
+const LiliumCalendarApp = lazyApp(() => import('../apps/LiliumApps').then(m => ({ default: m.CalendarApp })));
+const LiliumKitchenApp = lazyApp(() => import('../apps/LiliumApps').then(m => ({ default: m.KitchenApp })));
+const LiliumMachineRoomApp = lazyApp(() => import('../apps/LiliumApps').then(m => ({ default: m.MachineRoomApp })));
+const LiliumDatePlansApp = lazyApp(() => import('../apps/LiliumApps').then(m => ({ default: m.DatePlansApp })));
+const LiliumMapApp = lazyApp(() => import('../apps/LiliumApps').then(m => ({ default: m.MapApp })));
 
 // 仅供「桌面稳定后的空闲串行预热」。严格 await 前一个再取下一个，且任何用户操作都会停止队列。
 // 高频 App 在前；低端设备/省流量/2G 由 shouldUseIdleAppPreload 整体跳过。
@@ -119,6 +128,9 @@ const APP_BY_ID: Partial<Record<AppID, PreloadableLazy>> = {
   [AppID.Handbook]: HandbookApp, [AppID.QQBridge]: QQBridge, [AppID.HotNews]: HotNewsApp,
   [AppID.VRWorld]: VRWorldApp, [AppID.CharCreatorDev]: CharCreatorDevApp, [AppID.SpecialMoments]: SpecialMomentsApp,
   [AppID.WorldHome]: WorldHomeApp, [AppID.CustomApp]: CustomAppRunner, [AppID.AppManager]: AppManagerApp,
+  [AppID.Health]: LiliumHealthApp, [AppID.Shopping]: LiliumShoppingApp, [AppID.SmartHome]: LiliumSmartHomeApp,
+  [AppID.Moments]: LiliumMomentsApp, [AppID.Calendar]: LiliumCalendarApp, [AppID.Kitchen]: LiliumKitchenApp,
+  [AppID.MachineRoom]: LiliumMachineRoomApp, [AppID.DatePlans]: LiliumDatePlansApp, [AppID.Map]: LiliumMapApp,
 };
 // AppIcon 的 pointerdown 只预取用户正在点的 App；失败时由 preloadableLazy 清缓存，点击可正常重试。
 setAppPayloadWarmer((id: AppID) => APP_BY_ID[id]?.preload());
@@ -1054,6 +1066,15 @@ const PhoneShell: React.FC = () => {
       case AppID.Date: return <DateApp />; 
       case AppID.User: return <UserApp />;
       case AppID.LifeRecord: return <LifeRecordApp />;
+      case AppID.Health: return <LiliumHealthApp />;
+      case AppID.Shopping: return <LiliumShoppingApp />;
+      case AppID.SmartHome: return <LiliumSmartHomeApp />;
+      case AppID.Moments: return <LiliumMomentsApp />;
+      case AppID.Calendar: return <LiliumCalendarApp />;
+      case AppID.Kitchen: return <LiliumKitchenApp />;
+      case AppID.MachineRoom: return <LiliumMachineRoomApp />;
+      case AppID.DatePlans: return <LiliumDatePlansApp />;
+      case AppID.Map: return <LiliumMapApp />;
       case AppID.Journal: return <JournalApp />; 
       case AppID.Schedule: return <ScheduleApp />;
       case AppID.Room: return <RoomApp />; 
