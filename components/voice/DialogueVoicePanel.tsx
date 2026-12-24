@@ -4,7 +4,6 @@ import { useStreamingVoice } from '../../hooks/useStreamingVoice';
 import type { DialogueLine, StreamedVoice } from '../../utils/elevenLabsStream';
 import { shareOrDownloadBlob } from '../../utils/shareExport';
 import Modal from '../os/Modal';
-import StreamingVoiceBar from './StreamingVoiceBar';
 
 export default function DialogueVoicePanel({ lines: initialLines, apiConfig, onClose }: {
   lines: DialogueLine[]; apiConfig: APIConfig; onClose: () => void;
@@ -28,7 +27,6 @@ export default function DialogueVoicePanel({ lines: initialLines, apiConfig, onC
           <textarea aria-label={`${line.character.name}的台词 ${index + 1}`} disabled={busy} className="w-full resize-y rounded-lg border border-slate-200 bg-white p-2 text-sm" value={line.text} onChange={event => setLines(previous => previous.map((item, i) => i === index ? { ...item, text: event.target.value } : item))} />
         </label>)}
       </div>
-      <StreamingVoiceBar state={voice.state} onStop={voice.stop} />
       {error && voice.state?.status !== 'error' && <p role="alert" className="text-xs text-red-600">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button disabled={busy || !lines.length} onClick={() => void generate()} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm text-white disabled:opacity-40">生成并播放整段</button>
