@@ -45,6 +45,15 @@ export enum AppID {
   CustomApp = 'custom_app', // 自定义 App 的运行页 — 没有自己的图标，由 openCustomApp(id) 打开（docs/custom-apps.md）
   AppManager = 'app_manager', // 应用管理 — 安装、停用、卸载自定义 App 的唯一入口（docs/custom-apps.md）
   LifeRecord = 'life_record', // 生活记录 — 独立全景日历与日常健康轻打卡（饮食/锻炼跟练/饮水/睡眠/生理期/药盒/待办/记账）
+  Health = 'lilium_health',
+  Shopping = 'lilium_shopping',
+  SmartHome = 'lilium_smart_home',
+  Moments = 'lilium_moments',
+  Calendar = 'lilium_calendar',
+  Kitchen = 'lilium_kitchen',
+  MachineRoom = 'lilium_machine_room',
+  DatePlans = 'lilium_date_plans',
+  Map = 'lilium_map',
 }
 
 export interface SystemLogContext {
