@@ -136,7 +136,6 @@ import {
   resolveCompanionPortrait,
 } from '../utils/companionAvatar';
 import VoiceFavoriteActionSheet from '../components/voice/VoiceFavoriteActionSheet';
-import StreamingVoiceBar from '../components/voice/StreamingVoiceBar';
 import { useStreamingVoice } from '../hooks/useStreamingVoice';
 import { useLocalBackHandler } from '../hooks/useLocalBackHandler';
 import { IncrementalCallSpeech } from '../utils/incrementalCallSpeech';
@@ -3347,7 +3346,6 @@ ${sentencePlan}`;
     return (
       <div data-statusbar-tone={lightTheme ? undefined : 'light'} className={`h-full w-full bg-gradient-to-b text-white px-5 pb-6 flex flex-col ${lightTheme ? 'sully-call-light from-[#f5f2fd] via-[#eef0f8] to-[#eef0f8]' : 'from-[#140d28] via-[#0a0613] to-[#0a0613]'}`} style={{ paddingTop: 'max(2.5rem, var(--chrome-top))' }}>
         {lightTheme && <style>{CALL_LIGHT_THEME_CSS}</style>}
-        <StreamingVoiceBar state={streamingVoice.state} onStop={pauseAudio} />
         <div className="flex items-center justify-between">
           <BackButton onClick={() => setViewMode('history')} className="text-white/60" />
           <div className="text-sm text-white/80 font-medium">{recordDetail.characterName}</div>
@@ -3851,7 +3849,6 @@ ${sentencePlan}`;
         {errorMessage && <div className="text-xs text-rose-300/80 px-1">{errorMessage}</div>}
       </div>
       )}
-      <StreamingVoiceBar state={streamingVoice.state} onStop={pauseAudio} />
       {showInputPanel && (
         <div data-call-composer className={`shrink-0 ${callMode === 'video' ? 'px-3 pb-1.5' : 'px-4 pb-2'}`}>
           <div className={`${callMode === 'video' ? 'rounded-[1.15rem] p-1.5' : 'rounded-2xl p-2'} border border-white/12 bg-black/30 backdrop-blur-md flex gap-2 items-center`} style={{ boxShadow: `inset 0 0 20px ${accentColor}1f` }}>
