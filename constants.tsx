@@ -88,6 +88,15 @@ export const Icons: Record<string, React.FC<{ className?: string }>> = {
   WorldHome: ({ className }) => <HouseLine className={className} weight="regular" />,
   AppManager: ({ className }) => <SquaresFour className={className} weight="regular" />,
   LifeRecord: ({ className }) => <Leaf className={className} weight="regular" />,
+  Health: ({ className }) => <Heart className={className} weight="regular" />,
+  Shopping: ({ className }) => <PiggyBank className={className} weight="regular" />,
+  SmartHome: ({ className }) => <House className={className} weight="regular" />,
+  Moments: ({ className }) => <Sparkle className={className} weight="regular" />,
+  Calendar: ({ className }) => <SealCheck className={className} weight="regular" />,
+  Kitchen: ({ className }) => <BookOpenText className={className} weight="regular" />,
+  MachineRoom: ({ className }) => <Wrench className={className} weight="regular" />,
+  DatePlans: ({ className }) => <Heart className={className} weight="regular" />,
+  Map: ({ className }) => <Globe className={className} weight="regular" />,
 };
 
 export const INSTALLED_APPS: AppConfig[] = [
@@ -136,6 +145,15 @@ export const INSTALLED_APPS: AppConfig[] = [
   { id: AppID.AppManager, name: '应用管理', icon: 'AppManager', color: 'slate' },
   { id: AppID.CharCreatorDev, name: '捏脸·开发', icon: 'CharCreatorDev', color: 'amber' }, // 仅开发模式显示（Launcher 过滤）
   { id: AppID.SpaceManager, name: '空间管家', icon: 'SpaceManager', color: 'violet' },
+  { id: AppID.Health, name: 'Kesehatan', icon: 'Health', color: 'rose' },
+  { id: AppID.Shopping, name: 'Belanja', icon: 'Shopping', color: 'cyan' },
+  { id: AppID.SmartHome, name: 'Rumah Pintar', icon: 'SmartHome', color: 'amber' },
+  { id: AppID.Moments, name: 'Momen', icon: 'Moments', color: 'pink' },
+  { id: AppID.Calendar, name: 'Kalender', icon: 'Calendar', color: 'indigo' },
+  { id: AppID.Kitchen, name: 'Dapur', icon: 'Kitchen', color: 'orange' },
+  { id: AppID.MachineRoom, name: 'Ruang Mesin', icon: 'MachineRoom', color: 'slate' },
+  { id: AppID.DatePlans, name: 'Rencana Kencan', icon: 'DatePlans', color: 'fuchsia' },
+  { id: AppID.Map, name: 'Peta', icon: 'Map', color: 'emerald' },
   // { id: AppID.QQBridge, name: 'QQ 桥', icon: 'QQBridge', color: 'sky' }, // Hidden temporarily
 ];
 
