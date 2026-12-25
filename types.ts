@@ -19,6 +19,7 @@ export enum AppID {
   CheckPhone = 'check_phone',
   DesktopPet = 'desktop_pet',
   FriendFeed = 'friend_feed',
+  Moments = 'lilium_moments',
   Social = 'social',
   Study = 'study',
   FAQ = 'faq',
@@ -1152,6 +1153,15 @@ export interface PhoneCustomApp {
     layout?: 'generic' | 'shop' | 'feed' | 'forum' | 'novel'; // 参考样板 UI 风格，默认 generic
 }
 
+export type ContactGroupId = 'family' | 'friend' | 'work' | 'school' | 'service' | 'online' | 'other';
+
+export interface PhoneMomentMetadata {
+    images?: string[];
+    comments?: { who: string; text: string; relation?: string }[];
+    likes?: number;
+    hide?: ContactGroupId[];
+}
+
 export interface PhoneEvidence {
     id: string;
     type: 'chat' | 'order' | 'social' | 'delivery' | string;
@@ -1160,6 +1170,8 @@ export interface PhoneEvidence {
     timestamp: number;
     systemMessageId?: number;
     value?: string;
+    /** Moments feed metadata generated alongside a social record. */
+    moment?: PhoneMomentMetadata;
     /** 人际关系系统：本条记录归属的联系人（phoneState.contacts 里的 id） */
     contactId?: string;
 }
@@ -1185,6 +1197,9 @@ export interface PhoneContact {
     identity?: string;
     /** identity 是否由用户手动确认；确认后自动扫描不得覆盖（即使用户选择留空） */
     identityManual?: boolean;
+    /** Social circle group used by Moments visibility and feed metadata. */
+    group?: ContactGroupId;
+    groupManual?: boolean;
     /** 机主对此人的备注（用户/机主手写的「已确立事实」，对话里当真遵守，不被自动覆盖） */
     note?: string;
     /**
