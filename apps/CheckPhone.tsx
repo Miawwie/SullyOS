@@ -804,8 +804,8 @@ ${realCharRule}
     格式JSON数组: [{ "title": "店名", "detail": "菜品明细", "value": "¥38.50" }, ...]`;
                     logPrefix = "外卖APP";
                 } else if (type === 'social') {
-                    promptInstruction = `生成 2 条该角色的朋友圈/社交媒体动态。
-    格式JSON数组: [{ "title": "时间/状态", "detail": "正文内容" }, ...]`;
+                    promptInstruction = `生成 2 条该角色的朋友圈/社交媒体动态。每条动态附带互动元数据：3–5 条来自通讯录亲友的评论（comments，每条含 who、relation、text）、虚拟点赞数（likes），以及可选屏蔽分组（hide）。${CONTACT_GROUP_PROMPT}
+    格式JSON数组: [{ "title": "时间/状态", "detail": "正文内容", "moment": { "comments": [{ "who": "联系人姓名", "relation": "关系", "text": "评论" }], "likes": 12, "hide": ["family"] } }, ...]`;
                     logPrefix = "朋友圈";
                 }
             }
