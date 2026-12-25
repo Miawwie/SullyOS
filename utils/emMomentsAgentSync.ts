@@ -4,7 +4,7 @@ import { isMomentsBackendPaired, pollMomentsBackendInbox, putMomentsBackendSnaps
 
 /** Sinkronisasi heartbeat Moments. Kegagalan koneksi tidak memengaruhi Moments lokal atau AMSG. */
 export const syncMomentsAgentBackend = async (
-    characters: Pick<CharacterProfile, 'id' | 'name' | 'description'>[],
+    characters: Pick<CharacterProfile, 'id' | 'name'>[],
     userName: string,
 ): Promise<void> => {
     if (!isMomentsBackendPaired()) return;
