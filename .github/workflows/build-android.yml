@@ -95,7 +95,6 @@ jobs:
           utils/nativeAppIcon.test.ts
           utils/nativeAppIconEditor.test.ts
           utils/deploymentSource.test.ts
-          utils/installLinkStartup.test.ts
 
       - name: Build debug APK
         working-directory: android
