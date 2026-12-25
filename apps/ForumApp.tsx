@@ -40,9 +40,36 @@ async function forumGenerate(config: ForumApiConfig, prompt: string): Promise<st
   response = await fetch(url + '/chat/completions', { method:'POST', headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.apiKey}, body:JSON.stringify({model:config.model,messages:[{role:'user',content:prompt}],temperature:0.9,max_tokens:700}) });
  }
  const data = await response.json().catch(()=>({}));
- if (!response.ok) throw new Error(data && data.error && data.error.message || data && data.message || ('HTTP '+response.status));
- const result = config.provider === 'gemini' ? data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts.map((p:any)=>p.text||'').join('') : config.provider === 'anthropic' ? data.content && data.content.map((p:any)=>p.text||'').join('') : data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
- if (typeof result !== 'string' || !result.trim()) throw new Error('API tidak mengembalikan teks.');
+ if (!response.ok) throw new Error(data?.error?.message || data?.message || ('HTTP '+response.status));
+ const collectText = (value: any): string => {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return value.map(collectText).filter(Boolean).join('');
+  if (value && typeof value === 'object') {
+   if (typeof value.text === 'string') return value.text;
+   if (typeof value.output_text === 'string') return value.output_text;
+   if (Array.isArray(value.content)) return collectText(value.content);
+   if (Array.isArray(value.parts)) return collectText(value.parts);
+  }
+  return '';
+ };
+ let result = '';
+ if (config.provider === 'gemini') {
+  const candidate = data?.candidates?.[0];
+  result = collectText(candidate?.content?.parts);
+  if (!result.trim() && candidate?.finishReason) throw new Error('Gemini menghentikan respons: '+candidate.finishReason+'. Coba ganti model atau sederhanakan prompt.');
+  if (!result.trim() && data?.promptFeedback?.blockReason) throw new Error('Prompt diblokir Gemini: '+data.promptFeedback.blockReason+'.');
+ } else if (config.provider === 'anthropic') {
+  result = collectText(data?.content);
+  if (!result.trim() && data?.stop_reason) throw new Error('Anthropic tidak menghasilkan teks (stop_reason: '+data.stop_reason+').');
+ } else {
+  const choice = data?.choices?.[0];
+  result = collectText(choice?.message?.content) || collectText(choice?.text) || collectText(data?.output_text) || collectText(data?.output);
+  if (!result.trim() && choice?.finish_reason) throw new Error('Provider mengakhiri respons tanpa teks (finish_reason: '+choice.finish_reason+').');
+ }
+ if (typeof result !== 'string' || !result.trim()) {
+  const detail = data?.error?.message || data?.message || data?.candidates?.[0]?.finishReason || data?.choices?.[0]?.finish_reason || data?.status || 'format respons tidak dikenali';
+  throw new Error('Respons '+config.provider+' tidak berisi teks ('+detail+'). Periksa model dan konfigurasi provider.');
+ }
  return result.trim();
 }
 const relative = (time:number) => { const mins=Math.max(1,Math.floor((Date.now()-time)/60000)); if(mins<60)return mins+' menit lalu'; const hrs=Math.floor(mins/60); if(hrs<24)return hrs+' jam lalu'; return Math.floor(hrs/24)+' hari lalu'; };
