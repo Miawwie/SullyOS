@@ -78,10 +78,20 @@ const MomentsApp: React.FC = () => {
 
     useEffect(() => {
         let active = true;
-        const sync = () => { if (active) void syncMomentsAgentBackend(characters, userName); };
+        const sync = () => {
+            if (!active || !navigator.onLine || document.visibilityState !== 'visible') return;
+            void syncMomentsAgentBackend(characters, userName);
+        };
         sync();
         const timer = window.setInterval(sync, 45_000);
-        return () => { active = false; window.clearInterval(timer); };
+        window.addEventListener('online', sync);
+        document.addEventListener('visibilitychange', sync);
+        return () => {
+            active = false;
+            window.clearInterval(timer);
+            window.removeEventListener('online', sync);
+            document.removeEventListener('visibilitychange', sync);
+        };
     }, [characters, userName]);
 
     const feed = useMemo(() => buildFeed(userPosts, characters), [userPosts, characters]);
