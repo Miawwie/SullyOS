@@ -311,8 +311,8 @@ export default function ForumApp() {
     const author=String(item?.author||'').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);
     const text=String(item?.text||'').trim().slice(0,500);
     const normalizedAuthor=author.toLocaleLowerCase('id');
-    const normalizedText=text.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
-    if(!author||!text||data.comments.length!==1||usedAuthors.has(normalizedAuthor)||created.comments.some(existing=>existing.text.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim()===normalizedText)){
+    const normalizedText=text.toLocaleLowerCase('id').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    if(!author||!text||data.comments.length!==1||usedAuthors.has(normalizedAuthor)||created.comments.some(existing=>existing.text.toLocaleLowerCase('id').replace(/[^\p{L}\p{N}]+/gu,' ').trim()===normalizedText)){
      await new Promise(resolve=>setTimeout(resolve,1200));
      continue;
     }
@@ -356,8 +356,8 @@ export default function ForumApp() {
    const item=Array.isArray(data.comments)?data.comments[0]:null;
    const author=String(forcedAuthor||item?.author||'').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);
    const replyText=String(item?.text||'').trim().slice(0,500);
-   const normalizedReply=replyText.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
-   if(!author||!replyText||data.comments.length!==1||(!forcedAuthor&&!candidates.includes(author))||author===previousAuthor||thread.some(existing=>existing.text.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim()===normalizedReply)){
+   const normalizedReply=replyText.toLocaleLowerCase('id').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+   if(!author||!replyText||data.comments.length!==1||(!forcedAuthor&&!candidates.includes(author))||author===previousAuthor||thread.some(existing=>existing.text.toLocaleLowerCase('id').replace(/[^\p{L}\p{N}]+/gu,' ').trim()===normalizedReply)){
     await new Promise(resolve=>setTimeout(resolve,1200));
     continue;
    }
