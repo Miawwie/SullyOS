@@ -45,20 +45,77 @@ const fresh = (): ForumState => ({ posts: SEED.map(p=>({...p,comments:p.comments
 function readState(): ForumState {
  try { const raw = localStorage.getItem(KEY); if (!raw) return fresh(); const parsed = JSON.parse(raw); const posts = Array.isArray(parsed.posts) && parsed.posts.length ? parsed.posts : SEED; posts.forEach((p: ForumPost) => { p.author = p.author = p.author.replace(/_/g, ' ').replace(/\\s+/g, ' ').trim(); p.comments = (p.comments || []).map((c: ForumComment) => ({ ...c, author: c.author.replace(/_/g, ' ').replace(/\\s+/g, ' ').trim() })); }); const friends = Array.isArray(parsed.friends) ? parsed.friends.map((f: ForumFriend) => ({ ...f, username: f.username.replace(/_/g, ' ') })) : []; const defaults=fresh(); const profile={...defaults.profile,...(parsed.profile||{})}; profile.username=String(profile.username||'kamu').trim().replace(/\s+/g,' ').slice(0,32); posts.forEach((p:ForumPost)=>p.comments=(p.comments||[]).map((c:ForumComment)=>({...c,likes:Number.isFinite(c.likes)?c.likes:Math.floor(Math.random()*36)+1}))); return { ...defaults, ...parsed, profile, posts, friends, votes: Array.isArray(parsed.votes) ? parsed.votes : [], settings: { ...fresh().settings, ...(parsed.settings || {}), api: { ...DEFAULT_API, ...(parsed.settings?.api || {}) } } }; } catch { return fresh(); }
 }
-async function forumGenerate(config: ForumApiConfig, prompt: string): Promise<string> {
+async function forumGenerate(config: ForumApiConfig & { maxTokens?: number }, prompt: string): Promise<string> {
  if (!config.enabled || !config.apiKey.trim() || !config.model.trim()) throw new Error('Aktifkan API dan lengkapi API Key serta model.');
  const base = config.baseUrl.trim().replace(/\/+$/, '');
+ const maxTokens = Math.max(2048, Math.min(12000, config.maxTokens || 8000));
+ const schema = {
+  type: 'object',
+  properties: {
+   posts: {
+    type: 'array',
+    items: {
+     type: 'object',
+     properties: {
+      category: { type: 'string' }, title: { type: 'string' }, body: { type: 'string' },
+      author: { type: 'string' }, avatar: { type: 'string' },
+      comments: {
+       type: 'array',
+       items: {
+        type: 'object',
+        properties: {
+         author: { type: 'string' }, avatar: { type: 'string' }, text: { type: 'string' },
+         replies: {
+          type: 'array',
+          items: {
+           type: 'object',
+           properties: { author: { type: 'string' }, avatar: { type: 'string' }, text: { type: 'string' } },
+           required: ['author', 'avatar', 'text']
+          }
+         }
+        },
+        required: ['author', 'avatar', 'text', 'replies']
+       }
+      }
+     },
+     required: ['category', 'title', 'body', 'author', 'avatar', 'comments']
+    }
+   }
+  },
+  required: ['posts']
+ };
  let response: Response;
- if (config.provider === 'gemini') {
-  const url = (base || 'https://generativelanguage.googleapis.com/v1beta') + '/models/' + encodeURIComponent(config.model) + ':generateContent?key=' + encodeURIComponent(config.apiKey);
-  response = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:10000}}) });
- } else if (config.provider === 'anthropic') {
-  response = await fetch((base || 'https://api.anthropic.com/v1') + '/messages', { method:'POST', headers:{'Content-Type':'application/json','x-api-key':config.apiKey,'anthropic-version':'2023-06-01'}, body:JSON.stringify({model:config.model,max_tokens:10000,messages:[{role:'user',content:prompt}]}) });
- } else {
+ let data: any;
+ const request = async (structured: boolean) => {
+  if (config.provider === 'gemini') {
+   const url = (base || 'https://generativelanguage.googleapis.com/v1beta') + '/models/' + encodeURIComponent(config.model) + ':generateContent?key=' + encodeURIComponent(config.apiKey);
+   return fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+    contents:[{parts:[{text:prompt}]}],
+    generationConfig:{temperature:0.9,maxOutputTokens:maxTokens,...(structured?{responseMimeType:'application/json',responseSchema:schema}:{})}
+   }) });
+  }
+  if (config.provider === 'anthropic') {
+   return fetch((base || 'https://api.anthropic.com/v1') + '/messages', { method:'POST', headers:{'Content-Type':'application/json','x-api-key':config.apiKey,'anthropic-version':'2023-06-01'}, body:JSON.stringify({
+    model:config.model,max_tokens:maxTokens,messages:[{role:'user',content:prompt}],
+    ...(structured?{output_format:{type:'json_schema',json_schema:{name:'forum_posts',strict:true,schema}}}:{})
+   }) });
+  }
   const url = base || (config.provider === 'openrouter' ? 'https://openrouter.ai/api/v1' : 'https://api.openai.com/v1');
-  response = await fetch(url + '/chat/completions', { method:'POST', headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.apiKey}, body:JSON.stringify({model:config.model,messages:[{role:'user',content:prompt}],temperature:0.9,max_tokens:5000}) });
+  return fetch(url + '/chat/completions', { method:'POST', headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.apiKey}, body:JSON.stringify({
+   model:config.model,messages:[{role:'user',content:prompt}],temperature:0.9,max_tokens:maxTokens,
+   ...(structured?{response_format:{type:'json_object'}}:{})
+  }) });
+ };
+ response = await request(true);
+ data = await response.json().catch(()=>({}));
+ if (!response.ok) {
+  const errorText = String(data?.error?.message || data?.message || '');
+  const structuredUnsupported = /response.?format|json.?schema|response.?schema|structured output|output_format|unsupported parameter|unknown parameter|not supported/i.test(errorText);
+  if (structuredUnsupported && (response.status === 400 || response.status === 404 || response.status === 422)) {
+   response = await request(false);
+   data = await response.json().catch(()=>({}));
+  }
  }
- const data = await response.json().catch(()=>({}));
  if (!response.ok) throw new Error(data?.error?.message || data?.message || ('HTTP '+response.status));
  const collectText = (value: any): string => {
   if (typeof value === 'string') return value;
@@ -124,7 +181,72 @@ export default function ForumApp() {
  const receivedLikes = state.posts.reduce((total,p)=>total+(p.author===state.profile.username?p.votes:0)+p.comments.filter(c=>c.author===state.profile.username||c.author==='kamu').reduce((n,c)=>n+(c.likes||0),0),0);
  const patchPost = (id:string, patch:Partial<ForumPost>)=>setState(s=>({...s,posts:s.posts.map(p=>p.id===id?{...p,...patch}:p)}));
  const vote = (p:ForumPost)=>setState(s=>({...s,votes:s.votes.includes(p.id)?s.votes.filter(x=>x!==p.id):[...s.votes,p.id],posts:s.posts.map(x=>x.id===p.id?{...x,votes:Math.max(0,x.votes+(s.votes.includes(p.id)?-1:1))}:x)}));
- const generatePost = async ()=>{if(busy)return;setBusy(true);try{const existingAuthors=state.posts.map(p=>p.author).join(', ');const prompt='Buat TEPAT 6 postingan baru untuk forum komunitas Indonesia. Setiap postingan harus punya topik berbeda dan terasa ditulis anggota komunitas sungguhan: menarik, random, lucu, relatable, kadang absurd, tidak clickbait. Pilih kategori tiap postingan dari: Barang Hilang, Curhat, Kehidupan, Pertemanan, Random. Buat 6 identitas penulis berbeda. Username harus berupa 2-3 kata natural yang dipisahkan SPASI, contoh "Kucing nakal" atau "Pecinta senja"; jangan pakai underscore, camelCase, angka, atau username berikut: '+existingAuthors+'. Setiap postingan wajib memiliki TEPAT 4 komentar utama. SETIAP komentar utama wajib memiliki tepat 2 reply dari dua anggota berbeda. Total 12 komentar per postingan. Semua komentar dan reply relevan dan terasa seperti percakapan komunitas; username 2-3 kata dipisahkan spasi. Jangan gunakan label AI. Balas HANYA JSON valid tanpa markdown dengan bentuk {\"posts\":[{\"category\":\"...\",\"title\":\"judul\",\"body\":\"isi\",\"author\":\"Kucing nakal\",\"avatar\":\"emoji\",\"comments\":[{\"author\":\"Pecinta senja\",\"avatar\":\"🌻\",\"text\":\"komentar\",\"replies\":[{\"author\":\"Nama Dua Kata\",\"avatar\":\"🐈\",\"text\":\"reply\"},{\"author\":\"Nama Dua Kata\",\"avatar\":\"☕\",\"text\":\"reply\"}]},{\"author\":\"...\",\"avatar\":\"...\",\"text\":\"...\",\"replies\":[{\"author\":\"...\",\"avatar\":\"...\",\"text\":\"...\"},{\"author\":\"...\",\"avatar\":\"...\",\"text\":\"...\"}]},{\"author\":\"...\",\"avatar\":\"...\",\"text\":\"...\",\"replies\":[{\"author\":\"...\",\"avatar\":\"...\",\"text\":\"...\"},{\"author\":\"...\",\"avatar\":\"...\",\"text\":\"...\"}]},{\"author\":\"...\",\"avatar\":\"...\",\"text\":\"...\",\"replies\":[{\"author\":\"...\",\"avatar\":\"...\",\"text\":\"...\"},{\"author\":\"...\",\"avatar\":\"...\",\"text\":\"...\"}]}]}]}';const raw=await forumGenerate({...state.settings.api,maxTokens:10000},prompt);const cleaned=raw.trim().replace(/^\`\`\`(?:json)?\s*/i,'').replace(/\s*\`\`\`$/,'');const data=parseAiJson<any>(cleaned);if(!Array.isArray(data.posts)||data.posts.length!==6)throw new Error('AI harus mengembalikan tepat 6 postingan. Coba generate lagi.');const generated:ForumPost[]=data.posts.map((item:any,index:number)=>{if(!item.title||!item.body||!Array.isArray(item.comments)||item.comments.length!==4)throw new Error('Setiap postingan wajib memiliki judul, isi, dan tepat 4 komentar. Coba generate lagi.');const author=String(item.author||'Anggota Forum').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);const comments:ForumComment[]=[];item.comments.forEach((c:any)=>{if(!Array.isArray(c.replies)||c.replies.length!==2)throw new Error('Setiap komentar utama wajib memiliki tepat 2 reply.');const rootId=makeId();const rootAuthor=String(c.author||'Teman Forum').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);comments.push({id:rootId,author:rootAuthor,avatar:String(c.avatar||'🙂').slice(0,120),text:String(c.text||'').trim().slice(0,500),createdAt:Date.now(),likes:Math.floor(Math.random()*46)+1});c.replies.forEach((r:any)=>comments.push({id:makeId(),author:String(r.author||'Teman Forum').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32),avatar:String(r.avatar||'🙂').slice(0,120),text:String(r.text||'').trim().slice(0,500),createdAt:Date.now(),parentId:rootId,replyToAuthor:rootAuthor,likes:Math.floor(Math.random()*46)+1}));});if(comments.some(c=>!c.text))throw new Error('Ada komentar otomatis yang kosong. Coba generate lagi.');return{id:makeId(),author,avatar:String(item.avatar||'🙂').slice(0,8),category:CATEGORIES.includes(item.category)&&item.category!=='Semua'?item.category:'Random',title:String(item.title).slice(0,120),body:String(item.body).slice(0,1200),createdAt:Date.now()-index*60000,votes:Math.floor(Math.random()*18),comments};});setState(s=>({...s,posts:generated,votes:[]}));setCategory('Semua');setSort('Terbaru');setSelected(null);setScreen('feed');}catch(e){window.alert('Generate postingan gagal: '+(e instanceof Error?e.message:'Kesalahan API'));}finally{setBusy(false);}};
+ const generatePost = async ()=>{
+  if(busy)return;
+  setBusy(true);
+  try{
+   const generated:ForumPost[]=[];
+   const usedAuthors=new Set(state.posts.map(p=>p.author.toLocaleLowerCase('id')));
+   const fallbackTexts=[
+    'Wah, aku paham maksudmu. Ada pengalaman lain yang mirip?',
+    'Menarik juga sudut pandangnya. Semoga ada perkembangan baik!',
+    'Kalau aku jadi kamu, mungkin juga bakal kepikiran hal itu.',
+    'Setuju, hal kecil seperti ini kadang justru paling berkesan.'
+   ];
+   const cleanName=(value:any,fallback:string)=>String(value||fallback).trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32)||fallback;
+   const cleanText=(value:any,fallback:string,max=500)=>String(value||'').trim().slice(0,max)||fallback;
+   const promptForBatch=(batchNumber:number)=>'Buat TEPAT 2 postingan baru untuk forum komunitas Indonesia (batch '+batchNumber+'/3). Setiap postingan punya topik berbeda dan terasa ditulis anggota komunitas sungguhan: menarik, random, lucu, relatable, kadang absurd, tidak clickbait. Pilih kategori dari: Barang Hilang, Curhat, Kehidupan, Pertemanan, Random. Setiap postingan harus punya penulis berbeda. Username 2-3 kata natural dipisahkan SPASI, tanpa underscore, camelCase, atau angka. Jangan gunakan username berikut: '+Array.from(usedAuthors).join(', ')+'. Setiap postingan wajib punya tepat 4 komentar utama dan setiap komentar tepat 2 reply. Tulis semua teks secara lengkap dan relevan. Balas HANYA JSON valid berbentuk {"posts":[{"category":"Curhat","title":"judul","body":"isi","author":"Kucing nakal","avatar":"🐈","comments":[{"author":"Pecinta senja","avatar":"🌻","text":"komentar","replies":[{"author":"Nama Dua Kata","avatar":"🐈","text":"reply"},{"author":"Nama Tiga Kata","avatar":"☕","text":"reply"}]}]}]}. Objek comments harus berisi 4 item; setiap replies berisi 2 item.';
+   for(let batch=1;batch<=3;batch++){
+    const raw=await forumGenerate({...state.settings.api,maxTokens:8000},promptForBatch(batch));
+    const data=parseAiJson<any>(raw);
+    if(!Array.isArray(data.posts)||data.posts.length!==2)throw new Error('Batch '+batch+' gagal: AI harus mengembalikan tepat 2 postingan. Tidak ada postingan baru yang ditampilkan.');
+    const batchPosts:ForumPost[]=data.posts.map((item:any,index:number)=>{
+     if(!item||typeof item!=='object')throw new Error('Batch '+batch+' berisi data postingan yang tidak valid.');
+     const author=cleanName(item.author,'Anggota Forum '+(batch*2-1+index));
+     const title=cleanText(item.title,'Cerita baru dari anggota forum',120);
+     const body=cleanText(item.body,'Ada cerita baru dari komunitas hari ini.',1200);
+     const sourceComments=Array.isArray(item.comments)?item.comments.slice(0,4):[];
+     while(sourceComments.length<4)sourceComments.push({});
+     const comments:ForumComment[]=[];
+     sourceComments.forEach((c:any,commentIndex:number)=>{
+      const rootId=makeId();
+      const rootAuthor=cleanName(c?.author,'Teman Forum '+(commentIndex+1));
+      const rootText=cleanText(c?.text,fallbackTexts[commentIndex%fallbackTexts.length]);
+      comments.push({id:rootId,author:rootAuthor,avatar:String(c?.avatar||'🙂').slice(0,120),text:rootText,createdAt:Date.now(),likes:Math.floor(Math.random()*46)+1});
+      const sourceReplies=Array.isArray(c?.replies)?c.replies.slice(0,2):[];
+      while(sourceReplies.length<2)sourceReplies.push({});
+      sourceReplies.forEach((reply:any,replyIndex:number)=>{
+       comments.push({
+        id:makeId(),
+        author:cleanName(reply?.author,'Teman Diskusi '+(replyIndex+1)),
+        avatar:String(reply?.avatar||'🙂').slice(0,120),
+        text:cleanText(reply?.text,replyIndex===0?'Aku ikut menyimak, semoga ada cerita lanjutannya.':'Setuju, menarik juga kalau dilihat dari sisi itu.'),
+        createdAt:Date.now()+comments.length,
+        parentId:rootId,
+        replyToAuthor:rootAuthor,
+        likes:Math.floor(Math.random()*36)+1
+       });
+      });
+     });
+     const categoryValue=CATEGORIES.includes(item.category)&&item.category!=='Semua'?item.category:'Random';
+     usedAuthors.add(author.toLocaleLowerCase('id'));
+     comments.forEach(c=>usedAuthors.add(c.author.toLocaleLowerCase('id')));
+     return{id:makeId(),author,avatar:String(item.avatar||'🙂').slice(0,8),category:categoryValue,title,body,createdAt:Date.now()-(batch*2-2+index)*60000,votes:Math.floor(Math.random()*18),comments};
+    });
+    generated.push(...batchPosts);
+   }
+   if(generated.length!==6)throw new Error('Generate belum menghasilkan 6 postingan lengkap.');
+   setState(s=>({...s,posts:generated,votes:[]}));
+   setCategory('Semua');
+   setSort('Terbaru');
+   setSelected(null);
+   setScreen('feed');
+  }catch(e){
+   window.alert('Generate postingan gagal: '+(e instanceof Error?e.message:'Kesalahan API')+' Feed lama tetap dipertahankan.');
+  }finally{
+   setBusy(false);
+  }
+ };
  const createPost = ()=>{const title=draftTitle.trim(),body=draftBody.trim();if(!title||!body)return;setState(s=>({...s,posts:[{id:makeId(),author:state.profile.username,avatar:state.profile.avatar,category:draftCategory,title,body,createdAt:Date.now(),votes:0,comments:[]},...s.posts]}));setDraftTitle('');setDraftBody('');setScreen('feed');};
  const addComment = async ()=>{if(!post||!commentText.trim()||busy)return;const text=commentText.trim();const target=replyTarget?post.comments.find(c=>c.id===replyTarget.id):undefined;const comment:ForumComment={id:makeId(),author:state.profile.username,avatar:state.profile.avatar,text,createdAt:Date.now(),likes:Math.floor(Math.random()*8),...(target?{parentId:target.id,replyToAuthor:target.author}:{})};setState(s=>({...s,posts:s.posts.map(p=>p.id===post.id?{...p,comments:[...p.comments,comment]}:p)}));setCommentText('');setReplyTarget(null);if(!target||target.author===state.profile.username||target.author==='kamu'||!state.settings.aiComments||!state.settings.api.enabled)return;setBusy(true);try{const history=post.comments.filter(c=>c.id===target.id||c.parentId===target.id).map(c=>c.author+': '+c.text).join('\\n');const rawReply=await forumGenerate(state.settings.api,'Kamu sedang membalas komentar pengguna di forum. Tulis sebagai akun '+target.author+'. Balas isi dan maksud komentar terbaru secara langsung, relevan, natural, singkat, dan dengan sudut pandang sendiri. DILARANG menyalin, mengulang, memparafrasekan terlalu dekat, atau hanya menyebut ulang teks komentar pengguna. Jika pengguna menulis satu kata seperti "bohong", tanggapi maknanya dengan kalimat yang masuk akal, jangan balas dengan kata yang sama. Konteks postingan: '+post.title+' — '+post.body+'. Komentar asli yang sedang dibalas dari '+target.author+': '+target.text+'. Riwayat thread: '+history+'. Komentar terbaru pengguna ('+state.profile.username+'): '+text+'. Setelah balasan akun '+target.author+', buat TEPAT 2 anggota lain ikut nimbrung secara relevan. Keluarkan HANYA JSON valid: {"reply":"balasan substantif dari '+target.author+' yang tidak mengulang komentar pengguna","others":[{"author":"Nama Dua Kata","avatar":"emoji","text":"komentar ikut nimbrung"},{"author":"Nama Dua Kata","avatar":"emoji","text":"komentar ikut nimbrung"}]}');let parsed:any;try{const cleaned=rawReply.trim().replace(/^\`\`\`(?:json)?\s*/i,'').replace(/\s*\`\`\`$/,'');parsed=parseAiJson<any>(cleaned);}catch{throw new Error('AI mengembalikan format balasan yang tidak valid.');}const aiReply=String(parsed.reply||'').trim();const normalizeReply=(value:string)=>value.toLocaleLowerCase('id').replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(!aiReply||normalizeReply(aiReply)===normalizeReply(text))throw new Error('AI mengulang teks komentar, jadi balasan duplikat dibatalkan.');const newComments:ForumComment[]=[{id:makeId(),author:target.author,avatar:target.avatar,text:aiReply.slice(0,500),createdAt:Date.now(),parentId:comment.id,replyToAuthor:state.profile.username,likes:Math.floor(Math.random()*24)+1}];(Array.isArray(parsed.others)?parsed.others.slice(0,2):[]).forEach((o:any)=>newComments.push({id:makeId(),author:String(o.author||'Teman Forum').replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32),avatar:String(o.avatar||'🙂').slice(0,120),text:String(o.text||'').slice(0,500),createdAt:Date.now()+newComments.length,parentId:comment.id,replyToAuthor:state.profile.username,likes:Math.floor(Math.random()*30)+1}));setState(s=>({...s,posts:s.posts.map(p=>p.id===post.id?{...p,comments:[...p.comments,...newComments]}:p)}));}catch(e){window.alert('Balasan anggota Forum gagal: '+(e instanceof Error?e.message:'Kesalahan API'));}finally{setBusy(false);}};
  const openFriendChat = async (username:string, avatar:string, contextPost:ForumPost) => {
