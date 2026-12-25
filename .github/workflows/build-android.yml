@@ -1,0 +1,131 @@
+name: Build SullyOS Android APK (master)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-master
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout master source
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure native build flags
+        id: build-config
+        env:
+          AMSG_DEFAULT_WORKER_URL: ${{ secrets.AMSG_DEFAULT_WORKER_URL }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "VITE_APK_UPDATE_MANIFEST_URL=" >> "$GITHUB_ENV"
+          echo "VITE_AMSG_NATIVE_PUSH=true" >> "$GITHUB_ENV"
+          echo "VITE_AMSG_DEFAULT_WORKER_URL=$AMSG_DEFAULT_WORKER_URL" >> "$GITHUB_ENV"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "release_signing=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release_signing=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build web assets from master
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          pnpm run build:chat-preview
+          pnpm run build:workers
+          pnpm exec vite build --config my-i18n/vite.config.ts --mode capacitor
+
+      - name: Generate Android wrapper and sync native integrations
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: node scripts/prepare-android-wrapper.mjs
+
+      - name: Run Android native unit tests
+        working-directory: android
+        env:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.parallel=false
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Run Android bridge frontend tests
+        run: >-
+          pnpm exec vitest run
+          utils/nativeAmsgInbox.test.ts
+          utils/unifiedPushRuntime.test.ts
+          utils/nativeNotificationNavigation.test.ts
+          utils/nativeAppIcon.test.ts
+          utils/nativeAppIconEditor.test.ts
+          utils/deploymentSource.test.ts
+          utils/installLinkStartup.test.ts
+
+      - name: Build debug APK
+        working-directory: android
+        env:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=false
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SullyOS-master-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build signed release APK
+        if: ${{ steps.build-config.outputs.release_signing == 'true' }}
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=false
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Upload signed release APK
+        if: ${{ steps.build-config.outputs.release_signing == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SullyOS-master-release
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
