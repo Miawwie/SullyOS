@@ -21,6 +21,8 @@ import { createPersonaSimLog, getPersonaSimBeatIndex } from '../utils/personaSim
 import { getLastInnerState } from '../utils/emotionApply';
 import { trackEvent } from '../utils/analytics';
 import { normalizePhoneEvidence, PHONE_EVIDENCE_UNTITLED, phoneFieldToText } from '../utils/phoneEvidence';
+import { normalizeMomentExtras } from '../utils/moments';
+import { CONTACT_GROUP_PROMPT, normalizeContactGroup } from '../utils/contactGroups';
 import { normalizePhoneAiSession } from '../utils/phoneTranscript';
 import { CharacterGroupFilterBar, filterCharactersByGroup, GROUP_FILTER_ALL } from '../components/character/CharacterGroupFilter';
 import { getCheckPhoneApi, getRawCheckPhoneApiSlot, resolveCheckPhoneApi, setCheckPhoneApi } from '../utils/checkPhoneApi';
@@ -786,8 +788,8 @@ ${realCharRule}
 
 ${realCharRule}
 
-每个联系人给出：姓名、关系备注(identity)、机主对 TA 的好感度(-100~100)、一句机主视角的备注(detail)。真实角色要符合上面的设定与已知关系，别瞎安。
-格式JSON数组: [{ "title": "真实角色填原名/虚构填名字", "kind": "real|npc", "linkedName": "若 real 填真实角色原名否则留空", "identity": "机主对 TA 的称呼/关系，如 学长/前任/彼方网友", "affinity": 20, "detail": "一句备注，比如：在彼方认识的，聊得来；或：欠我一顿饭，最近老已读不回。" }, ...]`;
+每个联系人给出：姓名、关系备注(identity)、分组(group)、机主对 TA 的好感度(-100~100)、一句机主视角的备注(detail)。真实角色要符合上面的设定与已知关系，别瞎安。\n${CONTACT_GROUP_PROMPT}
+格式JSON数组: [{ "title": "真实角色填原名/虚构填名字", "kind": "real|npc", "linkedName": "若 real 填真实角色原名否则留空", "identity": "机主对 TA 的称呼/关系，如 学长/前任/彼方网友", "group": "family|friend|work|school|service|online|other", "affinity": 20, "detail": "一句备注，比如：在彼方认识的，聊得来；或：欠我一顿饭，最近老已读不回。" }, ...]`;
                     logPrefix = "通讯录";
                 } else if (type === 'call') {
                     promptInstruction = `生成 3 条该角色的近期**通话记录**。
@@ -889,6 +891,7 @@ ${realCharRule}
                         contactsAcc = upsertContact(contactsAcc, {
                             name: contactName,
                             identity: item.identity,
+                            group: normalizeContactGroup(item.group),
                             kind,
                             linkedCharId: linkedId,
                             avatar: linkedId ? realChar?.avatar : undefined,
@@ -912,6 +915,7 @@ ${realCharRule}
                         detail: recordDetail,
                         value: recordValue || undefined,
                         timestamp: Date.now(),
+                        moment: type === 'social' ? normalizeMomentExtras(item.moment) : undefined,
                         contactId,
                     });
 
