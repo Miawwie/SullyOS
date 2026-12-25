@@ -308,7 +308,7 @@ export default function ForumApp() {
     const raw=await forumGenerateWithRetry({...apiConfig,maxTokens:512},prompt,'comments');
     const data=parseAiJson<any>(raw);
     const item=Array.isArray(data.comments)?data.comments[0]:null;
-    const author=String(item?.author||'').trim().replace(/[_]+/g,' ').replace(/\\s+/g,' ').slice(0,32);
+    const author=String(item?.author||'').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);
     const text=String(item?.text||'').trim().slice(0,500);
     const normalizedAuthor=author.toLocaleLowerCase('id');
     if(!author||!text||data.comments.length!==1||usedAuthors.has(normalizedAuthor)){
@@ -349,11 +349,11 @@ export default function ForumApp() {
   while(added<5){
    const forcedAuthor=added===0?target.author:null;
    const candidates=aiAuthors.filter(name=>name!==previousAuthor);
-   const prompt='Lanjutkan percakapan pada postingan milik pengguna ini dengan SATU balasan yang terasa seperti obrolan forum sungguhan. Ini balasan otomatis AI ke-'+(added+1)+' dari maksimal 5 dalam rangkaian ini. Postingan: '+targetPost.title+' — '+targetPost.body+'. Komentar yang sedang dibalas dari '+previousAuthor+': '+previousText+'. Riwayat thread: '+thread.slice(-8).map(c=>c.author+': '+c.text).join(' | ')+'. '+(forcedAuthor?'Kamu WAJIB menulis sebagai akun '+forcedAuthor+'.':'Pilih satu akun AI yang berbeda dari akun terakhir ('+previousAuthor+') dari daftar akun yang tersedia: '+candidates.join(', ')+'. Gunakan nama akun persis seperti daftar.').+' Tanggapi poin terakhir secara spesifik; boleh menyanggah, bercanda, menambahkan pengalaman, bertanya, atau memberi sudut pandang baru. Jangan mengulang isi sebelumnya, jangan selalu setuju, dan jangan membuat komentar generik. Panjang alami 1-3 kalimat. Keluarkan HANYA JSON valid: {"comments":[{"author":"nama akun","avatar":"emoji","text":"balasan"}]}. Tepat satu objek.';
+   const prompt='Lanjutkan percakapan pada postingan milik pengguna ini dengan SATU balasan yang terasa seperti obrolan forum sungguhan. Ini balasan otomatis AI ke-'+(added+1)+' dari maksimal 5 dalam rangkaian ini. Postingan: '+targetPost.title+' — '+targetPost.body+'. Komentar yang sedang dibalas dari '+previousAuthor+': '+previousText+'. Riwayat thread: '+thread.slice(-8).map(c=>c.author+': '+c.text).join(' | ')+'. '+(forcedAuthor?'Kamu WAJIB menulis sebagai akun '+forcedAuthor+'.':'Pilih satu akun AI yang berbeda dari akun terakhir ('+previousAuthor+') dari daftar akun yang tersedia: '+candidates.join(', ')+'. Gunakan nama akun persis seperti daftar.')+' Tanggapi poin terakhir secara spesifik; boleh menyanggah, bercanda, menambahkan pengalaman, bertanya, atau memberi sudut pandang baru. Jangan mengulang isi sebelumnya, jangan selalu setuju, dan jangan membuat komentar generik. Panjang alami 1-3 kalimat. Keluarkan HANYA JSON valid: {"comments":[{"author":"nama akun","avatar":"emoji","text":"balasan"}]}. Tepat satu objek.';
    const raw=await forumGenerateWithRetry({...apiConfig,maxTokens:512},prompt,'comments');
    const data=parseAiJson<any>(raw);
    const item=Array.isArray(data.comments)?data.comments[0]:null;
-   const author=String(forcedAuthor||item?.author||'').trim().replace(/[_]+/g,' ').replace(/\\s+/g,' ').slice(0,32);
+   const author=String(forcedAuthor||item?.author||'').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);
    const replyText=String(item?.text||'').trim().slice(0,500);
    if(!author||!replyText||data.comments.length!==1||(!forcedAuthor&&!candidates.includes(author))||author===previousAuthor){
     await new Promise(resolve=>setTimeout(resolve,1200));
