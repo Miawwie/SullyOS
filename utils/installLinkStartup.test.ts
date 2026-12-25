@@ -37,7 +37,6 @@ vi.mock('@capacitor/app', () => ({ App: { addListener: async (name: string, list
     if (name === 'appUrlOpen') shell.openUrl = listener;
     return { remove: async () => {} };
 } } }));
-const { acceptDeploymentNotice } = await import('./deploymentNotice');
 const { default: PhoneShell } = await import('../components/PhoneShell');
 
 let root: Root;
@@ -54,7 +53,6 @@ beforeEach(() => {
     shell.openUrl = null;
     window.history.replaceState(null, '', '/');
     localStorage.setItem('sullyos_disclaimer_accepted', '1');
-    acceptDeploymentNotice();
     root = createRoot(document.body.appendChild(document.createElement('div')));
 });
 afterEach(async () => { await act(async () => root.unmount()); document.body.innerHTML = ''; });
