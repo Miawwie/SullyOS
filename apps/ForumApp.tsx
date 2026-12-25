@@ -84,6 +84,15 @@ async function forumGenerate(config: ForumApiConfig & { maxTokens?: number }, pr
   },
   required: ['posts']
  };
+ const addNoExtraProperties=(node:any):any=>{
+  if(!node||typeof node!=='object')return node;
+  const result:any={...node};
+  if(result.type==='object')result.additionalProperties=false;
+  if(result.properties)result.properties=Object.keys(result.properties).reduce((acc:any,key:string)=>{acc[key]=addNoExtraProperties(result.properties[key]);return acc;},{});
+  if(result.items)result.items=addNoExtraProperties(result.items);
+  return result;
+ };
+ const anthropicSchema=addNoExtraProperties(schema);
  let response: Response;
  let data: any;
  const request = async (structured: boolean) => {
@@ -97,7 +106,7 @@ async function forumGenerate(config: ForumApiConfig & { maxTokens?: number }, pr
   if (config.provider === 'anthropic') {
    return fetch((base || 'https://api.anthropic.com/v1') + '/messages', { method:'POST', headers:{'Content-Type':'application/json','x-api-key':config.apiKey,'anthropic-version':'2023-06-01'}, body:JSON.stringify({
     model:config.model,max_tokens:maxTokens,messages:[{role:'user',content:prompt}],
-    ...(structured?{output_format:{type:'json_schema',json_schema:{name:'forum_posts',strict:true,schema}}}:{})
+    ...(structured?{output_config:{format:{type:'json_schema',schema:anthropicSchema}}}:{})
    }) });
   }
   const url = base || (config.provider === 'openrouter' ? 'https://openrouter.ai/api/v1' : 'https://api.openai.com/v1');
