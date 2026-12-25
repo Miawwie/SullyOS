@@ -203,6 +203,7 @@ export default function ForumApp() {
  const [viewReplies,setViewReplies] = useState<Record<string,boolean>>({});
  const [profileName,setProfileName] = useState('');
  const [busy,setBusy] = useState(false);
+ const aiCommentQueue=useRef<Promise<void>>(Promise.resolve());
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}},[state]);
  useEffect(()=>registerBackHandler(()=>backHandlerRef.current()),[registerBackHandler]);
  useEffect(()=>{if(screen==='feed'&&feedScrollRef.current)feedScrollRef.current.scrollTop=feedScrollPosition.current;},[screen]);
@@ -283,7 +284,8 @@ export default function ForumApp() {
   }
  };
  const generateInitialComments = async (created:ForumPost,apiConfig:ForumApiConfig)=>{
-  const usedAuthors=new Set<string>([state.profile.username.toLocaleLowerCase('id')]);
+  const usedAuthors=new Set<string>([state.profile.username.toLocaleLowerCase('id'),'kamu']);
+  state.posts.forEach(p=>{usedAuthors.add(p.author.toLocaleLowerCase('id'));p.comments.forEach(c=>usedAuthors.add(c.author.toLocaleLowerCase('id')));});
   let added=0,attempts=0;
   try{
    while(added<10&&attempts<15){
@@ -293,7 +295,7 @@ export default function ForumApp() {
     const raw=await forumGenerate({...apiConfig,maxTokens:512},prompt,'comments');
     const data=parseAiJson<any>(raw);
     const item=Array.isArray(data.comments)?data.comments[0]:null;
-    const author=String(item?.author||'').trim().replace(/[_]+/g,' ').replace(/\\s+/g,' ').slice(0,32);
+    const author=String(item?.author||'').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);
     const text=String(item?.text||'').trim().slice(0,500);
     const normalizedAuthor=author.toLocaleLowerCase('id');
     if(!author||!text||data.comments.length!==1||usedAuthors.has(normalizedAuthor))continue;
@@ -317,7 +319,7 @@ export default function ForumApp() {
   setDraftTitle('');
   setDraftBody('');
   navigate('feed');
-  void generateInitialComments(created,{...state.settings.api});
+  if(state.settings.aiComments){const apiConfig={...state.settings.api};aiCommentQueue.current=aiCommentQueue.current.then(()=>generateInitialComments(created,apiConfig)).catch(()=>{});}
  };
  const addComment = async ()=>{if(!post||!commentText.trim()||busy)return;const text=commentText.trim();const target=replyTarget?post.comments.find(c=>c.id===replyTarget.id):undefined;const comment:ForumComment={id:makeId(),author:state.profile.username,avatar:state.profile.avatar,text,createdAt:Date.now(),likes:Math.floor(Math.random()*8),...(target?{parentId:target.id,replyToAuthor:target.author}:{})};setState(s=>({...s,posts:s.posts.map(p=>p.id===post.id?{...p,comments:[...p.comments,comment]}:p)}));setCommentText('');setReplyTarget(null);if(!target||target.author===state.profile.username||target.author==='kamu'||!state.settings.aiComments||!state.settings.api.enabled)return;setBusy(true);try{const history=post.comments.filter(c=>c.id===target.id||c.parentId===target.id).map(c=>c.author+': '+c.text).join('\\n');const rawReply=await forumGenerate(state.settings.api,'Kamu sedang membalas komentar pengguna di forum. Tulis sebagai akun '+target.author+'. Balas isi dan maksud komentar terbaru secara langsung, relevan, natural, singkat, dan dengan sudut pandang sendiri. DILARANG menyalin, mengulang, memparafrasekan terlalu dekat, atau hanya menyebut ulang teks komentar pengguna. Jika pengguna menulis satu kata seperti "bohong", tanggapi maknanya dengan kalimat yang masuk akal, jangan balas dengan kata yang sama. Konteks postingan: '+post.title+' — '+post.body+'. Komentar asli yang sedang dibalas dari '+target.author+': '+target.text+'. Riwayat thread: '+history+'. Komentar terbaru pengguna ('+state.profile.username+'): '+text+'. Setelah balasan akun '+target.author+', buat TEPAT 2 anggota lain ikut nimbrung secara relevan. Keluarkan HANYA JSON valid: {"reply":"balasan substantif dari '+target.author+' yang tidak mengulang komentar pengguna","others":[{"author":"Nama Dua Kata","avatar":"emoji","text":"komentar ikut nimbrung"},{"author":"Nama Dua Kata","avatar":"emoji","text":"komentar ikut nimbrung"}]}');let parsed:any;try{const cleaned=rawReply.trim().replace(/^\`\`\`(?:json)?\s*/i,'').replace(/\s*\`\`\`$/,'');parsed=parseAiJson<any>(cleaned);}catch{throw new Error('AI mengembalikan format balasan yang tidak valid.');}const aiReply=String(parsed.reply||'').trim();const normalizeReply=(value:string)=>value.toLocaleLowerCase('id').replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(!aiReply||normalizeReply(aiReply)===normalizeReply(text))throw new Error('AI mengulang teks komentar, jadi balasan duplikat dibatalkan.');const newComments:ForumComment[]=[{id:makeId(),author:target.author,avatar:target.avatar,text:aiReply.slice(0,500),createdAt:Date.now(),parentId:comment.id,replyToAuthor:state.profile.username,likes:Math.floor(Math.random()*24)+1}];(Array.isArray(parsed.others)?parsed.others.slice(0,2):[]).forEach((o:any)=>newComments.push({id:makeId(),author:String(o.author||'Teman Forum').replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32),avatar:String(o.avatar||'🙂').slice(0,120),text:String(o.text||'').slice(0,500),createdAt:Date.now()+newComments.length,parentId:comment.id,replyToAuthor:state.profile.username,likes:Math.floor(Math.random()*30)+1}));setState(s=>({...s,posts:s.posts.map(p=>p.id===post.id?{...p,comments:[...p.comments,...newComments]}:p)}));}catch(e){window.alert('Balasan anggota Forum gagal: '+(e instanceof Error?e.message:'Kesalahan API'));}finally{setBusy(false);}};
  const openFriendChat = async (username:string, avatar:string, contextPost:ForumPost) => {
