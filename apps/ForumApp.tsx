@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowUp, ChatCircle, Plus, GearSix, ShareNetwork, UserPlus, 
 import { useOS } from '../context/OSContext';
 import { AppID, type CharacterProfile } from '../types';
 
-type ForumComment = { id: string; author: string; avatar: string; text: string; createdAt: number; parentId?: string; replyToAuthor?: string; likes?: number; likedByMe?: boolean };
+type ForumComment = { id: string; author: string; avatar: string; text: string; createdAt: number; parentId?: string; replyToAuthor?: string; likes?: number; likedByMe?: boolean; ai?: boolean };
 type ForumPost = { id: string; author: string; avatar: string; category: string; title: string; body: string; createdAt: number; votes: number; comments: ForumComment[] };
 type ForumFriend = { characterId: string; username: string; avatar: string };
 type ForumApiConfig = { provider: 'openai'|'gemini'|'anthropic'|'openrouter'|'custom'; apiKey: string; baseUrl: string; model: string; enabled: boolean };
@@ -138,7 +138,7 @@ async function forumGenerate(config: ForumApiConfig & { maxTokens?: number }, pr
    data = await response.json().catch(()=>({}));
   }
  }
- if (!response.ok) throw new Error(data?.error?.message || data?.message || ('HTTP '+response.status));
+ if (!response.ok) throw new Error('HTTP '+response.status+': '+(data?.error?.message || data?.message || 'Permintaan API gagal'));
  const collectText = (value: any): string => {
   if (typeof value === 'string') return value;
   if (Array.isArray(value)) return value.map(collectText).filter(Boolean).join('');
@@ -170,6 +170,20 @@ async function forumGenerate(config: ForumApiConfig & { maxTokens?: number }, pr
  }
  return result.trim();
 }
+async function forumGenerateWithRetry(config: ForumApiConfig & { maxTokens?: number }, prompt: string, output: 'posts' | 'comments' = 'posts'): Promise<string> {
+ let delay = 2500;
+ while (true) {
+  try {
+   return await forumGenerate(config, prompt, output);
+  } catch (error) {
+   const message = error instanceof Error ? error.message : String(error);
+   const temporary = error instanceof TypeError || /high.?demand|rate.?limit|too many requests|http (429|500|502|503|504|529)|overload|temporarily unavailable|server error|resource exhausted|capacity|try again|network|failed to fetch|timeout/i.test(message);
+   if (!temporary) throw error;
+   await new Promise(resolve => setTimeout(resolve, delay));
+   delay = Math.min(30000, Math.round(delay * 1.7));
+  }
+ }
+}
 const relative = (time:number) => { const mins=Math.max(1,Math.floor((Date.now()-time)/60000)); if(mins<60)return mins+' menit lalu'; const hrs=Math.floor(mins/60); if(hrs<24)return hrs+' jam lalu'; return Math.floor(hrs/24)+' hari lalu'; };
 const makeId = () => Math.random().toString(36).slice(2,10);
 const commentIdeas = (post:ForumPost) => {
@@ -191,7 +205,7 @@ export default function ForumApp() {
  const [feedControlsVisible,setFeedControlsVisible] = useState(true);
  const feedScrollRef = useRef<HTMLDivElement|null>(null);
  const feedScrollPosition = useRef(0);
- const lastFeedScrollTop = useRef(0);
+
  const navigationStack = useRef<Array<{screen: typeof screen; selected: string | null}>>([]);
  const backHandlerRef = useRef<() => boolean>(() => false);
  const [selected,setSelected] = useState<string|null>(null);
@@ -286,29 +300,30 @@ export default function ForumApp() {
  const generateInitialComments = async (created:ForumPost,apiConfig:ForumApiConfig)=>{
   const usedAuthors=new Set<string>([state.profile.username.toLocaleLowerCase('id'),'kamu']);
   state.posts.forEach(p=>{usedAuthors.add(p.author.toLocaleLowerCase('id'));p.comments.forEach(c=>usedAuthors.add(c.author.toLocaleLowerCase('id')));});
-  let added=0,attempts=0;
+  let added=0;
   try{
-   while(added<10&&attempts<15){
-    attempts++;
+   while(added<10){
     const existing=created.comments.map(c=>c.text).join(' | ');
-    const prompt='Buat SATU komentar untuk postingan forum komunitas Indonesia berikut. Ini adalah komentar ke-'+(added+1)+' dari 10. Pahami konteks dan tanggapi secara spesifik. Gaya harus natural dan bervariasi: pertanyaan, pendapat, pengalaman, saran, informasi tambahan, atau humor ringan bila sesuai. Jangan memaksakan humor pada topik sensitif. Jangan mengulang komentar sebelumnya. Buat username 2-3 kata yang unik, natural, tanpa underscore, camelCase, atau angka. Username yang sudah dipakai: '+Array.from(usedAuthors).join(', ')+'. Komentar sebelumnya: '+(existing||'belum ada')+'. Postingan: Judul: '+created.title+'. Kategori: '+created.category+'. Isi: '+created.body+'. Balas HANYA JSON valid: {"comments":[{"author":"Nama Akun","avatar":"emoji","text":"isi komentar"}]}. Array wajib berisi tepat SATU objek.';
-    const raw=await forumGenerate({...apiConfig,maxTokens:512},prompt,'comments');
+    const prompt='Buat SATU komentar untuk postingan forum komunitas Indonesia berikut. Ini komentar ke-'+(added+1)+' dari 10. Pahami judul, isi, dan kategori; tanggapi detail spesifik. Buat karakter akun terasa berbeda-beda: ada yang ceplas-ceplos, observatif, kalem, kritis, suportif, sedikit usil, atau punya pengalaman relevan. Variasikan panjang kalimat dan pembuka. Humor boleh spontan dan cerdas jika konteks cocok, jangan dipaksakan. Hindari kalimat template, pujian kosong, nasihat generik, dan pengulangan. Jangan mengulang komentar sebelumnya. Username 2-3 kata natural, tanpa underscore, camelCase, atau angka. Username yang sudah dipakai: '+Array.from(usedAuthors).join(', ')+'. Komentar sebelumnya: '+(existing||'belum ada')+'. Postingan: Judul: '+created.title+'. Kategori: '+created.category+'. Isi: '+created.body+'. Balas HANYA JSON valid: {"comments":[{"author":"Nama Akun","avatar":"emoji","text":"isi komentar"}]}. Array wajib tepat SATU objek.';
+    const raw=await forumGenerateWithRetry({...apiConfig,maxTokens:512},prompt,'comments');
     const data=parseAiJson<any>(raw);
     const item=Array.isArray(data.comments)?data.comments[0]:null;
-    const author=String(item?.author||'').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);
+    const author=String(item?.author||'').trim().replace(/[_]+/g,' ').replace(/\\s+/g,' ').slice(0,32);
     const text=String(item?.text||'').trim().slice(0,500);
     const normalizedAuthor=author.toLocaleLowerCase('id');
-    if(!author||!text||data.comments.length!==1||usedAuthors.has(normalizedAuthor))continue;
+    if(!author||!text||data.comments.length!==1||usedAuthors.has(normalizedAuthor)){
+     await new Promise(resolve=>setTimeout(resolve,1200));
+     continue;
+    }
     usedAuthors.add(normalizedAuthor);
-    const comment:ForumComment={id:makeId(),author,avatar:String(item?.avatar||'🙂').slice(0,120),text,createdAt:Date.now(),likes:Math.floor(Math.random()*36)+1};
+    const comment:ForumComment={id:makeId(),author,avatar:String(item?.avatar||'🙂').slice(0,120),text,createdAt:Date.now(),likes:Math.floor(Math.random()*36)+1,ai:true};
     created.comments=[...created.comments,comment];
     setState(s=>({...s,posts:s.posts.map(p=>p.id===created.id?{...p,comments:[...p.comments,comment]}:p)}));
     added++;
     if(added<10)await new Promise(resolve=>setTimeout(resolve,1200));
    }
-   if(added<10)throw new Error('Hanya '+added+' dari 10 komentar berhasil dibuat setelah '+attempts+' percobaan.');
   }catch(e){
-   window.alert('Postingan sudah terbit, tetapi pembuatan komentar AI berhenti setelah '+added+'/10 komentar. '+(e instanceof Error?e.message:'Periksa koneksi dan kuota API.'));
+   window.alert('Postingan sudah terbit. Komentar AI berhasil dibuat '+added+'/10. Proses berhenti karena: '+(e instanceof Error?e.message:'Kesalahan API')+'.');
   }
  };
  const createPost = ()=>{
@@ -321,7 +336,59 @@ export default function ForumApp() {
   navigate('feed');
   if(state.settings.aiComments){const apiConfig={...state.settings.api};aiCommentQueue.current=aiCommentQueue.current.then(()=>generateInitialComments(created,apiConfig)).catch(()=>{});}
  };
- const addComment = async ()=>{if(!post||!commentText.trim()||busy)return;const text=commentText.trim();const target=replyTarget?post.comments.find(c=>c.id===replyTarget.id):undefined;const comment:ForumComment={id:makeId(),author:state.profile.username,avatar:state.profile.avatar,text,createdAt:Date.now(),likes:Math.floor(Math.random()*8),...(target?{parentId:target.id,replyToAuthor:target.author}:{})};setState(s=>({...s,posts:s.posts.map(p=>p.id===post.id?{...p,comments:[...p.comments,comment]}:p)}));setCommentText('');setReplyTarget(null);if(!target||target.author===state.profile.username||target.author==='kamu'||!state.settings.aiComments||!state.settings.api.enabled)return;setBusy(true);try{const history=post.comments.filter(c=>c.id===target.id||c.parentId===target.id).map(c=>c.author+': '+c.text).join('\\n');const rawReply=await forumGenerate(state.settings.api,'Kamu sedang membalas komentar pengguna di forum. Tulis sebagai akun '+target.author+'. Balas isi dan maksud komentar terbaru secara langsung, relevan, natural, singkat, dan dengan sudut pandang sendiri. DILARANG menyalin, mengulang, memparafrasekan terlalu dekat, atau hanya menyebut ulang teks komentar pengguna. Jika pengguna menulis satu kata seperti "bohong", tanggapi maknanya dengan kalimat yang masuk akal, jangan balas dengan kata yang sama. Konteks postingan: '+post.title+' — '+post.body+'. Komentar asli yang sedang dibalas dari '+target.author+': '+target.text+'. Riwayat thread: '+history+'. Komentar terbaru pengguna ('+state.profile.username+'): '+text+'. Setelah balasan akun '+target.author+', buat TEPAT 2 anggota lain ikut nimbrung secara relevan. Keluarkan HANYA JSON valid: {"reply":"balasan substantif dari '+target.author+' yang tidak mengulang komentar pengguna","others":[{"author":"Nama Dua Kata","avatar":"emoji","text":"komentar ikut nimbrung"},{"author":"Nama Dua Kata","avatar":"emoji","text":"komentar ikut nimbrung"}]}');let parsed:any;try{const cleaned=rawReply.trim().replace(/^\`\`\`(?:json)?\s*/i,'').replace(/\s*\`\`\`$/,'');parsed=parseAiJson<any>(cleaned);}catch{throw new Error('AI mengembalikan format balasan yang tidak valid.');}const aiReply=String(parsed.reply||'').trim();const normalizeReply=(value:string)=>value.toLocaleLowerCase('id').replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(!aiReply||normalizeReply(aiReply)===normalizeReply(text))throw new Error('AI mengulang teks komentar, jadi balasan duplikat dibatalkan.');const newComments:ForumComment[]=[{id:makeId(),author:target.author,avatar:target.avatar,text:aiReply.slice(0,500),createdAt:Date.now(),parentId:comment.id,replyToAuthor:state.profile.username,likes:Math.floor(Math.random()*24)+1}];(Array.isArray(parsed.others)?parsed.others.slice(0,2):[]).forEach((o:any)=>newComments.push({id:makeId(),author:String(o.author||'Teman Forum').replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32),avatar:String(o.avatar||'🙂').slice(0,120),text:String(o.text||'').slice(0,500),createdAt:Date.now()+newComments.length,parentId:comment.id,replyToAuthor:state.profile.username,likes:Math.floor(Math.random()*30)+1}));setState(s=>({...s,posts:s.posts.map(p=>p.id===post.id?{...p,comments:[...p.comments,...newComments]}:p)}));}catch(e){window.alert('Balasan anggota Forum gagal: '+(e instanceof Error?e.message:'Kesalahan API'));}finally{setBusy(false);}};
+ const generateAiReplyChain = async (targetPost:ForumPost,userComment:ForumComment,target:ForumComment,apiConfig:ForumApiConfig)=>{
+  const ownPost=targetPost.author===state.profile.username||targetPost.author==='kamu';
+  if(!ownPost||!target.ai)return;
+  const aiAuthors=Array.from(new Set(targetPost.comments.filter(c=>c.ai).map(c=>c.author))).filter(Boolean);
+  if(!aiAuthors.includes(target.author))aiAuthors.unshift(target.author);
+  let previousId=userComment.id;
+  let previousAuthor=state.profile.username;
+  let previousText=userComment.text;
+  const thread=[...targetPost.comments,userComment];
+  let added=0;
+  while(added<5){
+   const forcedAuthor=added===0?target.author:null;
+   const candidates=aiAuthors.filter(name=>name!==previousAuthor);
+   const prompt='Lanjutkan percakapan pada postingan milik pengguna ini dengan SATU balasan yang terasa seperti obrolan forum sungguhan. Ini balasan otomatis AI ke-'+(added+1)+' dari maksimal 5 dalam rangkaian ini. Postingan: '+targetPost.title+' — '+targetPost.body+'. Komentar yang sedang dibalas dari '+previousAuthor+': '+previousText+'. Riwayat thread: '+thread.slice(-8).map(c=>c.author+': '+c.text).join(' | ')+'. '+(forcedAuthor?'Kamu WAJIB menulis sebagai akun '+forcedAuthor+'.':'Pilih satu akun AI yang berbeda dari akun terakhir ('+previousAuthor+') dari daftar akun yang tersedia: '+candidates.join(', ')+'. Gunakan nama akun persis seperti daftar.').+' Tanggapi poin terakhir secara spesifik; boleh menyanggah, bercanda, menambahkan pengalaman, bertanya, atau memberi sudut pandang baru. Jangan mengulang isi sebelumnya, jangan selalu setuju, dan jangan membuat komentar generik. Panjang alami 1-3 kalimat. Keluarkan HANYA JSON valid: {"comments":[{"author":"nama akun","avatar":"emoji","text":"balasan"}]}. Tepat satu objek.';
+   const raw=await forumGenerateWithRetry({...apiConfig,maxTokens:512},prompt,'comments');
+   const data=parseAiJson<any>(raw);
+   const item=Array.isArray(data.comments)?data.comments[0]:null;
+   const author=String(forcedAuthor||item?.author||'').trim().replace(/[_]+/g,' ').replace(/\\s+/g,' ').slice(0,32);
+   const replyText=String(item?.text||'').trim().slice(0,500);
+   if(!author||!replyText||data.comments.length!==1||(!forcedAuthor&&!candidates.includes(author))||author===previousAuthor){
+    await new Promise(resolve=>setTimeout(resolve,1200));
+    continue;
+   }
+   const reply:ForumComment={id:makeId(),author,avatar:String(item?.avatar||target.avatar||'🙂').slice(0,120),text:replyText,createdAt:Date.now()+added,parentId:previousId,replyToAuthor:previousAuthor,likes:Math.floor(Math.random()*24)+1,ai:true};
+   thread.push(reply);
+   setState(s=>({...s,posts:s.posts.map(p=>p.id===targetPost.id?{...p,comments:[...p.comments,reply]}:p)}));
+   previousId=reply.id;
+   previousAuthor=reply.author;
+   previousText=reply.text;
+   added++;
+   if(added<5)await new Promise(resolve=>setTimeout(resolve,1200));
+  }
+ };
+ const addComment = async ()=>{
+  if(!post||!commentText.trim()||busy)return;
+  const text=commentText.trim();
+  const target=replyTarget?post.comments.find(c=>c.id===replyTarget.id):undefined;
+  const comment:ForumComment={id:makeId(),author:state.profile.username,avatar:state.profile.avatar,text,createdAt:Date.now(),likes:Math.floor(Math.random()*8),...(target?{parentId:target.id,replyToAuthor:target.author}:{})};
+  setState(s=>({...s,posts:s.posts.map(p=>p.id===post.id?{...p,comments:[...p.comments,comment]}:p)}));
+  setCommentText('');
+  setReplyTarget(null);
+  if(!target||!target.ai||(post.author!==state.profile.username&&post.author!=='kamu')||!state.settings.aiComments||!state.settings.api.enabled)return;
+  const apiConfig={...state.settings.api};
+  setBusy(true);
+  aiCommentQueue.current=aiCommentQueue.current.then(()=>generateAiReplyChain(post,comment,target,apiConfig));
+  try{
+   await aiCommentQueue.current;
+  }catch(e){
+   window.alert('Balasan AI gagal: '+(e instanceof Error?e.message:'Kesalahan API'));
+  }finally{
+   setBusy(false);
+  }
+ };
  const openFriendChat = async (username:string, avatar:string, contextPost:ForumPost) => {
   setBusy(true);
   try {
@@ -341,7 +408,7 @@ export default function ForumApp() {
   {screen==='feed'&&<><div className="h-14 px-4 flex items-center justify-between border-b border-white/10"><div className="font-bold text-xl tracking-wide">Forum</div><div className="flex items-center gap-2"><span className="rounded-full bg-white/10 px-3 py-1 text-xs">✦ 2</span><button onClick={generatePost} disabled={busy||!state.settings.api.enabled||!state.settings.api.apiKey.trim()||!state.settings.api.model.trim()} title="Generate postingan anggota Forum" className="rounded-full bg-white/10 px-3 py-2 text-xs disabled:opacity-40">{busy?'Membuat...':'✦ Generate'}</button><button onClick={()=>navigate('settings')} className="p-2"><GearSix size={21}/></button></div></div>
    <div className={'overflow-hidden border-b border-white/10 transition-all duration-200 ease-out '+(feedControlsVisible?'max-h-32 opacity-100 translate-y-0':'max-h-0 opacity-0 -translate-y-2 pointer-events-none')}><div className="px-4 py-2"><input value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder="Cari judul, isi, atau username..." className="w-full rounded-xl bg-white/10 px-3 py-2 text-sm outline-none"/></div><div className="flex gap-2 overflow-x-auto px-3 py-3">{CATEGORIES.map(c=><button key={c} onClick={()=>setCategory(c)} className={'whitespace-nowrap rounded-full px-3 py-1.5 text-xs '+(category===c?'bg-white text-black':'bg-white/10 text-white/70')}>{c}</button>)}</div></div>
    <div className="flex justify-end px-4 py-2"><select value={sort} onChange={e=>setSort(e.target.value as any)} className="bg-transparent text-xs text-white/70 outline-none"><option className="bg-[#111]">Terbaru</option><option className="bg-[#111]">Terpopuler</option></select></div>
-   <div ref={feedScrollRef} onScroll={e=>{const top=e.currentTarget.scrollTop;feedScrollPosition.current=top;const delta=top-lastFeedScrollTop.current;if(top<=8)setFeedControlsVisible(true);else if(delta>6)setFeedControlsVisible(false);else if(delta< -6)setFeedControlsVisible(true);lastFeedScrollTop.current=top;}} className="flex-1 overflow-y-auto pb-24">{posts.map(p=><article key={p.id} className="px-4 py-4 border-b border-white/10"><div className="flex items-center gap-2"><button onClick={()=>{setProfileName(p.author==='kamu'?state.profile.username:p.author);navigate('profile',p.id);}}><Avatar value={p.author==='kamu'?state.profile.avatar:p.avatar}/></button><button onClick={()=>{setProfileName(p.author);navigate('profile',p.id);}} className="font-semibold text-sm">{p.author==='kamu'?state.profile.username:p.author}</button><span className="rounded-full bg-white/10 px-2 py-1 text-[10px] text-white/65">{p.category}</span>{state.newPostIds.includes(p.id)&&<span className="rounded-full bg-emerald-500/15 text-emerald-300 px-2 py-1 text-[10px]">Baru</span>}{!state.readPostIds.includes(p.id)&&<span className="w-1.5 h-1.5 rounded-full bg-sky-400" title="Belum dibaca"/>}<span className="ml-auto text-[10px] text-white/40">{relative(p.createdAt)}</span></div><button onClick={()=>openPost(p.id)} className="text-left block w-full mt-3"><div className="font-semibold text-[15px] leading-snug">{p.title}</div><p className="mt-1 text-sm leading-relaxed text-white/65 line-clamp-2">{p.body}</p></button><div className="flex items-center gap-2 mt-3"><button onClick={()=>toggleBookmark(p.id)} className={'flex items-center gap-1 rounded-full px-3 py-1.5 text-xs '+(state.bookmarks.includes(p.id)?'bg-amber-300 text-black':'bg-white/10 text-white/75')}>{state.bookmarks.includes(p.id)?'★ Tersimpan':'☆ Simpan'}</button><button onClick={()=>vote(p)} className={'flex items-center gap-1 rounded-full px-3 py-1.5 text-xs '+(state.votes.includes(p.id)?'bg-white text-black':'bg-white/10 text-white/75')}><ArrowUp size={14}/>{p.votes}</button><button onClick={()=>openPost(p.id)} className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/75"><ChatCircle size={14}/>{p.comments.length}</button></div></article>)}</div>
+   <div ref={feedScrollRef} onScroll={e=>{const top=e.currentTarget.scrollTop;feedScrollPosition.current=top;setFeedControlsVisible(top<=8);}} className="flex-1 overflow-y-auto pb-24">{posts.map(p=><article key={p.id} className="px-4 py-4 border-b border-white/10"><div className="flex items-center gap-2"><button onClick={()=>{setProfileName(p.author==='kamu'?state.profile.username:p.author);navigate('profile',p.id);}}><Avatar value={p.author==='kamu'?state.profile.avatar:p.avatar}/></button><button onClick={()=>{setProfileName(p.author);navigate('profile',p.id);}} className="font-semibold text-sm">{p.author==='kamu'?state.profile.username:p.author}</button><span className="rounded-full bg-white/10 px-2 py-1 text-[10px] text-white/65">{p.category}</span>{state.newPostIds.includes(p.id)&&<span className="rounded-full bg-emerald-500/15 text-emerald-300 px-2 py-1 text-[10px]">Baru</span>}{!state.readPostIds.includes(p.id)&&<span className="w-1.5 h-1.5 rounded-full bg-sky-400" title="Belum dibaca"/>}<span className="ml-auto text-[10px] text-white/40">{relative(p.createdAt)}</span></div><button onClick={()=>openPost(p.id)} className="text-left block w-full mt-3"><div className="font-semibold text-[15px] leading-snug">{p.title}</div><p className="mt-1 text-sm leading-relaxed text-white/65 line-clamp-2">{p.body}</p></button><div className="flex items-center gap-2 mt-3"><button onClick={()=>toggleBookmark(p.id)} className={'flex items-center gap-1 rounded-full px-3 py-1.5 text-xs '+(state.bookmarks.includes(p.id)?'bg-amber-300 text-black':'bg-white/10 text-white/75')}>{state.bookmarks.includes(p.id)?'★ Tersimpan':'☆ Simpan'}</button><button onClick={()=>vote(p)} className={'flex items-center gap-1 rounded-full px-3 py-1.5 text-xs '+(state.votes.includes(p.id)?'bg-white text-black':'bg-white/10 text-white/75')}><ArrowUp size={14}/>{p.votes}</button><button onClick={()=>openPost(p.id)} className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/75"><ChatCircle size={14}/>{p.comments.length}</button></div></article>)}</div>
    <button onClick={()=>navigate('compose')} className="absolute bottom-7 right-5 w-14 h-14 rounded-full bg-white text-black shadow-xl flex items-center justify-center"><Plus size={27}/></button></>}
   {screen==='detail'&&post&&<><Header title="Detail postingan" action={<button onClick={()=>{if(navigator.share)navigator.share({title:post.title,text:post.body}).catch(()=>{});else navigator.clipboard?.writeText(post.title+'\n'+post.body);}}><ShareNetwork size={20}/></button>}/><div className="flex-1 overflow-y-auto"><div className="p-4 border-b border-white/10"><div className="flex items-center gap-2"><Avatar value={post.avatar}/><div><div className="font-semibold text-sm">{post.author}</div><div className="text-xs text-white/40">{post.category} · {relative(post.createdAt)}</div></div></div><h2 className="text-lg font-bold mt-4">{post.title}</h2><p className="text-sm leading-relaxed text-white/75 mt-2 whitespace-pre-wrap">{post.body}</p><div className="flex gap-2 mt-4"><button onClick={()=>vote(post)} className="rounded-full bg-white/10 px-3 py-2 text-xs flex items-center gap-1"><ArrowUp size={14}/>{post.votes}</button><span className="rounded-full bg-white/10 px-3 py-2 text-xs">{post.comments.length} komentar</span></div></div><div className="px-4 py-4 font-semibold text-sm">Komentar ({post.comments.length})</div>{post.comments.filter(c=>!c.parentId).map(c=>renderComment(c))}</div><div className="p-3 border-t border-white/10">{replyTarget&&<div className="flex items-center justify-between px-2 pb-2 text-xs text-white/55"><span>Membalas <b className="text-white/80">{replyTarget.author}</b></span><button onClick={()=>setReplyTarget(null)} className="text-white/45">Batal ×</button></div>}<div className="flex gap-2"><input value={commentText} onChange={e=>setCommentText(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addComment()} placeholder={replyTarget?'Balas komentar '+replyTarget.author+'...':'Tulis komentar...'} className="flex-1 rounded-full bg-white/10 px-4 py-3 text-sm outline-none"/><button onClick={addComment} disabled={busy} className="rounded-full bg-white text-black px-4 text-xs font-semibold disabled:opacity-50">{busy?'...':'Kirim ✦2'}</button></div></div></>}
    {screen==='profile'&&<>
