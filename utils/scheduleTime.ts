@@ -31,3 +31,10 @@ export const getCurrentScheduleSlotIndex = (
     }
     return -1;
 };
+
+/** 跨午夜睡眠时间刻度格式化；与 LiliumOS 的时间轴显示保持一致。 */
+export const formatSleepTimelineTime = (minutes: number): string => {
+    const normalized = ((minutes % (24 * 60)) + 24 * 60) % (24 * 60);
+    const prefix = minutes >= 24 * 60 ? '次日 ' : '';
+    return `${prefix}${String(Math.floor(normalized / 60)).padStart(2, '0')}:${String(normalized % 60).padStart(2, '0')}`;
+};
