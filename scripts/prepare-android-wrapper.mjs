@@ -68,8 +68,8 @@ let appGradle = fs.readFileSync(appGradlePath, 'utf8');
 if (!appGradle.includes('androidx.webkit:webkit:')) {
   appGradle += '\n// WebView feature detection used by SullyOS desktop-pet integration.\ndependencies { implementation "androidx.webkit:webkit:$rootProject.ext.androidxWebkitVersion" }\n';
 }
-if (!appGradle.includes('versionCode 30551')) {
-  appGradle += '\nandroid { defaultConfig { versionCode 30551; versionName "3.5.51" } }\n';
+if (!appGradle.includes('versionCode 32300')) {
+  appGradle += '\nandroid { defaultConfig { versionCode 32300; versionName "3.23" } }\n';
 }
 const keystoreBase64 = process.env.ANDROID_KEYSTORE_BASE64?.trim();
 if (keystoreBase64) {
