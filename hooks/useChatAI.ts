@@ -3,6 +3,7 @@ import { IS_IOS_PACKAGE } from '../utils/iosPackage';
 import { resolveAuxiliaryApi } from '../utils/apiSlots';
 import { createReplyRun, withReplyCancellation } from '../utils/chatReplyCancellation';
 import { notifyPetChatReply } from '../utils/desktopPet/chatActivity';
+import { buildMomentsChatInjection, refreshMomentsCache } from '../utils/emMomentsContext';
 
 import { useState, useRef, useEffect, useSyncExternalStore, MutableRefObject } from 'react';
 import { CharacterProfile, UserProfile, Message, Emoji, EmojiCategory, GroupProfile, RealtimeConfig, CharacterBuff, Amsg2ExpiredNoticeRecord, DialogueApiConfig } from '../types';
@@ -492,6 +493,8 @@ export const useChatAI = ({
     homePhoneContext,
     worldbookScene,
 }: UseChatAIProps) => {
+
+    useEffect(() => { if (char) void refreshMomentsCache(); }, [char?.id]);
 
     // 「正在输入」只看当前角色的回复占位：同一个聊天页切到别的角色时，后台那一轮不该让新角色也显示生成中，
     // 停止键也只停当前角色那一轮（stopReplyRuns 按角色停）。
@@ -994,6 +997,8 @@ export const useChatAI = ({
             if (opts?.rerollPrompt) fullMessages.push({ role: 'user', content: opts.rerollPrompt });
             const promptBuildSkipped = payload.flags.promptBuildSkipped;
             if (!promptBuildSkipped) {
+                const momentsContext = buildMomentsChatInjection(char, userProfile.name);
+                if (momentsContext) fullMessages.splice(Math.max(1, payload.volatileTailIndex), 0, { role: 'system', content: momentsContext });
                 // Snapshot only this recipient's pending gifts, even when the
                 // card has scrolled out of history. Rerolls replace old turns.
                 if (!skipEmotionInjection) {
