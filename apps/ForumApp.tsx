@@ -311,7 +311,8 @@ export default function ForumApp() {
     const author=String(item?.author||'').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);
     const text=String(item?.text||'').trim().slice(0,500);
     const normalizedAuthor=author.toLocaleLowerCase('id');
-    if(!author||!text||data.comments.length!==1||usedAuthors.has(normalizedAuthor)){
+    const normalizedText=text.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+    if(!author||!text||data.comments.length!==1||usedAuthors.has(normalizedAuthor)||created.comments.some(existing=>existing.text.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim()===normalizedText)){
      await new Promise(resolve=>setTimeout(resolve,1200));
      continue;
     }
@@ -338,8 +339,8 @@ export default function ForumApp() {
  };
  const generateAiReplyChain = async (targetPost:ForumPost,userComment:ForumComment,target:ForumComment,apiConfig:ForumApiConfig)=>{
   const ownPost=targetPost.author===state.profile.username||targetPost.author==='kamu';
-  if(!ownPost||!target.ai)return;
-  const aiAuthors=Array.from(new Set(targetPost.comments.filter(c=>c.ai).map(c=>c.author))).filter(Boolean);
+  if(!ownPost||(!target.ai&&target.author===state.profile.username)||target.author==='kamu')return;
+  const aiAuthors=Array.from(new Set(targetPost.comments.filter(c=>c.ai||(c.author!==state.profile.username&&c.author!=='kamu')).map(c=>c.author))).filter(Boolean);
   if(!aiAuthors.includes(target.author))aiAuthors.unshift(target.author);
   let previousId=userComment.id;
   let previousAuthor=state.profile.username;
@@ -355,7 +356,8 @@ export default function ForumApp() {
    const item=Array.isArray(data.comments)?data.comments[0]:null;
    const author=String(forcedAuthor||item?.author||'').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);
    const replyText=String(item?.text||'').trim().slice(0,500);
-   if(!author||!replyText||data.comments.length!==1||(!forcedAuthor&&!candidates.includes(author))||author===previousAuthor){
+   const normalizedReply=replyText.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+   if(!author||!replyText||data.comments.length!==1||(!forcedAuthor&&!candidates.includes(author))||author===previousAuthor||thread.some(existing=>existing.text.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim()===normalizedReply)){
     await new Promise(resolve=>setTimeout(resolve,1200));
     continue;
    }
@@ -377,7 +379,7 @@ export default function ForumApp() {
   setState(s=>({...s,posts:s.posts.map(p=>p.id===post.id?{...p,comments:[...p.comments,comment]}:p)}));
   setCommentText('');
   setReplyTarget(null);
-  if(!target||!target.ai||(post.author!==state.profile.username&&post.author!=='kamu')||!state.settings.aiComments||!state.settings.api.enabled)return;
+  if(!target||(post.author!==state.profile.username&&post.author!=='kamu')||(target.author===state.profile.username||target.author==='kamu')||!state.settings.aiComments||!state.settings.api.enabled)return;
   const apiConfig={...state.settings.api};
   setBusy(true);
   aiCommentQueue.current=aiCommentQueue.current.then(()=>generateAiReplyChain(post,comment,target,apiConfig));
