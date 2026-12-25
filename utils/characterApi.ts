@@ -1,7 +1,7 @@
 import type { APIConfig, ApiPreset, CharacterProfile, DialogueApiConfig } from '../types';
 import { llmApiType } from './llmEndpoint';
 import { normalizeDialogueSlot } from './apiConfigNormalize';
-import { readStoredPresets, resolveEffectiveSlot, resolveGlobalMainApi } from './apiSlots';
+import { inspectSlotPresetBinding, readStoredPresets, resolveEffectiveSlot, resolveGlobalMainApi } from './apiSlots';
 
 export function normalizeDialogueMaxTokens(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
@@ -50,4 +50,18 @@ export function describeDialogueApi(
   try { host = new URL(effective.baseUrl).host; } catch { /* Unconfigured/invalid URL. Never display credentials. */ }
   const detail = [host, effective.model || '未设置模型'].filter(Boolean).join(' · ');
   return bound ? `预设「${bound.name}」 · ${detail}` : detail;
+}
+
+
+/** Compatibility adapter for original Lilium apps that still call the legacy resolver. */
+export function resolveCharacterApiConfig(
+  character: Pick<CharacterProfile, 'dialogueApi'> | null | undefined,
+  globalApiConfig: APIConfig,
+  apiPresets: ApiPreset[] = readStoredPresets(),
+): { apiConfig: APIConfig; source: 'global' | 'preset'; preset?: ApiPreset } {
+  const binding = inspectSlotPresetBinding(character?.dialogueApi, apiPresets);
+  const apiConfig = resolveDialogueApi(globalApiConfig, character, undefined, apiPresets);
+  return binding.status === 'bound'
+    ? { apiConfig, source: 'preset', preset: binding.preset }
+    : { apiConfig, source: 'global' };
 }
