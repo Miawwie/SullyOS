@@ -169,7 +169,7 @@ const commentIdeas = (post:ForumPost) => {
 function Avatar({value}:{value:string}) { return <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-xl shrink-0 overflow-hidden">{value?.startsWith('data:image/')||value?.startsWith('https://')||value?.startsWith('http://')?<img src={value} alt="Foto profil" className="w-full h-full object-cover"/>:(value||'🙂')}</div>; }
 
 export default function ForumApp() {
- const { openApp, addCharacter, updateCharacter, setActiveCharacterId, characters } = useOS();
+ const { openApp, addCharacter, updateCharacter, setActiveCharacterId, characters, registerBackHandler } = useOS();
  const [state,setState] = useState<ForumState>(()=>readState());
  const [category,setCategory] = useState('Semua');
  const [sort,setSort] = useState<'Terbaru'|'Terpopuler'>('Terbaru');
@@ -177,8 +177,8 @@ export default function ForumApp() {
  const [searchQuery,setSearchQuery] = useState('');
  const feedScrollRef = useRef<HTMLDivElement|null>(null);
  const feedScrollPosition = useRef(0);
- const skipHistoryPush = useRef(false);
- const initialHistoryReady = useRef(false);
+ const navigationStack = useRef<Array<{screen: typeof screen; selected: string | null}>>([]);
+ const backHandlerRef = useRef<() => boolean>(() => false);
  const [selected,setSelected] = useState<string|null>(null);
  const [draftTitle,setDraftTitle] = useState('');
  const [draftBody,setDraftBody] = useState('');
@@ -189,12 +189,12 @@ export default function ForumApp() {
  const [profileName,setProfileName] = useState('');
  const [busy,setBusy] = useState(false);
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}},[state]);
- useEffect(()=>{if(!initialHistoryReady.current){window.history.pushState({forum:true,screen:'feed',selected:null},'');initialHistoryReady.current=true;return;}if(skipHistoryPush.current){skipHistoryPush.current=false;return;}window.history.pushState({forum:true,screen,selected},'');},[screen,selected]);
- useEffect(()=>{const onPopState=(event:PopStateEvent)=>{const target=event.state;skipHistoryPush.current=true;setScreen(target?.forum?target.screen||'feed':'feed');setSelected(target?.forum?target.selected||null:null);};window.addEventListener('popstate',onPopState);return()=>window.removeEventListener('popstate',onPopState);},[]);
+ useEffect(()=>registerBackHandler(()=>backHandlerRef.current()),[registerBackHandler]);
  useEffect(()=>{if(screen==='feed'&&feedScrollRef.current)feedScrollRef.current.scrollTop=feedScrollPosition.current;},[screen]);
- const navigate=(next:typeof screen,postId?:string|null)=>{if(screen==='feed'&&feedScrollRef.current)feedScrollPosition.current=feedScrollRef.current.scrollTop;if(postId!==undefined)setSelected(postId);setScreen(next);};
+ const navigate=(next:typeof screen,postId?:string|null)=>{const nextSelected=postId===undefined?selected:postId;if(screen!==next||selected!==nextSelected)navigationStack.current.push({screen,selected});if(screen==='feed'&&feedScrollRef.current)feedScrollPosition.current=feedScrollRef.current.scrollTop;if(postId!==undefined)setSelected(postId);setScreen(next);};
  const openPost=(postId:string)=>{feedScrollPosition.current=feedScrollRef.current?.scrollTop||0;setSelected(postId);setState(s=>({...s,readPostIds:s.readPostIds.includes(postId)?s.readPostIds:[...s.readPostIds,postId],historyPostIds:[postId,...s.historyPostIds.filter(id=>id!==postId)].slice(0,50)}));navigate('detail',postId);};
- const back=()=>{if(window.history.state?.forum&&window.history.length>1)window.history.back();else{setScreen('feed');setSelected(null);}};
+ const back=()=>{const previous=navigationStack.current.pop();if(previous){setScreen(previous.screen);setSelected(previous.selected);}else{setScreen('feed');setSelected(null);}};
+ backHandlerRef.current=()=>{if(screen==='feed')return false;back();return true;};
  const posts = useMemo(()=>state.posts.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,12).filter(p=>category==='Semua'||p.category===category).filter(p=>{const q=searchQuery.trim().toLocaleLowerCase('id');return !q||p.title.toLocaleLowerCase('id').includes(q)||p.body.toLocaleLowerCase('id').includes(q)||p.author.toLocaleLowerCase('id').includes(q);}).sort((a,b)=>sort==='Terbaru'?b.createdAt-a.createdAt:b.votes-a.votes),[state.posts,category,sort,searchQuery]);
  const post = state.posts.find(p=>p.id===selected) || null;
  const isOwnProfile = profileName===state.profile.username || profileName==='kamu';
