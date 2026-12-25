@@ -1,16 +1,16 @@
-name: Build SullyOS Android APK (master)
+name: Build SullyOS Android APK (MasterAndroid)
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - master
+      - MasterAndroid
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-apk-master
+  group: android-apk-masterandroid
   cancel-in-progress: true
 
 jobs:
@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Checkout master source
+      - name: Checkout MasterAndroid source (latest master baseline)
         uses: actions/checkout@v4
         with:
-          ref: master
+          ref: MasterAndroid
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -67,7 +67,7 @@ jobs:
             echo "release_signing=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build web assets from master
+      - name: Build web assets from MasterAndroid
         env:
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
@@ -105,7 +105,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: SullyOS-master-debug
+          name: SullyOS-MasterAndroid-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -124,7 +124,7 @@ jobs:
         if: ${{ steps.build-config.outputs.release_signing == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: SullyOS-master-release
+          name: SullyOS-MasterAndroid-release
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
