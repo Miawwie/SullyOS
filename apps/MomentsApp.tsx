@@ -22,6 +22,8 @@ import { MomentsDB } from '../utils/momentsDb';
 import { runCharacterLook } from '../utils/momentsLook';
 import { DB } from '../utils/db';
 import { refreshMomentsCache } from '../utils/emMomentsContext';
+import { disconnectMomentsBackend, isMomentsBackendPaired, pairMomentsBackend } from '../utils/emMomentsBackend';
+import { syncMomentsAgentBackend } from '../utils/emMomentsAgentSync';
 
 type Screen = 'feed' | 'compose';
 
@@ -73,6 +75,14 @@ const MomentsApp: React.FC = () => {
     }, [characters]);
 
     useEffect(() => { refresh().finally(() => setLoading(false)); }, [refresh]);
+
+    useEffect(() => {
+        let active = true;
+        const sync = () => { if (active) void syncMomentsAgentBackend(characters, userName); };
+        sync();
+        const timer = window.setInterval(sync, 45_000);
+        return () => { active = false; window.clearInterval(timer); };
+    }, [characters, userName]);
 
     const feed = useMemo(() => buildFeed(userPosts, characters), [userPosts, characters]);
     const interOf = useCallback((postId: string) => interactions[postId] ?? emptyInteractions(postId), [interactions]);
@@ -329,8 +339,29 @@ const MomentsApp: React.FC = () => {
         return <div className="h-full flex items-center justify-center" style={{ background: F.appBg, fontSize: 14, color: F.textTertiary }}>加载中...</div>;
     }
 
+    const configureAgentBackend = async () => {
+        if (isMomentsBackendPaired()) {
+            if (window.confirm('Agent Backend sudah terhubung. Putuskan koneksi perangkat ini?')) {
+                disconnectMomentsBackend();
+                addToast('Koneksi Agent Backend diputus', 'info');
+            }
+            return;
+        }
+        const baseUrl = window.prompt('Alamat Lilium Agent Backend (contoh: https://host:port)');
+        if (!baseUrl?.trim()) return;
+        const code = window.prompt('Masukkan kode pairing 6 digit dari Lilium Agent Backend');
+        if (!code?.trim()) return;
+        try {
+            await pairMomentsBackend(baseUrl, code.trim(), 'SullyOS Moments');
+            await syncMomentsAgentBackend(characters, userName);
+            addToast('Lilium Agent Backend terhubung', 'success');
+        } catch (error) {
+            addToast(error instanceof Error ? error.message : 'Gagal menghubungkan Agent Backend', 'error');
+        }
+    };
+
     const top = screen === 'feed'
-        ? { title: '朋友圈', onBack: closeApp, right: <IconBtn onClick={() => setScreen('compose')} label="发动态"><Plus size={21} weight="bold" color={F.textPrimary} /></IconBtn> }
+        ? { title: '朋友圈', onBack: closeApp, right: <div className="flex items-center"><IconBtn onClick={() => void configureAgentBackend()} label="Koneksi Agent Backend"><span style={{ fontSize: 10, color: isMomentsBackendPaired() ? '#16a34a' : F.textSecondary }}>AG</span></IconBtn><IconBtn onClick={() => setScreen('compose')} label="发动态"><Plus size={21} weight="bold" color={F.textPrimary} /></IconBtn></div> }
         : { title: '发动态', onBack: () => setScreen('feed'), right: null };
 
     return (
