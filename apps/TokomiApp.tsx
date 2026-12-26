@@ -122,7 +122,7 @@ const billData:TokomiBill={id:orderId,items:items.map(({p,n})=>({product:p,qty:n
 const payForMeOrder:Order={id:orderId,product:items[0].p,qty:items.reduce((sum,item)=>sum+item.n,0),total:billData.total,status:'Menunggu keputusan',payer:selectedPayer.name,recipient:selectedRecipient.name,message};
 try{
 await DB.saveMessage({charId:selectedPayer.id,role:'user',type:'tokomi_bill',content:message,timestamp:createdAt,metadata:{source:'tokomi',tokomiBill:billData}});
-setOrders(previous=>[payForMeOrder,...previous.filter(item=>item.id!==payForMeOrder.id)]);setBill(billData);setBills(previous=>[billData,...previous.filter(item=>item.id!==billData.id)]);setCart({});setRequestOpen(false);setPage('messages');setActiveCharacterId(selectedPayer.id);window.dispatchEvent(new Event('active-msg-progress'));window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-request',{detail:{orderId:orderId,bill:billData,characterId:selectedPayer.id}}));notify('Pesanan dibuat');openApp(AppID.Chat);
+setOrders(previous=>[payForMeOrder,...previous.filter(item=>item.id!==payForMeOrder.id)]);setBill(billData);setBills(previous=>[billData,...previous.filter(item=>item.id!==billData.id)]);setCart({});setRequestOpen(false);setPage('messages');setActiveCharacterId(selectedPayer.id);window.dispatchEvent(new Event('active-msg-progress'));sessionStorage.setItem('tokomi:pendingPayForMe',JSON.stringify({orderId:orderId,bill:billData,characterId:selectedPayer.id}));notify('Pesanan dibuat');openApp(AppID.Chat);
 }catch(error){console.error('[Tokomi] failed to save bill message',error);notify('Permintaan pembayaran gagal dikirim')}
 return;
 }

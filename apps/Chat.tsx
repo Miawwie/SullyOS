@@ -107,6 +107,7 @@ import ScheduleChangeNotice from '../components/chat/ScheduleChangeNotice';
 import { useChatAI } from '../hooks/useChatAI';
 import { pickVoiceHydrationTargets, readChatRefreshTail } from '../utils/chatPerfHelpers';
 import { useChatAutoReply } from '../hooks/useChatAutoReply';
+import { applyTokomiPayDecision } from '../utils/tokomiPayForMe';
 import { useChatDraft } from '../hooks/useChatDraft';
 import { cleanTextForTts, parseVoiceOutput } from '../utils/minimaxTts';
 import { collectVoiceBatchSubtitle, isPoisonedVoiceSubtitle } from '../utils/voiceSubtitle';
@@ -577,7 +578,9 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 const reply = after.filter(message => message.role === 'assistant' && message.timestamp >= detail.bill.createdAt)
                     .map(message => message.content).join('\n').trim();
                 if (!reply || !apiConfig.baseUrl || !apiConfig.apiKey || !apiConfig.model) {
-                    window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision: 'uncertain' } }));
+                    applyTokomiPayDecision(detail.orderId, 'uncertain');
+                applyTokomiPayDecision(detail.orderId, 'uncertain');
+                window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision: 'uncertain' } }));
                     return;
                 }
                 const classifierPrompt = [
@@ -597,12 +600,19 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 const raw = String(result?.choices?.[0]?.message?.content || '');
                 const parsed = JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] || '{}');
                 const decision = ['accept', 'reject', 'uncertain'].includes(parsed.decision) ? parsed.decision : 'uncertain';
+                applyTokomiPayDecision(detail.orderId, decision);
                 window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision } }));
             } catch (error) {
                 console.error('[Tokomi] Pay for Me response/classification failed', error);
+                applyTokomiPayDecision(detail.orderId, 'uncertain');
                 window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision: 'uncertain' } }));
             }
         };
+        const pendingRaw = sessionStorage.getItem('tokomi:pendingPayForMe');
+        if (pendingRaw) {
+            sessionStorage.removeItem('tokomi:pendingPayForMe');
+            try { void handleTokomiPayForMe(new CustomEvent('tokomi:pay-for-me-request', { detail: JSON.parse(pendingRaw) })); } catch {}
+        }
         window.addEventListener('tokomi:pay-for-me-request', handleTokomiPayForMe);
         return () => window.removeEventListener('tokomi:pay-for-me-request', handleTokomiPayForMe);
     }, [char?.id, triggerAI, apiConfig]);
