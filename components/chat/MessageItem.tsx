@@ -1966,11 +1966,12 @@ const MessageItem = React.memo(({
                 onClick={() => {
                     if (!bill) return;
                     try {
-                        sessionStorage.setItem('tokomi:openBill', JSON.stringify(bill));
-                        os?.openApp(AppID.Tokomi);
+                        const serializedBill = JSON.stringify(bill);
+                        if (serializedBill) sessionStorage.setItem('tokomi:openBill', serializedBill);
                     } catch (error) {
-                        console.warn('[Tokomi] unable to open bill detail', error);
+                        console.warn('[Tokomi] unable to preserve bill detail', error);
                     }
+                    os?.openApp(AppID.Tokomi);
                 }}
                 className="w-[280px] max-w-full overflow-hidden rounded-2xl border border-pink-300/30 bg-[#211923] text-left text-white shadow-lg"
             >
