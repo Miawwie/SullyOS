@@ -12,7 +12,7 @@ import { allComments, formatMomentTime, type LookItem, type LookReaction, type M
 const MAX_IMAGES_PER_CALL = 4;
 
 const messageToPlainText = (message: Message): string => {
-    const content = (message as Message & { content?: unknown }).content;
+    const content = (message as unknown as { content?: unknown }).content;
     if (typeof content === 'string') return content;
     if (Array.isArray(content)) return content.map(part => typeof part === 'string' ? part : String((part as { text?: unknown })?.text ?? '')).join(' ');
     return '';
