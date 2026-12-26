@@ -2,10 +2,12 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import { useOS } from '../context/OSContext';
 import { DB } from '../utils/db';
 import { AppID } from '../types';
+import { createSpaceStorage, rawSpaceStorage, SESSION_SPACE_ID } from '../utils/userSpaces';
 import {ArrowLeft,MagnifyingGlass as Search,Heart,Plus,Minus,Storefront as Store,UserCircle as UserRound,House as Home,ShoppingCart,CaretRight as ChevronRight,MapPin,CreditCard,Package,Check,Truck,X} from '@phosphor-icons/react';
 
 type Product={id:number;name:string;price:number;category:string;store:string;sold:number;rating:number;image:string;description:string;featured?:boolean};
-const readTokomiState=<T,>(key:string,fallback:T):T=>{try{if(typeof localStorage==='undefined')return fallback;const raw=localStorage.getItem('tokomi:'+key);return raw?JSON.parse(raw) as T:fallback}catch{return fallback}};
+const getTokomiStorage=():Storage|null=>{if(typeof window==='undefined')return null;try{return rawSpaceStorage?createSpaceStorage(rawSpaceStorage,SESSION_SPACE_ID):window.localStorage}catch{return window.localStorage}};
+const readTokomiState=<T,>(key:string,fallback:T):T=>{try{const raw=getTokomiStorage()?.getItem('tokomi:'+key);return raw?JSON.parse(raw) as T:fallback}catch{return fallback}};
 type Order={id:string;product:Product;qty:number;total:number;status:string;payer:string;recipient:string;message:string};
 type TokomiBill={id:string;items:{product:Product;qty:number}[];total:number;payer:string;payerId:string;recipient:string;note:string;message:string;status:'Belum bayar';createdAt:number};
 const consumePendingBill=():TokomiBill|null=>{try{const raw=sessionStorage.getItem('tokomi:openBill');if(!raw)return null;sessionStorage.removeItem('tokomi:openBill');return JSON.parse(raw) as TokomiBill}catch{return null}};
@@ -40,7 +42,7 @@ const [note,setNote]=useState(''),[phrase,setPhrase]=useState(phrases[0]),[custo
 const [orderTab,setOrderTab]=useState('Semua'),[toast,setToast]=useState(''),[storeName,setStoreName]=useState(()=>readTokomiState('storeName','')),[billOpen,setBillOpen]=useState(()=>Boolean(bill));
 const count=Object.values(cart).reduce((a,b)=>a+b,0),total=Object.entries(cart).reduce((a,[id,n])=>a+(products.find(p=>p.id===Number(id))?.price||0)*n,0);
 const list=useMemo(()=>products.filter(p=>(category==='Semua'||p.category===category)&&(p.name+' '+p.store+' '+p.category).toLowerCase().includes(query.toLowerCase())&&!blocked.includes(p.store)),[category,query,blocked]);
-useEffect(()=>{try{localStorage.setItem('tokomi:cart',JSON.stringify(cart));localStorage.setItem('tokomi:saved',JSON.stringify(saved));localStorage.setItem('tokomi:followed',JSON.stringify(followed));localStorage.setItem('tokomi:blocked',JSON.stringify(blocked));localStorage.setItem('tokomi:address',JSON.stringify(address));localStorage.setItem('tokomi:storeName',JSON.stringify(storeName))}catch(error){console.warn('[Tokomi] local persistence unavailable',error)}},[cart,saved,followed,blocked,address,storeName]);
+useEffect(()=>{try{const storage=getTokomiStorage();storage?.setItem('tokomi:cart',JSON.stringify(cart));storage?.setItem('tokomi:saved',JSON.stringify(saved));storage?.setItem('tokomi:followed',JSON.stringify(followed));storage?.setItem('tokomi:blocked',JSON.stringify(blocked));storage?.setItem('tokomi:address',JSON.stringify(address));storage?.setItem('tokomi:storeName',JSON.stringify(storeName))}catch(error){console.warn('[Tokomi] local persistence unavailable',error)}},[cart,saved,followed,blocked,address,storeName]);
 const selectedPayer=characters.find(c=>c.name===payer)||null;
 useEffect(()=>{if(!characters.some(c=>c.name===payer)&&characters.length)setPayer(characters[0].name)},[characters,payer]);
 useEffect(()=>{
