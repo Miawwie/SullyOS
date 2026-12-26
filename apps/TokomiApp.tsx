@@ -13,6 +13,7 @@ type Order={id:string;product:Product;qty:number;total:number;status:string;paye
 type TokomiBill={id:string;items:{product:Product;qty:number}[];total:number;payer:string;payerId:string;recipient:string;note:string;message:string;status:'Belum bayar';createdAt:number};
 const consumePendingBill=():TokomiBill|null=>{try{const raw=sessionStorage.getItem('tokomi:openBill');if(!raw)return null;sessionStorage.removeItem('tokomi:openBill');return JSON.parse(raw) as TokomiBill}catch{return null}};
 type TokomiGift={id:string;characterId:string;characterName:string;name:string;emoji:string;reply:string;createdAt:number};
+const consumePendingGift=():TokomiGift|null=>{try{const raw=sessionStorage.getItem('tokomi:openGift');if(!raw)return null;sessionStorage.removeItem('tokomi:openGift');return JSON.parse(raw) as TokomiGift}catch{return null}};
 type Page='shop'|'detail'|'cart'|'checkout'|'orders'|'order'|'profile'|'saved'|'followed'|'reviews'|'blocked'|'store'|'messages'|'gifts';
 const pink='#f45b98', cash=(n:number)=>'Rp '+n.toLocaleString('id-ID');
 const products:Product[]=[
@@ -31,8 +32,9 @@ const shell='rounded-2xl border border-white/10 bg-[#191920]';
 const TokomiApp:React.FC=()=>{
 const {characters,setActiveCharacterId,openApp,userProfile,apiConfig}=useOS();
 const [bill,setBill]=useState<TokomiBill|null>(consumePendingBill);
+const [pendingGift]=useState<TokomiGift|null>(consumePendingGift);
 const [bills,setBills]=useState<TokomiBill[]>(()=>bill?[bill]:[]);
-const [page,setPage]=useState<Page>(()=>bill?'messages':'shop'),[category,setCategory]=useState('Semua'),[query,setQuery]=useState('');
+const [page,setPage]=useState<Page>(()=>bill?'messages':pendingGift?'gifts':'shop'),[category,setCategory]=useState('Semua'),[query,setQuery]=useState('');
 const shopScrollRef=useRef<HTMLDivElement>(null);
 const [showTop,setShowTop]=useState(false);
 const [detailQty,setDetailQty]=useState(1),[productMenuOpen,setProductMenuOpen]=useState(false);
@@ -42,7 +44,7 @@ const [orders,setOrders]=useState<Order[]>([]),[active,setActive]=useState<Order
 const [recipientId,setRecipientId]=useState(()=>readTokomiState('recipientId','')),[payerId,setPayerId]=useState('');
 const [note,setNote]=useState(''),[phrase,setPhrase]=useState(phrases[0]),[custom,setCustom]=useState(''),[requestOpen,setRequestOpen]=useState(false),[peopleSheet,setPeopleSheet]=useState<null|'recipient'|'payer'>(null);
 const [orderTab,setOrderTab]=useState('Semua'),[toast,setToast]=useState(''),[storeName,setStoreName]=useState(()=>readTokomiState('storeName','')),[billOpen,setBillOpen]=useState(()=>Boolean(bill));
-const [giftPickerOpen,setGiftPickerOpen]=useState(false),[giftGenerating,setGiftGenerating]=useState(false),[gifts,setGifts]=useState<TokomiGift[]>([]),[activeGift,setActiveGift]=useState<TokomiGift|null>(null);
+const [giftPickerOpen,setGiftPickerOpen]=useState(false),[giftGenerating,setGiftGenerating]=useState(false),[gifts,setGifts]=useState<TokomiGift[]>([]),[activeGift,setActiveGift]=useState<TokomiGift|null>(pendingGift);
 const count=Object.values(cart).reduce((a,b)=>a+b,0),total=Object.entries(cart).reduce((a,[id,n])=>a+(products.find(p=>p.id===Number(id))?.price||0)*n,0);
 const list=useMemo(()=>products.filter(p=>(category==='Semua'||p.category===category)&&(p.name+' '+p.store+' '+p.category).toLowerCase().includes(query.toLowerCase())&&!blocked.includes(p.store)),[category,query,blocked]);
 useEffect(()=>{try{const storage=getTokomiStorage();storage?.setItem('tokomi:cart',JSON.stringify(cart));storage?.setItem('tokomi:saved',JSON.stringify(saved));storage?.setItem('tokomi:followed',JSON.stringify(followed));storage?.setItem('tokomi:blocked',JSON.stringify(blocked));storage?.setItem('tokomi:recipientId',JSON.stringify(recipientId));storage?.setItem('tokomi:storeName',JSON.stringify(storeName))}catch(error){console.warn('[Tokomi] local persistence unavailable',error)}},[cart,saved,followed,blocked,recipientId,storeName]);
@@ -56,11 +58,11 @@ if(giftGenerating)return;
 if(!apiConfig.baseUrl||!apiConfig.apiKey||!apiConfig.model){notify('Atur API percakapan terlebih dahulu di Settings');return}
 setGiftGenerating(true);
 try{
-const personality=[character.personality,character.description,character.bio,character.persona].filter(Boolean).join('；').slice(0,1800);
+const personality=[character.description,character.systemPrompt,character.worldview].filter(Boolean).join('；').slice(0,1800);
 const prompt=`Buat satu hadiah kejutan yang masuk akal diberikan oleh karakter fiksi ini kepada pengguna, lalu tulis balasan singkat dengan suara dan kepribadiannya. Nama hadiah harus spesifik dan bervariasi, misalnya rumah kucing, gantungan kelinci pink, atau parfum lavender. Jangan gunakan nama hadiah yang terlalu umum. Balasan 1-2 kalimat, natural, sesuai karakter.\nKarakter: ${character.name}\nKepribadian/konteks: ${personality||'Ikuti nama dan persona karakter.'}\nBalas HANYA JSON valid: {"name":"nama hadiah","emoji":"satu emoji yang cocok","reply":"ucapan karakter"}`;
-const data=await safeFetchJson(`${apiConfig.baseUrl.replace(/\\/+$/,'')}/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiConfig.apiKey}`},body:JSON.stringify({model:apiConfig.model,messages:[{role:'user',content:prompt}],temperature:0.95,max_tokens:280,stream:false})},0,45000,{appId:'tokomi',appName:'Tokomi',charId:character.id,charName:character.name,purpose:'Minta belikan hadiah'});
+const data=await safeFetchJson(`${apiConfig.baseUrl.replace(/\/+$/,'')}/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiConfig.apiKey}`},body:JSON.stringify({model:apiConfig.model,messages:[{role:'user',content:prompt}],temperature:0.95,max_tokens:280,stream:false})},0,45000,{appId:'tokomi',appName:'Tokomi',charId:character.id,charName:character.name,purpose:'Minta belikan hadiah'});
 const raw=String(data?.choices?.[0]?.message?.content||'').trim();
-const jsonText=raw.match(/\\{[\\s\\S]*\\}/)?.[0];if(!jsonText)throw new Error('AI tidak mengembalikan data hadiah yang valid');
+const jsonText=raw.match(/\{[\s\S]*\}/)?.[0];if(!jsonText)throw new Error('AI tidak mengembalikan data hadiah yang valid');
 const parsed=JSON.parse(jsonText);const name=String(parsed.name||'').trim();const reply=String(parsed.reply||'').trim();
 if(!name||!reply)throw new Error('Nama hadiah atau balasan karakter kosong');
 const emoji=String(parsed.emoji||'🎁').trim().slice(0,8)||'🎁';
