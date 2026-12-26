@@ -17,7 +17,7 @@ export default function TokomiGiftNotification(){
  if(!gift)return null;
  return <aside role="status" aria-label="Hadiah Tokomi" className="absolute left-4 right-4 top-[calc(var(--safe-area-top,0px)+42px)] z-[66] mx-auto flex max-w-[440px] items-center gap-3 rounded-2xl border border-pink-300/25 bg-[#211923] p-3 text-white shadow-2xl">
   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pink-500/15 text-2xl">{gift.emoji}</span>
-  <button className="min-w-0 flex-1 text-left" onClick={()=>{openApp(AppID.Tokomi);window.dispatchEvent(new CustomEvent('tokomi:open-gift',{detail:gift}));setGift(null)}}><b className="block text-xs">{gift.characterName} telah memberikan sesuatu untukmu</b><span className="mt-1 block truncate text-[11px] text-white/60">{gift.name}</span><small className="mt-1 block text-[10px] text-pink-300">Ketuk untuk melihat hadiah ›</small></button>
+  <button className="min-w-0 flex-1 text-left" onClick={()=>{try{sessionStorage.setItem('tokomi:openGift',JSON.stringify(gift))}catch{}openApp(AppID.Tokomi);window.dispatchEvent(new CustomEvent('tokomi:open-gift',{detail:gift}));setGift(null)}}><b className="block text-xs">{gift.characterName} telah memberikan sesuatu untukmu</b><span className="mt-1 block truncate text-[11px] text-white/60">{gift.name}</span><small className="mt-1 block text-[10px] text-pink-300">Ketuk untuk melihat hadiah ›</small></button>
   <button aria-label="Tutup notifikasi hadiah" onClick={()=>setGift(null)} className="p-1 text-white/50"><X size={17}/></button>
  </aside>;
 }
