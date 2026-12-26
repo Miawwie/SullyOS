@@ -17,6 +17,7 @@ import { parseCustomAppInstallInput, takeCustomAppInstallParam } from '../utils/
 import CustomAppModelPill from './customApps/CustomAppModelPill';
 import StatusBar from './os/StatusBar';
 import FriendFeedNotification from './os/FriendFeedNotification';
+import TokomiGiftNotification from './os/TokomiGiftNotification';
 import OptionalOverlayBoundary from './os/OptionalOverlayBoundary';
 import { SARModuleMonitor } from './sar/SARModuleMonitor';
 import Launcher from '../apps/Launcher';
@@ -1244,6 +1245,7 @@ const PhoneShell: React.FC = () => {
           {isDataLoaded && !isLocked && (
             <OptionalOverlayBoundary>
               <FriendFeedNotification />
+              <TokomiGiftNotification />
             </OptionalOverlayBoundary>
           )}
           {!isLocked && <SARModuleMonitor />}
