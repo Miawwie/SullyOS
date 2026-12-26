@@ -42,7 +42,11 @@ useEffect(()=>{
 let current=true;
 Promise.all(characters.map(character=>DB.getMessagesByCharId(character.id,true).catch(()=>[]))).then(groups=>{
 const loaded=groups.flat().filter(message=>message.type==='tokomi_bill'&&message.metadata?.tokomiBill).map(message=>message.metadata.tokomiBill as TokomiBill);
-if(current)setBills(previous=>Array.from(new Map([...loaded,...previous].map(item=>[item.id,item])).values()).sort((a,b)=>b.createdAt-a.createdAt));
+if(current)setBills(previous=>{
+const byId=new Map<string,TokomiBill>();
+[...loaded,...previous].forEach(item=>byId.set(item.id,item));
+return Array.from(byId.values()).sort((a,b)=>b.createdAt-a.createdAt);
+});
 });
 return()=>{current=false};
 },[characters]);
