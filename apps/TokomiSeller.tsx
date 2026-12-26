@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import { safeFetchJson } from '../utils/safeApi';
+import { AppID } from '../types';
 type SellerProduct={id:number;name:string;price:number;category:string;store:string;storeId:string;sold:number;rating:number;image:string;description:string;variants?:string[];sizes?:string[];imageSourceUrl?:string};
 type StoreRecord={id:string;name:string;createdAt:number};
 type Props={apiConfig:{baseUrl?:string;apiKey?:string;model?:string};onProductsChange:(items:SellerProduct[])=>void};
@@ -17,11 +18,11 @@ const [newName,setNewName]=useState(''),[generating,setGenerating]=useState(fals
 const activeStore=stores.find(s=>s.id===activeStoreId)||stores[0]||null;
 const storeItems=useMemo(()=>items.filter(p=>p.storeId===activeStore?.id),[items,activeStore]);
 useEffect(()=>{save('stores',stores);if(activeStore&&activeStoreId!==activeStore.id)setActiveStoreId(activeStore.id)},[stores,activeStore,activeStoreId]);
-useEffect(()=>{save('generatedProducts',items);onProductsChange(items)},[items,onProductsChange]);
+useEffect(()=>{save('generatedProducts',items);onProductsChange(items)},[items]);
 const createStore=()=>{const name=newName.trim();if(!name){setNotice('Masukkan nama toko terlebih dahulu');return}if(stores.some(s=>s.name.toLowerCase()===name.toLowerCase())){setNotice('Nama toko sudah digunakan');return}const next={id:'store-'+Date.now().toString(36),name,createdAt:Date.now()};setStores(prev=>[...prev,next]);setActiveStoreId(next.id);setNewName('');setNotice('Toko berhasil dibuat')};
 const generate=async()=>{if(!activeStore||generating)return;if(!apiConfig.baseUrl||!apiConfig.apiKey||!apiConfig.model){setNotice('Atur API percakapan terlebih dahulu di Settings');return}setGenerating(true);setNotice('');try{
 const prompt='Buat tepat 10 ide produk e-commerce berbeda dan realistis untuk katalog toko. Acak lintas kategori, jangan meminta keyword. Setiap item memiliki name, description, category, variants (array string), sizes (array string; kosong untuk non-pakaian). Untuk pakaian/sepatu isi ukuran. Jangan sertakan harga atau URL gambar. Kategori: '+categories.join(', ')+'. Balas hanya JSON valid: {"products":[...]}.';
-const result=await safeFetchJson(apiConfig.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+apiConfig.apiKey},body:JSON.stringify({model:apiConfig.model,messages:[{role:'user',content:prompt}],temperature:0.95,max_tokens:2200,stream:false})},0,60000,{appId:'tokomi',appName:'Tokomi',purpose:'Generate katalog produk'});
+const result=await safeFetchJson(apiConfig.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+apiConfig.apiKey},body:JSON.stringify({model:apiConfig.model,messages:[{role:'user',content:prompt}],temperature:0.95,max_tokens:2200,stream:false})},0,60000,{appId:AppID.Tokomi,appName:'Tokomi',purpose:'Generate katalog produk'});
 const raw=String(result?.choices?.[0]?.message?.content||'').trim(),match=raw.match(/\{[\s\S]*\}/);if(!match)throw new Error('AI tidak mengembalikan daftar produk valid');const parsed=JSON.parse(match[0]);if(!Array.isArray(parsed.products)||!parsed.products.length)throw new Error('Daftar produk AI kosong');
 const token=read('pinterestToken',''),created:SellerProduct[]=[];
 for(let i=0;i<Math.min(parsed.products.length,10);i++){const p=parsed.products[i],name=String(p.name||'').trim();if(!name)continue;let image='',imageSourceUrl='';
