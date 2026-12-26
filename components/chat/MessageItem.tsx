@@ -22,7 +22,8 @@ import PetChatCard from '../desktopPet/PetChatCard';
 import StickerDeliveryCard from '../desktopPet/StickerDeliveryCard';
 import { stickerCard } from '../../utils/desktopPet/stickerCard';
 const AivenFishSaleReceipt = React.lazy(() => import('../../apps/vrWorld/AivenFishSaleReceipt').then(module => ({ default: module.AivenFishSaleReceipt })));
-import { Message, ChatTheme, type OSTheme } from '../../types';
+import { AppID, Message, ChatTheme, type OSTheme } from '../../types';
+import { useOptionalOS } from '../../context/OSContext';
 import { phoneFieldToText } from '../../utils/phoneEvidence';
 import { libraryReadingProgress } from '../../utils/vrWorld/libraryCard';
 import type { VRCardMeta } from '../../types';
@@ -1330,6 +1331,7 @@ const MessageItem = React.memo(({
     senderName,
     renderCustomBody,
 }: MessageItemProps) => {
+    const os = useOptionalOS();
     const isUser = m.role === 'user';
     const showSendProgress = isUser && !selectionMode && !!sendPhase && sendPhase !== 'accepted' && sendPhase !== 'cancelled';
     const isSystem = m.role === 'system';
@@ -1950,6 +1952,55 @@ const MessageItem = React.memo(({
 
     const customBody = renderCustomBody?.(m, { selectionMode });
     if (customBody !== undefined) return commonLayout(customBody);
+
+    if (m.type === 'tokomi_bill') {
+        const bill = m.metadata?.tokomiBill;
+        const items = Array.isArray(bill?.items) ? bill.items : [];
+        const firstItem = items[0];
+        const itemCount = items.reduce((sum: number, item: any) => sum + (Number(item?.qty) || 0), 0);
+        const amount = Number(bill?.total) || 0;
+        const formatBillMoney = (value: number) => 'Rp ' + value.toLocaleString('id-ID');
+        const billCard = (
+            <button
+                type="button"
+                onClick={() => {
+                    try {
+                        sessionStorage.setItem('tokomi:openBill', JSON.stringify(bill));
+                        os?.openApp(AppID.Tokomi);
+                    } catch (error) {
+                        console.warn('[Tokomi] unable to open bill detail', error);
+                    }
+                }}
+                className="w-[280px] max-w-full overflow-hidden rounded-2xl border border-pink-300/30 bg-[#211923] text-left text-white shadow-lg"
+            >
+                <div className="flex items-center gap-2 border-b border-pink-200/10 bg-pink-500/10 px-3 py-2.5">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pink-400/15 text-pink-200">♥</span>
+                    <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-bold text-pink-200">Permintaan pembayaran Tokomi</span>
+                        <span className="block text-[10px] text-white/50">Tagihan · {bill?.status || 'Belum bayar'}</span>
+                    </span>
+                    <span className="text-[10px] text-pink-200">Buka ›</span>
+                </div>
+                <div className="p-3">
+                    <p className="text-sm leading-relaxed text-white/90">{m.content}</p>
+                    {firstItem && (
+                        <div className="mt-3 flex items-center gap-3 rounded-xl bg-white/5 p-2">
+                            {firstItem.product?.image && <img src={firstItem.product.image} alt={firstItem.product.name || 'Produk Tokomi'} className="h-14 w-14 shrink-0 rounded-lg object-cover" />}
+                            <span className="min-w-0 flex-1">
+                                <span className="block truncate text-xs font-semibold">{firstItem.product?.name || 'Produk Tokomi'}</span>
+                                <span className="mt-1 block text-[10px] text-white/50">{itemCount} barang{items.length > 1 ? ` · +${items.length - 1} produk lain` : ''}</span>
+                            </span>
+                        </div>
+                    )}
+                    <div className="mt-3 flex items-end justify-between border-t border-white/10 pt-3">
+                        <span className="text-[10px] text-white/50">Total tagihan</span>
+                        <span className="text-base font-bold text-pink-200">{formatBillMoney(amount)}</span>
+                    </div>
+                </div>
+            </button>
+        );
+        return commonLayout(billCard, true);
+    }
 
     // [New] Social Card Rendering
     // --- Chat Forward Card ---
