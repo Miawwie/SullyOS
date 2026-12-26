@@ -46,6 +46,15 @@ useEffect(()=>{try{const storage=getTokomiStorage();storage?.setItem('tokomi:car
 const selectedPayer=characters.find(c=>c.name===payer)||null;
 useEffect(()=>{if(!characters.some(c=>c.name===payer)&&characters.length)setPayer(characters[0].name)},[characters,payer]);
 useEffect(()=>{
+const handleOpenBill=(event:Event)=>{
+const detail=(event as CustomEvent<TokomiBill>).detail;
+if(!detail)return;
+setBill(detail);setBills(previous=>[detail,...previous.filter(item=>item.id!==detail.id)]);setPage('messages');setBillOpen(true);
+};
+window.addEventListener('tokomi:open-bill',handleOpenBill);
+return()=>window.removeEventListener('tokomi:open-bill',handleOpenBill);
+},[]);
+useEffect(()=>{
 let current=true;
 Promise.all(characters.map(character=>DB.getMessagesByCharId(character.id,true).catch(()=>[]))).then(groups=>{
 const loaded=groups.flat().filter(message=>message.type==='tokomi_bill'&&message.metadata?.tokomiBill).map(message=>message.metadata.tokomiBill as TokomiBill);
@@ -77,7 +86,7 @@ if(!message){notify('Tulis pesan terlebih dahulu');return}
 const billData:TokomiBill={id:made[0].id,items:items.map(({p,n})=>({product:p,qty:n})),total:items.reduce((sum,{p,n})=>sum+p.price*n,0),payer:selectedPayer.name,payerId:selectedPayer.id,recipient:address,note,message,status:'Belum bayar',createdAt:Date.now()};
 try{
 await DB.saveMessage({charId:selectedPayer.id,role:'user',type:'tokomi_bill',content:message,timestamp:billData.createdAt,metadata:{source:'tokomi',tokomiBill:billData}});
-setBill(billData);setBills(previous=>[billData,...previous.filter(item=>item.id!==billData.id)]);setCart({});setRequestOpen(false);setPage('messages');setActiveCharacterId(selectedPayer.id);window.dispatchEvent(new Event('active-msg-progress'));openApp(AppID.Chat);notify('Permintaan pembayaran dikirim ke Chat');
+setBill(billData);setBills(previous=>[billData,...previous.filter(item=>item.id!==billData.id)]);setCart({});setRequestOpen(false);setPage('messages');setActiveCharacterId(selectedPayer.id);window.dispatchEvent(new Event('active-msg-progress'));notify('Pesanan dibuat');openApp(AppID.Chat);
 }catch(error){console.error('[Tokomi] failed to save bill message',error);notify('Permintaan pembayaran gagal disimpan')}
 return;
 }
