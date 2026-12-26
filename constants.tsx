@@ -62,6 +62,7 @@ export const Icons: Record<string, React.FC<{ className?: string }>> = {
   CheckPhone: ({ className }) => <DeviceMobileCamera className={className} weight="regular" />,
   DesktopPet: ({ className }) => <PawPrint className={className} weight="regular" />,
   FriendFeed: ({ className }) => <BibiIcon variant="line" className={className} />,
+  Forum: ({ className }) => <Newspaper className={className} weight="regular" />,
   Social: ({ className }) => <Fire className={className} weight="regular" />,
   Study: ({ className }) => <Books className={className} weight="regular" />,
   FAQ: ({ className }) => <Question className={className} weight="regular" />,
@@ -137,6 +138,7 @@ export const INSTALLED_APPS: AppConfig[] = [
   { id: AppID.AppManager, name: '应用管理', icon: 'AppManager', color: 'slate' },
   { id: AppID.CharCreatorDev, name: '捏脸·开发', icon: 'CharCreatorDev', color: 'amber' }, // 仅开发模式显示（Launcher 过滤）
   { id: AppID.SpaceManager, name: '空间管家', icon: 'SpaceManager', color: 'violet' },
+  { id: AppID.Forum, name: 'Forum', icon: 'Forum', color: 'slate' },
   // { id: AppID.QQBridge, name: 'QQ 桥', icon: 'QQBridge', color: 'sky' }, // Hidden temporarily
 ];
 
