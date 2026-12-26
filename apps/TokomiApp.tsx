@@ -7,6 +7,7 @@ import {ArrowLeft,MagnifyingGlass as Search,Heart,Plus,Minus,Storefront as Store
 import { safeFetchJson } from '../utils/safeApi';
 import TokomiSeller from './TokomiSeller';
 import { readTokomiOrders, writeTokomiOrders, advanceTokomiOrderTimers, applyTokomiPayDecision } from '../utils/tokomiPayForMe';
+import { registerLocalBackHandler } from '../utils/localBackHandlers';
 
 type Product={id:number;name:string;price:number;category:string;store:string;sold:number;rating:number;image:string;description:string;featured?:boolean};
 const getTokomiStorage=():Storage|null=>{if(typeof window==='undefined')return null;try{return rawSpaceStorage?createSpaceStorage(rawSpaceStorage,SESSION_SPACE_ID):window.localStorage}catch{return window.localStorage}};
@@ -131,6 +132,18 @@ const order:Order={id:orderId,product:items[0].p,qty:items.reduce((sum,item)=>su
 setOrders(previous=>[order,...previous]);setCart({});setActive(order);setRequestOpen(false);setPage('order');notify('Pembayaran berhasil');
 };
 const goBack=()=>{if(page==='checkout')setPage('cart');else if(page==='order')setPage('orders');else if(page==='pinterestToken'||page==='orders'||['saved','followed','reviews','blocked'].includes(page))setPage('profile');else setPage('shop')};
+useEffect(()=>{
+if(page==='shop'&&!billOpen&&!peopleSheet&&!requestOpen&&!giftPickerOpen)return;
+return registerLocalBackHandler(()=>{
+if(billOpen){setBillOpen(false);return true}
+if(peopleSheet){setPeopleSheet(null);return true}
+if(requestOpen){setRequestOpen(false);return true}
+if(giftPickerOpen&&!giftGenerating){setGiftPickerOpen(false);return true}
+if(page!=='shop'){goBack();return true}
+return false;
+},40);
+},[page,billOpen,peopleSheet,requestOpen,giftPickerOpen,giftGenerating]);
+
 const Header=({title,back=true}:{title:string;back?:boolean})=><header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/10 bg-[#101015]/95 px-4">{back&&<button onClick={goBack} aria-label="Kembali"><ArrowLeft size={20}/></button>}<b>{title}</b></header>;
 const ProductTile=({p}:{p:Product})=><div className="overflow-hidden rounded-2xl bg-[#191920]"><button onClick={()=>open(p)} className="block w-full text-left"><div className="relative aspect-square bg-[#25252d]"><img src={p.image} alt={p.name} className="h-full w-full object-cover"/><span className="absolute right-2 top-2 rounded-full bg-black/60 p-2" onClick={e=>{e.stopPropagation();toggleSave(p.id)}}><Heart size={16} color={saved.includes(p.id)?pink:'white'} fill={saved.includes(p.id)?pink:'none'}/></span></div><div className="p-3"><p className="min-h-10 text-xs font-medium">{p.name}</p><b className="mt-1 block text-sm text-pink-300">{cash(p.price)}</b><div className="mt-1 flex justify-between text-[10px] text-white/45"><span>★ {p.rating}</span><span>{p.sold} terjual</span></div></div></button><div className="flex items-center justify-between px-3 pb-3"><button onClick={()=>visitStore(p.store)} className="truncate text-left text-[10px] text-white/45">{p.store}</button><button onClick={()=>{add(p);notify('Ditambahkan ke keranjang')}} className="rounded-full bg-pink-500 p-1.5"><Plus size={15}/></button></div></div>;
 const Bottom=()=> <nav className="absolute bottom-0 z-30 grid w-full grid-cols-4 border-t border-white/10 bg-[#111116] px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2">{[{id:'shop',label:'Beranda',icon:Home},{id:'store',label:'Toko saya',icon:Store},{id:'cart',label:'Keranjang',icon:ShoppingCart},{id:'profile',label:'Saya',icon:UserRound}].map(x=><button key={x.id} onClick={()=>setPage(x.id as Page)} className={'flex flex-col items-center gap-1 py-1 text-[10px] '+(page===x.id?'text-pink-300':'text-white/50')}><x.icon size={21}/>{x.label}{x.id==='cart'&&count>0?' ('+count+')':''}</button>)}</nav>;
