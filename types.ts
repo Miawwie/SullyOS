@@ -19,6 +19,7 @@ export enum AppID {
   CheckPhone = 'check_phone',
   DesktopPet = 'desktop_pet',
   FriendFeed = 'friend_feed',
+  Forum = 'forum',
   Moments = 'lilium_moments',
   Social = 'social',
   Study = 'study',
