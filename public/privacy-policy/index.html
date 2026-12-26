@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <meta name="description" content="Privacy Policy for the SullyOS fork distributed at this website.">
+  <title>Privacy Policy — SullyOS</title>
+  <style>
+    :root{color-scheme:light;--ink:#242522;--muted:#65685f;--line:#e6e7df;--accent:#657653;--paper:#fbfbf8}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(900px,100% - 36px);margin:48px auto 72px}header{padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:30px}
+    h1{font-size:clamp(2rem,6vw,3rem);line-height:1.15;margin:0 0 10px;letter-spacing:-.04em}
+    h2{font-size:1.25rem;margin:34px 0 10px;line-height:1.3}p,li{color:#41443d}ul{padding-left:22px}
+    .meta,.note{color:var(--muted);font-size:.94rem}.note{padding:14px 16px;border-left:3px solid var(--accent);background:#f1f3ec;border-radius:0 8px 8px 0}
+    a{color:#526843;text-underline-offset:3px}footer{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;color:var(--muted);font-size:.92rem}
+    code{overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Privacy Policy</h1>
+    <p class="meta">SullyOS — independently distributed fork<br>Effective date: December 27, 2026</p>
+  </header>
+
+  <p>This policy explains how information may be stored, transmitted, and processed when you use the SullyOS fork distributed through this website. SullyOS is an AI-powered, locally oriented application. It does not provide its own general-purpose AI model; AI features use model and other service endpoints configured in the app or built into the selected feature.</p>
+
+  <p class="note"><strong>Fork and service distinction.</strong> This distribution is a fork of the SullyOS project. The person maintaining this website does not automatically own or operate every upstream service, API, proxy, community service, or third-party endpoint referenced by the software. Where a feature sends information to an upstream or third-party service, that service's operator controls its own processing and retention. This policy does not claim that those services are operated by this website's maintainer.</p>
+
+  <h2>1. Information stored on your device</h2>
+  <p>Core application data is generally stored in your browser or app storage, which may include IndexedDB and local storage. Depending on the features you use, this can include:</p>
+  <ul>
+    <li>Chats, character profiles, prompts, world-book entries, memories, and summaries;</li>
+    <li>Profile details and content you enter, import, or create;</li>
+    <li>Images, audio, attachments, and application preferences;</li>
+    <li>API keys, access tokens, and credentials you enter for model or external services.</li>
+  </ul>
+  <p>Local data is subject to the security of your device, operating system, browser, and any extensions or applications with access to that device. Clearing site data, uninstalling the app, or resetting its data may permanently remove locally stored information.</p>
+
+  <h2>2. Information sent to AI and other services you choose</h2>
+  <p>When you use a feature that requires an external service, the app may send the information needed for that feature to the endpoint configured by you or specified by the feature. Depending on your settings and actions, this may include:</p>
+  <ul>
+    <li>Conversation context, prompts, character information, relevant memories, user-provided text, and images sent to your selected AI model provider;</li>
+    <li>Text or audio sent to speech synthesis and speech recognition providers;</li>
+    <li>Text fragments or vector representations sent to embedding, reranking, or vector database services;</li>
+    <li>Search terms, links, location coordinates or place names, and requests for weather or other live information when you enable the relevant feature;</li>
+    <li>Notes, documents, backup files, and credentials sent to services such as Notion, Feishu, WebDAV, GitHub, or a cloud database when you connect them;</li>
+    <li>Tool parameters and authorization credentials sent to MCP servers, custom integrations, or other endpoints you configure.</li>
+  </ul>
+  <p>These providers process information under their own privacy policies and terms. Review those policies before connecting a service or sending personal or sensitive information. Your provider may process or store information in another country.</p>
+
+  <h2>3. Network proxy and upstream services</h2>
+  <p>Some browser-based features may route requests through a proxy configured by the application. The default configuration in this fork may reference infrastructure maintained by the upstream project. When such a route is used, request contents necessary for the feature can pass through that proxy, including text, audio, files, API credentials, cookies, or service tokens, depending on the feature.</p>
+  <p>The upstream project's technical documentation describes its proxy as forwarding requests without writing request bodies or credentials to persistent storage, while some responses may be temporarily cached. This website's maintainer does not independently control or audit the upstream operator's live infrastructure, logging configuration, or retention practices. You may be able to replace a proxy endpoint in the app's settings; doing so changes which operator receives the relevant traffic.</p>
+
+  <h2>4. Optional analytics</h2>
+  <p>The application may offer usage analytics. According to the upstream implementation documentation, analytics are intended to collect technical and feature-usage information such as page paths, predefined interaction events, app version, screen size, language, browser or operating-system type, and truncated network information. They are not intended to collect chat text, character prompts, API keys, or arbitrary text you type. Analytics availability and controls may vary by build. Use the in-app settings to review or disable analytics where available.</p>
+
+  <h2>5. Backups, cloud storage, and user-operated services</h2>
+  <p>If you export a backup, the resulting file may contain application content and configured credentials. If you upload it to WebDAV, GitHub, Supabase, or another remote destination, that destination receives the file and handles it under its own terms. Features such as a self-deployed messaging backend may store encrypted application data in infrastructure under your own cloud account; the backend may need to decrypt data while processing tasks.</p>
+  <p>Keep backup files, recovery codes, API keys, and access tokens private. Prefer private repositories and storage locations with appropriate access controls.</p>
+
+  <h2>6. Custom apps and user-generated content</h2>
+  <p>Custom apps may request permission to use model, image, speech, or data-writing capabilities. The host application may display a confirmation before sending information or applying a write. The information sent depends on the permission granted and the content of the request. Review each permission prompt and the custom app's source or publisher before proceeding.</p>
+
+  <h2>7. Retention and security</h2>
+  <p>Locally stored information remains on your device until you delete it or the browser or operating system removes it. External providers and upstream services apply their own retention periods. The upstream technical documentation describes different retention practices for individual services, including temporary proxy caching, limited analytics retention, and feature-specific server-side storage. This website's maintainer cannot guarantee deletion from systems operated by independent providers.</p>
+  <p>No method of electronic storage or transmission is completely secure. Protect your device, use trusted providers, avoid sharing credentials, and only enable features whose data flows you understand.</p>
+
+  <h2>8. Your choices and rights</h2>
+  <ul>
+    <li>Review, edit, export, or delete locally stored data using the app's available controls or your browser/device settings.</li>
+    <li>Disable optional features, analytics, location access, integrations, or permissions where controls are provided.</li>
+    <li>Remove credentials from the app and revoke tokens directly with the relevant provider.</li>
+    <li>For data held by an independent service, contact that service's operator directly.</li>
+  </ul>
+  <p>For questions specifically about this fork's website or this policy, contact the maintainer using the email below. Requests concerning an upstream or third-party service may need to be directed to that service's operator.</p>
+
+  <h2>9. Children's privacy</h2>
+  <p>This application is intended for adults aged 18 or older. Do not use it if you are under 18. If you believe a minor has provided personal information to a service associated with this distribution, contact the relevant service operator.</p>
+
+  <h2>10. Changes to this policy</h2>
+  <p>This policy may be updated when the fork's code, configuration, or data flows change. The effective date above will be revised when material changes are made. Check this page periodically.</p>
+
+  <h2>11. Contact</h2>
+  <p>Privacy questions about this fork: <a href="mailto:fairlymaple@gmail.com">fairlymaple@gmail.com</a>.</p>
+
+  <footer>Privacy Policy for the SullyOS fork distributed at this website.</footer>
+</main>
+</body>
+</html>
