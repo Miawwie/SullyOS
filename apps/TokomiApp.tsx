@@ -37,14 +37,15 @@ const [detailQty,setDetailQty]=useState(1),[productMenuOpen,setProductMenuOpen]=
 const [product,setProduct]=useState(products[0]),[cart,setCart]=useState<Record<number,number>>(()=>readTokomiState('cart',{})),[saved,setSaved]=useState<number[]>(()=>readTokomiState('saved',[]));
 const [followed,setFollowed]=useState<string[]>(()=>readTokomiState('followed',[])),[blocked,setBlocked]=useState<string[]>(()=>readTokomiState('blocked',[]));
 const [orders,setOrders]=useState<Order[]>([]),[active,setActive]=useState<Order|null>(null);
-const [address,setAddress]=useState(()=>readTokomiState('address','')),[payer,setPayer]=useState('');
-const [note,setNote]=useState(''),[phrase,setPhrase]=useState(phrases[0]),[custom,setCustom]=useState(''),[requestOpen,setRequestOpen]=useState(false);
+const [recipientId,setRecipientId]=useState(()=>readTokomiState('recipientId','')),[payerId,setPayerId]=useState('');
+const [note,setNote]=useState(''),[phrase,setPhrase]=useState(phrases[0]),[custom,setCustom]=useState(''),[requestOpen,setRequestOpen]=useState(false),[peopleSheet,setPeopleSheet]=useState<null|'recipient'|'payer'>(null);
 const [orderTab,setOrderTab]=useState('Semua'),[toast,setToast]=useState(''),[storeName,setStoreName]=useState(()=>readTokomiState('storeName','')),[billOpen,setBillOpen]=useState(()=>Boolean(bill));
 const count=Object.values(cart).reduce((a,b)=>a+b,0),total=Object.entries(cart).reduce((a,[id,n])=>a+(products.find(p=>p.id===Number(id))?.price||0)*n,0);
 const list=useMemo(()=>products.filter(p=>(category==='Semua'||p.category===category)&&(p.name+' '+p.store+' '+p.category).toLowerCase().includes(query.toLowerCase())&&!blocked.includes(p.store)),[category,query,blocked]);
-useEffect(()=>{try{const storage=getTokomiStorage();storage?.setItem('tokomi:cart',JSON.stringify(cart));storage?.setItem('tokomi:saved',JSON.stringify(saved));storage?.setItem('tokomi:followed',JSON.stringify(followed));storage?.setItem('tokomi:blocked',JSON.stringify(blocked));storage?.setItem('tokomi:address',JSON.stringify(address));storage?.setItem('tokomi:storeName',JSON.stringify(storeName))}catch(error){console.warn('[Tokomi] local persistence unavailable',error)}},[cart,saved,followed,blocked,address,storeName]);
-const selectedPayer=characters.find(c=>c.name===payer)||null;
-useEffect(()=>{if(!characters.some(c=>c.name===payer)&&characters.length)setPayer(characters[0].name)},[characters,payer]);
+useEffect(()=>{try{const storage=getTokomiStorage();storage?.setItem('tokomi:cart',JSON.stringify(cart));storage?.setItem('tokomi:saved',JSON.stringify(saved));storage?.setItem('tokomi:followed',JSON.stringify(followed));storage?.setItem('tokomi:blocked',JSON.stringify(blocked));storage?.setItem('tokomi:recipientId',JSON.stringify(recipientId));storage?.setItem('tokomi:storeName',JSON.stringify(storeName))}catch(error){console.warn('[Tokomi] local persistence unavailable',error)}},[cart,saved,followed,blocked,recipientId,storeName]);
+const people=[{id:'self',name:userProfile.name||'Saya',avatar:userProfile.avatar||'',isSelf:true},...characters.map(character=>({id:character.id,name:character.name,avatar:character.avatar||'',isSelf:false}))];
+const selectedRecipient=people.find(person=>person.id===recipientId)||null;
+const selectedPayer=people.find(person=>person.id===payerId)||null;
 useEffect(()=>{
 const handleOpenBill=(event:Event)=>{
 const detail=(event as CustomEvent<TokomiBill>).detail;
@@ -76,21 +77,24 @@ const blockStore=(name:string)=>{setBlocked(items=>items.includes(name)?items:[.
 const checkoutItems=Object.entries(cart).filter(([,n])=>n>0).map(([id,n])=>({p:products.find(p=>p.id===Number(id))!,n}));
 const makeOrder=async(asking:boolean)=>{
 const items=checkoutItems.length?checkoutItems:[{p:product,n:1}];
-const made=items.map(({p,n},i)=>({id:'TKM-'+Date.now().toString().slice(-7)+i,product:p,qty:n,total:p.price*n,status:'Belum bayar',payer,recipient:address,message:asking?(phrase==='Atau tulis sendiri'?custom:phrase):''}));
-if(!asking){notify('Pembayaran langsung belum tersedia');return}
+const createdAt=Date.now();
+const orderId='TKM-'+createdAt.toString().slice(-7);
+if(!selectedRecipient){notify('Pilih penerima terlebih dahulu');return}
+if(!selectedPayer){notify('Pilih pembayar terlebih dahulu');return}
 if(asking){
-if(!address.trim()){notify('Isi alamat penerima terlebih dahulu');return}
-if(!selectedPayer){notify('Pilih karakter pembayar terlebih dahulu');return}
+if(selectedPayer.isSelf){notify('Pilih orang lain sebagai pembayar');return}
 const message=phrase==='Atau tulis sendiri'?custom.trim():phrase;
 if(!message){notify('Tulis pesan terlebih dahulu');return}
-const billData:TokomiBill={id:made[0].id,items:items.map(({p,n})=>({product:p,qty:n})),total:items.reduce((sum,{p,n})=>sum+p.price*n,0),payer:selectedPayer.name,payerId:selectedPayer.id,recipient:address,note,message,status:'Belum bayar',createdAt:Date.now()};
+const billData:TokomiBill={id:orderId,items:items.map(({p,n})=>({product:p,qty:n})),total:items.reduce((sum,{p,n})=>sum+p.price*n,0),payer:selectedPayer.name,payerId:selectedPayer.id,recipient:selectedRecipient.name,note,message,status:'Belum bayar',createdAt};
 try{
-await DB.saveMessage({charId:selectedPayer.id,role:'user',type:'tokomi_bill',content:message,timestamp:billData.createdAt,metadata:{source:'tokomi',tokomiBill:billData}});
+await DB.saveMessage({charId:selectedPayer.id,role:'user',type:'tokomi_bill',content:message,timestamp:createdAt,metadata:{source:'tokomi',tokomiBill:billData}});
 setBill(billData);setBills(previous=>[billData,...previous.filter(item=>item.id!==billData.id)]);setCart({});setRequestOpen(false);setPage('messages');setActiveCharacterId(selectedPayer.id);window.dispatchEvent(new Event('active-msg-progress'));notify('Pesanan dibuat');openApp(AppID.Chat);
-}catch(error){console.error('[Tokomi] failed to save bill message',error);notify('Permintaan pembayaran gagal disimpan')}
+}catch(error){console.error('[Tokomi] failed to save bill message',error);notify('Permintaan pembayaran gagal dikirim')}
 return;
 }
-setOrders(a=>made.concat(a));setCart({});setActive(made[0]);setRequestOpen(false);setPage('order');notify('Pesanan dibuat');
+if(!selectedPayer.isSelf){notify('Pilih orang lain untuk meminta pembayaran');return}
+const order:Order={id:orderId,product:items[0].p,qty:items.reduce((sum,item)=>sum+item.n,0),total:items.reduce((sum,{p,n})=>sum+p.price*n,0),status:'Sudah Dibayar',payer:userProfile.name||'Saya',recipient:selectedRecipient.name,message:''};
+setOrders(previous=>[order,...previous]);setCart({});setActive(order);setRequestOpen(false);setPage('order');notify('Pembayaran berhasil');
 };
 const goBack=()=>{if(page==='checkout')setPage('cart');else if(page==='order')setPage('orders');else if(page==='orders'||['saved','followed','reviews','blocked'].includes(page))setPage('profile');else setPage('shop')};
 const Header=({title,back=true}:{title:string;back?:boolean})=><header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/10 bg-[#101015]/95 px-4">{back&&<button onClick={goBack} aria-label="Kembali"><ArrowLeft size={20}/></button>}<b>{title}</b></header>;
