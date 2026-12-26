@@ -11,7 +11,7 @@
  * - 角色之间怎么称呼：对方在自己通讯录里（关联了这个真角色）就按通讯录里的关系，否则当网友。
  */
 
-import type { CharacterProfile, PhoneEvidence } from '../types';
+import type { CharacterProfile, ContactGroupId, PhoneEvidence } from '../types';
 import { resolveContactGroup } from './contactGroups';
 
 export type MomentActor =
@@ -72,7 +72,7 @@ export const sameActor = (a: MomentActor, b: MomentActor): boolean => {
 
 export const recordPostId = (charId: string, recordId: string) => `rec:${charId}:${recordId}`;
 
-const MOMENT_GROUPS = new Set(['family', 'friend', 'work', 'school', 'service', 'online', 'other']);
+const MOMENT_GROUPS = new Set<ContactGroupId>(['family', 'friend', 'work', 'school', 'service', 'online', 'other']);
 
 /**
  * 模型写的 moment 附带信息（查手机刷新和心跳共用）：
@@ -92,7 +92,7 @@ export const normalizeMomentExtras = (raw: unknown): NonNullable<PhoneEvidence['
         .slice(0, 5)
         .map(c => ({ who: c.who, text: c.text, ...(c.relation ? { relation: c.relation } : {}) }));
     const likes = Number(r.likes);
-    const hide = [...new Set((Array.isArray(r.hide) ? r.hide : []).map(String).filter(g => MOMENT_GROUPS.has(g)))];
+    const hide = [...new Set((Array.isArray(r.hide) ? r.hide : []).map(String).filter((g): g is ContactGroupId => MOMENT_GROUPS.has(g as ContactGroupId)))];
     const out = {
         ...(comments.length ? { comments } : {}),
         ...(r.likes !== undefined && Number.isFinite(likes) && likes >= 0 ? { likes: Math.min(999, Math.round(likes)) } : {}),
