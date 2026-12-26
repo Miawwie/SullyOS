@@ -334,49 +334,67 @@ export default function ForumApp() {
   setDraftTitle('');
   setDraftBody('');
   navigate('feed');
-  if(state.settings.aiComments){const apiConfig={...state.settings.api};aiCommentQueue.current=aiCommentQueue.current.then(()=>generateInitialComments(created,apiConfig)).catch(()=>{});}
+
  };
  const generateAiReplyChain = async (targetPost:ForumPost,userComment:ForumComment,target:ForumComment,apiConfig:ForumApiConfig)=>{
-  if((!target.ai&&target.author===state.profile.username)||target.author==='kamu')return;
-  const memberAuthors=Array.from(new Set(state.posts.flatMap(p=>[p.author,...p.comments.map(c=>c.author)]))).filter(name=>name&&name!==state.profile.username&&name!=='kamu'&&name!==target.author);
-  const otherReplyCount=Math.min(memberAuthors.length,Math.random()<0.5?2:3);
-  const totalReplies=1+otherReplyCount;
-  const usedAuthors=new Set([state.profile.username,'kamu',target.author]);
-  let previousId=userComment.id;
-  let previousAuthor=state.profile.username;
-  let previousText=userComment.text;
-  const thread=[...targetPost.comments,userComment];
-  let added=0;
-  while(added<totalReplies){
-   const forcedAuthor=added===0?target.author:null;
-   const candidates=memberAuthors.filter(name=>!usedAuthors.has(name));
-   if(!forcedAuthor&&!candidates.length)break;
-   let reply:ForumComment|null=null;
-   for(let attempt=0;attempt<3&&!reply;attempt++){
-    const prompt='Lanjutkan percakapan pada postingan forum ini dengan SATU balasan yang terasa seperti obrolan forum sungguhan. Ini balasan otomatis AI ke-'+(added+1)+' dari '+totalReplies+' dalam rangkaian ini. Postingan oleh '+targetPost.author+': '+targetPost.title+' — '+targetPost.body+'. Komentar yang sedang dibalas dari '+previousAuthor+': '+previousText+'. Riwayat thread: '+thread.slice(-8).map(c=>c.author+': '+c.text).join(' | ')+'. '+(forcedAuthor?'Kamu WAJIB menulis sebagai akun '+forcedAuthor+'.':'Pilih satu akun anggota lain yang berbeda dari akun sebelumnya ('+previousAuthor+') dari daftar berikut: '+candidates.join(', ')+'. Gunakan nama akun persis seperti daftar.')+' Tanggapi poin terakhir secara spesifik; boleh menyanggah, bercanda, menambahkan pengalaman, bertanya, atau memberi sudut pandang baru. Jangan mengulang isi sebelumnya, jangan selalu setuju, dan jangan membuat komentar generik. Panjang alami 1-3 kalimat. Keluarkan HANYA JSON valid: {"comments":[{"author":"nama akun","avatar":"emoji","text":"balasan"}]}. Tepat satu objek.';
-    const raw=await forumGenerateWithRetry({...apiConfig,maxTokens:512},prompt,'comments');
-    const data=parseAiJson<any>(raw);
-    const items=Array.isArray(data?.comments)?data.comments:[];
-    const item=items[0];
-    const author=String(forcedAuthor||item?.author||'').trim().replace(/[_]+/g,' ').replace(/\\s+/g,' ').slice(0,32);
-    const replyText=String(item?.text||'').trim().slice(0,500);
-    const normalizedReply=replyText.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
-    if(!author||!replyText||items.length!==1||(!forcedAuthor&&!candidates.includes(author))||usedAuthors.has(author)||thread.some(existing=>existing.text.toLocaleLowerCase('id').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim()===normalizedReply)){
-     if(attempt<2)await new Promise(resolve=>setTimeout(resolve,1200));
-     continue;
-    }
-    reply={id:makeId(),author,avatar:String(item?.avatar||target.avatar||'🙂').slice(0,120),text:replyText,createdAt:Date.now()+added,parentId:previousId,replyToAuthor:previousAuthor,likes:Math.floor(Math.random()*24)+1,ai:true};
-   }
-   if(!reply)break;
-   thread.push(reply);
-   usedAuthors.add(reply.author);
-   setState(s=>({...s,posts:s.posts.map(p=>p.id===targetPost.id?{...p,comments:[...p.comments,reply!]}:p)}));
-   previousId=reply.id;
-   previousAuthor=reply.author;
-   previousText=reply.text;
-   added++;
-   if(added<totalReplies)await new Promise(resolve=>setTimeout(resolve,1200));
+  const isOwnPost=targetPost.author===state.profile.username||targetPost.author==='kamu';
+  if(isOwnPost||(!target.ai&&target.author===state.profile.username)||target.author==='kamu')return;
+  const avatarByAuthor=new Map<string,string>();
+  state.posts.forEach(p=>{
+   avatarByAuthor.set(p.author,p.avatar);
+   p.comments.forEach(c=>avatarByAuthor.set(c.author,c.avatar));
+  });
+  const memberAuthors=Array.from(avatarByAuthor.keys()).filter(name=>name&&name!==state.profile.username&&name!=='kamu'&&name!==target.author);
+  for(let i=memberAuthors.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [memberAuthors[i],memberAuthors[j]]=[memberAuthors[j],memberAuthors[i]];
   }
+  const otherCount=Math.min(memberAuthors.length,Math.random()<0.5?2:3);
+  if(otherCount<2)return;
+  const selectedOthers=memberAuthors.slice(0,otherCount);
+  const expectedAuthors=[target.author,...selectedOthers];
+  const styles=[
+   'Gaya santai dan spontan; boleh memakai humor ringan jika nyambung.',
+   'Gaya observatif; tanggapi detail spesifik yang mungkin terlewat.',
+   'Gaya suportif tetapi tidak berlebihan; berikan respons yang terasa tulus.',
+   'Gaya kritis namun ramah; boleh punya sudut pandang berbeda.',
+   'Gaya penasaran; ajukan pertanyaan lanjutan yang relevan.',
+   'Gaya ceplas-ceplos tetapi tetap sopan dan masuk akal.'
+  ];
+  const shuffledStyles=[...styles].sort(()=>Math.random()-0.5);
+  const styleInstructions=expectedAuthors.map((author,index)=>author+': '+shuffledStyles[index%shuffledStyles.length]).join('\n');
+  const prompt='Buat tepat '+expectedAuthors.length+' BALASAN KOMENTAR yang terdengar seperti percakapan alami di forum komunitas Indonesia. Konteks postingan oleh '+targetPost.author+': "'+targetPost.title+'" — '+targetPost.body+'. Komentar pengguna yang harus dijawab langsung: "'+userComment.text+'".\nURUTAN WAJIB: balasan pertama harus ditulis oleh akun "'+target.author+'" karena pengguna sedang membalas komentar akun tersebut. Setelah itu, masing-masing akun berikut memberi satu balasan langsung terhadap komentar pengguna yang sama: '+selectedOthers.join(', ')+'. Gunakan nama akun persis seperti daftar dan urutan tersebut.\nSEMUA balasan menjawab komentar pengguna "'+userComment.text+'" secara langsung, bukan membalas balasan sebelumnya. Setiap balasan harus relevan dengan isi komentar pengguna dan konteks postingan. Buat isi yang benar-benar beragam: sudut pandang, maksud, panjang, pembuka, dan pilihan katanya berbeda. Jangan mengulang ide, frasa, pola persetujuan, atau nasihat yang sama. Boleh setuju, tidak setuju dengan alasan, berbagi pengalaman, bercanda, memberi informasi, atau bertanya—pilih yang paling masuk akal untuk konteksnya. Hindari pujian kosong, jawaban generik, dan kalimat template. Setiap akun punya gaya berbeda:\n'+styleInstructions+'\nPanjang 1–3 kalimat per balasan. Jangan menulis komentar tambahan atau mengubah username. Keluarkan HANYA JSON valid dengan bentuk {"comments":[{"author":"username","avatar":"emoji","text":"isi balasan"}]}. Array harus tepat '+expectedAuthors.length+' objek dan sesuai urutan akun di atas.';
+  let items:any[]=[];
+  let lastError:unknown;
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    const raw=await forumGenerate({...apiConfig,maxTokens:1800},prompt,'comments');
+    const data=parseAiJson<any>(raw);
+    const generated=Array.isArray(data?.comments)?data.comments:[];
+    const normalizedTexts=generated.map((item:any)=>String(item?.text||'').toLocaleLowerCase('id').replace(/[^\p{L}\p{N}]+/gu,' ').trim());
+    const valid=generated.length===expectedAuthors.length&&generated.every((item:any,index:number)=>{
+     const author=String(item?.author||'').trim().replace(/[_]+/g,' ').replace(/\s+/g,' ').slice(0,32);
+     const text=String(item?.text||'').trim();
+     return author===expectedAuthors[index]&&text.length>=8&&text.length<=500&&normalizedTexts[index]&&normalizedTexts.indexOf(normalizedTexts[index])===index;
+    });
+    if(valid){items=generated;break;}
+    lastError=new Error('Format atau urutan balasan AI tidak sesuai.');
+   }catch(error){lastError=error;}
+   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900));
+  }
+  if(items.length!==expectedAuthors.length)throw lastError instanceof Error?lastError:new Error('AI tidak menghasilkan balasan yang valid.');
+  const replies:ForumComment[]=items.map((item:any,index:number)=>({
+   id:makeId(),
+   author:expectedAuthors[index],
+   avatar:String(item?.avatar||avatarByAuthor.get(expectedAuthors[index])||target.avatar||'🙂').slice(0,120),
+   text:String(item.text).trim().slice(0,500),
+   createdAt:Date.now()+index,
+   parentId:userComment.id,
+   replyToAuthor:userComment.author,
+   likes:Math.floor(Math.random()*24)+1,
+   ai:true
+  }));
+  setState(s=>({...s,posts:s.posts.map(p=>p.id===targetPost.id?{...p,comments:[...p.comments,...replies]}:p)}));
  };
  const addComment = async ()=>{
   if(!post||!commentText.trim()||busy)return;
@@ -386,7 +404,7 @@ export default function ForumApp() {
   setState(s=>({...s,posts:s.posts.map(p=>p.id===post.id?{...p,comments:[...p.comments,comment]}:p)}));
   setCommentText('');
   setReplyTarget(null);
-  if(!target||(target.author===state.profile.username||target.author==='kamu')||!state.settings.aiComments||!state.settings.api.enabled)return;
+  if(!target||post.author===state.profile.username||post.author==='kamu'||(target.author===state.profile.username||target.author==='kamu')||!state.settings.aiComments||!state.settings.api.enabled)return;
   const apiConfig={...state.settings.api};
   setBusy(true);
   aiCommentQueue.current=aiCommentQueue.current.catch(()=>{}).then(()=>generateAiReplyChain(post,comment,target,apiConfig));
