@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {ArrowLeft,MagnifyingGlass as Search,Heart,Plus,Minus,Star,Storefront as Store,UserCircle as UserRound,House as Home,ShoppingCart,CaretRight as ChevronRight,MapPin,CreditCard,Package,Check,Truck,X} from '@phosphor-icons/react';
+import {ArrowLeft,MagnifyingGlass as Search,Heart,Plus,Minus,Storefront as Store,UserCircle as UserRound,House as Home,ShoppingCart,CaretRight as ChevronRight,MapPin,CreditCard,Package,Check,Truck,X} from '@phosphor-icons/react';
 
 type Product={id:number;name:string;price:number;category:string;store:string;sold:number;rating:number;image:string;description:string};
 type Order={id:string;product:Product;qty:number;total:number;status:string;payer:string;recipient:string;message:string};
@@ -24,7 +24,7 @@ const [page,setPage]=useState<Page>('shop'),[category,setCategory]=useState('Sem
 const [product,setProduct]=useState(products[0]),[cart,setCart]=useState<Record<number,number>>({}),[saved,setSaved]=useState<number[]>([]);
 const [followed,setFollowed]=useState<string[]>(['Rose Beauty']),[blocked,setBlocked]=useState<string[]>([]);
 const [orders,setOrders]=useState<Order[]>([]),[active,setActive]=useState<Order|null>(null);
-const [address,setAddress]=useState('Citra · Jl. Melati No. 12, Bandung'),[payer,setPayer]=useState('Obsessive EX'),[recipient,setRecipient]=useState('Citra');
+const [address,setAddress]=useState('Citra · Jl. Melati No. 12, Bandung'),[payer,setPayer]=useState('Obsessive EX');
 const [note,setNote]=useState(''),[phrase,setPhrase]=useState(phrases[0]),[custom,setCustom]=useState(''),[requestOpen,setRequestOpen]=useState(false);
 const [orderTab,setOrderTab]=useState('Semua'),[toast,setToast]=useState(''),[storeName,setStoreName]=useState(''),[bill,setBill]=useState<Order|null>(null),[billOpen,setBillOpen]=useState(false);
 const count=Object.values(cart).reduce((a,b)=>a+b,0),total=Object.entries(cart).reduce((a,[id,n])=>a+(products.find(p=>p.id===Number(id))?.price||0)*n,0);
@@ -37,7 +37,7 @@ const open=(p:Product)=>{setProduct(p);setPage('detail')};
 const checkoutItems=Object.entries(cart).filter(([,n])=>n>0).map(([id,n])=>({p:products.find(p=>p.id===Number(id))!,n}));
 const makeOrder=(asking:boolean)=>{
 const items=checkoutItems.length?checkoutItems:[{p:product,n:1}];
-const made=items.map(({p,n},i)=>({id:'TKM-'+Date.now().toString().slice(-7)+i,product:p,qty:n,total:p.price*n,status:'Belum bayar',payer,recipient,message:asking?(phrase==='Atau tulis sendiri'?custom:phrase):''}));
+const made=items.map(({p,n},i)=>({id:'TKM-'+Date.now().toString().slice(-7)+i,product:p,qty:n,total:p.price*n,status:'Belum bayar',payer,recipient:address,message:asking?(phrase==='Atau tulis sendiri'?custom:phrase):''}));
 setOrders(a=>made.concat(a));setCart({});setActive(made[0]);setBill(asking?made[0]:null);setRequestOpen(false);setPage(asking?'messages':'order');notify('Pesanan dibuat');
 };
 const Header=({title,back=true}:{title:string;back?:boolean})=><header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/10 bg-[#101015]/95 px-4"><button onClick={()=>setPage('shop')}><ArrowLeft size={20}/></button><b>{title}</b></header>;
