@@ -1964,6 +1964,7 @@ const MessageItem = React.memo(({
             <button
                 type="button"
                 onClick={() => {
+                    if (!bill) return;
                     try {
                         sessionStorage.setItem('tokomi:openBill', JSON.stringify(bill));
                         os?.openApp(AppID.Tokomi);
