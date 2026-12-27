@@ -627,7 +627,7 @@ export const useChatAI = ({
     const triggerAI = async (
         currentMsgs: Message[],
         overrideApiConfig?: { baseUrl: string; apiKey: string; model: string },
-        opts?: { skipEmotionInjection?: boolean; rerollPrompt?: string },
+        opts?: { skipEmotionInjection?: boolean; rerollPrompt?: string; payForMeContext?: string },
     ) => {
         if (isTyping || !char) return;
         const effectiveApi = resolveDialogueApi(apiConfig, char, overrideApiConfig);
@@ -995,6 +995,12 @@ export const useChatAI = ({
                     unansweredUserTurn: hasUnansweredUserTurn(currentMsgs, contextMsgs),
                 });
             if (opts?.rerollPrompt) fullMessages.push({ role: 'user', content: opts.rerollPrompt });
+            if (opts?.payForMeContext) {
+                fullMessages.splice(Math.max(1, payload.volatileTailIndex), 0, {
+                    role: 'system',
+                    content: opts.payForMeContext,
+                });
+            }
             const promptBuildSkipped = payload.flags.promptBuildSkipped;
             if (!promptBuildSkipped) {
                 const momentsContext = buildMomentsChatInjection(char, userProfile.name);
