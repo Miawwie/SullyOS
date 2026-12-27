@@ -44,8 +44,10 @@ export function presetMatchesConfig(
   preset: ApiPreset,
   config: Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model'> & Partial<Pick<APIConfig, 'apiType' | 'customProtocol'>>,
 ): boolean {
-  return preset.config.apiType === config.apiType
-    && preset.config.customProtocol === config.customProtocol
+  const presetKind = preset.config.apiType ?? llmApiType(preset.config);
+  const configKind = config.apiType ?? llmApiType(config);
+  return presetKind === configKind
+    && (presetKind !== 'custom' || (preset.config.customProtocol ?? 'openai') === (config.customProtocol ?? 'openai'))
     && llmApiType(preset.config) === llmApiType(config)
     && normalizeLlmBaseUrl(normalizeApiBaseUrl(preset.config.baseUrl), llmApiType(preset.config)) === normalizeLlmBaseUrl(normalizeApiBaseUrl(config.baseUrl), llmApiType(config))
     && normalizeApiCredential(preset.config.apiKey) === normalizeApiCredential(config.apiKey)

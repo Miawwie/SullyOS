@@ -53,7 +53,10 @@ export function computeSlotPresetFp(
   const baseUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(slot.baseUrl), apiType);
   const apiKey = normalizeApiCredential(slot.apiKey);
   const model = normalizeApiModel(slot.model);
-  return fnv1a32(`${slot.apiType ?? apiType}:${slot.customProtocol ?? ''}\0${baseUrl}\0${apiKey}\0${model}`);
+  const providerIdentity = slot.apiType === 'gemini' || slot.apiType === 'custom'
+    ? `${slot.apiType}:${slot.customProtocol ?? ''}`
+    : apiType;
+  return fnv1a32(`${providerIdentity}\0${baseUrl}\0${apiKey}\0${model}`);
 }
 
 /** 从预设生成带引用 ID 与快照指纹的标准槽位。 */
