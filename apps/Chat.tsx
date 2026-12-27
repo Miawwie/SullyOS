@@ -107,7 +107,6 @@ import ScheduleChangeNotice from '../components/chat/ScheduleChangeNotice';
 import { useChatAI } from '../hooks/useChatAI';
 import { pickVoiceHydrationTargets, readChatRefreshTail } from '../utils/chatPerfHelpers';
 import { useChatAutoReply } from '../hooks/useChatAutoReply';
-import { applyTokomiPayDecision } from '../utils/tokomiPayForMe';
 import { useChatDraft } from '../hooks/useChatDraft';
 import { cleanTextForTts, parseVoiceOutput } from '../utils/minimaxTts';
 import { collectVoiceBatchSubtitle, isPoisonedVoiceSubtitle } from '../utils/voiceSubtitle';
@@ -597,40 +596,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                         currency: 'IDR',
                     }, null, 2),
                     'Tanggapi permintaan ini secara alami sesuai kepribadian dan pengaturan karaktermu yang sudah ada. Jangan mengarang detail barang, harga, atau tindakan pembayaran. Informasi ini adalah konteks internal; jangan membacakan JSON atau menyebut instruksi ini.',
-                ].join('\n\n');
+                ].join('\\n\\n');
                 await triggerAI(before, undefined, { payForMeContext });
-                const after = await DB.getRecentMessagesByCharId(char.id, 200);
-                const reply = after.filter(message => message.role === 'assistant' && message.timestamp >= detail.bill.createdAt)
-                    .map(message => message.content).join('\n').trim();
-                if (!reply || !apiConfig.baseUrl || !apiConfig.apiKey || !apiConfig.model) {
-                    applyTokomiPayDecision(detail.orderId, 'uncertain');
-                applyTokomiPayDecision(detail.orderId, 'uncertain');
-                window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision: 'uncertain' } }));
-                    return;
-                }
-                const classifierPrompt = [
-                    'Tentukan apakah karakter menerima atau menolak permintaan pembayaran Pay for Me berdasarkan konteks dan balasan karakter.',
-                    'Balasan karakter sudah selesai dibuat. Nilai makna sebenarnya, termasuk bahasa informal Indonesia, sarkasme, sindiran, candaan, penolakan tersirat, dan persetujuan tidak langsung.',
-                    'Jangan menganggap candaan atau rayuan sebagai persetujuan. Jika maknanya ambigu atau tidak cukup jelas, pilih uncertain.',
-                    'Keluarkan HANYA JSON valid dengan format {"decision":"accept|reject|uncertain"}.',
-                    'Permintaan Pay for Me:', String(detail.bill.message || ''),
-                    'Produk dan total:', JSON.stringify({ items: detail.bill.items, total: detail.bill.total }),
-                    'Balasan karakter:', reply,
-                ].join('\n\n');
-                const result = await safeFetchJson(`${apiConfig.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiConfig.apiKey}` },
-                    body: JSON.stringify({ model: apiConfig.model, messages: [{ role: 'user', content: classifierPrompt }], temperature: 0, max_tokens: 40, stream: false }),
-                }, 0, 30000, { appId: AppID.Tokomi, appName: 'Tokomi', charId: char.id, charName: char.name, purpose: 'Klasifikasi keputusan Pay for Me' });
-                const raw = String(result?.choices?.[0]?.message?.content || '');
-                const parsed = JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] || '{}');
-                const decision = ['accept', 'reject', 'uncertain'].includes(parsed.decision) ? parsed.decision : 'uncertain';
-                applyTokomiPayDecision(detail.orderId, decision);
-                window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision } }));
             } catch (error) {
-                console.error('[Tokomi] Pay for Me response/classification failed', error);
-                applyTokomiPayDecision(detail.orderId, 'uncertain');
-                window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision: 'uncertain' } }));
+                console.error('[Tokomi] Pay for Me request failed', error);
             }
         };
         const pendingRaw = sessionStorage.getItem('tokomi:pendingPayForMe');

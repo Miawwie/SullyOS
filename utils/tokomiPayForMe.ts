@@ -1,6 +1,5 @@
 import { createSpaceStorage, rawSpaceStorage, SESSION_SPACE_ID } from './userSpaces';
 
-export type TokomiPayDecision = 'accept' | 'reject' | 'uncertain';
 export interface TokomiOrderRecord {
   id: string;
   product: any;
@@ -23,17 +22,6 @@ export const readTokomiOrders = (): TokomiOrderRecord[] => {
 };
 export const writeTokomiOrders = (orders: TokomiOrderRecord[]) => {
   try { storage()?.setItem('tokomi:orders', JSON.stringify(orders)); } catch {}
-};
-export const applyTokomiPayDecision = (orderId: string, decision: TokomiPayDecision): TokomiOrderRecord[] => {
-  const orders = readTokomiOrders();
-  const updated = orders.map(order => {
-    if (order.id !== orderId || order.status !== 'Menunggu keputusan') return order;
-    if (decision === 'accept') return { ...order, status: 'Dikemas', nextStatusAt: Date.now() + (10 + Math.floor(Math.random() * 6)) * 60_000 };
-    if (decision === 'reject') return { ...order, status: 'Dibatalkan', nextStatusAt: undefined };
-    return order;
-  });
-  writeTokomiOrders(updated);
-  return updated;
 };
 export const advanceTokomiOrderTimers = (orders: TokomiOrderRecord[], now = Date.now()): TokomiOrderRecord[] => {
   let changed = false;
