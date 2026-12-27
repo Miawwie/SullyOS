@@ -219,7 +219,8 @@ const purchasedIds=new Set(items.map(({p})=>p.id));setCart(current=>Object.fromE
 };
 const goBack=()=>{if(showAllCategories){setShowAllCategories(false);return}if(sourceOpen){setSourceOpen(false);return}if(productMenuOpen){setProductMenuOpen(false);return}if(billOpen){setBillOpen(false);return}if(peopleSheet){setPeopleSheet(null);return}if(requestOpen){setRequestOpen(false);return}if(giftPickerOpen&&!giftGenerating){setGiftPickerOpen(false);return}if(reviewOpen){setReviewOpen(false);return}if(returnOpen){setReturnOpen(false);return}const previous=pageHistory.current.pop();if(previous){setPageState(previous);return}if(page!=='shop')setPageState('shop')};
 useEffect(()=>{
-if(page==='shop'&&!billOpen&&!peopleSheet&&!requestOpen&&!giftPickerOpen&&!reviewOpen&&!returnOpen&&!productMenuOpen&&!sourceOpen&&!showAllCategories)return;
+const isRootTab=page==='shop'||page==='store'||page==='cart'||page==='profile';
+if(isRootTab&&!billOpen&&!peopleSheet&&!requestOpen&&!giftPickerOpen&&!reviewOpen&&!returnOpen&&!productMenuOpen&&!sourceOpen&&!showAllCategories)return;
 return registerLocalBackHandler(()=>{
 if(showAllCategories){setShowAllCategories(false);return true}
  if(sourceOpen){setSourceOpen(false);return true}
@@ -230,7 +231,7 @@ if(requestOpen){setRequestOpen(false);return true}
 if(giftPickerOpen&&!giftGenerating){setGiftPickerOpen(false);return true}
 if(reviewOpen){setReviewOpen(false);return true}
 if(returnOpen){setReturnOpen(false);return true}
-if(page!=='shop'){goBack();return true}
+if(!isRootTab){goBack();return true}
 return false;
 },40);
 },[page,billOpen,peopleSheet,requestOpen,giftPickerOpen,giftGenerating,reviewOpen,returnOpen,productMenuOpen,sourceOpen,showAllCategories]);
