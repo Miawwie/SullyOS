@@ -5,7 +5,7 @@ export default async function handler(req: any, res: any) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
-  const accessKey = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim();
+  const accessKey = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
   const query = typeof req.body?.query === 'string' ? req.body.query.trim().slice(0, 120) : '';
   const category = typeof req.body?.category === 'string' ? req.body.category.trim().slice(0, 80) : '';
   const excluded = new Set<string>(Array.isArray(req.body?.exclude)
@@ -37,14 +37,14 @@ export default async function handler(req: any, res: any) {
         .replace(/&quot;/g, '"').replace(/&#34;/g, '"').replace(/&#39;/g, "'")
         .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
       const candidates: Array<{ imageUrl: string; sourceUrl: string }> = [];
-      const matches = html.matchAll(/(?:^|\\s)m="([^"]+)"/g);
+      const matches = html.matchAll(/(?:^|\s)m="([^"]+)"/g);
       for (const match of matches) {
         try {
           const metadata = JSON.parse(decode(match[1]));
           const imageUrl = String(metadata?.murl || '');
           const sourceUrl = String(metadata?.purl || '');
-          if (!/^https:\\/\\//i.test(imageUrl) || excluded.has(imageUrl)) continue;
-          if (/\\.(?:svg|gif)(?:[?#]|$)/i.test(imageUrl)) continue;
+          if (!/^https:\/\//i.test(imageUrl) || excluded.has(imageUrl)) continue;
+          if (/\.(?:svg|gif)(?:[?#]|$)/i.test(imageUrl)) continue;
           if (!candidates.some(item => item.imageUrl === imageUrl)) candidates.push({ imageUrl, sourceUrl });
         } catch {
           // Ignore malformed image metadata and continue through Bing results.
