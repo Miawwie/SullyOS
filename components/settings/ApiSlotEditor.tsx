@@ -65,7 +65,8 @@ function serializeComparableSlot(slot: DialogueApiConfig | null | undefined): st
   if (!slot) return '';
   const picked = pickDialogueApi(slot);
   return JSON.stringify({
-    apiType: llmApiType(picked),
+    apiType: picked.apiType ?? llmApiType(picked),
+    customProtocol: picked.customProtocol,
     baseUrl: picked.baseUrl,
     apiKey: picked.apiKey,
     model: picked.model,
@@ -298,7 +299,7 @@ export default function ApiSlotEditor({
     setLoadingModels(false); setTesting(false); setStatus(''); setTestTone(null);
     const next: DialogueApiConfig = { ...latestPropsRef.current.customDraft, ...patch };
     delete next.presetId; delete next.presetFp;
-    if (patch.apiType !== undefined && next.baseUrl.trim()) {
+    if ((patch.apiType !== undefined || patch.customProtocol !== undefined) && next.baseUrl.trim()) {
       next.baseUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(next.baseUrl), llmApiType(next));
       setModels(readCachedModelsForEndpoint(next));
     }

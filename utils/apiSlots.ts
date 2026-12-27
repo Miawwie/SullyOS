@@ -230,7 +230,8 @@ export function resolveGlobalMainApi(
   return {
     ...globalApi,
     ...fromPreset,
-    apiType: llmApiType(fromPreset),
+    apiType: fromPreset.apiType ?? llmApiType(fromPreset),
+    customProtocol: fromPreset.customProtocol,
   };
 }
 
@@ -250,7 +251,8 @@ export function resolveAuxiliaryApi(
   return {
     ...main,
     baseUrl: resolved.baseUrl,
-    apiType: llmApiType(resolved),
+    apiType: resolved.apiType ?? llmApiType(resolved),
+    customProtocol: resolved.customProtocol,
     apiKey: resolved.apiKey,
     model: resolved.model,
     ...(typeof resolved.stream === 'boolean' ? { stream: resolved.stream } : {}),

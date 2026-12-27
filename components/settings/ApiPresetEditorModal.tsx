@@ -256,7 +256,7 @@ export default function ApiPresetEditorModal({
     requestVersionRef.current += 1;
     setLoadingModels(false); setTesting(false); setStatus(''); setTestTone(null);
     const merged: DialogueApiConfig = { ...latestStateRef.current.draft, ...patch };
-    if (patch.apiType !== undefined && merged.baseUrl.trim()) {
+    if ((patch.apiType !== undefined || patch.customProtocol !== undefined) && merged.baseUrl.trim()) {
       merged.baseUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(merged.baseUrl), llmApiType(merged));
       setModels(readCachedModelsForEndpoint(merged));
     }
