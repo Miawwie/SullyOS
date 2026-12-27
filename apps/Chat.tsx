@@ -597,7 +597,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                         currency: 'IDR',
                     }, null, 2),
                     'Tanggapi permintaan ini secara alami sesuai kepribadian dan pengaturan karaktermu yang sudah ada. Jangan mengarang detail barang, harga, atau tindakan pembayaran. Informasi ini adalah konteks internal; jangan membacakan JSON atau menyebut instruksi ini.',
-                ].join('\\n\\n');
+                ].join('\n\n');
                 await triggerAI(before, undefined, { payForMeContext });
                 const after = await DB.getRecentMessagesByCharId(char.id, 200);
                 const reply = after.filter(message => message.role === 'assistant' && message.timestamp >= detail.bill.createdAt)
