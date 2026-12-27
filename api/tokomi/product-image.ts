@@ -14,6 +14,16 @@ export default async function handler(req: any, res: any) {
   if (!query) return res.status(400).json({ error: 'Nama produk wajib diisi.' });
   const searchQuery = [query, category].filter(Boolean).join(' ');
 
+  const hashImageUrl = (value: string) => {
+    let a = 2166136261, b = 0x12345678;
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      a = Math.imul(a ^ code, 16777619);
+      b = Math.imul(b ^ code, 16777619);
+    }
+    return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
+  };
+
   const chooseRandom = <T,>(items: T[]): T | null => items.length
     ? items[Math.floor(Math.random() * items.length)]
     : null;
@@ -43,9 +53,9 @@ export default async function handler(req: any, res: any) {
           const metadata = JSON.parse(decode(match[1]));
           const imageUrl = String(metadata?.murl || '');
           const sourceUrl = String(metadata?.purl || '');
-          if (!/^https:\/\//i.test(imageUrl) || excluded.has(imageUrl)) continue;
+          if (!/^https:\/\//i.test(imageUrl) || excluded.has(hashImageUrl(imageUrl))) continue;
           if (/\.(?:svg|gif)(?:[?#]|$)/i.test(imageUrl)) continue;
-          if (!candidates.some(item => item.imageUrl === imageUrl)) candidates.push({ imageUrl, sourceUrl });
+          if (!candidates.some(item => hashImageUrl(item.imageUrl) === hashImageUrl(imageUrl))) candidates.push({ imageUrl, sourceUrl });
         } catch {
           // Ignore malformed image metadata and continue through Bing results.
         }
@@ -77,7 +87,7 @@ export default async function handler(req: any, res: any) {
       if (response.ok) {
         const data: any = await response.json();
         const photos = Array.isArray(data.results) ? data.results.filter((item: any) =>
-          item?.urls?.regular && item?.links?.html && !excluded.has(String(item.urls.regular))
+          item?.urls?.regular && item?.links?.html && !excluded.has(hashImageUrl(String(item.urls.regular)))
         ) : [];
         const photo = chooseRandom(photos);
         if (photo) {
@@ -113,7 +123,7 @@ export default async function handler(req: any, res: any) {
     const data: any = await response.json();
     const pages = (Object.values(data?.query?.pages || {}) as any[]).filter((item: any) => {
       const imageUrl = String(item?.imageinfo?.[0]?.thumburl || item?.imageinfo?.[0]?.url || '');
-      return imageUrl && !excluded.has(imageUrl);
+      return imageUrl && !excluded.has(hashImageUrl(imageUrl));
     });
     const page = chooseRandom(pages);
     if (page) {
