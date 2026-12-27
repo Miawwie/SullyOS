@@ -170,7 +170,7 @@ setActive(current=>current?.id===order.id?{...current,status:'Dikemas',nextStatu
 notify('Pembayaran berhasil');
 };
 const saveWalletBalance=()=>{const value=Number(walletDraft);if(!Number.isFinite(value)||value<0){notify('Masukkan saldo yang valid');return}setWallet(current=>({...current,balance:value}));setWalletEditing(false);notify('Saldo Dompet diperbarui')};
-const add=(p:Product,quantity=1,size='')=>{if(size)getTokomiStorage()?.setItem('tokomi:cartSize:'+p.id,JSON.stringify(size));setCart(a=>({...a,[p.id]:Math.min(typeof p.stock==='number'?p.stock:Number.MAX_SAFE_INTEGER,(a[p.id]||0)+quantity)}));setSelectedCartIds(a=>a.includes(p.id)?a:[...a,p.id])};
+const add=(p:Product,quantity=1,size=p.selectedSize||'')=>{if(p.sizes?.length&&!size){setProduct(p);setDetailQty(quantity);setSelectedSize('');setPage('detail');return}if(size)getTokomiStorage()?.setItem('tokomi:cartSize:'+p.id,JSON.stringify(size));setCart(a=>({...a,[p.id]:Math.min(typeof p.stock==='number'?p.stock:Number.MAX_SAFE_INTEGER,(a[p.id]||0)+quantity)}));setSelectedCartIds(a=>a.includes(p.id)?a:[...a,p.id])};
 const change=(p:Product,n:number)=>{setCart(a=>({...a,[p.id]:Math.max(0,(a[p.id]||0)+n)}));if((cart[p.id]||0)+n<=0)setSelectedCartIds(a=>a.filter(id=>id!==p.id))};
 const toggleSave=(id:number)=>setSaved(a=>a.includes(id)?a.filter(x=>x!==id):[...a,id]);
 const open=(p:Product)=>{if(page==='shop'){savedShopScrollTop.current=shopScrollRef.current?.scrollTop||0;restoreShopScroll.current=true}setProduct(p);setDetailQty(1);setSelectedSize('');setPage('detail')};
