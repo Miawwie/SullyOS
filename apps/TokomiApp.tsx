@@ -22,6 +22,7 @@ const consumePendingBill=():TokomiBill|null=>{try{const raw=sessionStorage.getIt
 type TokomiGift={id:string;characterId:string;characterName:string;name:string;emoji:string;reply:string;createdAt:number};
 const consumePendingGift=():TokomiGift|null=>{try{const raw=sessionStorage.getItem('tokomi:openGift');if(!raw)return null;sessionStorage.removeItem('tokomi:openGift');return JSON.parse(raw) as TokomiGift}catch{return null}};
 type Page='shop'|'detail'|'cart'|'checkout'|'orders'|'order'|'profile'|'wallet'|'saved'|'followed'|'reviews'|'blocked'|'store'|'publicStore'|'messages'|'gifts'|'pinterestToken'|'unsplashKey';
+const TOKOMI_CLOUD_API='https://tokomi-catalog-api.fairlymaple.workers.dev';
 const pink='#f45b98', cash=(n:number)=>'Rp '+n.toLocaleString('id-ID');
 const seedProducts:Product[]=[
 {id:1,name:'Blush On Velvet Pink',price:89000,category:'Makeup & Skincare',store:'Rose Beauty',sold:128,rating:4.9,image:'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?w=700&q=85',description:'Blush dengan hasil velvet yang lembut dan warna pink natural.'},
@@ -47,6 +48,7 @@ return <span className={'inline-flex shrink-0 items-center justify-center overfl
 const TokomiApp:React.FC=()=>{
 const {characters,setActiveCharacterId,openApp,userProfile,apiConfig}=useOS();
 const [catalogProducts,setCatalogProducts]=useState<Product[]>(()=>[...seedProducts,...readTokomiState<Product[]>('generatedProducts',[])]);
+useEffect(()=>{let cancelled=false;void safeFetchJson(TOKOMI_CLOUD_API+'/catalog',{method:'GET'},0,30000,{appId:'tokomi',appName:'Tokomi',purpose:'Memuat katalog online'}).then((data:any)=>{if(cancelled)return;const remoteProducts=Array.isArray(data?.products)?data.products:[];if(remoteProducts.length){const localProducts=catalogProducts.filter(item=>!seedProducts.some(seed=>seed.id===item.id));const merged=new Map<number,Product>();for(const item of [...localProducts,...remoteProducts])merged.set(item.id,item);setCatalogProducts([...seedProducts,...Array.from(merged.values())])}if(Array.isArray(data?.stores)){try{getTokomiStorage()?.setItem('tokomi:stores',JSON.stringify(data.stores))}catch(error){console.warn('[Tokomi] Store cache unavailable',error)}}}).catch(error=>console.warn('[Tokomi] Cloud catalog load failed',error));return()=>{cancelled=true}},[]);
 const [bill,setBill]=useState<TokomiBill|null>(consumePendingBill);
 const [pendingGift]=useState<TokomiGift|null>(consumePendingGift);
 const [bills,setBills]=useState<TokomiBill[]>(()=>readTokomiState<TokomiBill[]>('bills',bill?[bill]:[]));
