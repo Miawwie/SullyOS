@@ -299,7 +299,7 @@ export default function ApiSlotEditor({
     const next: DialogueApiConfig = { ...latestPropsRef.current.customDraft, ...patch };
     delete next.presetId; delete next.presetFp;
     if (patch.apiType !== undefined && next.baseUrl.trim()) {
-      next.baseUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(next.baseUrl), patch.apiType);
+      next.baseUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(next.baseUrl), llmApiType(next));
       setModels(readCachedModelsForEndpoint(next));
     }
     latestPropsRef.current = { ...latestPropsRef.current, customDraft: next };
@@ -550,7 +550,7 @@ export default function ApiSlotEditor({
           <DialogueApiFields
             value={customDraft}
             onChange={(patch) => {
-              const immediate = patch.apiType !== undefined || patch.stream !== undefined || patch.apiKey !== undefined;
+              const immediate = patch.apiType !== undefined || patch.customProtocol !== undefined || patch.stream !== undefined || patch.apiKey !== undefined;
               updateCustomFields(patch, immediate);
             }}
             onUrlBlur={handleUrlBlur}

@@ -47,13 +47,13 @@ function fnv1a32(text: string): string {
  * 不应破坏预设绑定指纹。
  */
 export function computeSlotPresetFp(
-  slot: Pick<DialogueApiConfig, 'baseUrl' | 'apiKey' | 'model' | 'apiType'>,
+  slot: Pick<DialogueApiConfig, 'baseUrl' | 'apiKey' | 'model' | 'apiType' | 'customProtocol'>,
 ): string {
   const apiType = llmApiType(slot);
   const baseUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(slot.baseUrl), apiType);
   const apiKey = normalizeApiCredential(slot.apiKey);
   const model = normalizeApiModel(slot.model);
-  return fnv1a32(`${apiType}\0${baseUrl}\0${apiKey}\0${model}`);
+  return fnv1a32(`${slot.apiType ?? apiType}:${slot.customProtocol ?? ''}\0${baseUrl}\0${apiKey}\0${model}`);
 }
 
 /** 从预设生成带引用 ID 与快照指纹的标准槽位。 */
@@ -63,7 +63,8 @@ export function slotFromPreset(preset: ApiPreset): DialogueApiConfig {
   const base: DialogueApiConfig = {
     baseUrl: c.baseUrl,
     // An older preset without apiType uses OpenAI. A merge must not retain the previous provider's protocol.
-    apiType: llmApiType(c),
+    apiType: c.apiType ?? llmApiType(c),
+    ...(c.customProtocol ? { customProtocol: c.customProtocol } : {}),
     apiKey: c.apiKey,
     model: c.model,
     ...(typeof c.stream === 'boolean' ? { stream: c.stream } : {}),
@@ -114,11 +115,12 @@ export function inspectSlotPresetBinding(
   if (!slot) return { status: 'empty' };
   const presetId = typeof slot.presetId === 'string' ? slot.presetId.trim() : '';
   if (presetId) {
-    const inlineCandidate: Pick<DialogueApiConfig, 'baseUrl' | 'apiKey' | 'model' | 'apiType'> = {
+    const inlineCandidate: Pick<DialogueApiConfig, 'baseUrl' | 'apiKey' | 'model' | 'apiType' | 'customProtocol'> = {
       baseUrl: String(slot.baseUrl ?? ''),
       apiKey: String(slot.apiKey ?? ''),
       model: String(slot.model ?? ''),
       apiType: slot.apiType,
+      customProtocol: slot.customProtocol,
     };
     // 若存有指纹但当前内联值指纹对不上，说明被不认识 presetId 的入口直接改过内联值，自动脱离预设。
     if (slot.presetFp && slot.presetFp !== computeSlotPresetFp(inlineCandidate)) {
@@ -159,9 +161,6 @@ export function isValidHttpApiUrl(rawUrl: string): boolean {
  */
 export function validateApiSlotDraft(draft: Partial<DialogueApiConfig> | null | undefined): ApiSlotDraftValidation {
   if (isBlankApiSlot(draft)) return { kind: 'blank' };
-  const apiType: LlmApiType = draft?.apiType === 'anthropic' ? 'anthropic'
-    : draft?.apiType === 'openai' ? 'openai'
-    : llmApiType({ baseUrl: String(draft?.baseUrl ?? '') });
   const rawBaseUrl = normalizeApiBaseUrl(draft?.baseUrl);
   if (!rawBaseUrl) {
     return { kind: 'incomplete', reason: 'missing_url', message: '还缺：API 地址' };
@@ -175,7 +174,8 @@ export function validateApiSlotDraft(draft: Partial<DialogueApiConfig> | null | 
   }
   const normalized = normalizeDialogueSlot({
     baseUrl: rawBaseUrl,
-    apiType,
+    apiType: draft?.apiType,
+    customProtocol: draft?.customProtocol,
     apiKey: String(draft?.apiKey ?? ''),
     model,
     stream: draft?.stream,
@@ -205,6 +205,7 @@ export function resolveEffectiveSlot(
   const normalized = normalizeDialogueSlot({
     baseUrl: String(slot?.baseUrl ?? ''),
     apiType: slot?.apiType,
+    customProtocol: slot?.customProtocol,
     apiKey: String(slot?.apiKey ?? ''),
     model: String(slot?.model ?? ''),
     stream: slot?.stream,
@@ -376,17 +377,17 @@ interface EndpointModelBucket {
 }
 
 export function endpointModelBucketKey(
-  slot: Pick<DialogueApiConfig, 'baseUrl' | 'apiType'> | null | undefined,
+  slot: Pick<DialogueApiConfig, 'baseUrl' | 'apiType' | 'customProtocol'> | null | undefined,
 ): string | null {
   if (!slot) return null;
-  const apiType = llmApiType({ baseUrl: String(slot.baseUrl ?? ''), apiType: slot.apiType });
+  const apiType = llmApiType({ baseUrl: String(slot.baseUrl ?? ''), apiType: slot.apiType, customProtocol: slot.customProtocol });
   const normalizedUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(slot.baseUrl), apiType);
   if (!normalizedUrl || !isValidHttpApiUrl(normalizedUrl)) return null;
   return `${apiType}:${normalizedUrl}`;
 }
 
 export function readCachedModelsForEndpoint(
-  slot: Pick<DialogueApiConfig, 'baseUrl' | 'apiType'> | null | undefined,
+  slot: Pick<DialogueApiConfig, 'baseUrl' | 'apiType' | 'customProtocol'> | null | undefined,
 ): string[] {
   const key = endpointModelBucketKey(slot);
   if (!key) return [];
@@ -402,7 +403,7 @@ export function readCachedModelsForEndpoint(
 }
 
 export function writeCachedModelsForEndpoint(
-  slot: Pick<DialogueApiConfig, 'baseUrl' | 'apiType'> | null | undefined,
+  slot: Pick<DialogueApiConfig, 'baseUrl' | 'apiType' | 'customProtocol'> | null | undefined,
   models: string[],
 ): string[] {
   const safeModels = normalizeModelIds(models);

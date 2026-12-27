@@ -50,5 +50,10 @@ export function nativeRequestUrl(value: string): string {
     return url.href;
 }
 
-export const llmApiType = (api: {apiType?: LlmApiType; baseUrl: string}): LlmApiType =>
-    api.apiType ?? (isAnthropicEndpoint(api.baseUrl) ? 'anthropic' : 'openai');
+export type DialogueApiKind = LlmApiType | 'gemini' | 'custom';
+
+export const llmApiType = (api: {apiType?: DialogueApiKind; customProtocol?: LlmApiType; baseUrl: string}): LlmApiType => {
+    if (api.apiType === 'custom') return api.customProtocol ?? 'openai';
+    if (api.apiType === 'gemini') return 'openai';
+    return api.apiType ?? (isAnthropicEndpoint(api.baseUrl) ? 'anthropic' : 'openai');
+};

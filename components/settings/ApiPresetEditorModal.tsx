@@ -257,7 +257,7 @@ export default function ApiPresetEditorModal({
     setLoadingModels(false); setTesting(false); setStatus(''); setTestTone(null);
     const merged: DialogueApiConfig = { ...latestStateRef.current.draft, ...patch };
     if (patch.apiType !== undefined && merged.baseUrl.trim()) {
-      merged.baseUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(merged.baseUrl), patch.apiType);
+      merged.baseUrl = normalizeLlmBaseUrl(normalizeApiBaseUrl(merged.baseUrl), llmApiType(merged));
       setModels(readCachedModelsForEndpoint(merged));
     }
     latestStateRef.current = { ...latestStateRef.current, draft: merged };
@@ -579,7 +579,7 @@ export default function ApiPresetEditorModal({
           <DialogueApiFields
             value={draft}
             onChange={(patch) => {
-              const immediate = patch.apiType !== undefined || patch.stream !== undefined || patch.apiKey !== undefined;
+              const immediate = patch.apiType !== undefined || patch.customProtocol !== undefined || patch.stream !== undefined || patch.apiKey !== undefined;
               updateDraft(patch, immediate);
             }}
             onUrlBlur={handleUrlBlur}

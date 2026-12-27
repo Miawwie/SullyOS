@@ -446,7 +446,7 @@ export interface DecisionApiConfig {
 }
 
 /** A complete dialogue endpoint, separate from TTS/vision configuration. */
-export type DialogueApiConfig = Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model' | 'stream' | 'temperature' | 'maxTokens' | 'apiType'> & {
+export type DialogueApiConfig = Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model' | 'stream' | 'temperature' | 'maxTokens' | 'apiType' | 'customProtocol'> & {
   /** 绑定的预设 ID；存在且指纹匹配时实时解析该预设的最新配置。 */
   presetId?: string;
   /** 绑定或刷新快照时的连接指纹；外部直接改内联值后自动视为单独填写。 */
@@ -454,7 +454,8 @@ export type DialogueApiConfig = Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model' |
 };
 
 export interface APIConfig {
-  apiType?: 'openai' | 'anthropic';
+  apiType?: 'openai' | 'anthropic' | 'gemini' | 'custom';
+  customProtocol?: 'openai' | 'anthropic';
   /** 主对话绑定的预设 ID；内联字段同步保留最新生效值供全仓读取与正式版兼容。 */
   presetId?: string;
   presetFp?: string;
