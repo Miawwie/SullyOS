@@ -54,7 +54,7 @@ const [showTop,setShowTop]=useState(false);
 const [detailQty,setDetailQty]=useState(1),[productMenuOpen,setProductMenuOpen]=useState(false);
 const [product,setProduct]=useState(catalogProducts[0]),[cart,setCart]=useState<Record<number,number>>(()=>readTokomiState('cart',{})),[saved,setSaved]=useState<number[]>(()=>readTokomiState('saved',[]));
 const [followed,setFollowed]=useState<string[]>(()=>readTokomiState('followed',[])),[blocked,setBlocked]=useState<string[]>(()=>readTokomiState('blocked',[]));
-const [orders,setOrders]=useState<Order[]>(()=>readTokomiOrders() as Order[]),[active,setActive]=useState<Order|null>(null);
+const [orders,setOrders]=useState<Order[]>(()=>readTokomiOrders().map(order=>order.status==='Menunggu keputusan'?{...order,status:'Belum bayar'}:order) as Order[]),[active,setActive]=useState<Order|null>(null);
 const [wallet,setWallet]=useState<TokomiWallet>(()=>{const saved=readTokomiState<Partial<TokomiWallet>|null>('wallet',null);return saved&&typeof saved.balance==='number'?{balance:Math.max(0,saved.balance),transactions:Array.isArray(saved.transactions)?saved.transactions:[],createdAt:Number(saved.createdAt)||Date.now()}:{balance:0,transactions:[],createdAt:Date.now()}});
 const [walletEditing,setWalletEditing]=useState(false),[walletDraft,setWalletDraft]=useState('');
 const walletPayLock=useRef(new Set<string>());
