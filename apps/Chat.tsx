@@ -573,7 +573,32 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             if (!detail?.orderId || detail.characterId !== char?.id || !char) return;
             try {
                 const before = await DB.getRecentMessagesByCharId(char.id, 200);
-                await triggerAI(before);
+                const billItems = Array.isArray(detail.bill.items) ? detail.bill.items.map((entry: any) => ({
+                    product: entry?.product ? {
+                        name: entry.product.name,
+                        store: entry.product.store,
+                        category: entry.product.category,
+                        description: entry.product.description,
+                        unitPrice: entry.product.price,
+                        quantity: entry.qty,
+                    } : null,
+                })) : [];
+                const payForMeContext = [
+                    'KONTEKS PERMINTAAN TOKOMI PAY FOR ME (informasi transaksi nyata untuk giliran ini):',
+                    'Seseorang sedang meminta kamu menjadi pembayar untuk pesanan berikut. Pahami barang dan rincian pesanan ini sebelum merespons.',
+                    JSON.stringify({
+                        orderId: detail.orderId,
+                        payer: detail.bill.payer,
+                        recipient: detail.bill.recipient,
+                        message: detail.bill.message,
+                        note: detail.bill.note,
+                        items: billItems,
+                        total: detail.bill.total,
+                        currency: 'IDR',
+                    }, null, 2),
+                    'Tanggapi permintaan ini secara alami sesuai kepribadian dan pengaturan karaktermu yang sudah ada. Jangan mengarang detail barang, harga, atau tindakan pembayaran. Informasi ini adalah konteks internal; jangan membacakan JSON atau menyebut instruksi ini.',
+                ].join('\\n\\n');
+                await triggerAI(before, undefined, { payForMeContext });
                 const after = await DB.getRecentMessagesByCharId(char.id, 200);
                 const reply = after.filter(message => message.role === 'assistant' && message.timestamp >= detail.bill.createdAt)
                     .map(message => message.content).join('\n').trim();
