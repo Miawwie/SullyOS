@@ -1,12 +1,14 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import { safeFetchJson } from '../utils/safeApi';
 import { AppID } from '../types';
+import { createSpaceStorage, rawSpaceStorage, SESSION_SPACE_ID } from '../utils/userSpaces';
 
 type SellerProduct={id:number;name:string;price:number;category:string;store:string;storeId:string;sold:number;rating:number;image:string;description:string;variants?:string[];sizes?:string[];imageSourceUrl?:string};
 type StoreRecord={id:string;name:string;createdAt:number;photo?:string;description?:string;location?:string;followers?:number;storeRating?:number};
 type Props={apiConfig:{baseUrl?:string;apiKey?:string;model?:string};onProductsChange:(items:SellerProduct[])=>void};
-const read=(key:string,fallback:any)=>{try{const raw=localStorage.getItem('tokomi:'+key);return raw?JSON.parse(raw):fallback}catch{return fallback}};
-const save=(key:string,value:unknown)=>{try{localStorage.setItem('tokomi:'+key,JSON.stringify(value))}catch(error){console.warn('[Tokomi] local storage save failed',error)}};
+const getTokomiStorage=():Storage|null=>{if(typeof window==='undefined')return null;try{return rawSpaceStorage?createSpaceStorage(rawSpaceStorage,SESSION_SPACE_ID):window.localStorage}catch{return window.localStorage}};
+const read=(key:string,fallback:any)=>{try{const raw=getTokomiStorage()?.getItem('tokomi:'+key);return raw?JSON.parse(raw):fallback}catch{return fallback}};
+const save=(key:string,value:unknown)=>{try{getTokomiStorage()?.setItem('tokomi:'+key,JSON.stringify(value))}catch(error){console.warn('[Tokomi] local storage save failed',error)}};
 const cash=(n:number)=>'Rp '+n.toLocaleString('id-ID');
 const categories=['Digital Electronics','Makeup & Skincare','Clothing, Shoes & Bags','Food Zone','Designer Toys & Books & Entertainment','Gift'];
 const locations=['Jakarta, Indonesia','Tangerang, Banten','Serang, Banten','Bandung, Indonesia','Surabaya, Indonesia','Shanghai, China'];
