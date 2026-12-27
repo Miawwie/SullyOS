@@ -219,7 +219,8 @@ const goBack=()=>{if(showAllCategories){setShowAllCategories(false);return}if(so
 useEffect(()=>{
 if(page==='shop'&&!billOpen&&!peopleSheet&&!requestOpen&&!giftPickerOpen&&!reviewOpen&&!returnOpen&&!productMenuOpen&&!sourceOpen&&!showAllCategories)return;
 return registerLocalBackHandler(()=>{
-if(showAllCategories){setShowAllCategories(false);return true}\n if(sourceOpen){setSourceOpen(false);return true}
+if(showAllCategories){setShowAllCategories(false);return true}
+ if(sourceOpen){setSourceOpen(false);return true}
 if(productMenuOpen){setProductMenuOpen(false);return true}
 if(billOpen){setBillOpen(false);return true}
 if(peopleSheet){setPeopleSheet(null);return true}
