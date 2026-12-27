@@ -5,7 +5,7 @@ export default async function handler(req: any, res: any) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
-  const accessKey = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim();
+  const accessKey = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
   const query = typeof req.body?.query === 'string' ? req.body.query.trim().slice(0, 120) : '';
   const category = typeof req.body?.category === 'string' ? req.body.category.trim().slice(0, 80) : '';
   if (!query) return res.status(400).json({ error: 'Nama produk wajib diisi.' });
