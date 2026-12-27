@@ -19,6 +19,37 @@ const locations=['Jakarta, Indonesia','Tangerang, Banten','Serang, Banten','Band
 const shell='rounded-2xl border border-white/10 bg-[#191920]';
 const makeStoreStats=()=>({location:locations[Math.floor(Math.random()*locations.length)],followers:Math.floor(120+Math.random()*12880),storeRating:Number((4.1+Math.random()*.9).toFixed(1))});
 const normalizeStores=(value:unknown):StoreRecord[]=>Array.isArray(value)?value.map((store:any)=>{const stats=makeStoreStats();return {...store,photo:typeof store.photo==='string'?store.photo:'',description:typeof store.description==='string'?store.description:'',location:store.location||stats.location,followers:Number.isFinite(store.followers)?store.followers:stats.followers,storeRating:Number.isFinite(store.storeRating)?store.storeRating:stats.storeRating}}):[];
+const extractAiText=(content:unknown):string=>{
+  if(typeof content==='string')return content.trim();
+  if(Array.isArray(content))return content.map((part:any)=>typeof part==='string'?part:typeof part?.text==='string'?part.text:'').filter(Boolean).join('\n').trim();
+  return '';
+};
+const parseGeneratedProducts=(response:any)=>{
+  const choice=response?.choices?.[0],message=choice?.message,finishReason=String(choice?.finish_reason||'');
+  if(message?.refusal)throw new Error('AI menolak membuat katalog: '+String(message.refusal));
+  if(finishReason==='length')throw new Error('Respons AI terpotong karena batas token. Coba generate kembali.');
+  const raw=extractAiText(message?.content);
+  if(!raw)throw new Error('Respons AI kosong atau tidak memiliki teks produk.');
+  const fence=String.fromCharCode(96).repeat(3);
+  const fenced=raw.replace(new RegExp('^'+fence+'(?:json)?\\s*','i'),'').replace(new RegExp('\\s*'+fence+'$'),'').trim();
+  const candidates=[fenced];
+  let depth=0,start=-1,inString=false,escaped=false;
+  for(let i=0;i<raw.length;i++){
+    const char=raw[i];
+    if(inString){if(escaped)escaped=false;else if(char==='\\')escaped=true;else if(char==='"')inString=false;continue}
+    if(char==='"'){inString=true;continue}
+    if(char==='{'){if(depth===0)start=i;depth++}
+    else if(char==='}'&&depth>0){depth--;if(depth===0&&start>=0){candidates.push(raw.slice(start,i+1));start=-1}}
+  }
+  let parsed:any=null,lastError:unknown=null;
+  for(const candidate of candidates){try{parsed=JSON.parse(candidate);break}catch(error){lastError=error}}
+  if(!parsed)throw new Error('Format JSON dari AI tidak valid. '+(lastError instanceof Error?lastError.message:''));
+  if(!Array.isArray(parsed.products))throw new Error('Format respons AI tidak memiliki array products.');
+  const products=parsed.products.filter((product:any)=>product&&typeof product==='object'&&String(product.name||'').trim());
+  if(!products.length)throw new Error('AI tidak menghasilkan produk dengan nama yang valid.');
+  return products;
+};
+
 const TokomiSeller:React.FC<Props>=({apiConfig,onProductsChange,onProductOpen})=>{
 const legacyName=read('storeName','');
 const [stores,setStores]=useState<StoreRecord[]>(()=>{const saved=normalizeStores(read('stores',[]));return saved.length?saved:(legacyName?[{id:'store-'+Date.now().toString(36),name:legacyName,createdAt:Date.now(),photo:'',description:'',...makeStoreStats()}]:[])});
@@ -52,10 +83,13 @@ const handlePhoto=(file?:File)=>{if(!file)return;if(!file.type.startsWith('image
 const generate=async()=>{if(!adminPin){setNotice('Masuk mode admin untuk membuat produk');return}if(!activeStore||generating)return;if(!apiConfig.baseUrl||!apiConfig.apiKey||!apiConfig.model){setNotice('Atur API percakapan terlebih dahulu di Settings');return}setGenerating(true);setNotice('');try{
 const instruction=generationInstruction.trim();
 const prompt='Buat tepat 10 ide produk e-commerce berbeda dan realistis untuk katalog toko. '+(instruction?'Ikuti instruksi khusus pengguna berikut sebagai batasan utama jenis dan karakteristik produk: '+instruction+'. ':'Jika tidak ada instruksi khusus, buat katalog secara acak lintas kategori seperti sistem normal. ')+'Setiap item memiliki name, description, category, variants (array string), sizes (array string; kosong untuk non-pakaian). Untuk pakaian/sepatu isi ukuran. Jangan sertakan harga atau URL gambar. Kategori lama yang harus dipakai jika sesuai: '+categories.filter(category=>category!=='Lainnya').join(', ')+'. Kategori luas yang juga harus dikenali: '+extendedCategories.join(', ')+'. Jika produk termasuk kategori luas di luar enam kategori lama, isi category dengan nama kategori luas tersebut; aplikasi akan mengelompokkannya ke Lainnya. Gunakan Lainnya sebagai fallback. Balas hanya JSON valid: {"products":[...]}.'; 
-const result=await safeFetchJson(apiConfig.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+apiConfig.apiKey},body:JSON.stringify({model:apiConfig.model,messages:[{role:'user',content:prompt}],temperature:0.95,max_tokens:2200,stream:false})},0,60000,{appId:AppID.Tokomi,appName:'Tokomi',purpose:'Generate katalog produk'});
-const raw=String(result?.choices?.[0]?.message?.content||'').trim(),match=raw.match(/\{[\s\S]*\}/);if(!match)throw new Error('AI tidak mengembalikan daftar produk valid');const parsed=JSON.parse(match[0]);if(!Array.isArray(parsed.products)||!parsed.products.length)throw new Error('Daftar produk AI kosong');
+const requestStartedAt=Date.now();
+const result=await safeFetchJson(apiConfig.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+apiConfig.apiKey},body:JSON.stringify({model:apiConfig.model,messages:[{role:'user',content:prompt}],temperature:0.7,max_tokens:4096,stream:false})},0,90000,{appId:AppID.Tokomi,appName:'Tokomi',purpose:'Generate katalog produk'});
+const choice=result?.choices?.[0];
+console.info('[Tokomi] product generation response',{durationMs:Date.now()-requestStartedAt,model:result?.model||apiConfig.model,finishReason:choice?.finish_reason||null,usage:result?.usage||null});
+const parsedProducts=parseGeneratedProducts(result);
 const unsplashKey=read('unsplashAccessKey',''),created:SellerProduct[]=[],legacyUsedImageUrls=read('usedProductImageUrls',[]),usedImageHashes=new Set<string>([...(Array.isArray(read('usedProductImageHashes',[]))?read('usedProductImageHashes',[]):[]),...(Array.isArray(legacyUsedImageUrls)?legacyUsedImageUrls.map((url:string)=>hashImageUrl(url)):[]),...items.flatMap((item:SellerProduct)=>[item.image,...(item.images||[])].filter(Boolean).map(hashImageUrl))]);if(Array.isArray(legacyUsedImageUrls)&&legacyUsedImageUrls.length){save('usedProductImageHashes',Array.from(usedImageHashes).slice(-500));try{getTokomiStorage()?.removeItem('tokomi:usedProductImageUrls')}catch{}}
-for(let i=0;i<Math.min(parsed.products.length,10);i++){const p=parsed.products[i],name=String(p.name||'').trim();if(!name)continue;let image='',imageSourceUrl='',imageSource='',imageCredit='',imageAttributionUrl='';
+for(let i=0;i<Math.min(parsedProducts.length,10);i++){const p=parsedProducts[i],name=String(p.name||'').trim();if(!name)continue;let image='',imageSourceUrl='',imageSource='',imageCredit='',imageAttributionUrl='';
 try{const result=await safeFetchJson('/api/tokomi/product-image',{method:'POST',headers:{'Content-Type':'application/json',...(unsplashKey?{Authorization:'Bearer '+unsplashKey}:{})},body:JSON.stringify({query:name,category:String(p.category||''),exclude:Array.from(usedImageHashes).slice(-500)})},0,25000,{appId:'tokomi',appName:'Tokomi',purpose:'Pencarian gambar produk'});image=String(result?.imageUrl||'');imageSourceUrl=String(result?.sourceUrl||'');imageSource=String(result?.imageSource||'');imageCredit=String(result?.imageCredit||'');imageAttributionUrl=String(result?.attributionUrl||'');if(image){usedImageHashes.add(hashImageUrl(image));save('usedProductImageHashes',Array.from(usedImageHashes).slice(-500))}}catch(error){console.warn('[Tokomi] Product image lookup failed',error)}
 const price=Math.floor((10000+Math.random()*490001)/1000)*1000;
 created.push({id:Date.now()+i,name,price,category:categories.includes(p.category)?p.category:'Lainnya',store:activeStore.name,storeId:activeStore.id,sold:Math.floor(Math.random()*501),rating:Number((3.8+Math.random()*1.2).toFixed(1)),image,description:String(p.description||''),variants:Array.isArray(p.variants)?p.variants.map(String):[],sizes:Array.isArray(p.sizes)?p.sizes.map(String):[],imageSourceUrl,imageSource,imageCredit,imageAttributionUrl});}
