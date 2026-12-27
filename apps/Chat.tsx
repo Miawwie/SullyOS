@@ -34,7 +34,7 @@ import { useChatDecorationViewport, useChatViewportAnchor } from '../utils/useCh
 import { hasDecorationMotion } from '../utils/chatDecorationViewport';
 import { AppID, CharacterProfile, Message, MessageType, MemoryFragment, Emoji, EmojiCategory, DailySchedule, ScheduleSlot } from '../types';
 import { processImageToBlob } from '../utils/file';
-import { safeResponseJson, extractContent } from '../utils/safeApi';
+import { safeResponseJson, safeFetchJson, extractContent } from '../utils/safeApi';
 import { isOutputLimitReason, outputLimitShortMessage, readFinishReason } from '../utils/outputLimit';
 import { buildChatFineTuneCss, mergeChatFineTune } from '../utils/chatFineTuneCss';
 import TokenImg from '../components/os/TokenImg';
@@ -107,6 +107,7 @@ import ScheduleChangeNotice from '../components/chat/ScheduleChangeNotice';
 import { useChatAI } from '../hooks/useChatAI';
 import { pickVoiceHydrationTargets, readChatRefreshTail } from '../utils/chatPerfHelpers';
 import { useChatAutoReply } from '../hooks/useChatAutoReply';
+import { applyTokomiPayDecision } from '../utils/tokomiPayForMe';
 import { useChatDraft } from '../hooks/useChatDraft';
 import { cleanTextForTts, parseVoiceOutput } from '../utils/minimaxTts';
 import { collectVoiceBatchSubtitle, isPoisonedVoiceSubtitle } from '../utils/voiceSubtitle';
@@ -566,6 +567,55 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         updateCharacter,
         updateUserProfile,
     });
+    useEffect(() => {
+        const handleTokomiPayForMe = async (event: Event) => {
+            const detail = (event as CustomEvent<{ orderId: string; bill: any; characterId: string }>).detail;
+            if (!detail?.orderId || detail.characterId !== char?.id || !char) return;
+            try {
+                const before = await DB.getRecentMessagesByCharId(char.id, 200);
+                await triggerAI(before);
+                const after = await DB.getRecentMessagesByCharId(char.id, 200);
+                const reply = after.filter(message => message.role === 'assistant' && message.timestamp >= detail.bill.createdAt)
+                    .map(message => message.content).join('\n').trim();
+                if (!reply || !apiConfig.baseUrl || !apiConfig.apiKey || !apiConfig.model) {
+                    applyTokomiPayDecision(detail.orderId, 'uncertain');
+                applyTokomiPayDecision(detail.orderId, 'uncertain');
+                window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision: 'uncertain' } }));
+                    return;
+                }
+                const classifierPrompt = [
+                    'Tentukan apakah karakter menerima atau menolak permintaan pembayaran Pay for Me berdasarkan konteks dan balasan karakter.',
+                    'Balasan karakter sudah selesai dibuat. Nilai makna sebenarnya, termasuk bahasa informal Indonesia, sarkasme, sindiran, candaan, penolakan tersirat, dan persetujuan tidak langsung.',
+                    'Jangan menganggap candaan atau rayuan sebagai persetujuan. Jika maknanya ambigu atau tidak cukup jelas, pilih uncertain.',
+                    'Keluarkan HANYA JSON valid dengan format {"decision":"accept|reject|uncertain"}.',
+                    'Permintaan Pay for Me:', String(detail.bill.message || ''),
+                    'Produk dan total:', JSON.stringify({ items: detail.bill.items, total: detail.bill.total }),
+                    'Balasan karakter:', reply,
+                ].join('\n\n');
+                const result = await safeFetchJson(`${apiConfig.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiConfig.apiKey}` },
+                    body: JSON.stringify({ model: apiConfig.model, messages: [{ role: 'user', content: classifierPrompt }], temperature: 0, max_tokens: 40, stream: false }),
+                }, 0, 30000, { appId: AppID.Tokomi, appName: 'Tokomi', charId: char.id, charName: char.name, purpose: 'Klasifikasi keputusan Pay for Me' });
+                const raw = String(result?.choices?.[0]?.message?.content || '');
+                const parsed = JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] || '{}');
+                const decision = ['accept', 'reject', 'uncertain'].includes(parsed.decision) ? parsed.decision : 'uncertain';
+                applyTokomiPayDecision(detail.orderId, decision);
+                window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision } }));
+            } catch (error) {
+                console.error('[Tokomi] Pay for Me response/classification failed', error);
+                applyTokomiPayDecision(detail.orderId, 'uncertain');
+                window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-decision', { detail: { orderId: detail.orderId, decision: 'uncertain' } }));
+            }
+        };
+        const pendingRaw = sessionStorage.getItem('tokomi:pendingPayForMe');
+        if (pendingRaw) {
+            sessionStorage.removeItem('tokomi:pendingPayForMe');
+            try { void handleTokomiPayForMe(new CustomEvent('tokomi:pay-for-me-request', { detail: JSON.parse(pendingRaw) })); } catch {}
+        }
+        window.addEventListener('tokomi:pay-for-me-request', handleTokomiPayForMe);
+        return () => window.removeEventListener('tokomi:pay-for-me-request', handleTokomiPayForMe);
+    }, [char?.id, triggerAI, apiConfig]);
     const isTypingRef = useRef(isTyping);
     isTypingRef.current = isTyping;
 
