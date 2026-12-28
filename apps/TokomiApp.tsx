@@ -46,7 +46,7 @@ const content=isImageValue(value)?<TokenImg value={value} alt={name||'Avatar'} c
 return <span className={'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-black/20 '+dimensions}>{content}</span>;
 };
 const TokomiApp:React.FC=()=>{
-const {characters,setActiveCharacterId,openApp,userProfile,apiConfig}=useOS();
+const {characters,openApp,userProfile,apiConfig}=useOS();
 const [catalogProducts,setCatalogProducts]=useState<Product[]>(()=>[...seedProducts,...readTokomiState<Product[]>('generatedProducts',[])]);
 useEffect(()=>{let cancelled=false;void safeFetchJson(TOKOMI_CLOUD_API+'/catalog',{method:'GET'},0,30000,{appId:'tokomi',appName:'Tokomi',purpose:'Memuat katalog online'}).then((data:any)=>{if(cancelled)return;const remoteProducts=Array.isArray(data?.products)?data.products:[];if(remoteProducts.length)setCatalogProducts(current=>{const localProducts=current.filter(item=>!seedProducts.some(seed=>seed.id===item.id));const merged=new Map<number,Product>();for(const item of [...localProducts,...remoteProducts])merged.set(item.id,item);return [...seedProducts,...Array.from(merged.values())]});if(Array.isArray(data?.stores)){try{getTokomiStorage()?.setItem('tokomi:stores',JSON.stringify(data.stores))}catch(error){console.warn('[Tokomi] Store cache unavailable',error)}}}).catch(error=>console.warn('[Tokomi] Cloud catalog load failed',error));return()=>{cancelled=true}},[]);
 const [bill,setBill]=useState<TokomiBill|null>(consumePendingBill);
@@ -206,7 +206,7 @@ const payForMeOrder:Order={id:orderId,product:items[0].p,items:items.map(({p,n})
 try{
 const messageId=await DB.saveMessage({charId:selectedPayer.id,role:'user',type:'tokomi_bill',content:message,timestamp:createdAt,metadata:{source:'tokomi',tokomiBill:billData}});
 const savedBill={...billData,messageId};
-writeTokomiOrders([payForMeOrder,...orders.filter(item=>item.id!==payForMeOrder.id)]);setOrders(previous=>[payForMeOrder,...previous.filter(item=>item.id!==payForMeOrder.id)]);setBill(savedBill);setBills(previous=>[savedBill,...previous.filter(item=>item.id!==savedBill.id)]);const purchasedIds=new Set(items.map(({p})=>p.id));setCart(current=>Object.fromEntries(Object.entries(current).filter(([id])=>!purchasedIds.has(Number(id)))));setSelectedCartIds(current=>current.filter(id=>!purchasedIds.has(id)));setRequestOpen(false);setPage('messages');setActiveCharacterId(selectedPayer.id);window.dispatchEvent(new Event('active-msg-progress'));sessionStorage.setItem('tokomi:pendingPayForMe',JSON.stringify({orderId:orderId,bill:savedBill,characterId:selectedPayer.id}));notify('Pesanan dibuat');
+writeTokomiOrders([payForMeOrder,...orders.filter(item=>item.id!==payForMeOrder.id)]);setOrders(previous=>[payForMeOrder,...previous.filter(item=>item.id!==payForMeOrder.id)]);setBill(savedBill);setBills(previous=>[savedBill,...previous.filter(item=>item.id!==savedBill.id)]);const purchasedIds=new Set(items.map(({p})=>p.id));setCart(current=>Object.fromEntries(Object.entries(current).filter(([id])=>!purchasedIds.has(Number(id)))));setSelectedCartIds(current=>current.filter(id=>!purchasedIds.has(id)));setRequestOpen(false);setPage('messages');window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-request',{detail:{orderId,bill:savedBill,characterId:selectedPayer.id}}));notify('Pesanan dibuat');
 }catch(error){console.error('[Tokomi] failed to save bill message',error);notify('Permintaan pembayaran gagal dikirim')}
 return;
 }

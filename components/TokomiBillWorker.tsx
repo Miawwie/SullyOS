@@ -1,0 +1,113 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useOS } from '../context/OSContext';
+import { useChatAI } from '../hooks/useChatAI';
+import { DB } from '../utils/db';
+
+type TokomiBillJob = {
+  orderId: string;
+  bill: {
+    payer: string;
+    recipient: string;
+    message: string;
+    note?: string;
+    total: number;
+    items?: Array<{ product?: { name?: string; store?: string; category?: string; description?: string; price?: number }; qty?: number }>;
+  };
+  characterId: string;
+};
+
+const buildPayForMeContext = (detail: TokomiBillJob): string => {
+  const billItems = Array.isArray(detail.bill.items) ? detail.bill.items.map(entry => ({
+    product: entry?.product ? {
+      name: entry.product.name,
+      store: entry.product.store,
+      category: entry.product.category,
+      description: entry.product.description,
+      unitPrice: entry.product.price,
+      quantity: entry.qty,
+    } : null,
+  })) : [];
+
+  return [
+    'KONTEKS PERMINTAAN TOKOMI PAY FOR ME (informasi transaksi nyata untuk giliran ini):',
+    'Seseorang sedang meminta kamu menjadi pembayar untuk pesanan berikut. Pahami barang dan rincian pesanan ini sebelum merespons.',
+    JSON.stringify({
+      orderId: detail.orderId,
+      payer: detail.bill.payer,
+      recipient: detail.bill.recipient,
+      message: detail.bill.message,
+      note: detail.bill.note,
+      items: billItems,
+      total: detail.bill.total,
+      currency: 'IDR',
+    }, null, 2),
+    'Tanggapi permintaan ini secara alami sesuai kepribadian dan pengaturan karaktermu yang sudah ada. Jangan mengarang detail barang, harga, atau tindakan pembayaran. Informasi ini adalah konteks internal; jangan membacakan JSON atau menyebut instruksi ini.',
+  ].join('\n\n');
+};
+
+/** Background Tokomi bill runner using the existing AI hook; Chat.tsx is not mounted or modified. */
+const TokomiBillWorker: React.FC = () => {
+  const {
+    characters, userProfile, apiConfig, groups, realtimeConfig, memoryPalaceConfig,
+    updateCharacter, updateUserProfile, addToast, showError,
+  } = useOS();
+  const [job, setJob] = useState<TokomiBillJob | null>(null);
+  const startedJobs = useRef(new Set<string>());
+  const queuedJobs = useRef(new Set<string>());
+  const char = job ? characters.find(character => character.id === job.characterId) : undefined;
+
+  const { triggerAI, isTyping } = useChatAI({
+    char,
+    worldbookScene: 'chat.private',
+    userProfile,
+    apiConfig,
+    groups,
+    emojis: [],
+    categories: [],
+    addToast,
+    showError,
+    setMessages: () => undefined,
+    realtimeConfig,
+    memoryPalaceConfig,
+    updateCharacter,
+    updateUserProfile,
+  });
+
+  useEffect(() => {
+    const receive = (event: Event) => {
+      const detail = (event as CustomEvent<TokomiBillJob>).detail;
+      if (!detail?.orderId || !detail?.characterId || !detail?.bill) return;
+      if (startedJobs.current.has(detail.orderId) || queuedJobs.current.has(detail.orderId)) return;
+      queuedJobs.current.add(detail.orderId);
+      setJob(detail);
+    };
+    window.addEventListener('tokomi:pay-for-me-request', receive);
+    return () => window.removeEventListener('tokomi:pay-for-me-request', receive);
+  }, []);
+
+  useEffect(() => {
+    if (!job || !char || char.id !== job.characterId || isTyping) return;
+    if (startedJobs.current.has(job.orderId)) return;
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const before = await DB.getRecentMessagesByCharId(job.characterId, 200);
+        if (cancelled || startedJobs.current.has(job.orderId)) return;
+        startedJobs.current.add(job.orderId);
+        queuedJobs.current.delete(job.orderId);
+        await triggerAI(before, undefined, { payForMeContext: buildPayForMeContext(job) });
+      } catch (error) {
+        console.error('[Tokomi] Background Pay for Me processing failed', error);
+        addToast('AI gagal memproses permintaan pembayaran', 'error');
+      } finally {
+        setJob(current => current?.orderId === job.orderId ? null : current);
+      }
+    };
+    void run();
+    return () => { cancelled = true; };
+  }, [job, char, isTyping, triggerAI, addToast]);
+
+  return null;
+};
+
+export default TokomiBillWorker;
