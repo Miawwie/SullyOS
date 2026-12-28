@@ -6,6 +6,7 @@ import {packageHas} from './iosPackage';
 const base = {charId:'whitebox-preview',role:'assistant' as const,timestamp:1790386860000};
 const msg = (id:number,type:MessageType,content:string,metadata?:Record<string,unknown>,role:Message['role']='assistant'):Message => ({...base,id,type,content,metadata,role});
 export const CHAT_TYPE_SAMPLES = {
+ tokomi_bill:msg(234,'tokomi_bill','[Tokomi payment request preview]',{},'user'),
  friend_feed_share_card:msg(30,'friend_feed_share_card','[分享好友圈帖子]',{friendFeedShare:{version:1,postId:'sample-share',authorId:'user',authorName:'小雨',text:'在小巷里找到一家很小的咖啡店。\n窗边的位置刚好留给两个人。',sharedAt:1790386860000,comments:[{id:'reply',authorId:'whitebox-preview',authorName:'小白',text:'靠窗的那个位置，先替我占着。',createdAt:1790386860000}],originalComments:[],imagesEnabled:false,imageRefs:[],imageCount:0}},'user'),
  text:msg(1,'text','欢迎回家。今天也有想和你分享的小事。'),
  image:msg(2,'image',BEAUTY_PREVIEW_AVATAR),
