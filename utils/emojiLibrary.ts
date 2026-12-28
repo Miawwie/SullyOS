@@ -8,7 +8,7 @@ import { createLocalId } from './localId';
 import { safeFetchJson, extractContent, extractJson } from './safeApi';
 import { emojiExtension, packManifest } from './emojiExport';
 import { isAnimatedPng, processImageToBlob } from './file';
-import { normalizeLlmBaseUrl } from './llmEndpoint';
+import { llmApiType, normalizeLlmBaseUrl } from './llmEndpoint';
 
 export type ImportSticker = { name: string; group: string } & (
     | { read: () => Promise<Blob>; url?: never; fromPack?: boolean }
@@ -337,7 +337,7 @@ export async function suggestStickerNames(
     const names = new Map<string, string>();
     if (!sent.size) return { names, errors };
     const response = await safeFetchJson(
-        normalizeLlmBaseUrl(api.baseUrl, api.apiType) + '/chat/completions',
+        normalizeLlmBaseUrl(api.baseUrl, llmApiType(api)) + '/chat/completions',
         {
             method: 'POST',
             signal,
