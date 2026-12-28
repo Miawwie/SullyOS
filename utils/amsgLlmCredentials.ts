@@ -1,7 +1,7 @@
 import { resolveDialogueApi } from './characterApi';
 import { resolveEffectiveSlot, resolveGlobalMainApi } from './apiSlots';
 import { resolveScheduledLlmParams } from './dialogueLlmParams';
-import { isAnthropicEndpoint, normalizeLlmBaseUrl, type LlmApiType } from './llmEndpoint';
+import { isAnthropicEndpoint, llmApiType, normalizeLlmBaseUrl, type DialogueApiKind, type LlmApiType } from './llmEndpoint';
 /**
  * 主动消息 2.0 的「LLM 凭据引用」（credRefs）：本地这一侧的命名、取值与变更侦测。
  *
@@ -57,8 +57,8 @@ export const supportsLlmCredentials = (features: string[] | null | undefined): b
  * 聊天补全的完整地址。任务行里存的是这个终点地址，不是用户填的 baseUrl。
  * 排程、即时对话、凭据行三处必须同一份算法，所以放在这里当唯一出处。
  */
-export const normalizeChatApiUrl = (baseUrl: string, apiType?: LlmApiType): string => {
-  const normalized = normalizeLlmBaseUrl(baseUrl, apiType);
+export const normalizeChatApiUrl = (baseUrl: string, apiType?: DialogueApiKind, customProtocol?: LlmApiType): string => {
+  const normalized = normalizeLlmBaseUrl(baseUrl, llmApiType({ baseUrl, apiType, customProtocol }));
   return isAnthropicEndpoint(normalized) ? normalized : `${normalized}/chat/completions`;
 };
 
@@ -113,11 +113,11 @@ export const isUsableCredentialValue = (
 
 /** 用户填的 { baseUrl, apiKey, model } → 凭据行的值。缺字段时返回 null，由调用方决定怎么办。 */
 export const toCredentialValue = (
-  api: { baseUrl?: string; apiKey?: string; model?: string; apiType?: LlmApiType } | null | undefined,
+  api: { baseUrl?: string; apiKey?: string; model?: string; apiType?: DialogueApiKind; customProtocol?: LlmApiType } | null | undefined,
 ): LlmCredentialValue | null => {
   if (!api?.baseUrl || !api.model) return null;
   const value = {
-    apiUrl: normalizeChatApiUrl(api.baseUrl, api.apiType),
+    apiUrl: normalizeChatApiUrl(api.baseUrl, api.apiType, api.customProtocol),
     apiKey: api.apiKey || '',
     primaryModel: api.model,
   };
@@ -161,8 +161,8 @@ export const buildCharInstantCredRow = (
  */
 export const buildCharEmotionCredRow = (
   charId: string,
-  emotionApi: { baseUrl?: string; apiKey?: string; model?: string; apiType?: LlmApiType; presetId?: string; presetFp?: string } | null | undefined,
-  apiConfig: Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model' | 'apiType' | 'presetId' | 'presetFp'>,
+  emotionApi: { baseUrl?: string; apiKey?: string; model?: string; apiType?: DialogueApiKind; customProtocol?: LlmApiType; presetId?: string; presetFp?: string } | null | undefined,
+  apiConfig: Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model' | 'apiType' | 'customProtocol' | 'presetId' | 'presetFp'>,
 ): LlmCredentialRow | null => {
   const resolvedEmotion = resolveEffectiveSlot(emotionApi);
   const resolvedMain = resolveGlobalMainApi(apiConfig as APIConfig);
@@ -178,7 +178,7 @@ export const buildCharEmotionCredRow = (
 export const buildCharGenCredRow = (
   charId: string,
   purpose: CloudGenPurpose,
-  api: { baseUrl?: string; apiKey?: string; model?: string; apiType?: LlmApiType } | null | undefined,
+  api: { baseUrl?: string; apiKey?: string; model?: string; apiType?: DialogueApiKind; customProtocol?: LlmApiType } | null | undefined,
 ): LlmCredentialRow | null => {
   const value = toCredentialValue(api);
   return value ? { credId: charCredId(charId, `gen-${purpose}` as const), value } : null;
