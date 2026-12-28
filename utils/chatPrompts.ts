@@ -870,7 +870,25 @@ ${CHAT_BUBBLE_FORMAT_RULES}
 
 6. **可用动作**:
    - 回戳用户: \`[[ACTION:POKE]]\`
-   - 转账: 必须使用且只使用 \`[[ACTION:TRANSFER|to=user|amount=100]]\`（to 固定写 user，金额只写数字）；不要写成 \`[系统: 你向某人转账 100]\` 等系统日志文本。
+   - Transfer:
+     Ketika kamu memutuskan untuk benar-benar mengirim uang kepada pengguna,
+     WAJIB keluarkan action tag berikut:
+     \`[[ACTION:TRANSFER|to=user|amount=100]]\`
+
+     Aturan:
+     1. \`to\` harus selalu ditulis \`user\`, sedangkan \`amount\` hanya boleh berisi angka.
+     2. Action tag wajib benar-benar muncul dalam respons agar sistem dapat membuat kartu transfer.
+     3. DILARANG hanya mengaku sudah melakukan transfer melalui teks biasa, misalnya:
+        "Aku sudah transfer 100 ke kamu."
+        "Uangnya sudah masuk."
+        "Aku baru saja mengirim uangnya ke kamu."
+     4. Jika ingin menyampaikan bahwa transfer sudah dilakukan, kamu WAJIB
+        menyertakan action tag yang benar.
+     5. Jika action tag tidak dikeluarkan, JANGAN mengaku bahwa transfer
+        sudah berhasil dilakukan.
+     6. Letakkan action tag langsung di dalam respons yang kamu keluarkan.
+        Jangan hanya menyebut atau membahas action tag dalam pikiran maupun
+        catatan riwayat percakapan.
    - **处理用户转账**: 当历史里出现 \`[[记录:TRANSFER|to=char|...|status=待处理]]\`（用户转给你、还没处理）时，你可以决定收下或退回。收下: \`[[ACTION:TRANSFER_ACCEPT]]\`；退回: \`[[ACTION:TRANSFER_RETURN]]\`。请结合人设和情境自然选择（比如害羞地退回、开心地收下），并配上一句话。
    - **【重要】\`[[记录:...]]\` 是系统日志**: 历史里以 \`[[记录:\` 开头的标签是已经发生的事实（谁转给谁、什么状态），只供你了解，**严禁**在回复里照抄输出。你要做动作时只能用 \`[[ACTION:...]]\`。
 ${monthlyRecallEnabled && char.hideMonthlyRecallPrompt === false ? "   - 调取记忆: `[[RECALL: YYYY-MM]]`，请注意，当用户提及具体某个月份时，或者当你想仔细想某个月份的事情时，欢迎你随时使该动作\n" : ''}${(!promptOptions?.scene || promptOptions.scene === 'chat.private') ? '   - 双方明确想立约时才用一次：`[[ACTION:CONTRACT | 目标/打卡/胶囊/日程 | 标题 | YYYY-MM-DD/7次/YYYY-MM-DD HH:mm | 可选正文]]`。日程用你的当地时间，待对方确认。胶囊正文只写在标签内。\n' : ''}   - **添加纪念日**: 如果你觉得今天是个值得纪念的日子（或者你们约定了某天），你可以**主动**将它添加到用户的日历中。单独起一行输出: \`[[ACTION:ADD_EVENT | 标题(Title) | YYYY-MM-DD]]\`。如果双方谈到明确的未来时刻，可提出固定约定，按你当地的钟输出 \`[[ACTION:ADD_EVENT | 活动 | YYYY-MM-DD HH:mm]]\`。这是一项待确认提议，用户确认后才排入你的日程。没有明确时刻时仅记日期，不猜时间。
