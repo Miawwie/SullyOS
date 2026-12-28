@@ -10,7 +10,7 @@ import { isRunnableLlmApi } from '../apiSlots';
 import { loadCharacterContextMessages } from '../chatContextRange';
 import { isChatPreviewMessage } from '../chatMessageVisibility';
 import { ContextBuilder } from '../context';
-import { normalizeLlmBaseUrl } from '../llmEndpoint';
+import { llmApiType, normalizeLlmBaseUrl } from '../llmEndpoint';
 import { MemoryNodeDB } from '../memoryPalace/db';
 import { injectMemoryPalace } from '../memoryPalace/pipeline';
 import { normalizeMessageContent } from '../messageFormat';
@@ -141,7 +141,7 @@ export function createCustomAppHostData(app: { id: string; name: string; source:
     };
     let text = '';
     try {
-      const data = await safeFetchJson(normalizeLlmBaseUrl(api.baseUrl, api.apiType) + '/chat/completions', {
+      const data = await safeFetchJson(normalizeLlmBaseUrl(api.baseUrl, llmApiType(api)) + '/chat/completions', {
         method: 'POST',
         signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (api.apiKey || 'sk-none') },
