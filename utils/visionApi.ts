@@ -37,6 +37,7 @@ export const visionApiConfigFromPreset = (preset: ApiPreset, enabled = true): Vi
   return {
     enabled,
     ...(slot.apiType ? { apiType: slot.apiType } : {}),
+    ...(slot.customProtocol ? { customProtocol: slot.customProtocol } : {}),
     baseUrl: slot.baseUrl,
     apiKey: slot.apiKey,
     model: slot.model,
