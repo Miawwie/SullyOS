@@ -115,7 +115,7 @@ export const pushLastXhsNotesRef: { current: XhsNote[] } = { current: [] };
 
 type MemoryPalaceGlobalConfig = {
   embedding: { baseUrl: string; apiKey: string; model: string; dimensions: number };
-  lightLLM: { baseUrl: string; apiKey: string; model: string };
+  lightLLM: import('../types').DialogueApiConfig;
 };
 
 /** 从 localStorage 读 memoryPalaceConfig — OSContext 同步存的是 os_memory_palace_config key */
