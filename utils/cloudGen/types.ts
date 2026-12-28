@@ -7,7 +7,7 @@
  * landed / failed，等界面收走。
  */
 
-import type { AppID } from '../../types';
+import type { AppID, DialogueApiConfig } from '../../types';
 import type { ApiCallMeta } from '../apiCallLog';
 import type { LlmApiType } from '../llmEndpoint';
 import { CLOUD_GEN_PURPOSES, isInteractiveCloudGenPurpose, type CloudGenPurpose } from '../amsgCloudGenJob';
@@ -178,7 +178,7 @@ export interface CloudGenSubmitInput {
   /** 本机请求体里除 model / messages 之外的字段，原样（temperature、max_tokens、思考参数等）。 */
   params: { temperature?: number; max_tokens?: number } & Record<string, unknown>;
   /** 本机这次请求实际使用的那套 API。 */
-  api: { baseUrl: string; apiKey: string; model: string; apiType?: LlmApiType };
+  api: Pick<DialogueApiConfig, 'baseUrl' | 'apiKey' | 'model' | 'apiType' | 'customProtocol'>;
   /** 落地函数需要的业务上下文，原样存进登记表。 */
   context: unknown;
   /** 这个功能里的哪一件事，见 CloudGenJobRecord 的同名字段。认「上一份是不是同一件事」靠它。 */
