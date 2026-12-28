@@ -9,7 +9,7 @@ import { useOS } from '../context/OSContext';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { outingWriter, type CompanionArchive } from '../utils/companion/archive';
 import { ArrowsClockwise } from '@phosphor-icons/react';
-import type { APIConfig, CharacterGroup, CharacterProfile, RealtimeConfig, UserProfile } from '../types';
+import { AppID, type APIConfig, type CharacterGroup, type CharacterProfile, type RealtimeConfig, type UserProfile } from '../types';
 import { CompanionSession, type CompanionLine, type CompanionPorts, type IdleConversationSeconds } from '../utils/companion/session';
 import { createCompanionRequests } from '../utils/companion/requests';
 import { outputLimitTruncatedNote } from '../utils/outputLimit';
@@ -50,6 +50,8 @@ import { CompanionSetupGuide, serviceTitles, type CompanionService } from '../co
 import { companionSpeechProvider, companionDialogueReady, openCompanionSetupTarget, type CompanionSetupTarget } from '../utils/companion/setup';
 import './companion.css';
 import { useCallComposerViewport } from '../components/call/useCallComposerViewport';
+import { useAppShortcut } from '../utils/appShortcutLaunch';
+import { useLocalBackHandler } from '../hooks/useLocalBackHandler';
 import { markAmsgStateDirty } from '../utils/amsgStateSync';
 import { runCallMemoryPalacePostFlow } from '../utils/memoryPalace/callPostFlow';
 
@@ -75,6 +77,8 @@ export interface CompanionSurfaceProps {
   introKey?: string;
   /** Deep links for isolated previews. The app always opens at the partner list. */
   initialView?: 'call' | 'tools';
+  /** Open a specific character directly from Chat; omitted for normal Launcher entry. */
+  initialCharacterId?: string;
   editAvatar?: boolean;
   /** Fixture injection only; production always uses the shared request pipeline. */
   previewLines?: CompanionLine[];
@@ -84,7 +88,7 @@ export interface CompanionSurfaceProps {
 }
 
 export function CompanionSurface(props: CompanionSurfaceProps) {
-  const [partnerId, setPartnerId] = useState<string | undefined>(() => props.initialView ? props.characters[0]?.id : undefined);
+  const [partnerId, setPartnerId] = useState<string | undefined>(() => props.initialCharacterId || (props.initialView ? props.characters[0]?.id : undefined));
   const char = props.characters.find(item => item.id === partnerId);
   if (!char) return <CompanionPartnerPicker archive={props.archive} onHistoryChanged={id => props.onArchived?.(id, 'system')} characters={props.characters} groups={props.characterGroups ?? []}
     onBack={props.close} onAdd={props.navigateSetup && (() => props.navigateSetup?.('character'))}
@@ -774,9 +778,33 @@ function CompanionCall({ archive, char, returnToPartners, user, api: storedApi, 
 }
 
 export default function CompanionApp(props: Pick<CompanionSurfaceProps, 'foreground' | 'onRetentionChange'>) {
-  const { characters, characterGroups, groups, userProfile, apiConfig, updateApiConfig, updateCharacter, memoryPalaceConfig, realtimeConfig, closeApp, openApp } = useOS();
+  const { characters, characterGroups, groups, userProfile, apiConfig, updateApiConfig, updateCharacter, memoryPalaceConfig, realtimeConfig, closeApp, openApp, addToast } = useOS();
   const charactersRef = useRef(characters); charactersRef.current = characters;
-  return <CompanionSurface {...props} editAvatar saveServiceConfig={updateApiConfig} characters={characters} characterGroups={characterGroups} user={userProfile} api={apiConfig} realtimeConfig={realtimeConfig} close={closeApp}
+  const [chatVideoCharacterId, setChatVideoCharacterId] = useState<string | null>(null);
+  const chatVideoOriginRef = useRef(false);
+  const returnToChat = () => {
+    if (!chatVideoOriginRef.current) { closeApp(); return; }
+    chatVideoOriginRef.current = false;
+    setChatVideoCharacterId(null);
+    openApp(AppID.Chat);
+  };
+  useAppShortcut(AppID.Companion, intent => {
+    if (intent.entryId !== 'chat-video-call') return;
+    if (!intent.characterId || !charactersRef.current.some(item => item.id === intent.characterId)) {
+      addToast('找不到当前聊天角色，无法打开视频通话', 'error');
+      return;
+    }
+    chatVideoOriginRef.current = true;
+    setChatVideoCharacterId(intent.characterId);
+  });
+  useLocalBackHandler(() => {
+    if (!chatVideoOriginRef.current) return false;
+    returnToChat();
+    return true;
+  }, 5, chatVideoCharacterId !== null);
+  return <CompanionSurface key={chatVideoCharacterId || 'launcher-companion'} {...props}
+    initialCharacterId={chatVideoCharacterId || undefined}
+    editAvatar saveServiceConfig={updateApiConfig} characters={characters} characterGroups={characterGroups} user={userProfile} api={apiConfig} realtimeConfig={realtimeConfig} close={returnToChat}
     navigateSetup={(target, charId, provider) => openCompanionSetupTarget(target, charId, openApp, provider)}
     onArchived={(id, role, phase) => {
       const char = charactersRef.current.find(item => item.id === id);
