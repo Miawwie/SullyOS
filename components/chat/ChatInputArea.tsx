@@ -380,8 +380,8 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
     const handleInputFocus = () => {
         setIsInputFocused(true);
-        if (!useIOSStandaloneInputFix) return;
         setShowPanel('none');
+        if (!useIOSStandaloneInputFix) return;
         const textarea = textareaRef.current;
         if (!textarea) return;
         window.requestAnimationFrame(() => {
