@@ -1,3 +1,4 @@
+import { formatTokomiBillForContext } from './tokomiBillContext';
 import { CHAT_BUBBLE_FORMAT_RULES } from './chatOutputStylePrompt';
 import { resolveCharacterUser } from './userPersona';
 import { isMonthlyRecallEnabled } from './monthlyRecall';
@@ -1559,6 +1560,9 @@ ${xhsEnabled ? `${[notionEnabled, feishuEnabled, notionNotesEnabled].filter(Bool
                     // TRPG 跑团片段 / 笔友会小说章节：从对应 app 多选转发进来的内容。
                     // 复用 normalizeMessageContent 翻成完整文本，让角色"记得"一起玩过/写过什么。
                     content = `${timeStr} ${normalizeMessageContent(m, char?.name || '你', userProfile?.name || '用户')}`;
+                }
+                else if (m.type === 'tokomi_bill') {
+                    content = `${timeStr} ${formatTokomiBillForContext(content, m.metadata?.tokomiBill)}`;
                 }
                 else content = `${timeStr} ${sourceTag} ${content}`;
 
