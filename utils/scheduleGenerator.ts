@@ -17,7 +17,7 @@ import { cleanApiMessages, flattenImageContentParts } from './promptMessageClean
 import { getFlowNarrativeKey, isScheduleFeatureOn, isScheduleManual, isScheduleStoppedToday, markScheduleStoppedToday, UNPLANNED_MIDNIGHT_SLOT } from './scheduleFeature';
 import {buildHomeSchedulePrompt, hasHomeSchedulePositions, parseHomePosition} from './homeSchedule';
 import type { ApiCallMeta } from './apiCallLog';
-import type { LlmApiType } from './llmEndpoint';
+import type { DialogueApiKind, LlmApiType } from './llmEndpoint';
 import { acceptsCloudGenResult, askCloudGenSlot, cancelCloudGenJob, getCloudGenJob, listCloudGenJobs, subscribeCloudGenJobs } from './cloudGen/registry';
 import { CLOUD_GEN_PURPOSE_META, type CloudGenJobRecord } from './cloudGen/types';
 import { noticeTarget } from './noticeTarget';
@@ -30,7 +30,8 @@ interface ApiConfig {
     baseUrl: string;
     apiKey: string;
     model: string;
-    apiType?: LlmApiType;
+    apiType?: DialogueApiKind;
+    customProtocol?: LlmApiType;
 }
 
 /**
