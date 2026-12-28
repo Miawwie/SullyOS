@@ -93,7 +93,7 @@ export function CompanionSurface(props: CompanionSurfaceProps) {
   if (!char) return <CompanionPartnerPicker archive={props.archive} onHistoryChanged={id => props.onArchived?.(id, 'system')} characters={props.characters} groups={props.characterGroups ?? []}
     onBack={props.close} onAdd={props.navigateSetup && (() => props.navigateSetup?.('character'))}
     onChoose={id => { setPartnerId(id); trackEvent('选择同行伙伴'); }}/>;
-  return <CompanionCall key={char.id} {...props} char={char} returnToPartners={() => setPartnerId(undefined)}/>;
+  return <CompanionCall key={char.id} {...props} char={char} returnToPartners={() => props.initialCharacterId ? props.close() : setPartnerId(undefined)}/>;
 }
 
 function CompanionCall({ archive, char, returnToPartners, user, api: storedApi, saveServiceConfig, realtimeConfig, close, foreground = true, onRetentionChange, navigateSetup, saveQuickReply, saveBargeIn, saveLanguage, savePlacement, onArchived, editAvatar, playSample, previewLines, initialView = 'call', introKey = 'sully_companion_intro_v1', requestFactory = createCompanionRequests, videoObserver = observeCompanionVideo }: CompanionSurfaceProps & { char: CharacterProfile; returnToPartners(): void }) {
