@@ -1968,6 +1968,7 @@ const MessageItem = React.memo(({
                     try {
                         const serializedBill = JSON.stringify(bill);
                         if (serializedBill) sessionStorage.setItem('tokomi:openBill', serializedBill);
+                        sessionStorage.setItem('tokomi:billReturnToChat', '1');
                     } catch (error) {
                         console.warn('[Tokomi] unable to preserve bill detail', error);
                     }
