@@ -804,7 +804,7 @@ const resolveTaskCredentialUpdates = (
 ): Record<string, unknown> => {
   const active = resolveApiConfig(char, config, apiConfig);
   return {
-    apiUrl: normalizeChatApiUrl(active.baseUrl, active.apiType),
+    apiUrl: normalizeChatApiUrl(active.baseUrl, active.apiType, active.customProtocol),
     apiKey: active.apiKey,
     // 与排程时一样按思考门带 -thinking 后缀（凭据行那条路见 buildCharChatCredRow）。
     primaryModel: resolveFireLlmParams(char, active).model,
@@ -3872,7 +3872,7 @@ export const ActiveMsgClient = {
     let emotionAllowed = false;
     if (task.mode !== 'fixed') {
       const chatApi = resolveApiConfig(char, config, apiConfig);
-      await requireProviderConsent([normalizeChatApiUrl(chatApi.baseUrl, chatApi.apiType)]);
+      await requireProviderConsent([normalizeChatApiUrl(chatApi.baseUrl, chatApi.apiType, chatApi.customProtocol)]);
       const emotionUrl = hasCloudEmotionEval(char) && await isLlmCredentialsReady()
         ? buildCharEmotionCredRow(char.id, apiConfig.emotionApi, apiConfig)?.value.apiUrl
         : null;
@@ -3947,7 +3947,7 @@ export const ActiveMsgClient = {
       payload.userMessage = userMessage;
     } else {
       const activeApi = resolveApiConfig(char, config, apiConfig);
-      await requireAnthropicWorker([normalizeChatApiUrl(activeApi.baseUrl, activeApi.apiType)]);
+      await requireAnthropicWorker([normalizeChatApiUrl(activeApi.baseUrl, activeApi.apiType, activeApi.customProtocol)]);
       // 「本次任务」指令随任务 metadata 走，worker 到点拿它填 fire_pack 的指令槽。
       // 离开后消息的说法由 worker 到点按 fire_pack.awayAnchor 现算，这一份是旧包缺字段时的兜底。
       payload.metadata.amsgTaskInstruction = task.away
@@ -3970,7 +3970,7 @@ export const ActiveMsgClient = {
         emotionRow = emotionAllowed && hasCloudEmotionEval(char) ? buildCharEmotionCredRow(char.id, apiConfig.emotionApi, apiConfig) : null;
         if (emotionRow) payload.credRefs.emotion = emotionRow.credId;
       } else {
-        payload.apiUrl = normalizeChatApiUrl(activeApi.baseUrl, activeApi.apiType);
+        payload.apiUrl = normalizeChatApiUrl(activeApi.baseUrl, activeApi.apiType, activeApi.customProtocol);
         payload.apiKey = activeApi.apiKey;
         // 与 llmExtraBody 对齐：开思考时按同一条规则带 -thinking 后缀。
         payload.primaryModel = resolveFireLlmParams(char, activeApi).model;
