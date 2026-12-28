@@ -28,7 +28,7 @@ import { loadCharacterContextMessages } from '../chatContextRange';
 import type { APIConfig, CharacterAccommodationPolicy, DialogueApiConfig, MemoryPalaceWaterlineConfig, Message, StoryMemorySettings } from '../../types';
 import type { EmbeddingConfig, EventBox, MemoryNode, PersonalityStyle, RemoteVectorConfig, ScoredMemory } from './types';
 import { readStoredMainApi, resolveAuxiliaryApi } from '../apiSlots';
-import type { LlmApiType } from '../llmEndpoint';
+import type { DialogueApiKind, LlmApiType } from '../llmEndpoint';
 import { getOneShotTargetHighWaterMark } from './bufferCount';
 import {
     DEFAULT_MEMORY_PALACE_WATERLINE,
@@ -156,7 +156,8 @@ export interface LightLLMConfig {
     baseUrl: string;
     apiKey: string;
     model: string;
-    apiType?: LlmApiType;
+    apiType?: DialogueApiKind;
+    customProtocol?: LlmApiType;
     presetId?: string;
     presetFp?: string;
     /** 副 API 自己设的推理强度；回退到主 API 时没有（resolveAuxiliaryApi 已清掉） */
