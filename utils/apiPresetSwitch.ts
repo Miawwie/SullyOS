@@ -23,8 +23,7 @@ import { normalizeReasoningEffort } from './reasoningEffort';
  * 三件套（见 EmotionSettingsPanel），预设里没存的字段一律保持原样，不能拿默认值
  * 把用户手调过的温度、流式开关顺手重置掉。
  */
-export type PresetSwitchPatch =
-  export type PresetSwitchPatch = Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model'> & Partial<Pick<APIConfig, 'stream' | 'temperature' | 'maxTokens' | 'apiType' | 'customProtocol' | 'reasoningEffort'>>;
+export type PresetSwitchPatch = Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model'> & Partial<Pick<APIConfig, 'stream' | 'temperature' | 'maxTokens' | 'apiType' | 'customProtocol' | 'reasoningEffort'>>;
 
 export function configFromPreset(preset: ApiPreset): PresetSwitchPatch {
   const patch: PresetSwitchPatch = {
