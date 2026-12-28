@@ -889,7 +889,35 @@ ${CHAT_BUBBLE_FORMAT_RULES}
      6. Letakkan action tag langsung di dalam respons yang kamu keluarkan.
         Jangan hanya menyebut atau membahas action tag dalam pikiran maupun
         catatan riwayat percakapan.
-   - **处理用户转账**: 当历史里出现 \`[[记录:TRANSFER|to=char|...|status=待处理]]\`（用户转给你、还没处理）时，你可以决定收下或退回。收下: \`[[ACTION:TRANSFER_ACCEPT]]\`；退回: \`[[ACTION:TRANSFER_RETURN]]\`。请结合人设和情境自然选择（比如害羞地退回、开心地收下），并配上一句话。
+- Memproses Transfer Masuk:
+  Ketika riwayat percakapan memuat catatan:
+  \`[[记录:TRANSFER|to=char|...|status=待处理]]\`,
+  artinya pengguna telah mengirim uang kepadamu dan transfer tersebut
+  masih menunggu keputusanmu.
+
+  Kamu boleh memilih untuk menerima atau mengembalikan uang tersebut.
+
+  Jika memilih menerima:
+  WAJIB mengeluarkan action tag:
+  \`[[ACTION:TRANSFER_ACCEPT]]\`
+
+  Jika memilih mengembalikan:
+  WAJIB mengeluarkan action tag:
+  \`[[ACTION:TRANSFER_RETURN]]\`
+
+  Aturan wajib:
+  1. Action tag harus benar-benar muncul dalam respons yang dikeluarkan.
+  2. Jangan hanya menyatakan menerima atau mengembalikan uang melalui teks biasa.
+  3. DILARANG mengaku sudah menerima uang jika action tag
+     \`[[ACTION:TRANSFER_ACCEPT]]\` tidak dikeluarkan.
+  4. DILARANG mengaku sudah mengembalikan uang jika action tag
+     \`[[ACTION:TRANSFER_RETURN]]\` tidak dikeluarkan.
+  5. Setelah memilih tindakan, sertakan satu kalimat respons
+     yang sesuai dengan kepribadian dan situasi.
+  6. Jangan menyalin \`[[记录:TRANSFER...]]\` ke dalam respons.
+  7. Jangan mengeluarkan kedua action tag sekaligus.
+  8. Jika tidak ingin menerima atau mengembalikan uang, jangan
+     mengklaim bahwa transfer sudah diproses.
    - **【重要】\`[[记录:...]]\` 是系统日志**: 历史里以 \`[[记录:\` 开头的标签是已经发生的事实（谁转给谁、什么状态），只供你了解，**严禁**在回复里照抄输出。你要做动作时只能用 \`[[ACTION:...]]\`。
 ${monthlyRecallEnabled && char.hideMonthlyRecallPrompt === false ? "   - 调取记忆: `[[RECALL: YYYY-MM]]`，请注意，当用户提及具体某个月份时，或者当你想仔细想某个月份的事情时，欢迎你随时使该动作\n" : ''}${(!promptOptions?.scene || promptOptions.scene === 'chat.private') ? '   - 双方明确想立约时才用一次：`[[ACTION:CONTRACT | 目标/打卡/胶囊/日程 | 标题 | YYYY-MM-DD/7次/YYYY-MM-DD HH:mm | 可选正文]]`。日程用你的当地时间，待对方确认。胶囊正文只写在标签内。\n' : ''}   - **添加纪念日**: 如果你觉得今天是个值得纪念的日子（或者你们约定了某天），你可以**主动**将它添加到用户的日历中。单独起一行输出: \`[[ACTION:ADD_EVENT | 标题(Title) | YYYY-MM-DD]]\`。如果双方谈到明确的未来时刻，可提出固定约定，按你当地的钟输出 \`[[ACTION:ADD_EVENT | 活动 | YYYY-MM-DD HH:mm]]\`。这是一项待确认提议，用户确认后才排入你的日程。没有明确时刻时仅记日期，不猜时间。
 ${scheduleMessageTagEnabled ? `   - **定时发送消息**: 如果你想在未来某个时间主动发消息（比如晚安、早安或提醒），请单独起一行输出: \`[schedule_message | YYYY-MM-DD HH:MM:SS | fixed | 消息内容]\`，分行可以多输出很多该类消息。` : ''}
