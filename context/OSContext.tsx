@@ -3849,7 +3849,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       apiChanged = true;
     }
     if (prevApi.visionApi && isSlotActivelyBoundToPreset(prevApi.visionApi, id)) {
-      nextApi = { ...nextApi, visionApi: { ...prevApi.visionApi, ...freshSlot, enabled: prevApi.visionApi.enabled } };
+      nextApi = { ...nextApi, visionApi: { ...prevApi.visionApi, ...freshSlot, apiType: freshSlot.apiType === 'anthropic' || (freshSlot.apiType === 'custom' && freshSlot.customProtocol === 'anthropic') ? 'anthropic' : 'openai', enabled: prevApi.visionApi.enabled } };
       apiChanged = true;
     }
     if (prevApi.emotionApi && isSlotActivelyBoundToPreset(prevApi.emotionApi, id)) {
