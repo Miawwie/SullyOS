@@ -390,7 +390,11 @@ const ChatHeaderShell: React.FC<ChatHeaderShellProps> = ({
         <>
             <TokenImg value={activeCharacter.avatar} className={`sully-chat-avatar w-10 h-10 object-cover shadow-sm ${avatarRadiusClass}`} alt="avatar" />
             <div className="sully-chat-info flex-1 min-w-0 flex flex-col items-start text-left">
-                <div className={`sully-chat-name font-bold ${primaryTextClass}`}>{chatCharacterDisplayName(activeCharacter)}</div>
+                <div className="flex min-w-0 items-center gap-1.5">
+                    <div className={`sully-chat-name min-w-0 truncate font-bold ${primaryTextClass}`}>{chatCharacterDisplayName(activeCharacter)}</div>
+                    {onStartCall && <button onClick={(e) => { e.stopPropagation(); onStartCall(); }} className={`shrink-0 p-1 ${actionButtonClass}`} title="语音通话" aria-label="语音通话"><PhoneCall className="w-5 h-5" weight="bold" /></button>}
+                    {onStartVideoCall && <button onClick={(e) => { e.stopPropagation(); onStartVideoCall(); }} className={`shrink-0 p-1 ${actionButtonClass}`} title="视频通话" aria-label="视频通话"><VideoCamera className="w-5 h-5" weight="bold" /></button>}
+                </div>
                 <div className="sully-chat-status flex items-center gap-2 flex-wrap">
                     {onlineStatusNode}
                     {lastTokenUsage && (
@@ -473,8 +477,6 @@ const ChatHeaderShell: React.FC<ChatHeaderShellProps> = ({
                             {extraAction.icon}
                         </button>
                     )}
-                    {onStartCall && <button onClick={onStartCall} className={`p-2 ${actionButtonClass}`} title="语音通话" aria-label="语音通话"><PhoneCall className="w-5 h-5" weight="bold" /></button>}
-                    {onStartVideoCall && <button onClick={onStartVideoCall} className={`p-2 ${actionButtonClass}`} title="视频通话" aria-label="视频通话"><VideoCamera className="w-5 h-5" weight="bold" /></button>}
                     {!hideTrigger && <button data-guide="generate" data-icon={triggerIcon} onClick={onTriggerAI} className={`sully-chat-trigger p-2 ${extraAction ? '' : 'ml-auto'} ${actionButtonClass}`} title={triggerIcon === 'stop' ? '停止生成' : '触发 AI'}>
                         {triggerIconNode}
                     </button>}
