@@ -422,7 +422,8 @@ export interface CompanionSttConfig {
 export interface VisionApiConfig {
   /** 开启后，聊天图片先由独立视觉模型转成文字，再交给主对话模型。 */
   enabled: boolean;
-  apiType?: 'openai' | 'anthropic';
+  apiType?: import('./utils/llmEndpoint').DialogueApiKind;
+  customProtocol?: import('./utils/llmEndpoint').LlmApiType;
   baseUrl: string;
   apiKey: string;
   model: string;
