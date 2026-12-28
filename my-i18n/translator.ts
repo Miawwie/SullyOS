@@ -48,23 +48,12 @@ function addSwitch() {
     }
     .sully-language-option[aria-selected="true"] { background: rgba(137, 116, 216, .28); }
     .sully-language-option .sully-language-check { margin-left: auto; color: #d2bfff; }
-    .sully-language-hotspot {
-      position: fixed; left: 0; top: 45%; z-index: 2147483646;
-      width: 48px; height: 68px; background: transparent; touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
     @keyframes sully-language-in {
       from { opacity: 0; transform: translateY(4px) scale(.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
   `;
   document.head.appendChild(style);
-
-  const hotspot = document.createElement('div');
-  hotspot.className = 'sully-language-hotspot';
-  hotspot.setAttribute('data-no-translate', '');
-  hotspot.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(hotspot);
 
   const pill = document.createElement('button');
   pill.type = 'button';
@@ -145,16 +134,28 @@ function addSwitch() {
   });
 
   let lastTap = 0;
-  hotspot.addEventListener('click', () => {
+  document.addEventListener('click', (event) => {
     if (isVisible) return;
+    const target = event as MouseEvent;
+    const inTriggerArea =
+      target.clientX <= 48 &&
+      target.clientY >= window.innerHeight * 0.45 &&
+      target.clientY <= window.innerHeight * 0.45 + 68;
+    if (!inTriggerArea) {
+      lastTap = 0;
+      return;
+    }
+
     const now = Date.now();
     if (now - lastTap <= 350) {
       lastTap = 0;
+      event.preventDefault();
+      event.stopImmediatePropagation();
       show();
     } else {
       lastTap = now;
     }
-  });
+  }, true);
 
   refresh();
   if (localStorage.getItem(INTRO_KEY) !== '1') {
