@@ -4241,6 +4241,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                     appShortcutLaunch.request({ appId: AppID.Call, characterId: char.id, entryId: 'chat-call' });
                     openApp(AppID.Call);
                 }}
+                onStartVideoCall={() => {
+                    appShortcutLaunch.request({ appId: AppID.Companion, characterId: char.id, entryId: 'chat-video-call' });
+                    openApp(AppID.Companion);
+                }}
                 triggerIcon={isTyping || instantChatPending ? 'stop' : 'lightning'}
                 hideTrigger={inputPreferences.sendButtonGenerates}
                 onShowCharsPanel={() => setShowPanel('chars')}
