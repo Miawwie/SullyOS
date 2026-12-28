@@ -2699,6 +2699,7 @@ opts?: { skipEmotionInjection?: boolean; rerollPrompt?: string; payForMeContext?
                 apiKey: resolvedMpLLM.apiKey || '',
                 model: resolvedMpLLM.model,
                 ...(resolvedMpLLM.apiType ? { apiType: resolvedMpLLM.apiType } : {}),
+                ...(resolvedMpLLM.customProtocol ? { customProtocol: resolvedMpLLM.customProtocol } : {}),
                 ...(resolvedMpLLM.reasoningEffort ? { reasoningEffort: resolvedMpLLM.reasoningEffort } : {}),
             };
             // 读 ref 拿到最新的 char 状态；同 id 才信任，否则保守跳过（用户已经切角色了）
