@@ -85,11 +85,13 @@ export default async function handler(req: any, res: any) {
         headers: { Authorization: 'Client-ID ' + accessKey, 'Accept-Version': 'v1' }
       });
       if (response.ok) {
-        const data: any = await response.json();
-        const photos = Array.isArray(data.results) ? data.results.filter((item: any) =>
-          item?.urls?.regular && item?.links?.html && !excluded.has(hashImageUrl(String(item.urls.regular)))
+        type UnsplashPhoto = { urls: { regular: string }; links: { html: string }; user?: { name?: string } };
+        const data = await response.json() as { results?: Array<{ urls?: { regular?: string }; links?: { html?: string }; user?: { name?: string } }> };
+        const photos = Array.isArray(data.results) ? data.results.filter((item): item is UnsplashPhoto =>
+          typeof item?.urls?.regular === 'string' && typeof item?.links?.html === 'string'
+          && !excluded.has(hashImageUrl(item.urls.regular))
         ) : [];
-        const photo = chooseRandom(photos);
+        const photo = chooseRandom<UnsplashPhoto>(photos);
         if (photo) {
           const attributionUrl = String(photo.links.html) + '?utm_source=Tokomi&utm_medium=referral';
           const photographer = String(photo.user?.name || 'Unsplash contributor');
