@@ -4237,6 +4237,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 tokenBreakdown={tokenBreakdown}
                 onClose={closeApp}
                 onTriggerAI={handleManualTrigger}
+                onStartCall={() => {
+                    appShortcutLaunch.request({ appId: AppID.Call, characterId: char.id, entryId: 'chat-call' });
+                    openApp(AppID.Call);
+                }}
                 triggerIcon={isTyping || instantChatPending ? 'stop' : 'lightning'}
                 hideTrigger={inputPreferences.sendButtonGenerates}
                 onShowCharsPanel={() => setShowPanel('chars')}

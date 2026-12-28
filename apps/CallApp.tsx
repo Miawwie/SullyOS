@@ -499,6 +499,8 @@ const CallApp: React.FC = () => {
   const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
 
   const [viewMode, setViewMode] = useState<ViewMode>('role-select');
+  const [chatCallOrigin, setChatCallOrigin] = useState(false);
+  const [pendingChatCallCharId, setPendingChatCallCharId] = useState<string | null>(null);
   // 联系人被锁、设置里勾了「同时拦电话」时，只在拨出那一步拦；恢复挂起的通话不经过拨出，照常接回。
   const appLocks = useAppLocks();
   const [blockedCallCharId, setBlockedCallCharId] = useState<string | null>(null);
@@ -508,6 +510,16 @@ const CallApp: React.FC = () => {
   useAppShortcut(ShortcutAppID.Call, intent => {
     if (callState !== 'idle') { addToast('请先结束当前通话，再切换快捷入口', 'info'); return; }
     const index = characters.findIndex(c => c.id === intent.characterId);
+    if (intent.entryId === 'chat-call') {
+      if (index < 0) { addToast('找不到当前聊天角色，无法发起通话', 'error'); return; }
+      const characterId = characters[index].id;
+      setChatCallOrigin(true);
+      setSelectedCharId(characterId);
+      setRoleGroupId(GROUP_FILTER_ALL);
+      setRolePage(Math.floor(index / ROLES_PER_PAGE));
+      setPendingChatCallCharId(characterId);
+      return;
+    }
     if (index >= 0) { setSelectedCharId(characters[index].id); setRoleGroupId(GROUP_FILTER_ALL); setRolePage(Math.floor(index / ROLES_PER_PAGE)); }
     setViewMode(intent.entryId === 'history' ? 'history' : 'role-select');
   });
@@ -1526,6 +1538,11 @@ const CallApp: React.FC = () => {
     try { localStorage.setItem(CALL_SETUP_GUIDE_KEY, 'complete'); } catch { /* private WebView */ }
     beginSelectedCall(setupCameraMode);
   };
+  useEffect(() => {
+    if (!pendingChatCallCharId || selectedCharId !== pendingChatCallCharId) return;
+    setPendingChatCallCharId(null);
+    requestSelectedCall();
+  }, [pendingChatCallCharId, selectedCharId]);
   const finishCall = async () => {
     if (selectedChar?.id) {
       const userTurns = bubbles.filter(b => b.role === 'user').length;
@@ -1556,13 +1573,32 @@ const CallApp: React.FC = () => {
     }
     clearSuspendedCall();
     resetCurrentCall();
-    setViewMode('history');
     setShowHangupConfirm(false);
+    if (chatCallOrigin) {
+      setChatCallOrigin(false);
+      openApp(ShortcutAppID.Chat);
+    } else {
+      setViewMode('history');
+    }
     addToast('通话记录已保存', 'success');
   };
   const handleHangup = () => {
     setShowHangupConfirm(true);
   };
+  useLocalBackHandler(() => {
+    if (showHangupConfirm) {
+      setShowHangupConfirm(false);
+      return true;
+    }
+    if (!chatCallOrigin) return false;
+    if (viewMode === 'in-call') {
+      void finishCall();
+      return true;
+    }
+    setChatCallOrigin(false);
+    openApp(ShortcutAppID.Chat);
+    return true;
+  }, 5, chatCallOrigin && viewMode !== 'history' && viewMode !== 'record-detail');
   // 与聊天 / 约会完全同一条历史管线（ChatPrompts.buildMessageHistory，约会的
   // buildDateHistory 也是它）：[聊天] [通话] [约会] 三种来源是同一条"真正的
   // 上下文"，按时间顺序注入；来源标签、角色时区时间戳、图片(image_url)/表情/

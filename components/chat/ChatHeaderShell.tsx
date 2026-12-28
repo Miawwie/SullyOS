@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CaretLeft, Lightning, Stop } from '@phosphor-icons/react';
+import { CaretLeft, Lightning, PhoneCall, Stop } from '@phosphor-icons/react';
 import { CharacterBuff, CharacterProfile } from '../../types';
 import TokenImg from '../os/TokenImg';
 import { chatCharacterDisplayName } from '../../utils/characterRemark';
@@ -40,6 +40,7 @@ interface ChatHeaderShellProps {
     tokenBreakdown?: TokenBreakdown | null;
     onClose: () => void;
     onTriggerAI: () => void;
+    onStartCall?: () => void;
     onShowCharsPanel: () => void;
     onDeleteBuff?: (buffId: string) => void;
     /** 隐藏顶栏情绪 buff 栏（Appearance 里的「显示情绪栏」开关）。 */
@@ -84,6 +85,7 @@ const ChatHeaderShell: React.FC<ChatHeaderShellProps> = ({
     tokenBreakdown,
     onClose,
     onTriggerAI,
+    onStartCall,
     onShowCharsPanel,
     onDeleteBuff,
     statusText,
@@ -442,6 +444,7 @@ const ChatHeaderShell: React.FC<ChatHeaderShellProps> = ({
                         {renderCenteredInfo()}
                     </div>
 
+                    {onStartCall && <button onClick={onStartCall} className={`absolute ${extraAction ? 'right-20' : 'right-10'} bottom-2 p-2 ${actionButtonClass}`} title="语音通话" aria-label="语音通话"><PhoneCall className="w-5 h-5" weight="bold" /></button>}
                     {!hideTrigger && <button data-guide="generate" data-icon={triggerIcon} onClick={onTriggerAI} className={`sully-chat-trigger absolute right-0 bottom-2 p-2 ${actionButtonClass}`} title={triggerIcon === 'stop' ? '停止生成' : '触发 AI'}>
                         {triggerIconNode}
                     </button>}
@@ -467,6 +470,7 @@ const ChatHeaderShell: React.FC<ChatHeaderShellProps> = ({
                             {extraAction.icon}
                         </button>
                     )}
+                    {onStartCall && <button onClick={onStartCall} className={`p-2 ${actionButtonClass}`} title="语音通话" aria-label="语音通话"><PhoneCall className="w-5 h-5" weight="bold" /></button>}
                     {!hideTrigger && <button data-guide="generate" data-icon={triggerIcon} onClick={onTriggerAI} className={`sully-chat-trigger p-2 ${extraAction ? '' : 'ml-auto'} ${actionButtonClass}`} title={triggerIcon === 'stop' ? '停止生成' : '触发 AI'}>
                         {triggerIconNode}
                     </button>}
