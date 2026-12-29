@@ -23334,5 +23334,245 @@
   "现场音效": [
     "Efek Suara Langsung",
     "Live Sound Effects"
+  ],
+  "「刚才我们连下一句都知道。那我画过的那一笔，你也能画得一模一样吗？」": [
+    "“Tadi kita bahkan tahu kalimat berikutnya. Kalau begitu, bisakah kamu menggambar goresan yang kubuat tadi dengan persis sama?”",
+    "“We even knew the next line just now. So, can you draw the stroke I made exactly the same way?”"
+  ],
+  "「树下的纸袋应该已经到了。我们回去看看？」": [
+    "“Kantong kertas di bawah pohon seharusnya sudah tiba. Bagaimana kalau kita kembali untuk melihatnya?”",
+    "“The paper bag under the tree should have arrived by now. Shall we go back and check?”"
+  ],
+  "回窗边，试试重放旧画": [
+    "Kembali ke jendela dan coba putar ulang gambar lama",
+    "Return to the window and try replaying the old drawing"
+  ],
+  "回咖啡馆布置圣诞树": [
+    "Kembali ke kafe untuk menghias pohon Natal",
+    "Return to the café to decorate the Christmas tree"
+  ],
+  "顺路再逛家新店": [
+    "Mampir ke satu toko baru lagi",
+    "Stop by another new shop along the way"
+  ],
+  "回到临窗咖啡馆": [
+    "Kembali ke kafe dekat jendela",
+    "Return to the café by the window"
+  ],
+  "挑件挂饰，再想想要不要送我点什么。": [
+    "Pilih satu hiasan gantung, lalu pikirkan apakah kamu ingin memberiku sesuatu.",
+    "Choose an ornament, then think about whether you'd like to give me something."
+  ],
+  "选挂饰，再点一次取下": [
+    "Pilih hiasan gantung, lalu ketuk lagi untuk melepasnya",
+    "Select an ornament, then tap again to remove it"
+  ],
+  "放份礼物（可留空）": [
+    "Letakkan hadiah (boleh dikosongkan)",
+    "Leave a gift (optional)"
+  ],
+  "写件东西、说句话，或从下面挑一件": [
+    "Tulis sesuatu, ucapkan sesuatu, atau pilih salah satu di bawah",
+    "Write something, say a few words, or choose an item below"
+  ],
+  "帮我挑礼物": [
+    "Bantu aku memilih hadiah",
+    "Help me choose a gift"
+  ],
+  "一双手套": [
+    "Sepasang sarung tangan",
+    "A pair of gloves"
+  ],
+  "一句晚安": [
+    "Satu ucapan selamat malam",
+    "A goodnight message"
+  ],
+  "继续会将礼物和挂饰带入回礼请求，约 950–1650 字。": [
+    "Melanjutkan akan menyertakan hadiah dan hiasan gantung dalam permintaan balasan, sekitar 950–1.650 karakter.",
+    "Continuing will include the gift and ornament in the return-gift request, about 950–1,650 characters."
+  ],
+  "放到树下，一起画窗 →": [
+    "Letakkan di bawah pohon, lalu menggambar di jendela bersama →",
+    "Place it under the tree, then draw on the window together →"
+  ],
+  "一起去画窗 →": [
+    "Pergi menggambar di jendela bersama →",
+    "Go draw on the window together →"
+  ],
+  "一起画一张窗画": [
+    "Buat satu gambar jendela bersama",
+    "Create a window drawing together"
+  ],
+  "试着重放那一笔": [
+    "Coba putar ulang goresan itu",
+    "Try replaying that stroke"
+  ],
+  "「哈一口气……给飞机擦一条跑道吧？你先来，还是我先？」": [
+    "“Hembuskan napas... bagaimana kalau kita mengusap embun untuk membuat landasan bagi pesawat? Kamu dulu atau aku?”",
+    "“Breathe on it... shall we wipe a runway for the airplane? You first, or me?”"
+  ],
+  "「窗台上是咱们第一张画。点重放试试，连你停笔时等我的那几秒都在。」": [
+    "“Di ambang jendela ada gambar pertama kita. Coba ketuk putar ulang; bahkan beberapa detik saat kamu berhenti menggambar dan menungguku juga terekam.”",
+    "“Our first drawing is on the windowsill. Try tapping replay; even those few seconds when you stopped drawing and waited for me are there.”"
+  ],
+  "「那架纸飞机还在。点重放试试，看它怎么飞进来的。」": [
+    "“Pesawat kertas itu masih ada. Coba ketuk putar ulang dan lihat bagaimana ia terbang masuk.”",
+    "“That paper airplane is still there. Tap replay and see how it flew in.”"
+  ],
+  "画好了，去拆礼物": [
+    "Selesai menggambar, buka hadiahnya",
+    "Drawing complete; go open the gift"
+  ],
+  "去拆回礼": [
+    "Pergi membuka hadiah balasan",
+    "Go open the return gift"
+  ],
+  "听第二次钟声": [
+    "Dengarkan dentang lonceng kedua",
+    "Listen for the second chime"
+  ],
+  "树下还有一个纸袋": [
+    "Masih ada satu kantong kertas di bawah pohon",
+    "There's another paper bag under the tree"
+  ],
+  "你放下的礼物 「": [
+    "Hadiah yang kamu letakkan “",
+    "The gift you left “"
+  ],
+  "街对面的店员碰倒了糖罐。罐子还没落地，钟楼就响了。": [
+    "Pelayan di toko seberang jalan menyenggol stoples gula hingga jatuh. Sebelum stoples itu menyentuh lantai, menara jam sudah berdentang.",
+    "A shop assistant across the street knocked over a sugar jar. Before it hit the floor, the clock tower rang."
+  ],
+  "又是那个糖罐。它刚离开桌沿，钟声就追了上来。": [
+    "Stoples gula itu lagi. Baru saja terlepas dari tepi meja, dentang lonceng langsung menyusulnya.",
+    "That sugar jar again. The moment it left the edge of the table, the chime came after it."
+  ],
+  "听窗外的钟声": [
+    "Dengarkan lonceng di luar jendela",
+    "Listen to the chime outside the window"
+  ],
+  "纸袋上的蝴蝶结系错了方向，被偷偷解开，又系了一次。": [
+    "Pita pada kantong kertas itu terikat ke arah yang salah. Diam-diam pita itu dilepas dan diikat ulang.",
+    "The bow on the paper bag was tied the wrong way. Someone secretly untied it and tied it again."
+  ],
+  "听钟声": [
+    "Dengarkan dentang lonceng",
+    "Listen to the chime"
+  ],
+  "时间又回到了二十三点五十五分": [
+    "Waktu kembali lagi ke pukul 23.55",
+    "Time has returned to 11:55 p.m."
+  ],
+  "看第一条消息，猜猜回答": [
+    "Baca pesan pertama dan tebak jawabannya",
+    "Read the first message and guess the reply"
+  ],
+  "看新消息，猜猜回答": [
+    "Baca pesan baru dan tebak jawabannya",
+    "Read the new message and guess the reply"
+  ],
+  "我先回到窗边": [
+    "Aku akan kembali ke jendela dulu",
+    "I'll return to the window first"
+  ],
+  "再去": [
+    "Pergi lagi",
+    "Go again"
+  ],
+  "再演一次开窗": [
+    "Peragakan sekali lagi saat membuka jendela",
+    "Act out opening the window once more"
+  ],
+  "再陪我坐一分钟": [
+    "Temani aku duduk satu menit lagi",
+    "Stay and sit with me for one more minute"
+  ],
+  "送你到路口": [
+    "Antar kamu sampai persimpangan",
+    "Walk you to the corner"
+  ],
+  "交换明信片": [
+    "Bertukar kartu pos",
+    "Exchange postcards"
+  ],
+  "换道具": [
+    "Ganti properti",
+    "Change props"
+  ],
+  "多嘴的猫": [
+    "Kucing Banyak Bicara",
+    "The Talkative Cat"
+  ],
+  "郑重其事": [
+    "Dengan Serius",
+    "All Serious"
+  ],
+  "话少手快": [
+    "Sedikit Bicara, Cepat Bertindak",
+    "Few Words, Quick Hands"
+  ],
+  "拿道具开玩笑": [
+    "Bercanda dengan Properti",
+    "Joking with the Props"
+  ],
+  "玩笑偏好": [
+    "Preferensi Humor",
+    "Humor Preference"
+  ],
+  "按进度使用对话模型，常规最多 6 次，费用以服务商为准。提交语气特征、已选路线和固定选项、礼物与改词。自写的猜测、回嘴和窗画不上传。第四幕自填的回答只在你另行同意后发送，并增加 1 次调用。停止后使用本地剧情。": [
+    "Model percakapan digunakan sesuai progres, maksimal 6 panggilan untuk alur biasa. Biaya mengikuti penyedia layanan. Yang dikirim mencakup karakteristik gaya bicara, rute dan opsi tetap yang dipilih, hadiah, serta perubahan dialog. Tebakan, balasan, dan gambar jendela yang kamu tulis sendiri tidak diunggah. Jawaban yang kamu isi sendiri pada babak keempat hanya dikirim setelah kamu menyetujuinya secara terpisah dan akan menambah 1 panggilan. Jika dihentikan, cerita lokal akan digunakan.",
+    "The dialogue model is used as the story progresses, with up to 6 calls in the standard flow. Charges depend on the provider. Submitted data includes tone traits, selected routes and fixed options, gifts, and edited lines. Your custom guesses, comebacks, and window drawings are not uploaded. A custom reply in Act Four is sent only with your separate consent and adds 1 call. The local story is used after stopping."
+  ],
+  "SULLY CINEMA / 圣诞特别时光": [
+    "SULLY CINEMA / Momen Spesial Natal",
+    "SULLY CINEMA / Christmas Special Moments"
+  ],
+  "上次停在": [
+    "Terakhir berhenti di",
+    "Last stopped at"
+  ],
+  "，读到": [
+    "; sudah membaca sampai",
+    "; read up to"
+  ],
+  "同意继续调用模型，回到窗边": [
+    "Setujui penggunaan model lanjutan dan kembali ke jendela",
+    "Agree to continue model calls and return to the window"
+  ],
+  "回到": [
+    "Kembali ke",
+    "Return to"
+  ],
+  "· 离线继续": [
+    "· Lanjutkan offline",
+    "· Continue offline"
+  ],
+  "重新开场 · 会替换未完进度": [
+    "Mulai ulang · Progres yang belum selesai akan diganti",
+    "Restart · Replaces unfinished progress"
+  ],
+  "还有五分钟到圣诞节。和": [
+    "Lima menit lagi menuju Natal. Bersama",
+    "Five minutes until Christmas. With"
+  ],
+  "去逛一两家店，看看对方把你写成了什么样子。": [
+    "Kunjungi satu atau dua toko dan lihat bagaimana orang itu menggambarkan dirimu.",
+    "Visit one or two shops and see how the other person has portrayed you."
+  ],
+  "推开窗 · 离线游玩": [
+    "Buka jendela · Mainkan offline",
+    "Open the window · Play offline"
+  ],
+  "允许使用可用的共同回忆，默认仅限本次约会": [
+    "Izinkan penggunaan kenangan bersama yang tersedia; secara default hanya untuk kencan ini",
+    "Allow available shared memories; by default, only for this date"
+  ],
+  "同意常规调用并开始 · 最多 6 次": [
+    "Setujui panggilan reguler dan mulai · Maksimal 6 kali",
+    "Agree to standard calls and start · Up to 6 calls"
+  ],
+  "虚构同行者 · 本机存档 · 无 API 调用": [
+    "Teman fiktif · Disimpan di perangkat · Tanpa panggilan API",
+    "Fictional companion · Saved locally · No API calls"
   ]
 }
