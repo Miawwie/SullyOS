@@ -23574,5 +23574,245 @@
   "虚构同行者 · 本机存档 · 无 API 调用": [
     "Teman fiktif · Disimpan di perangkat · Tanpa panggilan API",
     "Fictional companion · Saved locally · No API calls"
+  ],
+  "离线游玩使用本地剧本，不读取回忆。": [
+    "Mode offline menggunakan naskah lokal dan tidak membaca kenangan.",
+    "Offline play uses the local script and does not access memories."
+  ],
+  "暂未配置对话模型，使用本地剧本。": [
+    "Model percakapan belum dikonfigurasi. Menggunakan naskah lokal.",
+    "No dialogue model is configured. Using the local script."
+  ],
+  "窗边旧照": [
+    "Foto Lama di Dekat Jendela",
+    "Old Photo by the Window"
+  ],
+  "旧版约会与回看": [
+    "Kencan Versi Lama dan Pemutaran Ulang",
+    "Legacy Dates and Replays"
+  ],
+  "删除这位玩家的新版记录": [
+    "Hapus catatan versi baru milik pemain ini",
+    "Delete this player's new-version records"
+  ],
+  "重映窗边祝福": [
+    "Putar Ulang Harapan di Dekat Jendela",
+    "Replay the Window-Side Wish"
+  ],
+  "第二轮窗画": [
+    "Gambar Jendela Ronde Kedua",
+    "Second-Round Window Drawing"
+  ],
+  "交换的两张画": [
+    "Dua Gambar yang Ditukar",
+    "The Two Exchanged Drawings"
+  ],
+  "删除新版约会记录？": [
+    "Hapus catatan kencan versi baru?",
+    "Delete the new-version date records?"
+  ],
+  "会清除当前身份在这里的进度和回看，无法撤销。旧活动、已下载的图片与已发至私聊的内容保留。": [
+    "Ini akan menghapus progres dan pemutaran ulang untuk identitas saat ini di sini dan tidak dapat dibatalkan. Aktivitas lama, gambar yang telah diunduh, serta konten yang sudah dikirim ke chat pribadi akan tetap tersimpan.",
+    "This will clear the current identity's progress and replays here and cannot be undone. Old activities, downloaded images, and content already sent to private chats will be kept."
+  ],
+  "今天谁来？": [
+    "Siapa yang datang hari ini?",
+    "Who's coming today?"
+  ],
+  "重新开窗": [
+    "Buka Jendela Lagi",
+    "Open the Window Again"
+  ],
+  "今晚的纸袋": [
+    "Kantong Kertas Malam Ini",
+    "Tonight's Paper Bag"
+  ],
+  "本局生成进度": [
+    "Progres Pembuatan Sesi Ini",
+    "Generation Progress for This Session"
+  ],
+  "正在写": [
+    "Sedang menulis",
+    "Writing"
+  ],
+  "等待上一段": [
+    "Menunggu bagian sebelumnya",
+    "Waiting for the previous section"
+  ],
+  "本地接续": [
+    "Lanjutkan secara lokal",
+    "Continue locally"
+  ],
+  "已计次": [
+    "Sudah dihitung",
+    "Counted"
+  ],
+  "未请求": [
+    "Belum diminta",
+    "Not requested"
+  ],
+  "撤回本次回忆授权？": [
+    "Cabut izin penggunaan kenangan untuk sesi ini?",
+    "Revoke memory permission for this session?"
+  ],
+  "包裹内只有一条街。请两个人慢慢拆。": [
+    "Di dalam paket hanya ada satu jalan. Silakan dibuka perlahan oleh kalian berdua.",
+    "There's only one street inside the parcel. The two of you should unwrap it slowly."
+  ],
+  "特快专递。雪花拒绝排队，本件由收件人亲自签发。": [
+    "Paket ekspres. Kepingan salju menolak mengantre; paket ini diterbitkan langsung oleh penerimanya.",
+    "Express delivery. The snowflake refused to queue, so this item was issued by the recipient personally."
+  ],
+  "一份夜宵正在寻找两位失主。失主不来，夜宵先走。": [
+    "Satu porsi camilan tengah malam sedang mencari dua pemiliknya. Jika pemiliknya tidak datang, camilannya akan pergi lebih dulu.",
+    "A late-night snack is looking for its two owners. If they don't show up, the snack will leave first."
+  ],
+  "想把纸飞机送到街对面": [
+    "Ingin mengirim pesawat kertas ke seberang jalan",
+    "Want to send the paper airplane across the street"
+  ],
+  "想给窗上的飞机找个落点": [
+    "Ingin mencarikan tempat mendarat untuk pesawat di jendela",
+    "Want to find a landing spot for the airplane on the window"
+  ],
+  "想为这条街办一次像样的首航": [
+    "Ingin mengadakan penerbangan perdana yang layak untuk jalan ini",
+    "Want to hold a proper maiden flight for this street"
+  ],
+  "想给两个人留个靠窗的好位置": [
+    "Ingin menyisakan tempat duduk dekat jendela yang bagus untuk dua orang",
+    "Want to save a nice window seat for two"
+  ],
+  "柜台藏了一只折好的小纸袋": [
+    "Ada kantong kertas kecil terlipat yang tersembunyi di meja kasir",
+    "A small folded paper bag is hidden at the counter"
+  ],
+  "喜欢靠窗，不擅长包礼物": [
+    "Suka duduk dekat jendela, tetapi tidak pandai membungkus hadiah",
+    "Likes sitting by the window, but isn't good at wrapping gifts"
+  ],
+  "今晚一起画橱窗": [
+    "Mari menggambar etalase bersama malam ini",
+    "Let's draw on the shop window together tonight"
+  ],
+  "行，投诉成立。我承认。急的是我。你看看哪条街有店能把「有点想见你」包得不像求救信？": [
+    "Baiklah, keluhan diterima. Aku mengakuinya. Akulah yang terburu-buru. Coba cari toko di jalan mana yang bisa membungkus “Aku agak ingin bertemu denganmu” agar tidak terlihat seperti surat minta tolong.",
+    "All right, complaint upheld. I admit it. I'm the one in a hurry. See if there's a shop on any street that can wrap “I kind of want to see you” so it doesn't look like a distress letter."
+  ],
+  "那就改成两条街。回来的那条也归我们。": [
+    "Kalau begitu, jadikan dua jalan. Jalan untuk pulang juga milik kita.",
+    "Then let's make it two streets. The way back belongs to us too."
+  ],
+  "抗议有效，邮政大臣已被降职。新工作是替你拎袋子。": [
+    "Protes diterima. Menteri Pos diturunkan jabatannya. Pekerjaan barunya adalah membawakan kantong untukmu.",
+    "Protest accepted. The Postmaster has been demoted. The new job is carrying your bag."
+  ],
+  "有道理。趁它还没长腿，咱们先去街上逛一圈。": [
+    "Masuk akal. Sebelum benda itu punya kaki dan kabur, ayo kita jalan-jalan sebentar di luar.",
+    "Fair point. Before it grows legs and runs off, let's take a walk down the street."
+  ],
+  "听说标签可以自己改。想给自己加一句「雨雪天也送到」。": [
+    "Katanya label bisa diubah sendiri. Aku ingin menambahkan tulisan “Tetap diantar saat hujan atau salju”.",
+    "I heard the label can be customized. I'd like to add “Delivered even in rain or snow.”"
+  ],
+  "那顶帽子看起来能把整张脸遮住。很想试试。": [
+    "Topi itu sepertinya bisa menutupi seluruh wajah. Aku sangat ingin mencobanya.",
+    "That hat looks like it could cover my whole face. I really want to try it."
+  ],
+  "露天电影开场前有一小段空白。我想在那儿吃爆米花，不会吵到谁。": [
+    "Ada jeda singkat sebelum film bioskop terbuka dimulai. Aku ingin makan popcorn saat itu agar tidak mengganggu siapa pun.",
+    "There's a short pause before the open-air movie starts. I'd like to eat popcorn then, so I won't bother anyone."
+  ],
+  "奖杯底下垫了块饼干。我打听过，可以吃。": [
+    "Ada biskuit yang digunakan sebagai ganjalan di bawah trofi. Aku sudah bertanya; biskuit itu boleh dimakan.",
+    "There's a biscuit propping up the trophy. I checked, and it's edible."
+  ],
+  "想知道换你来演我，是不是连我犹豫的时候都学得像。": [
+    "Aku ingin tahu, kalau kamu memerankanku, apakah kamu bisa meniru bahkan saat-saat aku ragu.",
+    "I wonder whether, if you played me, you could imitate even the moments when I hesitate."
+  ],
+  "我想去": [
+    "Aku ingin pergi",
+    "I want to go"
+  ],
+  "你有更想去的就听你的。": [
+    "Kalau ada tempat lain yang lebih ingin kamu kunjungi, kita ikuti pilihanmu.",
+    "If there's somewhere else you'd rather go, we'll do that."
+  ],
+  "回到咖啡馆，先前那架飞机还在原地。隔着玻璃看，街面上的灯牌都反了过来。": [
+    "Kembali ke kafe, pesawat kertas tadi masih berada di tempatnya. Dilihat dari balik kaca, semua papan lampu di jalan tampak terbalik.",
+    "Back at the café, the paper airplane is still where it was. Through the glass, all the illuminated signs on the street appear reversed."
+  ],
+  "店员给你们留了两张靠窗的椅子。暖气正对着这边，窗缝却嗖嗖漏风。一个卷得很紧的纸巾筒被轻轻塞进了缝里。风停了。": [
+    "Pelayan menyisakan dua kursi dekat jendela untuk kalian. Pemanas mengarah tepat ke tempat ini, tetapi angin masih menyusup dari celah jendela. Sebuah gulungan tisu yang digulung rapat diselipkan perlahan ke celah itu. Anginnya pun berhenti.",
+    "The server saved two window seats for you. The heater faces this way, but a draft still whistles through the window gap. A tightly rolled paper napkin was gently tucked into the crack. The draft stopped."
+  ],
+  "这桌我订的。店员问几位，我说两位。她问我为什么要三把椅子。 ……我得给尾巴也订一个。我来之前没想过椅背是实心的。": [
+    "Meja ini sudah kupesan. Pelayan bertanya untuk berapa orang, dan kujawab dua. Dia bertanya mengapa aku membutuhkan tiga kursi. ...Aku harus memesankan satu untuk ekorku juga. Sebelum datang, aku tidak terpikir bahwa sandaran kursinya padat.",
+    "I reserved this table. The server asked how many people, and I said two. She asked why I needed three chairs. ...I need to reserve one for my tail too. I hadn't realized before arriving that the chair backs were solid."
+  ],
+  "桌子下面有四张折过的餐巾，厚薄正好。原来这张桌子会晃。 「好了。现在画直线，歪了就是我自己的问题。」": [
+    "Di bawah meja ada empat serbet terlipat dengan ketebalan yang pas. Rupanya meja ini bergoyang. “Nah, sekarang aku bisa menggambar garis lurus. Kalau miring, itu salahku sendiri.”",
+    "There are four folded napkins under the table, just the right thickness. So this table wobbles. “There. Now I can draw a straight line. If it's crooked, that's on me.”"
+  ],
+  "一只空杯子推到了桌子正中。 「今晚第一次碰头会，到场两位。第一项，批准去掉碰头会。第二项，趁奶油还没化，先吃。」": [
+    "Sebuah gelas kosong didorong ke tengah meja. “Rapat koordinasi pertama malam ini dihadiri dua orang. Agenda pertama: menyetujui penghapusan rapat koordinasi. Agenda kedua: makan sebelum krimnya meleleh.”",
+    "An empty cup was pushed to the center of the table. “Tonight's first coordination meeting has two attendees. Item one: approve the cancellation of coordination meetings. Item two: eat before the cream melts.”"
+  ],
+  "点心小碟被分成了两边，中间放着一块最小的。 「第三块谁拿？」 窗外经过一辆撒盐车。等它慢吞吞地开过去，小的那块也被仔细分成了两份。": [
+    "Piring kecil berisi camilan dibagi menjadi dua sisi, dengan potongan terkecil diletakkan di tengah. “Siapa yang mengambil potongan ketiga?” Sebuah truk penabur garam melintas di luar jendela. Setelah truk itu lewat dengan lambat, potongan kecil tersebut juga dibagi dengan hati-hati menjadi dua.",
+    "The small snack plate was divided into two sides, with the tiniest piece in the middle. “Who gets the third piece?” A salt truck passed outside. After it slowly drove by, the small piece was carefully divided into two as well."
+  ],
+  "桌沿压着一件刚带回来的东西。是「": [
+    "Di tepi meja tertindih sebuah benda yang baru saja dibawa pulang. Itu adalah “",
+    "Something just brought back is resting on the edge of the table. It's “"
+  ],
+  "」。窗边那棵树还空着几根矮枝。": [
+    "”. Beberapa cabang rendah pada pohon dekat jendela masih kosong.",
+    "”. A few low branches on the tree by the window are still empty."
+  ],
+  "一枚用「": [
+    "Sebuah perangko dengan motif “",
+    "A postage stamp featuring “"
+  ],
+  "」做图案的邮票": [
+    "” sebagai gambar.",
+    "” as its design."
+  ],
+  "它有预约功能。我为了约你，甚至学会了折纸飞机。我要求公平竞争。": [
+    "Benda ini punya fitur reservasi. Demi membuat janji denganmu, aku bahkan belajar melipat pesawat kertas. Aku menuntut persaingan yang adil.",
+    "It has a reservation feature. I even learned to fold paper airplanes to make an appointment with you. I demand fair competition."
+  ],
+  "行。枕头已经翻到凉的那一面了。你说，我听着。": [
+    "Baiklah. Bantalnya sudah dibalik ke sisi yang dingin. Katakan saja, aku mendengarkan.",
+    "All right. The pillow has already been flipped to its cool side. Go ahead; I'm listening."
+  ],
+  "我本来打算先装一下很冷静。算了，你看尾巴吧。": [
+    "Awalnya aku berniat berpura-pura tenang dulu. Sudahlah, lihat saja ekorku.",
+    "I was going to pretend to be calm first. Never mind; just look at my tail."
+  ],
+  "先放在我这边。包装纸也想留下。": [
+    "Letakkan dulu di sisiku. Kertas pembungkusnya juga ingin kusimpan.",
+    "Put it on my side for now. I'd like to keep the wrapping paper too."
+  ],
+  "礼物已安全着陆。请允许我在拆封前，先高兴一小会儿。": [
+    "Hadiah telah mendarat dengan selamat. Izinkan aku merasa senang sebentar sebelum membukanya.",
+    "The gift has landed safely. Please let me enjoy this moment before opening it."
+  ],
+  "我能连这张小卡也收着吗？我喜欢上面那个歪歪扭扭的结。": [
+    "Bolehkah aku menyimpan kartu kecil ini juga? Aku suka gambar simpul yang agak miring di atasnya.",
+    "May I keep this little card too? I like the crooked knot drawn on it."
+  ],
+  "桌角包着的那一小包被推过来。「这份早就准备好了。是我想给你的。」": [
+    "Bungkusan kecil yang terselip di sudut meja didorong ke arahmu. “Hadiah ini sudah kusiapkan sejak lama. Aku memang ingin memberikannya kepadamu.”",
+    "A small package tucked at the corner of the table is pushed over. “I've had this ready for a while. It's something I wanted to give you.”"
+  ],
+  "纸飞机上不能贴真的邮票，太沉。这个是空心的。 你看，镂空的地方刚好框得住我们的窗。": [
+    "Pesawat kertas tidak bisa ditempeli perangko sungguhan karena terlalu berat. Yang ini berlubang di bagian tengah. Lihat, bagian yang berlubang itu pas membingkai jendela kita.",
+    "A paper airplane can't carry a real stamp; it's too heavy. This one is hollow. Look, the cutout perfectly frames our window."
+  ],
+  "试过好几次。盖下去的时候，空出来的那一角能画上日期。": [
+    "Sudah kucoba beberapa kali. Saat dicapkan, sudut kosong itu bisa digunakan untuk menuliskan tanggal.",
+    "I tried it several times. When stamped, the blank corner can be used to write the date."
   ]
 }
