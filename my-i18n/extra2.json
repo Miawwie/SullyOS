@@ -23094,5 +23094,245 @@
   "一笔。": [
     "satu goresan.",
     "one stroke."
+  ],
+  "擦出了半颗": [
+    "Menghapus hingga tersisa setengah",
+    "Erased half of it"
+  ],
+  "先写几个字，再轻点要放的位置。": [
+    "Tulis beberapa kata terlebih dahulu, lalu ketuk perlahan tempat untuk meletakkannya.",
+    "Write a few words first, then lightly tap where you want to place them."
+  ],
+  "字写好了。": [
+    "Teks selesai ditulis.",
+    "Text written."
+  ],
+  "你把图章接完整了。": [
+    "Kamu telah melengkapi cap gambarnya.",
+    "You completed the stamp."
+  ],
+  "我来补齐": [
+    "Biar aku yang melengkapinya",
+    "Let me complete it"
+  ],
+  "留下半颗星。": [
+    "Sisakan setengah bintang.",
+    "Leave half a star."
+  ],
+  "请画半颗星": [
+    "Silakan gambar setengah bintang",
+    "Please draw half a star"
+  ],
+  "请你先画": [
+    "Silakan kamu menggambar terlebih dahulu",
+    "Please draw first"
+  ],
+  "添了一笔。": [
+    "Menambahkan satu goresan.",
+    "Added one stroke."
+  ],
+  "接一下": [
+    "Lanjutkan sedikit",
+    "Continue it"
+  ],
+  "跳过动画": [
+    "Lewati animasi",
+    "Skip animation"
+  ],
+  "指尖擦雾": [
+    "Mengusap embun dengan ujung jari",
+    "Wipe the fog with a fingertip"
+  ],
+  "彩笔": [
+    "Spidol warna",
+    "Colored marker"
+  ],
+  "补雾": [
+    "Tambahkan embun",
+    "Add fog"
+  ],
+  "图章": [
+    "Stempel",
+    "Stamp"
+  ],
+  "写字": [
+    "Menulis",
+    "Write"
+  ],
+  "雾窗": [
+    "Jendela Berkabut",
+    "Foggy Window"
+  ],
+  "玻璃画": [
+    "Gambar di Kaca",
+    "Glass Drawing"
+  ],
+  "窗上的旧画": [
+    "Gambar Lama di Jendela",
+    "Old Drawing on the Window"
+  ],
+  "雾窗，": [
+    "Jendela Berkabut,",
+    "Foggy Window, "
+  ],
+  "尾声与字幕": [
+    "Penutup dan Subtitle",
+    "Finale and Subtitles"
+  ],
+  "给你的回答": [
+    "Jawaban untukmu",
+    "A Reply for You"
+  ],
+  "互相打趣": [
+    "Saling Menggoda",
+    "Bantering with Each Other"
+  ],
+  "放开演": [
+    "Bebas Berakting",
+    "Act Freely"
+  ],
+  "窗外": [
+    "Di Luar Jendela",
+    "Outside the Window"
+  ],
+  "领双人票": [
+    "Ambil Tiket untuk Dua Orang",
+    "Collect a Two-Person Ticket"
+  ],
+  "灯火街": [
+    "Jalan Lampu",
+    "Lantern Street"
+  ],
+  "店门前": [
+    "Di Depan Toko",
+    "In Front of the Shop"
+  ],
+  "选下一站": [
+    "Pilih Perhentian Berikutnya",
+    "Choose the Next Stop"
+  ],
+  "窗边": [
+    "Di Dekat Jendela",
+    "By the Window"
+  ],
+  "钟楼": [
+    "Menara Jam",
+    "Clock Tower"
+  ],
+  "时间回拨": [
+    "Putar Balik Waktu",
+    "Turn Back Time"
+  ],
+  "熟路": [
+    "Jalur yang Dikenal",
+    "Familiar Route"
+  ],
+  "独自画窗": [
+    "Menggambar di Jendela Sendirian",
+    "Draw on the Window Alone"
+  ],
+  "并肩": [
+    "Berdampingan",
+    "Side by Side"
+  ],
+  "拆回信": [
+    "Buka Surat Balasan",
+    "Open the Reply"
+  ],
+  "窗边长谈": [
+    "Percakapan Panjang di Dekat Jendela",
+    "A Long Talk by the Window"
+  ],
+  "零点": [
+    "Tengah Malam",
+    "Midnight"
+  ],
+  "各画一张": [
+    "Masing-Masing Menggambar Satu",
+    "Draw One Each"
+  ],
+  "交换": [
+    "Bertukar",
+    "Exchange"
+  ],
+  "散场": [
+    "Pertunjukan Selesai",
+    "Show's Over"
+  ],
+  "窗前祝福": [
+    "Harapan di Depan Jendela",
+    "A Wish by the Window"
+  ],
+  "谢幕": [
+    "Salam Penutup",
+    "Curtain Call"
+  ],
+  "留念": [
+    "Kenang-Kenangan",
+    "Keepsake"
+  ],
+  "夜游登记": [
+    "Pendaftaran Tur Malam",
+    "Night Tour Registration"
+  ],
+  "会自己盖章的双人票": [
+    "Tiket Dua Orang yang Bisa Mengecap Sendiri",
+    "A Two-Person Ticket That Stamps Itself"
+  ],
+  "首航": [
+    "Pelayaran Perdana",
+    "Maiden Voyage"
+  ],
+  "在窗上飞了三次的纸飞机": [
+    "Pesawat Kertas yang Terbang Tiga Kali di Jendela",
+    "The Paper Airplane That Flew Three Times on the Window"
+  ],
+  "提前上场": [
+    "Tampil Lebih Awal",
+    "Go on Stage Early"
+  ],
+  "临时换道具": [
+    "Mengganti Properti Mendadak",
+    "Last-Minute Prop Change"
+  ],
+  "一条过": [
+    "Satu Kali Take Langsung Berhasil",
+    "One-Take Success"
+  ],
+  "友情出演": [
+    "Penampilan Spesial dari Teman",
+    "Special Guest Appearance"
+  ],
+  "特约撰稿": [
+    "Penulis Tamu Khusus",
+    "Special Guest Writer"
+  ],
+  "守门员": [
+    "Penjaga Gerbang",
+    "Gatekeeper"
+  ],
+  "同一扇门，迎宾三次": [
+    "Satu Pintu, Tiga Kali Menyambut Tamu",
+    "One Door, Three Welcomes"
+  ],
+  "场务": [
+    "Kru Panggung",
+    "Stagehand"
+  ],
+  "一直在窗台上加班的蜡烛": [
+    "Lilin yang Terus Lembur di Ambang Jendela",
+    "The Candle Always Working Overtime on the Windowsill"
+  ],
+  "道具保管": [
+    "Penanggung Jawab Properti",
+    "Props Custodian"
+  ],
+  "柜台的纸袋": [
+    "Kantong Kertas di Meja Kasir",
+    "The Paper Bag on the Counter"
+  ],
+  "现场音效": [
+    "Efek Suara Langsung",
+    "Live Sound Effects"
   ]
 }
