@@ -378,6 +378,25 @@ class SseAssembler {
                     if (!this.toolCalls[idx]) this.toolCalls[idx] = { id: '', type: 'function', function: { name: '', arguments: '' } };
                     if (frag.id) this.toolCalls[idx].id = frag.id;
                     if (frag.type) this.toolCalls[idx].type = frag.type;
+                    // Gemini OpenAI compatibility streams thought signatures inside
+                    // tool_calls[].extra_content.google. Preserve the opaque metadata
+                    // across SSE fragments so the follow-up tool request can resume.
+                    if (frag.extra_content && typeof frag.extra_content === 'object' && !Array.isArray(frag.extra_content)) {
+                        const currentExtra = this.toolCalls[idx].extra_content;
+                        const incomingExtra = frag.extra_content;
+                        const currentGoogle = currentExtra?.google;
+                        const incomingGoogle = incomingExtra.google;
+                        this.toolCalls[idx].extra_content = {
+                            ...(currentExtra && typeof currentExtra === 'object' ? currentExtra : {}),
+                            ...incomingExtra,
+                            ...(currentGoogle || incomingGoogle ? {
+                                google: {
+                                    ...(currentGoogle && typeof currentGoogle === 'object' ? currentGoogle : {}),
+                                    ...(incomingGoogle && typeof incomingGoogle === 'object' ? incomingGoogle : {}),
+                                },
+                            } : {}),
+                        };
+                    }
                     if (frag.function?.name) this.toolCalls[idx].function.name += frag.function.name;
                     if (frag.function?.arguments) this.toolCalls[idx].function.arguments += frag.function.arguments;
                 }
