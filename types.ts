@@ -3782,6 +3782,8 @@ export interface CharacterProfile {
    * - 上下文 / 归档 总结读到的 html_card 消息内容是已剥离 HTML 的纯文字摘要，避免 token 浪费。
    */
   htmlModeEnabled?: boolean;
+  /** 回复说转了钱但没写标签时，多问一次模型并补上 [[ACTION:TRANSFER]]。 */
+  transferGuardEnabled?: boolean;
   htmlModeCustomPrompt?: string;
   /** 可选：在日常 ChatApp 注入任务优先的协同工作规则。提示词较长，默认关闭。 */
   chatCollaborationEnabled?: boolean;

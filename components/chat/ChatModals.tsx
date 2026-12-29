@@ -131,6 +131,8 @@ interface ChatModalsProps {
     // HTML mode
     htmlModeEnabled?: boolean;
     onToggleHtmlMode?: () => void;
+    transferGuardEnabled?: boolean;
+    onToggleTransferGuard?: () => void;
     htmlModeCustomPrompt?: string;
     setHtmlModeCustomPrompt?: (v: string) => void;
     // Voice TTS
@@ -293,7 +295,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
     allCharacters = [], onSaveCategoryVisibility,
     translationEnabled, onToggleTranslation, translationExpanded, onSetTranslationMode, translationStyle = 'bubble', subtitleSettings = DEFAULT_SUBTITLE_SETTINGS, onSetSubtitleSettings, translateSourceLang, translateTargetLang, onSetTranslateSourceLang, onSetTranslateLang,
     appearanceFonts, appearanceFontId, xhsEnabled, onToggleXhs,
-    htmlModeEnabled, onToggleHtmlMode, htmlModeCustomPrompt, setHtmlModeCustomPrompt,
+    htmlModeEnabled, onToggleHtmlMode, transferGuardEnabled, onToggleTransferGuard, htmlModeCustomPrompt, setHtmlModeCustomPrompt,
     chatVoiceEnabled, chatVoiceAutoPlay, onToggleChatVoiceAutoPlay, chatVoiceLang, onSetChatVoiceLang,
     onGenerateVoice, voiceAvailable, onDownloadVoice, voiceDownloadable, voiceCollectable, onToggleVoiceFavorite, voiceFavorited,
     scheduleData, isScheduleGenerating, scheduleGeneration, onScheduleEdit, onScheduleDelete, onScheduleReroll, onScheduleCoverChange,
@@ -635,6 +637,13 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                                 开启后，角色在聊天中可以搜索、浏览、发帖、评论小红书。需要在全局设置中配置 MCP 或 Cookie。
                             </p>
                         </div>}
+
+                        <div className="pt-2 border-t border-slate-100">
+                            <SettingSwitchRow label="Pengaman transfer" checked={transferGuardEnabled} onToggle={onToggleTransferGuard} />
+                            <p className="text-xs text-slate-500 mt-2 leading-relaxed sully-chat-dialog-desc">
+                                Kalau karakter bilang sudah transfer tapi lupa menulis tag, aplikasi mengecek nominalnya dan membuat kartu transfer. Menambah satu panggilan API saat obrolan membahas uang.
+                            </p>
+                        </div>
 
                         {/* HTML 模块模式 */}
                         <div className="pt-2 border-t border-slate-100">

@@ -1,4 +1,5 @@
 import { resolveDialogueApi } from '../utils/characterApi';
+import { ensureTransferTag } from '../utils/transferGuard';
 import { IS_IOS_PACKAGE } from '../utils/iosPackage';
 import { resolveAuxiliaryApi } from '../utils/apiSlots';
 import { createReplyRun, withReplyCancellation } from '../utils/chatReplyCancellation';
@@ -2522,7 +2523,20 @@ export const useChatAI = ({
                 commentAuthorNameCache: commentAuthorNameCacheRef.current,
                 commentParentIdCache: commentParentIdCacheRef.current,
             };
-            await replyStep(async () => applyAssistantPostProcessing(sarReply.canonical, {
+            const replyText = (char as any).transferGuardEnabled
+                ? await replyStep(async () => ensureTransferTag(
+                    sarReply.canonical,
+                    currentMsgs.filter(m => m.type === 'text' || m.type === 'voice').map(m => ({ role: m.role, content: String(m.content).slice(0, 300) })),
+                    async messages => {
+                        const res = await safeFetchJson(`${baseUrl}/chat/completions`, {
+                            method: 'POST', headers,
+                            body: JSON.stringify({ model: effectiveApi.model, messages, temperature: 0, max_tokens: 2000, stream: false }),
+                        }, 0, 0, { appId: 'chat', charId: char.id, charName: char.name, purpose: 'Cek transfer' });
+                        return String(res?.choices?.[0]?.message?.content || '');
+                    },
+                ))
+                : sarReply.canonical;
+            await replyStep(async () => applyAssistantPostProcessing(replyText, {
                 replyRun,
                 char,
                 userProfile,
