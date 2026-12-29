@@ -86,7 +86,7 @@ export default async function handler(req: any, res: any) {
       });
       if (response.ok) {
         const data: any = await response.json();
-        const photos = Array.isArray(data.results) ? data.results.filter((item: any) =>
+        const photos: any[] = Array.isArray(data.results) ? data.results.filter((item: any) =>
           item?.urls?.regular && item?.links?.html && !excluded.has(hashImageUrl(String(item.urls.regular)))
         ) : [];
         const photo = chooseRandom(photos);
