@@ -22614,5 +22614,237 @@
   "点「重放整张」，让纸飞机回来": [
     "Ketuk “Putar Ulang Seluruh Gambar” agar pesawat kertas kembali",
     "Tap “Replay the Whole Drawing” to bring the paper airplane back"
+  ],
+  "把椅子挪近一点，坐下来聊聊": [
+    "Geser kursinya sedikit lebih dekat, lalu duduk dan mengobrol.",
+    "Move the chair a little closer, sit down, and talk."
+  ],
+  "一起看完窗画，再听对方说": [
+    "Lihat gambar di jendela sampai selesai bersama, lalu dengarkan ucapan satu sama lain.",
+    "Finish looking at the window drawing together, then listen to what the other has to say."
+  ],
+  "想怎么回答都行，也可以先不说": [
+    "Jawab sesukamu, atau tidak perlu mengatakan apa pun dulu.",
+    "Answer however you like, or say nothing for now."
+  ],
+  "听听回答，和对方再坐一会儿": [
+    "Dengarkan jawabannya, lalu duduk bersama sebentar lagi.",
+    "Listen to the reply, then sit together a little longer."
+  ],
+  "回到窗边，再坐一会儿": [
+    "Kembali ke dekat jendela dan duduk sebentar lagi.",
+    "Return to the window and sit for a little longer."
+  ],
+  "接一句玩笑，或回到窗边": [
+    "Balas dengan candaan, atau kembali ke dekat jendela.",
+    "Respond with a joke, or return to the window."
+  ],
+  "把问题留到以后，接着过圣诞节": [
+    "Simpan pertanyaannya untuk nanti dan lanjutkan merayakan Natal.",
+    "Leave the question for later and continue celebrating Christmas."
+  ],
+  "继续听，就到你回答了": [
+    "Lanjutkan mendengarkan; setelah itu giliranmu menjawab.",
+    "Keep listening; then it'll be your turn to answer."
+  ],
+  "由你决定要不要给对方看": [
+    "Kamu yang menentukan apakah ingin memperlihatkannya kepada orang itu.",
+    "You decide whether to show it to the other person."
+  ],
+  "想好了再继续，没有倒计时": [
+    "Lanjutkan setelah siap. Tidak ada hitung mundur.",
+    "Continue when you're ready. There's no countdown."
+  ],
+  "读完这段话，选你想说的那一句": [
+    "Baca bagian ini sampai selesai, lalu pilih kalimat yang ingin kamu ucapkan.",
+    "Read this passage, then choose the line you'd like to say."
+  ],
+  "随意坐坐，想走时点「结束约会」": [
+    "Duduk santai saja. Jika ingin pergi, ketuk “Akhiri Kencan”.",
+    "Take your time sitting here. Tap “End Date” when you're ready to leave."
+  ],
+  "确认票根进入尾声，也能换一张": [
+    "Konfirmasikan potongan tiket untuk masuk ke bagian penutup, atau ganti dengan yang lain.",
+    "Confirm the ticket stub to proceed to the finale, or choose another one."
+  ],
+  "选一张票根，确认前可以改": [
+    "Pilih satu potongan tiket. Kamu masih bisa mengubahnya sebelum konfirmasi.",
+    "Choose a ticket stub. You can change it before confirming."
+  ],
+  "画好后点「一起翻面」": [
+    "Setelah selesai menggambar, ketuk “Balik Bersama”.",
+    "When you're done drawing, tap “Turn It Over Together”."
+  ],
+  "点明信片翻看，读尾声": [
+    "Ketuk kartu pos untuk membaliknya dan membaca bagian penutup.",
+    "Tap the postcard to turn it over and read the ending."
+  ],
+  "等尾声备好，或读本地结局": [
+    "Tunggu sampai bagian penutup siap, atau baca akhir cerita lokal.",
+    "Wait for the finale to be ready, or read the local ending."
+  ],
+  "点一下封面，读这封信": [
+    "Ketuk sampul untuk membaca surat ini.",
+    "Tap the cover to read this letter."
+  ],
+  "一起再看一眼今晚的画": [
+    "Mari lihat sekali lagi gambar malam ini bersama-sama.",
+    "Let's look at tonight's drawing together one more time."
+  ],
+  "看完谢幕，或跳到留念": [
+    "Saksikan salam penutup, atau langsung ke bagian kenang-kenangan.",
+    "Watch the curtain call, or skip to the keepsake."
+  ],
+  "评论下面没有新消息。过了一会儿，收银机吐出一张小票。提货人一栏写的是我的名字。": [
+    "Tidak ada pesan baru di bawah komentar. Beberapa saat kemudian, mesin kasir mengeluarkan struk kecil. Di kolom pengambil barang tertulis namaku.",
+    "There were no new messages below the comments. A moment later, the cash register printed a small receipt. My name was written in the pickup-person field."
+  ],
+  "剪辑师说电影超时了，必须剪掉最后五秒。偏偏那五秒里，你刚好朝摄影机这边看了一眼。导演会怎么办？": [
+    "Editor berkata durasi film terlalu panjang dan lima detik terakhir harus dipotong. Masalahnya, tepat pada lima detik itu kamu sempat menoleh ke arah kamera. Apa yang akan dilakukan sutradara?",
+    "The editor says the film is over time and the final five seconds must be cut. Unfortunately, those are exactly the five seconds when you glanced toward the camera. What will the director do?"
+  ],
+  "剪自己的导演署名": [
+    "Potong kredit nama sutradara sendiri",
+    "Cut their own director credit"
+  ],
+  "把电影前面加速一点": [
+    "Percepat sedikit bagian awal film",
+    "Speed up the earlier part of the film"
+  ],
+  "假装那是散场后的彩蛋": [
+    "Berpura-pura bahwa itu adalah adegan bonus setelah film selesai",
+    "Pretend it's a post-credits scene"
+  ],
+  "照剪，把胶片揣走": [
+    "Potong saja, lalu bawa pulang potongan filmnya",
+    "Make the cut and pocket the film strip"
+  ],
+  "导演一栏被剪得干干净净。 「有人问谁导的，你帮我指一下就行。记得指得帅一点。」": [
+    "Kolom nama sutradara terpotong bersih. “Kalau ada yang bertanya siapa sutradaranya, tunjuk saja aku. Ingat, tunjuklah dengan gaya keren.”",
+    "The director credit was cut out completely. “If anyone asks who directed it, just point at me. Make sure you do it stylishly.”"
+  ],
+  "片头的马车快得像在逃跑。那五秒却一秒也没变。 「幸好马不看电影，不然要向我索赔。」": [
+    "Kereta kuda di bagian pembuka melaju seolah sedang melarikan diri. Namun, lima detik terakhir tidak berubah sedikit pun. “Untung kuda tidak menonton film. Kalau tidak, ia pasti menuntut ganti rugi dariku.”",
+    "The horse-drawn carriage in the opening races as if it's fleeing. Yet the final five seconds remain untouched. “Good thing horses don't watch movies, or this one would sue me for damages.”"
+  ],
+  "银幕已经黑了，忽然又亮了一下。刚刚好五秒。有人自作主张给这一段另办了首映礼，观众只有两张椅子。": [
+    "Layar sudah gelap, tetapi tiba-tiba menyala lagi selama tepat lima detik. Seseorang berinisiatif mengadakan pemutaran perdana khusus untuk bagian ini. Penontonnya hanya dua kursi.",
+    "The screen had gone dark, then suddenly lit up again for exactly five seconds. Someone took it upon themselves to hold a separate premiere for this segment. The audience consisted of only two chairs."
+  ],
+  "剪刀咔嚓一声。那截胶片被装进随身的小信封。 「这是放映厅的时长规定。又没规定我回去不能看。」": [
+    "Gunting berbunyi cekrek. Potongan film itu dimasukkan ke dalam amplop kecil yang dibawa sutradara. “Itu aturan durasi ruang pemutaran. Tidak ada aturan yang melarangku menontonnya lagi di rumah.”",
+    "The scissors snip. The strip of film is tucked into a small envelope. “Those are the theater's runtime rules. They never said I couldn't watch it again at home.”"
+  ],
+  "老板来要样片，想把你们的合照挂在橱窗里。今天只能交一张，底片还在冲洗。先回他什么？": [
+    "Pemilik toko datang meminta foto contoh untuk dipajang di etalase. Ia ingin menggantung foto kalian bersama. Hari ini hanya boleh menyerahkan satu foto, sementara negatifnya masih dicuci. Apa jawaban pertama kalian?",
+    "The owner asks for a sample photo to display in the shop window. They want to hang a picture of the two of you together. Only one can be submitted today, and the negatives are still being developed. What do you say first?"
+  ],
+  "问过你再决定": [
+    "Tanyakan kepadamu terlebih dahulu sebelum memutuskan",
+    "Ask you before deciding"
+  ],
+  "交一张自己画的替身": [
+    "Serahkan gambar pengganti yang dibuat sendiri",
+    "Submit a hand-drawn substitute"
+  ],
+  "把空相框送给老板": [
+    "Berikan bingkai foto kosong kepada pemilik toko",
+    "Give the owner an empty photo frame"
+  ],
+  "提出用两人的背影": [
+    "Usulkan foto yang menampilkan punggung kalian berdua",
+    "Suggest using a photo of the two of you from behind"
+  ],
+  "「等一下。」笔在授权书上面停了很久。 「我特别喜欢这一张。喜欢到刚才差点忘了问你。你想挂吗？」": [
+    "“Tunggu sebentar.” Pena itu lama terhenti di atas surat izin. “Aku sangat menyukai foto ini. Sampai-sampai tadi hampir lupa bertanya kepadamu. Kamu ingin foto ini dipajang?”",
+    "“Wait a moment.” The pen hovered over the release form for a long time. “I really like this picture. So much that I almost forgot to ask you. Would you like it to be displayed?”"
+  ],
+  "老板收到一幅速写。里面两个小圆圈挨着，下面还有两个小圆圈。 「后面那两个是我们坐的凳子。怕你认不出，我加了阴影。」": [
+    "Pemilik toko menerima sebuah sketsa. Ada dua lingkaran kecil berdampingan, dengan dua lingkaran kecil lainnya di bawahnya. “Dua yang di bawah itu bangku tempat kita duduk. Aku menambahkan bayangan supaya kamu bisa mengenalinya.”",
+    "The owner receives a sketch. Two small circles sit side by side, with two more small circles beneath them. “Those two at the bottom are the stools we sat on. I added shadows in case you couldn't recognize them.”"
+  ],
+  "「您可以把这个挂起来。有人问里面是谁，就说是今天最难约到的两位。」相框当晚就受到了热烈欢迎。因为每个路过的人都能站进里面。": [
+    "“Anda boleh memajang ini. Kalau ada yang bertanya siapa di dalamnya, katakan saja dua orang yang paling sulit diajak bertemu hari ini.” Bingkai itu langsung mendapat sambutan hangat malam itu, karena setiap orang yang lewat bisa berdiri di dalamnya.",
+    "“You can hang this up. If anyone asks who's in it, just say it's the two hardest people to get ahold of today.” The frame was warmly received that very evening, because anyone passing by could step inside it."
+  ],
+  "「让他们看背影吧。」快门前，有人悄悄转了半张脸。 「我想看看，你转没有。」": [
+    "“Biarkan mereka melihat punggung kita saja.” Tepat sebelum rana ditekan, seseorang diam-diam menolehkan setengah wajahnya. “Aku ingin melihat apakah kamu juga menoleh.”",
+    "“Let them see our backs.” Just before the shutter clicked, someone secretly turned half their face around. “I wanted to see whether you'd turn too.”"
+  ],
+  "临时加奖，奖品是一张可以把今晚多留一分钟的券。主持人只有一张选票。会投给谁？": [
+    "Ada penghargaan tambahan mendadak. Hadiahnya adalah kupon untuk memperpanjang malam ini satu menit. Pembawa acara hanya punya satu suara. Kepada siapa suara itu diberikan?",
+    "A last-minute bonus award is announced. The prize is a coupon to keep tonight going for one extra minute. The host has only one vote. Who will they vote for?"
+  ],
+  "提名自己": [
+    "Nominasi diri sendiri",
+    "Nominate yourself"
+  ],
+  "提名你": [
+    "Menominasikan kamu",
+    "Nominate you"
+  ],
+  "把选票撕成两半": [
+    "Sobek surat suara menjadi dua",
+    "Tear the ballot in half"
+  ],
+  "提名一直加班的钟": [
+    "Menominasikan jam yang terus lembur",
+    "Nominate the clock that's been working overtime"
+  ],
+  "投票箱里只有一个名字。 「对，我投给我。你问这一分钟准备干什么？想请你看看我刚得的奖。」": [
+    "Di kotak suara hanya ada satu nama. “Ya, aku memilih diriku sendiri. Kamu bertanya apa yang akan kulakukan dalam satu menit ini? Aku ingin mengajakmu melihat penghargaan yang baru saja kudapat.”",
+    "There's only one name in the ballot box. “Yes, I voted for myself. What am I going to do with that minute? I want you to look at the award I just won.”"
+  ],
+  "「给你。」主持人拿着空掉的信封，又从里面抖了抖。「我想把时间给你。用来陪谁由你定。我可以先排队吗？」": [
+    "“Untukmu.” Pembawa acara memegang amplop kosong dan mengguncangnya sekali lagi. “Aku ingin memberikan waktu itu kepadamu. Kamu yang menentukan akan menghabiskannya bersama siapa. Bolehkah aku mengantre lebih dulu?”",
+    "“It's for you.” The host holds the empty envelope and gives it another shake. “I want to give you the time. You decide who to spend it with. May I get in line first?”"
+  ],
+  "两张半票都被判成废票。主持人埋头申诉了整整三分钟。 「效果好得出奇。早知道多撕两下。」": [
+    "Dua setengah surat suara dinyatakan tidak sah. Pembawa acara mengajukan banding selama tiga menit penuh. “Hasilnya luar biasa. Kalau tahu begini, tadi kusobek lebih banyak.”",
+    "Both half-ballots were ruled invalid. The host spent three full minutes filing an appeal. “That worked surprisingly well. If I'd known, I'd have torn it a few more times.”"
+  ],
+  "钟获了奖。获奖感言是漫长的沉默。一分钟后，它才补了一声迟来的当。 「有些钟值得信任。」": [
+    "Jam itu memenangkan penghargaan. Pidato kemenangannya berupa keheningan panjang. Satu menit kemudian, barulah terdengar bunyi “dang” yang terlambat. “Ada jam yang memang layak dipercaya.”",
+    "The clock won the award. Its acceptance speech was a long silence. A minute later, it finally added a delayed chime. “Some clocks are worth trusting.”"
+  ],
+  "演你的纸偶突然罢演，舞台上只剩演同伴的那一只。幕布已经拉开了，它会怎样救场？": [
+    "Boneka kertas yang memerankanmu tiba-tiba mogok. Di panggung hanya tersisa boneka yang memerankan temanmu. Tirai sudah dibuka. Bagaimana ia akan menyelamatkan pertunjukan?",
+    "The paper puppet playing you suddenly goes on strike, leaving only the one playing your companion onstage. The curtain is already up. How will it save the show?"
+  ],
+  "演自己被放鸽子": [
+    "Memerankan diri sendiri yang ditinggalkan menunggu",
+    "Act out being stood up"
+  ],
+  "坐在台阶上等": [
+    "Duduk menunggu di tangga",
+    "Sit and wait on the steps"
+  ],
+  "把观众席请上来": [
+    "Mengundang penonton naik ke panggung",
+    "Invite the audience onto the stage"
+  ],
+  "把自己翻面，一人演两角": [
+    "Membalikkan diri dan memainkan dua peran sendirian",
+    "Turn itself around and play both roles"
+  ],
+  "它朝空地大喊了三遍「我才不等」，拖来一把椅子，又去给椅子加了垫子。看来是打算打持久战。": [
+    "Ia berteriak tiga kali ke arah tempat kosong, “Aku tidak akan menunggu!” lalu menyeret sebuah kursi dan menambahkan bantalan. Sepertinya ia bersiap untuk menunggu lama.",
+    "It shouted “I'm not waiting!” at the empty space three times, dragged over a chair, and added a cushion. It seemed ready for a long wait."
+  ],
+  "它拍了拍旁边的台阶，掸掉一点雪。有人要拉幕，它摇了摇头。 「还没等到呢。你们别把路遮住了。」": [
+    "Ia menepuk anak tangga di sebelahnya dan menyingkirkan sedikit salju. Ketika seseorang hendak menutup tirai, ia menggeleng. “Aku belum bertemu dengannya. Jangan halangi jalannya.”",
+    "It patted the step beside it and brushed away some snow. When someone tried to close the curtain, it shook its head. “I'm still waiting. Don't block the way.”"
+  ],
+  "聚光灯慢慢照向第一排，纸偶把一张折好的纸递给你。上面只有一句话。 「借我一个观众就好。今晚想演给这一个看。」": [
+    "Lampu sorot perlahan mengarah ke barisan pertama. Boneka kertas menyerahkan selembar kertas terlipat kepadamu. Hanya ada satu kalimat di atasnya: “Pinjamkan aku satu penonton saja. Malam ini aku ingin tampil untuk orang ini.”",
+    "The spotlight slowly turns toward the front row. The paper puppet hands you a folded note with just one sentence: “I only need one audience member. Tonight, I want to perform for this one.”"
+  ],
+  "纸偶转过身去，背上写着另一个角色的名字。它一个人把两个人的戏演完了，谢幕时却忍不住往后台探头。 「演得像不像啊？」": [
+    "Boneka kertas itu berbalik. Di punggungnya tertulis nama karakter lain. Ia menyelesaikan adegan dua orang sendirian, tetapi saat memberi salam penutup, ia tak kuasa mengintip ke belakang panggung. “Mirip tidak aktingku tadi?”",
+    "The paper puppet turns around, revealing another character's name written on its back. It performs the two-person scene alone, but can't help peeking backstage during the curtain call. “Did I play them convincingly?”"
+  ],
+  "咖啡馆突然多送了一杯可可，店员说是给第三位客人的。我们明明只来了两个。": [
+    "Kafe tiba-tiba mengirimkan satu cangkir kakao tambahan. Pelayan berkata itu untuk tamu ketiga. Padahal jelas-jelas hanya ada kami berdua.",
+    "The café suddenly sends over an extra cup of cocoa. The server says it's for the third guest. But there are clearly only two of us."
   ]
 }
