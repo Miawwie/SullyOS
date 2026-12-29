@@ -167,8 +167,16 @@ function addSwitch() {
 async function start() {
   addSwitch();
   if (lang === 'zh') return;
-  const [base, extra] = await Promise.all([import('./dictionary.json'), import('./extra.json')]);
-  const dict = { ...(base.default as unknown as Dict), ...(extra.default as unknown as Dict) };
+  const [base, extra, extra2] = await Promise.all([
+  import('./dictionary.json'),
+  import('./extra.json'),
+  import('./extra2.json')
+]);
+  const dict = {
+  ...(base.default as unknown as Dict),
+  ...(extra.default as unknown as Dict),
+  ...(extra2.default as unknown as Dict)
+};
   const i = lang === 'en' ? 1 : 0;
 
   // Kalimat berisi variabel, mis. "已删除 {name}"

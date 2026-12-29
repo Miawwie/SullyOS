@@ -1,4 +1,4 @@
-// Cari teks Mandarin baru, terjemahkan dengan Gemini, simpan ke extra.json.
+// Cari teks Mandarin baru, terjemahkan dengan Gemini, simpan ke extra2.json.
 // Pakai: GEMINI_API_KEY=XXX node my-i18n/translate-neww.mjs 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +7,9 @@ import ts from 'typescript';
 const key = process.env.GEMINI_API_KEY;
 const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
-const dict = read('./dictionary.json'), extra = read('./extra.json');
+const dict = read('./dictionary.json');
+const extra = read('./extra.json');
+const extra2 = read('./extra2.json');
 const CJK = /[\u3400-\u9fff]/, found = new Set();
 const ROOTS = ['apps', 'components', 'context', 'hooks', 'App.tsx', 'constants.tsx'];
 
@@ -22,14 +24,14 @@ function scan(p) {
     if (ts.isStringLiteral(node) || ts.isJsxText(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       const t = node.text.trim().replace(/\s+/g, ' ');
       // teks panjang dilewati: biasanya prompt AI, bukan tampilan
-      if (CJK.test(t) && t.length <= 120 && !dict[t] && !extra[t]) found.add(t);
+      if (CJK.test(t) && t.length <= 120 && !dict[t] && !extra[t] && !extra2[t]) found.add(t);
     } else if (ts.isTemplateExpression(node)) {
       const parts = [node.head.text, ...node.templateSpans.map((span) => span.literal.text)];
       const skipped = new Set();
 
       for (const part of parts) {
         const t = part.trim().replace(/\s+/g, ' ');
-        if (CJK.test(t) && t.length <= 120 && !dict[t] && !extra[t]) found.add(t);
+        if (CJK.test(t) && t.length <= 120 && !dict[t] && !extra[t] && !extra2[t]) found.add(t);
       }
     }
     ts.forEachChild(node, visit);
@@ -113,20 +115,20 @@ for (let i = 0; i < list.length; i += 40) {
         return;
       }
 
-      extra[source] = pair;
+      extra2[source] = pair;
     });
   } catch (e) {
     batch.forEach((item) => skipped.add(item));
     console.log('Satu kelompok dilewati:', e.message);
   }
 
-  fs.writeFileSync(new URL('./extra.json', import.meta.url), JSON.stringify(extra, null, 1));
+  fs.writeFileSync(new URL('./extra2.json', import.meta.url), JSON.stringify(extra2, null, 1));
   console.log(`${Math.min(i + 40, list.length)}/${list.length}`);
   await new Promise((r) => setTimeout(r, 6000));
 }
 
 const _srcList = typeof list !== 'undefined' ? list : [];
-const remaining = [...new Set([..._srcList.filter((item) => !extra[item]), ...skipped])];
+const remaining = [...new Set([..._srcList.filter((item) => !extra2[item]), ...skipped])];
 fs.writeFileSync(
   new URL('./untranslated.bak.json', import.meta.url),
   JSON.stringify(remaining, null, 2) + '\n',
