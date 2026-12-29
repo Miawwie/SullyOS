@@ -319,13 +319,6 @@ const CheckPhone: React.FC = () => {
     const effectiveApiConfig = resolveCheckPhoneApi(phoneApiConfig, apiConfig);
     const phoneApiFollowsDefault = !phoneApiConfig?.baseUrl;
 
-    useLocalBackHandler(() => {
-        if (showApiSettings) {
-            setShowApiSettings(false);
-            return true;
-        }
-        return false;
-    }, 80, showApiSettings);
 
     // Detail State
     const [selectedChatRecord, setSelectedChatRecord] = useState<PhoneEvidence | null>(null);
@@ -438,6 +431,75 @@ const CheckPhone: React.FC = () => {
     const [transcriptExpanded, setTranscriptExpanded] = useState(false);
     // 联系人详情的对话预览同样：超 50 条折叠，点开看更早
     const [convExpanded, setConvExpanded] = useState(false);
+
+    useLocalBackHandler(() => {
+        // Close the topmost transient UI before navigating between phone screens.
+        if (showApiSettings) { setShowApiSettings(false); return true; }
+        if (aiTurnEdit) { setAiTurnEdit(null); return true; }
+        if (aiEdit) { setAiEdit(null); return true; }
+        if (topicEdit) { setTopicEdit(null); return true; }
+        if (aiTurnMenu) { setAiTurnMenu(null); return true; }
+        if (aiMenu) { setAiMenu(null); return true; }
+        if (evidenceMenu) { setEvidenceMenu(null); return true; }
+        if (showRebindModal) { setShowRebindModal(false); return true; }
+        if (showContactModal) { setShowContactModal(false); return true; }
+        if (showCreateModal) { setShowCreateModal(false); return true; }
+        if (showTavernStyle) { setShowTavernStyle(false); return true; }
+        if (showProfile) { setShowProfile(false); return true; }
+        if (showFictionHelp) { setShowFictionHelp(false); return true; }
+        if (aiCardView) { setAiCardView(null); return true; }
+
+        // Leave inline editing / selection modes before leaving the current screen.
+        if (editingIdentity) { setEditingIdentity(false); return true; }
+        if (editingNote) { setEditingNote(false); return true; }
+        if (msgSelectMode) { exitMsgSelect(); return true; }
+        if (contactSelectMode) { exitContactSelect(); return true; }
+        if (aiArchiveOpen && activeAppId === 'ai_session') { setAiArchiveOpen(false); return true; }
+        if (transcriptExpanded && activeAppId === 'chat_detail') { setTranscriptExpanded(false); return true; }
+        if (convExpanded && activeAppId === 'contact_detail') { setConvExpanded(false); return true; }
+
+        // Detail screens return to their owning app.
+        if (activeAppId === 'chat_detail') {
+            setSelectedChatRecord(null);
+            setActiveAppId('chat');
+            return true;
+        }
+        if (activeAppId === 'evidence_detail') {
+            setSelectedEvidenceRecord(null);
+            setActiveAppId(evidenceBackAppId);
+            return true;
+        }
+        if (activeAppId === 'contact_detail') {
+            setSelectedContact(null);
+            setShowProfile(false);
+            setActiveAppId('contacts');
+            return true;
+        }
+        if (activeAppId === 'ai_session') {
+            setActiveAppId('aiagent');
+            return true;
+        }
+        if (activeAppId === 'lifelog') {
+            setActiveAppId('persona');
+            return true;
+        }
+
+        // Any other sub-app returns to the phone home screen.
+        if (view === 'phone' && activeAppId !== 'home') {
+            setActiveAppId('home');
+            return true;
+        }
+        if (view === 'phone' && page !== 0) {
+            setPage(0);
+            return true;
+        }
+        if (view === 'phone') {
+            handleExitPhone();
+            return true;
+        }
+        // At the character picker root, allow the OS to close Check Phone.
+        return false;
+    }, 80);
 
     // Swipe tracking for paging
     const touchStartX = useRef<number | null>(null);
