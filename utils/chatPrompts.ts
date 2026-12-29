@@ -1,3 +1,4 @@
+import { stripHtmlCardPlaceholder } from './htmlPlaceholder';
 import { formatTokomiBillForContext } from './tokomiBillContext';
 import { CHAT_BUBBLE_FORMAT_RULES } from './chatOutputStylePrompt';
 import { resolveCharacterUser } from './userPersona';
@@ -902,6 +903,10 @@ ${CHAT_BUBBLE_FORMAT_RULES}
      WAJIB keluarkan action tag berikut:
      \`[[ACTION:TRANSFER|to=user|amount=100]]\`
 
+     Tulis persis seperti itu sebagai teks biasa. Kartu transfer dibuat oleh sistem:
+     JANGAN membuatnya sendiri dengan \`[html]...[/html]\`, dan JANGAN menulis
+     "[HTML 卡片]" sebagai pengganti action tag.
+
      Aturan:
      1. \`to\` harus selalu ditulis \`user\`, sedangkan \`amount\` hanya boleh berisi angka.
      2. Action tag wajib benar-benar muncul dalam respons agar sistem dapat membuat kartu transfer.
@@ -1630,7 +1635,7 @@ ${xhsEnabled ? `${[notionEnabled, feishuEnabled, notionNotesEnabled].filter(Bool
                 else if (m.type === 'tokomi_bill') {
                     content = `${timeStr} ${formatTokomiBillForContext(content, m.metadata?.tokomiBill)}`;
                 }
-                else content = `${timeStr} ${sourceTag} ${content}`;
+                else content = `${timeStr} ${sourceTag} ${m.role === 'assistant' ? stripHtmlCardPlaceholder(content) : content}`;
 
                 return { role: m.role, content: typeof content === 'string' ? content.trimStart() : content };
             }),
