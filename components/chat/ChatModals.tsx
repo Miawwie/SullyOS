@@ -641,7 +641,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                         <div className="pt-2 border-t border-slate-100">
                             <SettingSwitchRow label="Pengaman transfer" checked={transferGuardEnabled} onToggle={onToggleTransferGuard} />
                             <p className="text-xs text-slate-500 mt-2 leading-relaxed sully-chat-dialog-desc">
-                                Kalau karakter bilang sudah transfer tapi lupa menulis tag, aplikasi mengecek nominalnya dan membuat kartu transfer. Menambah satu panggilan API saat obrolan membahas uang.
+                                Kalau karakter bilang sudah transfer, menerima, atau mengembalikan uang tapi lupa menulis tag, aplikasi memprosesnya sendiri. Menambah satu panggilan API saat obrolan membahas uang atau ada transfer yang menunggu.
                             </p>
                         </div>
 

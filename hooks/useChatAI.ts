@@ -2534,6 +2534,9 @@ export const useChatAI = ({
                         }, 0, 0, { appId: 'chat', charId: char.id, charName: char.name, purpose: 'Cek transfer' });
                         return String(res?.choices?.[0]?.message?.content || '');
                     },
+                    // 只看还挂着的那笔（跟 chatParser 结算用的条件一致）
+                    (await DB.getMessagesByCharId(char.id, true)).filter(m => m.type === 'transfer' && m.role === 'user'
+                        && !m.metadata?.receipt && (!m.metadata?.status || m.metadata.status === 'pending')).pop()?.metadata?.amount,
                 ))
                 : sarReply.canonical;
             await replyStep(async () => applyAssistantPostProcessing(replyText, {
