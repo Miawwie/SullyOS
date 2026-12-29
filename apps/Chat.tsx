@@ -15,7 +15,7 @@ import { usePetChatView } from '../utils/desktopPet/chatActivity';
 import { stopInstantChat } from '../utils/amsgInstantChat';
 import {resolvePsycheAppearance} from '../utils/psycheAppearance';
 import { readThinkingTranslation, translateThinkingMessage } from '../utils/thinkingTranslation';
-import { isRunnableLlmApi, resolveAuxiliaryApi } from '../utils/apiSlots';
+import { isRunnableLlmApi, resolveAuxiliaryApi, resolveMemoryApi } from '../utils/apiSlots';
 import { resolveDialogueApi } from '../utils/characterApi';
 import { startsNewTimeSegment } from '../utils/chatMessageGrouping';
 import ChatMessageRows from '../components/chat/ChatMessageRows';
@@ -57,7 +57,7 @@ import { generateSlotTheater, isSameSlot, THEATER_KEY_PREFIX, theaterGenerationK
 import TheaterPlayer from '../components/schedule/TheaterPlayer';
 import { buildSARMemoryBoundaryInstruction, formatMessageWithTime, normalizeMessageContent } from '../utils/messageFormat';
 import { getRoomLabel, ROOM_COLORS, ROOM_TEXT_COLORS, type MemoryRoom } from '../utils/memoryPalace/types';
-import { XhsMcpClient, extractNotesFromMcpData, normalizeXhsLiteDetail } from '../utils/xhsMcpClient';
+import { sendSharedXhsNote } from '../utils/sendSharedXhsNote';
 import { extractWebpageContent, detectFirstUrl, detectXhsShortUrl, extractXhsShareTitle, isXhsUrl, extractXhsNoteLink, expandShortUrl, type ExtractedWebpage } from '../utils/webpageExtractor';
 import { isVideoShareUrl, parseVideoShareUrl } from '../utils/videoParser';
 import { isDevDebugAvailable } from '../utils/devDebug';
@@ -72,7 +72,6 @@ import { setLuckinSessionLocation } from '../utils/luckinLocation';
 import { isLuckinActivatedInMessages, LUCKIN_ACTIVATE_TRIGGER, LUCKIN_DEACTIVATE_TRIGGER } from '../utils/luckinToolBridge';
 import MessageItem, { ThinkingChainBlock } from '../components/chat/MessageItem';
 import McdMiniApp from '../components/mcd/McdMiniApp';
-import LuckinMiniApp from '../components/luckin/LuckinMiniApp';
 import LuckinLocationModal from '../components/luckin/LuckinLocationModal';
 import LuckinHelpModal from '../components/luckin/LuckinHelpModal';
 import { PRESET_THEMES, DEFAULT_ARCHIVE_PROMPTS } from '../components/chat/ChatConstants';
@@ -578,7 +577,6 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
     // 小程序快照 ref: MiniApp 状态变化时塞进来, useChatAI 在 build system prompt 时读取并注入
     const mcdMiniAppRef = useRef<import('../utils/mcdToolBridge').McdMiniAppSnapshot | undefined>(undefined);
-    const luckinMiniAppRef = useRef<import('../utils/luckinToolBridge').LuckinMiniAppSnapshot | undefined>(undefined);
     // 瑞幸聊天点单模式 (点"瑞一杯"激活: 角色直接调真实工具; 坐标不在这里, 见 utils/luckinLocation.ts)
     const luckinChatRef = useRef<import('../utils/luckinToolBridge').LuckinChatState | undefined>(undefined);
 
@@ -630,7 +628,6 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             : undefined,
         memoryPalaceConfig,
         mcdMiniAppRef,
-        luckinMiniAppRef,
         luckinChatRef,
         updateCharacter,
         updateUserProfile,
@@ -1787,20 +1784,15 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             // 同时识别桌面/旧版 xhslink.com 与手机版新版 xhslink.cn。
             const xhsShortUrl = detectXhsShortUrl(text);
             if ((xhsFullNoteId || xhsShortUrl) && await decideLinkCard('xhsCards')) {
-                let noteId = xhsFullNoteId || '';
-                let xsecToken = xhsFullNote?.xsecToken;
                 let sourceLink = xhsFullNote;
                 let shortLinkError = '';
                 // 短链（xhslink.com / xhslink.cn）不含 id/token —— 先经 sfworker 展开成真实链接再提取。
-                if (!noteId && xhsShortUrl) {
+                if (!sourceLink && xhsShortUrl) {
                     try {
                         const finalUrl = await expandShortUrl(xhsShortUrl);
-                        const expandedNote = extractXhsNoteLink(finalUrl);
-                        noteId = expandedNote?.noteId || '';
-                        xsecToken = expandedNote?.xsecToken;
-                        sourceLink = expandedNote;
-                        if (!noteId) shortLinkError = '短链返回的页面中未找到笔记地址';
-                        if (isDevDebugAvailable()) console.log('[卡片调试] 小红书短链展开 →', finalUrl, '| noteId =', noteId);
+                        sourceLink = extractXhsNoteLink(finalUrl);
+                        if (!sourceLink) shortLinkError = '短链返回的页面中未找到笔记地址';
+                        if (isDevDebugAvailable()) console.log('[卡片调试] 小红书短链展开 →', finalUrl, '| noteId =', sourceLink?.noteId);
                     } catch (e) {
                         console.warn('xhslink 短链展开失败:', e);
                         shortLinkError = e instanceof Error ? e.message : '短链展开失败';
@@ -1812,44 +1804,12 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
                 // 拿不到 noteId（短链展开失败/被挡）就不建空卡，保留原文给用户，并明确
                 // 告诉用户如何排查。此前这里完全静默，表现就是“角色能分享、用户分享不了”。
-                if (noteId) {
-                    // 基础卡数据来自分享文案，零后端依赖。
-                    let note: any = {
-                        noteId, title: titleFromText || '', desc: '', author: '',
-                        authorId: '', likes: 0, xsecToken, url: sourceLink?.url, xsecSource: sourceLink?.xsecSource,
-                    };
-
-                    // 有小红书 MCP/Lite 才抓详情补全（正文/封面/作者/赞数）。
-                    const mcpUrl = realtimeConfig?.xhsMcpConfig?.serverUrl;
-                    if (mcpUrl && realtimeConfig?.xhsMcpConfig?.enabled) {
-                        try {
-                            const noteUrl = sourceLink?.url || `https://www.xiaohongshu.com/explore/${noteId}${xsecToken ? `?xsec_token=${encodeURIComponent(xsecToken)}&xsec_source=pc_share` : ''}`;
-                            // loadAllComments：和角色自己浏览笔记 (XHS_DETAIL) 一致地把评论区也抓回来，
-                            // 否则 user 分享的笔记只有标题/正文，角色读不到评论（char 分享给 user 的却能看到）。
-                            const result = await XhsMcpClient.getNoteDetail(mcpUrl, noteUrl, xsecToken, { loadAllComments: true });
-                            if (isDevDebugAvailable()) console.log('[卡片调试] 小红书抓取 result =', result);
-                            if (result.success && result.data) {
-                                const fetched = normalizeXhsLiteDetail(result.data);
-                                // 抓到的字段补全基础卡；id/标题/token 保底，标题优先文案标题（更完整可读）。
-                                note = { ...note, ...fetched, noteId: fetched.noteId || note.noteId, title: titleFromText || fetched.title || note.title, xsecToken: fetched.xsecToken || xsecToken,
-                                    url: sourceLink?.url || fetched.url, xsecSource: sourceLink?.xsecSource || fetched.xsecSource };
-                            } else if (!result.success) {
-                                // 基础卡仍然可以发送，只提示详情读取失败，避免误以为整次分享失败。
-                                addToast(`小红书正文读取失败，已发送基础卡片。请尝试开启或关闭网络代理工具、切换 Wi‑Fi/流量，或检查 Lite 配置。${result.error ? `（${result.error}）` : ''}`, 'info');
-                            }
-                        } catch (e) {
-                            console.warn('XHS link fetch via MCP failed (已用文案兜底):', e);
-                            addToast('小红书正文读取失败，已发送基础卡片。请尝试开启或关闭网络代理工具、切换 Wi‑Fi/流量，或检查 Lite 配置。', 'info');
-                        }
-                    }
-
-                    await DB.saveMessage({
-                        charId: char.id,
-                        role: 'user',
-                        type: 'xhs_card',
-                        content: note.title || '小红书笔记',
-                        metadata: { ...metadata, xhsNote: note, originalShareText: text, originalShareUrl: detectFirstUrl(text) || xhsShortUrl }
-                    });
+                if (sourceLink) {
+                    const config = realtimeConfig?.xhsMcpConfig;
+                    const note = await sendSharedXhsNote({
+                        link: sourceLink, title: titleFromText, serverUrl: config?.enabled ? config.serverUrl : undefined,
+                        charId: char.id, metadata, originalShareText: text, originalShareUrl: detectFirstUrl(text) || xhsShortUrl || undefined,
+                    }, addToast);
                     // F12 调试（仅开发分支）：打印卡片存了啥 + 角色实际会读到的文本。
                     if (isDevDebugAvailable()) {
                         console.log('[卡片调试] 小红书卡片·metadata =', note);
@@ -2214,7 +2174,6 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
     const [showLuckinLoc, setShowLuckinLoc] = useState(false); // 瑞一杯定位选择弹窗
     const [showLuckinHelp, setShowLuckinHelp] = useState(false); // 瑞一杯使用说明
     const luckinActivated = luckinMode;
-    const [luckinAppOpen, setLuckinAppOpen] = useState(false); // 旧小程序壳, 现已不主动开
     const luckinConfiguredFlag = useMemo(() => isLuckinConfigured(), [showPanel, luckinActivated]);
 
     const activateLuckin = useCallback(() => {
@@ -2337,93 +2296,6 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 mcdCardKind: 'cart',
                 mcdCartItems: items,
                 mcdOrderContext: ctx,
-            },
-        } as any);
-        await reloadMessages(visibleCountRef.current);
-    }, [char, reloadMessages]);
-
-    // ─── 瑞幸 handlers (与麦当劳同构) ───
-    const handleLuckinSendCart = useCallback(async (items: import('../components/chat/LuckinCard').LuckinCartItem[]) => {
-        if (!char || !items.length) return;
-        const summary = items.map(i => `${i.name}×${i.qty}`).join('、');
-        const total = items.reduce((s, c) => {
-            const p = typeof c.price === 'string' ? parseFloat(c.price) : (typeof c.price === 'number' ? c.price : 0);
-            return s + (isFinite(p) ? p * c.qty : 0);
-        }, 0);
-        const totalStr = total > 0 ? ` 共¥${total.toFixed(2)}` : '';
-        const content = `想要下单：${summary}${totalStr}`;
-        await DB.saveMessage({
-            charId: char.id,
-            role: 'user',
-            type: 'luckin_card',
-            content,
-            metadata: { luckinCardKind: 'cart', luckinCartItems: items },
-        } as any);
-        await reloadMessages(visibleCountRef.current);
-    }, [char, reloadMessages]);
-
-    const handleLuckinCandidate = useCallback(async (item: import('../components/chat/LuckinCard').LuckinCartItem) => {
-        if (!char || !item) return;
-        const priceStr = (typeof item.price === 'number' || (typeof item.price === 'string' && item.price)) ? ` ¥${item.price}` : '';
-        const content = `「${item.name}」${priceStr}—— 这个怎么样？`;
-        await DB.saveMessage({
-            charId: char.id,
-            role: 'user',
-            type: 'luckin_card',
-            content,
-            metadata: { luckinCardKind: 'candidate', luckinCandidate: item },
-        } as any);
-        await reloadMessages(visibleCountRef.current);
-    }, [char, reloadMessages]);
-
-    const handleLuckinMiniAppSend = useCallback(async (text: string) => {
-        if (!char || !text.trim() || isTyping) return;
-        const trimmed = text.trim();
-        await DB.saveMessage({
-            charId: char.id,
-            role: 'user',
-            type: 'text',
-            content: trimmed,
-            metadata: { fromLuckinMiniApp: true },
-        } as any);
-        const recent = await DB.getRecentMessagesByCharId(char.id, 200);
-        setMessagesFromGen(recent);
-        triggerAI(recent);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [char, isTyping, triggerAI]);
-
-    const handleLuckinMiniAppStateChange = useCallback((state: import('../utils/luckinToolBridge').LuckinMiniAppSnapshot) => {
-        luckinMiniAppRef.current = state;
-    }, []);
-
-    const handleLuckinAppConfirm = useCallback(async (
-        cart: import('../components/luckin/LuckinMiniApp').CartLine[],
-        ctx: import('../components/luckin/LuckinMiniApp').OrderContext,
-    ) => {
-        if (!char || !cart.length) return;
-        const items: import('../components/chat/LuckinCard').LuckinCartItem[] = cart.map(l => ({
-            code: l.code,
-            name: l.name,
-            price: l.price,
-            qty: l.qty,
-            spec: l.spec,
-        }));
-        const summary = items.map(i => `${i.name}×${i.qty}`).join('、');
-        const total = items.reduce((s, c) => {
-            const p = typeof c.price === 'string' ? parseFloat(c.price) : (typeof c.price === 'number' ? c.price : 0);
-            return s + (isFinite(p) ? p * c.qty : 0);
-        }, 0);
-        const totalStr = total > 0 ? ` 共¥${total.toFixed(2)}` : '';
-        const content = `到店自提 (${ctx.storeName || ctx.deptId}) · ${summary}${totalStr}`;
-        await DB.saveMessage({
-            charId: char.id,
-            role: 'user',
-            type: 'luckin_card',
-            content,
-            metadata: {
-                luckinCardKind: 'cart',
-                luckinCartItems: items,
-                luckinOrderContext: ctx,
             },
         } as any);
         await reloadMessages(visibleCountRef.current);
@@ -2882,7 +2754,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
     const handleForceVectorize = async () => {
         if (!char || !char.memoryPalaceEnabled || isVectorizing) return;
         const mpEmb = memoryPalaceConfig?.embedding;
-        const mpLLM = resolveAuxiliaryApi(memoryPalaceConfig?.lightLLM, apiConfig, apiPresets);
+        const mpLLM = resolveMemoryApi(memoryPalaceConfig?.lightLLM, apiConfig, apiPresets);
         if (!mpEmb?.baseUrl || !mpEmb?.apiKey || !isRunnableLlmApi(mpLLM)) {
             addToast('请先在记忆宫殿设置中配置向量 API，并配置对话 API 或记忆副 API', 'error');
             return;
@@ -3640,7 +3512,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
         if (char.memoryPalaceEnabled) {
             const embedding = memoryPalaceConfig.embedding;
-            const lightLLM = resolveAuxiliaryApi(memoryPalaceConfig.lightLLM, apiConfig, apiPresets);
+            const lightLLM = resolveMemoryApi(memoryPalaceConfig.lightLLM, apiConfig, apiPresets);
             if (!embedding?.baseUrl || !embedding?.apiKey || !embedding?.model || !isRunnableLlmApi(lightLLM)) {
                 throw new Error('角色已开启记忆宫殿，但宫殿的向量 API 或对话/副 LLM API 尚未配置完整');
             }
@@ -3926,7 +3798,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         blocked: showPanel !== 'none' || modalType !== 'none'
             || selectionMode || collaborationOpen || memoryRepairOpen || profileOpen || favoritesPage === 'open' || searchPage === 'open'
             || showActiveMsg2Modal || showAwayMessageModal || showThinkingChainModal
-            || mcdAppOpen || luckinAppOpen || showForwardModal,
+            || mcdAppOpen || showForwardModal,
         generating: isTyping || instantChatPending,
         onGenerate: handleManualTrigger,
     });
@@ -5041,19 +4913,6 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 onSendMessage={handleMcdMiniAppSend}
                 onStateChange={handleMcdMiniAppStateChange}
                 onConfirmOrder={handleMcdAppConfirm}
-            />
-
-            {/* 🦌 瑞幸小程序 - 与麦当劳同构 */}
-            <LuckinMiniApp
-                open={luckinAppOpen}
-                onClose={() => setLuckinAppOpen(false)}
-                char={char}
-                userProfile={userProfile}
-                messages={messages}
-                isTyping={isTyping}
-                onSendMessage={handleLuckinMiniAppSend}
-                onStateChange={handleLuckinMiniAppStateChange}
-                onConfirmOrder={handleLuckinAppConfirm}
             />
 
             {/* 🦌 瑞一杯定位选择 */}
