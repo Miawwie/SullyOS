@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toAnthropicRequest } from './anthropicApi';
+import { parseSseToCompletion } from './safeApi';
 import { buildToolResultMessage, normalizeToolCallsForCompat, toolTurnContinuation } from './toolCallCompat';
 
 describe('tool call compatibility', () => {
@@ -40,6 +41,33 @@ describe('tool call compatibility', () => {
 
         expect(toolTurnContinuation({ role: 'assistant', content: 'hi', reasoning_content: '' })).toEqual({});
         expect(toolTurnContinuation(undefined)).toEqual({});
+    });
+
+    it('SSE 流式拼装保留 Gemini tool call 的 thought_signature', () => {
+        const chunks = [
+            {
+                choices: [{
+                    index: 0,
+                    delta: {
+                        role: 'assistant',
+                        tool_calls: [{
+                            index: 0,
+                            id: 'call-schedule-1',
+                            type: 'function',
+                            function: { name: 'schedule_active_message', arguments: '{}' },
+                            extra_content: { google: { thought_signature: 'opaque-gemini-signature' } },
+                        }],
+                    },
+                }],
+            },
+            { choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }] },
+        ];
+        const raw = chunks.map(chunk => `data: ${JSON.stringify(chunk)}`).join('\\n') + '\\ndata: [DONE]';
+        const completion = parseSseToCompletion(raw);
+        const toolCall = completion.choices[0].message.tool_calls[0];
+
+        expect(toolCall.function.name).toBe('schedule_active_message');
+        expect(toolCall.extra_content.google.thought_signature).toBe('opaque-gemini-signature');
     });
 
     it('Anthropic 原生请求只认签名块，多带 reasoning_content 不改变请求内容', () => {
