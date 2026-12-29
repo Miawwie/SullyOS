@@ -50,8 +50,17 @@ export function nativeRequestUrl(value: string): string {
     return url.href;
 }
 
-export const llmApiType = (api: {apiType?: LlmApiType; baseUrl: string}): LlmApiType =>
-    api.apiType ?? (isAnthropicEndpoint(api.baseUrl) ? 'anthropic' : 'openai');
+export type DialogueApiKind = LlmApiType | 'gemini' | 'custom';
+
+export const llmApiType = (api: {apiType?: DialogueApiKind; customProtocol?: LlmApiType; baseUrl: string}): LlmApiType => {
+    if (api.apiType === 'custom') return api.customProtocol ?? 'openai';
+    if (api.apiType === 'gemini') return 'openai';
+    return api.apiType ?? (isAnthropicEndpoint(api.baseUrl) ? 'anthropic' : 'openai');
+};
+
+/** 只在用户明确选过接口类型时返回实际协议（gemini/custom 换算成 openai/anthropic）。 */
+export const explicitProtocol = (api: {apiType?: DialogueApiKind; customProtocol?: LlmApiType; baseUrl?: string}): LlmApiType | undefined =>
+    api.apiType ? llmApiType({ ...api, baseUrl: api.baseUrl ?? '' }) : undefined;
 
 /** 有的中转把报错装在 200 里：正文写明了状态码时按那个状态码算。调用前先排除有 choices 的正常回复。本机和 Worker 共用。 */
 export function statusInOkBody(data: any): number | undefined {

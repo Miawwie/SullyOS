@@ -1,3 +1,4 @@
+import { explicitProtocol } from './llmEndpoint';
 import type { APIConfig, DietMetricKey } from '../types';
 import type { ApiCallMeta } from './apiCallLog';
 import { resolveEffectiveSlot } from './apiSlots';
@@ -79,6 +80,7 @@ export interface EffectiveLifeAiEndpoint {
     apiKey: string;
     model: string;
     apiType?: APIConfig['apiType'];
+    customProtocol?: APIConfig['customProtocol'];
     stream?: boolean;
     /** 只有识图 API 自己设的才有；用主对话 API 时不带。 */
     reasoningEffort?: APIConfig['reasoningEffort'];
@@ -93,6 +95,7 @@ export function resolveLifeAiEndpoint(apiConfig: APIConfig, needsVision: boolean
                 apiKey: vision.apiKey.trim(),
                 model: vision.model.trim(),
                 apiType: vision.apiType,
+                customProtocol: vision.customProtocol,
                 stream: vision.stream ?? false,
                 reasoningEffort: vision.reasoningEffort,
             };
@@ -112,6 +115,7 @@ export function resolveLifeAiEndpoint(apiConfig: APIConfig, needsVision: boolean
         apiKey,
         model,
         apiType: dialogue?.apiType ?? apiConfig.apiType,
+        customProtocol: dialogue?.apiType ? dialogue.customProtocol : apiConfig.customProtocol,
         stream: dialogue?.stream ?? false,
     };
 }
@@ -152,7 +156,7 @@ export async function callLifeAiCompletion(opts: {
         headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${endpoint.apiKey || 'sk-none'}`,
-            ...(endpoint.apiType === 'anthropic' ? { 'x-sully-api-type': 'anthropic' } : {}),
+            ...(explicitProtocol(endpoint) === 'anthropic' ? { 'x-sully-api-type': 'anthropic' } : {}),
         },
         body: JSON.stringify(withReasoningEffort({
             model: endpoint.model,

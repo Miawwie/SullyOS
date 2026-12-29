@@ -1,5 +1,5 @@
 import type { APIConfig, ApiPreset, CompanionVideoApiConfig, DecisionApiConfig, DecisionUse, DialogueApiConfig, VisionApiConfig } from '../types';
-import { normalizeLlmBaseUrl } from './llmEndpoint';
+import { explicitProtocol, llmApiType, normalizeLlmBaseUrl } from './llmEndpoint';
 import { normalizeReasoningEffort } from './reasoningEffort';
 
 // Clipboard contents can carry zero-width characters that String.trim() does not
@@ -31,11 +31,14 @@ const normalizePresetMeta = (slot: { presetId?: unknown; presetFp?: unknown }) =
 };
 
 export function normalizeDialogueSlot(slot: DialogueApiConfig): DialogueApiConfig {
-  const apiType = slot.apiType === 'anthropic' || slot.apiType === 'openai' ? slot.apiType : undefined;
+  const apiType = ['anthropic', 'openai', 'gemini', 'custom'].includes(String(slot.apiType)) ? slot.apiType : undefined;
+  const customProtocol = slot.customProtocol === 'anthropic' || slot.customProtocol === 'openai' ? slot.customProtocol : undefined;
   const maxTokens = normalizePositiveInt(slot.maxTokens);
+  const wireType = llmApiType({ apiType, customProtocol, baseUrl: slot.baseUrl });
   return {
-    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(slot.baseUrl), apiType),
+    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(slot.baseUrl), wireType),
     ...(apiType ? { apiType } : {}),
+    ...(apiType === 'custom' && customProtocol ? { customProtocol } : {}),
     apiKey: normalizeApiCredential(slot.apiKey),
     model: normalizeApiModel(slot.model),
     ...(typeof slot.stream === 'boolean' ? { stream: slot.stream } : {}),
@@ -57,12 +60,13 @@ const normalizeOptionalDialogueSlot = (slot: DialogueApiConfig | undefined): Dia
 };
 
 function normalizeVisionSlot(visionApi: VisionApiConfig): VisionApiConfig {
-  const apiType = visionApi.apiType === 'anthropic' || visionApi.apiType === 'openai' ? visionApi.apiType : undefined;
+  const apiType = ['anthropic', 'openai', 'gemini', 'custom'].includes(String(visionApi.apiType)) ? visionApi.apiType : undefined;
   const maxTokens = normalizePositiveInt(visionApi.maxTokens);
   return {
     enabled: visionApi.enabled === true,
     ...(apiType ? { apiType } : {}),
-    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(visionApi.baseUrl), apiType),
+    ...(apiType === 'custom' && visionApi.customProtocol ? { customProtocol: visionApi.customProtocol } : {}),
+    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(visionApi.baseUrl), explicitProtocol({ apiType, customProtocol: visionApi.customProtocol })),
     apiKey: normalizeApiCredential(visionApi.apiKey),
     model: normalizeApiModel(visionApi.model),
     ...(typeof visionApi.stream === 'boolean' ? { stream: visionApi.stream } : {}),
@@ -119,7 +123,7 @@ export function normalizeApiConfig(config: APIConfig): APIConfig {
   const meta = normalizePresetMeta(config);
   const next: APIConfig = {
     ...config,
-    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(config.baseUrl), config.apiType),
+    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(config.baseUrl), llmApiType(config)),
     apiKey: normalizeApiCredential(config.apiKey),
     model: normalizeApiModel(config.model),
     reasoningEffort: normalizeReasoningEffort(config.reasoningEffort),

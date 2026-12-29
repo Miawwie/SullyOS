@@ -1,3 +1,4 @@
+import { explicitProtocol } from '../llmEndpoint';
 // 自定义 App 的数据层：宿主替 App 读角色、用户、私聊、记忆、世界书、纪念日，替它发模型、识图和语音合成请求。
 // 授权由 hostApi.ts 判，这里只负责「拿到授权范围内的数据、拼提示词时不超出授权」。
 // 设计见 docs/custom-apps.md「开放接口」「调模型」。
@@ -141,7 +142,7 @@ export function createCustomAppHostData(app: { id: string; name: string; source:
     };
     let text = '';
     try {
-      const data = await safeFetchJson(normalizeLlmBaseUrl(api.baseUrl, api.apiType) + '/chat/completions', {
+      const data = await safeFetchJson(normalizeLlmBaseUrl(api.baseUrl, explicitProtocol(api)) + '/chat/completions', {
         method: 'POST',
         signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (api.apiKey || 'sk-none') },

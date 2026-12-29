@@ -37,6 +37,7 @@ export function isSlotActivelyBoundToPreset(
     apiKey: String(slot.apiKey ?? ''),
     model: String(slot.model ?? ''),
     apiType: slot.apiType,
+    customProtocol: slot.customProtocol,
   });
 }
 
@@ -218,6 +219,7 @@ function refreshCollabProfileSnapshot(
   return {
     ...profile,
     apiType: nextSlot.apiType,
+    customProtocol: nextSlot.customProtocol,
     baseUrl: nextSlot.baseUrl,
     apiKey: nextSlot.apiKey,
     model: nextSlot.model,

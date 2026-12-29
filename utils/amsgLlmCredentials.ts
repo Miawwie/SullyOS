@@ -1,3 +1,4 @@
+import { explicitProtocol } from './llmEndpoint';
 import { resolveDialogueApi } from './characterApi';
 import { resolveEffectiveSlot, resolveGlobalMainApi } from './apiSlots';
 import { resolveScheduledLlmParams } from './dialogueLlmParams';
@@ -113,11 +114,11 @@ export const isUsableCredentialValue = (
 
 /** 用户填的 { baseUrl, apiKey, model } → 凭据行的值。缺字段时返回 null，由调用方决定怎么办。 */
 export const toCredentialValue = (
-  api: { baseUrl?: string; apiKey?: string; model?: string; apiType?: LlmApiType } | null | undefined,
+  api: { baseUrl?: string; apiKey?: string; model?: string; apiType?: import('./llmEndpoint').DialogueApiKind; customProtocol?: 'openai' | 'anthropic' } | null | undefined,
 ): LlmCredentialValue | null => {
   if (!api?.baseUrl || !api.model) return null;
   const value = {
-    apiUrl: normalizeChatApiUrl(api.baseUrl, api.apiType),
+    apiUrl: normalizeChatApiUrl(api.baseUrl, explicitProtocol(api)),
     apiKey: api.apiKey || '',
     primaryModel: api.model,
   };
@@ -161,7 +162,7 @@ export const buildCharInstantCredRow = (
  */
 export const buildCharEmotionCredRow = (
   charId: string,
-  emotionApi: { baseUrl?: string; apiKey?: string; model?: string; apiType?: LlmApiType; presetId?: string; presetFp?: string } | null | undefined,
+  emotionApi: { baseUrl?: string; apiKey?: string; model?: string; apiType?: import('./llmEndpoint').DialogueApiKind; customProtocol?: 'openai' | 'anthropic'; presetId?: string; presetFp?: string } | null | undefined,
   apiConfig: Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model' | 'apiType' | 'presetId' | 'presetFp'>,
 ): LlmCredentialRow | null => {
   const resolvedEmotion = resolveEffectiveSlot(emotionApi);
@@ -178,7 +179,7 @@ export const buildCharEmotionCredRow = (
 export const buildCharGenCredRow = (
   charId: string,
   purpose: CloudGenPurpose,
-  api: { baseUrl?: string; apiKey?: string; model?: string; apiType?: LlmApiType } | null | undefined,
+  api: { baseUrl?: string; apiKey?: string; model?: string; apiType?: import('./llmEndpoint').DialogueApiKind; customProtocol?: 'openai' | 'anthropic' } | null | undefined,
 ): LlmCredentialRow | null => {
   const value = toCredentialValue(api);
   return value ? { credId: charCredId(charId, `gen-${purpose}` as const), value } : null;

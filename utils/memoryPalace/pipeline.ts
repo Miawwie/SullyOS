@@ -156,7 +156,7 @@ export interface LightLLMConfig {
     baseUrl: string;
     apiKey: string;
     model: string;
-    apiType?: LlmApiType;
+    apiType?: import('../llmEndpoint').DialogueApiKind; customProtocol?: 'openai' | 'anthropic';
     presetId?: string;
     presetFp?: string;
     /** 副 API 自己设的推理强度；回退到主 API 时没有（resolveAuxiliaryApi 已清掉） */

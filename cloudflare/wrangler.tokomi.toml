@@ -1,0 +1,13 @@
+name = "tokomi-catalog-api"
+main = "cloudflare/tokomi-catalog-worker.js"
+compatibility_date = "2026-12-27"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tokomi-catalog"
+database_id = "8f121223-9fc9-4419-b0a5-9961c640024b"
+migrations_dir = "cloudflare/migrations"
+
+[triggers]
+crons = ["*/1 * * * *"]

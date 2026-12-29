@@ -19,6 +19,7 @@ import { parseCustomAppInstallInput, hasCustomAppInstallParam, takeCustomAppInst
 import CustomAppModelPill from './customApps/CustomAppModelPill';
 import StatusBar from './os/StatusBar';
 import FriendFeedNotification from './os/FriendFeedNotification';
+import TokomiGiftNotification from './os/TokomiGiftNotification';
 import OptionalOverlayBoundary from './os/OptionalOverlayBoundary';
 import { SARModuleMonitor } from './sar/SARModuleMonitor';
 import Launcher from '../apps/Launcher';
@@ -51,6 +52,7 @@ const SpaceManager = lazyApp(() => import('../apps/SpaceManager'));
 const DateApp = lazyApp(() => import('../apps/DateApp'));
 const UserApp = lazyApp(() => import('../apps/UserApp'));
 const LifeRecordApp = lazyApp(() => import('../apps/LifeRecordApp'));
+const TokomiApp = lazyApp(() => import('../apps/TokomiApp'));
 const JournalApp = lazyApp(() => import('../apps/JournalApp'));
 const ScheduleApp = lazyApp(() => import('../apps/ScheduleApp'));
 const RoomApp = lazyApp(() => import('../apps/RoomApp'));
@@ -94,7 +96,7 @@ const SpecialMomentsApp = lazyApp(() => import('./ValentineEvent').then(m => ({ 
 // 高频 App 在前；低端设备/省流量/2G 由 shouldUseIdleAppPreload 整体跳过。
 const APP_IDLE_PRELOAD_ORDER: PreloadableLazy[] = [
   Chat, Character, Settings, Appearance, GroupChat, RoomApp, CheckPhone,
-  JournalApp, ScheduleApp, SocialApp, MusicApp, CallApp, Gallery, DateApp, UserApp, LifeRecordApp,
+  JournalApp, ScheduleApp, SocialApp, MusicApp, CallApp, Gallery, DateApp, UserApp, LifeRecordApp, TokomiApp,
   StudyApp, GameApp, NovelApp, BankApp, WorldbookApp, MemoryPalaceApp, HandbookApp,
   VRWorldApp, WorldHomeApp, LifeSimApp, SongwritingApp, GuidebookApp, FAQApp, HotNewsApp,
   XhsStockApp, XhsFreeRoamApp, BrowserApp, VoiceDesignerApp, ThemeMaker, QQBridge,
@@ -112,7 +114,7 @@ const APP_BY_ID: Partial<Record<AppID, PreloadableLazy>> = {
   [AppID.SpaceManager]: SpaceManager,
   [AppID.Settings]: Settings, [AppID.Character]: Character, [AppID.Chat]: Chat,
   [AppID.GroupChat]: GroupChat, [AppID.ThemeMaker]: ThemeMaker, [AppID.Appearance]: Appearance,
-  [AppID.Gallery]: Gallery, [AppID.Date]: DateApp, [AppID.User]: UserApp, [AppID.LifeRecord]: LifeRecordApp,
+  [AppID.Gallery]: Gallery, [AppID.Date]: DateApp, [AppID.User]: UserApp, [AppID.LifeRecord]: LifeRecordApp, [AppID.Tokomi]: TokomiApp,
   [AppID.Journal]: JournalApp, [AppID.Schedule]: ScheduleApp, [AppID.Room]: RoomApp,
   [AppID.CheckPhone]: CheckPhone, [AppID.Social]: SocialApp, [AppID.Study]: StudyApp,
   [AppID.DesktopPet]: DesktopPetApp,
@@ -1118,6 +1120,7 @@ const PhoneShell: React.FC = () => {
       case AppID.Date: return <DateApp />; 
       case AppID.User: return <UserApp />;
       case AppID.LifeRecord: return <LifeRecordApp />;
+      case AppID.Tokomi: return <TokomiApp />;
       case AppID.Journal: return <JournalApp />; 
       case AppID.Schedule: return <ScheduleApp />;
       case AppID.Room: return <RoomApp />; 
@@ -1306,6 +1309,7 @@ const PhoneShell: React.FC = () => {
           {isDataLoaded && !isLocked && !disabledApps.has(AppID.FriendFeed) && (
             <OptionalOverlayBoundary>
               <FriendFeedNotification />
+              <TokomiGiftNotification />
             </OptionalOverlayBoundary>
           )}
           {!isLocked && !disabledApps.has(AppID.VRWorld) && <SARModuleMonitor />}

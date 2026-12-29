@@ -27,7 +27,8 @@ import YearReviewChatCardView from './YearReviewChatCard';
 import StickerDeliveryCard from '../desktopPet/StickerDeliveryCard';
 import { stickerCard } from '../../utils/desktopPet/stickerCard';
 const AivenFishSaleReceipt = React.lazy(() => import('../../apps/vrWorld/AivenFishSaleReceipt').then(module => ({ default: module.AivenFishSaleReceipt })));
-import { Message, ChatTheme, type OSTheme } from '../../types';
+import { AppID, Message, ChatTheme, type OSTheme } from '../../types';
+import { useOptionalOS } from '../../context/OSContext';
 import { phoneFieldToText } from '../../utils/phoneEvidence';
 import { libraryReadingProgress } from '../../utils/vrWorld/libraryCard';
 import type { VRCardMeta } from '../../types';
@@ -1340,6 +1341,7 @@ const MessageItem = React.memo(({
     senderName,
     renderCustomBody,
 }: MessageItemProps) => {
+    const os = useOptionalOS();
     const isUser = m.role === 'user';
     const showSendProgress = isUser && !selectionMode && !!sendPhase && sendPhase !== 'accepted' && sendPhase !== 'cancelled';
     const isSystem = m.role === 'system';
@@ -1962,6 +1964,55 @@ const MessageItem = React.memo(({
 
     const customBody = renderCustomBody?.(m, { selectionMode });
     if (customBody !== undefined) return commonLayout(customBody);
+
+    if (m.type === 'tokomi_bill') {
+        const bill = m.metadata?.tokomiBill;
+        const items = Array.isArray(bill?.items) ? bill.items : [];
+        const firstItem = items[0];
+        const itemCount = items.reduce((sum: number, item: any) => sum + (Number(item?.qty) || 0), 0);
+        const amount = Number(bill?.total) || 0;
+        const formatBillMoney = (value: number) => 'Rp ' + value.toLocaleString('id-ID');
+        const billCard = (
+            <button
+                type="button"
+                onClick={() => {
+                    if (!bill) return;
+                    try {
+                        const serializedBill = JSON.stringify(bill);
+                        if (serializedBill) sessionStorage.setItem('tokomi:openBill', serializedBill);
+                        sessionStorage.setItem('tokomi:billReturnToChat', '1');
+                    } catch (error) {
+                        console.warn('[Tokomi] unable to preserve bill detail', error);
+                    }
+                    os?.openApp(AppID.Tokomi);
+                    window.dispatchEvent(new CustomEvent('tokomi:open-bill', { detail: bill }));
+                }}
+                className="w-[255px] max-w-full overflow-hidden rounded-2xl rounded-tr-sm bg-[#29282a] text-left text-white shadow-md"
+            >
+                <div className="flex items-start gap-3 p-2.5">
+                    {firstItem?.product?.image && (
+                        <img
+                            src={firstItem.product.image}
+                            alt={firstItem.product.name || 'Produk Tokomi'}
+                            className="h-[62px] w-[62px] shrink-0 rounded-sm object-cover"
+                        />
+                    )}
+                    <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold">Pay for me</span>
+                        <span className="mt-1 block text-xs leading-[1.45] text-white/55 line-clamp-2">{m.content}</span>
+                    </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] px-3 py-2.5">
+                    <span className="min-w-0 truncate text-xs text-white/55">Mall</span>
+                    <span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-[#ffad32]">
+                        {formatBillMoney(amount)}
+                        <span className="text-lg leading-none text-white/55">›</span>
+                    </span>
+                </div>
+            </button>
+        );
+        return commonLayout(billCard, true);
+    }
 
     // [New] Social Card Rendering
     // --- Chat Forward Card ---

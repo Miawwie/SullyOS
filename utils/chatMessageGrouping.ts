@@ -48,16 +48,56 @@ export function formatChatTimestamp(timestamp: number): string {
 }
 
 /**
- * 顶部时间分隔条文案：今天显示 HH:mm，昨天显示「昨天 HH:mm」，同年显示「M月D日 HH:mm」，跨年带年份。
+ * Locale tanggal mengikuti bahasa browser/perangkat, bukan timezone karakter.
+ * navigator.languages diprioritaskan karena index.html SullyOS memakai lang zh-CN
+ * sebagai bahasa sumber, sementara pengguna dapat memakai bahasa perangkat lain.
+ */
+export function getChatDateLocale(): string {
+    if (typeof navigator !== 'undefined') {
+        const preferredLocale = navigator.languages?.[0] || navigator.language;
+        if (preferredLocale) return preferredLocale;
+    }
+    if (typeof document !== 'undefined' && document.documentElement.lang) {
+        return document.documentElement.lang;
+    }
+    return 'id-ID';
+}
+
+function getChatDayLabel(kind: 'today' | 'yesterday', locale: string): string {
+    const language = locale.toLowerCase().split('-')[0];
+    const labels: Record<string, Record<'today' | 'yesterday', string>> = {
+        id: { today: 'Hari Ini', yesterday: 'Kemarin' },
+        en: { today: 'Today', yesterday: 'Yesterday' },
+        zh: { today: '今天', yesterday: '昨天' },
+    };
+    return (labels[language] || labels.id)[kind];
+}
+
+/** Format label tanggal chat sesuai locale browser/perangkat dan kalender lokal pengguna. */
+export function formatChatDayDivider(timestamp: number, now: Date = new Date()): string {
+    const date = new Date(timestamp);
+    const dateKey = getLocalDateKey(date);
+    const todayKey = getLocalDateKey(now);
+    const locale = getChatDateLocale();
+
+    if (dateKey === todayKey) return getChatDayLabel('today', locale);
+    if (getCalendarDayDifference(dateKey, todayKey) === 1) return getChatDayLabel('yesterday', locale);
+
+    return new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' as const } : {}),
+    }).format(date);
+}
+
+/**
+ * 顶部时间分隔条文案：今天显示 HH:mm，昨天显示本地化标签 + HH:mm，其余日期按 locale 格式化。
  * 统一按用户设备本地日历日判断，不混入角色自定义时区。
  */
 export function formatChatTimeDivider(timestamp: number, now: Date = new Date()): string {
-    const d = new Date(timestamp);
     const timePart = formatChatTimestamp(timestamp);
-    const msgKey = getLocalDateKey(d);
-    const nowKey = getLocalDateKey(now);
-    if (msgKey === nowKey) return timePart;
-    if (getCalendarDayDifference(msgKey, nowKey) === 1) return `昨天 ${timePart}`;
-    const monthDay = `${d.getMonth() + 1}月${d.getDate()}日 ${timePart}`;
-    return d.getFullYear() === now.getFullYear() ? monthDay : `${d.getFullYear()}年${monthDay}`;
+    const dayLabel = formatChatDayDivider(timestamp, now);
+    const locale = getChatDateLocale();
+    const today = getChatDayLabel('today', locale);
+    return dayLabel === today ? timePart : `${dayLabel} ${timePart}`;
 }

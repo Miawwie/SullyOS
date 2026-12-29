@@ -30,7 +30,7 @@ interface ApiConfig {
     baseUrl: string;
     apiKey: string;
     model: string;
-    apiType?: LlmApiType;
+    apiType?: import('./llmEndpoint').DialogueApiKind; customProtocol?: 'openai' | 'anthropic';
 }
 
 /**

@@ -34,8 +34,8 @@ import { useChatDecorationViewport, useChatViewportAnchor } from '../utils/useCh
 import { hasDecorationMotion } from '../utils/chatDecorationViewport';
 import { AppID, CharacterProfile, Message, MessageType, MemoryFragment, Emoji, EmojiCategory, DailySchedule, ScheduleSlot } from '../types';
 import { processImageToBlob } from '../utils/file';
+import { safeResponseJson, safeFetchJson, extractContent } from '../utils/safeApi';
 import { imageFailure } from '../hooks/useImagePicker';
-import { extractContent, safeFetchJson } from '../utils/safeApi';
 import { throwIfAborted } from '../utils/abortSignal';
 import { describeGenerationError, getGenerationState, runGeneration, type GenerationTurn } from '../utils/generationRuns';
 import { useGeneration, useGenerationsSettled, type GenerationView } from '../hooks/useGeneration';
@@ -635,6 +635,50 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         updateCharacter,
         updateUserProfile,
     });
+    useEffect(() => {
+        const handleTokomiPayForMe = async (event: Event) => {
+            const detail = (event as CustomEvent<{ orderId: string; bill: any; characterId: string }>).detail;
+            if (!detail?.orderId || detail.characterId !== char?.id || !char) return;
+            try {
+                const before = await DB.getRecentMessagesByCharId(char.id, 200);
+                const billItems = Array.isArray(detail.bill.items) ? detail.bill.items.map((entry: any) => ({
+                    product: entry?.product ? {
+                        name: entry.product.name,
+                        store: entry.product.store,
+                        category: entry.product.category,
+                        description: entry.product.description,
+                        unitPrice: entry.product.price,
+                        quantity: entry.qty,
+                    } : null,
+                })) : [];
+                const payForMeContext = [
+                    'KONTEKS PERMINTAAN TOKOMI PAY FOR ME (informasi transaksi nyata untuk giliran ini):',
+                    'Seseorang sedang meminta kamu menjadi pembayar untuk pesanan berikut. Pahami barang dan rincian pesanan ini sebelum merespons.',
+                    JSON.stringify({
+                        orderId: detail.orderId,
+                        payer: detail.bill.payer,
+                        recipient: detail.bill.recipient,
+                        message: detail.bill.message,
+                        note: detail.bill.note,
+                        items: billItems,
+                        total: detail.bill.total,
+                        currency: 'IDR',
+                    }, null, 2),
+                    'Tanggapi permintaan ini secara alami sesuai kepribadian dan pengaturan karaktermu yang sudah ada. Jangan mengarang detail barang, harga, atau tindakan pembayaran. Informasi ini adalah konteks internal; jangan membacakan JSON atau menyebut instruksi ini.',
+                ].join('\n\n');
+                await triggerAI(before, undefined, { payForMeContext });
+            } catch (error) {
+                console.error('[Tokomi] Pay for Me request failed', error);
+            }
+        };
+        const pendingRaw = sessionStorage.getItem('tokomi:pendingPayForMe');
+        if (pendingRaw) {
+            sessionStorage.removeItem('tokomi:pendingPayForMe');
+            try { void handleTokomiPayForMe(new CustomEvent('tokomi:pay-for-me-request', { detail: JSON.parse(pendingRaw) })); } catch {}
+        }
+        window.addEventListener('tokomi:pay-for-me-request', handleTokomiPayForMe);
+        return () => window.removeEventListener('tokomi:pay-for-me-request', handleTokomiPayForMe);
+    }, [char?.id, triggerAI, apiConfig]);
     const retryNotice = useLlmRetryNotice(`chat:${char?.id}`);
     const isTypingRef = useRef(isTyping);
     isTypingRef.current = isTyping;
@@ -4108,6 +4152,14 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 tokenBreakdown={tokenBreakdown}
                 onClose={closeApp}
                 onTriggerAI={handleManualTrigger}
+                onStartCall={() => {
+                    appShortcutLaunch.request({ appId: AppID.Call, characterId: char.id, entryId: 'chat-call' });
+                    openApp(AppID.Call);
+                }}
+                onStartVideoCall={() => {
+                    appShortcutLaunch.request({ appId: AppID.Companion, characterId: char.id, entryId: 'chat-video-call' });
+                    openApp(AppID.Companion);
+                }}
                 triggerIcon={isTyping || instantChatPending ? 'stop' : 'lightning'}
                 hideTrigger={inputPreferences.sendButtonGenerates}
                 onShowCharsPanel={() => setShowPanel('chars')}

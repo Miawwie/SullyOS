@@ -661,7 +661,7 @@ export const useChatAI = ({
         currentMsgs: Message[],
         overrideApiConfig?: { baseUrl: string; apiKey: string; model: string },
         /** replaces：重新生成要换下来的旧消息。新回复完整落库后才删，停止或失败时原样留着。 */
-        opts?: { skipEmotionInjection?: boolean; rerollPrompt?: string; replaces?: number[] },
+        opts?: { skipEmotionInjection?: boolean; rerollPrompt?: string; replaces?: number[]; payForMeContext?: string },
     ) => {
         if (isTyping || !char) return;
         const effectiveApi = resolveDialogueApi(apiConfig, char, overrideApiConfig);
@@ -1035,6 +1035,12 @@ export const useChatAI = ({
                     unansweredUserTurn: hasUnansweredUserTurn(currentMsgs, contextMsgs),
                 });
             if (opts?.rerollPrompt) fullMessages.push({ role: 'user', content: opts.rerollPrompt });
+            if (opts?.payForMeContext) {
+                fullMessages.splice(Math.max(1, payload.volatileTailIndex), 0, {
+                    role: 'system',
+                    content: opts.payForMeContext,
+                });
+            }
             const promptBuildSkipped = payload.flags.promptBuildSkipped;
             if (!promptBuildSkipped) {
                 const momentsContext = buildMomentsChatInjection(char, userProfile.name);
@@ -1091,6 +1097,7 @@ export const useChatAI = ({
                     apiKey: resolvedEmotionSlot.apiKey || '',
                     model: resolvedEmotionSlot.model,
                     apiType: resolvedEmotionSlot.apiType,
+                    customProtocol: resolvedEmotionSlot.customProtocol,
                     reasoningEffort: resolvedEmotionSlot.reasoningEffort,
                     stream: !!(resolvedEmotionSlot.stream ?? apiConfig.stream ?? false),
                 }
@@ -2693,7 +2700,7 @@ export const useChatAI = ({
                 baseUrl: resolvedMpLLM.baseUrl,
                 apiKey: resolvedMpLLM.apiKey || '',
                 model: resolvedMpLLM.model,
-                ...(resolvedMpLLM.apiType ? { apiType: resolvedMpLLM.apiType } : {}),
+                ...(resolvedMpLLM.apiType ? { apiType: resolvedMpLLM.apiType, customProtocol: resolvedMpLLM.customProtocol } : {}),
                 ...(resolvedMpLLM.reasoningEffort ? { reasoningEffort: resolvedMpLLM.reasoningEffort } : {}),
             };
             // 读 ref 拿到最新的 char 状态；同 id 才信任，否则保守跳过（用户已经切角色了）

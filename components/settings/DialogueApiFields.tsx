@@ -7,7 +7,7 @@ import Switch from '../os/Switch';
 import { FIELD_CLASS, FIELD_HELP_CLASS, FIELD_LABEL_CLASS } from '../os/fieldStyles';
 import './dialogueApiFields.css';
 import type { DialogueApiConfig } from '../../types';
-import { llmApiType } from '../../utils/llmEndpoint';
+import { isAnthropicEndpoint } from '../../utils/llmEndpoint';
 import { REASONING_EFFORTS, REASONING_EFFORT_LABELS, normalizeReasoningEffort } from '../../utils/reasoningEffort';
 
 const REASONING_OPTIONS = [
@@ -73,7 +73,7 @@ export default function DialogueApiFields({
   const setLocalUrl = (baseUrl: string) => onChange({ baseUrl });
   const setLocalKey = (apiKey: string) => onChange({ apiKey });
   const setLocalTemperature = (temperature: number) => onChange({ temperature });
-  const currentApiType = llmApiType(value);
+  const currentApiType = value.apiType ?? (isAnthropicEndpoint(value.baseUrl) ? 'anthropic' : 'openai');
   const modelLabel = Array.from(localModel || '选择模型…');
   const midpoint = Math.ceil(modelLabel.length / 2);
 
@@ -81,13 +81,28 @@ export default function DialogueApiFields({
     <div className="dialogue-api-fields text-slate-800">
       <div className="api-field-row"><span>接口类型</span>
         <SettingsSelect label="接口类型" value={currentApiType} onChange={next => {
-          const nextType = next as 'openai' | 'anthropic';
-          const patch: Partial<DialogueApiConfig> = { apiType: nextType };
-          if (nextType === 'anthropic' && typeof value.temperature === 'number' && value.temperature > 1) patch.temperature = 1;
+          const nextType = next as 'openai' | 'anthropic' | 'gemini' | 'custom';
+          const patch: Partial<DialogueApiConfig> = { apiType: nextType, customProtocol: nextType === 'custom' ? (value.customProtocol ?? 'openai') : undefined };
+          if (nextType === 'gemini') {
+            patch.baseUrl = 'https://generativelanguage.googleapis.com/v1beta/openai';
+            if (!value.model.trim()) patch.model = 'gemini-2.5-flash';
+          }
+          if ((nextType === 'anthropic' || (nextType === 'custom' && patch.customProtocol === 'anthropic')) && typeof value.temperature === 'number' && value.temperature > 1) patch.temperature = 1;
           onChange(patch);
-        }} options={[{ value: 'openai', label: 'OpenAI 兼容', description: '适用于支持 OpenAI 格式的接口' }, { value: 'anthropic', label: 'Anthropic 原生 Messages', description: '适用于原生 Messages 接口' }]} />
+        }} options={[{ value: 'openai', label: 'OpenAI 兼容', description: '适用于支持 OpenAI 格式的接口' }, { value: 'anthropic', label: 'Anthropic 原生 Messages', description: '适用于原生 Messages 接口' }, { value: 'gemini', label: 'Google Gemini', description: 'Gemini 官方 OpenAI-compatible API' }, { value: 'custom', label: 'Custom API', description: '自定义地址与请求协议' }]} />
       </div>
-      {currentApiType === 'anthropic' && (
+      {currentApiType === 'custom' && (
+        <div className="api-field-row"><span>Custom 协议</span>
+          <SettingsSelect label="Custom API 协议" value={value.customProtocol ?? 'openai'} onChange={next => {
+            const customProtocol = next as 'openai' | 'anthropic';
+            const patch: Partial<DialogueApiConfig> = { customProtocol };
+            if (customProtocol === 'anthropic' && typeof value.temperature === 'number' && value.temperature > 1) patch.temperature = 1;
+            onChange(patch);
+          }} options={[{ value: 'openai', label: 'OpenAI-compatible', description: '支持 /chat/completions 与 /models' }, { value: 'anthropic', label: 'Anthropic Native Messages', description: '支持 /messages 与原生 Messages 格式' }]} />
+        </div>
+      )}
+      {currentApiType === 'gemini' && <p className="text-xs text-slate-500">使用 Google Gemini 官方 OpenAI-compatible endpoint。请填写 Gemini API Key，并选择可用的 Gemini 模型。</p>}
+      {(currentApiType === 'anthropic' || (currentApiType === 'custom' && value.customProtocol === 'anthropic')) && (
         <p className="text-xs text-slate-500 leading-relaxed">
           直连服务商，启用 5 分钟 Prompt Caching；首次写入缓存也会计费，能否命中取决于模型、长度与前缀是否相同。支持填写根地址、/v1 或完整 /v1/messages。主动消息 2.0 在 Worker 自动更新完成后可用，无需手动重连。
         </p>
@@ -229,7 +244,7 @@ export default function DialogueApiFields({
               <input
                 type="range"
                 min="0"
-                max={currentApiType === 'anthropic' ? '1' : '2'}
+                max={currentApiType === 'anthropic' || (currentApiType === 'custom' && value.customProtocol === 'anthropic') ? '1' : '2'}
                 step="0.05"
                 value={localTemperature}
                 onChange={(e) => setLocalTemperature(parseFloat(e.target.value))}

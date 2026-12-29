@@ -24,12 +24,13 @@ import { normalizeReasoningEffort } from './reasoningEffort';
  * 把用户手调过的温度、流式开关顺手重置掉。
  */
 export type PresetSwitchPatch =
-  Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model'> & Partial<Pick<APIConfig, 'stream' | 'temperature' | 'maxTokens' | 'reasoningEffort' | 'apiType'>>;
+  Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model'> & Partial<Pick<APIConfig, 'stream' | 'temperature' | 'maxTokens' | 'reasoningEffort' | 'apiType' | 'customProtocol'>>;
 
 export function configFromPreset(preset: ApiPreset): PresetSwitchPatch {
   const patch: PresetSwitchPatch = {
-    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(preset.config.baseUrl), preset.config.apiType),
+    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(preset.config.baseUrl), llmApiType(preset.config)),
     apiType: preset.config.apiType,
+    customProtocol: preset.config.customProtocol,
     apiKey: normalizeApiCredential(preset.config.apiKey),
     model: normalizeApiModel(preset.config.model),
   };
@@ -44,10 +45,14 @@ export function configFromPreset(preset: ApiPreset): PresetSwitchPatch {
 /** 接口类型及三件套一致才算同一预设；归一化后比较，避免末尾斜杠或空格造成假不一致。 */
 export function presetMatchesConfig(
   preset: ApiPreset,
-  config: Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model' | 'apiType'>,
+  config: Pick<APIConfig, 'baseUrl' | 'apiKey' | 'model'> & Partial<Pick<APIConfig, 'apiType' | 'customProtocol'>>,
 ): boolean {
-  return llmApiType(preset.config) === llmApiType(config)
-    && normalizeLlmBaseUrl(normalizeApiBaseUrl(preset.config.baseUrl), preset.config.apiType) === normalizeLlmBaseUrl(normalizeApiBaseUrl(config.baseUrl), config.apiType)
+  const presetKind = preset.config.apiType ?? llmApiType(preset.config);
+  const configKind = config.apiType ?? llmApiType(config);
+  return presetKind === configKind
+    && (presetKind !== 'custom' || (preset.config.customProtocol ?? 'openai') === (config.customProtocol ?? 'openai'))
+    && llmApiType(preset.config) === llmApiType(config)
+    && normalizeLlmBaseUrl(normalizeApiBaseUrl(preset.config.baseUrl), llmApiType(preset.config)) === normalizeLlmBaseUrl(normalizeApiBaseUrl(config.baseUrl), llmApiType(config))
     && normalizeApiCredential(preset.config.apiKey) === normalizeApiCredential(config.apiKey)
     && normalizeApiModel(preset.config.model) === normalizeApiModel(config.model);
 }

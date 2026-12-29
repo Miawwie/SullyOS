@@ -1,3 +1,4 @@
+import { explicitProtocol } from './llmEndpoint';
 import { blobToDataUrl, dataUrlToBlob, hashBlob } from '@rei-standard/blob-store';
 import type { APIConfig, Emoji, EmojiCategory } from '../types';
 import { DB, openDB, SULLY_PRESET_EMOJIS } from './db';
@@ -337,7 +338,7 @@ export async function suggestStickerNames(
     const names = new Map<string, string>();
     if (!sent.size) return { names, errors };
     const response = await safeFetchJson(
-        normalizeLlmBaseUrl(api.baseUrl, api.apiType) + '/chat/completions',
+        normalizeLlmBaseUrl(api.baseUrl, explicitProtocol(api)) + '/chat/completions',
         {
             method: 'POST',
             signal,

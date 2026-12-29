@@ -2855,6 +2855,7 @@ const Settings: React.FC = () => {
                         visionApi: {
                           enabled: true,
                           apiType: next.apiType,
+                          customProtocol: next.customProtocol,
                           baseUrl: next.baseUrl,
                           apiKey: next.apiKey,
                           model: next.model,
@@ -2873,6 +2874,7 @@ const Settings: React.FC = () => {
                         {
                           enabled: true,
                           apiType: slot.apiType,
+                          customProtocol: slot.customProtocol,
                           baseUrl: slot.baseUrl,
                           apiKey: slot.apiKey,
                           model: slot.model,
