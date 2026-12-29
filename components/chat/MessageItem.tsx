@@ -751,7 +751,7 @@ const TransferCard: React.FC<{
                 </div>
                 <div className="min-w-0">
                     <div className={`sully-chat-transfer-status text-xs font-semibold ${accepted ? 'text-emerald-700' : 'text-slate-600'}`}>
-                        {actor}{accepted ? '已收款' : '已退回转账'}
+                        {actor}{' '}{accepted ? '已收款' : '已退回转账'}
                     </div>
                     {amount !== undefined && (
                         <div className="sully-chat-transfer-amount text-[10px] text-slate-400">¥ {amount}</div>
@@ -793,7 +793,7 @@ const TransferCard: React.FC<{
                         <div className="sully-chat-transfer-note text-[11px] text-white/80 truncate mb-0.5">{note}</div>
                     ) : null}
                     <div className="flex items-center justify-between">
-                        <div className="sully-chat-transfer-recipient text-[10px] text-white/70">转账给{counterparty}</div>
+                        <div className="sully-chat-transfer-recipient text-[10px] text-white/70">转账给{' '}{counterparty}</div>
                         {statusBadge && (
                             <span className="sully-chat-transfer-status text-[9px] bg-white/25 backdrop-blur-sm px-1.5 py-0.5 rounded-full">{statusBadge}</span>
                         )}
