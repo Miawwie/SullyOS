@@ -21654,5 +21654,245 @@
   "APK 目前仅支持以上两种内置图标；网页版的上传图标设置与备份保持不变。": [
     "APK saat ini hanya mendukung dua ikon bawaan di atas. Pengaturan ikon unggahan dan cadangan pada versi web tetap tidak berubah.",
     "The APK currently supports only the two built-in icons above; uploaded icon settings and backups on the web version remain unchanged."
+  ],
+  "小动物亲自为刚才的行为辩解，直接写它的话": [
+    "Hewan kecil itu membela tindakannya sendiri. Tulis langsung ucapannya.",
+    "The little animal defends its actions. Write its words directly."
+  ],
+  "调查通报。听了辩解再看，你又注意到了什么": [
+    "Laporan hasil penyelidikan. Setelah mendengar pembelaannya, apa lagi yang Anda perhatikan?",
+    "Investigation report. After hearing the defense, what else do you notice?"
+  ],
+  "好记的片名，14字内": [
+    "Judul film yang mudah diingat, maksimal 14 karakter",
+    "A memorable film title, within 14 characters"
+  ],
+  "类型与片长，18字内": [
+    "Genre dan durasi film, maksimal 18 karakter",
+    "Genre and runtime, within 18 characters"
+  ],
+  "海报上一句话勾起好奇，别剧透": [
+    "Satu kalimat pada poster yang membangkitkan rasa penasaran, tanpa spoiler",
+    "One intriguing line for the poster, without spoilers"
+  ],
+  "主角是谁，正要干成什么，眼前卡在哪儿": [
+    "Siapa tokoh utamanya, apa yang ingin ia capai, dan apa hambatan yang sedang dihadapinya?",
+    "Who is the protagonist, what are they trying to accomplish, and what is standing in their way?"
+  ],
+  "主角动了什么脑筋，具体做了什么": [
+    "Apa yang dipikirkan tokoh utama, dan tindakan konkret apa yang ia lakukan?",
+    "What does the protagonist come up with, and what exactly do they do?"
+  ],
+  "接着拍事情最后变成了什么样，让观众亲眼看见": [
+    "Lanjutkan dengan menggambarkan bagaimana akhirnya, agar penonton dapat menyaksikannya sendiri.",
+    "Continue by showing how things turn out, so the audience can see it for themselves."
+  ],
+  "散场时一位观众最想吐槽哪一幕，直接写短评": [
+    "Adegan mana yang paling ingin dikomentari seorang penonton setelah film selesai? Tulis ulasan singkatnya langsung.",
+    "Which scene does one audience member most want to complain about after the screening? Write their short review directly."
+  ],
+  "另一位观众的署名，10字内": [
+    "Nama pena penonton lain, maksimal 10 karakter",
+    "Another viewer's byline, within 10 characters"
+  ],
+  "第二位观众跟他争一句，说说换自己会怎么办": [
+    "Penonton kedua menyanggahnya dengan satu kalimat dan menjelaskan apa yang akan ia lakukan jika berada di posisi itu.",
+    "The second viewer counters with one line, saying what they would do in that situation."
+  ],
+  "跟帖，指出片中一个让争论更有意思的细节": [
+    "Balasan komentar yang menunjukkan satu detail dalam film sehingga perdebatan menjadi lebih menarik.",
+    "A follow-up comment pointing out a detail in the film that makes the debate more interesting."
+  ],
+  "你以导演身份回帖，透露自己拍这场戏的一点私心": [
+    "Balas sebagai sutradara dan ungkapkan sedikit alasan pribadi di balik pembuatan adegan tersebut.",
+    "Reply as the director and reveal a little of your personal motivation for filming that scene."
+  ],
+  "对方平时做什么特别在行，偏偏从来没人觉得这也值得比赛？把那点本事办成一场正经大赛，你亲自主持。观众听一遍就能当裁判。再请两位真有可能赢的对手，让人看出同一件事还有不同的做法。用颁大奖的派头讲小事，别写表彰好人好事的套话。": [
+    "Apa keahlian seseorang yang sebenarnya luar biasa, tetapi tak pernah dianggap layak diperlombakan? Jadikan keahlian itu sebuah kompetisi resmi dan Anda sendiri yang menjadi pembawa acaranya. Penonton harus bisa menjadi juri hanya dengan mendengarkan penjelasannya sekali. Undang dua pesaing yang benar-benar berpeluang menang agar terlihat bahwa satu hal bisa dilakukan dengan cara berbeda. Ceritakan hal sepele itu dengan kemegahan upacara penghargaan besar; hindari kalimat klise tentang memberi penghargaan kepada orang-orang baik.",
+    "What is something the person is exceptionally good at, yet nobody has ever thought worth turning into a competition? Make it a proper contest and host it yourself. The audience should be able to judge after hearing the rules once. Invite two genuinely plausible contenders to show that the same task can be done in different ways. Present this trivial matter with the grandeur of a major awards ceremony; avoid clichéd praise about honoring good deeds."
+  ],
+  "一听就知道比什么的奖名，16字内": [
+    "Nama penghargaan yang langsung menjelaskan apa yang diperlombakan, maksimal 16 karakter",
+    "An award title that makes the contest obvious, within 16 characters"
+  ],
+  "一句大白话，怎么才算赢": [
+    "Jelaskan dengan bahasa sederhana bagaimana seseorang bisa menang.",
+    "Explain in plain language what it takes to win."
+  ],
+  "首位选手是玩家，姓名已印好。现场演给大家看这人怎么比": [
+    "Peserta pertama adalah pemain; namanya sudah tercetak. Peragakan langsung kepada penonton bagaimana orang ini berkompetisi.",
+    "The first contestant is the player; their name is already printed. Demonstrate to the audience how this person competes."
+  ],
+  "第二位是谁，亮了什么绝活": [
+    "Siapa peserta kedua, dan keahlian andalan apa yang ia tunjukkan?",
+    "Who is the second contestant, and what signature skill do they show off?"
+  ],
+  "第三位是谁，又是怎么比的": [
+    "Siapa peserta ketiga, dan bagaimana caranya berkompetisi?",
+    "Who is the third contestant, and how do they compete?"
+  ],
+  "评委对场上哪一点有争议": [
+    "Hal apa di panggung yang diperdebatkan oleh para juri?",
+    "What point on stage do the judges disagree about?"
+  ],
+  "第三位选手私下说了什么": [
+    "Apa yang dikatakan peserta ketiga secara pribadi?",
+    "What does the third contestant say in private?"
+  ],
+  "当众查票发现的插曲，不猜玩家投了谁": [
+    "Kejadian tak terduga yang ditemukan saat suara dihitung di depan umum. Jangan menebak siapa yang dipilih pemain.",
+    "An unexpected incident discovered during the public vote count. Do not guess whom the player voted for."
+  ],
+  "后台又有谁在干什么": [
+    "Siapa lagi yang sedang melakukan apa di belakang panggung?",
+    "Who else is doing what backstage?"
+  ],
+  "台上看得见的道具，10字内": [
+    "Properti yang terlihat di atas panggung, maksimal 10 karakter",
+    "A visible stage prop, within 10 characters"
+  ],
+  "打开道具会发现什么": [
+    "Apa yang ditemukan saat properti itu dibuka?",
+    "What is found when the prop is opened?"
+  ],
+  "你演到一半偷偷嘀咕的那句话": [
+    "Kalimat yang Anda gumamkan diam-diam di tengah pertunjukan.",
+    "The line you quietly mutter halfway through the performance."
+  ],
+  "前排起哄，台上接一句": [
+    "Penonton barisan depan bersorak; berikan satu balasan dari atas panggung.",
+    "The front row heckles; respond with one line from the stage."
+  ],
+  "加演一小场，给观众看看两人下台以后又干了什么": [
+    "Tambahkan satu adegan pendek untuk memperlihatkan kepada penonton apa yang dilakukan kedua orang itu setelah turun dari panggung.",
+    "Add a short encore scene showing the audience what the two people do after leaving the stage."
+  ],
+  "只看主体就能读懂，附加节目可以任意顺序打开，各自也要看得懂。": [
+    "Bagian utama harus dapat dipahami dengan sendirinya. Konten tambahan boleh dibuka dalam urutan apa pun dan masing-masing juga harus tetap mudah dipahami.",
+    "The main section must stand on its own. Additional segments can be opened in any order, and each must also make sense independently."
+  ],
+  "该店的字段都在同一个扁平对象里，值为成稿字符串。优先写齐主体": [
+    "Semua field untuk toko ini berada dalam satu objek datar, dengan nilai berupa teks final. Prioritaskan untuk melengkapi bagian utama terlebih dahulu.",
+    "All fields for this shop are in one flat object, with finished strings as values. Prioritize completing the main section first."
+  ],
+  "和同行对话。": [
+    "Berdialog dengan rekan sesama pelaku.",
+    "Have a conversation with a peer."
+  ],
+  "留够两款商品的篇幅，再写互评。": [
+    "Sediakan ruang yang cukup untuk dua produk, lalu tulis ulasan silang.",
+    "Leave enough room for two products, then write their mutual reviews."
+  ],
+  "有余力再展开附加节目。": [
+    "Kembangkan konten tambahan jika masih ada ruang.",
+    "Expand the bonus segments if there is room."
+  ],
+  "bgm/圣诞节/01Silent Hearth on Holy Eve.mp3": [
+    "bgm/圣诞节/01Silent Hearth on Holy Eve.mp3",
+    "bgm/圣诞节/01Silent Hearth on Holy Eve.mp3"
+  ],
+  "bgm/圣诞节/02_Silent Hearth on Holy Eve.mp3": [
+    "bgm/圣诞节/02_Silent Hearth on Holy Eve.mp3",
+    "bgm/圣诞节/02_Silent Hearth on Holy Eve.mp3"
+  ],
+  "bgm/圣诞节/gaming1_0_暖冬夜市漫步.mp3": [
+    "bgm/圣诞节/gaming1_0_暖冬夜市漫步.mp3",
+    "bgm/圣诞节/gaming1_0_暖冬夜市漫步.mp3"
+  ],
+  "bgm/圣诞节/03_Silent Eve, Two Lanterns.mp3": [
+    "bgm/圣诞节/03_Silent Eve, Two Lanterns.mp3",
+    "bgm/圣诞节/03_Silent Eve, Two Lanterns.mp3"
+  ],
+  "啪。你只想试试印泥，袖口先挨了一下。恭喜，左袖升任礼部尚书。右袖很不服气，要你立刻再盖一次。": [
+    "Plak. Anda hanya ingin mencoba tinta stempel, tetapi ujung lengan baju lebih dulu terkena cap. Selamat, lengan kiri kini diangkat menjadi Menteri Ritual. Lengan kanan sangat tidak terima dan menuntut Anda segera mencap sekali lagi.",
+    "Thump. You only meant to test the stamp ink, but your sleeve got stamped first. Congratulations, your left sleeve has been appointed Minister of Rites. The right sleeve is outraged and demands an immediate second stamp."
+  ],
+  "朕再眯会儿™ 早朝闹钟": [
+    "Alarm Sidang Pagi “Aku Tidur Sebentar Lagi™”",
+    "“Just Five More Minutes™” Morning Court Alarm"
+  ],
+  "五分钟江山": [
+    "Kerajaan Lima Menit",
+    "A Five-Minute Kingdom"
+  ],
+  "谁先起床，谁替朕上朝。": [
+    "Siapa yang bangun lebih dulu, dialah yang menggantikan Kaisar menghadiri sidang pagi.",
+    "Whoever wakes up first must attend morning court in the Emperor's place."
+  ],
+  "那天一觉醒来，锅已经替朕批完了奏折。连小满递上来的那张「陛下到底还起不起」也批了。它批的是一个极其工整的「焖」。朕命人连夜仿造了一个朕，专管起床。": [
+    "Suatu hari, ketika bangun tidur, panci ternyata sudah selesai memeriksa semua memorial untuk Kaisar. Bahkan secarik kertas dari Xiaoman bertuliskan “Yang Mulia jadi bangun atau tidak?” juga sudah diberi keputusan. Jawabannya berupa satu karakter “ungkep” yang ditulis sangat rapi. Maka Kaisar memerintahkan orang-orang membuat tiruan dirinya semalam suntuk, khusus untuk urusan bangun tidur.",
+    "One morning, I woke to find the pot had already reviewed all the memorials for me. It had even ruled on Xiaoman's note asking, “Is Your Majesty getting up or not?” Its answer was a very neat character meaning “braise.” I ordered a duplicate of myself to be made overnight, solely to handle getting out of bed."
+  ],
+  "睡前对准钟面喊一声「陛下」。次日卯时，它会以朕的声音，清晰、洪亮地命令全体大臣再睡五分钟。连续按三次贪睡键，今日自动成为先帝忌日，全国休沐。": [
+    "Sebelum tidur, arahkan suara ke permukaan jam dan panggil “Yang Mulia”. Keesokan harinya pada waktu Mao, jam itu akan menggunakan suara Kaisar untuk memerintahkan semua menteri tidur lima menit lagi dengan lantang dan jelas. Tekan tombol snooze tiga kali berturut-turut, dan hari itu otomatis ditetapkan sebagai hari peringatan wafatnya Kaisar sebelumnya; seluruh negeri mendapat hari libur.",
+    "Before bed, speak “Your Majesty” toward the clock face. At Mao hour the next morning, it will use my voice to clearly and loudly order all ministers to sleep for five more minutes. Press snooze three times in a row and today automatically becomes the previous Emperor's memorial day, granting the entire nation a day off."
+  ],
+  "咚——小满刚敲了一下，钟面就翻出一张字条。「有事启奏，无事替朕把窗帘拉上。」分针伸出来，亲手把时针按回了被窝。": [
+    "Dung—Xiaoman baru saja mengetuk sekali ketika permukaan jam mengeluarkan secarik catatan: “Jika ada urusan, ajukan laporan. Jika tidak, tolong tutup tirai untuk Kaisar.” Jarum menit menjulur keluar dan dengan tangannya sendiri mendorong jarum jam kembali ke dalam selimut.",
+    "Dong—Xiaoman had barely knocked once when a note flipped out of the clock face: “Report if there is business. Otherwise, draw the curtains for me.” The minute hand stretched out and personally pushed the hour hand back under the covers."
+  ],
+  "我定的七点。六点五十九，它叫醒我，问我能不能帮忙跟七点说一声它不来了。现在七点坐在我家客厅里等。": [
+    "Aku mengaturnya pukul tujuh. Pukul 06.59, alarm membangunkanku dan bertanya apakah aku bisa memberi tahu pukul tujuh bahwa ia tidak jadi datang. Sekarang pukul tujuh sedang duduk menunggu di ruang tamuku.",
+    "I set it for seven. At 6:59, it woke me up and asked if I could tell seven o'clock that it wasn't coming. Now seven is sitting in my living room, waiting."
+  ],
+  "已为您加派八点，在路上了。": [
+    "Pukul delapan telah dikirim sebagai pengganti. Sedang dalam perjalanan.",
+    "Eight o'clock has been dispatched as a replacement and is on the way."
+  ],
+  "朕要亲自叫醒它": [
+    "Aku akan membangunkannya sendiri.",
+    "I shall wake it myself."
+  ],
+  "您的叫醒服务已获录用。即日起，每日卯时来我司打卡，负责叫醒全部尚未售出的闹钟。第一批共八千台。": [
+    "Layanan pembangunkan Anda telah diterima. Mulai hari ini, harap melakukan absensi di perusahaan kami setiap waktu Mao untuk membangunkan semua alarm yang belum terjual. Angkatan pertama berjumlah 8.000 unit.",
+    "Your wake-up service application has been accepted. Starting today, clock in at our company every Mao hour and wake up all unsold alarm clocks. The first batch consists of 8,000 units."
+  ],
+  "你说你能代替本人，早朝我给你留了个正中间的位子。结果呢？八点开会，九点你的枕头来签了个到。": [
+    "Katamu bisa menggantikanku. Aku sudah menyisakan kursi tepat di tengah untukmu di sidang pagi. Lalu apa yang terjadi? Rapat dimulai pukul delapan, tetapi pukul sembilan bantalmu datang untuk mengisi daftar hadir.",
+    "You said you could take my place, so I saved you the seat right in the middle at morning court. And what happened? The meeting started at eight, but at nine your pillow showed up to sign in."
+  ],
+  "枕头是谁封的钦差？你翻翻你自己的印泥。上礼拜我伸个懒腰，你把我的被子封成了边关守将，压着我不许出城。": [
+    "Siapa yang mengangkat bantal menjadi utusan kekaisaran? Coba periksa bantalan tintamu sendiri. Minggu lalu aku hanya meregangkan badan, tetapi kau mengangkat selimutku menjadi panglima penjaga perbatasan dan menahanku agar tidak keluar kota.",
+    "Who appointed the pillow as an imperial envoy? Check your own stamp pad. Last week I merely stretched, and you appointed my blanket a border general, pinning me down and forbidding me to leave the city."
+  ],
+  "行。那你说说，为什么枕头带的圣旨上，写的是「封小满为全朝唯一一个有权来掀被子的人」？": [
+    "Baiklah. Kalau begitu, jelaskan mengapa titah kekaisaran yang dibawa bantal itu berbunyi, “Mengangkat Xiaoman sebagai satu-satunya orang di seluruh istana yang berhak menyingkap selimut”?",
+    "Fine. Then explain why the imperial decree carried by the pillow says, “Appoint Xiaoman as the only person in the entire court authorized to pull back the blankets.”"
+  ],
+  "小点声。她到现在还不知道，玉玺下面刻的就是她家门铃。": [
+    "Pelankan suaramu. Sampai sekarang dia belum tahu bahwa ukiran di bawah segel kekaisaran itu adalah bel pintu rumahnya.",
+    "Keep your voice down. She still doesn't know that the engraving under the imperial seal is her doorbell."
+  ],
+  "封官机同意退货。装箱前，它任命快递员为东宫太子。太子坚持继位之后再来取件。请买家耐心等候改朝换代。": [
+    "Mesin pengangkat pejabat menyetujui pengembalian barang. Sebelum dikemas, mesin itu mengangkat kurir menjadi Putra Mahkota Istana Timur. Sang Putra Mahkota bersikeras akan mengambil paket setelah naik takhta. Mohon pembeli bersabar menunggu pergantian dinasti.",
+    "The official-appointment machine has approved the return. Before being boxed, it appointed the courier Crown Prince of the Eastern Palace. The Crown Prince insists he will collect the parcel after ascending the throne. Please wait patiently for the change of dynasty."
+  ],
+  "闹钟已退至昨天早上。昨天早上的您拒绝签收，理由是明天还要用。包裹现由两位您轮流拒收，运费逐日递增。": [
+    "Alarm telah dikembalikan ke kemarin pagi. Versi Anda yang kemarin pagi menolak menerima paket karena masih akan membutuhkannya besok. Kini dua versi diri Anda bergantian menolak paket tersebut, sementara ongkos kirim terus meningkat setiap hari.",
+    "The alarm has been returned to yesterday morning. Yesterday-morning you refused delivery because you would still need it tomorrow. Two versions of you are now taking turns refusing the parcel, while the shipping fee increases daily."
+  ],
+  "咔哒。刚存进去的雪花从柜里探出一个角，说它认床。店主又给它开了一间。": [
+    "Klik. Kepingan salju yang baru saja disimpan menyembulkan satu sudut dari lemari dan berkata bahwa ia sudah cocok dengan tempat tidurnya. Pemilik toko pun membukakan satu kamar lagi untuknya.",
+    "Click. The snowflake that was just put away pokes a corner out of the cabinet and says it has grown attached to the bed. The shopkeeper opens another room for it."
+  ],
+  "我来问问™ 失物广播": [
+    "“Biar Kutanyakan™” Siaran Barang Hilang",
+    "“Let Me Ask™” Lost-and-Found Broadcast"
+  ],
+  "一声喂": [
+    "Satu Sapaan Halo",
+    "One Hello"
+  ],
+  "整个商场都知道我在找你。除了你。": [
+    "Seluruh pusat perbelanjaan tahu aku sedang mencarimu. Hanya kamu yang tidak tahu.",
+    "The entire mall knows I'm looking for you. Except you."
+  ],
+  "刚才在两排柜子中间，我一转头，没看见你。想喊你，又怕自己声音太响。于是借了个话筒，打算特别小声地喊一下。": [
+    "Tadi, di antara dua deret loker, aku menoleh dan tidak melihatmu. Aku ingin memanggilmu, tetapi takut suaraku terlalu keras. Jadi aku meminjam mikrofon dengan niat memanggilmu pelan-pelan sekali.",
+    "A moment ago, between two rows of lockers, I turned around and couldn't see you. I wanted to call out, but worried my voice would be too loud. So I borrowed a microphone, intending to call you very, very quietly."
+  ],
+  "转动左边的小钮选择音量。第一格，悄悄话。第二格，耳语。第三格，心里想想。商场广播会自动将三档音量调至一样大。": [
+    "Putar kenop kecil di sebelah kiri untuk memilih volume. Tingkat pertama: suara rahasia. Tingkat kedua: bisikan. Tingkat ketiga: cukup dipikirkan dalam hati. Sistem pengeras suara pusat perbelanjaan akan otomatis menyetel ketiga tingkat tersebut ke volume yang sama.",
+    "Turn the small knob on the left to choose the volume. First setting: a secret. Second: a whisper. Third: just think it. The mall PA system will automatically set all three volume levels to exactly the same loudness."
   ]
 }
