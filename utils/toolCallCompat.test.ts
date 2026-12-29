@@ -62,7 +62,7 @@ describe('tool call compatibility', () => {
             },
             { choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }] },
         ];
-        const raw = chunks.map(chunk => `data: ${JSON.stringify(chunk)}`).join('\\n') + '\\ndata: [DONE]';
+        const raw = chunks.map(chunk => `data: ${JSON.stringify(chunk)}`).join('\n') + '\ndata: [DONE]';
         const completion = parseSseToCompletion(raw);
         const toolCall = completion.choices[0].message.tool_calls[0];
 
