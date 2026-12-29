@@ -919,7 +919,7 @@ ${realCharRule}
             // 交上了就等落地函数写完（cloudGen/landers/checkPhone.ts），页面关掉也不断；没交上照旧在本机生成
             const cloud = await runCloudGeneration<CheckPhoneCloudContext>({
                 purpose: 'check-phone', char: targetChar, subject, messages, params, apiMeta: meta, snapshotAt,
-                api: { baseUrl: effectiveApiConfig.baseUrl, apiKey: effectiveApiConfig.apiKey, model: effectiveApiConfig.model, apiType: effectiveApiConfig.apiType },
+                api: { baseUrl: effectiveApiConfig.baseUrl, apiKey: effectiveApiConfig.apiKey, model: effectiveApiConfig.model, apiType: effectiveApiConfig.apiType, customProtocol: effectiveApiConfig.customProtocol },
                 context: { type, logPrefix, label: `正在${label}`, ...(type === 'contacts' ? { contacts: slimPhoneContacts(targetChar.phoneState?.contacts) } : {}) } satisfies CheckPhoneCloudContext,
                 notifyCopy: { title: `${targetChar.name}的手机`, body: `「${logPrefix}」已更新`, target: noticeTarget({ kind: 'check-phone', charId: targetChar.id, type }) },
             }, gen);

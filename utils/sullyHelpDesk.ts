@@ -1,3 +1,4 @@
+import { explicitProtocol } from './llmEndpoint';
 import { AppID, type APIConfig, type CharacterProfile } from '../types';
 import { ContextBuilder } from './context';
 import { extractContent, safeFetchJson } from './safeApi';
@@ -227,7 +228,7 @@ export async function askSullyHelpDesk(api: APIConfig, knowledge: ReturnType<typ
             layout: { deferVolatile: true }, groupOptions: { skipUserProfile: true },
             instructions: prompt + (settings && scope.category !== 'community' ? '\n\n' + platformRule + '\n\n【本轮设置摘要】\n' + JSON.stringify(settings) : ''),
         }, turns.messages);
-        const base = normalizeLlmBaseUrl(api.baseUrl, api.apiType);
+        const base = normalizeLlmBaseUrl(api.baseUrl, explicitProtocol(api));
         try {
             return await safeFetchJson(`${base}/chat/completions`, {
                 method: 'POST', signal,

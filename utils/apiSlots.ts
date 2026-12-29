@@ -276,7 +276,7 @@ export function resolveAuxiliaryApi(
 /** 判断配置是否具备发起对话/生成请求的最小必填项（地址与模型均非空）。 */
 export function isRunnableLlmApi(
   api: Partial<Pick<DialogueApiConfig, 'baseUrl' | 'model'>> | null | undefined,
-): api is { baseUrl: string; model: string; apiKey?: string; apiType?: LlmApiType } {
+): api is { baseUrl: string; model: string; apiKey?: string; apiType?: import('./llmEndpoint').DialogueApiKind; customProtocol?: 'openai' | 'anthropic' } {
   if (!api) return false;
   const baseUrl = normalizeApiBaseUrl(api.baseUrl);
   const model = normalizeApiModel(api.model);

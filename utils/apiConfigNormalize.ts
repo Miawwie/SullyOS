@@ -1,5 +1,5 @@
 import type { APIConfig, ApiPreset, CompanionVideoApiConfig, DecisionApiConfig, DecisionUse, DialogueApiConfig, VisionApiConfig } from '../types';
-import { llmApiType, normalizeLlmBaseUrl } from './llmEndpoint';
+import { explicitProtocol, llmApiType, normalizeLlmBaseUrl } from './llmEndpoint';
 import { normalizeReasoningEffort } from './reasoningEffort';
 
 // Clipboard contents can carry zero-width characters that String.trim() does not
@@ -60,12 +60,13 @@ const normalizeOptionalDialogueSlot = (slot: DialogueApiConfig | undefined): Dia
 };
 
 function normalizeVisionSlot(visionApi: VisionApiConfig): VisionApiConfig {
-  const apiType = visionApi.apiType === 'anthropic' || visionApi.apiType === 'openai' ? visionApi.apiType : undefined;
+  const apiType = ['anthropic', 'openai', 'gemini', 'custom'].includes(String(visionApi.apiType)) ? visionApi.apiType : undefined;
   const maxTokens = normalizePositiveInt(visionApi.maxTokens);
   return {
     enabled: visionApi.enabled === true,
     ...(apiType ? { apiType } : {}),
-    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(visionApi.baseUrl), apiType),
+    ...(apiType === 'custom' && visionApi.customProtocol ? { customProtocol: visionApi.customProtocol } : {}),
+    baseUrl: normalizeLlmBaseUrl(normalizeApiBaseUrl(visionApi.baseUrl), explicitProtocol({ apiType, customProtocol: visionApi.customProtocol })),
     apiKey: normalizeApiCredential(visionApi.apiKey),
     model: normalizeApiModel(visionApi.model),
     ...(typeof visionApi.stream === 'boolean' ? { stream: visionApi.stream } : {}),

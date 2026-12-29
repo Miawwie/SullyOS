@@ -112,7 +112,7 @@ export interface CollaborationCategory {
 }
 
 export interface CollaborationApiProfile {
-  apiType?: 'openai' | 'anthropic';
+  apiType?: import('../../utils/llmEndpoint').DialogueApiKind; customProtocol?: 'openai' | 'anthropic';
   baseUrl: string;
   apiKey: string;
   model: string;

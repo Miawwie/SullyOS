@@ -15,7 +15,7 @@ export const collaborationProfileFromApi = (
   sourceId?: string,
 ): CollaborationApiProfile => {
   const base: CollaborationApiProfile = {
-    ...(config.apiType ? { apiType: config.apiType } : {}),
+    ...(config.apiType ? { apiType: config.apiType, customProtocol: config.customProtocol } : {}),
     baseUrl: config.baseUrl || '',
     apiKey: config.apiKey || '',
     model: config.model || '',
@@ -45,6 +45,7 @@ const refreshLinkedProfile = (
   const next: CollaborationApiProfile = {
     ...profile,
     apiType: config.apiType,
+    customProtocol: config.customProtocol,
     baseUrl: config.baseUrl || '',
     apiKey: config.apiKey || '',
     model: config.model || '',
@@ -57,6 +58,7 @@ const refreshLinkedProfile = (
     presetFp: undefined,
   };
   if (!next.apiType) delete next.apiType;
+  if (!next.customProtocol) delete next.customProtocol;
   if (next.maxTokens === undefined) delete next.maxTokens;
   if (!next.reasoningEffort) delete next.reasoningEffort;
   if (source === 'preset' && presetId) {
@@ -84,7 +86,7 @@ export const collaborationProfileToSlot = (
 
   const slot: DialogueApiConfig = {
     baseUrl: profile.baseUrl || '',
-    ...(profile.apiType ? { apiType: profile.apiType } : {}),
+    ...(profile.apiType ? { apiType: profile.apiType, customProtocol: profile.customProtocol } : {}),
     apiKey: profile.apiKey || '',
     model: profile.model || '',
     ...(typeof profile.maxTokens === 'number' ? { maxTokens: profile.maxTokens } : {}),
@@ -130,6 +132,7 @@ export const collaborationProfileFromSlot = (
   const custom: CollaborationApiProfile = {
     ...prevProfile,
     apiType: slot.apiType,
+    customProtocol: slot.customProtocol,
     baseUrl: slot.baseUrl || '',
     apiKey: slot.apiKey || '',
     model: slot.model || '',
@@ -144,6 +147,7 @@ export const collaborationProfileFromSlot = (
     presetFp: undefined,
   };
   if (!custom.apiType) delete custom.apiType;
+  if (!custom.customProtocol) delete custom.customProtocol;
   if (custom.maxTokens === undefined) delete custom.maxTokens;
   if (!custom.reasoningEffort) delete custom.reasoningEffort;
   delete custom.sourceId;

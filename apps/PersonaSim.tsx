@@ -30,7 +30,7 @@ import {
 //  TYPES (runtime script model) — Beat / SimScript 已移到 types.ts 共享，
 //  以便「生活记录」存完整脚本快照用于重播。
 // ============================================================
-export interface SimApiConfig { apiKey: string; baseUrl: string; model: string; apiType?: 'openai' | 'anthropic'; reasoningEffort?: ReasoningEffort; }
+export interface SimApiConfig { apiKey: string; baseUrl: string; model: string; apiType?: import('../utils/llmEndpoint').DialogueApiKind; customProtocol?: 'openai' | 'anthropic'; reasoningEffort?: ReasoningEffort; }
 export type SimState =
     | { status: 'idle' }
     | { status: 'loading'; mode: 'daily' | 'event'; theme: string }
@@ -123,7 +123,7 @@ export async function generatePersonaScript(opts: {
         // 换了内容就不是同一件事，上一份没等到的不拿来顶替。只记哈希：主题是用户写的，登记收走后编号还留着
         subject: fnv1a32Hex([mode, opts.userPresence ?? 'default', opts.tone ?? 'mix', theme].join('|')),
         messages, params,
-        api: { baseUrl: apiConfig.baseUrl, apiKey: apiConfig.apiKey, model: apiConfig.model, apiType: apiConfig.apiType },
+        api: { baseUrl: apiConfig.baseUrl, apiKey: apiConfig.apiKey, model: apiConfig.model, apiType: apiConfig.apiType, customProtocol: apiConfig.customProtocol },
         context: { mode, theme } satisfies PersonaSimCloudContext,
         apiMeta: meta,
         notifyCopy: { title: `${char.name}的演出已就绪`, body: `「${theme}」可以开演了`, target: noticeTarget({ kind: 'check-phone', charId: char.id, type: 'persona' }) },
