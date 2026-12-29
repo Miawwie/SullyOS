@@ -22846,5 +22846,253 @@
   "咖啡馆突然多送了一杯可可，店员说是给第三位客人的。我们明明只来了两个。": [
     "Kafe tiba-tiba mengirimkan satu cangkir kakao tambahan. Pelayan berkata itu untuk tamu ketiga. Padahal jelas-jelas hanya ada kami berdua.",
     "The café suddenly sends over an extra cup of cocoa. The server says it's for the third guest. But there are clearly only two of us."
+  ],
+  "叫店员来喝": [
+    "Panggil pelayan untuk ikut minum",
+    "Invite the server to have a drink"
+  ],
+  "留给窗上的纸飞机": [
+    "Sisakan untuk pesawat kertas di jendela",
+    "Save it for the paper airplane on the window"
+  ],
+  "写下你的版本": [
+    "Tulis versimu sendiri",
+    "Write your own version"
+  ],
+  "留空就用「": [
+    "Jika dikosongkan, gunakan “",
+    "Leave blank to use “"
+  ],
+  "请注意，画面外有一位导演正在偷偷看观众。": [
+    "Harap diperhatikan, ada seorang sutradara di luar bingkai yang diam-diam mengamati penonton.",
+    "Please note: a director just outside the frame is secretly watching the audience."
+  ],
+  "感谢主持人，暂时还不知道我替谁领奖。": [
+    "Terima kasih kepada pembawa acara. Untuk sementara, aku belum tahu mewakili siapa saat menerima penghargaan ini.",
+    "Thank you, host. I still don't know whose place I'm accepting this award for."
+  ],
+  "今天这场戏，请从我这边开始。": [
+    "Adegan hari ini, silakan mulai dari sisiku.",
+    "For today's scene, please start from my side."
+  ],
+  "换顶帽子 · 已选": [
+    "Ganti topi · Dipilih",
+    "Change hat · Selected"
+  ],
+  "猜一顶画里的帽子": [
+    "Tebak salah satu topi dalam gambar",
+    "Guess one of the hats in the picture"
+  ],
+  "改抢先的台词": [
+    "Ubah dialog untuk mendahului",
+    "Change the line used to jump in first"
+  ],
+  "抢先时说这一句": [
+    "Ucapkan kalimat ini saat mengambil giliran lebih dulu",
+    "Say this line when speaking first"
+  ],
+  "这一次怎么做": [
+    "Apa yang akan dilakukan kali ini?",
+    "What to do this time"
+  ],
+  "抢先": [
+    "Ambil giliran lebih dulu",
+    "Go first"
+  ],
+  "先开灯": [
+    "Nyalakan lampu terlebih dahulu",
+    "Turn on the light first"
+  ],
+  "写第一条短评": [
+    "Tulis ulasan singkat pertama",
+    "Write the first short review"
+  ],
+  "先戴上选好的帽子": [
+    "Kenakan topi yang sudah dipilih terlebih dahulu",
+    "Put on the selected hat first"
+  ],
+  "替导演说旁白": [
+    "Bacakan narasi untuk sutradara",
+    "Narrate on the director's behalf"
+  ],
+  "先念获奖词": [
+    "Bacakan pidato kemenangan terlebih dahulu",
+    "Read the acceptance speech first"
+  ],
+  "先演一遍对方的反应": [
+    "Peragakan reaksi orang lain terlebih dahulu",
+    "Act out the other person's reaction first"
+  ],
+  "换招": [
+    "Ganti strategi",
+    "Change tactics"
+  ],
+  "换个蓝灯罩": [
+    "Ganti kap lampu dengan yang biru",
+    "Switch to a blue lampshade"
+  ],
+  "照旧": [
+    "Tetap seperti semula",
+    "Keep it as is"
+  ],
+  "看上一回的结果": [
+    "Lihat hasil sebelumnya",
+    "View the previous result"
+  ],
+  "投诉或改标签": [
+    "Ajukan keluhan atau ubah label",
+    "Complain or change the label"
+  ],
+  "问画家、换一件": [
+    "Tanya kepada pelukis atau tukar dengan yang lain",
+    "Ask the artist or exchange it for another"
+  ],
+  "挑胶片或改戏": [
+    "Pilih potongan film atau ubah adegan",
+    "Choose a film strip or change the scene"
+  ],
+  "暂停或改戏": [
+    "Jeda atau ubah adegan",
+    "Pause or change the scene"
+  ],
+  "改奖名或拒领": [
+    "Ubah nama penghargaan atau tolak penerimaannya",
+    "Change the award name or refuse it"
+  ],
+  "改词或回看": [
+    "Ubah dialog atau tonton ulang",
+    "Change the line or watch again"
+  ],
+  "收下标签，跟撰稿人斗嘴": [
+    "Terima labelnya dan berdebat dengan penulis naskah",
+    "Accept the label and banter with the writer"
+  ],
+  "留下双人画，继续斗嘴": [
+    "Simpan gambar berdua dan lanjutkan saling menggoda",
+    "Keep the two-person drawing and continue bantering"
+  ],
+  "留下第": [
+    "Simpan yang ke-",
+    "Keep the "
+  ],
+  "格，跟导演斗嘴": [
+    " bagian, lalu berdebat dengan sutradara",
+    "th one, then banter with the director"
+  ],
+  "领奖，跟主持人斗嘴": [
+    "Terima penghargaan dan berdebat dengan pembawa acara",
+    "Accept the award and banter with the host"
+  ],
+  "照这句演": [
+    "Peragakan sesuai kalimat ini",
+    "Act it out using this line"
+  ],
+  "不想聊，拉幕": [
+    "Tidak ingin mengobrol; tutup tirai",
+    "Don't want to talk; close the curtain"
+  ],
+  "不想聊这个": [
+    "Tidak ingin membicarakan ini",
+    "Don't want to talk about this"
+  ],
+  "重看了上一回的原场面": [
+    "Menonton ulang adegan asli dari sesi sebelumnya",
+    "Rewatched the original scene from last time"
+  ],
+  "收好，出门": [
+    "Simpan baik-baik, lalu keluar",
+    "Put it away and head out"
+  ],
+  "开场原笔": [
+    "Goresan pembuka asli",
+    "Original opening stroke"
+  ],
+  "新画": [
+    "Gambar baru",
+    "New drawing"
+  ],
+  "留白": [
+    "Biarkan kosong",
+    "Leave blank"
+  ],
+  "收起工具": [
+    "Sembunyikan alat",
+    "Put away tools"
+  ],
+  "对照笔迹或导出明信片": [
+    "Bandingkan goresan atau ekspor kartu pos",
+    "Compare the strokes or export the postcard"
+  ],
+  "确定不留三轮窗画": [
+    "Konfirmasi untuk tidak menyimpan gambar jendela dari tiga ronde",
+    "Confirm not to keep the window drawings from all three rounds"
+  ],
+  "和交换的明信片": [
+    "dan kartu pos yang ditukar",
+    "and the exchanged postcard"
+  ],
+  "吗？完成后无法找回。约会文字和已下载的图片会保留。": [
+    "? Setelah selesai, data ini tidak dapat dipulihkan. Teks kencan dan gambar yang sudah diunduh akan tetap tersimpan.",
+    "? This cannot be recovered once completed. Date text and downloaded images will be kept."
+  ],
+  "再看看": [
+    "Lihat lagi",
+    "Take another look"
+  ],
+  "确认不留，结束约会": [
+    "Konfirmasi untuk tidak menyimpan dan akhiri kencan",
+    "Confirm not to keep it and end the date"
+  ],
+  "想留哪张？": [
+    "Gambar mana yang ingin disimpan?",
+    "Which drawing would you like to keep?"
+  ],
+  "不留画，下一步": [
+    "Jangan simpan gambar, lanjutkan",
+    "Don't keep the drawing; continue"
+  ],
+  "，结束约会": [
+    "; akhiri kencan",
+    "; end the date"
+  ],
+  "更改选择或导出": [
+    "Ubah pilihan atau ekspor",
+    "Change selection or export"
+  ],
+  "叠看、对照或导出": [
+    "Tumpuk untuk dilihat, bandingkan, atau ekspor",
+    "Overlay, compare, or export"
+  ],
+  "玻璃画相册": [
+    "Album Gambar Kaca",
+    "Glass Drawing Album"
+  ],
+  "收起旧画": [
+    "Lipat dan simpan gambar lama",
+    "Put away the old drawing"
+  ],
+  "抽出旧画，重放单笔": [
+    "Keluarkan gambar lama dan putar ulang satu goresan",
+    "Pull out the old drawing and replay a single stroke"
+  ],
+  "这张画已经很满了，可以先收好。": [
+    "Gambar ini sudah cukup penuh. Kamu bisa menyimpannya terlebih dahulu.",
+    "This drawing is already quite full. You can put it away for now."
+  ],
+  "整张旧画已铺开，撤销可回到刚才。": [
+    "Seluruh gambar lama sudah dibentangkan. Batalkan untuk kembali ke keadaan sebelumnya.",
+    "The entire old drawing has been laid out. Undo to return to the previous state."
+  ],
+  "重放了": [
+    "Diputar ulang",
+    "Replayed"
+  ],
+  "你的": [
+    "Milikmu",
+    "Your"
+  ],
+  "一笔。": [
+    "satu goresan.",
+    "one stroke."
   ]
 }
