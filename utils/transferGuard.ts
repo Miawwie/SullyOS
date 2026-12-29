@@ -6,6 +6,9 @@ import { extractTransferCommands } from './transferFormat';
  */
 const MONEY_HINT = /transfer|\btf\b|kirim|duit|uang|ribu|juta|rupiah|\brp\s?\.?\d|转账|钱/i;
 
+/** 本地初筛：回复里有收下/退回的说法才值得花一次请求。"terima kasih" 只是道谢，不算。 */
+const INCOMING_HINT = /(?:\b(?:ku|aku|gue|gw)?(?:terima(?!\s*kasih|kasih)|ambil|simpan|simpen|kantong(?:in|i)|klaim|claim)|\b(?:di|ke)terima|\b(?:di|ku)(?:ambil|simpan|simpen)|\bbalik(?:in|kan)|\b(?:di|ku)balik(?:in|kan)|\bkembali(?:in|kan)|\b(?:di|ku)kembali(?:in|kan)|\bbalik\s+ke\s+(?:kamu|lu|lo)|\brefund|\btolak|\bditolak|\baccept|\breturn|\bsend(?:ing)?\s+(?:it\s+)?back|收下|收了|收到|领了|退回|退给|退了|还给你)/i;
+
 type Ask = (messages: { role: string; content: string }[]) => Promise<string>;
 
 export async function ensureTransferTag(
@@ -19,7 +22,8 @@ export async function ensureTransferTag(
     const recent = recentChat.slice(-6);
     const checkSend = !events.some(e => e.kind === 'send')
         && MONEY_HINT.test([reply, ...recent.map(m => m.content)].join('\n'));
-    const checkIncoming = pendingFromUser !== undefined && !events.some(e => e.kind !== 'send');
+    const checkIncoming = pendingFromUser !== undefined && !events.some(e => e.kind !== 'send')
+        && INCOMING_HINT.test(reply);
     if (!checkSend && !checkIncoming) return reply;
     try {
         const answer = await ask([
