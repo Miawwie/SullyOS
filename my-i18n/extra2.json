@@ -22374,5 +22374,245 @@
   "……其实我也不知道有什么区别。": [
     "...Sebenarnya aku juga tidak tahu apa bedanya.",
     "...Actually, I don't know what the difference is either."
+  ],
+  "如果一直这样下去呢？": [
+    "Bagaimana kalau ini terus berlangsung seperti ini?",
+    "What if things stay this way?"
+  ],
+  "「明天晚上，你还想叫我出来玩吗？」": [
+    "“Besok malam, kamu masih mau mengajakku keluar bermain?”",
+    "“Would you still like to ask me out tomorrow night?”"
+  ],
+  "选一句你想说的": [
+    "Pilih kalimat yang ingin kamu ucapkan",
+    "Choose what you'd like to say"
+  ],
+  "如果今晚永远不会结束": [
+    "Jika malam ini tidak pernah berakhir",
+    "If tonight never ends"
+  ],
+  "先不放，听听": [
+    "Jangan lepaskan dulu, dengarkan",
+    "Don't let go yet; listen"
+  ],
+  "想说什么": [
+    "Apa yang ingin kamu katakan",
+    "What would you like to say"
+  ],
+  "两个人挨着坐下。这一次，谁也不必急着补上另一半。": [
+    "Keduanya duduk berdampingan. Kali ini, tak seorang pun perlu buru-buru melengkapi bagian yang lain.",
+    "The two sit down side by side. This time, neither has to hurry to fill in the other half."
+  ],
+  "窗玻璃上映着屋里的一盏灯。偶尔有一片雪落下来，穿过那盏灯。": [
+    "Kaca jendela memantulkan sebuah lampu di dalam ruangan. Sesekali sekeping salju jatuh melewati cahaya lampu itu.",
+    "A lamp inside the room is reflected in the window glass. Every now and then, a snowflake falls through its light."
+  ],
+  "看完了，听": [
+    "Selesai menonton, dengarkan",
+    "Finished watching? Listen"
+  ],
+  "如果有一天，我一个人就可以完整地想象出你……": [
+    "Jika suatu hari nanti aku bisa membayangkan dirimu sepenuhnya hanya dengan diriku sendiri...",
+    "If one day I could imagine you completely, all by myself..."
+  ],
+  "把糖罐往这边挪一点": [
+    "Geser stoples gula sedikit ke sini",
+    "Move the sugar jar a little this way"
+  ],
+  "把最后一句说完": [
+    "Selesaikan kalimat terakhir",
+    "Finish the last sentence"
+  ],
+  "写下你的回答，或选下面的一句": [
+    "Tulis jawabanmu atau pilih salah satu kalimat di bawah",
+    "Write your answer or choose one of the lines below"
+  ],
+  "你想怎么回答": [
+    "Bagaimana kamu ingin menjawab?",
+    "How would you like to answer?"
+  ],
+  "说什么都可以……": [
+    "Kamu boleh mengatakan apa saja...",
+    "You can say anything..."
+  ],
+  "将这句回答交给模型续写，额外调用一次，可能收费。勾选后再回答。": [
+    "Kirim jawaban ini ke model untuk dilanjutkan. Ini akan memerlukan satu panggilan tambahan dan mungkin dikenakan biaya. Centang opsi ini sebelum menjawab.",
+    "Send this reply to the model to continue the conversation. This requires one additional API call and may incur a charge. Check this option before replying."
+  ],
+  "发给模型，等一句回应": [
+    "Kirim ke model dan tunggu satu balasan",
+    "Send to the model and wait for a reply"
+  ],
+  "说给": [
+    "Katakan kepada",
+    "Say it to"
+  ],
+  "听 · 本地": [
+    "Dengarkan · Lokal",
+    "Listen · Local"
+  ],
+  "停一会儿，先别说话": [
+    "Berhenti sebentar, jangan bicara dulu",
+    "Pause for a moment; don't speak yet"
+  ],
+  "只听见冰块在杯子里，轻轻碰了一下。 那句话还留在桌子上。": [
+    "Hanya terdengar es batu yang beradu pelan di dalam gelas. Kalimat itu masih tertinggal di atas meja.",
+    "All you hear is an ice cube lightly tapping the glass. That sentence is still sitting on the table."
+  ],
+  "想好了，回去回答": [
+    "Kalau sudah siap, kembali dan jawab",
+    "When you're ready, go back and answer"
+  ],
+  "这次就不回答了": [
+    "Kali ini aku tidak akan menjawab",
+    "I'll leave it unanswered this time"
+  ],
+  "正在想怎么接这句话……": [
+    "Sedang memikirkan cara menanggapi kalimat ini...",
+    "Thinking about how to respond to that..."
+  ],
+  "这次没有收到生成的回复，先读本地对白。": [
+    "Tidak ada balasan yang berhasil dibuat kali ini. Baca dialog lokal terlebih dahulu.",
+    "No generated reply was received this time. Read the local dialogue for now."
+  ],
+  "先不等了，回窗边坐坐": [
+    "Jangan menunggu lagi dulu. Kembali duduk di dekat jendela.",
+    "Let's stop waiting for now and sit by the window again."
+  ],
+  "再坐一会儿": [
+    "Duduk sebentar lagi",
+    "Sit for a little longer"
+  ],
+  "「知道了。原来我刚才说了那么长一段，你只等我松手。」 我又挑了块最大的，郑重地宣布要自己留着。然后搁到了你那一边。": [
+    "“Aku mengerti. Jadi, setelah aku bicara sepanjang itu, yang kamu tunggu hanya saat aku melepaskannya.” Aku memilih satu potong terbesar lagi dan dengan sungguh-sungguh menyatakan akan menyimpannya untuk diriku sendiri. Lalu kutaruh di sisimu.",
+    "“I see. So after everything I just said, all you were waiting for was me to let go.” I picked out another, the biggest piece, solemnly declared that I was keeping it for myself, and then placed it on your side."
+  ],
+  "「给我留的？」 我挪开杯子，把它一分为二。大的那半块假装滚错了方向，正好停在你跟前。": [
+    "“Ini disisihkan untukku?” Aku menggeser gelas dan membelahnya menjadi dua. Separuh yang lebih besar pura-pura menggelinding ke arah yang salah dan berhenti tepat di depanmu.",
+    "“You saved this for me?” I moved the cup aside and split it in two. The larger half pretended to roll in the wrong direction and stopped right in front of you."
+  ],
+  "「……等一下。刚才那颗栗子呢？我剥了半天的那一颗。」": [
+    "“...Tunggu. Kastanye yang tadi mana? Yang susah payah kukupas itu.”",
+    "“...Wait. Where's that chestnut from earlier? The one I spent ages peeling.”"
+  ],
+  "「……等一下。这里刚才是不是还有一块小饼干？」": [
+    "“...Tunggu. Bukankah tadi ada sepotong biskuit kecil di sini?”",
+    "“...Wait. Wasn't there a little biscuit here a moment ago?”"
+  ],
+  "「我跟你说严肃的事情，你是不是趁机把我的那份也吃了？」": [
+    "“Aku sedang membicarakan hal serius denganmu. Jangan-jangan kamu sekalian menghabiskan bagianku?”",
+    "“I'm telling you something serious. Did you use the chance to eat my share too?”"
+  ],
+  "嗯，挺好吃的。": [
+    "Hmm, enak juga.",
+    "Mm, pretty tasty."
+  ],
+  "给你留着呢。": [
+    "Aku menyisakannya untukmu.",
+    "I saved it for you."
+  ],
+  "陪我再坐一会儿": [
+    "Temani aku duduk sebentar lagi",
+    "Stay and sit with me a little longer"
+  ],
+  "靠到窗边去": [
+    "Mendekat ke jendela",
+    "Move closer to the window"
+  ],
+  "回到雾窗边": [
+    "Kembali ke jendela berkabut",
+    "Return to the foggy window"
+  ],
+  "在窗边说话": [
+    "Bicara di dekat jendela",
+    "Talk by the window"
+  ],
+  "的明信片，": [
+    "kartu pos milik...,",
+    "'s postcard,"
+  ],
+  "翻回邮戳面": [
+    "Balik ke sisi cap pos",
+    "Turn back to the postmark side"
+  ],
+  "第二站": [
+    "Perhentian Kedua",
+    "Second Stop"
+  ],
+  "，下滑阅读，收好纪念品": [
+    "; gulir ke bawah untuk membaca dan simpan suvenirnya",
+    "; scroll down to read and keep the souvenir"
+  ],
+  "再逛一家，或回咖啡馆放礼物": [
+    "Kunjungi satu toko lagi, atau kembali ke kafe untuk meletakkan hadiah",
+    "Visit one more shop, or return to the café to drop off the gift"
+  ],
+  "回窗边，听第二次钟声": [
+    "Kembali ke jendela dan dengarkan dentang lonceng kedua",
+    "Return to the window and listen for the second chime"
+  ],
+  "挂饰、礼物都可选，往下就能去画窗": [
+    "Hiasan gantung dan hadiah bersifat opsional. Gulir ke bawah untuk mulai menggambar di jendela.",
+    "Ornaments and gifts are optional. Scroll down to start drawing on the window."
+  ],
+  "试试重放，然后听钟声": [
+    "Coba putar ulang, lalu dengarkan lonceng",
+    "Try replaying it, then listen to the chime"
+  ],
+  "画好了就去拆回礼": [
+    "Setelah selesai menggambar, buka hadiah balasannya",
+    "Once the drawing is finished, open the return gift"
+  ],
+  "想添几笔都行，画好就去拆礼物": [
+    "Tambahkan beberapa goresan jika mau. Setelah selesai menggambar, buka hadiahnya.",
+    "Add a few more strokes if you like. When you're done, open the gift."
+  ],
+  "让同伴接上你刚才的那一笔": [
+    "Minta temanmu melanjutkan goresan yang baru saja kamu buat",
+    "Let your companion continue the stroke you just made"
+  ],
+  "在雾上画一笔，轮到谁都可以": [
+    "Buat satu goresan di atas embun; siapa pun boleh mendapat giliran",
+    "Draw a stroke on the fog; either person can take a turn"
+  ],
+  "点蝴蝶结，拆开纸袋": [
+    "Ketuk pita untuk membuka kantong kertas",
+    "Tap the bow to open the paper bag"
+  ],
+  "读完回礼，听窗外的钟声": [
+    "Setelah membaca hadiah balasan, dengarkan lonceng di luar jendela",
+    "After reading the return gift, listen to the chime outside the window"
+  ],
+  "时间倒回去了，这次换你猜": [
+    "Waktu telah diputar kembali. Kali ini giliranmu menebak.",
+    "Time has been turned back. This time, it's your turn to guess."
+  ],
+  "再回窗边一次，这回你先到": [
+    "Kembali ke jendela sekali lagi. Kali ini kamu tiba lebih dulu.",
+    "Return to the window once more. This time, you get there first."
+  ],
+  "读完回信，再猜下一封": [
+    "Baca surat balasan, lalu tebak surat berikutnya",
+    "Read the reply, then guess the next letter"
+  ],
+  "收好回信，听下一次钟声": [
+    "Simpan surat balasan, lalu dengarkan dentang lonceng berikutnya",
+    "Put away the reply and listen for the next chime"
+  ],
+  "猜同伴会怎么做，选一项或自己写": [
+    "Tebak apa yang akan dilakukan temanmu. Pilih salah satu atau tulis sendiri.",
+    "Guess what your companion will do. Choose an option or write your own."
+  ],
+  "画好就叫同伴回来": [
+    "Setelah selesai menggambar, panggil temanmu kembali",
+    "When you're done drawing, call your companion back"
+  ],
+  "点「重放整张」，独自重现窗画": [
+    "Ketuk “Putar Ulang Seluruh Gambar” untuk mengulang gambar jendela sendirian",
+    "Tap “Replay the Whole Drawing” to recreate the window drawing by yourself"
+  ],
+  "点「重放整张」，让纸飞机回来": [
+    "Ketuk “Putar Ulang Seluruh Gambar” agar pesawat kertas kembali",
+    "Tap “Replay the Whole Drawing” to bring the paper airplane back"
   ]
 }
