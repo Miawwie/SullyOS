@@ -338,7 +338,7 @@ const MusicApp: React.FC = () => {
         {/* 横着的手机：唱片缩小、和歌名同一行，省出的高度给歌词，进度和按钮始终看得见 */}
         <div className="flex-1 min-h-0 flex flex-col items-center px-5 pt-4 pb-3 relative z-10 overflow-hidden short:grid short:grid-cols-[auto_minmax(0,1fr)] short:grid-rows-[auto_auto_minmax(3.5rem,1fr)_auto_auto_auto] short:gap-x-5 short:pt-1 short:pb-[max(0.25rem,var(--safe-bottom,0px))]">
           <div className="shrink-0 mt-1 relative short:row-start-2 short:ml-3 short:[zoom:0.44] short:[&_.shizuku-glass-strong]:hidden">
-            <VinylDisc albumPic={current.albumPic} playing={playing} size={150} bitrate={current.localFileId != null ? undefined : bitrateMap[cfg.quality]} />
+            <VinylDisc albumPic={current.albumPic} playing={playing} size={150} bitrate={current.localFileId != null || current.externalSource === 'soundcloud' ? undefined : bitrateMap[cfg.quality]} />
             {/* 重录中覆盖层 — 只在本地歌且 regeneratingId 匹配时显示 */}
             {isCurrentRegenerating && (
               <div className="absolute inset-0 rounded-full flex items-center justify-center pointer-events-none"
