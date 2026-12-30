@@ -27,7 +27,7 @@ const playerSong=(s:SavedMusicTrack,url:string):Song=>({
 });
 
 const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
-  const {playSong,current,playing,togglePlay,playMode,setPlayMode,queue,nextSong,prevSong}=useMusic();
+  const {playSong,current,playing,togglePlay,playMode,setPlayMode,queue,nextSong,prevSong,duration}=useMusic();
   const {progress}=useMusicProgress();
   const progressRef=useRef(progress);
   useEffect(()=>{progressRef.current=progress;},[progress]);
@@ -327,8 +327,9 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
       <div className="mx-auto flex max-w-6xl items-center gap-3">
         <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-violet-400/15">{current.albumPic?<img src={current.albumPic} alt="" className="h-full w-full object-cover"/>:<MusicNote className="m-3 text-violet-200"/>}</div>
         <button onClick={onOpenPlayer} className="min-w-0 flex-1 text-left"><div className="truncate text-xs font-semibold">{current.name}</div><div className="truncate text-[10px] text-white/45">{current.artists}</div></button>
+        <div className="hidden min-w-[130px] flex-1 items-center gap-2 sm:flex"><span className="text-[9px] tabular-nums text-white/35">{formatAudioTime(progress)}</span><div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-300 to-fuchsia-400" style={{width:Math.min(100,duration?progress/duration*100:0)+'%'}}/></div><span className="text-[9px] tabular-nums text-white/35">{formatAudioTime(duration)}</span></div>
         <button onClick={prevSong} className="rounded-full p-2 text-white/65 hover:bg-white/10" aria-label="Previous track"><SkipBack size={16}/></button>
-        <button onClick={togglePlay} className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 text-white shadow-lg shadow-violet-950/40" aria-label={playing?'Pause':'Play'}>{playing?<Pause size={16} weight="fill"/>:<Play size={16} weight="fill"/>}</button>
+        <button onClick={togglePlay} className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-300 to-fuchsia-400 text-[#1b1029] shadow-[0_0_24px_rgba(190,150,255,.25)]" aria-label={playing?'Pause':'Play'}>{playing?<Pause size={16} weight="fill"/>:<Play size={16} weight="fill"/>}</button>
         <button onClick={nextSong} className="rounded-full p-2 text-white/65 hover:bg-white/10" aria-label="Next track"><SkipForward size={16}/></button>
         <button onClick={()=>setSection('queue')} className="rounded-xl p-2 text-violet-200 hover:bg-white/10" aria-label="Open queue"><Queue size={17}/></button>
       </div>
