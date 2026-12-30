@@ -95,7 +95,7 @@ const TokomiBillWorker: React.FC = () => {
         if (cancelled || startedJobs.current.has(job.orderId)) return;
         startedJobs.current.add(job.orderId);
         queuedJobs.current.delete(job.orderId);
-        await triggerAI(before, undefined, { payForMeContext: buildPayForMeContext(job) });
+        await triggerAI(before, { payForMeContext: buildPayForMeContext(job) });
       } catch (error) {
         console.error('[Tokomi] Background Pay for Me processing failed', error);
         addToast('AI gagal memproses permintaan pembayaran', 'error');

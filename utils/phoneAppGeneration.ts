@@ -35,11 +35,10 @@ export const landPhoneAppGeneration = async (
     const allowFictional = char.phoneState?.allowFictionalContacts !== false;
     const records: PhoneEvidence[] = [];
 
-    // 人际关系：累积本轮甄别出的联系人（chat / contacts 两种生成都会喂这里）
+    // 人际关系：累积本轮甄别出的联系人
     let contacts: PhoneContact[] = [...baseContacts];
-    const isContactBearing = type === 'chat' || type === 'contacts';
     // 关掉虚构联系人又没有认识的真实角色时，提示词要求返回空数组；其他情况的空数组是没生成出来
-    if (!json.length && !(isContactBearing && !allowFictional)) throw new Error('模型未返回内容。请重试。');
+    if (!json.length && !(type === 'contacts' && !allowFictional)) throw new Error('模型未返回内容。请重试。');
 
     for (const item of json) {
         if (!item || typeof item !== 'object') continue;
@@ -48,8 +47,7 @@ export const landPhoneAppGeneration = async (
         const recordValue = phoneFieldToText(item.value);
 
         // ---- 真假甄别 + 联系人 upsert ----
-        let contactId: string | undefined;
-        if (isContactBearing) {
+        if (type === 'contacts') {
             // 名字可能带「(身份)」后缀，剥出纯名字
             const pureName = recordTitle.replace(/[（(].*?[）)]/g, '').trim() || recordTitle;
             // 人际关系里不收录用户自己：机主的社交圈不该把 user 当成一个联系人
@@ -72,14 +70,10 @@ export const landPhoneAppGeneration = async (
                 linkedCharId: linkedId,
                 avatar: linkedId ? realChar?.avatar : undefined,
                 affinity: typeof item.affinity === 'number' ? item.affinity : undefined,
-                note: type === 'contacts' ? recordDetail : undefined,
+                note: recordDetail,
                 lastInteraction: Date.now(),
             });
-            contactId = contacts.find(c => (linkedId && c.linkedCharId === linkedId) || normName(c.name) === normName(contactName))?.id;
-        }
-
-        // contacts 模式只建联系人，不落聊天卡片/记录。通讯录按最近往来排序，隔开一点才有先后
-        if (type === 'contacts') {
+            // contacts 模式只建联系人，不落聊天卡片/记录。通讯录按最近往来排序，隔开一点才有先后
             await new Promise(r => setTimeout(r, 30));
             continue;
         }
@@ -92,7 +86,6 @@ export const landPhoneAppGeneration = async (
             value: recordValue || undefined,
             timestamp: Date.now(),
             moment: type === 'social' ? normalizeMomentExtras(item.moment) : undefined,
-            contactId,
         });
         // 记录按时间排序，隔开一点才保得住模型给的先后
         await new Promise(r => setTimeout(r, 50));
@@ -100,7 +93,7 @@ export const landPhoneAppGeneration = async (
 
     // Phone records and their chat cards commit together, even after this page unmounts.
     beforeSave();
-    await DB.savePhoneGeneration(char.id, { records, ...(isContactBearing ? { contacts, baseContacts } : {}) }, logPrefix);
+    await DB.savePhoneGeneration(char.id, { records, ...(type === 'contacts' ? { contacts, baseContacts } : {}) }, logPrefix);
     return type === 'contacts' ? `已扫描 ${contacts.length} 位联系人` : `已刷新 ${records.length} 条数据`;
 };
 

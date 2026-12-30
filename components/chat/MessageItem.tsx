@@ -61,8 +61,6 @@ import QixiEventCardView from './QixiEventCard';
 import ChristmasEventCardView from './ChristmasEventCard';
 
 import {SERIF, resolveThinkingChainStyle, type ThinkingChainStyleId, type ThinkingChainStyleSpec} from '../../utils/psycheAppearance';
-export {THINKING_CHAIN_PRESETS,resolveThinkingChainStyle} from '../../utils/psycheAppearance';
-export type {ThinkingChainStyleId,ThinkingChainStyleSpec} from '../../utils/psycheAppearance';
 import {ChatCardSurface} from './ChatCardSurface';
 import {FriendFeedNote} from './FriendFeedNote';
 import { ChatTranslationText } from './ChatSubtitleLayer';
@@ -534,7 +532,6 @@ const renderChatOverlayPortal = (node: React.ReactNode, anchorEl: HTMLElement | 
 const ForwardCard: React.FC<{
     forwardData: any;
     commonLayout: (content: React.ReactNode) => JSX.Element;
-    interactionProps: any;
     selectionMode: boolean;
 }> = ({ forwardData, commonLayout, selectionMode }) => {
     const [expanded, setExpanded] = useState(false);
@@ -1193,6 +1190,25 @@ const LifeSimResetCardView: React.FC<{ card: any }> = ({ card }) => {
     );
 };
 
+function RetryXhsButton({ onRetry }: { onRetry: () => Promise<void> }) {
+    const [pending, setPending] = React.useState(false);
+    return <button type="button" disabled={pending} aria-busy={pending}
+        className="sully-chat-card-action mt-1 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-rose-50 text-xs font-semibold text-rose-700 disabled:opacity-60"
+        onPointerDown={e => e.stopPropagation()}
+        onClick={async e => {
+            e.stopPropagation();
+            if (pending) return;
+            setPending(true);
+            try { await onRetry(); } finally { setPending(false); }
+        }}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+            className={`w-4 h-4 ${pending ? 'animate-spin' : ''}`}>
+            <path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6" />
+        </svg>
+        {pending ? '正在获取…' : '重新获取'}
+    </button>;
+}
+
 interface MessageItemProps {
     /** Static decoration fixtures only; never enables playback or message actions. */
     previewExpanded?: boolean;
@@ -1261,6 +1277,7 @@ interface MessageItemProps {
     /** 打开协同文件柜里的原始 Blob；消息本身只保存 assetId 引用。 */
     onOpenCollaborationFile?: (m: Message) => void | Promise<void>;
     onRestoreLibraryCard?: (m: Message) => void;
+    onRetryXhsCard?: (m: Message) => Promise<void>;
     /** 思考链卡片视觉与交互 */
     thinkingChainOptions?: {
         styleId?: ThinkingChainStyleId;
@@ -1332,6 +1349,7 @@ const MessageItem = React.memo(({
     onResolveLifeRecord,
     onOpenCollaborationFile,
     onRestoreLibraryCard,
+    onRetryXhsCard,
     thinkingChainOptions,
     themeScopeClass,
     subtitleScope,
@@ -1496,7 +1514,7 @@ const MessageItem = React.memo(({
                 {formatChatTimeDivider(m.timestamp, timestampNow)}
             </span>
         </div>
-    ) : startsDay && timestampPosition !== 'top_center' && showTimestamp !== 'never' ? <ChatDayDivider timestamp={m.timestamp} now={timestampNow} visibleByDefault hover={showTimestamp === 'hover'} /> : null;
+    ) : startsDay && timestampPosition !== 'top_center' && showTimestamp !== 'never' ? <ChatDayDivider timestamp={m.timestamp} now={timestampNow} hover={showTimestamp === 'hover'} /> : null;
 
     // Render Avatar with potential decoration/frame
     // Removed mb-5 from here, handled via absolute positioning in parent
@@ -1714,7 +1732,6 @@ const MessageItem = React.memo(({
             const callMemo = String(m.metadata?.keepsakeLine || `“今天这通电话，我会记很久。” —— ${m.metadata?.characterName || charName}`);
             const memoTitle = m.metadata?.characterName || charName;
             const memoAvatar = m.metadata?.characterAvatar || charAvatar;
-            const timeHint = durationSec <= 240 ? '差不多是一杯咖啡的时间' : '像听完一首喜欢的歌再多一点';
 
             return (
                 <div className={`flex items-center w-full ${selectionMode ? 'pl-8' : ''} animate-fade-in relative transition-[padding] duration-300`}>
@@ -2017,7 +2034,7 @@ const MessageItem = React.memo(({
         let forwardData: any = null;
         try { forwardData = JSON.parse(m.content); } catch {}
         if (forwardData) {
-            return <ForwardCard forwardData={forwardData} commonLayout={commonLayout} interactionProps={interactionProps} selectionMode={selectionMode} />;
+            return <ForwardCard forwardData={forwardData} commonLayout={commonLayout} selectionMode={selectionMode} />;
         }
     }
 
@@ -2176,7 +2193,7 @@ const MessageItem = React.memo(({
         const { detailHint, likes } = getXhsCardDisplay(note, isUser);
         const noteUrl = buildXhsNoteLink(note, /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
             || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        return commonLayout(
+        const card = (
             // 复制链接用系统的链接菜单：iOS 按住超过约一秒就不允许网页写剪贴板，自己复制不可靠。
             // 消息列关掉了 touch-callout，而 iOS 只看链接元素上的值，写在里面那一行上不起作用；
             // 一直给链接放行又会让整张卡都弹系统菜单、盖住消息长按菜单，所以每次按下时按落点决定。
@@ -2249,6 +2266,13 @@ const MessageItem = React.memo(({
                 </div>
             </a>
         );
+        if (!selectionMode && isUser && !m.groupId && noteUrl && note.detailStatus === 'unavailable' && onRetryXhsCard) {
+            return commonLayout(<div className="w-64 max-w-full">
+                {card}
+                <RetryXhsButton onRetry={() => onRetryXhsCard(m)} />
+            </div>);
+        }
+        return commonLayout(card);
     }
 
     // --- Webpage Share Card (用户分享的网页 / 视频平台链接) ---
@@ -3124,9 +3148,6 @@ const MessageItem = React.memo(({
         if (scoreData?.type === 'pet_postcard' || scoreData?.type === 'pet_view_card') {
             return commonLayout(<PetChatCard data={scoreData} />, true);
         }
-        if (scoreData?.type === 'lifesim_reset_card') {
-            return commonLayout(<LifeSimResetCardView card={scoreData} />);
-        }
 
         const yearReview = parseYearReviewCard(scoreData);
         if (yearReview) return commonLayout(<YearReviewChatCardView card={yearReview} interactionProps={interactionProps} selectionMode={selectionMode} renderOverlay={renderChatOverlayPortal} />);
@@ -3841,6 +3862,8 @@ const MessageItem = React.memo(({
 }, (prev, next) => {
     return prev.msg.id === next.msg.id &&
            prev.msg.content === next.msg.content &&
+           (next.msg.type !== 'xhs_card' || (prev.msg.metadata?.xhsNote === next.msg.metadata?.xhsNote
+               && prev.onRetryXhsCard === next.onRetryXhsCard)) &&
            (next.msg.type !== 'vr_card' || next.msg.metadata?.room !== 'library'
                 || (prev.msg.metadata === next.msg.metadata && prev.onRestoreLibraryCard === next.onRestoreLibraryCard)) &&
            prev.msg.metadata?.scoreCard?.received === next.msg.metadata?.scoreCard?.received &&

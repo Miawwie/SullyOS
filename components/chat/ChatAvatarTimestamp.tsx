@@ -2,18 +2,16 @@ import React from 'react';
 import { formatChatDayDivider, formatChatTimestamp } from '../../utils/chatMessageGrouping';
 import { getLocalDateKey } from '../../utils/localDate';
 
-export function ChatDayDivider({ timestamp, now = new Date(), visibleByDefault = false, hover = false }: {
+export function ChatDayDivider({ timestamp, now = new Date(), hover = false }: {
     timestamp: number;
     now?: Date;
-    visibleByDefault?: boolean;
     hover?: boolean;
 }) {
     const day = new Date(timestamp);
     const dayKey = getLocalDateKey(day);
-    const layout = visibleByDefault ? ' justify-items-center my-3 text-[11px] text-slate-500' : '';
     const visibility = hover ? ' opacity-0 hover:opacity-100 transition-opacity' : '';
-    return <div className={`sully-chat-day-divider${layout}${visibility}`}
-        style={{display: `var(--sully-chat-day-divider-display, ${visibleByDefault ? 'grid' : 'none'})`}}>
+    return <div className={`sully-chat-day-divider justify-items-center my-3 text-[11px] text-slate-500${visibility}`}
+        style={{display: 'var(--sully-chat-day-divider-display, grid)'}}>
         <time dateTime={dayKey}>{formatChatDayDivider(timestamp, now)}</time>
     </div>;
 }

@@ -301,7 +301,7 @@ appendDevDebugMcpLog({ tool, args, result });   // 没勾 mcp 时是空操作，
 
 ## 九、复制 / 下载日志
 
-面板底部有两个按钮，都调 `formatDevDebugLog()` 拿同一份 JSON（默认全部类别；传 category 可只导一类）：
+面板底部有两个按钮，都调 `formatDevDebugLog()` 拿同一份 JSON（含全部类别）：
 
 - **复制**：写进剪贴板，丢给别人 debug。
 - **下载**：存成 `devdebug-log-<分支>-<时间>.json` 文件，适合日志大、或要存档对比的场景。
@@ -514,6 +514,8 @@ SW 跑在自己的 context，没法直接访问 page 的 `localStorage` / `appen
 - **用户没同意向模型服务商发送内容**（iOS 安装包的发送前同意）：请求没有发出去，是用户的选择。`console.error` 的捕获处和未处理拒绝处按报错文字认出这一类，改记 `console.warn`；`showError` 照常弹窗说明原因，不写日志。见 [`in-use-notices.md`](./in-use-notices.md#没同意不算故障)。
 
 #### 原处已提示
+
+小红书 Lite 的连接与笔记测试、私聊短链展开、详情读取和手动补卡，原处显示失败原因，另用 `logShownInPlace` 写一条可在「本次运行错误记录」回看的诊断。代理可能用 HTTP 200 包裹小红书的 HTTP 错误或业务拒绝，按步骤区分服务和上游状态、数字业务码、耗时与固定原因。请求标记 `__sullyHandlesFailure`，避免再写可能夹带分享参数的原始响应。Cookie、账号、分享链接、笔记内容和上游自由文本都不放进这条记录。
 
 发起请求的界面会在原处写明失败原因时，日志照记（带 `silent`，能在「查看报错」里回看和复制），但不亮状态栏的报错胶囊，同一次失败只提示一处。标记在 `utils/requestFailure.ts`：
 
