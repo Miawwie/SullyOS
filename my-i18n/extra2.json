@@ -508,7 +508,7 @@
     "Active Message 2.0 is still enabled: background timers and character routines continue to run based on real-time (or character timezone), which may conflict with fictional plot timelines."
   ],
   "默认关闭（跟随本机）。开启后，角色按所选时区作息，并知晓与你的时差，适合异国恋或角色身处异国的设定。": [
-    "默认关闭（跟随本机）。开启后，角色按所选时区作息，并知晓与你的时差，适合异国恋或角色身处异国的设定.",
+    "Nonaktif secara default (mengikuti perangkat lokal). Jika diaktifkan, karakter akan mengikuti zona waktu yang dipilih dan mengetahui perbedaan waktu denganmu. Cocok untuk hubungan jarak jauh atau karakter yang berada di luar negeri.",
     "Off by default (follows local device). When enabled, the character follows the selected timezone and knows the time difference, suitable for long-distance relationships or characters abroad."
   ],
   "默认开启。见面时剧情跟随现实时间推进。关闭后剧情脱离现实时间线，更适合纯架空设定。": [
@@ -1636,7 +1636,7 @@
     "Visible to any netizens who see this account."
   ],
   "仅告知角色本人，用于指导此账号的发言。": [
-    "仅告知角色本人，用于指导此账号的发言.",
+    "Hanya diberitahukan kepada karakter yang bersangkutan untuk memandu ucapan akun ini.",
     "Only informed to the character themselves, used to guide this account's speech."
   ],
   "向网友公开的介绍；上方的用途与身份仅角色本人可见。": [
@@ -4632,7 +4632,7 @@
     "No characters available, please go to \"Neural Link\" to create one first."
   ],
   "已启用 — 收到的 QQ 私聊将使用当前角色的完整上下文。": [
-    "已启用 — 收到的 QQ私聊将使用当前角色的完整上下文。",
+    "Diaktifkan — pesan pribadi QQ yang diterima akan menggunakan konteks lengkap karakter saat ini.",
     "Enabled — Received QQ private chats will use the full context of the current character."
   ],
   "已关闭 — 打开后将立即连接 NapCat。": [
@@ -5196,7 +5196,7 @@
     "Generally no need to modify."
   ],
   "默认地址负责静态网页环境中需要跨域转发的联网功能； GitHub 备份仍默认直连，仅在备份设置中手动开启中转后才会使用 Worker。 如果你部署了自己的": [
-    "Alamat default bertanggung jawab atas fungsi联网 (online) yang memerlukan penerusan lintas domain di lingkungan halaman web statis; cadangan GitHub masih terhubung langsung secara default, dan hanya akan menggunakan Worker setelah mengaktifkan relay secara manual di pengaturan cadangan. Jika Anda telah menerapkan",
+    "Alamat default menangani fungsi online yang memerlukan penerusan lintas domain di lingkungan halaman web statis. Cadangan GitHub tetap terhubung langsung secara default dan hanya menggunakan Worker setelah relay diaktifkan secara manual pada pengaturan cadangan. Jika kamu menerapkan milikmu sendiri",
     "The default address is responsible for online functions requiring cross-domain forwarding in a static webpage environment; the GitHub backup still directly connects by default, and will only use the Worker after manually enabling relay in the backup settings. If you have deployed your own"
   ],
   "，可在此处更换为自己的实例。": [
@@ -6752,7 +6752,7 @@
     "Aktivitas bebas telah dihentikan, bagian yang selesai telah disimpan."
   ],
   "活动中 · 停止": [
-    "活动中 · Stop",
+    "Sedang aktif · Hentikan",
     "Sedang beraktivitas · Berhenti"
   ],
   "开始自由活动": [
@@ -7025,163 +7025,163 @@
   ],
   "已停止召回": [
     "Recall stopped",
-    "已停止召回"
+    "Recall stopped"
   ],
   "不支持的图片格式": [
     "Unsupported image format",
-    "不支持的图片格式"
+    "Unsupported image format"
   ],
   "[pixel-home] 像素素材读取失败": [
     "[pixel-home] Failed to read pixel asset",
-    "[pixel-home] 像素素材读取失败"
+    "[pixel-home] Failed to read pixel asset"
   ],
   "张图片无法读取，请更换为 PNG、WebP、JPEG 或 GIF 图片": [
     "image(s) cannot be read. Please switch to PNG, WebP, JPEG, or GIF.",
-    "张图片无法读取，请更换为 PNG、WebP、JPEG 或 GIF 图片"
+    " image(s) could not be read. Please use PNG, WebP, JPEG, or GIF images."
   ],
   "[pixel-home] 图片转像素读取失败": [
     "[pixel-home] Failed to convert image to pixels",
-    "[pixel-home] 图片转像素读取失败"
+    "[pixel-home] Failed to convert image to pixels"
   ],
   "张图片无法读取，请更换为 PNG、WebP 或 JPEG 图片": [
     "image(s) cannot be read. Please switch to PNG, WebP, or JPEG.",
-    "张图片无法读取，请更换为 PNG、WebP 或 JPEG 图片"
+    " image(s) could not be read. Please use PNG, WebP, or JPEG images."
   ],
   "新导入的图片自动使用此处的默认值；每张图片下方可单独修改。": [
     "Newly imported images will automatically use the defaults here; modifications can be made individually under each image.",
-    "新导入的图片自动使用此处的默认值；每张图片下方可单独修改。"
+    "Newly imported images automatically use the defaults set here; each image can be adjusted individually below."
   ],
   "图片处理失败，请更换图片后重试": [
     "Image processing failed. Please try a different image.",
-    "图片处理失败，请更换图片后重试"
+    "Image processing failed. Please try again with a different image."
   ],
   "删除此家具？": [
     "Delete this furniture?",
-    "删除此家具？"
+    "Delete this furniture?"
   ],
   "将从当前房间移除此自由放置的家具（仓库中的原素材会保留）。": [
     "This freely placed furniture will be removed from the current room (the original asset in storage will be kept).",
-    "将从当前房间移除此自由放置的家具（仓库中的原素材会保留）。"
+    "This freely placed furniture will be removed from the current room (the original asset in storage will be kept)."
   ],
   "像素墙纸或地砖": [
     "Pixel wallpaper or floor tiles",
-    "像素墙纸或地砖"
+    "Pixel wallpaper or floor tiles"
   ],
   "使用原图": [
     "Use original image",
-    "使用原图"
+    "Use original image"
   ],
   "房间剧本的格式有误。请重新召回。": [
     "The room script format is incorrect. Please recall again.",
-    "房间剧本的格式有误。请重新召回。"
+    "The room script format is invalid. Please recall it."
   ],
   "模型返回内容为空。请重新召回。": [
     "Model returned empty content. Please recall again.",
-    "模型返回内容为空。请重新召回。"
+    "The model returned empty content. Please recall it."
   ],
   "像素素材保存中断": [
     "Pixel asset saving interrupted",
-    "像素素材保存中断"
+    "Pixel asset saving interrupted"
   ],
   "[Home] 进门前未能读取今天的日程": [
     "[Home] Failed to read today's schedule before entering",
-    "[Home3D] 当面回复失败"
+    "[Home] Failed to read today's schedule before entering"
   ],
   "正在生成日程": [
     "Generating schedule",
-    "正在生成日程"
+    "Generating schedule"
   ],
   "尚未配置聊天 API。请先在设置中配置，再补全日程。": [
     "Chat API not configured. Please configure it in settings before completing the schedule.",
-    "尚未配置聊天 API。请先在设置中配置，再补全日程。"
+    "Chat API is not configured. Set it up in Settings before completing the schedule."
   ],
   "该角色的日程正在生成。请稍后再试。": [
     "This character's schedule is being generated. Please try again later.",
-    "该角色的日程正在生成。请稍后再试。"
+    "This character's schedule is being generated. Please try again later."
   ],
   "部分日程缺少房间。请重新生成。": [
     "Some schedule items are missing rooms. Please regenerate.",
-    "部分日程缺少房间。请重新生成。"
+    "Some schedule items are missing rooms. Please regenerate."
   ],
   "超过 120 秒。请重试。": [
     "Lebih dari 120 detik. Silakan coba lagi.",
-    "超过 120 秒。请重试。"
+    "Timed out after 120 seconds. Please try again."
   ],
   "该记录已修改，本次回复未覆盖": [
     "Catatan ini telah dimodifikasi, balasan ini tidak menimpanya",
-    "该记录已修改，本次回复未覆盖"
+    "This record was modified; the current reply did not overwrite it."
   ],
   "刚才的动作已中断，请在角色所在的房间再试。": [
     "Aksi sebelumnya terganggu, silakan coba lagi di ruangan tempat karakter berada.",
-    "刚才的动作已中断，请在角色所在的房间再试。"
+    "The previous action was interrupted. Please try again in the room where the character is located."
   ],
   "动作停在了无法执行的一步。请确认目标位置和进出通道空着，并把手动操控切回自己。": [
     "Aksi berhenti pada langkah yang tidak dapat dieksekusi. Harap pastikan lokasi target dan jalur keluar-masuk kosong, lalu beralihlah kembali ke kontrol manual.",
-    "动作停在了无法执行的一步。请确认目标位置和进出通道空着，并把手动操控切回自己。"
+    "The action stopped at a step that could not be executed. Make sure the target location and access paths are clear, then switch manual control back to yourself."
   ],
   "[Home3D] 当面回复失败": [
     "[Home3D] Balasan tatap muka gagal",
-    "[Home3D] 当面回复失败"
+    "[Home3D] Face-to-face reply failed"
   ],
   "已停止回复": [
     "Balasan dihentikan",
-    "已停止回复"
+    "Reply stopped"
   ],
   "文字已应用，但未能保存，下次打开时需重新设置": [
     "Teks telah diterapkan tetapi gagal disimpan. Anda perlu mengatur ulang saat membukanya lain kali.",
-    "文字已应用，但未能保存，下次打开时需重新设置"
+    "The text was applied but could not be saved. You will need to set it again next time."
   ],
   "取景失败，请调整镜头后重试": [
     "Gagal membingkai gambar, sesuaikan kamera lalu coba lagi.",
-    "取景失败，请调整镜头后重试"
+    "Failed to frame the shot. Adjust the camera and try again."
   ],
   "所选字体加载失败，请更换字体后重试": [
     "Gagal memuat font yang dipilih, silakan ganti font lalu coba lagi.",
-    "所选字体加载失败，请更换字体后重试"
+    "The selected font failed to load. Choose another font and try again."
   ],
   "照片生成失败，请检查字体或调整镜头后重试": [
     "Gagal membuat foto, periksa font atau sesuaikan kamera lalu coba lagi.",
-    "照片生成失败，请检查字体或调整镜头后重试"
+    "Failed to generate the photo. Check the font or adjust the camera and try again."
   ],
   "关闭此说话邀请": [
     "Tutup undangan berbicara ini",
-    "关闭此说话邀请"
+    "Close this speaking invitation"
   ],
   "清晰画质优先呈现小人的五官。如需减少发热或耗电，可选择均衡或省电。": [
     "Kualitas jernih memprioritaskan detail wajah karakter. Untuk mengurangi panas atau konsumsi baterai, Anda dapat memilih seimbang atau hemat daya.",
-    "清晰画质优先呈现小人的五官。如需减少发热或耗电，可选择均衡或省电。"
+    "The High quality setting prioritizes the character's facial details. Choose Balanced or Power saving to reduce heat or battery consumption."
   ],
   "点击房间顶部的「画质」即可调整，所选画质保存在此设备。": [
     "Ketuk \"Kualitas\" di bagian atas ruangan untuk menyesuaikan. Kualitas yang dipilih disimpan di perangkat ini.",
-    "点击房间顶部的「画质」即可调整，所选画质保存在此设备。"
+    "Tap “Quality” at the top of the room to adjust it. The selected quality is saved on this device."
   ],
   "秘密读取失败，请重新进入小屋后重试。": [
     "Gagal membaca rahasia, silakan masuk kembali ke pondok lalu coba lagi.",
-    "秘密读取失败，请重新进入小屋后重试。"
+    "Failed to read the secret. Re-enter the room and try again."
   ],
   "阅读状态保存失败，请重试。": [
     "Gagal menyimpan status membaca, silakan coba lagi.",
-    "阅读状态保存失败，请重试。"
+    "Failed to save reading status. Please try again."
   ],
   "未找到匹配的动作": [
     "Aksi yang cocok tidak ditemukan",
-    "未找到匹配的动作"
+    "No matching action found"
   ],
   "暂无动作": [
     "Belum ada aksi",
-    "暂无动作"
+    "No actions yet"
   ],
   "恢复此相纸的默认文字": [
     "Pulihkan teks default untuk kertas foto ini",
-    "恢复此相纸的默认文字"
+    "Restore the default text for this photo card"
   ],
   "未找到该活动小屋": [
     "Pondok aktivitas tidak ditemukan",
-    "未找到该活动小屋"
+    "Activity room not found"
   ],
   "不支持此搭配文件": [
     "File paduan ini tidak didukung",
-    "不支持此搭配文件"
+    "This outfit combination file is not supported"
   ],
   "搭配包含当前版本不支持的服装，请更新后重试": [
     "Cocok dengan pakaian yang tidak didukung oleh versi saat ini, silakan perbarui dan coba lagi",
@@ -8196,7 +8196,7 @@
     "The report includes the device environment, model used for testing, test messages, and records of each step, but does not include API Keys, full subscription URLs, or regular chat content. Cloud records are retained for 7 days, and local records for the last 10 times. \"Requested system to display notification\" does not mean the system has actually displayed it; please rely on what you actually see."
   ],
   "目前仍处于开启状态": [
-    "Saat ini masih dalam keadaan aktif",
+    "Saat ini masih aktif",
     "Currently still enabled"
   ],
   "最近一次确认开启的时间：": [
@@ -8304,7 +8304,7 @@
     "It's time for your scheduled backup."
   ],
   "糯米机的数据完全由": [
-    "Data糯米机 sepenuhnya dikelola oleh",
+    "Data Nuomiji sepenuhnya dikelola oleh",
     "Data for the sticky rice machine is entirely managed by"
   ],
   "你自己保管": [
@@ -8332,11 +8332,11 @@
     "Once"
   ],
   "、更换手机或系统出现异常，": [
-    ", mengganti ponsel, atau terjadi异常 pada sistem,",
+    ", mengganti ponsel, atau terjadi masalah pada sistem,",
     ", changing phones, or system anomalies occur,"
   ],
   "一旦清理浏览器缓存、卸载重装、更换手机或系统出现异常，": [
-    "Jika cache browser dibersihkan, aplikasi dihapus dan dipasang ulang, mengganti ponsel, atau sistem mengalami异常,",
+    "Jika cache browser dibersihkan, aplikasi dihapus dan dipasang ulang, ponsel diganti, atau terjadi masalah pada sistem,",
     "Once the browser cache is cleared, the app is uninstalled and reinstalled, you change phones, or system anomalies occur,"
   ],
   "未备份的数据将全部丢失，无法恢复": [
@@ -8413,7 +8413,7 @@
   ],
   "正在打开保存界面…": [
     "Sedang membuka antarmuka penyimpanan…",
-    "Opening save interface..."
+    "Opening save interface…"
   ],
   "请彻底关闭 App，重新打开后重试。": [
     "Tutup aplikasi sepenuhnya, buka kembali, lalu coba lagi.",
@@ -8480,19 +8480,19 @@
     "Select file to test read speed"
   ],
   "写入 100 万条测试关联": [
-    "Laporan mencakup lingkungan perangkat, model yang digunakan dalam pengujian, pesan pengujian, dan catatan setiap langkah. Tidak mencakup API Key, alamat langganan lengkap, atau isi percakapan sehari-hari. Catatan cloud disimpan selama 7 hari, sedangkan catatan lokal menyimpan 10 pengujian terbaru. Status “Sistem diminta menampilkan notifikasi” tidak berarti notifikasi benar-benar ditampilkan; jadikan apa yang kamu lihat sebagai acuan.",
+    "Tulis 1 juta relasi pengujian",
     "Write 1 million test associations"
   ],
   "清除测试关联": [
-    "Saat ini masih dalam keadaan aktif",
+    "Hapus relasi pengujian",
     "Clear test associations"
   ],
   "获取中…": [
-    "Waktu terakhir dipastikan aktif:",
+    "Sedang mengambil…",
     "Fetching..."
   ],
   "获取场景": [
-    "Tidak ada catatan spesifik yang diperoleh. Catatan mungkin telah dihapus atau Worker sementara tidak dapat membacanya.",
+    "Ambil skenario",
     "Get Scene"
   ],
   "切换为": [
@@ -8580,7 +8580,7 @@
     "\"One-click save to Memory Palace\" in Chat \"+\" → Settings and others are advanced manual tools. Fully automated users generally do not need to operate them. Please use them only when you clearly understand their purpose and impact."
   ],
   "知道了，返回桌面": [
-    "Kamu belum pernah mengekspor cadangan",
+    "Mengerti, kembali ke desktop",
     "Got it, return to desktop"
   ],
   "等待聊天页面显示生成按钮；离开后可点击「回到本步页面」。": [
@@ -8612,11 +8612,11 @@
     "Start Over — Spend another afternoon"
   ],
   "此记忆缺少可靠的原消息日期，暂不补注。可在原文中直接写明具体日期。": [
-    "Penyimpanan dibatalkan. Kamu dapat menyimpan cadangan penyelamatan ini lagi.",
-    "This memory lacks a reliable original message date and will not be annotated for now. You can specify the exact date directly in the original text."
+    "Memori ini tidak memiliki tanggal pesan asli yang dapat dipastikan, jadi tanggalnya belum akan ditambahkan. Kamu dapat menuliskan tanggal pastinya langsung di teks asli.",
+    "This memory lacks a reliable original message date, so no date will be added for now. You can state the exact date directly in the original text."
   ],
   "暂时仅使用主 API": [
-    "Sedang membuka antarmuka penyimpanan…",
+    "Untuk sementara hanya gunakan API utama",
     "Temporarily use main API only"
   ],
   "保持副 API 留空，自动跟随设置中的主 API 整理记忆（后续主 API 换 Key 或换模型也会自动同步，消耗主 API 额度；之后也可随时更换为价格较低的模型）。": [
@@ -8704,12 +8704,12 @@
     "Using existing connection to verify remote memory ("
   ],
   "）。无需登录 Supabase，可以继续聊天；下次打开时将继续处理。": [
-    ").无需登录 Supabase，可以继续聊天；下次打开时将继续处理。",
+    "). Kamu tidak perlu masuk ke Supabase dan dapat melanjutkan obrolan; pemrosesan akan dilanjutkan saat dibuka kembali.",
     "). Tanpa masuk ke Supabase, Anda dapat melanjutkan obrolan; pemrosesan akan dilanjutkan saat dibuka kembali berikutnya."
   ],
   "启动诊断（含最近异常记录）": [
-    "Tutup tab lain dan pintasan desktop situs ini, lalu buka kembali dan coba lagi.",
-    "Mulai Diagnosis (termasuk catatan pengecualian terbaru)"
+    "Jalankan diagnostik (termasuk catatan error terbaru)",
+    "Run diagnostics (including recent error records)"
   ],
   "启动异常自动保留在本机，恢复后仍可复制。不保存聊天或密钥，不自动上传。": [
     "Simpan cadangan lama. Jangan hapus data atau mencopot pemasangan aplikasi untuk sementara.",
@@ -8720,16 +8720,16 @@
     "Mulai Diagnosis"
   ],
   "搜索表情": [
-    "Balasan utama tetap dikirim seperti biasa, tetapi evaluasi emosi tambahan tidak dijalankan (baik secara lokal maupun dalam percakapan langsung).",
-    "Cari Stiker"
+    "Cari stiker",
+    "Search stickers"
   ],
   "表情包读取失败，可收起后重试。": [
     "Sedang memeriksa masalah penghitungan/kompatibilitas beberapa pesan system pada layanan perantara; jika diaktifkan, cache awalan akan dinonaktifkan.",
     "Gagal membaca paket stiker, Anda dapat menutup dan mencoba lagi."
   ],
   "暂无可用表情。请前往聊天 App 的笑脸面板添加通用表情包。": [
-    "Lihat laporan tahunan lebih awal",
-    "Tidak ada stiker yang tersedia. Silakan buka panel senyum aplikasi obrolan untuk menambahkan paket stiker umum."
+    "Belum ada stiker yang tersedia. Buka panel emoji di aplikasi obrolan untuk menambahkan paket stiker umum.",
+    "No stickers available. Open the chat app's emoji panel to add a general sticker pack."
   ],
   "未找到匹配的表情": [
     "Perlakukan sebagai sudah dibuka; jika tidak ada data perbandingan resmi, gunakan data contoh.",
@@ -8740,16 +8740,16 @@
     "Catatan layanan pelanggan lokal tidak dapat dibuka untuk sementara."
   ],
   "[使用帮助] 问题写入失败": [
-    "Atur ulang halaman pembuka laporan tahunan",
-    "[Bantuan Penggunaan] Gagal menulis pertanyaan"
+    "[Bantuan Penggunaan] Gagal menyimpan pertanyaan",
+    "[Help] Failed to save question"
   ],
   "问题未能保存，请重试。": [
     "Jendela kecil yang selalu tampil di kanan atas: menampilkan hitung mundur pesan proaktif berikutnya, status kanal notifikasi, dan opsi untuk menguji push.",
     "Pertanyaan gagal disimpan, silakan coba lagi."
   ],
   "这段咨询已有新的内容。请重新生成。": [
-    "Hanya berlaku untuk entri baru",
-    "Konsultasi ini sudah memiliki konten baru. Harap buat ulang."
+    "Konten baru sudah tersedia untuk konsultasi ini. Silakan buat ulang.",
+    "New content is available for this consultation. Please regenerate."
   ],
   "搜索 App、开关或玩法": [
     "Perhatian: pengecualian batas > 0 mungkin berarti teks awalan token yang tidak terkait tercampur ke dalam permukaan kutipan. Jika nilainya mendekati jumlah yang dipertahankan, berarti seluruh siklus GC tidak melakukan apa pun dan perlu diperiksa.",
@@ -9144,7 +9144,7 @@
     "Enabled by default and follows your choice. When disabled, voice and video calls are only generated when clicking \"Play Voice\" to avoid extra quota consumption."
   ],
   "选择用于识别你语音的平台，可与角色发声平台不同；仅可切换至已填写 Key 的平台。": [
-    "选择用于识别你语音的平台，可与角色发声平台不同；仅可切换至已填写 Key 的平台的。",
+    "Pilih platform untuk mengenali suaramu. Platform ini boleh berbeda dari platform suara karakter; kamu hanya dapat beralih ke platform yang sudah diisi API Key.",
     "Select the platform used to recognize your voice, which can be different from the character's voice platform; can only switch to platforms with a entered Key."
   ],
   "使用一张图片，仅用于通话画面和截图": [
@@ -9984,7 +9984,7 @@
     "No chat history in this group yet"
   ],
   "该角色暂无聊天记录": [
-    "此角色暂无聊天记录",
+    "Karakter ini belum memiliki riwayat obrolan.",
     "No chat history for this character"
   ],
   "暂无需要清理的记录；当前记录会全部保留。": [
@@ -10392,7 +10392,7 @@
     "Real-time preview when adjusting"
   ],
   "调整时实时预览": [
-    "此预设不含对应内容",
+    "Pratinjau secara langsung saat disesuaikan",
     "This preset does not contain corresponding content"
   ],
   "可点击预览旁的「头像」，调整此聊天中的头像。": [
@@ -10512,8 +10512,8 @@
     "Kenang kembali Menit Kelima"
   ],
   "正在打开这晚的收藏…": [
-    "Kembali ke obrolan pribadi",
-    "Membuka koleksi malam ini..."
+    "Sedang membuka koleksi malam ini…",
+    "Opening tonight's collection…"
   ],
   "返回私聊": [
     "Menit kelima",
@@ -12068,7 +12068,7 @@
     "No review history yet"
   ],
   "[customApps submit] 管理操作失败": [
-    "[customApps submit] 失败操作",
+    "[customApps submit] Operasi pengelolaan gagal",
     "[customApps submit] Management operation failed"
   ],
   "」操作未完成：": [
@@ -12356,40 +12356,40 @@
     "Select .zip file"
   ],
   "更新内容（选填）": [
-    "Gambar promosi (opsional, maksimal",
+    "Catatan pembaruan (opsional)",
     "What's new (optional)"
   ],
   "宣传图（选填，最多": [
-    "Jika tidak ditambahkan, gambar yang sudah ada akan tetap digunakan",
+    "Gambar promosi (opsional, maksimal",
     "Promotional images (optional, max"
   ],
   "不添加时沿用现有的": [
-    "gambar. Jika ditambahkan, seluruh grup akan diganti setelah disetujui.",
-    "Keep existing if not added"
+    "Jika tidak ditambahkan, gunakan gambar yang sudah ada",
+    "Keep existing images if none are added"
   ],
   "张；添加后，审核通过时整组替换。": [
-    "Batas pengajuan hari ini telah habis (harian",
-    "images; if added, replace the entire set upon approval."
+    " gambar; jika ditambahkan, seluruh grup akan diganti setelah disetujui.",
+    " images; if added, the entire set will be replaced upon approval."
   ],
   "今日送审次数已用完（每日": [
-    "Setelah dikirim, perubahan sebelumnya yang sedang ditinjau akan otomatis dibatalkan.",
-    "Daily review submissions used up (daily"
+    "Kuota pengajuan untuk hari ini telah habis (batas harian:",
+    "Today's review submission quota has been used up (daily limit:"
   ],
   "提交后，正在审核的上一次修改将自动作废。": [
-    "Gambar promosi baru (maksimal",
-    "After submission, the previous modification under review will be automatically invalidated."
+    "Setelah dikirim, perubahan sebelumnya yang masih ditinjau akan otomatis dibatalkan.",
+    "After submission, the previous change under review will automatically be cancelled."
   ],
   "新的宣传图（最多": [
-    "Setelah disetujui, seluruh grup akan menggantikan gambar promosi yang ada dan ditampilkan secara publik. Tidak mengurangi kuota pengajuan harian.",
+    "Gambar promosi baru (maksimal",
     "New promotional images (max"
   ],
   "审核通过后整组替换现有宣传图，并公开显示。不占用每日送审次数。": [
-    "Mulai berlaku setelah disetujui dan akan ditampilkan secara publik. Tidak mengurangi kuota pengajuan harian.",
-    "Replace the existing promotional set upon approval and display publicly. Does not consume daily review quota."
+    "Setelah disetujui, seluruh grup akan menggantikan gambar promosi yang ada dan ditampilkan secara publik. Tidak mengurangi kuota pengajuan harian.",
+    "Upon approval, the entire set replaces the existing promotional images and is displayed publicly. It does not count toward the daily review submission limit."
   ],
   "审核通过后生效，并公开显示。不占用每日送审次数。": [
-    "Login telah dibatalkan di halaman login.",
-    "Takes effect upon approval and displays publicly. Does not consume daily review quota."
+    "Berlaku setelah disetujui dan ditampilkan secara publik. Tidak mengurangi kuota pengajuan harian.",
+    "Takes effect upon approval and is displayed publicly. It does not count toward the daily review submission limit."
   ],
   "已在登录页取消登录。": [
     "Gagal menyimpan informasi login. Silakan login kembali.",
@@ -12448,11 +12448,11 @@
     "You need to confirm your account in the official Discord community before submission."
   ],
   "填写中转令牌": [
-    "Kirim /中转令牌 di komunitas Discord resmi untuk mendapatkan token. Token ini sama dengan yang ada di “Pengaturan → Optimasi koneksi Tiongkok daratan”. Setelah meminta token baru, token sebelumnya tidak berlaku. Jika menggunakan token perantara untuk pengajuan, permintaan akan melewati layanan perantara.",
+    "Isi token relay",
     "Enter transfer token"
   ],
   "在官方 Discord 社区发送 /中转令牌 领取，与「设置 → 大陆连接优化」中的令牌相同。重新领取后，之前的令牌失效。使用中转令牌送审时，请求经过中转。": [
-    "Batalkan penulisan ini?",
+    "Kirim /中转令牌 di komunitas Discord resmi untuk mendapatkan token. Token ini sama dengan yang ada di “Pengaturan → Optimasi koneksi Tiongkok daratan”. Setelah meminta token baru, token sebelumnya tidak berlaku. Jika menggunakan token relay untuk pengajuan, permintaan akan diteruskan melalui relay.",
     "Send /中转令牌 in the official Discord community to claim, same as the token in 'Settings → Mainland Connection Optimization'. Reclaiming will invalidate the previous token. Requests are routed through a relay when submitting with a transfer token."
   ],
   "撤销此写入？": [
@@ -13180,7 +13180,7 @@
     "Upon confirmation, these memories will be written to this branch's event box."
   ],
   "返回可保留草稿。": [
-    "Lihat arsip cerita ini",
+    "Kembali akan mempertahankan draf.",
     "Returning will keep the draft."
   ],
   "条记忆分类": [
@@ -13428,7 +13428,7 @@
     "When enabled, characters can enter the story with existing memories and recent chat text."
   ],
   "剧情不会自动写回聊天或记忆宫殿。想把某段往事留给角色，可在「剧情档案」勾选后转为角色记忆。": [
-    "劇情不會自動寫回聊天或記憶宮殿。想把某段往事留給角色，可在「劇情檔案」勾选後轉為角色記憶。",
+    "Alur cerita tidak akan otomatis ditulis kembali ke obrolan atau Istana Memori. Untuk menyimpan suatu kejadian sebagai kenangan karakter, pilih di “Arsip Cerita” lalu ubah menjadi memori karakter.",
     "The plot will not automatically write back to chat or the Memory Palace. To keep past events for the character, check them in \"Story Archives\" to convert them into character memories."
   ],
   "每人 0–500 条。填 0 只带记忆，不附聊天原文。": [
@@ -17552,7 +17552,7 @@
     "Spherical actors are hard to find. You'll come next time."
   ],
   "八百六十颗星球各自派出一名代表，在太空会议厅里讨论三秒钟该怎么分。主持人请大家把麦克风打开。远处传来一个遥远而空灵的声音。「好了没啊？这片面包我还要翻面。」八百六十盏发言灯依次熄灭了。": [
-    "八百六十颗星球各自派出一名代表，在太空会议厅里讨论三秒钟该怎么分。主持人请大家把麦克风打开。远处传来一个遥远而空灵的声音。「好了没啊？这片面包我还要翻面。」八百六十盏发言灯依次熄熄灭了。",
+    "Masing-masing dari 860 planet mengirim satu perwakilan untuk membahas cara membagi tiga detik di aula konferensi luar angkasa. Pembawa acara meminta semua orang menyalakan mikrofon. Dari kejauhan terdengar suara yang jauh dan hampa, “Sudah selesai belum? Aku masih harus membalik roti ini.” Satu per satu, 860 lampu bicara pun padam.",
     "Eighty-six-zero planets each sent a representative to discuss how to divide the three seconds in the space conference hall. The host asked everyone to turn on their microphones. A distant and ethereal voice came from afar. \"Are you done yet? I still need to flip this bread slice.\" The 860 speaking lights went out one by one."
   ],
   "由于影片只能放三秒，会议入场时第一颗星球刚刚转完身，观众已经散场。影院接到了一张匿名投诉，要求加映。字写得特别圆，署名叫第二颗。": [
@@ -19168,7 +19168,7 @@
     "Browsing another clockwork box"
   ],
   "样品照上是两扇会开的小门。拧一下，里面的小街就往前走一格。": [
-    "样品照上是两扇会开的小门。拧一下，里面的小街就往前走一格.",
+    "Foto sampel menampilkan dua pintu kecil yang bisa dibuka. Putar sekali, dan jalan kecil di dalamnya akan maju satu langkah.",
     "The sample photo shows two small doors that can open. Wind it up, and the small street inside moves forward one step."
   ],
   "在「灵感来源」旁画了个箭头，正指着你。「我猜，要是前面还亮着一家小店，你会想过去瞧瞧。就这么一家。」": [
@@ -19560,7 +19560,7 @@
     "After the applause from the audience subsided, the sound engineer played a bit longer. The host seized the opportunity to shove the last two seat cards into their pockets, one on the left and one on the right. After taking two steps, they shoved both cards into the same pocket."
   ],
   "两人小剧场今晚照常营业。请不要把后台传来的「这个粘哪儿」当作演出的一部分。那是演员正在努力让今天的演出有一部分。": [
-    "两人小剧场今晚照常营业。请不要把后台传来的「这个粘哪儿」当作演出的一部分。那是演员正在努力让近年来演出有一部分。",
+    "Teater mini dua orang tetap buka seperti biasa malam ini. Jangan anggap suara “ini ditempel di mana?” dari belakang panggung sebagai bagian dari pertunjukan. Itu hanya para pemain yang sedang berusaha agar pertunjukan hari ini tetap berjalan.",
     "The two-person mini-theater is open as usual tonight. Please do not mistake the \"where does this stick\" coming from backstage as part of the performance. That's just the actors trying hard to make part of today's performance happen."
   ],
   "前半场对方演你，后半场交给你演对方。假如有人认为自己受到了不准确的模仿，可以亲自上台，做一遍正确版本。导演会把这一遍也当作演出。": [
@@ -20312,7 +20312,7 @@
     "No schedule for today."
   ],
   "请先选择可触摸部位，再一次生成整包反馈。之后每次触摸仅轮播本地台词和动作，不会逐次调用 API。": [
-    "Silakan pilih bagian yang dapat disentuh terlebih dahulu, lalu hasilkan paket umpan balik lengkap sekali lagi. Setelah itu, setiap sentuhan berikutnya hanya akan memutar dialog dan动作 lokal secara bergiliran, dan tidak akan memanggil API satu per satu.",
+    "Pilih bagian yang dapat disentuh terlebih dahulu, lalu buat seluruh paket respons sekaligus. Setelah itu, setiap sentuhan hanya akan memutar dialog dan gerakan lokal secara bergiliran tanpa memanggil API setiap kali.",
     "Please select a touchable part first, then generate a full feedback package once more. After that, each subsequent touch will only loop local lines and actions, and will not call the API one by one."
   ],
   "暂无开场预设": [
@@ -20320,7 +20320,7 @@
     "No opening preset yet."
   ],
   "中文原文、语音译文和动作均需手动填写。每次刷新或重启后播放一次；从 App 返回桌面不会重复播放。演出期间暂停随机转头。": [
-    "Teks asli Bahasa Mandarin, terjemahan suara, dan动作 harus diisi secara manual. Diputar sekali setiap kali disegarkan atau dimulai ulang; kembali ke desktop dari Aplikasi tidak akan memutarnya ulang. Gerakan menoleh acak dijeda selama pertunjukan.",
+    "Teks asli Mandarin, terjemahan suara, dan gerakan harus diisi secara manual. Diputar sekali setiap kali halaman dimuat ulang atau aplikasi dimulai ulang; kembali ke desktop dari aplikasi tidak akan memutarnya lagi. Gerakan menoleh acak dijeda selama pertunjukan.",
     "Chinese original text, voice translation, and actions must be filled in manually. Played once per refresh or restart; returning to desktop from App will not replay. Random head turns are paused during the performance."
   ],
   "默认中文时可留空，将直接朗读上方的中文原文。": [
@@ -20328,7 +20328,7 @@
     "Can be left blank when default Chinese, which will directly read the Chinese original text above."
   ],
   "每次仅请求一次模型，为每句话生成一个动作；失败时不会使用替代动作。锁定头部仅禁止头部转动，表情、手臂、身体与专属动作照常演出。": [
-    "Hanya meminta model sekali setiap kali untuk menghasilkan satu动作 untuk setiap kalimat; tidak akan menggunakan动作 alternatif jika gagal. Mengunci kepala hanya melarang rotasi kepala; ekspresi, lengan, tubuh, dan动作 eksklusif akan tampil seperti biasa.",
+    "Model hanya diminta sekali untuk menghasilkan satu gerakan bagi setiap kalimat; jika gagal, tidak ada gerakan pengganti. Mengunci kepala hanya mencegah kepala berputar; ekspresi, lengan, tubuh, dan gerakan khusus tetap berjalan seperti biasa.",
     "Only requests the model once per sentence to generate an action; fallback actions are not used on failure. Locking the head only prohibits head rotation; expressions, arms, body, and exclusive actions perform as usual."
   ],
   "每次保存都会新建预设，不会覆盖下拉菜单中的已有预设；已生成的语音随各自预设独立保留。": [
@@ -20340,7 +20340,7 @@
     ", subsequent openings will be directly reused"
   ],
   "精调仅修改当前句，不会清空动作编排。开场台词播放完之前头部固定正中；身体、手臂、表情和模型专属动作保持独立。": [
-    "Penyetelan halus hanya memodifikasi kalimat saat ini, dan tidak akan menghapus penataan动作. Kepala dipasang lurus di tengah sebelum dialog pembukaan selesai diputar; tubuh, lengan, ekspresi, dan动作 eksklusif model tetap independen.",
+    "Penyesuaian terperinci hanya mengubah kalimat saat ini dan tidak menghapus susunan gerakan. Kepala tetap menghadap lurus ke depan sampai dialog pembuka selesai diputar; tubuh, lengan, ekspresi, dan gerakan khusus model tetap independen.",
     "Fine-tuning only modifies the current sentence and will not clear the action choreography. Head is fixed straight in the center before the opening lines finish playing; body, arms, expressions, and model-exclusive actions remain independent."
   ],
   "暂无触摸预设": [
@@ -20412,7 +20412,7 @@
     "This model is in use; after deletion, it will switch to the next available model set."
   ],
   "仅从衣橱移除；原动作仍保留在动作库，并保持“仅手动”。": [
-    "Hanya dihapus dari lemari pakaian;动作 asli tetap disimpan di perpustakaan动作, dan tetap disetel ke \"Hanya manual\".",
+    "Hanya dihapus dari lemari pakaian; gerakan aslinya tetap tersimpan di pustaka gerakan dan tetap diatur ke “Manual saja”.",
     "Removed from wardrobe only; original actions remain in the action library and stay set to \"Manual only\"."
   ],
   "暂无见面衣服": [
@@ -20420,7 +20420,7 @@
     "No meet-mode clothes yet"
   ],
   "暂无已标记的服装动作": [
-    "Belum ada动作 pakaian yang ditandai",
+    "Belum ada gerakan pakaian yang ditandai.",
     "No marked clothing actions yet"
   ],
   "请前往见面模式添加默认立绘或新皮肤，每套衣服可以准备五种基础表情。": [
@@ -20428,7 +20428,7 @@
     "Please go to meet mode to add default illustrations or new skins, each outfit can prepare five basic expressions."
   ],
   "请前往动作库预览模型按键，将换装动作加入衣橱。": [
-    "Silakan pergi ke perpustakaan动作 untuk mempratinjau tombol model, dan tambahkan动作 ganti pakaian ke lemari pakaian.",
+    "Buka pustaka gerakan untuk melihat pratinjau tombol model, lalu tambahkan gerakan ganti pakaian ke lemari pakaian.",
     "Please go to the action library to preview model buttons, and add outfit-change actions to the wardrobe."
   ],
   "长按可删除": [
@@ -20624,164 +20624,164 @@
     "[Image] Failed to load, hidden"
   ],
   "TAP OUTSIDE TO CLOSE · 点击空白处关闭": [
-    "KETUK DI LUAR UNTUK MENUTUP · 点击空白处关闭",
+    "KETUK DI LUAR UNTUK MENUTUP · KETUK AREA KOSONG UNTUK MENUTUP",
     "TAP OUTSIDE TO CLOSE · 点击空白处关闭"
   ],
   "系统接口仅接收时刻，不接收年月日。此处创建的是下一次该时刻的闹钟，不会自动绑定条目日期，也不会设置每年重复。": [
     "Antarmuka sistem hanya menerima waktu, bukan tanggal. Alarm yang dibuat di sini adalah untuk waktu tersebut berikutnya, tidak otomatis terikat pada tanggal entri, dan tidak mengatur pengulangan tahunan.",
-    "系统接口仅接收时刻，不接收年月日。此处创建的是下一次该时刻的闹钟，不会自动绑定条目日期，也不会设置每年重复。"
+    "The system interface accepts a time, not a calendar date. This creates an alarm for the next occurrence of that time; it is not automatically linked to the entry date and does not set an annual repeat."
   ],
   "系统时钟可能直接创建闹钟，请核对响铃时间与重复规则。之后完成、删除条目或恢复备份，均不会修改系统时钟中的闹钟。": [
     "Jam sistem mungkin langsung membuat alarm, harap verifikasi waktu dering dan aturan pengulangan. Setelah menyelesaikan, menghapus entri, atau memulihkan cadangan, alarm di jam sistem tidak akan diubah.",
-    "系统时钟可能直接创建闹钟，请核对响铃时间与重复规则。之后完成、删除条目或恢复备份，均不会修改系统时钟中的闹钟。"
+    "The system clock may create an alarm directly. Check its ringing time and repeat rule. Completing or deleting an entry, or restoring a backup later, will not modify alarms in the system clock."
   ],
   "尚未同步": [
     "Belum disinkronkan",
-    "尚未同步"
+    "Not synced yet"
   ],
   "暂无小剧场内容": [
     "Belum ada konten teater mini",
-    "暂无小剧场内容"
+    "No mini-theater content yet"
   ],
   "重新播放": [
     "Putar ulang",
-    "重新播放"
+    "Replay"
   ],
   "悄悄留痕": [
     "Menorehkan jejak diam-diam",
-    "悄悄留痕"
+    "Leave a trace quietly"
   ],
   "TA 没发现被看": [
     "TA tidak menyadari telah dilihat",
-    "TA 没发现被看"
+    "TA did not notice being viewed"
   ],
   "甩到 TA 面前": [
     "Lempar ke hadapan TA",
-    "甩到 TA 面前"
+    "Throw it in front of TA"
   ],
   "TA 会察觉": [
     "TA akan menyadari",
-    "TA 会察觉"
+    "TA will notice"
   ],
   "当天暂无安排": [
     "Tidak ada agenda untuk hari ini",
-    "当天暂无安排"
+    "No plans for today"
   ],
   "本月暂无安排": [
     "Tidak ada agenda untuk bulan ini",
-    "本月暂无安排"
+    "No plans for this month"
   ],
   "异常": [
     "Anomali",
-    "异常"
+    "Error"
   ],
   "无法确认": [
     "Tidak dapat dikonfirmasi",
-    "无法确认"
+    "Unable to confirm"
   ],
   "部署后端": [
     "Dapatkan backend",
-    "部署后端"
+    "Deploy backend"
   ],
   "清空 Worker 地址之后，该 Worker 上已安排的定时任务不会被取消，仍会按时触发并推送，但无法再从此处管理。": [
     "Setelah mengosongkan alamat Worker, tugas terjadwal yang diatur pada Worker tersebut tidak akan dibatalkan, tetap akan memicu dan mendorong tepat waktu, tetapi tidak dapat lagi dikelola dari sini.",
-    "清空 Worker 地址之后，该 Worker 上已安排的定时任务不会被取消，仍会按时触发并推送，但无法再从此处管理。"
+    "Clearing the Worker address will not cancel scheduled tasks already set up on that Worker. They will still trigger and send notifications on time, but can no longer be managed here."
   ],
   "如需一并停止任务，请先打开「云端数据管理」清理相应任务，再返回清空地址。": [
     "Jika Anda perlu menghentikan tugas secara bersamaan, harap buka \"Manajemen Data Cloud\" terlebih dahulu untuk membersihkan tugas yang sesuai, lalu kembali untuk mengosongkan alamat.",
-    "如需一并停止任务，请先打开「云端数据管理」清理相应任务，再返回清空地址。"
+    "To stop the tasks as well, first open “Cloud Data Management” and clear the relevant tasks, then return and clear the address."
   ],
   "地址已清空，云端数据未改动。如需清理，请重新填写地址，并在「云端数据管理」中操作。": [
     "Alamat telah dikosongkan, data cloud tidak diubah. Jika perlu membersihkan, harap isi ulang alamat dan operasikan di \"Manajemen Data Cloud\".",
-    "地址已清空，云端数据未改动。如需清理，请重新填写地址，并在「云端数据管理」中操作。"
+    "The address has been cleared; cloud data has not been changed. To clean it up, enter the address again and use “Cloud Data Management”."
   ],
   "测试通知已发出，请查看手机通知栏是否收到！": [
     "Notifikasi uji telah dikirim, silakan periksa bilah notifikasi ponsel Anda!",
-    "测试通知已发出，请查看手机通知栏是否收到！"
+    "Test notification sent. Check whether it arrived in your phone's notification shade!"
   ],
   "请先填写 Cloudflare API Token。": [
     "Harap isi Cloudflare API Token terlebih dahulu.",
-    "请先填写 Cloudflare API Token。"
+    "Please enter the Cloudflare API Token first."
   ],
   "后端已部署：": [
     "Backend telah dikerahkan:",
-    "后端已部署："
+    "Backend deployed:"
   ],
   "。地址需几十秒后生效，届时将自动连接。": [
     ". Alamat memerlukan waktu puluhan detik agar aktif, dan akan terhubung secara otomatis saat itu.",
-    "。地址需几十秒后生效，届时将自动连接。"
+    ". The address may take several dozen seconds to become active; it will connect automatically then."
   ],
   "Worker 已部署，但地址尚未生效。请在一两分钟后点击「连接并启用」。": [
     "Worker telah dikerahkan, namun alamat belum aktif. Silakan klik \"Sambungkan dan Aktifkan\" setelah satu atau dua menit.",
-    "Worker 已部署，但地址尚未生效。请在一两分钟后点击「连接并启用」。"
+    "Worker deployed, but the address is not active yet. Click “Connect and Enable” in a minute or two."
   ],
   "正在创建数据表…": [
     "Membuat tabel data...",
-    "正在创建数据表…"
+    "Creating database tables…"
   ],
   "连接成功，主动消息 2.0 已可使用。": [
     "Koneksi berhasil, Pesan Proaktif 2.0 sekarang dapat digunakan.",
-    "连接成功，主动消息 2.0 已可使用。"
+    "Connected successfully. Proactive Messages 2.0 is ready to use."
   ],
   "部署过程中发生错误。": [
     "Terjadi kesalahan selama proses pengerahan.",
-    "部署过程中发生错误。"
+    "An error occurred during deployment."
   ],
   "请先填写你部署的 Worker 地址。": [
     "Harap isi alamat Worker yang Anda kerahkan terlebih dahulu.",
-    "请先填写你部署的 Worker 地址。"
+    "Please enter the address of your deployed Worker first."
   ],
   "已取消连接，本机连接状态未改变。": [
     "Koneksi dibatalkan, status koneksi perangkat tidak berubah.",
-    "已取消连接，本机连接状态未改变。"
+    "Connection cancelled. The local connection status has not changed."
   ],
   "后端已更新，但随后的验证未通过：": [
     "Backend telah diperbarui, tetapi verifikasi berikutnya gagal:",
-    "后端已更新，但随后的验证未通过："
+    "Backend updated, but the subsequent verification failed:"
   ],
   "。请手动点击「重新连接并验证」。": [
     ". Silakan klik manual \"Sambungkan Ulang dan Verifikasi\".",
-    "。请手动点击「重新连接并验证」。"
+    ". Please click “Reconnect and Verify” manually."
   ],
   "将删除云端的定时任务（含角色自己安排的）、角色上下文、工具凭据、API 凭据登记和推送登记。后台连接和密钥保留，本机的角色和聊天不受影响。": [
     "Akan menghapus tugas terjadwal di cloud (termasuk yang diatur oleh karakter sendiri), konteks karakter, kredensial alat, pendaftaran kredensial API, dan pendaftaran dorongan. Koneksi latar belakang dan kunci tetap dipertahankan, karakter dan obrolan lokal tidak terpengaruh.",
-    "将删除云端的定时任务（含角色自己安排的）、角色上下文、工具凭据、API 凭据登记和推送登记。后台连接和密钥保留，本机的角色和聊天不受影响。"
+    "This will delete cloud scheduled tasks (including those scheduled by characters), character context, tool credentials, API credential registrations, and push registrations. The backend connection and keys will be retained; local characters and chats will not be affected."
   ],
   "任务需重新安排。其他连接此后台的设备需重新开启通知。": [
     "Tugas perlu dijadwalkan ulang. Perangkat lain yang terhubung ke backend ini harus mengaktifkan kembali notifikasi.",
-    "任务需重新安排。其他连接此后台的设备需重新开启通知。"
+    "Tasks must be scheduled again. Other devices connected to this backend must re-enable notifications."
   ],
   "任务清单无法读取（更换过 Master Key 后旧任务无法解密时会出现此情况），这些任务到点会失败，Worker 将在 7 天后自动清除": [
     "Daftar tugas tidak dapat dibaca (ini terjadi ketika tugas lama tidak dapat dideskripsi setelah mengubah Master Key), tugas-tugas ini akan gagal saat waktunya tiba, dan Worker akan otomatis menghapusnya setelah 7 hari",
-    "任务清单无法读取（更换过 Master Key 后旧任务无法解密时会出现此情况），这些任务到点会失败，Worker 将在 7 天后自动清除"
+    "The task list cannot be read (this can happen when old tasks cannot be decrypted after changing the Master Key). These tasks will fail when triggered, and the Worker will automatically clear them after 7 days."
   ],
   "个任务取消失败，可在角色的主动消息面板逐个处理": [
     "tugas gagal dibatalkan, dapat ditangani satu per satu di panel pesan proaktif karakter",
-    "个任务取消失败，可在角色的主动消息面板逐个处理"
+    " task(s) could not be cancelled. Handle them individually in the character's Proactive Messages panel."
   ],
   "角色上下文删除失败": [
     "Gagal menghapus konteks karakter",
-    "角色上下文删除失败"
+    "Failed to delete character context"
   ],
   "工具凭据重新上传失败，请前往「实时感知」重新保存一次配置": [
     "Gagal mengunggah ulang kredensial alat, silakan pergi ke \"Persepsi Waktu Nyata\" untuk menyimpan ulang konfigurasi",
-    "工具凭据重新上传失败，请前往「实时感知」重新保存一次配置"
+    "Failed to re-upload tool credentials. Go to “Live Perception” and save the configuration again."
   ],
   "API 凭据登记删除失败（Worker 版本较旧时不包含此项）": [
     "Gagal menghapus pendaftaran kredensial API (tidak termasuk jika versi Worker lebih lama)",
-    "API 凭据登记删除失败（Worker 版本较旧时不包含此项）"
+    "Failed to delete API credential registration (this item is not included in older Worker versions)."
   ],
   "推送登记处理失败，请前往「通知设置」重置订阅": [
     "Gagal memproses pendaftaran dorongan, silakan pergi ke \"Pengaturan Notifikasi\" untuk mengatur ulang langganan",
-    "推送登记处理失败，请前往「通知设置」重置订阅"
+    "Failed to process push registration. Go to “Notification Settings” and reset the subscription."
   ],
   "云端数据未能全部清空：": [
     "Data cloud gagal dikosongkan sepenuhnya:",
-    "云端数据未能全部清空："
+    "Cloud data could not be completely cleared:"
   ],
   "该 Worker 尚未配置 CF_API_TOKEN，无法暂停或恢复后台任务。请先在下方补充 Cloudflare API Token。": [
     "Worker ini belum dikonfigurasi dengan CF_API_TOKEN, tidak dapat menjeda atau melanjutkan tugas latar belakang. Harap lengkapi Cloudflare API Token di bawah ini terlebih dahulu.",
-    "该 Worker 尚未配置 CF_API_TOKEN，无法暂停或恢复后台任务。请先在下方补充 Cloudflare API Token。"
+    "This Worker does not have CF_API_TOKEN configured, so background tasks cannot be paused or resumed. Add the Cloudflare API Token below first."
   ],
   "为该后端补充更新所需的密钥": [
     "Tambahkan kunci yang diperlukan untuk pembaruan ke backend ini",
@@ -21104,7 +21104,7 @@
     "Records marked with \"Cloud\""
   ],
   "均正常": [
-    "全部正常",
+    "Semuanya normal",
     "All normal"
   ],
   "，但此订阅已在推送服务侧失效。请点击下方的「重置订阅」重新创建。": [
@@ -21229,7 +21229,7 @@
   ],
   "发送 /中转令牌 领取令牌。中转": [
     "Kirim /中转令牌 untuk mendapatkan token. Relay",
-    "in the SullyOS Discord group to claim a token. The relaying"
+    "Send /中转令牌 to obtain a token. Relay"
   ],
   "仅按账号、按天记录流量和请求次数": [
     "hanya mencatat penggunaan data dan jumlah permintaan berdasarkan akun dan hari",
@@ -21341,7 +21341,7 @@
   ],
   "浏览器本次未批准。将 SullyOS·糯米机 添加到主屏幕或允许通知后再次申请，可明显提高通过率。": [
     "Browser tidak menyetujui permintaan kali ini. Tambahkan SullyOS·糯米机 ke layar utama atau izinkan notifikasi, lalu ajukan kembali untuk meningkatkan peluang persetujuan.",
-    "The browser did not approve this time. Adding SullyOS·Nuomiji to the home screen or allowing notifications and reapplying will significantly increase the approval rate."
+    "The browser did not approve this request. Add SullyOS·Nuomiji to your home screen or allow notifications, then apply again to significantly improve the approval rate."
   ],
   "存储空间不足时，系统可能会清除你的数据。": [
     "Saat ruang penyimpanan hampir habis, sistem mungkin akan menghapus datamu.",
@@ -21349,7 +21349,7 @@
   ],
   "存储空间不足时，系统可能会清除你的数据。将 SullyOS·糯米机 添加到主屏幕或允许通知，可提高申请通过率。": [
     "Saat ruang penyimpanan hampir habis, sistem mungkin akan menghapus datamu. Tambahkan SullyOS·糯米机 ke layar utama atau izinkan notifikasi untuk meningkatkan peluang persetujuan.",
-    "When storage space is low, the system may clear your data. Adding SullyOS·Nuomiji to the home screen or allowing notifications can increase the approval rate."
+    "When storage space is low, the system may clear your data. Add SullyOS·Nuomiji to your home screen or allow notifications to improve the approval rate."
   ],
   "将旧版格式的图片和记忆数据转换为更省空间的格式，合并重复的图片，并清理未使用的图片（不影响画质与聊天记录；保存不满三天的图片不会清理）。": [
     "Ubah gambar dan data memori dari format lama ke format yang lebih hemat ruang, gabungkan gambar duplikat, serta bersihkan gambar yang tidak digunakan (tidak memengaruhi kualitas gambar maupun riwayat chat; gambar yang disimpan kurang dari tiga hari tidak akan dibersihkan).",
