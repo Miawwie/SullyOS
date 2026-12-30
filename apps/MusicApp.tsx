@@ -133,6 +133,7 @@ const MusicApp: React.FC = () => {
   const [bandcampInput, setBandcampInput] = useState('');
   const [bandcampPlayerUrl, setBandcampPlayerUrl] = useState('');
   const [bandcampError, setBandcampError] = useState('');
+  const [bandcampResolving, setBandcampResolving] = useState(false);
   const [keyword, setKeyword] = useState('');
   const [results, setResults] = useState<Song[]>([]);
   const [searching, setSearching] = useState(false);
@@ -501,31 +502,39 @@ const MusicApp: React.FC = () => {
       <div className="flex-1 overflow-y-auto px-4 py-5 relative z-10 space-y-4">
         <div className="rounded-2xl p-4 shizuku-glass space-y-2">
           <div className="text-sm font-semibold" style={{ color: C.primary }}>Putar musik dari Bandcamp</div>
-          <p className="text-xs leading-relaxed" style={{ color: C.muted }}>Tempel URL player resmi Bandcamp dari menu Share / Embed. Pemutaran berlangsung langsung melalui player Bandcamp.</p>
+          <p className="text-xs leading-relaxed" style={{ color: C.muted }}>Tempel link album atau lagu Bandcamp biasa. SullyOS akan mencari player resmi secara otomatis; tidak perlu API key atau menyalin kode embed.</p>
           <input
             value={bandcampInput}
             onChange={e => { setBandcampInput(e.target.value); setBandcampError(''); }}
-            placeholder="https://...bandcamp.com/EmbeddedPlayer/..."
+            placeholder="https://artis.bandcamp.com/album/nama-album"
             className="w-full rounded-xl px-3 py-3 text-xs outline-none shizuku-glass"
             style={{ color: C.text, border: FIELD_BORDER }}
             inputMode="url"
           />
           {bandcampError && <p className="text-xs" style={{ color: '#c45b68' }}>{bandcampError}</p>}
           <button
-            onClick={() => {
+            onClick={async () => {
+              const input = bandcampInput.trim();
+              if (!input) { setBandcampError('Tempel link album atau lagu Bandcamp dulu.'); return; }
+              let parsed: URL;
+              try { parsed = new URL(input); } catch { setBandcampError('Link Bandcamp tidak valid.'); return; }
+              if (parsed.protocol !== 'https:' || !(parsed.hostname === 'bandcamp.com' || parsed.hostname.endsWith('.bandcamp.com'))) {
+                setBandcampError('Gunakan link HTTPS dari bandcamp.com.'); return;
+              }
+              if (parsed.pathname.includes('/EmbeddedPlayer/')) { setBandcampPlayerUrl(parsed.toString()); setBandcampError(''); return; }
+              if (!/\\/(album|track)\\//.test(parsed.pathname)) { setBandcampError('Link harus menuju halaman album atau lagu Bandcamp.'); return; }
+              setBandcampResolving(true); setBandcampError('');
               try {
-                const parsed = new URL(bandcampInput.trim());
-                if (parsed.protocol !== 'https:' || !(parsed.hostname === 'bandcamp.com' || parsed.hostname.endsWith('.bandcamp.com')) || !parsed.pathname.includes('/EmbeddedPlayer/')) {
-                  setBandcampError('Gunakan URL HTTPS player resmi Bandcamp (EmbeddedPlayer).');
-                  return;
-                }
-                setBandcampPlayerUrl(parsed.toString());
-                setBandcampError('');
-              } catch { setBandcampError('URL Bandcamp tidak valid.'); }
+                const response = await fetch(`/api/bandcamp-resolve?url=${encodeURIComponent(parsed.toString())}`);
+                const result = await response.json();
+                if (!response.ok || !result.playerUrl) throw new Error(result.error || 'Player Bandcamp tidak ditemukan.');
+                setBandcampPlayerUrl(result.playerUrl);
+              } catch (error: any) { setBandcampError(error?.message || 'Gagal memuat album Bandcamp. Coba lagi.'); }
+              finally { setBandcampResolving(false); }
             }}
             className="w-full rounded-xl py-3 text-xs font-semibold text-white"
             style={{ background: `linear-gradient(135deg, ${C.primary}, ${C.accent})` }}
-          >Putar di SullyOS</button>
+          >{bandcampResolving ? 'Mencari player…' : 'Putar di SullyOS'}</button>
         </div>
         {bandcampPlayerUrl ? (
           <div className="rounded-2xl overflow-hidden shizuku-glass p-2">
@@ -723,6 +732,7 @@ const MusicApp: React.FC = () => {
           onOpenPlayer={() => setView('player')}
           onOpenSearch={() => setView('search')}
           onOpenSettings={() => setView('settings')}
+          onOpenBandcamp={() => setView('bandcamp')}
           onOpenLocal={() => setView('local')}
           onVisitChar={id => { setVisitCharId(id); setView('visit_char'); trackEvent('进入角色音乐角落'); }}
         />
