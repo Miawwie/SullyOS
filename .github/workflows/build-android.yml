@@ -60,7 +60,7 @@ jobs:
         run: |
           node scripts/build-chat-preview-css.mjs
           node scripts/fetch-live2d-core.mjs
-          COMMIT_REF=$(git rev-parse HEAD) ./node_modules/.bin/vite build --mode capacitor
+          COMMIT_REF=$(git rev-parse HEAD) ./node_modules/.bin/vite build --config my-i18n/vite.config.ts --mode capacitor
           ./node_modules/.bin/cap add android
           ./node_modules/.bin/cap sync android
 
