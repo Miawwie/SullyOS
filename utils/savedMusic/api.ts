@@ -4,6 +4,8 @@ import type { SavedMusicPlaylist, SavedMusicStorage, SavedMusicTrack } from './t
 const API='/api/saved-music';
 const TOKEN_KEY='sully_saved_music_session_v1';
 const workerUrl=()=>String((import.meta as any).env?.VITE_SAVED_MUSIC_WORKER_URL||getProxyWorkerUrl()).replace(/\/+$/,'');
+const AUDIO_MIME_BY_EXT:Record<string,string>={mp3:'audio/mpeg',flac:'audio/flac',wav:'audio/wav',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',opus:'audio/opus'};
+const audioMime=(file:File)=>AUDIO_MIME_BY_EXT[file.name.split('.').pop()?.toLowerCase()||'']||file.type||'application/octet-stream';
 
 export function consumeSavedMusicSession():boolean {
   if(typeof window==='undefined')return false;
@@ -34,8 +36,8 @@ export const savedMusicApi={
   library:()=>request<{songs:SavedMusicTrack[]}>('/library'),
   song:(id:number)=>request<{song:SavedMusicTrack}>('/library/'+id),
   storage:()=>request<{storage:SavedMusicStorage}>('/storage'),
-  uploadInit:(file:File)=>request<{uploadId:string;uploadUrl:string}>('/upload/init',{method:'POST',body:JSON.stringify({name:file.name,mimeType:file.type||'application/octet-stream',size:file.size})}),
-  cancelUpload:(uploadId:string)=>request<{ok:boolean}>('/upload/'+uploadId,{method:'DELETE'}),
+  uploadInit:(file:File)=>request<{uploadId:string;uploadUrl:string}>('/upload/init',{method:'POST',body:JSON.stringify({name:file.name,mimeType:audioMime(file),size:file.size})}),
+  cancelUpload:(uploadId:string,driveFileId?:string)=>request<{ok:boolean}>('/upload/'+uploadId,{method:'DELETE',body:JSON.stringify({driveFileId})}),
   uploadComplete:(uploadId:string,driveFileId:string,file:File,meta:{title:string;artist:string;album:string;genre:string;year:number|null;duration:number})=>
     request<{song:SavedMusicTrack}>('/upload/complete',{method:'POST',body:JSON.stringify({uploadId,driveFileId,...meta})}),
   importUrl:(url:string)=>request<{song:SavedMusicTrack}>('/import-url',{method:'POST',body:JSON.stringify({url})}),
@@ -66,29 +68,63 @@ export async function uploadWithProgress(
   signal?:AbortSignal,
 ):Promise<SavedMusicTrack>{
   const init=await savedMusicApi.uploadInit(file);
-  let uploaded:{id:string};
-  try {
-    uploaded=await new Promise<{id:string}>((resolve,reject)=>{
-      const xhr=new XMLHttpRequest();
-      xhr.open('PUT',init.uploadUrl);
-      xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');
-      xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*92));};
-      xhr.onerror=()=>reject(new Error('Koneksi upload Google Drive terputus.'));
-      xhr.onabort=()=>reject(new DOMException('Upload dibatalkan.','AbortError'));
-      xhr.onload=()=>{
-        if(xhr.status<200||xhr.status>=300){reject(new Error('Upload Google Drive gagal (HTTP '+xhr.status+').'));return;}
-        try{const data=JSON.parse(xhr.responseText||'{}');if(!data.id)throw new Error('Drive tidak mengembalikan file ID.');resolve({id:String(data.id)});}
-        catch(e){reject(e instanceof Error?e:new Error('Respons upload Google Drive tidak valid.'));}
-      };
-      if(signal){if(signal.aborted){xhr.abort();return;}signal.addEventListener('abort',()=>xhr.abort(),{once:true});}
-      xhr.send(file);
-    });
-  } catch(error) {
+  const chunkSize=8*1024*1024;
+  const mime=audioMime(file);
+  const send=(body:Blob,contentRange:string,offset:number)=>new Promise<{status:number;range:string;data:any}>((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();
+    xhr.open('PUT',init.uploadUrl);
+    xhr.setRequestHeader('Content-Type',mime);
+    xhr.setRequestHeader('Content-Range',contentRange);
+    xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.min(92,Math.round((offset+e.loaded)/file.size*92)));};
+    xhr.onerror=()=>reject(new Error('Koneksi upload Google Drive terputus.'));
+    xhr.onabort=()=>reject(new DOMException('Upload dibatalkan.','AbortError'));
+    xhr.onload=()=>{
+      if(xhr.status!==308&&(xhr.status<200||xhr.status>=300)){reject(new Error('Upload Google Drive gagal (HTTP '+xhr.status+').'));return;}
+      let data:any={};
+      if(xhr.responseText){try{data=JSON.parse(xhr.responseText);}catch{reject(new Error('Respons upload Google Drive tidak valid.'));return;}}
+      resolve({status:xhr.status,range:xhr.getResponseHeader('Range')||'',data});
+    };
+    if(signal){if(signal.aborted){xhr.abort();return;}signal.addEventListener('abort',()=>xhr.abort(),{once:true});}
+    xhr.send(body);
+  });
+  const readOffset=(range:string)=>{const m=range.match(/bytes=0-(\d+)/i);return m?Number(m[1])+1:0;};
+  let offset=0,fileId='';
+  try{
+    let retries=0;
+    while(offset<file.size&&!fileId){
+      const end=Math.min(offset+chunkSize,file.size)-1;
+      try{
+        const result=await send(file.slice(offset,end+1),'bytes '+offset+'-'+end+'/'+file.size,offset);
+        if(result.status===200||result.status===201){
+          if(!result.data?.id)throw new Error('Google Drive tidak mengembalikan file ID.');
+          fileId=String(result.data.id);offset=file.size;break;
+        }
+        offset=readOffset(result.range)||end+1;
+        retries=0;
+      }catch(error){
+        if((error as any)?.name==='AbortError')throw error;
+        retries+=1;
+        if(retries>5)throw error;
+        await new Promise(resolve=>setTimeout(resolve,Math.min(1000*2**(retries-1),8000)));
+        const status=await send(new Blob([]),'bytes */'+file.size,offset);
+        if(status.status===200||status.status===201){
+          if(!status.data?.id)throw new Error('Google Drive tidak mengembalikan file ID.');
+          fileId=String(status.data.id);offset=file.size;break;
+        }
+        offset=readOffset(status.range);
+      }
+    }
+    if(!fileId)throw new Error('Upload Google Drive belum selesai.');
+  }catch(error){
     void savedMusicApi.cancelUpload(init.uploadId).catch(()=>{});
     throw error;
   }
-  let result=await savedMusicApi.uploadComplete(init.uploadId,uploaded.id,file,meta);
-  if((meta as any).artworkDataUrl){result=await savedMusicApi.saveArtwork(result.song.id,(meta as any).artworkDataUrl);}
+  let result;
+  try{result=await savedMusicApi.uploadComplete(init.uploadId,fileId,file,meta);}
+  catch(error){void savedMusicApi.cancelUpload(init.uploadId,fileId).catch(()=>{});throw error;}
+  if((meta as any).artworkDataUrl){
+    try{result=await savedMusicApi.saveArtwork(result.song.id,(meta as any).artworkDataUrl);}catch{}
+  }
   onProgress(100);
   return result.song;
 }

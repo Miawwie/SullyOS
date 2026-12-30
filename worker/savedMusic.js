@@ -367,7 +367,7 @@ async function handle(request,env) {
       await db.prepare('DELETE FROM sm_playlist_items WHERE playlist_id=?').bind(id).run();
       for(let i=0;i<ids.length;i+=1)await db.prepare('INSERT INTO sm_playlist_items(playlist_id,song_id,position) VALUES(?,?,?)').bind(id,ids[i],i).run();
     }
-    return json({playlist:{id,...await db.prepare('SELECT name,description,cover_url,created_at FROM sm_playlists WHERE id=?').bind(id).first(),trackIds:(await db.prepare('SELECT song_id FROM sm_playlist_items WHERE playlist_id=? ORDER BY position').bind(id).all()).results.map(x=>Number(x.song_id))}});
+    return json({playlist:{id,...await db.prepare('SELECT name,description,cover_url,created_at FROM sm_playlists WHERE id=?').bind(id).first(),trackIds:(await db.prepare('SELECT i.song_id FROM sm_playlist_items i JOIN sm_songs s ON s.id=i.song_id WHERE i.playlist_id=? AND s.deleted_at IS NULL ORDER BY i.position').bind(id).all()).results.map(x=>Number(x.song_id))}});
   }
   if(playlist&&request.method==='DELETE'){
     const id=Number(playlist[1]);await db.batch([db.prepare('DELETE FROM sm_playlist_items WHERE playlist_id=?').bind(id),db.prepare('DELETE FROM sm_shares WHERE target_id=? AND kind=?').bind(id,'playlist'),db.prepare('DELETE FROM sm_playlists WHERE id=? AND owner_email=?').bind(id,owner)]);return json({ok:true});
