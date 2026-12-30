@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { runXhsDetail, type XhsCaches } from './agenticTools';
+import { resolveXhsConfig, runXhsDetail, type XhsCaches } from './agenticTools';
 import { XhsMcpClient } from './xhsMcpClient';
 import { buildToolResultMessage } from './agenticToolFeedback';
 
@@ -144,5 +144,21 @@ describe('runXhsDetail', () => {
             history: [{ name: 'xhs_detail', fingerprint: 'a' }],
         });
         expect(feedback).toContain('这件事**没有发生**');
+    });
+});
+
+describe('resolveXhsConfig Lite authentication gate', () => {
+    it('does not expose XHS tools when Lite is enabled without a cookie', () => {
+        expect(resolveXhsConfig(
+            { xhsEnabled: true },
+            { xhsMcpConfig: { enabled: true, mode: 'lite', serverUrl: 'https://proxy.example/api' } },
+        ).enabled).toBe(false);
+    });
+
+    it('keeps Lite tools available when a cookie is configured', () => {
+        expect(resolveXhsConfig(
+            { xhsEnabled: true },
+            { xhsMcpConfig: { enabled: true, mode: 'lite', serverUrl: 'https://proxy.example/api', cookie: 'a1=test; web_session=test' } },
+        ).enabled).toBe(true);
     });
 });
