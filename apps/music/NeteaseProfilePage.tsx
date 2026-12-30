@@ -37,6 +37,7 @@ interface Props {
   onOpenSearch: () => void;
   onOpenSettings: () => void;
   onOpenLocal: () => void;
+  onOpenSavedMusic: () => void;
   onVisitChar: (charId: string) => void;
 }
 
@@ -386,6 +387,10 @@ const NeteaseProfilePage: React.FC<Props> = ({ onBack, onOpenPlayer, onOpenSearc
             />
           )}
           <div className={localAlbumSongs.length > 0 ? 'mt-3' : ''}><LocalLibraryEntry onOpen={onOpenLocal} /></div>
+          <button onClick={onOpenSavedMusic} className="mt-2 w-full rounded-2xl shizuku-glass p-3 flex items-center gap-3 text-left transition-all active:scale-[0.99]">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background:`linear-gradient(135deg, ${C.glow}50, ${C.lavender}40)`,border:`1px solid ${C.glow}60`}}><MusicNote size={18} color={C.primary} weight="duotone"/></div>
+            <div className="flex-1"><div className="text-sm" style={{color:C.text}}>Saved Music</div><div className="text-xs" style={{color:C.muted}}>Cloud music library · Google Drive</div></div><span className="text-xs" style={{color:C.accent}}>→</span>
+          </button>
           {/* 登录入口卡 */}
           <button
             onClick={() => setShowNeteaseLogin(true)}
@@ -645,10 +650,11 @@ const NeteaseProfilePage: React.FC<Props> = ({ onBack, onOpenPlayer, onOpenSearc
             { k: 'playlist', label: '歌单' },
             { k: 'record', label: '最近' },
             { k: 'cloud', label: '云盘' },
+            { k: 'saved', label: 'Saved Music' },
           ] as const).map(t => (
             <button
               key={t.k}
-              onClick={() => { setTab(t.k); trackEvent('切换我的云音乐标签', { tab: t.k }); }}
+              onClick={() => { if (t.k === 'saved') { onOpenSavedMusic(); return; } setTab(t.k); trackEvent('切换我的云音乐标签', { tab: t.k }); }}
               className="flex-1 py-1.5 rounded-full text-xs tracking-wider transition-all"
               style={{
                 background: tab === t.k ? `linear-gradient(135deg, ${C.primary}, ${C.accent})` : 'transparent',

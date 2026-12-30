@@ -57,6 +57,10 @@ export interface Song {
   localLyrics?: string;
   /** Manual timestamps (seconds) per visible lyric line — overrides auto distribution. */
   lyricLineTimings?: number[];
+  /** Signed, short-lived cloud audio URL for Saved Music tracks. */
+  streamUrl?: string;
+  /** Original Saved Music library record ID. */
+  savedMusicId?: number;
 }
 
 export interface LyricLine { t: number; text: string; }
@@ -803,6 +807,24 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const seq = ++playSeqRef.current;
     setLoadingSong(true); setLyric([]); setTlyric([]); setProgress(0); setDuration(0);
     try {
+      // Saved Music cloud tracks use a signed streaming URL and the same global audio element/player.
+      if (song.streamUrl) {
+        const a = audioRef.current!;
+        if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src);
+        a.src = song.streamUrl;
+        a.play().catch(() => {});
+        if ('mediaSession' in navigator) {
+          try {
+            (navigator as any).mediaSession.metadata = new (window as any).MediaMetadata({
+              title: song.name, artist: song.artists || 'Unknown artist', album: song.album || 'Saved Music',
+              artwork: song.albumPic ? [{ src: song.albumPic }] : [],
+            });
+          } catch {}
+        }
+        setLoadingSong(false);
+        return;
+      }
+
       // ── Local-source branch ── 本地生成的歌（写歌 App 出歌）和本地曲库导入的文件，从 IndexedDB 取 blob
       if (song.local && (song.localAssetKey || song.localFileId != null)) {
         const a = audioRef.current!;

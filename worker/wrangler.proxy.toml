@@ -14,10 +14,11 @@ migrations_dir = "saved-music/migrations"
 
 [vars]
 OWNER_EMAIL = "REPLACE_WITH_DEDICATED_GOOGLE_EMAIL"
-APP_ORIGIN = "https://sullyos.com"
+APP_ORIGIN = "REPLACE_WITH_SULLYOS_APP_ORIGIN"
 GOOGLE_REDIRECT_URI = "https://proxy.friedsully.com/saved-music/auth/callback"
 
 # Worker secrets (never commit values):
 # GOOGLE_CLIENT_ID
 # GOOGLE_CLIENT_SECRET
 # SAVED_MUSIC_ENCRYPTION_KEY (64 hex characters)
+# SAVED_MUSIC_STREAM_SECRET (random secret, at least 32 characters)

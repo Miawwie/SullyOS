@@ -1,0 +1,233 @@
+import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {
+  ArrowLeft,ArrowUp,ArrowDown,CloudArrowUp,MusicNote,Play,Pause,Heart,MagnifyingGlass,Plus,Trash,
+  ShareNetwork,Disc,Users,ClockCounterClockwise,HardDrives,ListMusic,UploadSimple,LinkSimple,X,
+  CheckCircle,WarningCircle,PencilSimple,Shuffle,Repeat,GoogleLogo,SignOut,Check,
+} from '@phosphor-icons/react';
+import {useMusic,type Song} from '../../context/MusicContext';
+import {connectSavedMusic,consumeSavedMusicSession,savedMusicApi,uploadWithProgress} from '../../utils/savedMusic/api';
+import {extractAudioMetadata,formatAudioTime,formatBytes,type AudioMetadata} from '../../utils/savedMusic/metadata';
+import {SAVED_MUSIC_ACCEPT,SAVED_MUSIC_LIMIT_BYTES,type SavedMusicSection,SavedMusicTrack,SavedMusicStorage} from '../../utils/savedMusic/types';
+
+type Props={onBack:()=>void;onOpenPlayer:()=>void;onToast?:(message:string,type?:'success'|'error'|'info')=>void};
+type UploadJob={id:string;file:File;meta:AudioMetadata;progress:number;status:'uploading'|'done'|'error'|'cancelled';error?:string;controller:AbortController};
+const NAV:{id:SavedMusicSection;label:string;icon:React.ElementType}[]=[
+  {id:'overview',label:'Overview',icon:Disc},{id:'songs',label:'All Songs',icon:MusicNote},
+  {id:'favorites',label:'Favorites',icon:Heart},{id:'recent',label:'Recently Played',icon:ClockCounterClockwise},
+  {id:'albums',label:'Albums',icon:Disc},{id:'artists',label:'Artists',icon:Users},
+  {id:'playlists',label:'Playlists',icon:ListMusic},{id:'upload',label:'Upload Music',icon:CloudArrowUp},
+  {id:'storage',label:'Storage Manager',icon:HardDrives},{id:'settings',label:'Settings',icon:SignOut},
+];
+const panel='rounded-2xl border border-white/10 bg-white/[.055] shadow-[0_12px_40px_rgba(28,12,55,.18)] backdrop-blur-xl';
+const action='inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition active:scale-[.98] disabled:opacity-40';
+const accepted=/\.(mp3|flac|wav|m4a|aac|ogg|opus)$/i;
+const playerSong=(s:SavedMusicTrack,url:string):Song=>({
+  id:-Math.abs(s.id),name:s.title,artists:s.artist,album:s.album,albumPic:s.artworkUrl||'',
+  duration:s.duration,fee:0,streamUrl:url,savedMusicId:s.id,
+});
+
+const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
+  const {playSong,current,playing,togglePlay}=useMusic();
+  const [section,setSection]=useState<SavedMusicSection>('overview');
+  const [connected,setConnected]=useState(false);
+  const [email,setEmail]=useState('');
+  const [songs,setSongs]=useState<SavedMusicTrack[]>([]);
+  const [playlists,setPlaylists]=useState<any[]>([]);
+  const [storage,setStorage]=useState<SavedMusicStorage>({usedBytes:0,reservedBytes:0,limitBytes:SAVED_MUSIC_LIMIT_BYTES,audioBytes:0,artworkBytes:0,availableBytes:SAVED_MUSIC_LIMIT_BYTES});
+  const [loading,setLoading]=useState(true);
+  const [query,setQuery]=useState('');
+  const [sort,setSort]=useState('uploadedAt');
+  const [formatFilter,setFormatFilter]=useState('all');
+  const [selected,setSelected]=useState<number[]>([]);
+  const [jobs,setJobs]=useState<UploadJob[]>([]);
+  const [url,setUrl]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [editing,setEditing]=useState<SavedMusicTrack|null>(null);
+  const [shareLink,setShareLink]=useState('');
+  const [shareTarget,setShareTarget]=useState<{kind:'song'|'playlist';id:number}|null>(null);
+  const [playlistName,setPlaylistName]=useState('');
+  const [activePlaylist,setActivePlaylist]=useState<number|null>(null);
+  const [dragging,setDragging]=useState(false);
+  const fileInput=useRef<HTMLInputElement>(null);
+
+  const toast=useCallback((message:string,type:'success'|'error'|'info'='info')=>{
+    onToast?.(message,type);
+    if(!onToast&&type==='error')console.error('[Saved Music]',message);
+  },[onToast]);
+
+  const refresh=useCallback(async()=>{
+    setLoading(true);
+    try{
+      const session=await savedMusicApi.session();
+      setConnected(session.connected);setEmail(session.email||'');
+      if(!session.connected){setSongs([]);setPlaylists([]);return;}
+      const [library,storageData,playlistData]=await Promise.all([savedMusicApi.library(),savedMusicApi.storage(),savedMusicApi.playlists()]);
+      setSongs(library.songs||[]);setStorage(storageData.storage);setPlaylists(playlistData.playlists||[]);
+    }catch(e:any){toast(e.message||'Gagal memuat koleksi Saved Music.','error');}
+    finally{setLoading(false);}
+  },[toast]);
+
+  useEffect(()=>{consumeSavedMusicSession();void refresh();},[refresh]);
+
+  const visibleSongs=useMemo(()=>{
+    let rows=[...songs];
+    if(section==='favorites')rows=rows.filter(s=>s.favorite);
+    if(section==='recent')rows=rows.filter(s=>s.lastPlayedAt).sort((a,b)=>String(b.lastPlayedAt).localeCompare(String(a.lastPlayedAt)));
+    if(activePlaylist!==null){const pl=playlists.find(p=>p.id===activePlaylist);const order=pl?.trackIds||[];rows=order.map((id:number)=>rows.find(s=>s.id===id)).filter(Boolean) as SavedMusicTrack[];}
+    if(query.trim()){const q=query.toLowerCase();rows=rows.filter(s=>[s.title,s.artist,s.album,s.genre].some(v=>String(v||'').toLowerCase().includes(q)));}
+    if(formatFilter!=='all')rows=rows.filter(s=>s.mimeType.toLowerCase().includes(formatFilter));
+    if(section!=='recent'&&activePlaylist===null)rows.sort((a,b)=>sort==='title'?a.title.localeCompare(b.title):sort==='artist'?a.artist.localeCompare(b.artist):sort==='album'?a.album.localeCompare(b.album):sort==='duration'?a.duration-b.duration:sort==='size'?a.sizeBytes-b.sizeBytes:String(b.uploadedAt).localeCompare(String(a.uploadedAt)));
+    return rows;
+  },[songs,section,query,sort,formatFilter,activePlaylist,playlists]);
+
+  const play=useCallback(async(track:SavedMusicTrack)=>{
+    try{
+      const queueTracks=visibleSongs.length?visibleSongs:[track];
+      const queue=await Promise.all(queueTracks.map(async s=>playerSong(s,(await savedMusicApi.playbackUrl(s.id)).url)));
+      const index=Math.max(0,queue.findIndex(s=>s.savedMusicId===track.id));
+      playSong(queue[index],{replaceQueue:queue,startIdx:index});
+      onOpenPlayer();
+      void savedMusicApi.history(track.id,0).catch(()=>{});
+    }catch(e:any){toast(e.message||'Musik tidak dapat diputar.','error');}
+  },[visibleSongs,playSong,onOpenPlayer,toast]);
+
+  const toggleFavorite=async(track:SavedMusicTrack)=>{
+    try{await savedMusicApi.favorite(track.id,!track.favorite);setSongs(prev=>prev.map(s=>s.id===track.id?{...s,favorite:!s.favorite}:s));}
+    catch(e:any){toast(e.message,'error');}
+  };
+  const removeTracks=async(ids:number[])=>{
+    if(!ids.length||!window.confirm('Hapus '+ids.length+' lagu dari Saved Music? File cloud akan ikut dihapus.'))return;
+    setBusy(true);
+    try{for(const id of ids)await savedMusicApi.deleteTrack(id);setSongs(prev=>prev.filter(s=>!ids.includes(s.id)));setSelected([]);await refresh();toast('Lagu berhasil dihapus.','success');}
+    catch(e:any){toast(e.message||'Gagal menghapus lagu.','error');}
+    finally{setBusy(false);}
+  };
+  const addFiles=async(input:FileList|File[])=>{
+    const files=Array.from(input).filter(f=>accepted.test(f.name));
+    if(!files.length){toast('Format yang didukung: MP3, FLAC, WAV, M4A, AAC, OGG, Opus.','error');return;}
+    const prepared=await Promise.all(files.map(async file=>({file,meta:await extractAudioMetadata(file)})));
+    const next:UploadJob[]=prepared.map(({file,meta})=>({id:crypto.randomUUID(),file,meta,progress:0,status:'uploading',controller:new AbortController()}));
+    setJobs(prev=>[...next,...prev]);
+    await Promise.all(next.map(async job=>{
+      try{
+        const track=await uploadWithProgress(job.file,job.meta,p=>setJobs(prev=>prev.map(x=>x.id===job.id?{...x,progress:p}:x)),job.controller.signal);
+        setSongs(prev=>[track,...prev]);setJobs(prev=>prev.map(x=>x.id===job.id?{...x,status:'done',progress:100}:x));
+      }catch(e:any){setJobs(prev=>prev.map(x=>x.id===job.id?{...x,status:e.name==='AbortError'?'cancelled':'error',error:e.message}:x));}
+    }));
+    await refresh();
+  };
+  const importUrl=async()=>{
+    if(!url.trim())return;setBusy(true);
+    try{const result=await savedMusicApi.importUrl(url.trim());setSongs(prev=>[result.song,...prev]);setUrl('');toast('Musik berhasil diimpor.','success');}
+    catch(e:any){toast(e.message||'URL tidak dapat diimpor.','error');}
+    finally{setBusy(false);}
+  };
+  const createPlaylist=async()=>{
+    const name=playlistName.trim();if(!name)return;
+    try{const result=await savedMusicApi.createPlaylist(name);setPlaylists(prev=>[result.playlist,...prev]);setPlaylistName('');toast('Playlist dibuat.','success');}
+    catch(e:any){toast(e.message,'error');}
+  };
+  const addSelectedToPlaylist=async(id:number)=>{
+    const pl=playlists.find(p=>p.id===id);if(!pl||!selected.length)return;
+    try{await savedMusicApi.updatePlaylist(id,{trackIds:[...new Set([...(pl.trackIds||[]),...selected]) ]});await refresh();toast('Lagu ditambahkan ke playlist.','success');}
+    catch(e:any){toast(e.message,'error');}
+  };
+  const movePlaylistTrack=async(id:number,delta:number)=>{
+    if(activePlaylist===null)return;const pl=playlists.find(p=>p.id===activePlaylist);if(!pl)return;
+    const ids=[...(pl.trackIds||[])],i=ids.indexOf(id),j=i+delta;if(i<0||j<0||j>=ids.length)return;
+    [ids[i],ids[j]]=[ids[j],ids[i]];
+    try{await savedMusicApi.updatePlaylist(pl.id,{trackIds:ids});await refresh();}
+    catch(e:any){toast(e.message,'error');}
+  };
+  const share=async(kind:'song'|'playlist',id:number)=>{
+    try{const result=await savedMusicApi.createShare(kind,id,7);setShareTarget({kind,id});setShareLink(result.url);}
+    catch(e:any){toast(e.message||'Gagal membuat link sharing.','error');}
+  };
+  const saveEdit=async()=>{
+    if(!editing)return;
+    try{const result=await savedMusicApi.updateTrack(editing.id,{title:editing.title,artist:editing.artist,album:editing.album,genre:editing.genre,year:editing.year});setSongs(prev=>prev.map(s=>s.id===editing.id?result.song:s));setEditing(null);toast('Metadata disimpan.','success');}
+    catch(e:any){toast(e.message,'error');}
+  };
+  const disconnect=async()=>{
+    if(!window.confirm('Putuskan koneksi Google Drive Saved Music? File tidak akan dihapus.'))return;
+    try{await savedMusicApi.disconnect();setConnected(false);setEmail('');toast('Google Drive terputus.','success');}
+    catch(e:any){toast(e.message,'error');}
+  };
+
+  const pct=Math.min(100,Math.round((storage.usedBytes+storage.reservedBytes)/Math.max(storage.limitBytes,1)*100));
+  const albums=useMemo(()=>Array.from(new Map(songs.filter(s=>s.album).map(s=>[s.artist+'::'+s.album,s])).values()),[songs]);
+  const artists=useMemo(()=>Array.from(new Set(songs.map(s=>s.artist).filter(Boolean))),[songs]);
+  const currentSavedId=(current as any)?.savedMusicId;
+  const TrackRow=({track,index}:{track:SavedMusicTrack;index:number})=><div key={track.id} className="group flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/[.06] transition">
+    <button onClick={()=>currentSavedId===track.id?togglePlay():void play(track)} className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-violet-500/30 to-fuchsia-500/20 flex items-center justify-center">
+      {track.artworkUrl?<img src={track.artworkUrl} alt="" className="h-full w-full object-cover"/>:<MusicNote size={20} className="text-violet-200"/>}
+      <span className="absolute inset-0 hidden items-center justify-center bg-black/45 group-hover:flex">{currentSavedId===track.id&&playing?<Pause size={18} weight="fill"/>:<Play size={18} weight="fill"/>}</span>
+    </button>
+    <button onClick={()=>void play(track)} className="min-w-0 flex-1 text-left"><div className="truncate text-sm font-medium text-white">{track.title}</div><div className="truncate text-xs text-white/50">{track.artist||'Unknown artist'}{track.album?' · '+track.album:''}</div></button>
+    <span className="hidden sm:block text-[10px] uppercase text-white/35">{track.mimeType.split('/').pop()}</span>
+    <span className="hidden md:block text-[10px] text-white/35">{formatBytes(track.sizeBytes)}</span>
+    <span className="w-10 text-right text-xs tabular-nums text-white/45">{formatAudioTime(track.duration)}</span>
+    {activePlaylist!==null&&<><button onClick={()=>void movePlaylistTrack(track.id,-1)} className="p-1 text-white/35 hover:text-white"><ArrowUp size={14}/></button><button onClick={()=>void movePlaylistTrack(track.id,1)} className="p-1 text-white/35 hover:text-white"><ArrowDown size={14}/></button></>}
+    <button onClick={()=>void toggleFavorite(track)} title="Favorite" className={'p-2 '+(track.favorite?'text-pink-300':'text-white/35 hover:text-pink-300')}><Heart size={17} weight={track.favorite?'fill':'regular'}/></button>
+    <button onClick={()=>setEditing(track)} title="Edit metadata" className="p-2 text-white/35 hover:text-white"><PencilSimple size={16}/></button>
+    <button onClick={()=>void share('song',track.id)} title="Share" className="p-2 text-white/35 hover:text-white"><ShareNetwork size={16}/></button>
+    <input type="checkbox" aria-label={'Select '+track.title} checked={selected.includes(track.id)} onChange={e=>setSelected(prev=>e.target.checked?[...prev,track.id]:prev.filter(id=>id!==track.id))} className="accent-violet-400"/>
+  </div>;
+
+  if(loading)return <div className="absolute inset-0 grid place-items-center bg-[#100b1c] text-white/60">Memuat Saved Music…</div>;
+  return <div className="absolute inset-0 flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_15%_0%,#39245f_0%,#171026_42%,#0e0a18_100%)] text-white">
+    <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+      <button onClick={onBack} className="rounded-xl p-2 text-white/70 hover:bg-white/10"><ArrowLeft size={19}/></button>
+      <div className="min-w-0 flex-1"><div className="text-sm font-semibold tracking-wide">Saved Music</div><div className="text-[10px] text-white/40">Your personal cloud library</div></div>
+      {connected&&<span className="hidden sm:block max-w-40 truncate text-[10px] text-emerald-200/80">{email}</span>}
+      <button onClick={()=>void refresh()} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-white/70 hover:bg-white/10">Refresh</button>
+    </header>
+    {!connected?<div className="flex-1 overflow-y-auto p-5">
+      <div className="mx-auto mt-8 max-w-lg rounded-3xl border border-white/10 bg-white/[.06] p-7 text-center shadow-2xl backdrop-blur-xl">
+        <div className="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-violet-500/30 to-fuchsia-400/20"><GoogleLogo size={38} className="text-violet-100"/></div>
+        <h2 className="text-xl font-semibold">Connect your Music Drive</h2>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/55">Hubungkan akun Google Drive khusus musik. Koleksi tersimpan di cloud dan bisa diakses lintas perangkat.</p>
+        <button onClick={connectSavedMusic} className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-3 text-sm font-semibold shadow-lg shadow-violet-950/40"><GoogleLogo size={18}/> Connect Google Drive</button>
+        <p className="mt-4 text-[10px] text-white/35">Akses Drive hanya untuk file yang dibuat atau dipilih oleh aplikasi.</p>
+      </div>
+    </div>:<>
+      <nav className="flex gap-1 overflow-x-auto border-b border-white/10 px-3 py-2 [scrollbar-width:none]">
+        {NAV.map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>{setSection(item.id);setActivePlaylist(null);setSelected([]);}} className={'inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-[11px] transition '+(section===item.id?'bg-violet-400/20 text-violet-100 ring-1 ring-violet-300/20':'text-white/45 hover:bg-white/5 hover:text-white/80')}><Icon size={15}/>{item.label}</button>;})}
+      </nav>
+      <main className="flex-1 overflow-y-auto p-3 pb-24 sm:p-5">
+        {section==='overview'&&<div className="mx-auto max-w-6xl space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3"><div><div className="text-[10px] uppercase tracking-[.24em] text-violet-200/55">Your collection</div><h1 className="mt-1 text-2xl font-semibold">Music, saved beautifully.</h1><p className="mt-1 text-xs text-white/40">All your favorite sounds, in one private cloud library.</p></div><button onClick={()=>setSection('upload')} className={action+' bg-violet-500 text-white'}><UploadSimple size={15}/> Upload music</button></div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[['Songs',songs.length,MusicNote],['Albums',albums.length,Disc],['Artists',artists.length,Users],['Playlists',playlists.length,ListMusic]].map(([label,value,Icon]:any)=><div key={label} className={panel+' p-4'}><div className="flex items-center justify-between text-white/45"><span className="text-xs">{label}</span><Icon size={17}/></div><div className="mt-3 text-2xl font-semibold tabular-nums">{value}</div></div>)}
+          </div>
+          <div className={panel+' p-4'}>
+            <div className="flex items-center justify-between"><div><div className="text-sm font-semibold">Cloud storage</div><div className="mt-1 text-xs text-white/45">{formatBytes(storage.usedBytes+storage.reservedBytes)} of 10 GB used</div></div><div className="text-lg font-semibold tabular-nums">{pct}%</div></div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400" style={{width:pct+'%'}}/></div>
+            <div className="mt-2 flex justify-between text-[10px] text-white/35"><span>{formatBytes(storage.usedBytes)} used</span><span>{formatBytes(storage.availableBytes)} available</span></div>
+            {pct>=95&&<p className="mt-2 flex items-center gap-2 text-xs text-rose-200"><WarningCircle size={15}/> Storage almost full.</p>}
+            {pct>=80&&pct<95&&<p className="mt-2 flex items-center gap-2 text-xs text-amber-200"><WarningCircle size={15}/> Storage has reached 80%.</p>}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <section className={panel+' p-4'}><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Recently added</h2><button onClick={()=>setSection('songs')} className="text-[10px] text-violet-200">View all</button></div>{songs.slice(0,5).map((s,i)=><TrackRow key={s.id} track={s} index={i}/>)}{!songs.length&&<p className="py-8 text-center text-xs text-white/35">Your cloud library is waiting for its first song.</p>}</section>
+            <section className={panel+' p-4'}><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Your playlists</h2><button onClick={()=>setSection('playlists')} className="text-[10px] text-violet-200">View all</button></div>{playlists.slice(0,5).map(p=><button key={p.id} onClick={()=>{setActivePlaylist(p.id);setSection('songs');}} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-white/5"><div className="grid h-10 w-10 place-items-center rounded-xl bg-violet-400/15"><ListMusic size={19}/></div><div className="min-w-0 flex-1"><div className="truncate text-xs">{p.name}</div><div className="text-[10px] text-white/40">{p.trackIds?.length||0} songs</div></div></button>)}{!playlists.length&&<p className="py-8 text-center text-xs text-white/35">Create your first playlist.</p>}</section>
+          </div>
+        </div>}
+        {(section==='songs'||section==='favorites'||section==='recent')&&<div className="mx-auto max-w-6xl space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2"><div><h1 className="text-xl font-semibold">{activePlaylist!==null?playlists.find(p=>p.id===activePlaylist)?.name||'Playlist':NAV.find(n=>n.id===section)?.label}</h1><p className="mt-1 text-[11px] text-white/40">{visibleSongs.length} tracks</p></div><button onClick={()=>setSection('upload')} className={action+' bg-violet-500/20 text-violet-100'}><Plus size={14}/> Add music</button></div>
+          <div className="flex flex-wrap gap-2"><div className="flex min-w-48 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/15 px-3"><MagnifyingGlass size={15} className="text-white/35"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search title, artist, album…" className="w-full bg-transparent py-2.5 text-xs outline-none placeholder:text-white/30"/></div><select value={sort} onChange={e=>setSort(e.target.value)} className="rounded-xl border border-white/10 bg-[#201832] px-3 text-xs"><option value="uploadedAt">Recently added</option><option value="title">Title</option><option value="artist">Artist</option><option value="album">Album</option><option value="duration">Duration</option><option value="size">File size</option></select><select value={formatFilter} onChange={e=>setFormatFilter(e.target.value)} className="rounded-xl border border-white/10 bg-[#201832] px-3 text-xs"><option value="all">All formats</option>{['mpeg','flac','wav','mp4','aac','ogg','opus'].map(x=><option key={x} value={x}>{x.toUpperCase()}</option>)}</select></div>
+          {selected.length>0&&<div className="flex flex-wrap items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-400/10 p-2"><span className="mr-auto text-xs">{selected.length} selected</span><select defaultValue="" onChange={e=>{if(e.target.value)void addSelectedToPlaylist(Number(e.target.value));e.target.value='';}} className="rounded-lg bg-[#201832] px-2 py-2 text-xs"><option value="" disabled>Add to playlist…</option>{playlists.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><button onClick={()=>void removeTracks(selected)} disabled={busy} className={action+' bg-rose-500/15 text-rose-200'}><Trash size={14}/> Delete</button><button onClick={()=>setSelected([])} className={action+' text-white/50'}>Clear</button></div>}
+          <div className={panel+' divide-y divide-white/[.06] p-2'}>{visibleSongs.map((s,i)=><TrackRow key={s.id} track={s} index={i}/>)}{!visibleSongs.length&&<div className="py-14 text-center text-xs text-white/35">No songs found in this view.</div>}</div>
+        </div>}
+        {section==='albums'&&<div className="mx-auto max-w-6xl"><h1 className="mb-4 text-xl font-semibold">Albums</h1><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{albums.map(a=><button key={a.id} onClick={()=>{setQuery(a.album);setSection('songs');}} className={panel+' p-3 text-left'}><div className="mb-3 grid aspect-square place-items-center rounded-xl bg-gradient-to-br from-violet-500/30 to-fuchsia-400/15"><Disc size={36} className="text-violet-100/70"/></div><div className="truncate text-xs font-medium">{a.album}</div><div className="truncate text-[10px] text-white/40">{a.artist||'Unknown artist'}</div></button>)}</div>{!albums.length&&<p className="text-xs text-white/40">Album grouping appears when album metadata is available.</p>}</div>}
+        {section==='artists'&&<div className="mx-auto max-w-6xl"><h1 className="mb-4 text-xl font-semibold">Artists</h1><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{artists.map(a=><button key={a} onClick={()=>{setQuery(a);setSection('songs');}} className={panel+' p-4 text-left'}><div className="mb-3 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-violet-500/30 to-fuchsia-400/15"><Users size={25}/></div><div className="truncate text-xs font-medium">{a}</div><div className="text-[10px] text-white/40">{songs.filter(s=>s.artist===a).length} tracks</div></button>)}</div>{!artists.length&&<p className="text-xs text-white/40">Artists will be grouped from song metadata.</p>}</div>}
+        {section==='playlists'&&<div className="mx-auto max-w-6xl space-y-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-semibold">Playlists</h1><p className="text-xs text-white/40">Curate your own listening sessions.</p></div><div className="flex gap-2"><input value={playlistName} onChange={e=>setPlaylistName(e.target.value)} placeholder="New playlist name" className="w-40 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs outline-none"/><button onClick={()=>void createPlaylist()} className={action+' bg-violet-500 text-white'}><Plus size={14}/> Create</button></div></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{playlists.map(p=><div key={p.id} className={panel+' p-3'}><button onClick={()=>{setActivePlaylist(p.id);setSection('songs');}} className="w-full text-left"><div className="mb-3 grid aspect-square place-items-center rounded-xl bg-gradient-to-br from-violet-500/30 to-fuchsia-400/15"><ListMusic size={34}/></div><div className="truncate text-sm font-medium">{p.name}</div><div className="text-[10px] text-white/40">{p.trackIds?.length||0} songs</div></button><div className="mt-3 flex gap-2"><button onClick={()=>void share('playlist',p.id)} className={action+' flex-1 bg-white/5'}><ShareNetwork size={13}/> Share</button><button onClick={async()=>{if(window.confirm('Delete playlist?')){await savedMusicApi.deletePlaylist(p.id);await refresh();}}} className={action+' text-rose-200'}><Trash size={14}/></button></div></div>)}</div>{!playlists.length&&<p className="text-xs text-white/40">No playlists yet.</p>}</div>}
+        {section==='upload'&&<div className="mx-auto max-w-3xl space-y-4"><div><h1 className="text-xl font-semibold">Upload Music</h1><p className="mt-1 text-xs text-white/40">Upload single or multiple audio files to your private Google Drive music folder.</p></div><button onClick={()=>fileInput.current?.click()} onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);void addFiles(e.dataTransfer.files);}} className={'flex w-full flex-col items-center justify-center rounded-3xl border border-dashed p-9 text-center transition '+(dragging?'border-violet-300 bg-violet-400/10':'border-white/20 bg-white/[.035] hover:bg-white/[.06]')}><CloudArrowUp size={42} className="text-violet-200"/><span className="mt-3 text-sm font-semibold">Drop your music here</span><span className="mt-1 text-xs text-white/40">or browse files · MP3, FLAC, WAV, M4A, AAC, OGG, Opus</span><span className="mt-4 rounded-xl bg-violet-500/20 px-4 py-2 text-xs text-violet-100">Choose files</span></button><input ref={fileInput} type="file" accept={SAVED_MUSIC_ACCEPT} multiple hidden onChange={e=>{if(e.target.files)void addFiles(e.target.files);e.target.value='';}}/><div className={panel+' p-4'}><h2 className="mb-3 text-sm font-semibold">Import from URL</h2><div className="flex gap-2"><input value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://example.com/audio.mp3" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-xs outline-none"/><button disabled={busy||!url.trim()} onClick={()=>void importUrl()} className={action+' bg-violet-500 text-white'}><LinkSimple size={14}/> Import</button></div><p className="mt-2 text-[10px] text-white/35">Direct HTTPS audio URLs only. DRM, paywall and protected streaming links are not supported.</p></div>{jobs.length>0&&<div className={panel+' p-4'}><h2 className="mb-3 text-sm font-semibold">Upload queue</h2>{jobs.map(j=><div key={j.id} className="mb-3 last:mb-0"><div className="flex items-center gap-2"><MusicNote size={16} className="text-violet-200"/><div className="min-w-0 flex-1"><div className="truncate text-xs">{j.file.name}</div><div className="text-[10px] text-white/40">{formatBytes(j.file.size)} · {j.status==='uploading'?j.progress+'%':j.status}</div></div>{j.status==='uploading'&&<button onClick={()=>j.controller.abort()} className="p-2 text-white/50"><X size={15}/></button>}{j.status==='error'&&<WarningCircle size={16} className="text-rose-300"/>}{j.status==='done'&&<CheckCircle size={16} className="text-emerald-300"/>}</div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400" style={{width:j.progress+'%'}}/></div>{j.error&&<p className="mt-1 text-[10px] text-rose-200">{j.error}</p>}</div>)}</div>}</div>}
+        {section==='storage'&&<div className="mx-auto max-w-3xl space-y-4"><h1 className="text-xl font-semibold">Storage Manager</h1><div className={panel+' p-5'}><div className="flex items-end justify-between"><div><div className="text-xs text-white/45">Used storage</div><div className="mt-1 text-3xl font-semibold">{formatBytes(storage.usedBytes+storage.reservedBytes)}</div></div><div className="text-right"><div className="text-xs text-white/45">Available</div><div className="mt-1 text-xl font-semibold text-violet-200">{formatBytes(storage.availableBytes)}</div></div></div><div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400" style={{width:pct+'%'}}/></div><div className="mt-2 flex justify-between text-xs text-white/40"><span>{pct}%</span><span>10 GB limit</span></div></div><div className={panel+' divide-y divide-white/10'}>{[['Audio files',storage.audioBytes],['Artwork',storage.artworkBytes],['Pending uploads',storage.reservedBytes]].map(([name,value]:any)=><div key={name} className="flex justify-between p-4 text-xs"><span className="text-white/55">{name}</span><span>{formatBytes(value)}</span></div>)}</div></div>}
+        {section==='settings'&&<div className="mx-auto max-w-3xl space-y-4"><h1 className="text-xl font-semibold">Settings</h1><div className={panel+' p-5'}><div className="flex items-center gap-3"><GoogleLogo size={28} className="text-violet-200"/><div className="min-w-0 flex-1"><div className="text-sm font-semibold">Google Drive connection</div><div className="truncate text-xs text-white/45">{email||'Connected'}</div></div><span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] text-emerald-200">Connected</span></div><button onClick={()=>void disconnect()} className={action+' mt-4 border border-rose-300/20 text-rose-200'}><SignOut size={14}/> Disconnect</button></div><div className={panel+' p-5'}><div className="text-sm font-semibold">Library preferences</div><p className="mt-2 text-xs leading-5 text-white/45">Saved Music uses the existing SullyOS music player. Your private Drive folder is not made public; sharing links grant access only to the selected song or playlist.</p><div className="mt-3 flex items-center justify-between text-xs"><span className="text-white/50">Application storage limit</span><span>10 GB</span></div></div></div>}
+      </main>
+    </>}
+    {editing&&<div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4"><div className={panel+' w-full max-w-md p-5'}><div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold">Edit metadata</h2><button onClick={()=>setEditing(null)}><X size={18}/></button></div>{(['title','artist','album','genre','year'] as const).map(field=><label key={field} className="mb-3 block text-[11px] capitalize text-white/50">{field}<input value={String(editing[field]??'')} onChange={e=>setEditing({...editing,[field]:field==='year'?(e.target.value?Number(e.target.value):null):e.target.value})} className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-white outline-none"/></label>)}<div className="flex justify-end gap-2"><button onClick={()=>setEditing(null)} className={action+' text-white/55'}>Cancel</button><button onClick={()=>void saveEdit()} className={action+' bg-violet-500 text-white'}><Check size={14}/> Save changes</button></div></div></div>}
+    {shareLink&&<div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4"><div className={panel+' w-full max-w-md p-5'}><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Share link</h2><button onClick={()=>{setShareLink('');setShareTarget(null);}}><X size={18}/></button></div><p className="mb-2 text-xs text-white/45">Anyone with this link can play the selected content. The link expires in 7 days.</p><input readOnly value={shareLink} className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-violet-100"/><div className="mt-3 flex justify-between gap-2"><button onClick={()=>void navigator.clipboard.writeText(shareLink).then(()=>toast('Link copied.','success'))} className={action+' bg-violet-500 text-white'}>Copy link</button><button onClick={()=>setShareLink('')} className={action+' text-white/55'}>Close</button></div></div></div>}
+  </div>;
+};
+export default SavedMusicPage;

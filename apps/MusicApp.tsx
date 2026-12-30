@@ -13,6 +13,8 @@ import {
 import NeteaseProfilePage from './music/NeteaseProfilePage';
 import CharVisitPage from './music/CharVisitPage';
 import LocalLibraryPage from './music/LocalLibraryPage';
+import SavedMusicPage from './music/SavedMusicPage';
+import { consumeSavedMusicSession } from '../utils/savedMusic/api';
 import { shareOrDownloadBlob } from '../utils/shareExport';
 import { packageHas } from '../utils/iosPackage';
 
@@ -24,7 +26,7 @@ const fmtTime = (s: number) => {
   return `${m}:${ss.toString().padStart(2, '0')}`;
 };
 
-type View = 'search' | 'settings' | 'player' | 'profile' | 'visit_char' | 'local';
+type View = 'search' | 'settings' | 'player' | 'profile' | 'visit_char' | 'local' | 'saved';
 
 // ========================= 主组件 =========================
 // 音质档位：值是网易云接口的枚举，按钮上显示中文
@@ -114,9 +116,10 @@ const MusicApp: React.FC = () => {
   const neteaseOn = packageHas('neteaseMusic');
   const homeView: View = neteaseOn ? 'profile' : 'local';
   const [view, setView] = useState<View>(homeView);
+  useEffect(() => { if (consumeSavedMusicSession()) setView('saved'); }, []);
   // 显示开关挂在整个 App 上，离开设置页要收回，否则下次进来 Cookie 还是明文
   useEffect(() => { if (view !== 'settings') setShowMusicCookie(false); }, [view]);
-  const needsAccount = view !== 'settings';
+  const needsAccount = view !== 'settings' && view !== 'saved';
   useEffect(() => {
     setAccountViewOpen(needsAccount);
     return () => setAccountViewOpen(false);
@@ -659,7 +662,15 @@ const MusicApp: React.FC = () => {
           onOpenSearch={() => setView('search')}
           onOpenSettings={() => setView('settings')}
           onOpenLocal={() => setView('local')}
+          onOpenSavedMusic={() => setView('saved')}
           onVisitChar={id => { setVisitCharId(id); setView('visit_char'); trackEvent('进入角色音乐角落'); }}
+        />
+      )}
+      {view === 'saved' && (
+        <SavedMusicPage
+          onBack={() => setView(neteaseOn ? 'profile' : 'local')}
+          onOpenPlayer={() => setView('player')}
+          onToast={(message, type) => addToast(message, type || 'info')}
         />
       )}
       {view === 'local' && (

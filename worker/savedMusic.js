@@ -11,7 +11,7 @@ const sha = async value => [...new Uint8Array(await crypto.subtle.digest('SHA-25
 const bytesFromHex = value => new Uint8Array((String(value || '').match(/.{2}/g) || []).map(x => parseInt(x,16)));
 const safeName = value => String(value || 'Untitled').replace(/[\\/:*?"<>|]/g,'_').trim().slice(0,180) || 'Untitled';
 const safeMime = value => String(value || '').toLowerCase().split(';')[0].trim();
-const escapeHtml = value => String(value || '').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
+const escapeHtml = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const trackFromRow = row => ({
   id:Number(row.id), title:row.title, artist:row.artist || '', album:row.album || '', genre:row.genre || '',
   year:row.year == null ? null : Number(row.year), duration:Number(row.duration || 0), mimeType:row.mime_type,
