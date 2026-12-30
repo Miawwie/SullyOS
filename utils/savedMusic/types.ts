@@ -1,8 +1,8 @@
-export type SavedMusicSection = 'overview'|'songs'|'favorites'|'recent'|'albums'|'artists'|'playlists'|'upload'|'storage'|'settings';
+export type SavedMusicSection = 'overview'|'songs'|'favorites'|'recent'|'albums'|'artists'|'playlists'|'upload'|'storage'|'trash'|'statistics'|'queue'|'settings';
 export interface SavedMusicTrack {
   id:number; title:string; artist:string; album:string; genre:string; year:number|null;
   duration:number; mimeType:string; sizeBytes:number; uploadedAt:string; favorite:boolean;
-  playCount:number; lastPlayedAt:string|null; artworkUrl?:string|null; streamUrl?:string;
+  playCount:number; lastPlayedAt:string|null; artworkUrl?:string|null; streamUrl?:string; deletedAt?:string|null;
 }
 export interface SavedMusicPlaylist {
   id:number; name:string; description:string; coverUrl:string|null; createdAt:string; trackIds:number[];
