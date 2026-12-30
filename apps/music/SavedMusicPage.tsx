@@ -169,7 +169,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
   };
   const updateSongArtwork=async(file:File)=>{
     if(!editing)return;
-    if(!/^image\\/(png|jpeg|webp)$/.test(file.type)||file.size>512*1024){toast('Artwork harus PNG, JPEG, atau WebP maksimal 512 KB.','error');return;}
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>512*1024){toast('Artwork harus PNG, JPEG, atau WebP maksimal 512 KB.','error');return;}
     const dataUrl=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Gagal membaca artwork.'));reader.readAsDataURL(file);});
     try{const result=await savedMusicApi.saveArtwork(editing.id,dataUrl);setSongs(prev=>prev.map(s=>s.id===editing.id?result.song:s));setEditing(result.song);toast('Artwork diperbarui.','success');}
     catch(e:any){toast(e.message,'error');}
