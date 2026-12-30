@@ -38,8 +38,10 @@ jobs:
       PROXY_CF_SCRIPT_NAME: ${{ secrets.PROXY_CF_SCRIPT_NAME }}
       PROXY_DEPLOY_MODE: ${{ inputs.mode || 'deploy' }}
     steps:
-      - name: Checkout master
+      - name: Checkout selected branch
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Setup Node
         uses: actions/setup-node@v7
