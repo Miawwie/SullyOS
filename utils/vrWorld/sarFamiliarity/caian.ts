@@ -1601,151 +1601,151 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 649–649.
             "answer-2": {
                 lines: [
-                    c("合理！这里设施这么多。", "happy"),
+                    c("Masuk akal! Fasilitas di sini banyak sekali.", "happy"),
                 ],
             },
         },
     },
     {
         id: "C3-08", npc: 'caian', rank: 3, kind: "topic",
-        title: "活动室像不像家", start: "start",
+        title: "Apakah ruang kegiatan terasa seperti rumah", start: "start",
         nodes: {
             // Source paragraphs 651–651.
             "start": {
                 lines: [
-                    c("你觉得这里现在像不像一个固定会回来的地方？", "curious"),
+                    c("Menurutmu, apakah tempat ini sekarang terasa seperti tempat yang selalu ingin kamu datangi kembali?", "curious"),
                 ],
                 choices: [
-                    {"label":"有点","next":"answer-1"},
-                    {"label":"还差得远","next":"answer-2"},
+                    {"label":"Sedikit","next":"answer-1"},
+                    {"label":"Masih jauh","next":"answer-2"},
                 ],
             },
             // Source paragraphs 654–654.
             "answer-1": {
                 lines: [
-                    c("那就好。我很喜欢这种感觉。", "normal"),
+                    c("Baguslah. Aku sangat menyukai perasaan seperti ini.", "normal"),
                 ],
             },
             // Source paragraphs 655–655.
             "answer-2": {
                 lines: [
-                    c("那继续改！管理员还有工作。", "normal"),
+                    c("Kalau begitu, kita terus memperbaikinya! Administrator masih punya pekerjaan.", "normal"),
                 ],
             },
         },
     },
     {
         id: "C3-09", npc: 'caian', rank: 3, kind: "topic",
-        title: "没用的小事", start: "start",
+        title: "Hal-hal kecil yang tidak penting", start: "start",
         nodes: {
             // Source paragraphs 657–657.
             "start": {
                 lines: [
-                    c("你会记住别人那些完全没用的小事吗？", "curious"),
+                    c("Apa kamu mengingat hal-hal kecil tentang orang lain yang sebenarnya sama sekali tidak penting?", "curious"),
                 ],
                 choices: [
                     {"label":"Ya","next":"answer-1"},
-                    {"label":"不会","next":"answer-2"},
+                    {"label":"Tidak","next":"answer-2"},
                 ],
             },
             // Source paragraphs 660–660.
             "answer-1": {
                 lines: [
-                    c("我也是。最后留下来的经常就是这些。", "shy"),
+                    c("Aku juga begitu. Justru hal-hal seperti inilah yang sering tertinggal dalam ingatan.", "shy"),
                 ],
             },
             // Source paragraphs 661–661.
             "answer-2": {
                 lines: [
-                    c("那可能是我比较奇怪。", "normal"),
+                    c("Mungkin aku memang agak aneh.", "normal"),
                 ],
             },
         },
     },
     {
         id: "C3-10", npc: 'caian', rank: 3, kind: "topic",
-        title: "今天只说废话", start: "start",
+        title: "Hari ini hanya bicara omong kosong", start: "start",
         nodes: {
             // Source paragraphs 663–663.
             "start": {
                 lines: [
-                    c("今天我打算！不讲企划、不讲 SAR，也不安利游戏。", "normal"),
+                    c("Hari ini aku berencana! Tidak membahas rencana, tidak membahas SAR, dan tidak merekomendasikan game.", "normal"),
                 ],
                 choices: [
-                    {"label":"那讲什么","next":"answer-1"},
-                    {"label":"你做得到吗","next":"answer-2"},
+                    {"label":"Lalu mau bicara apa?","next":"answer-1"},
+                    {"label":"Memangnya kamu bisa?","next":"answer-2"},
                 ],
             },
             // Source paragraphs 666–666.
             "answer-1": {
                 lines: [
-                    c("不知道。随便聊两句也行。", "normal"),
+                    c("Tidak tahu. Mengobrol santai sebentar juga boleh.", "normal"),
                 ],
             },
             // Source paragraphs 667–667.
             "answer-2": {
                 lines: [
-                    c("……你这句话已经让我想反驳了。", "normal"),
+                    c("…Kalimatmu itu saja sudah membuatku ingin membantah.", "normal"),
                 ],
             },
         },
     },
     {
         id: "C3-SPECIAL", npc: 'caian', rank: 3, kind: "event",
-        title: "以前的我也很好", start: "start",
+        title: "Diriku yang dulu juga baik", start: "start",
         nodes: {
             // Source paragraphs 670–671.
             "start": {
                 lines: [
-                    c("（User名）。", "normal"),
-                    c("你今天也来了啊。", "normal"),
+                    c("(Nama pengguna).", "normal"),
+                    c("Kamu datang lagi hari ini.", "normal"),
                 ],
                 choices: [
-                    {"label":"你赶我？","next":"chase-away"},
-                    {"label":"来待一会儿","next":"stay"},
-                    {"label":"你今天怎么这么安静？","next":"quiet"},
+                    {"label":"Kamu mengusirku?","next":"chase-away"},
+                    {"label":"Aku mampir sebentar","next":"stay"},
+                    {"label":"Kenapa kamu begitu pendiam hari ini?","next":"quiet"},
                 ],
             },
             // Source paragraphs 676–678.
             "chase-away": {
                 lines: [
-                    c("不是！", "curious"),
-                    c("怎么可能。", "curious"),
-                    c("这里随时欢迎你 。", "happy"),
+                    c("Bukan!", "curious"),
+                    c("Mana mungkin.", "curious"),
+                    c("Kamu selalu diterima di sini.", "happy"),
                 ],
                 next: "before",
             },
             // Source paragraphs 681–682.
             "stay": {
                 lines: [
-                    c("好啊。", "happy"),
-                    c("那我也陪你呆在这里。", "normal2"),
+                    c("Baik.", "happy"),
+                    c("Kalau begitu, aku akan menemanimu di sini.", "normal2"),
                 ],
                 next: "before",
             },
             // Source paragraphs 685–685.
             "quiet": {
                 lines: [
-                    c("我平时有那么吵吗？", "curious"),
+                    c("Apa biasanya aku seribut itu?", "curious"),
                 ],
                 choices: [
                     {"label":"Punya","next":"loud"},
-                    {"label":"超级吵","next":"super-loud"},
-                    {"label":"还好","next":"not-really"},
+                    {"label":"Berisik sekali","next":"super-loud"},
+                    {"label":"Biasa saja","next":"not-really"},
                 ],
             },
             // Source paragraphs 690–690.
             "loud": {
                 lines: [
-                    c("回答得也太快了吧！", "normal"),
+                    c("Jawabanmu cepat sekali!", "normal"),
                 ],
                 next: "before",
             },
             // Source paragraphs 693–694.
             "super-loud": {
                 lines: [
-                    c("喂！！", "embarrassed"),
-                    c("至少给我留一点面子吧！", "normal"),
+                    c("Hei!!", "embarrassed"),
+                    c("Setidaknya jaga sedikit harga diriku!", "normal"),
                 ],
                 next: "before",
             },
@@ -1753,27 +1753,27 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "not-really": {
                 lines: [
                     c("……", "shy"),
-                    c("你这个答案反而让我有点不好意思。", "shy"),
+                    c("Jawabanmu justru membuatku sedikit malu.", "shy"),
                 ],
                 next: "before",
             },
             // Source paragraphs 701–702.
             "before": {
                 lines: [
-                    c("其实，我以前不是这样的。", "normal2"),
-                    c("你应该已经从艾文那里听说过一点吧。", "normal2"),
+                    c("Sebenarnya, dulu aku tidak seperti ini.", "normal2"),
+                    c("Sepertinya kamu sudah mendengar sedikit dari Aiven, kan?", "normal2"),
                 ],
                 choices: [
-                    {"label":"听说你以前很宅","next":"homebody"},
-                    {"label":"听说你以前很安静","next":"used-to-be-quiet"},
-                    {"label":"他什么都没说","next":"said-nothing"},
+                    {"label":"Katanya dulu kamu anak rumahan","next":"homebody"},
+                    {"label":"Katanya dulu kamu pendiam","next":"used-to-be-quiet"},
+                    {"label":"Dia tidak mengatakan apa-apa","next":"said-nothing"},
                 ],
             },
             // Source paragraphs 707–708.
             "homebody": {
                 lines: [
-                    c("这个倒是一点都没变！", "happy"),
-                    c("我现在也很宅好吗！", "happy"),
+                    c("Kalau yang ini sama sekali tidak berubah!", "happy"),
+                    c("Sekarang pun aku masih anak rumahan, tahu!", "happy"),
                 ],
                 next: "past-life",
             },
@@ -1781,18 +1781,18 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "used-to-be-quiet": {
                 lines: [
                     c("Hm.", "avoidant"),
-                    c("特别安静。", "avoidant"),
+                    c("Sangat pendiam.", "avoidant"),
                 ],
                 next: "past-life",
             },
             // Source paragraphs 715–721.
             "said-nothing": {
                 lines: [
-                    c("真的？", "curious"),
-                    c("艾文居然这么守口如瓶。", "curious"),
-                    c("突然有点感动。", "happy"),
-                    a("我听得见。", "normal"),
-                    c("你什么时候在那里的？！", "embarrassed"),
+                    c("Benarkah?", "curious"),
+                    c("Aiven ternyata bisa menjaga rahasia.", "curious"),
+                    c("Tiba-tiba aku sedikit terharu.", "happy"),
+                    a("Aku bisa mendengarmu.", "normal"),
+                    c("Sejak kapan kamu ada di sana?!", "embarrassed"),
                     c("……", "embarrassed"),
                     c("Sudahlah.", "embarrassed"),
                 ],
@@ -1913,7 +1913,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 792–793.
             "cool": {
                 lines: [
-                    c("真的？", "curious"),
+                    c("Benarkah?", "curious"),
                     c("那至少说明没白练。", "happy"),
                 ],
                 next: "aiven",
