@@ -24,7 +24,7 @@ const fmtTime = (s: number) => {
   return `${m}:${ss.toString().padStart(2, '0')}`;
 };
 
-type View = 'search' | 'settings' | 'player' | 'profile' | 'visit_char' | 'local';
+type View = 'search' | 'settings' | 'player' | 'profile' | 'visit_char' | 'local' | 'bandcamp';
 
 // ========================= 主组件 =========================
 // 音质档位：值是网易云接口的枚举，按钮上显示中文
@@ -130,6 +130,9 @@ const MusicApp: React.FC = () => {
     setVisitCharId(intent.characterId || null);
     setView(intent.entryId === 'visit_char' ? (intent.characterId ? 'visit_char' : 'profile') : (intent.entryId || 'profile') as View);
   });
+  const [bandcampInput, setBandcampInput] = useState('');
+  const [bandcampPlayerUrl, setBandcampPlayerUrl] = useState('');
+  const [bandcampError, setBandcampError] = useState('');
   const [keyword, setKeyword] = useState('');
   const [results, setResults] = useState<Song[]>([]);
   const [searching, setSearching] = useState(false);
@@ -194,6 +197,12 @@ const MusicApp: React.FC = () => {
             >
               <UserIcon size={16} weight="bold" />
             </button>
+            <button
+              onClick={() => setView('bandcamp')}
+              className="relative before:absolute before:-inset-y-1.5 before:-left-1.5 before:-right-1 before:content-[''] px-2 py-1 rounded-full text-xs transition-all shizuku-glass"
+              style={{ color: C.primary }}
+              title="Bandcamp"
+            >Bandcamp</button>
             <button
               onClick={() => setView('settings')}
               className="relative before:absolute before:-inset-y-1.5 before:-left-1 before:-right-1.5 before:content-[''] p-1.5 rounded-full transition-all"
@@ -484,6 +493,61 @@ const MusicApp: React.FC = () => {
     );
   };
 
+  // ════════════════ Bandcamp 官方播放器 ════════════════
+  const renderBandcamp = () => (
+    <div className="sully-side-inset flex flex-col h-full relative" style={{ background: `linear-gradient(180deg, #ffffff 0%, ${C.bg} 50%, ${C.bgDeep} 100%)` }}>
+      <BokehBg />
+      <MizuHeader title="Bandcamp" onBack={() => setView(neteaseOn ? 'search' : 'local')} />
+      <div className="flex-1 overflow-y-auto px-4 py-5 relative z-10 space-y-4">
+        <div className="rounded-2xl p-4 shizuku-glass space-y-2">
+          <div className="text-sm font-semibold" style={{ color: C.primary }}>Putar musik dari Bandcamp</div>
+          <p className="text-xs leading-relaxed" style={{ color: C.muted }}>Tempel URL player resmi Bandcamp dari menu Share / Embed. Pemutaran berlangsung langsung melalui player Bandcamp.</p>
+          <input
+            value={bandcampInput}
+            onChange={e => { setBandcampInput(e.target.value); setBandcampError(''); }}
+            placeholder="https://...bandcamp.com/EmbeddedPlayer/..."
+            className="w-full rounded-xl px-3 py-3 text-xs outline-none shizuku-glass"
+            style={{ color: C.text, border: FIELD_BORDER }}
+            inputMode="url"
+          />
+          {bandcampError && <p className="text-xs" style={{ color: '#c45b68' }}>{bandcampError}</p>}
+          <button
+            onClick={() => {
+              try {
+                const parsed = new URL(bandcampInput.trim());
+                if (parsed.protocol !== 'https:' || !/(^|\\.)bandcamp\\.com$/i.test(parsed.hostname) || !parsed.pathname.includes('/EmbeddedPlayer/')) {
+                  setBandcampError('Gunakan URL HTTPS player resmi Bandcamp (EmbeddedPlayer).');
+                  return;
+                }
+                setBandcampPlayerUrl(parsed.toString());
+                setBandcampError('');
+              } catch { setBandcampError('URL Bandcamp tidak valid.'); }
+            }}
+            className="w-full rounded-xl py-3 text-xs font-semibold text-white"
+            style={{ background: `linear-gradient(135deg, ${C.primary}, ${C.accent})` }}
+          >Putar di SullyOS</button>
+        </div>
+        {bandcampPlayerUrl ? (
+          <div className="rounded-2xl overflow-hidden shizuku-glass p-2">
+            <iframe
+              key={bandcampPlayerUrl}
+              src={bandcampPlayerUrl}
+              title="Bandcamp music player"
+              loading="lazy"
+              allow="autoplay"
+              className="w-full border-0 rounded-xl"
+              style={{ height: 472, background: '#fff' }}
+            />
+            <button onClick={() => setBandcampPlayerUrl('')} className="w-full py-2 text-xs" style={{ color: C.muted }}>Tutup player</button>
+          </div>
+        ) : (
+          <div className="rounded-2xl p-5 text-center shizuku-glass text-xs" style={{ color: C.muted }}>Player Bandcamp akan muncul di sini.</div>
+        )}
+        <a href="https://bandcamp.com/" target="_blank" rel="noreferrer" className="block text-center text-xs underline" style={{ color: C.primary }}>Buka Bandcamp untuk mencari musik</a>
+      </div>
+    </div>
+  );
+
   // ════════════════ 设置页 ════════════════
   const renderSettings = () => {
     const setDraft = (updates: Partial<typeof cfg>) => setCfg({ ...cfg, ...updates });
@@ -650,6 +714,7 @@ const MusicApp: React.FC = () => {
     // 左右边距由各页自己加，背景渐变才能铺到屏幕边
     <div className="absolute inset-0 px-0 overflow-hidden">
       {neteaseOn && view === 'search' && renderSearch()}
+      {view === 'bandcamp' && renderBandcamp()}
       {view === 'player' && renderPlayer()}
       {neteaseOn && view === 'settings' && renderSettings()}
       {neteaseOn && view === 'profile' && (
