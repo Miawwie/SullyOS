@@ -99,14 +99,14 @@ export async function uploadWithProgress(
           if(!result.data?.id)throw new Error('Google Drive tidak mengembalikan file ID.');
           fileId=String(result.data.id);offset=file.size;break;
         }
-        offset=readOffset(result.range)||end+1;
+        offset=readOffset(result.range);
         retries=0;
       }catch(error){
         if((error as any)?.name==='AbortError')throw error;
         retries+=1;
         if(retries>5)throw error;
         await new Promise(resolve=>setTimeout(resolve,Math.min(1000*2**(retries-1),8000)));
-        const status=await send(new Blob([]),'bytes */'+file.size,offset);
+        const status=await send(new Blob([]),'*/'+file.size,offset);
         if(status.status===200||status.status===201){
           if(!status.data?.id)throw new Error('Google Drive tidak mengembalikan file ID.');
           fileId=String(status.data.id);offset=file.size;break;
