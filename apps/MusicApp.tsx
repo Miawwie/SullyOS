@@ -134,6 +134,7 @@ const MusicApp: React.FC = () => {
   const [bandcampPlayerUrl, setBandcampPlayerUrl] = useState('');
   const [bandcampError, setBandcampError] = useState('');
   const [bandcampResolving, setBandcampResolving] = useState(false);
+  const [bandcampReturnView, setBandcampReturnView] = useState<View>(homeView);
   const [keyword, setKeyword] = useState('');
   const [results, setResults] = useState<Song[]>([]);
   const [searching, setSearching] = useState(false);
@@ -199,7 +200,7 @@ const MusicApp: React.FC = () => {
               <UserIcon size={16} weight="bold" />
             </button>
             <button
-              onClick={() => setView('bandcamp')}
+              onClick={() => { setBandcampReturnView('search'); setView('bandcamp'); }}
               className="relative before:absolute before:-inset-y-1.5 before:-left-1.5 before:-right-1 before:content-[''] px-2 py-1 rounded-full text-xs transition-all shizuku-glass"
               style={{ color: C.primary }}
               title="Bandcamp"
@@ -308,7 +309,7 @@ const MusicApp: React.FC = () => {
       <div className="sully-side-inset flex flex-col h-full relative"
         style={{ background: `linear-gradient(180deg, #ffffff 0%, ${C.bg} 60%, ${C.bgDeep} 100%)` }}>
         <BokehBg />
-        <MizuHeader title="正在播放" onBack={() => setView(neteaseOn ? 'search' : 'local')} />
+        <MizuHeader title="正在播放" onBack={() => setView(bandcampReturnView)} />
 
         {/* 横着的手机：唱片缩小、和歌名同一行，省出的高度给歌词，进度和按钮始终看得见 */}
         <div className="flex-1 min-h-0 flex flex-col items-center px-5 pt-4 pb-3 relative z-10 overflow-hidden short:grid short:grid-cols-[auto_minmax(0,1fr)] short:grid-rows-[auto_auto_minmax(3.5rem,1fr)_auto_auto_auto] short:gap-x-5 short:pt-1 short:pb-[max(0.25rem,var(--safe-bottom,0px))]">
@@ -732,7 +733,7 @@ const MusicApp: React.FC = () => {
           onOpenPlayer={() => setView('player')}
           onOpenSearch={() => setView('search')}
           onOpenSettings={() => setView('settings')}
-          onOpenBandcamp={() => setView('bandcamp')}
+          onOpenBandcamp={() => { setBandcampReturnView('profile'); setView('bandcamp'); }}
           onOpenLocal={() => setView('local')}
           onVisitChar={id => { setVisitCharId(id); setView('visit_char'); trackEvent('进入角色音乐角落'); }}
         />
