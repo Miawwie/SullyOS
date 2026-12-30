@@ -279,11 +279,16 @@ async function handle(request,env) {
   }
   if(path==='/history'&&request.method==='POST'){
     const body=await request.json(),row=await getSong(env,owner,Number(body.id));if(!row)return error('Lagu tidak ditemukan.',404);
-    const playedAt=new Date().toISOString();
-    await db.batch([
-      db.prepare('INSERT INTO sm_history(owner_email,song_id,position,played_at) VALUES(?,?,?,?)').bind(owner,row.id,Math.max(0,Number(body.position)||0),playedAt),
-      db.prepare('UPDATE sm_songs SET play_count=play_count+1,last_played_at=? WHERE id=? AND owner_email=?').bind(playedAt,row.id,owner)
-    ]);
+    const playedAt=new Date().toISOString(),position=Math.max(0,Number(body.position)||0);
+    if(body.started===true){
+      await db.batch([
+        db.prepare('INSERT INTO sm_history(owner_email,song_id,position,played_at) VALUES(?,?,?,?)').bind(owner,row.id,position,playedAt),
+        db.prepare('UPDATE sm_songs SET play_count=play_count+1,last_played_at=? WHERE id=? AND owner_email=?').bind(playedAt,row.id,owner)
+      ]);
+    }else{
+      const latest=await db.prepare('SELECT id FROM sm_history WHERE owner_email=? AND song_id=? ORDER BY id DESC LIMIT 1').bind(owner,row.id).first();
+      if(latest)await db.prepare('UPDATE sm_history SET position=?,played_at=? WHERE id=? AND owner_email=?').bind(position,playedAt,latest.id,owner).run();
+    }
     return json({ok:true});
   }
   if(path==='/playlists'&&request.method==='GET'){

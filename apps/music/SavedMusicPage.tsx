@@ -4,7 +4,7 @@ import {
   ShareNetwork,Disc,Users,ClockCounterClockwise,HardDrives,ListMusic,UploadSimple,LinkSimple,X,
   CheckCircle,WarningCircle,PencilSimple,Shuffle,Repeat,GoogleLogo,SignOut,Check,
 } from '@phosphor-icons/react';
-import {useMusic,type Song} from '../../context/MusicContext';
+import {useMusic,useMusicProgress,type Song} from '../../context/MusicContext';
 import {connectSavedMusic,consumeSavedMusicSession,savedMusicApi,uploadWithProgress} from '../../utils/savedMusic/api';
 import {extractAudioMetadata,formatAudioTime,formatBytes,type AudioMetadata} from '../../utils/savedMusic/metadata';
 import {SAVED_MUSIC_ACCEPT,SAVED_MUSIC_LIMIT_BYTES,type SavedMusicSection,type SavedMusicTrack,type SavedMusicStorage} from '../../utils/savedMusic/types';
@@ -28,6 +28,9 @@ const playerSong=(s:SavedMusicTrack,url:string):Song=>({
 
 const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
   const {playSong,current,playing,togglePlay}=useMusic();
+  const {progress}=useMusicProgress();
+  const progressRef=useRef(progress);
+  useEffect(()=>{progressRef.current=progress;},[progress]);
   const [section,setSection]=useState<SavedMusicSection>('overview');
   const [connected,setConnected]=useState(false);
   const [email,setEmail]=useState('');
@@ -87,7 +90,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
       const index=Math.max(0,queue.findIndex(s=>s.savedMusicId===track.id));
       playSong(queue[index],{replaceQueue:queue,startIdx:index});
       onOpenPlayer();
-      void savedMusicApi.history(track.id,0).catch(()=>{});
+      void savedMusicApi.history(track.id,0,true).catch(()=>{});
     }catch(e:any){toast(e.message||'Musik tidak dapat diputar.','error');}
   },[visibleSongs,playSong,onOpenPlayer,toast]);
 
@@ -158,6 +161,12 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
   const albums=useMemo(()=>Array.from(new Map(songs.filter(s=>s.album).map(s=>[s.artist+'::'+s.album,s])).values()),[songs]);
   const artists=useMemo(()=>Array.from(new Set(songs.map(s=>s.artist).filter(Boolean))),[songs]);
   const currentSavedId=(current as any)?.savedMusicId;
+  useEffect(()=>{
+    if(!currentSavedId)return;
+    const savePosition=()=>{void savedMusicApi.history(currentSavedId,progressRef.current,false).catch(()=>{});};
+    const timer=window.setInterval(savePosition,15000);
+    return()=>{window.clearInterval(timer);savePosition();};
+  },[currentSavedId]);
   const TrackRow=({track,index}:{track:SavedMusicTrack;index:number})=><div key={track.id} className="group flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/[.06] transition">
     <button onClick={()=>currentSavedId===track.id?togglePlay():void play(track)} className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-violet-500/30 to-fuchsia-500/20 flex items-center justify-center">
       {track.artworkUrl?<img src={track.artworkUrl} alt="" className="h-full w-full object-cover"/>:<MusicNote size={20} className="text-violet-200"/>}
