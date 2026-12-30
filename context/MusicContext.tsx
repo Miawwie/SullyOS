@@ -891,11 +891,17 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return;
       }
 
-      // External provider branch: SoundCloud tracks resolve their own stream URL and never call NetEase.
-      if (song.externalSource === 'soundcloud' && song.externalStreamUrl) {
+      // External provider branch: resolve SoundCloud URLs on every play so expired stream links are refreshed.
+      if (song.externalSource === 'soundcloud' && song.externalPermalinkUrl) {
+        const response = await fetch(`/api/soundcloud?action=resolve&url=${encodeURIComponent(song.externalPermalinkUrl)}`);
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload?.url) {
+          throw new Error(payload?.error || `SoundCloud resolve failed (HTTP ${response.status})`);
+        }
+        if (seq !== playSeqRef.current) return;
         const a = audioRef.current!;
         if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src);
-        a.src = song.externalStreamUrl;
+        a.src = payload.url;
         a.play().catch(() => {});
         setLyric([]);
         setTlyric([]);
