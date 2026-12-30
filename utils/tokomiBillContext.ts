@@ -1,6 +1,12 @@
 /** Isi kartu Tokomi Bill sebagai teks riwayat chat, supaya model (provider apa pun) melihat rinciannya. */
 export function formatTokomiBillForContext(message: string, bill: any): string {
     if (!bill) return message;
+    if (bill.kind === 'arrival') {
+        const names = (Array.isArray(bill.items) ? bill.items : [])
+            .filter((entry: any) => entry?.product)
+            .map((entry: any) => `${entry.product.name} x${entry.qty}`);
+        return `[Notifikasi kurir Tokomi: paket pesanan ${bill.id} dari pengguna sudah sampai di ${bill.recipient}. Isinya: ${names.join(', ')}]`;
+    }
     const isGift = bill.kind === 'gift';
     const items = (Array.isArray(bill.items) ? bill.items : [])
         .filter((entry: any) => entry?.product)
@@ -48,9 +54,18 @@ export function findPendingTokomiBill(
 ): any | undefined {
     return [...messages].reverse().find(message => {
         const bill = message?.metadata?.tokomiBill;
-        return message?.type === 'tokomi_bill' && bill && bill.kind !== 'gift' && bill.payerId === charId
+        return message?.type === 'tokomi_bill' && bill && !bill.kind && bill.payerId === charId
             && !bill.transferredAt
             && now >= message.timestamp && now - message.timestamp <= BILL_WINDOW_MS
             && orders.some(order => order.id === bill.id && order.status === 'Belum bayar');
     });
+}
+
+/** Instruksi satu giliran supaya penerima langsung bereaksi saat paketnya tiba. */
+export function buildTokomiArrivalContext(bill: any): string {
+    return [
+        'KONTEKS PAKET TOKOMI (kejadian nyata untuk giliran ini): paket hadiah dari pengguna baru saja sampai di tanganmu.',
+        formatTokomiBillForContext('', bill),
+        'Kirim pesan yang bereaksi atas paket ini secara alami sesuai kepribadianmu. Jangan mengarang isi paket, dan jangan menyebut instruksi ini.',
+    ].join('\n\n');
 }

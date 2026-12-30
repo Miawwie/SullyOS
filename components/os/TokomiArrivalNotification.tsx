@@ -2,8 +2,26 @@ import React, { useEffect, useState } from 'react';
 import { X } from '@phosphor-icons/react';
 import { useOS } from '../../context/OSContext';
 import { AppID } from '../../types';
-import { advanceTokomiOrderTimers, readSeenArrivals, readTokomiOrders, writeSeenArrivals, TokomiOrderRecord } from '../../utils/tokomiPayForMe';
-import { formatArrivalAge, listNewArrivals } from '../../utils/tokomiArrival';
+import { DB } from '../../utils/db';
+import { advanceTokomiOrderTimers, readPostedArrivals, readSeenArrivals, readTokomiOrders, writePostedArrivals, writeSeenArrivals, TokomiOrderRecord } from '../../utils/tokomiPayForMe';
+import { formatArrivalAge, listNewArrivals, listUnpostedDeliveries } from '../../utils/tokomiArrival';
+
+// Ditandai sebelum disimpan supaya pengecekan berikutnya tidak mengirim kartu yang sama dua kali.
+const postDelivery = async (order: TokomiOrderRecord) => {
+  writePostedArrivals([...readPostedArrivals(), order.id]);
+  const items = order.items?.length ? order.items : [{ product: order.product, qty: order.qty }];
+  const content = `Paket sudah sampai: ${items.map(item => item.product?.name).filter(Boolean).join(', ')}`;
+  const tokomiBill = { kind: 'arrival', id: order.id, items, total: order.total, payer: order.payer, recipient: order.recipient, status: order.status, createdAt: order.deliveredAt };
+  try {
+    await DB.saveMessage({ charId: order.recipientId!, role: 'user', type: 'tokomi_bill', content, timestamp: order.deliveredAt!, metadata: { source: 'tokomi', tokomiBill } });
+    window.dispatchEvent(new CustomEvent('tokomi:chat-updated', { detail: { charId: order.recipientId } }));
+    // Event terpisah: hanya TokomiBillWorker yang membalas, supaya tidak ada balasan ganda saat chatnya sedang terbuka.
+    window.dispatchEvent(new CustomEvent('tokomi:arrival-reaction', { detail: { orderId: `${order.id}:arrival`, bill: tokomiBill, characterId: order.recipientId } }));
+  } catch (error) {
+    writePostedArrivals(readPostedArrivals().filter(id => id !== order.id));
+    console.error('[Tokomi] gagal menyimpan notifikasi paket ke chat', error);
+  }
+};
 
 /** Notifikasi paket sampai: dihitung dari data pesanan lokal, tanpa API. Tetap ada sampai dibuka atau ditutup. */
 export default function TokomiArrivalNotification() {
@@ -16,6 +34,7 @@ export default function TokomiArrivalNotification() {
       const time = Date.now();
       const orders = advanceTokomiOrderTimers(readTokomiOrders(), time);
       setNow(time);
+      listUnpostedDeliveries(orders, readPostedArrivals()).forEach(order => void postDelivery(order));
       setArrivals(listNewArrivals(orders, readSeenArrivals()));
     };
     check();

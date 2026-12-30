@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useOS } from '../context/OSContext';
 import { useChatAI } from '../hooks/useChatAI';
 import { DB } from '../utils/db';
-import { buildTokomiGiftContext } from '../utils/tokomiBillContext';
+import { buildTokomiArrivalContext, buildTokomiGiftContext } from '../utils/tokomiBillContext';
 
 type TokomiBillJob = {
   orderId: string;
@@ -85,8 +85,17 @@ const TokomiBillWorker: React.FC = () => {
       setJobs(current => [...current, detail]);
     };
     window.addEventListener('tokomi:pay-for-me-request', receive);
-    return () => window.removeEventListener('tokomi:pay-for-me-request', receive);
+    window.addEventListener('tokomi:arrival-reaction', receive);
+    return () => {
+      window.removeEventListener('tokomi:pay-for-me-request', receive);
+      window.removeEventListener('tokomi:arrival-reaction', receive);
+    };
   }, []);
+
+  // Karakter yang sudah dihapus tidak boleh menahan antrean.
+  useEffect(() => {
+    if (job && characters.length && !char) setJobs(current => current.slice(1));
+  }, [job, char, characters.length]);
 
   useEffect(() => {
     if (!job || !char || char.id !== job.characterId || isTyping) return;
@@ -98,7 +107,8 @@ const TokomiBillWorker: React.FC = () => {
         if (cancelled || startedJobs.current.has(job.orderId)) return;
         startedJobs.current.add(job.orderId);
         queuedJobs.current.delete(job.orderId);
-        await triggerAI(before, { payForMeContext: (job.bill as { kind?: string }).kind === 'gift' ? buildTokomiGiftContext(job.bill) : buildPayForMeContext(job) });
+        await triggerAI(before, { payForMeContext: (job.bill as { kind?: string }).kind === 'arrival' ? buildTokomiArrivalContext(job.bill) : (job.bill as { kind?: string }).kind === 'gift' ? buildTokomiGiftContext(job.bill) : buildPayForMeContext(job) });
+        window.dispatchEvent(new CustomEvent('tokomi:chat-updated', { detail: { charId: job.characterId } }));
       } catch (error) {
         console.error('[Tokomi] Background Pay for Me processing failed', error);
         addToast('AI gagal memproses permintaan pembayaran', 'error');

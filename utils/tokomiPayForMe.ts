@@ -11,6 +11,7 @@ export interface TokomiOrderRecord {
   message: string;
   nextStatusAt?: number;
   deliveredAt?: number;
+  recipientId?: string;
   items?: { product: any; qty: number }[];
 }
 export interface TokomiReturnRecord {
@@ -51,6 +52,8 @@ export const readTokomiOrders = (): TokomiOrderRecord[] => readList<TokomiOrderR
 export const writeTokomiOrders = (orders: TokomiOrderRecord[]) => writeList('orders', orders);
 export const readSeenArrivals = (): string[] => readList<string>('arrivalSeen');
 export const writeSeenArrivals = (ids: string[]) => writeList('arrivalSeen', ids.slice(-200));
+export const readPostedArrivals = (): string[] => readList<string>('arrivalPosted');
+export const writePostedArrivals = (ids: string[]) => writeList('arrivalPosted', ids.slice(-200));
 export const readTokomiReturns = (): TokomiReturnRecord[] => readList<TokomiReturnRecord>('returns');
 export const writeTokomiReturns = (returns: TokomiReturnRecord[]) => writeList('returns', returns);
 export const readTokomiReviews = (): TokomiReviewRecord[] => readList<TokomiReviewRecord>('reviews');

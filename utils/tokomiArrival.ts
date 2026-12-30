@@ -12,3 +12,8 @@ export function formatArrivalAge(deliveredAt: number, now: number): string {
   if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} jam yg lalu`;
   return `${Math.floor(minutes / (24 * 60))} hari yg lalu`;
 }
+
+/** Paket untuk karakter yang sudah sampai tapi belum diumumkan di chatnya. */
+export function listUnpostedDeliveries<T extends { id: string; status: string; deliveredAt?: number; recipientId?: string }>(orders: T[], posted: string[]): T[] {
+  return orders.filter(order => order.status === 'Sudah Diterima' && order.deliveredAt && order.recipientId && !posted.includes(order.id));
+}
