@@ -157,7 +157,7 @@ export const SAR_CAIAN_INTRO_DIALOGUE: Record<string, SARDialogueNode> = {
         lines: [
             c('Oh begitu. Jadi di duniamu hal ini dipahami seperti itu?', 'curious'),
             c('Dengan data, kepribadian, pengalaman, dan cara bicara seseorang disimulasikan, lalu…', 'serious'),
-            c('唔。', 'normal'),
+            c('Hmm.', 'normal'),
             c('Entah harus dibilang terasa familier atau justru agak ajaib.', 'curious'),
         ],
         next: 'card-wrap',
