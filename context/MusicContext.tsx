@@ -680,6 +680,11 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       else toast('已加入「一起写的歌」', 'success');
       return true;
     }
+    // ── SoundCloud 不使用网易云 like API ──
+    if (current.externalSource === 'soundcloud') {
+      toast('SoundCloud 收藏暂不支持', 'info');
+      return false;
+    }
     // ── 网易云歌 ──
     if (!cfg.cookie) { toast('需要登录网易云账号', 'error'); return false; }
     if (!likedSet) return false;
