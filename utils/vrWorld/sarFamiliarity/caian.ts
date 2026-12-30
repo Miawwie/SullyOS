@@ -489,9 +489,9 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 154–156.
             "record-explanation": {
                 lines: [
-                    c("就是登记一下成为活动室的正式一员？", "happy"),
-                    c("没有奖励，也没什么实际用途。", "normal"),
-                    c("就只是觉得想给你点什么头衔？", "normal2"),
+                    c("Hanya mendaftarkanmu sebagai anggota resmi ruang kegiatan?", "happy"),
+                    c("Tidak ada hadiah atau kegunaan khusus.", "normal"),
+                    c("Aku hanya merasa ingin memberimu semacam gelar.", "normal2"),
                 ],
                 choices: [
                     {"label":"Boleh","next":"accept"},
@@ -501,179 +501,179 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 158–158.
             "accept": {
                 lines: [
-                    c("好！", "happy"),
+                    c("Baik!", "happy"),
                 ],
                 next: "member-card",
             },
             // Source paragraphs 161–163.
             "decline": {
                 lines: [
-                    c("也行！", "normal"),
-                    c("那就不登记。", "normal2"),
-                    c("第一次使用管理员权限，总不能拿来强迫别人留下名字吧。", "happy"),
+                    c("Boleh juga!", "normal"),
+                    c("Kalau begitu, tidak perlu mendaftar.", "normal2"),
+                    c("Masa pertama kali menggunakan wewenang administrator malah kupakai untuk memaksa orang mencantumkan nama?", "happy"),
                 ],
                 next: "ending",
             },
             "member-card": {
                 lines: [],
                 next: "registered",
-                effect: {"kind":"membership-card","title":"SAR成员 #0001","text":"正式上任后的第一位访客。","items":["成员：（User名）","记录人：Caian"],"interactive":true},
-                rewards: [{"kind":"souvenir","id":"caian-membership","title":"SAR 成员 #0001","description":"成员：（User名）\n记录人：Caian\n备注：正式上任后的第一位访客。"}],
+                effect: {"kind":"membership-card","title":"Anggota SAR #0001","text":"Pengunjung pertama setelah aku resmi menjabat.","items":["Anggota: (Nama pengguna)","Pencatat: Caian"],"interactive":true},
+                rewards: [{"kind":"souvenir","id":"caian-membership","title":"Anggota SAR #0001","description":"成员：（User名）\n记录人：Caian\n备注：正式上任后的第一位访客。"}],
             },
             // Source paragraphs 172–173.
             "registered": {
                 lines: [
-                    c("完成！", "happy"),
-                    c("嘿嘿。", "happy"),
+                    c("Selesai!", "happy"),
+                    c("Hehe.", "happy"),
                 ],
                 next: "ending",
             },
             // Source paragraphs 174–175.
             "ending": {
                 lines: [
-                    c("总之。", "normal"),
-                    c("以后也请多关照啦，（User名）。", "happy"),
+                    c("Pokoknya.", "normal"),
+                    c("Mohon kerja samanya ke depannya juga, (Nama pengguna).", "happy"),
                 ],
             },
         },
     },
     {
         id: "C-SULLY", npc: 'caian', rank: 1, kind: "encounter",
-        title: "那个头像，绝对是他！", start: "start",
+        title: "Avatar itu pasti dia!", start: "start",
         condition: "sully-in-sar",
         nodes: {
             "start": {
                 lines: [
-                    c("Sully？！", "curious"),
-                    c("我刚刚看到了Sully对吧！那个头像！绝对是他！", "curious", ["curious","curious","serious"]),
-                    c("不过它好像不认识我？", "curious"),
+                    c("Sully?!", "curious"),
+                    c("Aku baru saja melihat Sully, kan?! Avatar itu! Pasti dia!", "curious", ["curious","curious","serious"]),
+                    c("Tapi sepertinya dia tidak mengenaliku?", "curious"),
                 ],
                 choices: [
-                    {"label":"那是我的猫！","next":"my-cat"},
-                    {"label":"你们认识？","next":"know-him"},
-                    {"label":"你吃了塞博蘑菇","next":"mushroom"},
+                    {"label":"Itu kucingku!","next":"my-cat"},
+                    {"label":"Kalian saling kenal?","next":"know-him"},
+                    {"label":"Kamu makan jamur siber?","next":"mushroom"},
                 ],
             },
             "my-cat": {
                 lines: [
-                    c("你的？", "curious"),
-                    c("也就是你那里也有一个Sully……", "serious"),
+                    c("Punyamu?", "curious"),
+                    c("Berarti di tempatmu juga ada Sully…", "serious"),
                 ],
                 next: "ending",
             },
             "know-him": {
                 lines: [
-                    c("该说是认识吗？", "normal2"),
+                    c("Apa bisa dibilang saling kenal?", "normal2"),
                 ],
                 next: "ending",
             },
             "mushroom": {
                 lines: [
-                    c("那我现在应该电子昏迷吗！", "embarrassed"),
+                    c("Jadi sekarang aku harus pingsan secara elektronik?!", "embarrassed"),
                 ],
                 next: "ending",
             },
             "ending": {
                 lines: [
-                    c("在我们的世界，最大的仿生人公司的客服也叫Sully", "normal2"),
-                    c("不过似乎不是同一个人", "curious"),
-                    c("不重要了！看样子在这个世界里它过得也挺不错。", "happy"),
+                    c("Di dunia kami, layanan pelanggan perusahaan manusia sintetis terbesar juga bernama Sully", "normal2"),
+                    c("Tapi sepertinya bukan orang yang sama", "curious"),
+                    c("Sudahlah! Sepertinya dia juga hidup cukup baik di dunia ini.", "happy"),
                 ],
             },
         },
     },
     {
         id: "C2-01", npc: 'caian', rank: 2, kind: "topic",
-        title: "最近在玩什么", start: "start",
+        title: "Sedang main apa belakangan ini", start: "start",
         nodes: {
             // Source paragraphs 181–181.
             "start": {
                 lines: [
-                    c("你最近在玩什么游戏？", "curious"),
+                    c("Game apa yang sedang kamu mainkan belakangan ini?", "curious"),
                 ],
                 choices: [
-                    {"label":"有沉迷的","next":"answer-1"},
-                    {"label":"没什么想玩的","next":"answer-2"},
-                    {"label":"没时间","next":"answer-3"},
+                    {"label":"Ada yang sedang membuatku kecanduan","next":"answer-1"},
+                    {"label":"Tidak ada yang ingin dimainkan","next":"answer-2"},
+                    {"label":"Tidak punya waktu","next":"answer-3"},
                 ],
             },
             // Source paragraphs 185–185.
             "answer-1": {
                 lines: [
-                    c("我喜欢听别人聊最近在沉迷什么。", "normal"),
+                    c("Aku suka mendengar orang bercerita tentang game yang sedang membuat mereka kecanduan.", "normal"),
                 ],
             },
             // Source paragraphs 186–186.
             "answer-2": {
                 lines: [
-                    c("我也会，总是有一段时间会游戏荒啊。", "warm"),
+                    c("Aku juga begitu. Kadang ada masa ketika tidak tahu mau memainkan game apa.", "warm"),
                 ],
             },
             // Source paragraphs 187–187.
             "answer-3": {
                 lines: [
-                    c("呃啊，太现实了。", "normal"),
+                    c("Aduh, itu terlalu realistis.", "normal"),
                 ],
             },
         },
     },
     {
         id: "C2-02", npc: 'caian', rank: 2, kind: "topic",
-        title: "沉没意志", start: "start",
+        title: "Kehendak yang Tenggelam", start: "start",
         nodes: {
             // Source paragraphs 189–189.
             "start": {
                 lines: [
-                    c("你玩过《沉没意志》吗？", "curious"),
+                    c("Kamu pernah memainkan “Kehendak yang Tenggelam”?", "curious"),
                 ],
                 choices: [
-                    {"label":"玩过","next":"answer-1"},
+                    {"label":"Pernah","next":"answer-1"},
                     {"label":"Tidak punya","next":"answer-2"},
-                    {"label":"你又要安利了","next":"answer-3"},
+                    {"label":"Kamu mau merekomendasikannya lagi","next":"answer-3"},
                 ],
             },
             // Source paragraphs 193–193.
             "answer-1": {
                 lines: [
-                    c("你也玩过啊！……突然有点高兴。", "happy", ["happy","normal"]),
+                    c("Kamu juga pernah memainkannya!… Entah kenapa aku jadi senang.", "happy", ["happy","normal"]),
                 ],
                 next: "ending",
             },
             // Source paragraphs 194–194.
             "answer-2": {
                 lines: [
-                    c("那我要安利了！我很喜欢它。", "happy", ["happy","normal"]),
+                    c("Kalau begitu aku akan merekomendasikannya! Aku sangat menyukainya.", "happy", ["happy","normal"]),
                 ],
                 next: "ending",
             },
             // Source paragraphs 195–195.
             "answer-3": {
                 lines: [
-                    c("真正喜欢的游戏当然值得多讲几次！", "happy"),
+                    c("Game yang benar-benar disukai tentu layak dibicarakan berkali-kali!", "happy"),
                 ],
                 next: "ending",
             },
             // Source paragraphs 196–196.
             "ending": {
                 lines: [
-                    c("如果是你的话，我还挺想知道你玩完会怎么想。", "normal2"),
+                    c("Kalau kamu yang memainkannya, aku ingin tahu pendapatmu setelah selesai.", "normal2"),
                 ],
             },
         },
     },
     {
         id: "C2-03", npc: 'caian', rank: 2, kind: "topic",
-        title: "游戏里的废话", start: "start",
+        title: "Obrolan tidak penting dalam game", start: "start",
         nodes: {
             // Source paragraphs 198–198.
             "start": {
                 lines: [
-                    c("我很喜欢游戏里那些完全没用的对话。", "normal"),
+                    c("Aku suka dialog dalam game yang sebenarnya sama sekali tidak berguna.", "normal"),
                 ],
                 choices: [
-                    {"label":"我也喜欢","next":"answer-1"},
-                    {"label":"我会跳过","next":"answer-2"},
-                    {"label":"所以你也天天说废话？","next":"answer-3"},
+                    {"label":"Aku juga suka","next":"answer-1"},
+                    {"label":"Aku biasanya melewatinya","next":"answer-2"},
+                    {"label":"Jadi kamu juga bicara hal tidak penting setiap hari?","next":"answer-3"},
                 ],
             },
             // Source paragraphs 202–202.
@@ -944,7 +944,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("别紧张！这不是测试，也没有标准答案。", "happy", ["happy","normal2"]),
                 ],
                 choices: [
-                    {"label":"好！","next":"yes"},
+                    {"label":"Baik!","next":"yes"},
                     {"label":"这什么，二星好感事件？","next":"two-stars"},
                     {"label":"Tidak mau","next":"no"},
                 ],
@@ -1332,7 +1332,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 544–554.
             "photo-invitation": {
                 lines: [
-                    c("完成！", "normal"),
+                    c("Selesai!", "normal"),
                     a("可以走了吗。", "sleeping"),
                     c("等等！", "normal"),
                     c("第一次会议还差一样东西。", "happy"),
@@ -1978,7 +1978,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "friends": {
                 lines: [
                     c("嗯。", "warm"),
-                    c("嘿嘿。", "happy"),
+                    c("Hehe.", "happy"),
                     c("那就好。", "happy"),
                 ],
                 next: "now",
