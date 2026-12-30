@@ -131,6 +131,7 @@ const MusicApp: React.FC = () => {
     setView(intent.entryId === 'visit_char' ? (intent.characterId ? 'visit_char' : 'profile') : (intent.entryId || 'profile') as View);
   });
   const [keyword, setKeyword] = useState('');
+  const [musicSource, setMusicSource] = useState<'netease' | 'soundcloud'>('netease');
   const [results, setResults] = useState<Song[]>([]);
   const [searching, setSearching] = useState(false);
   const lyricBoxRef = useRef<HTMLDivElement | null>(null);
@@ -155,6 +156,25 @@ const MusicApp: React.FC = () => {
     setSearching(true);
     trackEvent('搜索一首歌');
     try {
+      if (musicSource === 'soundcloud') {
+        const response = await fetch(`https://sullyos-soundcloud-api.onrender.com/search?q=${encodeURIComponent(kw)}&limit=30`);
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload?.error || `HTTP ${response.status}`);
+        const songs: Song[] = (payload?.tracks || []).map((s: any) => ({
+          id: -Math.abs(Number(s.id)),
+          name: s.title || 'Untitled',
+          artists: s.artist || 'SoundCloud',
+          album: 'SoundCloud',
+          albumPic: toHttps(s.artworkUrl || ''),
+          duration: (Number(s.durationMs) || 0) / 1000,
+          fee: 0,
+          externalSource: 'soundcloud' as const,
+          externalPermalinkUrl: s.permalinkUrl || '',
+        }));
+        setResults(songs);
+        if (!songs.length) addToast('Tidak ada track SoundCloud yang ditemukan', 'info');
+        return;
+      }
       const r = await musicApi.search(cfg, kw);
       const songs: Song[] = (r?.result?.songs || []).map((s: any) => ({
         id: s.id, name: s.name,
@@ -174,7 +194,7 @@ const MusicApp: React.FC = () => {
     } finally {
       setSearching(false);
     }
-  }, [keyword, cfg, addToast]);
+  }, [keyword, cfg, addToast, musicSource]);
 
   // ════════════════ 搜索页 ════════════════
   const renderSearch = () => (
@@ -205,6 +225,18 @@ const MusicApp: React.FC = () => {
         }
       />
       <SearchBar value={keyword} onChange={setKeyword} onSearch={doSearch} searching={searching} />
+      <div className="px-5 -mt-1 mb-2 flex items-center gap-2 relative z-10">
+        <button onClick={() => { setMusicSource('netease'); setResults([]); }}
+          className="px-3 py-1 rounded-full text-xs transition-all"
+          style={{ background: musicSource === 'netease' ? `linear-gradient(135deg, ${C.primary}, ${C.accent})` : C.glass, color: musicSource === 'netease' ? '#fff' : C.muted, border: `1px solid ${C.glow}35` }}>
+          NetEase
+        </button>
+        <button onClick={() => { setMusicSource('soundcloud'); setResults([]); }}
+          className="px-3 py-1 rounded-full text-xs transition-all"
+          style={{ background: musicSource === 'soundcloud' ? `linear-gradient(135deg, ${C.primary}, ${C.accent})` : C.glass, color: musicSource === 'soundcloud' ? '#fff' : C.muted, border: `1px solid ${C.glow}35` }}>
+          SoundCloud
+        </button>
+      </div>
 
       {/* 用户状态 — 玻璃标签 */}
       {profile && (
@@ -257,7 +289,21 @@ const MusicApp: React.FC = () => {
             duration={fmtTime(s.duration)}
             isVip={s.fee === 1}
             isActive={current?.id === s.id}
-            onClick={() => { playSong(s); trackEvent('播放搜索结果里的一首歌'); }}
+            onClick={() => {
+              if (s.externalSource === 'soundcloud') {
+                void (async () => {
+                  try {
+                    const response = await fetch(`https://sullyos-soundcloud-api.onrender.com/resolve?url=${encodeURIComponent(s.externalPermalinkUrl || '')}`);
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok || !payload?.url) throw new Error(payload?.error || 'Track tidak menyediakan stream yang bisa diputar');
+                    await playSong({ ...s, externalStreamUrl: payload.url });
+                  } catch (error: any) { addToast(`SoundCloud: ${error.message}`, 'error'); }
+                })();
+              } else {
+                playSong(s);
+              }
+              trackEvent('播放搜索结果里的一首歌');
+            }}
           />
         ))}
       </div>
