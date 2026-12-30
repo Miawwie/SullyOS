@@ -407,6 +407,8 @@ interface MusicContextType {
 
   // 操作
   playSong: (song: Song, opts?: { alsoSetQueue?: boolean; replaceQueue?: Song[]; startIdx?: number }) => Promise<void>;
+  addNextSong: (song:Song)=>void;
+  moveQueueItem: (from:number,to:number)=>void;
   togglePlay: () => void;
   nextSong: () => void;
   prevSong: () => void;
@@ -975,6 +977,24 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [toast]);
 
+  const addNextSong=useCallback((song:Song)=>{
+    const q=queueRef.current.slice(),cur=idxRef.current;
+    const existing=q.findIndex(item=>item.id===song.id);
+    if(existing>=0)q.splice(existing,1);
+    const insertAt=Math.max(0,Math.min(q.length,cur+1));
+    q.splice(insertAt,0,song);
+    setQueueState(q);
+    if(cur<0)setIdx(0);
+  },[]);
+  const moveQueueItem=useCallback((from:number,to:number)=>{
+    const q=queueRef.current.slice();
+    if(from<0||to<0||from>=q.length||to>=q.length||from===to)return;
+    const currentSong=idxRef.current>=0?q[idxRef.current]:null;
+    const [moved]=q.splice(from,1);q.splice(to,0,moved);
+    setQueueState(q);
+    if(currentSong)setIdx(q.indexOf(currentSong));
+  },[]);
+
   // 下一首 / 上一首
   const nextSong = useCallback(() => {
     const q = queueRef.current; if (!q.length) return;
@@ -1202,7 +1222,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     playing, duration, playbackRate, setPlaybackRate, loadingSong,
     lyric, tlyric,
     profile, profileLoading, setAccountViewOpen, likesStatus, retryAccount,
-    playSong, togglePlay, nextSong, prevSong, seek,
+    playSong, addNextSong, moveQueueItem, togglePlay, nextSong, prevSong, seek,
     playMode, setPlayMode,
     liked, toggleLike,
     listeningTogetherWith, removeListeningPartner,
