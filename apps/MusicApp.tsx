@@ -157,7 +157,7 @@ const MusicApp: React.FC = () => {
     trackEvent('搜索一首歌');
     try {
       if (musicSource === 'soundcloud') {
-        const response = await fetch(`https://sullyos-soundcloud-api.onrender.com/search?q=${encodeURIComponent(kw)}&limit=30`);
+        const response = await fetch(`/api/soundcloud?action=search&q=${encodeURIComponent(kw)}&limit=30`);
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload?.error || `HTTP ${response.status}`);
         const songs: Song[] = (payload?.tracks || []).map((s: any) => ({
@@ -290,18 +290,7 @@ const MusicApp: React.FC = () => {
             isVip={s.fee === 1}
             isActive={current?.id === s.id}
             onClick={() => {
-              if (s.externalSource === 'soundcloud') {
-                void (async () => {
-                  try {
-                    const response = await fetch(`https://sullyos-soundcloud-api.onrender.com/resolve?url=${encodeURIComponent(s.externalPermalinkUrl || '')}`);
-                    const payload = await response.json().catch(() => ({}));
-                    if (!response.ok || !payload?.url) throw new Error(payload?.error || 'Track tidak menyediakan stream yang bisa diputar');
-                    await playSong({ ...s, externalStreamUrl: payload.url });
-                  } catch (error: any) { addToast(`SoundCloud: ${error.message}`, 'error'); }
-                })();
-              } else {
-                playSong(s);
-              }
+              playSong(s);
               trackEvent('播放搜索结果里的一首歌');
             }}
           />
