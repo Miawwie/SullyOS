@@ -102,7 +102,7 @@ async function requireOwner(request,env) {
 async function storage(env,owner) {
   const db=requireDb(env);
   await db.prepare('DELETE FROM sm_uploads WHERE created_at<?').bind(now()-86400).run();
-  const used=await db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS audio,COALESCE(SUM(artwork_bytes),0) AS artwork FROM sm_songs WHERE owner_email=?').bind(owner).first();
+  const used=await db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS audio,COALESCE(SUM(artwork_bytes),0)+(SELECT COALESCE(SUM(CAST(length(cover_url)*0.75 AS INTEGER)),0) FROM sm_playlists WHERE owner_email=?) AS artwork FROM sm_songs WHERE owner_email=?').bind(owner,owner).first();
   const pending=await db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS n FROM sm_uploads WHERE owner_email=?').bind(owner).first();
   const audioBytes=Number(used?.audio||0),artworkBytes=Number(used?.artwork||0),usedBytes=audioBytes+artworkBytes,reservedBytes=Number(pending?.n||0);
   return {usedBytes,reservedBytes,limitBytes:MAX_QUOTA,audioBytes,artworkBytes,availableBytes:Math.max(0,MAX_QUOTA-usedBytes-reservedBytes)};
@@ -321,6 +321,15 @@ async function handle(request,env) {
     const id=Number(playlist[1]),body=await request.json(),row=await db.prepare('SELECT id FROM sm_playlists WHERE id=? AND owner_email=?').bind(id,owner).first();if(!row)return error('Playlist tidak ditemukan.',404);
     if(typeof body.name==='string')await db.prepare('UPDATE sm_playlists SET name=? WHERE id=? AND owner_email=?').bind(body.name.trim().slice(0,100),id,owner).run();
     if(typeof body.description==='string')await db.prepare('UPDATE sm_playlists SET description=? WHERE id=? AND owner_email=?').bind(body.description.slice(0,500),id,owner).run();
+    if(typeof body.coverUrl==='string'){
+      const dataUrl=body.coverUrl;
+      if(dataUrl && !/^data:image\\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl))return error('Format cover playlist tidak valid.');
+      if(dataUrl.length>700000)return error('Cover playlist maksimal 512 KB.',413);
+      const current=await storage(env,owner),old=await db.prepare('SELECT cover_url FROM sm_playlists WHERE id=?').bind(id).first();
+      const oldBytes=Math.round(String(old?.cover_url||'').length*0.75),newBytes=Math.round(dataUrl.length*0.75);
+      if(newBytes-oldBytes>current.availableBytes)return error('Kuota Saved Music 10 GB tidak mencukupi untuk cover playlist.',413);
+      await db.prepare('UPDATE sm_playlists SET cover_url=? WHERE id=? AND owner_email=?').bind(dataUrl||null,id,owner).run();
+    }
     if(Array.isArray(body.trackIds)){
       const ids=[...new Set(body.trackIds.map(Number))].filter(Number.isSafeInteger);
       const placeholders=ids.map(()=>'?').join(',');
