@@ -338,7 +338,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 80–80.
             "answer-4": {
                 lines: [
-                    c("也行！这里又没有每日任务。", "happy"),
+                    c("Boleh juga! Lagi pula, di sini tidak ada misi harian.", "happy"),
                 ],
             },
         },
@@ -372,7 +372,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     {"label":"Kelihatan bodoh","next":"dork"},
                     {"label":"Bukankah memang wajahmu seperti ini?","next":"looks-same"},
                 ],
-                effect: {"kind":"admin-card","title":"Kartu Administrator Resmi","text":"Caian / SAR 彼方活动室","items":["管理员：Caian","Status: Administrator resmi"]},
+                effect: {"kind":"admin-card","title":"Kartu Administrator Resmi","text":"Caian / Ruang Kegiatan SAR Kanata","items":["Administrator: Caian","Status: Administrator resmi"]},
             },
             // Source paragraphs 96–97.
             "cute": {
@@ -518,7 +518,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 lines: [],
                 next: "registered",
                 effect: {"kind":"membership-card","title":"Anggota SAR #0001","text":"Pengunjung pertama setelah aku resmi menjabat.","items":["Anggota: (Nama pengguna)","Pencatat: Caian"],"interactive":true},
-                rewards: [{"kind":"souvenir","id":"caian-membership","title":"Anggota SAR #0001","description":"成员：（User名）\n记录人：Caian\n备注：正式上任后的第一位访客。"}],
+                rewards: [{"kind":"souvenir","id":"caian-membership","title":"Anggota SAR #0001","description":"Anggota: (Nama pengguna)\nPencatat: Caian\nCatatan: Pengunjung pertama setelah aku resmi menjabat."}],
             },
             // Source paragraphs 172–173.
             "registered": {
@@ -1207,7 +1207,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 lines: [
                     c("Hm.", "warm"),
                     c("Belum.", "Enduring Pain"),
-                    c("我有权限，所以反而不敢用。", "aboutaster"),
+                    c("Aku punya akses, justru karena itu aku tidak berani menggunakannya.", "aboutaster"),
                     c("Kedengarannya aneh, ya.", "aboutaster"),
                 ],
                 next: "thank-you",
@@ -1272,7 +1272,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     a("Sudah selesai.", "sleeping"),
                     c("Kalau begitu, kita tambahkan prosesi penutupan.", "embarrassed"),
                     a("……", "sleeping"),
-                    c("快点！", "happy"),
+                    c("Cepat!", "happy"),
                     a("Katanya mendukung hak otonomi.", "sad"),
                     c("Jangan gunakan prinsip SAR untuk menyerang ketua klub pada saat seperti ini!!", "embarrassed"),
                     a("…Aku datang.", "normal"),
@@ -1292,7 +1292,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 ],
                 choices: [
                     {"label":"Belum ada kesimpulan","next":"no-conclusion","flags":{"meetingConclusion":"Belum ada kesimpulan"}},
-                    {"label":"Menyarankan untuk menyikut sistem","next":"elbow-conclusion","flags":{"meetingConclusion":"肘击系统？（被驳回）"}},
+                    {"label":"Menyarankan untuk menyikut sistem","next":"elbow-conclusion","flags":{"meetingConclusion":"Menyikut sistem? (Ditolak)"}},
                     {"label":"Dibahas lain kali","next":"discuss-later","flags":{"meetingConclusion":"Dibahas lain kali"}},
                 ],
             },
@@ -1310,7 +1310,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 lines: [
                     c("Jangan masukkan itu ke notulen resmi!!", "embarrassed"),
                     a("Atau suruh dinosaurus yang trading forex itu membeli seluruh produsennya untuk diteliti.", "interested"),
-                    c("艾文！", "embarrassed"),
+                    c("Aiven!", "embarrassed"),
                 ],
                 next: "meeting-record",
             },
@@ -1326,8 +1326,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "meeting-record": {
                 lines: [],
                 next: "photo-invitation",
-                effect: {"kind":"meeting-record","title":"SAR / MEETING LOG 001","text":"议题：人工人格的沉默是否能够被视为一种自主选择\n参与者：Caian、Aiven（列席）、（User名）\n结论：{{meetingConclusion}}\n备注：讨论仍然有意义"},
-                rewards: [{"kind":"souvenir","id":"caian-meeting","title":"SAR / MEETING LOG 001","description":"议题：人工人格的沉默是否能够被视为一种自主选择\n参与者：Caian、Aiven（列席）、（User名）\n结论：{{meetingConclusion}}\n备注：讨论仍然有意义"}],
+                effect: {"kind":"meeting-record","title":"SAR / MEETING LOG 001","text":"Topik: Apakah diamnya kepribadian buatan dapat dianggap sebagai pilihan mandiri\nPeserta: Caian, Aiven (hadir), (Nama pengguna)\nKesimpulan: {{meetingConclusion}}\nCatatan: Diskusi ini tetap bermakna"},
+                rewards: [{"kind":"souvenir","id":"caian-meeting","title":"SAR / MEETING LOG 001","description":"Topik: Apakah diamnya kepribadian buatan dapat dianggap sebagai pilihan mandiri\nPeserta: Caian, Aiven (hadir), (Nama pengguna)\nKesimpulan: {{meetingConclusion}}\nCatatan: Diskusi ini tetap bermakna"}],
             },
             // Source paragraphs 544–554.
             "photo-invitation": {
@@ -1393,13 +1393,13 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "photo-studio": {
                 lines: [],
                 next: "photo-reward",
-                effect: {"kind":"photo-studio","title":"第一次 SAR 会议","text":"没有得到答案。不过是一次很好的会议！","items":["Caian","Aiven","（User名）"],"interactive":true},
-                rewards: [{"kind":"souvenir","id":"caian-photo","title":"第一次 SAR 会议","description":"Caian 笑得非常明显。\nAiven 看着镜头，表情和平时没有太大区别。\n（User名）也在照片里。\n照片背面后来多了一行凯恩的字：\n「没有得到答案。不过是一次很好的会议！」"}],
+                effect: {"kind":"photo-studio","title":"Rapat SAR Pertama","text":"Tidak mendapatkan jawaban. Namun, ini rapat yang sangat bagus!","items":["Caian","Aiven","(Nama pengguna)"],"interactive":true},
+                rewards: [{"kind":"souvenir","id":"caian-photo","title":"Rapat SAR Pertama","description":"Caian tersenyum sangat lebar.\nAiven menatap kamera dengan ekspresi yang hampir sama seperti biasanya.\n(Nama pengguna) juga ada di foto.\nBelakangan, ada satu baris tulisan Caian di belakang foto:\n“Tidak mendapatkan jawaban. Namun, ini rapat yang sangat bagus!”"}],
             },
             "photo-reward": {
                 lines: [],
                 next: "ending",
-                effect: {"kind":"notice","title":"Memperoleh foto kenangan “Rapat SAR Pertama”","text":"Caian 笑得非常明显。\nAiven 看着镜头，表情和平时没有太大区别。\n（User名）也在照片里。\n照片背面后来多了一行凯恩的字：\n「没有得到答案。不过是一次很好的会议！」"},
+                effect: {"kind":"notice","title":"Memperoleh foto kenangan “Rapat SAR Pertama”","text":"Caian tersenyum sangat lebar.\nAiven menatap kamera dengan ekspresi yang hampir sama seperti biasanya.\n(Nama pengguna) juga ada di foto.\nBelakangan, ada satu baris tulisan Caian di belakang foto:\n“Tidak mendapatkan jawaban. Namun, ini rapat yang sangat bagus!”"},
             },
             // Source paragraphs 604–604.
             "ending": {
@@ -1898,8 +1898,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 ],
                 choices: [
                     {"label":"Sedikit","next":"a-little"},
-                    {"label":"我觉得挺帅的","next":"cool"},
-                    {"label":"原来你自己也知道","next":"you-knew"},
+                    {"label":"Menurutku keren","next":"cool"},
+                    {"label":"Ternyata kamu sendiri juga tahu","next":"you-knew"},
                 ],
             },
             // Source paragraphs 788–789.
@@ -2064,7 +2064,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 ],
                 choices: [
                     {"label":"Tidak mau","next":"wont-forget"},
-                    {"label":"已经记住了","next":"remembered"},
+                    {"label":"Sudah kuingat","next":"remembered"},
                 ],
             },
             // Source paragraphs 893–893.
@@ -2178,72 +2178,72 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 choices: [
                     {"label":"Untuk apa memberikannya kepadaku?","next":"why-give"},
                     {"label":"Tanda cinta?","next":"love-token"},
-                    {"label":"里面不会有病毒吧","next":"virus"},
+                    {"label":"Di dalamnya tidak ada virus, kan?","next":"virus"},
                 ],
                 effectLine: 1,
-                effect: {"kind":"memory-card","title":"空白存档卡","text":"这个型号的备用卡，已经认真格式化过。"},
+                effect: {"kind":"memory-card","title":"Kartu penyimpanan kosong","text":"Kartu cadangan model ini sudah diformat dengan saksama."},
             },
             // Source paragraphs 951–954.
             "why-give": {
                 lines: [
-                    c("存东西啊。", "normal2"),
-                    c("照片、记录、乱七八糟的小事。", "happy"),
-                    c("反正彼方以后应该还会发生很多事情。", "happy"),
-                    c("慢慢放进去就好了。", "normal"),
+                    c("Untuk menyimpan sesuatu.", "normal2"),
+                    c("Foto, catatan, dan hal-hal kecil yang tidak penting.", "happy"),
+                    c("Bagaimanapun, sepertinya masih banyak hal yang akan terjadi di Kanata nanti.", "happy"),
+                    c("Kita bisa memasukkannya sedikit demi sedikit.", "normal"),
                 ],
                 next: "reward",
             },
             // Source paragraphs 957–960.
             "love-token": {
                 lines: [
-                    c("什——", "curious"),
-                    c("不是！！", "embarrassed"),
-                    c("就是一张存档卡！", "embarrassed"),
-                    c("你不要擅自增加道具说明！", "embarrassed"),
+                    c("A-apa—", "curious"),
+                    c("Bukan!!", "embarrassed"),
+                    c("Ini hanya kartu penyimpanan!", "embarrassed"),
+                    c("Jangan menambahkan deskripsi item seenaknya!", "embarrassed"),
                 ],
                 next: "reward",
             },
             // Source paragraphs 963–965.
             "virus": {
                 lines: [
-                    c("空卡！！", "embarrassed"),
-                    c("我亲自格式化的！", "normal"),
-                    c("你到底把管理员当什么了？！", "embarrassed"),
+                    c("Kartu kosong!!", "embarrassed"),
+                    c("Aku sendiri yang memformatnya!", "normal"),
+                    c("Sebenarnya kamu menganggap administrator itu apa?!", "embarrassed"),
                 ],
                 next: "reward",
             },
             "reward": {
                 lines: [],
                 next: "label",
-                effect: {"kind":"memory-card","title":"获得特殊物品：空白存档卡","text":"凯恩以前常用型号的旧式数据卡。\n被认真格式化过，目前什么也没有。\n卡片背面贴着一张歪了一点的标签：\n「（User名） / 彼方」\n似乎是准备留给以后，再慢慢装满的。"},
-                rewards: [{"kind":"souvenir","id":"caian-memory-card","title":"凯恩的备用存档卡","description":"凯恩以前常用型号的旧式数据卡。\n被认真格式化过，目前什么也没有。\n卡片背面贴着一张歪了一点的标签：\n「（User名） / 彼方」\n似乎是准备留给以后，再慢慢装满的。"}],
+                effect: {"kind":"memory-card","title":"Item spesial diperoleh: Kartu Penyimpanan Kosong","text":"Kartu data model lama yang dulu sering digunakan Caian.\nSudah diformat dengan saksama dan saat ini kosong.\nDi bagian belakang kartu tertempel label yang sedikit miring:\n“(Nama pengguna) / Kanata”\nSepertinya disiapkan untuk diisi perlahan-lahan nanti."},
+                rewards: [{"kind":"souvenir","id":"caian-memory-card","title":"Kartu Penyimpanan Cadangan Caian","description":"Kartu data model lama yang dulu sering digunakan Caian.\nSudah diformat dengan saksama dan saat ini kosong.\nDi bagian belakang kartu tertempel label yang sedikit miring:\n“(Nama pengguna) / Kanata”\nSepertinya disiapkan untuk diisi perlahan-lahan nanti."}],
             },
             // Source paragraphs 977–977.
             "label": {
                 lines: [
-                    c("标签有点歪…就这样吧！", "shy"),
+                    c("Labelnya agak miring… biarkan saja!", "shy"),
                 ],
                 choices: [
-                    {"label":"你贴的？","next":"you-labeled"},
-                    {"label":"我撕！","next":"tear-off"},
-                    {"label":"好","next":"okay"},
+                    {"label":"Kamu yang menempelkannya?","next":"you-labeled"},
+                    {"label":"Akan kulepas!","next":"tear-off"},
+                    {"label":"Baik","next":"okay"},
                 ],
             },
             // Source paragraphs 983–984.
             "you-labeled": {
                 lines: [
-                    c("不然呢！", "embarrassed"),
-                    c("总感觉不贴的话会被你当成普通的什么卡用掉。", "shy"),
+                    c("Memangnya kenapa!", "embarrassed"),
+                    c("Rasanya kalau tidak ditempeli label, kamu akan menggunakannya sebagai kartu biasa atau semacamnya.", "shy"),
                 ],
                 next: "ending",
             },
             // Source paragraphs 986–989.
             "tear-off": {
                 lines: [
-                    c("不许！！", "embarrassed"),
-                    c("至少等我不在的时候再——", "normal"),
-                    c("不对！", "curious"),
-                    c("我不在也不许！", "embarrassed"),
+                    c("Tidak boleh!!", "embarrassed"),
+                    c("Setidaknya tunggu sampai aku tidak ada, baru—", "normal"),
+                    c("Bukan begitu!", "curious"),
+                    c("Meski aku tidak ada, tetap tidak boleh!", "embarrassed"),
                 ],
                 next: "ending",
             },
@@ -2251,15 +2251,15 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "okay": {
                 lines: [
                     c("Hm.", "normal"),
-                    c("说不定以后用得上。", "happy"),
+                    c("Siapa tahu nanti akan berguna.", "happy"),
                 ],
                 next: "ending",
             },
             // Source paragraphs 994–995.
             "ending": {
                 lines: [
-                    c("好了！这就是我们是朋友的证明！", "happy"),
-                    c("我再说一次，这里随时欢迎你来，（user名）！", "happy"),
+                    c("Nah! Ini bukti bahwa kita berteman!", "happy"),
+                    c("Sekali lagi, kamu selalu diterima di sini, (Nama pengguna)!", "happy"),
                 ],
             },
         },
@@ -2270,69 +2270,69 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
 export const CAIAN_DAILY: FamiliarityDailyLines = {
     "time": {
         "morning": [
-            "早上好！"
+            "Selamat pagi!"
         ],
         "noon": [
-            "中午好！"
+            "Selamat siang!"
         ],
         "evening": [
-            "晚上好！"
+            "Selamat malam!"
         ],
         "night": [
-            "夜深了哦。"
+            "Sudah larut malam, lho."
         ]
     },
     "weather": {
         "clear": [
-            "今天天气不错呢！",
-            "太阳还不错吧？",
-            "今天是晴天呢。"
+            "Cuaca hari ini bagus!",
+            "Mataharinya cukup cerah, ya?",
+            "Hari ini cerah."
         ],
         "rain": [
-            "今天要出门的话，记得带伞哦",
-            "今天在下雨吧？",
-            "下雨了！"
+            "Kalau mau keluar hari ini, jangan lupa bawa payung.",
+            "Hari ini sedang hujan, ya?",
+            "Hujan turun!"
         ],
         "cloudy": [
-            "偶尔这样的天气也不错呢。",
-            "可能会下雨哦？"
+            "Sesekali cuaca seperti ini juga menyenangkan.",
+            "Sepertinya mungkin akan hujan, ya?"
         ]
     },
     "weekday": [
         [
-            "明天又是周一了哦……",
-            "今天就好好休息吧！",
-            "周末怎么每次都过得这么快？！"
+            "Besok sudah hari Senin lagi…",
+            "Istirahatlah dengan baik hari ini!",
+            "Kenapa akhir pekan selalu berlalu begitu cepat?!"
         ],
         [
-            "加油哦！",
-            "鼓起勇气面对周一吧！",
-            "今天又要上学了……"
+            "Semangat!",
+            "Kumpulkan keberanian untuk menghadapi hari Senin!",
+            "Hari ini harus sekolah lagi…"
         ],
         [
-            "今天过得还好吗？",
-            "艾文今天在学校还是老样子哦",
-            "周二了耶"
+            "Bagaimana harimu?",
+            "Aiven di sekolah hari ini masih seperti biasanya.",
+            "Sudah hari Selasa, ya"
         ],
         [
-            "坚持一下又要到周末了！",
-            "我这周末应该也在彼方研究模块吧",
-            "今天你过得如何？"
+            "Bertahan sedikit lagi, akhir pekan akan segera tiba!",
+            "Akhir pekan ini sepertinya aku juga akan meneliti modul di Kanata.",
+            "Bagaimana harimu hari ini?"
         ],
         [
-            "最近要不要试着放松一下?",
-            "感觉偶尔犒劳一下自己会不错！",
-            "今天晚上吃什么呢？"
+            "Bagaimana kalau mencoba sedikit bersantai belakangan ini?",
+            "Sepertinya sesekali memanjakan diri sendiri itu menyenangkan!",
+            "Malam ini mau makan apa?"
         ],
         [
-            "可以放松了！",
-            "周末有计划吗？",
-            "我今天准备通宵！"
+            "Sekarang waktunya bersantai!",
+            "Ada rencana untuk akhir pekan?",
+            "Hari ini aku berencana begadang semalaman!"
         ],
         [
-            "周末到啦！",
-            "今天准备做点什么？",
-            "我今天没有课！活动室时间增加！"
+            "Akhir pekan tiba!",
+            "Apa yang ingin kamu lakukan hari ini?",
+            "Hari ini aku tidak ada kelas! Waktu di ruang kegiatan bertambah!"
         ]
     ]
 };
