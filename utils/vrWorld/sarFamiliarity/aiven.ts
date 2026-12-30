@@ -273,137 +273,137 @@ const events: FamiliarityScene[] = [
 
 const easterEggs: FamiliarityScene[] = [
     {
-        id: 'A1-E01', npc: 'aiven', rank: 1, kind: 'easter', title: '没有名字的角色卡', start: 'start',
-        nodes: { start: { lines: [a('刚才钓到一张角色卡。'), a('没有名字。')] } },
+        id: 'A1-E01', npc: 'aiven', rank: 1, kind: 'easter', title: 'Kartu karakter tanpa nama', start: 'start',
+        nodes: { start: { lines: [a('Tadi aku memancing sebuah kartu karakter.'), a('Tidak ada namanya.')] } },
     },
     {
-        id: 'A1-E02', npc: 'aiven', rank: 1, kind: 'easter', title: '关键词消音器', start: 'start',
-        nodes: { start: { lines: [a('钓到模块了。'), a('关键词消音器。上面写着■■。', "normal", ["normal","interested"])], rewards: [{ kind: 'module', title: '关键词消音器', count: 1 }] } },
+        id: 'A1-E02', npc: 'aiven', rank: 1, kind: 'easter', title: 'Penyaring Kata Kunci', start: 'start',
+        nodes: { start: { lines: [a('Aku memancing sebuah modul.'), a('Penyaring Kata Kunci. Di atasnya tertulis ■■.', "normal", ["normal","interested"])], rewards: [{ kind: 'module', title: 'Penyaring Kata Kunci', count: 1 }] } },
     },
     {
-        id: 'A1-E03', npc: 'aiven', rank: 1, kind: 'easter', title: '另一只鞋', start: 'start',
-        nodes: { start: { lines: [a('钓到一只鞋。'), a('另一只可能还在下面。', "sleeping")] } },
+        id: 'A1-E03', npc: 'aiven', rank: 1, kind: 'easter', title: 'Sepatu yang satunya', start: 'start',
+        nodes: { start: { lines: [a('Aku memancing sebuah sepatu.'), a('Sepatu satunya mungkin masih ada di bawah.', "sleeping")] } },
     },
     {
-        id: 'A1-E04', npc: 'aiven', rank: 1, kind: 'easter', title: '鱼给的九折券', start: 'start',
+        id: 'A1-E04', npc: 'aiven', rank: 1, kind: 'easter', title: 'Kupon diskon 10% dari ikan', start: 'start',
         nodes: {
-            start: { lines: [a('这个给你。'), n('模块商店九折券'), a('鱼给的。')], effect: { kind: 'notice', title: '模块商店九折券', text: '鱼给的。' }, rewards: [{ kind: 'coupon', percent: 10, count: 1 }] },
+            start: { lines: [a('Ini untukmu.'), n('Kupon diskon 10% toko modul'), a('Dari ikan.')], effect: { kind: 'notice', title: 'Kupon diskon 10% toko modul', text: 'Dari ikan.' }, rewards: [{ kind: 'coupon', percent: 10, count: 1 }] },
         },
     },
     {
-        id: 'A1-E05', npc: 'aiven', rank: 1, kind: 'easter', title: '凯恩的笔', start: 'start',
-        nodes: { start: { lines: [a('凯恩的笔。'), c('我找了一上午！！', 'embarrassed'), a('现在找到了。')] } },
+        id: 'A1-E05', npc: 'aiven', rank: 1, kind: 'easter', title: 'Pena Caian', start: 'start',
+        nodes: { start: { lines: [a('Pena Caian.'), c('Aku mencarinya sepanjang pagi!!', 'embarrassed'), a('Sekarang sudah ketemu.')] } },
     },
     {
-        id: 'A1-E06', npc: 'aiven', rank: 1, kind: 'easter', title: '不要再钓了', start: 'start',
+        id: 'A1-E06', npc: 'aiven', rank: 1, kind: 'easter', title: 'Jangan memancing lagi', start: 'start',
         nodes: {
-            start: { lines: [a('钓到一张纸。'), n('「不要再钓了。」')], choices: [{ label: '那别钓了', next: 'stop' }, { label: '继续钓', next: 'continue' }] },
-            stop: { lines: [a('好。……明天继续。', "sad", ["sad","normal"])] },
+            start: { lines: [a('Aku memancing selembar kertas.'), n('“Jangan memancing lagi.”')], choices: [{ label: 'Kalau begitu jangan memancing lagi', next: 'stop' }, { label: 'Lanjut memancing', next: 'continue' }] },
+            stop: { lines: [a('Baik. …Besok lanjut lagi.', "sad", ["sad","normal"])] },
             continue: { lines: [a('Hm.', "happy")] },
         },
     },
     {
-        id: 'A1-E07', npc: 'aiven', rank: 1, kind: 'easter', title: '字变了', start: 'start', requires: ['A1-E06'],
-        nodes: { start: { lines: [a('又是那张纸。'), n('「我说了不要再钓了。」'), a('……字变了。')] } },
+        id: 'A1-E07', npc: 'aiven', rank: 1, kind: 'easter', title: 'Tulisannya berubah', start: 'start', requires: ['A1-E06'],
+        nodes: { start: { lines: [a('Kertas itu lagi.'), n('“Sudah kubilang jangan memancing lagi.”'), a('…Tulisannya berubah.')] } },
     },
     {
-        id: 'A2-E01', npc: 'aiven', rank: 2, kind: 'easter', title: '安静的鱼与礼炮', start: 'start',
+        id: 'A2-E01', npc: 'aiven', rank: 2, kind: 'easter', title: 'Ikan yang tenang dan meriam konfeti', start: 'start',
         nodes: {
-            start: { lines: [a('今天鱼很安静。')], next: 'confetti' },
+            start: { lines: [a('Ikan hari ini sangat tenang.')], next: 'confetti' },
             confetti: { lines: [n('Dor!')], effect: { kind: 'confetti' }, next: 'end' },
             end: { lines: [a('……除了这个。', "sleeping")] },
         },
     },
     {
-        id: 'A2-E02', npc: 'aiven', rank: 2, kind: 'easter', title: '突然打折', start: 'start',
+        id: 'A2-E02', npc: 'aiven', rank: 2, kind: 'easter', title: 'Diskon mendadak', start: 'start',
         nodes: {
-            start: { lines: [a('你今天想买模块吗？')], next: 'discount' },
-            discount: { lines: [n('随机商品 -20%')], effect: { kind: 'discount', title: '随机商品 -20%' }, rewards: [{ kind: 'discount', percent: 20, scope: 'random-module', minutes: 30 }], next: 'end' },
-            end: { lines: [a('现在可以买了。', "happy")] },
+            start: { lines: [a('Apa kamu ingin membeli modul hari ini?')], next: 'discount' },
+            discount: { lines: [n('Produk acak -20%')], effect: { kind: 'discount', title: 'Produk acak -20%' }, rewards: [{ kind: 'discount', percent: 20, scope: 'random-module', minutes: 30 }], next: 'end' },
+            end: { lines: [a('Sekarang kamu bisa membelinya.', "happy")] },
         },
     },
     {
-        id: 'A2-E03', npc: 'aiven', rank: 2, kind: 'easter', title: '优惠券雨', start: 'start',
+        id: 'A2-E03', npc: 'aiven', rank: 2, kind: 'easter', title: 'Hujan kupon', start: 'start',
         nodes: {
-            start: { lines: [a('下雨了。', "interested")], next: 'rain' },
-            rain: { lines: [], effect: { kind: 'coupon-rain', title: '模块优惠券', items: ['模块商店九折券', '模块商店九折券', '模块商店九折券'] }, rewards: [{ kind: 'coupon', percent: 10, count: 3 }], next: 'end' },
+            start: { lines: [a('Hujan turun.', "interested")], next: 'rain' },
+            rain: { lines: [], effect: { kind: 'coupon-rain', title: 'Kupon diskon modul', items: ['Kupon diskon 10% toko modul', 'Kupon diskon 10% toko modul', 'Kupon diskon 10% toko modul'] }, rewards: [{ kind: 'coupon', percent: 10, count: 3 }], next: 'end' },
             end: { lines: [a('Ini.', "shy")] },
         },
     },
     // Cross-system catches below are visual jokes, never actual modules, titles or discounts.
     {
-        id: 'A3-E01', npc: 'aiven', rank: 3, kind: 'easter', title: '加载失败', start: 'start',
+        id: 'A3-E01', npc: 'aiven', rank: 3, kind: 'easter', title: 'Gagal dimuat', start: 'start',
         nodes: {
-            start: { lines: [a('这个模块没有名字。')], next: 'error' },
-            error: { lines: [n('模块名显示：加载失败')], effect: { kind: 'notice', title: '加载失败', text: '模块名显示：加载失败' }, next: 'end' },
-            end: { lines: [a('那就叫加载失败。')] },
+            start: { lines: [a('Modul ini tidak memiliki nama.')], next: 'error' },
+            error: { lines: [n('Nama modul ditampilkan: Gagal dimuat')], effect: { kind: 'notice', title: 'Gagal dimuat', text: 'Nama modul ditampilkan: Gagal dimuat' }, next: 'end' },
+            end: { lines: [a('Kalau begitu, kita sebut saja Gagal Dimuat.')] },
         },
     },
     {
-        id: 'A3-E02', npc: 'aiven', rank: 3, kind: 'easter', title: '今天也没有空军', start: 'start',
+        id: 'A3-E02', npc: 'aiven', rank: 3, kind: 'easter', title: 'Hari ini juga tidak pulang tanpa hasil', start: 'start',
         nodes: {
-            start: { lines: [a('钓到一个称号。')], next: 'title' },
-            title: { lines: [n('获得临时假称号：今天也没有空军')], effect: { kind: 'notice', title: '今天也没有空军', text: '临时假称号' } },
+            start: { lines: [a('Aku memancing sebuah gelar.')], next: 'title' },
+            title: { lines: [n('Gelar palsu sementara diperoleh: Hari ini juga tidak pulang tanpa hasil')], effect: { kind: 'notice', title: 'Hari ini juga tidak pulang tanpa hasil', text: 'Gelar palsu sementara' } },
         },
     },
     {
-        id: 'A3-E03', npc: 'aiven', rank: 3, kind: 'easter', title: '不要点', start: 'start',
+        id: 'A3-E03', npc: 'aiven', rank: 3, kind: 'easter', title: 'Jangan ditekan', start: 'start',
         nodes: {
-            start: { lines: [a('刚才钓到一个按钮。')], next: 'button' },
-            button: { lines: [], effect: { kind: 'mystery-button', title: '不要点', interactive: true }, next: 'confetti' },
+            start: { lines: [a('Tadi aku memancing sebuah tombol.')], next: 'button' },
+            button: { lines: [], effect: { kind: 'mystery-button', title: 'Jangan ditekan', interactive: true }, next: 'confetti' },
             confetti: { lines: [], effect: { kind: 'confetti', title: 'Dor!' } },
         },
     },
     {
-        id: 'A3-E04', npc: 'aiven', rank: 3, kind: 'easter', title: '水里的七折', start: 'start',
-        nodes: { start: { lines: [a('今天是七折。'), a('水里写的。')], effect: { kind: 'notice', title: '七折', text: '水里写的。' } } },
+        id: 'A3-E04', npc: 'aiven', rank: 3, kind: 'easter', title: 'Diskon 30% di dalam air', start: 'start',
+        nodes: { start: { lines: [a('Hari ini diskonnya 30%.'), a('Tertulis di dalam air.')], effect: { kind: 'notice', title: 'Diskon 30%', text: 'Tertulis di dalam air.' } } },
     },
     {
-        id: 'A3-E05', npc: 'aiven', rank: 3, kind: 'easter', title: '鱼不存在', start: 'start',
+        id: 'A3-E05', npc: 'aiven', rank: 3, kind: 'easter', title: 'Ikan tidak ada', start: 'start',
         nodes: {
-            start: { lines: [a('鱼跑了。')], next: 'error' },
-            error: { lines: [n('错误：鱼不存在')], effect: { kind: 'notice', title: '错误：鱼不存在' }, next: 'end' },
-            end: { lines: [a('……那刚才是什么。')] },
+            start: { lines: [a('Ikannya kabur.')], next: 'error' },
+            error: { lines: [n('Kesalahan: ikan tidak ada')], effect: { kind: 'notice', title: 'Kesalahan: ikan tidak ada' }, next: 'end' },
+            end: { lines: [a('…Kalau begitu, apa yang tadi?')] },
         },
     },
     {
-        id: 'A3-E06', npc: 'aiven', rank: 3, kind: 'easter', title: '像素猫的归途', start: 'start',
+        id: 'A3-E06', npc: 'aiven', rank: 3, kind: 'easter', title: 'Perjalanan pulang kucing piksel', start: 'start',
         nodes: {
-            start: { lines: [a('刚才钓到一只像素猫。'), { speaker: 'sully', text: '你有病吧！！！放我回去！！！' }, a('它踏上了回家的旅程。', "sleeping")], rewards: [{ kind: 'sully-message', text: '艾文：刚才钓到一只像素猫。\nSully：你有病吧！！！放我回去！！！\n艾文：它踏上了回家的旅程。' }] },
+            start: { lines: [a('Tadi aku memancing seekor kucing piksel.'), { speaker: 'sully', text: 'Kamu gila, ya!!! Kembalikan aku!!!' }, a('Dia memulai perjalanan pulang.', "sleeping")], rewards: [{ kind: 'sully-message', text: '艾文：刚才钓到一只像素猫。\nSully：你有病吧！！！放我回去！！！\n艾文：它踏上了回家的旅程。' }] },
         },
     },
 ];
 
 const sullyEncounter: FamiliarityScene = {
-    id: 'A-SULLY', npc: 'aiven', rank: 1, kind: 'encounter', title: '你认识我的猫？', start: 'start', condition: 'sully-in-sar',
+    id: 'A-SULLY', npc: 'aiven', rank: 1, kind: 'encounter', title: 'Kamu mengenal kucingku?', start: 'start', condition: 'sully-in-sar',
     nodes: {
-        start: { lines: [a('……'), a('Sully。'), a('不对。')], choices: [
-            { label: '你认识我的猫？', next: 'your-cat' }, { label: '哪里不对？', next: 'wrong' }, { label: '你们怎么都认识 Sully？', next: 'support' },
+        start: { lines: [a('……'), a('Sully。'), a('Bukan.')], choices: [
+            { label: 'Kamu mengenal kucingku?', next: 'your-cat' }, { label: 'Apa yang salah?', next: 'wrong' }, { label: 'Kenapa kalian semua mengenal Sully?', next: 'support' },
         ] },
-        'your-cat': { lines: [a('你的？', "interested"), a('我们那里也有一只。')], choices: [
-            { label: '也长这样？', next: 'same-look' }, { label: '什么叫“一只”？', next: 'one-cat' }, { label: '原来 Sully 是猫的品种', next: 'breed' },
+        'your-cat': { lines: [a('Punyamu?', "interested"), a('Di tempat kami juga ada satu.')], choices: [
+            { label: 'Bentuknya juga seperti ini?', next: 'same-look' }, { label: 'Apa maksudmu “satu ekor”?', next: 'one-cat' }, { label: 'Jadi Sully itu jenis kucing', next: 'breed' },
         ] },
-        'same-look': { lines: [a('Hm.'), a('像素猫。'), a('说话也差不多。')], next: 'common' },
-        'one-cat': { lines: [a('……'), a('一个。'), a('但是长得像猫。')], next: 'common' },
-        breed: { lines: [a('Mungkin.'), a('现在有两只了。', "happy")], next: 'common' },
-        wrong: { lines: [a('它刚才看了我一眼。'), a('没反应。'), a('我们那里的 Sully 认识我。')], choices: [
-            { label: '可能忘了', next: 'forgot' }, { label: '因为不是同一个', next: 'different' }, { label: '你被猫无视了', next: 'ignored' },
+        'same-look': { lines: [a('Hm.'), a('Kucing piksel.'), a('Cara bicaranya juga kurang lebih sama.')], next: 'common' },
+        'one-cat': { lines: [a('……'), a('Satu.'), a('Tapi bentuknya seperti kucing.')], next: 'common' },
+        breed: { lines: [a('Mungkin.'), a('Sekarang ada dua.', "happy")], next: 'common' },
+        wrong: { lines: [a('Tadi dia melirikku.'), a('Tidak bereaksi.'), a('Sully di tempat kami mengenaliku.')], choices: [
+            { label: 'Mungkin dia lupa', next: 'forgot' }, { label: 'Karena bukan yang sama', next: 'different' }, { label: 'Kamu diabaikan kucing', next: 'ignored' },
         ] },
-        forgot: { lines: [a('也可能。'), a('它每天要处理很多东西。')], next: 'common' },
-        different: { lines: [a('Hm.'), a('应该是。')], next: 'common' },
-        ignored: { lines: [a('……', 'sad'), a('挫败。', 'sad')], next: 'common' },
-        support: { lines: [a('CloudMemory 的客服。'), a('凯恩经常找它。'), a('我偶尔也会。')], choices: [
-            { label: '它也这么怪？', next: 'strange' }, { label: '你找客服干嘛？', next: 'account' }, { label: '那个 Sully 好用吗？', next: 'useful' },
+        forgot: { lines: [a('Mungkin juga.'), a('Dia harus menangani banyak hal setiap hari.')], next: 'common' },
+        different: { lines: [a('Hm.'), a('Sepertinya begitu.')], next: 'common' },
+        ignored: { lines: [a('……', 'sad'), a('Menyebalkan.', 'sad')], next: 'common' },
+        support: { lines: [a('Layanan pelanggan CloudMemory.'), a('Caian sering menghubunginya.'), a('Aku juga sesekali.')], choices: [
+            { label: 'Apa dia juga seaneh itu?', next: 'strange' }, { label: 'Untuk apa kamu menghubungi layanan pelanggan?', next: 'account' }, { label: 'Apakah Sully yang itu berguna?', next: 'useful' },
         ] },
-        strange: { lines: [a('Hm.'), a('有时候比这个怪。')], next: 'common' },
-        account: { lines: [a('有一次账号登不上去。'), a('它让我“把登录状态摇匀一点”。'), a('……'), a('后来好了。')], next: 'common' },
-        useful: { lines: [a('能解决问题。'), a('过程不一定能理解。')], next: 'common' },
-        common: { lines: [a('我们那里那个 Sully，也是像素猫。'), a('也是 AI。'), a('说话的时候偶尔会混进一些奇怪的东西。', "sleeping"), a('……'), a('所以刚才看到的时候，我以为它也来了。')], choices: [
-            { label: '你不觉得很奇怪吗？', next: 'odd' }, { label: '所以是平行世界 Sully？', next: 'parallel' }, { label: '说不定就是同一个', next: 'same' },
+        strange: { lines: [a('Hm.'), a('Kadang lebih aneh dari yang ini.')], next: 'common' },
+        account: { lines: [a('Pernah suatu kali aku tidak bisa masuk ke akun.'), a('Dia menyuruhku “mengocok status login sampai tercampur rata”.'), a('……'), a('Setelah itu berhasil.')], next: 'common' },
+        useful: { lines: [a('Dia bisa menyelesaikan masalah.'), a('Meski prosesnya belum tentu bisa dipahami.')], next: 'common' },
+        common: { lines: [a('Sully di tempat kami juga kucing piksel.'), a('Dia juga AI.'), a('Kadang ada hal-hal aneh yang terselip saat dia berbicara.', "sleeping"), a('……'), a('Jadi saat melihatnya tadi, kupikir dia juga datang ke sini.')], choices: [
+            { label: 'Kamu tidak merasa itu aneh?', next: 'odd' }, { label: 'Jadi ini Sully dari dunia paralel?', next: 'parallel' }, { label: 'Bisa jadi memang yang sama', next: 'same' },
         ] },
-        odd: { lines: [a('有一点。'), a('不过彼方本来就很奇怪。')] },
-        parallel: { lines: [a('Tidak tahu.'), a('可以问它。')] },
-        same: { lines: [a('也有可能。'), a('它看起来不像会老实交代。')] },
+        odd: { lines: [a('Sedikit.'), a('Tapi Kanata memang sudah aneh dari awal.')] },
+        parallel: { lines: [a('Tidak tahu.'), a('Kita bisa bertanya kepadanya.')] },
+        same: { lines: [a('Bisa jadi.'), a('Sepertinya dia tidak akan mengaku dengan jujur.')] },
     },
 };
 
@@ -413,23 +413,23 @@ export const AIVEN_SCENES: FamiliarityScene[] = [...topics, ...events, ...easter
 /** Pick one weekday + one time + one weather line. Weekday indices match Date.getDay(). */
 export const AIVEN_DAILY: FamiliarityDailyLines = {
     time: {
-        morning: ['早。', '你今天来得很早。', '早上水比较安静。'],
-        noon: ['中午了。', '吃饭了吗？', '太阳到这里了。'],
-        evening: ['晚上好。', '天黑了。', '晚上的水看起来比较深。其实一样深。'],
-        night: ['还没睡。', '夜深了。', '这个时间还来，你也挺闲的。'],
+        morning: ['Pagi.', 'Kamu datang pagi sekali hari ini.', 'Air lebih tenang pada pagi hari.'],
+        noon: ['Sudah siang.', 'Sudah makan?', 'Matahari sudah sampai di sini.'],
+        evening: ['Selamat malam.', 'Hari sudah gelap.', 'Air pada malam hari terlihat lebih dalam. Padahal kedalamannya sama.'],
+        night: ['Belum tidur.', 'Sudah larut malam.', 'Datang juga pada jam seperti ini, kamu cukup senggang rupanya.'],
     },
     weather: {
-        clear: ['今天太阳很好。', '水面有点亮。', '晴天。能看见浮标。'],
-        rain: ['下雨了。', '今天鱼可能会靠近一点。', '雨落在水里以后，就分不出来了。'],
-        cloudy: ['今天没有太阳。', '阴天也适合钓鱼。', '云很低。看起来快碰到水了。'],
+        clear: ['Matahari bersinar cerah hari ini.', 'Permukaan air agak berkilau.', 'Cerah. Pelampungnya terlihat.'],
+        rain: ['Hujan turun.', 'Hari ini ikan mungkin akan mendekat.', 'Setelah hujan jatuh ke air, keduanya tidak bisa dibedakan lagi.'],
+        cloudy: ['Hari ini tidak ada matahari.', 'Cuaca mendung juga cocok untuk memancing.', 'Awan sangat rendah. Sepertinya hampir menyentuh air.'],
     },
     weekday: [
-        ['周日了。', '明天又要上课。', '今天还是可以钓鱼。'],
-        ['周一。', '又要上课了。', '凯恩今天早上差点迟到。'],
-        ['周二了。', '今天学校没什么特别的。', '还有四天到周末。'],
-        ['周三。', '一周过去一半了。', '今天放学以后去钓鱼。'],
-        ['周四了。', '快到周末了。', '今天有点想吃鱼。'],
-        ['周五。', '明天不用早起。', '凯恩说今晚要通宵。'],
-        ['今天不用去学校。', '周六。', '可以钓久一点。'],
+        ['Hari Minggu.', 'Besok harus masuk kelas lagi.', 'Hari ini masih bisa memancing.'],
+        ['Hari Senin.', 'Harus masuk kelas lagi.', 'Caian hampir terlambat pagi ini.'],
+        ['Hari Selasa.', 'Tidak ada yang istimewa di sekolah hari ini.', 'Empat hari lagi menuju akhir pekan.'],
+        ['Hari Rabu.', 'Separuh minggu sudah berlalu.', 'Hari ini memancing setelah pulang sekolah.'],
+        ['Hari Kamis.', 'Akhir pekan sudah dekat.', 'Hari ini agak ingin makan ikan.'],
+        ['Hari Jumat.', 'Besok tidak perlu bangun pagi.', 'Caian bilang malam ini akan begadang.'],
+        ['Hari ini tidak perlu pergi ke sekolah.', 'Hari Sabtu.', 'Bisa memancing lebih lama.'],
     ],
 };
