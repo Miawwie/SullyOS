@@ -10,149 +10,149 @@ const n = (text: string): FamiliarityLine => ({ speaker: 'narrator', text });
 export const CAIAN_SCENES: FamiliarityScene[] = [
     {
         id: "C1-01", npc: 'caian', rank: 1, kind: "topic",
-        title: "彼方也太方便了吧", start: "start",
+        title: "Kanata benar-benar praktis, ya", start: "start",
         nodes: {
             // Source paragraphs 7–7.
             "start": {
                 lines: [
-                    c("不同地方的人居然真的能跑到同一个空间里。意味着异世界联机终于不用担心服务器了！", "happy"),
+                    c("Orang-orang dari tempat berbeda ternyata benar-benar bisa masuk ke ruang yang sama. Artinya, bermain online lintas dunia akhirnya tidak perlu mengkhawatirkan server lagi!", "happy"),
                 ],
                 choices: [
-                    {"label":"确实","next":"answer-1"},
-                    {"label":"你重点错了","next":"answer-2"},
+                    {"label":"Benar juga","next":"answer-1"},
+                    {"label":"Fokusmu meleset","next":"answer-2"},
                 ],
             },
             // Source paragraphs 10–10.
             "answer-1": {
                 lines: [
-                    c("对吧！", "happy"),
+                    c("Benar, kan!", "happy"),
                 ],
             },
             // Source paragraphs 11–11.
             "answer-2": {
                 lines: [
-                    c("联机稳定性可是文明基石！", "happy"),
+                    c("Koneksi online yang stabil adalah fondasi peradaban!", "happy"),
                 ],
             },
         },
     },
     {
         id: "C1-02", npc: 'caian', rank: 1, kind: "topic",
-        title: "游戏库存病", start: "start",
+        title: "Penyakit menimbun game", start: "start",
         nodes: {
             // Source paragraphs 13–13.
             "start": {
                 lines: [
-                    c("你有没有那种游戏？明明买都买了，结果在仓库里落灰，然后一次都没打开。", "curious"),
+                    c("Kamu punya game yang sudah dibeli, tetapi akhirnya berdebu di perpustakaan dan sama sekali belum pernah dibuka?", "curious"),
                 ],
                 choices: [
-                    {"label":"有","next":"answer-1"},
-                    {"label":"没有","next":"answer-2"},
-                    {"label":"你有吧","next":"answer-3"},
+                    {"label":"Punya","next":"answer-1"},
+                    {"label":"Tidak punya","next":"answer-2"},
+                    {"label":"Kamu punya, kan?","next":"answer-3"},
                 ],
             },
             // Source paragraphs 17–17.
             "answer-1": {
                 lines: [
-                    c("游戏库本身也是收藏！", "happy"),
+                    c("Perpustakaan game itu sendiri juga sebuah koleksi!", "happy"),
                 ],
             },
             // Source paragraphs 18–18.
             "answer-2": {
                 lines: [
-                    c("……好强的执行力。", "normal"),
+                    c("…Disiplinmu luar biasa.", "normal"),
                 ],
             },
             // Source paragraphs 19–20.
             "answer-3": {
                 lines: [
-                    a("他有。", "normal"),
-                    c("我是在问（User名）！", "happy"),
+                    a("Dia punya.", "normal"),
+                    c("Aku sedang bertanya kepada (Nama pengguna)!", "happy"),
                 ],
             },
         },
     },
     {
         id: "C1-03", npc: 'caian', rank: 1, kind: "topic",
-        title: "抽卡之前", start: "start",
+        title: "Sebelum menarik kartu", start: "start",
         nodes: {
             // Source paragraphs 22–22.
             "start": {
                 lines: [
-                    c("扭蛋机每次都会让人觉得“就一次”。", "normal"),
+                    c("Setiap kali melihat mesin gacha, rasanya selalu ingin berkata, “Sekali saja.”", "normal"),
                 ],
                 choices: [
-                    {"label":"你抽了几次","next":"answer-1"},
-                    {"label":"管理员也会沉迷？","next":"answer-2"},
+                    {"label":"Sudah berapa kali kamu menarik kartu?","next":"answer-1"},
+                    {"label":"Administrator juga bisa kecanduan?","next":"answer-2"},
                 ],
             },
             // Source paragraphs 25–25.
             "answer-1": {
                 lines: [
-                    c("这是管理员测试！", "happy"),
+                    c("Ini pengujian administrator!", "happy"),
                 ],
             },
             // Source paragraphs 26–26.
             "answer-2": {
                 lines: [
-                    c("管理员需要充分了解设备！", "happy"),
+                    c("Administrator harus benar-benar memahami perangkatnya!", "happy"),
                 ],
             },
         },
     },
     {
         id: "C1-04", npc: 'caian', rank: 1, kind: "topic",
-        title: "管理员特权", start: "start",
+        title: "Hak istimewa administrator", start: "start",
         nodes: {
             // Source paragraphs 28–28.
             "start": {
                 lines: [
-                    c("管理员是不是应该有一点特权？……打扫活动室以外的。", "curious"),
+                    c("Bukankah administrator seharusnya punya sedikit hak istimewa?… Selain membersihkan ruang kegiatan, tentunya.", "curious"),
                 ],
                 choices: [
-                    {"label":"比如？","next":"answer-1"},
-                    {"label":"没有","next":"answer-2"},
+                    {"label":"Misalnya?","next":"answer-1"},
+                    {"label":"Tidak punya","next":"answer-2"},
                 ],
             },
             // Source paragraphs 31–31.
             "answer-1": {
                 lines: [
-                    c("比如优先测试新模块！", "happy"),
+                    c("Misalnya mendapat prioritas untuk menguji modul baru!", "happy"),
                 ],
             },
             // Source paragraphs 32–32.
             "answer-2": {
                 lines: [
-                    c("怎么这么严格！", "embarrassed"),
+                    c("Kenapa kamu begitu ketat!", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C1-05", npc: 'caian', rank: 1, kind: "topic",
-        title: "活动室 BGM", start: "start",
+        title: "BGM ruang kegiatan", start: "start",
         nodes: {
             // Source paragraphs 34–34.
             "start": {
                 lines: [
-                    c("这里是不是应该有 BGM？抽到好东西再突然——锵！！", "normal", ["normal","happy"]),
+                    c("Bukankah tempat ini seharusnya punya BGM? Saat mendapatkan sesuatu yang bagus, tiba-tiba—Jeng!!", "normal", ["normal","happy"]),
                 ],
                 choices: [
-                    {"label":"好蠢","next":"answer-1"},
-                    {"label":"确实","next":"answer-2"},
-                    {"label":"锵！！","next":"answer-3"},
+                    {"label":"Konyol sekali","next":"answer-1"},
+                    {"label":"Benar juga","next":"answer-2"},
+                    {"label":"Jeng!!","next":"answer-3"},
                 ],
             },
             // Source paragraphs 38–38.
             "answer-1": {
                 lines: [
-                    c("怎么这样！", "embarrassed"),
+                    c("Kok begitu!", "embarrassed"),
                 ],
             },
             // Source paragraphs 39–39.
             "answer-2": {
                 lines: [
-                    c("对吧！", "happy"),
+                    c("Benar, kan!", "happy"),
                 ],
             },
             // Source paragraphs 40–40.
@@ -165,16 +165,16 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-06", npc: 'caian', rank: 1, kind: "topic",
-        title: "橡皮泥恐龙", start: "start",
+        title: "Dinosaurus plastisin", start: "start",
         nodes: {
             // Source paragraphs 42–42.
             "start": {
                 lines: [
-                    c("我现在理解艾文为什么喜欢橡皮泥恐龙了。摆起来真的很容易上瘾。", "normal", ["normal","happy"]),
+                    c("Sekarang aku mengerti kenapa Aiven suka dinosaurus plastisin. Menatanya ternyata bikin ketagihan.", "normal", ["normal","happy"]),
                 ],
                 choices: [
-                    {"label":"你也摆一个？","next":"answer-1"},
-                    {"label":"不许碰我的！","next":"answer-2"},
+                    {"label":"Kamu juga mau menata satu?","next":"answer-1"},
+                    {"label":"Jangan sentuh punyaku!","next":"answer-2"},
                     {"label":"我的恐龙正在炒外汇","next":"answer-3"},
                 ],
             },
@@ -350,7 +350,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 82–84.
             "start": {
                 lines: [
-                    c("你来得正好！", "normal"),
+                    c("Kamu datang tepat waktu!", "normal"),
                     c("我终于通过管理员考核了！", "happy"),
                     c("看！", "happy"),
                 ],
@@ -628,7 +628,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 ],
                 choices: [
                     {"label":"玩过","next":"answer-1"},
-                    {"label":"没有","next":"answer-2"},
+                    {"label":"Tidak punya","next":"answer-2"},
                     {"label":"你又要安利了","next":"answer-3"},
                 ],
             },
@@ -734,8 +734,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你有没有明知道下一步是主线，却故意不去的时候？", "curious"),
                 ],
                 choices: [
-                    {"label":"有","next":"answer-1"},
-                    {"label":"没有","next":"answer-2"},
+                    {"label":"Punya","next":"answer-1"},
+                    {"label":"Tidak punya","next":"answer-2"},
                     {"label":"先清支线","next":"answer-3"},
                 ],
             },
@@ -871,7 +871,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 choices: [
                     {"label":"很吵","next":"answer-1"},
                     {"label":"热血宅宅","next":"answer-2"},
-                    {"label":"管理员","next":"answer-3"},
+                    {"label":"Administrator","next":"answer-3"},
                 ],
             },
             // Source paragraphs 246–246.
@@ -1729,7 +1729,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("我平时有那么吵吗？", "curious"),
                 ],
                 choices: [
-                    {"label":"有","next":"loud"},
+                    {"label":"Punya","next":"loud"},
                     {"label":"超级吵","next":"super-loud"},
                     {"label":"还好","next":"not-really"},
                 ],
@@ -1827,7 +1827,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 742–745.
             "comfortable": {
                 lines: [
-                    c("对吧！", "happy"),
+                    c("Benar, kan!", "happy"),
                     c("周五晚上买一堆零食，第二天睡到中午。", "normal"),
                     c("起来以后 Aster 已经在提醒我，昨天说好要更新设备。", "warm"),
                     c("真的很开心。", "normal2"),
