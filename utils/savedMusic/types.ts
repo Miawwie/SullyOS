@@ -2,6 +2,7 @@ export type SavedMusicSection = 'overview'|'songs'|'favorites'|'recent'|'albums'
 export interface SavedMusicTrack {
   id:number; title:string; artist:string; album:string; genre:string; year:number|null;
   duration:number; mimeType:string; sizeBytes:number; uploadedAt:string; favorite:boolean;
+  lyricsText?:string; lyricTimings?:number[];
   playCount:number; lastPlayedAt:string|null; artworkUrl?:string|null; streamUrl?:string; deletedAt?:string|null;
 }
 export interface SavedMusicPlaylist {
