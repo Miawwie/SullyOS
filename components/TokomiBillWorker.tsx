@@ -32,6 +32,7 @@ const buildPayForMeContext = (detail: TokomiBillJob): string => {
   return [
     'KONTEKS PERMINTAAN TOKOMI PAY FOR ME (informasi transaksi nyata untuk giliran ini):',
     'Seseorang sedang meminta kamu menjadi pembayar untuk pesanan berikut. Pahami barang dan rincian pesanan ini sebelum merespons.',
+    (detail.bill as { giftForPayer?: boolean }).giftForPayer ? 'Barang dalam pesanan ini adalah hadiah untukmu sendiri, dan kamu yang diminta membayarnya.' : '',
     JSON.stringify({
       orderId: detail.orderId,
       payer: detail.bill.payer,
@@ -52,7 +53,8 @@ const TokomiBillWorker: React.FC = () => {
     characters, userProfile, apiConfig, groups, realtimeConfig, memoryPalaceConfig,
     updateCharacter, updateUserProfile, addToast, showError,
   } = useOS();
-  const [job, setJob] = useState<TokomiBillJob | null>(null);
+  const [jobs, setJobs] = useState<TokomiBillJob[]>([]);
+  const job = jobs[0] ?? null;
   const startedJobs = useRef(new Set<string>());
   const queuedJobs = useRef(new Set<string>());
   const char = job ? characters.find(character => character.id === job.characterId) : undefined;
@@ -80,7 +82,7 @@ const TokomiBillWorker: React.FC = () => {
       if (!detail?.orderId || !detail?.characterId || !detail?.bill) return;
       if (startedJobs.current.has(detail.orderId) || queuedJobs.current.has(detail.orderId)) return;
       queuedJobs.current.add(detail.orderId);
-      setJob(detail);
+      setJobs(current => [...current, detail]);
     };
     window.addEventListener('tokomi:pay-for-me-request', receive);
     return () => window.removeEventListener('tokomi:pay-for-me-request', receive);
@@ -101,7 +103,7 @@ const TokomiBillWorker: React.FC = () => {
         console.error('[Tokomi] Background Pay for Me processing failed', error);
         addToast('AI gagal memproses permintaan pembayaran', 'error');
       } finally {
-        setJob(current => current?.orderId === job.orderId ? null : current);
+        setJobs(current => current.filter(item => item.orderId !== job.orderId));
       }
     };
     void run();

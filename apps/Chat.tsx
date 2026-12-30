@@ -640,6 +640,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 const payForMeContext = [
                     'KONTEKS PERMINTAAN TOKOMI PAY FOR ME (informasi transaksi nyata untuk giliran ini):',
                     'Seseorang sedang meminta kamu menjadi pembayar untuk pesanan berikut. Pahami barang dan rincian pesanan ini sebelum merespons.',
+                    detail.bill.giftForPayer ? 'Barang dalam pesanan ini adalah hadiah untukmu sendiri, dan kamu yang diminta membayarnya.' : '',
                     JSON.stringify({
                         orderId: detail.orderId,
                         payer: detail.bill.payer,

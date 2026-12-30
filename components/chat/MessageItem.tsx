@@ -1990,6 +1990,7 @@ const MessageItem = React.memo(({
             return commonLayout(
                 <div className="w-[255px] max-w-full overflow-hidden rounded-2xl rounded-tr-sm bg-[#29282a] text-left text-white shadow-md">
                     <div className="px-3 pt-3 text-sm font-semibold">🎁 Hadiah untuk {bill.recipient}</div>
+                    {bill.status === 'Belum bayar' && <div className="px-3 pt-1 text-xs text-[#ffad32]">Belum dibayar · menunggu {bill.payer}</div>}
                     {items.map((item: any, index: number) => (
                         <div key={index} className="flex items-center gap-3 px-3 pt-2.5">
                             {item?.product?.image && (
@@ -2036,7 +2037,8 @@ const MessageItem = React.memo(({
                         />
                     )}
                     <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold">Pay for me</span>
+                        <span className="block text-sm font-semibold">{bill?.giftForPayer ? '🎁 Hadiah untukmu · Pay for me' : 'Pay for me'}</span>
+                        {bill?.giftForPayer && <span className="mt-1 block text-xs line-clamp-2">{items.map((item: any) => `${item?.product?.name} ×${item?.qty}`).join(', ')}</span>}
                         <span className="mt-1 block text-xs leading-[1.45] text-white/55 line-clamp-2">{m.content}</span>
                     </span>
                 </div>

@@ -15,7 +15,7 @@ type Product={id:number;name:string;price:number;category:string;store:string;st
 const getTokomiStorage=():Storage|null=>{if(typeof window==='undefined')return null;try{return rawSpaceStorage?createSpaceStorage(rawSpaceStorage,SESSION_SPACE_ID):window.localStorage}catch{return window.localStorage}};
 const readTokomiState=<T,>(key:string,fallback:T):T=>{try{const raw=getTokomiStorage()?.getItem('tokomi:'+key);return raw?JSON.parse(raw) as T:fallback}catch{return fallback}};
 type Order={id:string;product:Product;items?:{product:Product;qty:number}[];qty:number;total:number;status:string;payer:string;recipient:string;message:string;nextStatusAt?:number;giftRecipientId?:string;giftNote?:string};
-type TokomiBill={id:string;items:{product:Product;qty:number}[];total:number;payer:string;payerId:string;recipient:string;note:string;message:string;status:string;createdAt:number;messageId?:number};
+type TokomiBill={id:string;items:{product:Product;qty:number}[];total:number;payer:string;payerId:string;giftForPayer?:boolean;recipient:string;note:string;message:string;status:string;createdAt:number;messageId?:number};
 type WalletTransaction={id:string;direction:'in'|'out';amount:number;title:string;detail:string;createdAt:number};
 type TokomiWallet={balance:number;transactions:WalletTransaction[];createdAt:number};
 const consumePendingBill=():TokomiBill|null=>{try{const raw=sessionStorage.getItem('tokomi:openBill');if(!raw)return null;sessionStorage.removeItem('tokomi:openBill');return JSON.parse(raw) as TokomiBill}catch{return null}};
@@ -164,15 +164,15 @@ return()=>{current=false};
 },[characters]);
 const notify=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2000)};
 const cancelOrder=(orderId:string)=>{setOrders(current=>current.map(order=>order.id===orderId&&order.status==='Belum bayar'?{...order,status:'Dibatalkan',nextStatusAt:undefined}:order));setBills(current=>current.map(item=>item.id===orderId?{...item,status:'Dibatalkan'}:item));setBill(current=>current?.id===orderId?{...current,status:'Dibatalkan'}:current);setActive(current=>current?.id===orderId?{...current,status:'Dibatalkan'}:current);notify('Pesanan dibatalkan')};
-const sendGiftNotice=async(order:Order,paidAt:number)=>{
+const sendGiftNotice=async(order:Order,sentAt:number,status:'Dikemas'|'Belum bayar'='Dikemas')=>{
 const characterId=order.giftRecipientId!;
 const items=order.items?.length?order.items:[{product:order.product,qty:order.qty}];
 const message=order.giftNote||'Aku beliin sesuatu buat kamu 🎁';
-const gift={kind:'gift' as const,id:order.id,items,total:order.total,payer:order.payer,payerId:'self',recipient:order.recipient,note:order.giftNote||'',message,status:'Dikemas',createdAt:paidAt};
+const gift={kind:'gift' as const,id:order.id,items,total:order.total,payer:order.payer,payerId:'self',recipient:order.recipient,note:order.giftNote||'',message,status,createdAt:sentAt};
 try{
-const messageId=await DB.saveMessage({charId:characterId,role:'user',type:'tokomi_bill',content:message,timestamp:paidAt,metadata:{source:'tokomi',tokomiBill:gift}});
-window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-request',{detail:{orderId:order.id,bill:{...gift,messageId},characterId}}));
-}catch(error){console.error('[Tokomi] failed to save gift message',error);notify('Pembayaran berhasil, tapi pesan hadiah gagal dikirim')}
+const messageId=await DB.saveMessage({charId:characterId,role:'user',type:'tokomi_bill',content:message,timestamp:sentAt,metadata:{source:'tokomi',tokomiBill:gift}});
+window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-request',{detail:{orderId:order.id+':gift',bill:{...gift,messageId},characterId}}));
+}catch(error){console.error('[Tokomi] failed to save gift message',error);notify('Pesanan tersimpan, tapi pesan hadiah gagal dikirim')}
 };
 const payOrder=(order:Order)=>{
 if(walletPayLock.current.has(order.id)||order.status!=='Belum bayar')return;
@@ -214,12 +214,14 @@ if(asking){
 if(selectedPayer.isSelf){notify('Pilih orang lain sebagai pembayar');return}
 const message=phrase==='Atau tulis sendiri'?custom.trim():phrase;
 if(!message){notify('Tulis pesan terlebih dahulu');return}
-const billData:TokomiBill={id:orderId,items:items.map(({p,n})=>({product:p,qty:n})),total:items.reduce((sum,{p,n})=>sum+p.price*n,0),payer:selectedPayer.name,payerId:selectedPayer.id,recipient:selectedRecipient.name,note,message,status:'Belum bayar',createdAt};
+const billData:TokomiBill={id:orderId,items:items.map(({p,n})=>({product:p,qty:n})),total:items.reduce((sum,{p,n})=>sum+p.price*n,0),payer:selectedPayer.name,payerId:selectedPayer.id,recipient:selectedRecipient.name,note,message,status:'Belum bayar',createdAt,...(selectedPayer.id===selectedRecipient.id?{giftForPayer:true}:{})};
 const payForMeOrder:Order={id:orderId,product:items[0].p,items:items.map(({p,n})=>({product:p,qty:n})),qty:items.reduce((sum,item)=>sum+item.n,0),total:billData.total,status:'Belum bayar',payer:selectedPayer.name,recipient:selectedRecipient.name,message};
 try{
 const messageId=await DB.saveMessage({charId:selectedPayer.id,role:'user',type:'tokomi_bill',content:message,timestamp:createdAt,metadata:{source:'tokomi',tokomiBill:billData}});
 const savedBill={...billData,messageId};
 writeTokomiOrders([payForMeOrder,...orders.filter(item=>item.id!==payForMeOrder.id)]);setOrders(previous=>[payForMeOrder,...previous.filter(item=>item.id!==payForMeOrder.id)]);setBill(savedBill);setBills(previous=>[savedBill,...previous.filter(item=>item.id!==savedBill.id)]);const purchasedIds=new Set(items.map(({p})=>p.id));setCart(current=>Object.fromEntries(Object.entries(current).filter(([id])=>!purchasedIds.has(Number(id)))));setSelectedCartIds(current=>current.filter(id=>!purchasedIds.has(id)));setRequestOpen(false);setPage('messages');window.dispatchEvent(new CustomEvent('tokomi:pay-for-me-request',{detail:{orderId,bill:savedBill,characterId:selectedPayer.id}}));notify('Pesanan dibuat');
+if(!selectedRecipient.isSelf&&selectedRecipient.id!==selectedPayer.id)void sendGiftNotice({...payForMeOrder,giftRecipientId:selectedRecipient.id,giftNote:note.trim()},createdAt,'Belum bayar');
+
 }catch(error){console.error('[Tokomi] failed to save bill message',error);notify('Permintaan pembayaran gagal dikirim')}
 return;
 }
