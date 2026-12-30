@@ -195,8 +195,8 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
   const saveLyrics=async()=>{
     if(!lyricEditing)return;
     const source=lyricDraft.trim();
-    const parsed=source.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
-      const match=line.match(/^\\[(\\d{1,2}):(\\d{2})(?:\\.(\\d{1,3}))?\\]\\s*(.*)$/);
+    const parsed=source.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
+      const match=line.match(/^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/);
       if(!match)return {text:line,time:null as number|null};
       const fraction=match[3]?Number('0.'+match[3]):0;
       return {text:match[4].trim(),time:Number(match[1])*60+Number(match[2])+fraction};
