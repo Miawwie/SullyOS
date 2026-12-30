@@ -1,0 +1,2 @@
+ALTER TABLE sm_songs ADD COLUMN lyrics_text TEXT NOT NULL DEFAULT '';
+ALTER TABLE sm_songs ADD COLUMN lyric_timings TEXT NOT NULL DEFAULT '[]';
