@@ -896,9 +896,11 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return;
       }
 
-      // External provider branch: resolve SoundCloud URLs on every play so expired stream links are refreshed.
-      if (song.externalSource === 'soundcloud' && song.externalPermalinkUrl) {
-        const response = await fetch(`/api/soundcloud?action=resolve&url=${encodeURIComponent(song.externalPermalinkUrl)}`);
+      // External provider branch: never route SoundCloud IDs through NetEase, even if metadata is incomplete.
+      if (song.externalSource === 'soundcloud') {
+        const permalinkUrl = song.externalPermalinkUrl?.trim();
+        if (!permalinkUrl) throw new Error('SoundCloud track URL is missing');
+        const response = await fetch(`/api/soundcloud?action=resolve&url=${encodeURIComponent(permalinkUrl)}`);
         const payload = await response.json().catch(() => ({}));
         if (!response.ok || !payload?.url) {
           throw new Error(payload?.error || `SoundCloud resolve failed (HTTP ${response.status})`);
