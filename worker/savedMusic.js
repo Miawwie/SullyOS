@@ -11,7 +11,7 @@ const sha = async value => [...new Uint8Array(await crypto.subtle.digest('SHA-25
 const bytesFromHex = value => new Uint8Array((String(value || '').match(/.{2}/g) || []).map(x => parseInt(x,16)));
 const safeName = value => String(value || 'Untitled').replace(/[\\/:*?"<>|]/g,'_').trim().slice(0,180) || 'Untitled';
 const safeMime = value => String(value || '').toLowerCase().split(';')[0].trim();
-const escapeHtml = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escapeHtml = value => String(value || '').replace(/[&<>"']/g, c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;');
 const trackFromRow = row => ({
   id:Number(row.id), title:row.title, artist:row.artist || '', album:row.album || '', genre:row.genre || '',
   year:row.year == null ? null : Number(row.year), duration:Number(row.duration || 0), mimeType:row.mime_type,
@@ -101,6 +101,7 @@ async function requireOwner(request,env) {
 }
 async function storage(env,owner) {
   const db=requireDb(env);
+  await db.prepare('DELETE FROM sm_uploads WHERE created_at<?').bind(now()-86400).run();
   const used=await db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS n FROM sm_songs WHERE owner_email=?').bind(owner).first();
   const pending=await db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS n FROM sm_uploads WHERE owner_email=?').bind(owner).first();
   const usedBytes=Number(used?.n||0), reservedBytes=Number(pending?.n||0);
@@ -201,6 +202,8 @@ async function handle(request,env) {
     const body=await request.json();
     return json(await createUploadSession(env,owner,body));
   }
+  const cancelUpload=path.match(/^\/upload\/([a-f0-9]{32})$/);
+  if(cancelUpload&&request.method==='DELETE'){await db.prepare('DELETE FROM sm_uploads WHERE id=? AND owner_email=?').bind(cancelUpload[1],owner).run();return json({ok:true});}
   if(path==='/upload/complete'&&request.method==='POST'){
     const body=await request.json(),upload=await db.prepare('SELECT * FROM sm_uploads WHERE id=? AND owner_email=?').bind(body.uploadId,owner).first();
     if(!upload) return error('Sesi upload tidak ditemukan atau sudah kedaluwarsa.',404);
@@ -324,7 +327,7 @@ async function handle(request,env) {
   const playback=path.match(/^\/playback\/(\d+)$/);
   if(playback&&request.method==='GET'){
     const row=await getSong(env,owner,Number(playback[1]));if(!row)return error('Lagu tidak ditemukan.',404);
-    const ticket=await signStreamTicket({id:row.id,owner,exp:now()+300},env);
+    const ticket=await signStreamTicket({id:row.id,owner,exp:now()+21600},env);
     return json({url:new URL('/api/saved-music/stream/'+row.id+'?ticket='+ticket,request.url).toString()});
   }
   const stream=path.match(/^\/stream\/(\d+)$/);

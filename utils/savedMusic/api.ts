@@ -35,6 +35,7 @@ export const savedMusicApi={
   song:(id:number)=>request<{song:SavedMusicTrack}>('/library/'+id),
   storage:()=>request<{storage:SavedMusicStorage}>('/storage'),
   uploadInit:(file:File)=>request<{uploadId:string;uploadUrl:string}>('/upload/init',{method:'POST',body:JSON.stringify({name:file.name,mimeType:file.type||'application/octet-stream',size:file.size})}),
+  cancelUpload:(uploadId:string)=>request<{ok:boolean}>('/upload/'+uploadId,{method:'DELETE'}),
   uploadComplete:(uploadId:string,driveFileId:string,file:File,meta:{title:string;artist:string;album:string;genre:string;year:number|null;duration:number})=>
     request<{song:SavedMusicTrack}>('/upload/complete',{method:'POST',body:JSON.stringify({uploadId,driveFileId,...meta})}),
   importUrl:(url:string)=>request<{song:SavedMusicTrack}>('/import-url',{method:'POST',body:JSON.stringify({url})}),
@@ -59,22 +60,28 @@ export async function uploadWithProgress(
   signal?:AbortSignal,
 ):Promise<SavedMusicTrack>{
   const init=await savedMusicApi.uploadInit(file);
-  const upload=await new Promise<{id:string}>((resolve,reject)=>{
-    const xhr=new XMLHttpRequest();
-    xhr.open('PUT',init.uploadUrl);
-    xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');
-    xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*92));};
-    xhr.onerror=()=>reject(new Error('Koneksi upload Google Drive terputus.'));
-    xhr.onabort=()=>reject(new DOMException('Upload dibatalkan.','AbortError'));
-    xhr.onload=()=>{
-      if(xhr.status<200||xhr.status>=300){reject(new Error('Upload Google Drive gagal (HTTP '+xhr.status+').'));return;}
-      try{const data=JSON.parse(xhr.responseText||'{}');if(!data.id)throw new Error('Drive tidak mengembalikan file ID.');resolve({id:String(data.id)});}
-      catch(e){reject(e instanceof Error?e:new Error('Respons upload Google Drive tidak valid.'));}
-    };
-    if(signal){if(signal.aborted){xhr.abort();return;}signal.addEventListener('abort',()=>xhr.abort(),{once:true});}
-    xhr.send(file);
-  });
-  const result=await savedMusicApi.uploadComplete(init.uploadId,upload.id,file,meta);
+  let uploaded:{id:string};
+  try {
+    uploaded=await new Promise<{id:string}>((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();
+      xhr.open('PUT',init.uploadUrl);
+      xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+      xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*92));};
+      xhr.onerror=()=>reject(new Error('Koneksi upload Google Drive terputus.'));
+      xhr.onabort=()=>reject(new DOMException('Upload dibatalkan.','AbortError'));
+      xhr.onload=()=>{
+        if(xhr.status<200||xhr.status>=300){reject(new Error('Upload Google Drive gagal (HTTP '+xhr.status+').'));return;}
+        try{const data=JSON.parse(xhr.responseText||'{}');if(!data.id)throw new Error('Drive tidak mengembalikan file ID.');resolve({id:String(data.id)});}
+        catch(e){reject(e instanceof Error?e:new Error('Respons upload Google Drive tidak valid.'));}
+      };
+      if(signal){if(signal.aborted){xhr.abort();return;}signal.addEventListener('abort',()=>xhr.abort(),{once:true});}
+      xhr.send(file);
+    });
+  } catch(error) {
+    void savedMusicApi.cancelUpload(init.uploadId).catch(()=>{});
+    throw error;
+  }
+  const result=await savedMusicApi.uploadComplete(init.uploadId,uploaded.id,file,meta);
   onProgress(100);
   return result.song;
 }
