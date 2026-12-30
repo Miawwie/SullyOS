@@ -49,6 +49,8 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
   const [editing,setEditing]=useState<SavedMusicTrack|null>(null);
   const [shareLink,setShareLink]=useState('');
   const [shareId,setShareId]=useState<number|null>(null);
+  const [shareDays,setShareDays]=useState(7);
+  const [activeShareDays,setActiveShareDays]=useState(7);
   const [artistFilter,setArtistFilter]=useState('all');
   const [albumFilter,setAlbumFilter]=useState('all');
   const [shareTarget,setShareTarget]=useState<{kind:'song'|'playlist';id:number}|null>(null);
@@ -92,7 +94,9 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
   const play=useCallback(async(track:SavedMusicTrack)=>{
     try{
       const queueTracks=visibleSongs.length?visibleSongs:[track];
-      const queue=await Promise.all(queueTracks.map(async s=>playerSong(s,(await savedMusicApi.playbackUrl(s.id)).url)));
+      const playback=await savedMusicApi.playbackUrls(queueTracks.map(s=>s.id));
+      const queue=queueTracks.filter(s=>playback.urls[s.id]).map(s=>playerSong(s,playback.urls[s.id]));
+      if(!queue.length)throw new Error('Tidak ada lagu yang bisa diputar.');
       const index=Math.max(0,queue.findIndex(s=>s.savedMusicId===track.id));
       playSong(queue[index],{replaceQueue:queue,startIdx:index});
       onOpenPlayer();
@@ -149,7 +153,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
     catch(e:any){toast(e.message,'error');}
   };
   const share=async(kind:'song'|'playlist',id:number)=>{
-    try{const result=await savedMusicApi.createShare(kind,id,7);setShareTarget({kind,id});setShareId(result.id);setShareLink(result.url);}
+    try{if(shareId)await savedMusicApi.revokeShare(shareId).catch(()=>{});const result=await savedMusicApi.createShare(kind,id,shareDays===0?null:shareDays);setActiveShareDays(shareDays);setShareTarget({kind,id});setShareId(result.id);setShareLink(result.url);}
     catch(e:any){toast(e.message||'Gagal membuat link sharing.','error');}
   };
   const playPlaylist=async(playlist:any,shuffle=false)=>{
@@ -157,7 +161,9 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
     if(!tracks.length){toast('Playlist ini belum memiliki lagu.','info');return;}
     const ordered=shuffle?[...tracks].sort(()=>Math.random()-0.5):tracks;
     try{
-      const queue=await Promise.all(ordered.map(async s=>playerSong(s,(await savedMusicApi.playbackUrl(s.id)).url)));
+      const playback=await savedMusicApi.playbackUrls(ordered.map(s=>s.id));
+      const queue=ordered.filter(s=>playback.urls[s.id]).map(s=>playerSong(s,playback.urls[s.id]));
+      if(!queue.length)throw new Error('Tidak ada lagu yang bisa diputar.');
       setPlayMode(shuffle?'shuffle':'loop');playSong(queue[0],{replaceQueue:queue,startIdx:0});onOpenPlayer();
       void savedMusicApi.history(ordered[0].id,0,true).catch(()=>{});
     }catch(e:any){toast(e.message||'Playlist gagal diputar.','error');}
@@ -223,7 +229,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
       <button onClick={onBack} className="grid h-10 w-10 place-items-center rounded-2xl border border-white/10 bg-white/[.045] text-white/70 transition hover:border-violet-300/30 hover:bg-violet-400/10"><ArrowLeft size={18}/></button>
       <div className="flex min-w-0 items-center gap-2.5"><div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-violet-400 to-fuchsia-500 shadow-lg shadow-violet-950/50"><MusicNote size={19} weight="fill"/></div><div><div className="text-[13px] font-bold tracking-[.12em]">SULLY<span className="text-violet-300">MUSIC</span></div><div className="text-[9px] tracking-[.18em] text-white/35">YOUR PRIVATE SOUNDSPACE</div></div></div>
       <div className="mx-auto hidden w-full max-w-xl items-center gap-2 rounded-2xl border border-white/10 bg-black/20 px-4 lg:flex"><MagnifyingGlass size={16} className="text-violet-200/60"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your songs, albums and artists…" className="h-10 min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-white/30"/><span className="rounded-md border border-white/10 px-1.5 py-0.5 text-[9px] text-white/25">⌘ K</span></div>
-      <div className="ml-auto flex items-center gap-2"><span className="hidden max-w-40 truncate text-[10px] text-violet-100/60 sm:block">{connected?email:'Not connected'}</span><button onClick={()=>void refresh()} title="Refresh library" className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[.04] text-white/55 hover:bg-white/10"><ArrowRight size={15}/></button><button onClick={()=>setSection('settings')} title="Settings" className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[.04] text-white/55 hover:bg-white/10"><SlidersHorizontal size={15}/></button></div>
+      <div className="ml-auto flex items-center gap-2"><span className="hidden max-w-40 truncate text-[10px] text-violet-100/60 sm:block">{connected?email:'Not connected'}</span>{connected&&<select aria-label="Share link expiration" value={shareDays} onChange={e=>setShareDays(Number(e.target.value))} className="max-w-28 rounded-lg border border-white/10 bg-[#201832] px-2 py-2 text-[10px]"><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option><option value={0}>Never</option></select>}<button onClick={()=>void refresh()} title="Refresh library" className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[.04] text-white/55 hover:bg-white/10"><ArrowRight size={15}/></button><button onClick={()=>setSection('settings')} title="Settings" className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[.04] text-white/55 hover:bg-white/10"><SlidersHorizontal size={15}/></button></div>
     </header>
     {!connected?<div className="flex-1 overflow-y-auto p-5">
       <div className="mx-auto mt-8 max-w-lg rounded-3xl border border-white/10 bg-white/[.06] p-7 text-center shadow-2xl backdrop-blur-xl">
@@ -335,7 +341,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
       </div>
     </div>}
     {editing&&<div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4"><div className={panel+' w-full max-w-md p-5'}><div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold">Edit metadata</h2><button onClick={()=>setEditing(null)}><X size={18}/></button></div><label className="mb-3 flex items-center gap-3 text-xs text-white/60">{editing.artworkUrl?<img src={editing.artworkUrl} alt="" className="h-12 w-12 rounded-xl object-cover"/>:<div className="grid h-12 w-12 place-items-center rounded-xl bg-white/10"><MusicNote size={20}/></div>}<span>Change cover artwork<input type="file" accept="image/png,image/jpeg,image/webp" className="mt-1 block text-[10px]" onChange={e=>{const file=e.target.files?.[0];if(file)void updateSongArtwork(file);}}/></span></label>{(['title','artist','album','genre','year'] as const).map(field=><label key={field} className="mb-3 block text-[11px] capitalize text-white/50">{field}<input value={String(editing[field]??'')} onChange={e=>setEditing({...editing,[field]:field==='year'?(e.target.value?Number(e.target.value):null):e.target.value})} className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-white outline-none"/></label>)}<div className="flex justify-end gap-2"><button onClick={()=>setEditing(null)} className={action+' text-white/55'}>Cancel</button><button onClick={()=>void saveEdit()} className={action+' bg-violet-500 text-white'}><Check size={14}/> Save changes</button></div></div></div>}
-    {shareLink&&<div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4"><div className={panel+' w-full max-w-md p-5'}><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Share link</h2><button onClick={()=>{setShareLink('');setShareTarget(null);setShareId(null);}}><X size={18}/></button></div><p className="mb-2 text-xs text-white/45">Anyone with this link can play the selected content. The link expires in 7 days.</p><input readOnly value={shareLink} className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-violet-100"/><div className="mt-3 flex flex-wrap justify-between gap-2"><button onClick={()=>void navigator.clipboard.writeText(shareLink).then(()=>toast('Link copied.','success'))} className={action+' bg-violet-500 text-white'}>Copy link</button><button onClick={()=>void revokeShare()} className={action+' border border-rose-300/20 text-rose-200'}>Revoke link</button><button onClick={()=>{setShareLink('');setShareTarget(null);setShareId(null);}} className={action+' text-white/55'}>Close</button></div></div></div>}
+    {shareLink&&<div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4"><div className={panel+' w-full max-w-md p-5'}><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Share link</h2><button onClick={()=>{setShareLink('');setShareTarget(null);setShareId(null);}}><X size={18}/></button></div><p className="mb-2 text-xs text-white/45">Anyone with this link can play the selected content. {activeShareDays===0?'This link does not expire.':'This link expires in '+activeShareDays+' days.'}</p><input readOnly value={shareLink} className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-violet-100"/><div className="mt-3 flex flex-wrap justify-between gap-2"><button onClick={()=>void navigator.clipboard.writeText(shareLink).then(()=>toast('Link copied.','success'))} className={action+' bg-violet-500 text-white'}>Copy link</button><button onClick={()=>void revokeShare()} className={action+' border border-rose-300/20 text-rose-200'}>Revoke link</button><button onClick={()=>{setShareLink('');setShareTarget(null);setShareId(null);}} className={action+' text-white/55'}>Close</button></div></div></div>}
   </div>;
 };
 export default SavedMusicPage;

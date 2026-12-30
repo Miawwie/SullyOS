@@ -281,7 +281,10 @@ async function handle(request,env) {
   }
   if(match&&request.method==='DELETE'){
     const id=Number(match[1]),row=await getSong(env,owner,id);if(!row)return error('Lagu tidak ditemukan.',404);
-    await db.prepare('UPDATE sm_songs SET deleted_at=? WHERE id=? AND owner_email=? AND deleted_at IS NULL').bind(new Date().toISOString(),id,owner).run();
+    await db.batch([
+      db.prepare('UPDATE sm_songs SET deleted_at=? WHERE id=? AND owner_email=? AND deleted_at IS NULL').bind(new Date().toISOString(),id,owner),
+      db.prepare('UPDATE sm_shares SET revoked=1 WHERE target_id=? AND kind=? AND owner_email=?').bind(id,'song',owner)
+    ]);
     return json({ok:true,trashed:true});
   }
   const artwork=path.match(/^\/artwork\/(\d+)$/);
@@ -306,7 +309,7 @@ async function handle(request,env) {
     return json({ok:true});
   }
   if(path==='/history'&&request.method==='GET'){
-    const rows=await db.prepare('SELECT s.* FROM sm_history h JOIN sm_songs s ON s.id=h.song_id WHERE h.owner_email=? GROUP BY s.id ORDER BY MAX(h.played_at) DESC LIMIT 100').bind(owner).all();
+    const rows=await db.prepare('SELECT s.* FROM sm_history h JOIN sm_songs s ON s.id=h.song_id WHERE h.owner_email=? AND s.deleted_at IS NULL GROUP BY s.id ORDER BY MAX(h.played_at) DESC LIMIT 100').bind(owner).all();
     return json({songs:(rows.results||[]).map(publicTrack)});
   }
   if(path==='/history'&&request.method==='POST'){
@@ -325,7 +328,7 @@ async function handle(request,env) {
   }
   if(path==='/playlists'&&request.method==='GET'){
     const rows=await db.prepare('SELECT * FROM sm_playlists WHERE owner_email=? ORDER BY created_at DESC').bind(owner).all();
-    const playlists=await Promise.all((rows.results||[]).map(async p=>{const items=await db.prepare('SELECT song_id FROM sm_playlist_items WHERE playlist_id=? ORDER BY position').bind(p.id).all();return{id:p.id,name:p.name,description:p.description,coverUrl:p.cover_url,createdAt:p.created_at,trackIds:(items.results||[]).map(x=>Number(x.song_id))};}));
+    const playlists=await Promise.all((rows.results||[]).map(async p=>{const items=await db.prepare('SELECT i.song_id FROM sm_playlist_items i JOIN sm_songs s ON s.id=i.song_id WHERE i.playlist_id=? AND s.deleted_at IS NULL ORDER BY i.position').bind(p.id).all();return{id:p.id,name:p.name,description:p.description,coverUrl:p.cover_url,createdAt:p.created_at,trackIds:(items.results||[]).map(x=>Number(x.song_id))};}));
     return json({playlists});
   }
   if(path==='/playlists'&&request.method==='POST'){
@@ -350,7 +353,7 @@ async function handle(request,env) {
     if(Array.isArray(body.trackIds)){
       const ids=[...new Set(body.trackIds.map(Number))].filter(Number.isSafeInteger);
       const placeholders=ids.map(()=>'?').join(',');
-      if(ids.length){const owned=await db.prepare('SELECT id FROM sm_songs WHERE owner_email=? AND id IN ('+placeholders+')').bind(owner,...ids).all();if(owned.results.length!==ids.length)return error('Playlist berisi lagu yang bukan milik akun ini.',403);}
+      if(ids.length){const owned=await db.prepare('SELECT id FROM sm_songs WHERE owner_email=? AND deleted_at IS NULL AND id IN ('+placeholders+')').bind(owner,...ids).all();if(owned.results.length!==ids.length)return error('Playlist berisi lagu yang bukan milik akun ini.',403);}
       await db.prepare('DELETE FROM sm_playlist_items WHERE playlist_id=?').bind(id).run();
       for(let i=0;i<ids.length;i+=1)await db.prepare('INSERT INTO sm_playlist_items(playlist_id,song_id,position) VALUES(?,?,?)').bind(id,ids[i],i).run();
     }
@@ -366,10 +369,15 @@ async function handle(request,env) {
     const token=random(32),days=body.expiresInDays==null?null:Math.max(1,Math.min(365,Number(body.expiresInDays)||7));
     const expires=days?now()+days*86400:null;
     const result=await db.prepare('INSERT INTO sm_shares(owner_email,kind,target_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?,?)').bind(owner,kind,id,await sha(token),expires,now()).run();
-    return json({id:result.meta.last_row_id,token,url:new URL('/saved-music/share/'+token,env.APP_ORIGIN).toString()});
+    return json({id:result.meta.last_row_id,token,url:new URL('/api/saved-music/share/'+token,request.url).toString()});
   }
   const revoke=path.match(/^\/shares\/(\d+)$/);
   if(revoke&&request.method==='DELETE'){await db.prepare('UPDATE sm_shares SET revoked=1 WHERE id=? AND owner_email=?').bind(Number(revoke[1]),owner).run();return json({ok:true});}
+  if(path==='/playback'&&request.method==='POST'){
+    const body=await request.json(),ids=[...new Set((Array.isArray(body.ids)?body.ids:[]).map(Number).filter(id=>Number.isSafeInteger(id)&&id>0))].slice(0,200),urls={};
+    for(const id of ids){const row=await getSong(env,owner,id);if(!row)continue;const ticket=await signStreamTicket({id:row.id,owner,exp:now()+21600},env);urls[id]=new URL('/api/saved-music/stream/'+id+'?ticket='+ticket,request.url).toString();}
+    return json({urls});
+  }
   const playback=path.match(/^\/playback\/(\d+)$/);
   if(playback&&request.method==='GET'){
     const row=await getSong(env,owner,Number(playback[1]));if(!row)return error('Lagu tidak ditemukan.',404);
@@ -418,7 +426,7 @@ async function handle(request,env) {
     } else {
       const p=await db.prepare('SELECT * FROM sm_playlists WHERE id=? AND owner_email=?').bind(share.target_id,share.owner_email).first();if(!p)return error('Playlist tidak ditemukan.',404);
       title=p.name;
-      const rows=await db.prepare('SELECT s.* FROM sm_playlist_items i JOIN sm_songs s ON s.id=i.song_id WHERE i.playlist_id=? ORDER BY i.position').bind(p.id).all();
+      const rows=await db.prepare('SELECT s.* FROM sm_playlist_items i JOIN sm_songs s ON s.id=i.song_id WHERE i.playlist_id=? AND s.deleted_at IS NULL ORDER BY i.position').bind(p.id).all();
       audio=(rows.results||[]).map(row=>'<section><b>'+escapeHtml(row.title)+'</b><small>'+escapeHtml(row.artist||'')+'</small><audio controls preload="none" src="/api/saved-music/share/'+token+'/stream/'+row.id+'"></audio></section>').join('');
     }
     const html='<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+' · Saved Music</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#563b8a,#160e27 70%);color:#fff;font:16px system-ui}.card{width:min(560px,calc(100% - 36px));padding:28px;border:1px solid #ffffff24;border-radius:28px;background:#ffffff0d;backdrop-filter:blur(18px);box-shadow:0 24px 80px #0005}h1{font-size:25px;margin:0 0 6px}p,small{color:#c8bde0}audio{width:100%;margin-top:18px}section{padding:14px 0;border-top:1px solid #ffffff20}section small{display:block;margin-top:4px}</style><main class="card"><p>SULLYOS · SAVED MUSIC</p><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml(artist)+'</p>'+audio+'<p>Shared music · Link access only</p></main></html>';

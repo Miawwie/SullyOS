@@ -47,6 +47,7 @@ export const savedMusicApi={
   permanentlyDeleteTrack:(id:number)=>request<{ok:boolean}>('/trash/'+id,{method:'DELETE'}),
   favorite:(id:number,favorite:boolean)=>request<{ok:boolean}>('/favorites/'+id,{method:favorite?'POST':'DELETE'}),
   playbackUrl:(id:number)=>request<{url:string}>('/playback/'+id),
+  playbackUrls:(ids:number[])=>request<{urls:Record<number,string>}>('/playback',{method:'POST',body:JSON.stringify({ids})}),
   history:(id:number,position:number,started=false)=>request<{ok:boolean}>('/history',{method:'POST',body:JSON.stringify({id,position,started})}),
   historyList:()=>request<{songs:SavedMusicTrack[]}>('/history'),
   playlists:()=>request<{playlists:SavedMusicPlaylist[]}>('/playlists'),
