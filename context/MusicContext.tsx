@@ -821,7 +821,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         a.src = song.streamUrl;
         a.play().catch(() => {});
         if(song.localLyrics){
-          const lines=song.localLyrics.split(/\\r?\\n/).map(line=>line.trim()).filter(line=>line&&!/^\\[[^\\]]+\\]$/i.test(line));
+          const lines=song.localLyrics.split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!/^\[[^\]]+\]$/i.test(line));
           const durationHint=Number(song.duration)||0;
           const timings=song.lyricLineTimings||[];
           setLyric(lines.map((text,i)=>({text,t:timings.length===lines.length?Math.max(0,Number(timings[i])||0):(durationHint>0?Math.max(0,durationHint-4)*i/Math.max(lines.length,1):i*4)})));
