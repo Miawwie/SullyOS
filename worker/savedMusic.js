@@ -43,6 +43,25 @@ async function putSetting(env,key,value) {
 function cookies(request) {
   return Object.fromEntries((request.headers.get('Cookie') || '').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf('=');return [x.slice(0,i),x.slice(i+1)];}));
 }
+async function signStreamTicket(payload,env) {
+  const secret=String(env.SAVED_MUSIC_STREAM_SECRET||'');
+  if(secret.length<32) throw new Error('SAVED_MUSIC_STREAM_SECRET belum dikonfigurasi.');
+  const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const data=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+  const sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(data)));
+  return data+'.'+btoa(String.fromCharCode(...sig)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+}
+async function verifyStreamTicket(ticket,env) {
+  const [data,sig]=String(ticket||'').split('.');
+  if(!data||!sig)return null;
+  try {
+    const key=await crypto.subtle.importKey('raw',enc.encode(String(env.SAVED_MUSIC_STREAM_SECRET||'')),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+    const bytes=Uint8Array.from(atob(sig.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+    if(!await crypto.subtle.verify('HMAC',key,bytes,enc.encode(data)))return null;
+    const payload=JSON.parse(decodeURIComponent(escape(atob(data.replace(/-/g,'+').replace(/_/g,'/')))));
+    return payload.exp>now()?payload:null;
+  } catch { return null; }
+}
 async function accessToken(env) {
   const refresh = await setting(env,'google_refresh_token');
   if (!refresh) throw Object.assign(new Error('Hubungkan akun Google Drive khusus musik terlebih dahulu.'),{status:401});
@@ -302,35 +321,59 @@ async function handle(request,env) {
   }
   const revoke=path.match(/^\/shares\/(\d+)$/);
   if(revoke&&request.method==='DELETE'){await db.prepare('UPDATE sm_shares SET revoked=1 WHERE id=? AND owner_email=?').bind(Number(revoke[1]),owner).run();return json({ok:true});}
+  const playback=path.match(/^\/playback\/(\d+)$/);
+  if(playback&&request.method==='GET'){
+    const row=await getSong(env,owner,Number(playback[1]));if(!row)return error('Lagu tidak ditemukan.',404);
+    const ticket=await signStreamTicket({id:row.id,owner,exp:now()+300},env);
+    return json({url:new URL('/api/saved-music/stream/'+row.id+'?ticket='+ticket,request.url).toString()});
+  }
   const stream=path.match(/^\/stream\/(\d+)$/);
   if(stream&&request.method==='GET'){
-    const row=await getSong(env,owner,Number(stream[1]));if(!row)return error('Lagu tidak ditemukan.',404);
-    const token=await accessToken(env),headers={Authorization:'Bearer '+token};const range=request.headers.get('Range');if(range)headers.Range=range;
+    const ticket=await verifyStreamTicket(url.searchParams.get('ticket'),env);
+    const session=await ownerSession(request,env);
+    const streamOwner=ticket&&Number(ticket.id)===Number(stream[1])?ticket.owner:session;
+    if(!streamOwner||(ticket&&ticket.owner!==streamOwner))return error('Akses streaming tidak valid atau kedaluwarsa.',401);
+    const row=await getSong(env,streamOwner,Number(stream[1]));if(!row)return error('Lagu tidak ditemukan.',404);
+    const headers={Authorization:'Bearer '+await accessToken(env)};
+    const range=request.headers.get('Range');if(range)headers.Range=range;
     const upstream=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(row.drive_file_id)+'?alt=media',{headers});
     if(!upstream.ok&&upstream.status!==206)return error('File Google Drive tidak dapat diputar.',502);
-    const out=new Headers({'Content-Type':row.mime_type,'Accept-Ranges':'bytes','Cache-Control':'private, no-store','Access-Control-Allow-Origin':request.headers.get('Origin')||'*','Access-Control-Allow-Headers':'Range,Authorization','Access-Control-Expose-Headers':'Content-Length,Content-Range,Accept-Ranges'});
+    const out=new Headers({'Content-Type':row.mime_type,'Accept-Ranges':'bytes','Cache-Control':'private, no-store'});
+    for(const h of ['Content-Length','Content-Range'])if(upstream.headers.get(h))out.set(h,upstream.headers.get(h));
+    return new Response(upstream.body,{status:upstream.status,headers:out});
+  }
+  const publicStream=path.match(/^\/share\/([a-f0-9]{64})\/stream(?:\/(\d+))?$/);
+  if(publicStream&&request.method==='GET'){
+    const share=await db.prepare('SELECT * FROM sm_shares WHERE token_hash=? AND revoked=0').bind(await sha(publicStream[1])).first();
+    if(!share||(share.expires_at&&Number(share.expires_at)<=now()))return error('Link tidak tersedia.',404);
+    let row=null;
+    if(share.kind==='song'&&!publicStream[2]) row=await getSong(env,share.owner_email,share.target_id);
+    if(share.kind==='playlist'&&publicStream[2]) row=await db.prepare('SELECT s.* FROM sm_songs s JOIN sm_playlist_items i ON i.song_id=s.id JOIN sm_playlists p ON p.id=i.playlist_id WHERE p.id=? AND p.owner_email=? AND s.id=?').bind(share.target_id,share.owner_email,Number(publicStream[2])).first();
+    if(!row)return error('Lagu tidak tersedia dalam link ini.',404);
+    const headers={Authorization:'Bearer '+await accessToken(env)};
+    const range=request.headers.get('Range');if(range)headers.Range=range;
+    const upstream=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(row.drive_file_id)+'?alt=media',{headers});
+    if(!upstream.ok&&upstream.status!==206)return error('Audio tidak dapat diputar.',502);
+    const out=new Headers({'Content-Type':row.mime_type,'Accept-Ranges':'bytes','Cache-Control':'private, no-store','Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'Content-Length,Content-Range,Accept-Ranges'});
     for(const h of ['Content-Length','Content-Range'])if(upstream.headers.get(h))out.set(h,upstream.headers.get(h));
     return new Response(upstream.body,{status:upstream.status,headers:out});
   }
   if(path.startsWith('/share/')&&request.method==='GET'){
     const token=path.split('/')[2]||'',share=await db.prepare('SELECT * FROM sm_shares WHERE token_hash=? AND revoked=0').bind(await sha(token)).first();
     if(!share||(share.expires_at&&Number(share.expires_at)<=now()))return error('Link sharing tidak tersedia atau kedaluwarsa.',404);
-    if(share.kind==='song'){const row=await getSong(env,share.owner_email,share.target_id);return row?json({kind:'song',song:publicTrack(row),streamUrl:'/api/saved-music/share/'+token+'/stream'}):error('Lagu tidak ditemukan.',404);}
-    const p=await db.prepare('SELECT * FROM sm_playlists WHERE id=? AND owner_email=?').bind(share.target_id,share.owner_email).first();if(!p)return error('Playlist tidak ditemukan.',404);
-    const rows=await db.prepare('SELECT s.* FROM sm_playlist_items i JOIN sm_songs s ON s.id=i.song_id WHERE i.playlist_id=? ORDER BY i.position').bind(p.id).all();
-    return json({kind:'playlist',playlist:{id:p.id,name:p.name,description:p.description,tracks:(rows.results||[]).map(publicTrack)}});
-  }
-  const publicStream=path.match(/^\/share\/([a-f0-9]{64})\/stream$/);
-  if(publicStream&&request.method==='GET'){
-    const share=await db.prepare('SELECT * FROM sm_shares WHERE token_hash=? AND revoked=0').bind(await sha(publicStream[1])).first();
-    if(!share||(share.expires_at&&Number(share.expires_at)<=now())||share.kind!=='song')return error('Link tidak tersedia.',404);
-    const row=await getSong(env,share.owner_email,share.target_id);if(!row)return error('Lagu tidak ditemukan.',404);
-    const headers={Authorization:'Bearer '+await accessToken(env)};const range=request.headers.get('Range');if(range)headers.Range=range;
-    const upstream=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(row.drive_file_id)+'?alt=media',{headers});
-    if(!upstream.ok&&upstream.status!==206)return error('Audio tidak dapat diputar.',502);
-    const out=new Headers({'Content-Type':row.mime_type,'Accept-Ranges':'bytes','Cache-Control':'private, no-store','Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'Content-Length,Content-Range,Accept-Ranges'});
-    for(const h of ['Content-Length','Content-Range'])if(upstream.headers.get(h))out.set(h,upstream.headers.get(h));
-    return new Response(upstream.body,{status:upstream.status,headers:out});
+    let title='Saved Music',artist='',audio='';
+    if(share.kind==='song'){
+      const row=await getSong(env,share.owner_email,share.target_id);if(!row)return error('Lagu tidak ditemukan.',404);
+      title=row.title;artist=row.artist||'';
+      audio='<audio controls preload="metadata" src="/api/saved-music/share/'+token+'/stream"></audio>';
+    } else {
+      const p=await db.prepare('SELECT * FROM sm_playlists WHERE id=? AND owner_email=?').bind(share.target_id,share.owner_email).first();if(!p)return error('Playlist tidak ditemukan.',404);
+      title=p.name;
+      const rows=await db.prepare('SELECT s.* FROM sm_playlist_items i JOIN sm_songs s ON s.id=i.song_id WHERE i.playlist_id=? ORDER BY i.position').bind(p.id).all();
+      audio=(rows.results||[]).map(row=>'<section><b>'+escapeHtml(row.title)+'</b><small>'+escapeHtml(row.artist||'')+'</small><audio controls preload="none" src="/api/saved-music/share/'+token+'/stream/'+row.id+'"></audio></section>').join('');
+    }
+    const html='<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+' · Saved Music</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#563b8a,#160e27 70%);color:#fff;font:16px system-ui}.card{width:min(560px,calc(100% - 36px));padding:28px;border:1px solid #ffffff24;border-radius:28px;background:#ffffff0d;backdrop-filter:blur(18px);box-shadow:0 24px 80px #0005}h1{font-size:25px;margin:0 0 6px}p,small{color:#c8bde0}audio{width:100%;margin-top:18px}section{padding:14px 0;border-top:1px solid #ffffff20}section small{display:block;margin-top:4px}</style><main class="card"><p>SULLYOS · SAVED MUSIC</p><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml(artist)+'</p>'+audio+'<p>Shared music · Link access only</p></main></html>';
+    return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
   }
   return error('Saved Music endpoint tidak ditemukan.',404);
 }
