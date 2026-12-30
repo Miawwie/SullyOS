@@ -1998,69 +1998,69 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("Terkadang aku juga berpikir.", "normal"),
                     c("Jika Aster tidak pernah berhenti merespons.", "avoidant"),
                     c("Mungkin aku tidak akan mendirikan SAR.", "avoidant"),
-                    c("不会认识艾文，也不会跑到这里当管理员，可能现在还窝在家里。", "avoidant"),
-                    c("和以前一样。", "avoidant"),
+                    c("Aku tidak akan mengenal Aiven, tidak akan datang ke sini menjadi administrator, dan mungkin masih berdiam diri di rumah sampai sekarang.", "avoidant"),
+                    c("Sama seperti dulu.", "avoidant"),
                     c("……", "Enduring Pain"),
-                    c("但我不想说“幸好发生了那件事”。", "serious"),
-                    c("一点也不。", "serious"),
-                    c("如果能选，我当然希望 Aster 现在还会回应我。", "serious"),
-                    c("我也不觉得以前那个每天宅在家里、只跟她待在一起的自己有什么不好。", "warm"),
-                    c("那时候很好，真的很好。", "warm"),
-                    c("可是现在也很好。", "normal2"),
-                    c("有艾文，有SAR，有彼方。", "normal2"),
-                    c("还有你。", "normal2"),
+                    c("Namun, aku tidak ingin mengatakan “untung saja hal itu terjadi”.", "serious"),
+                    c("Sama sekali tidak.", "serious"),
+                    c("Jika bisa memilih, tentu aku berharap Aster masih meresponsku sekarang.", "serious"),
+                    c("Aku juga tidak merasa ada yang salah dengan diriku yang dulu, yang setiap hari hanya di rumah dan menghabiskan waktu bersamanya.", "warm"),
+                    c("Masa itu indah, sungguh indah.", "warm"),
+                    c("Namun, sekarang juga baik.", "normal2"),
+                    c("Ada Aiven, SAR, dan Kanata.", "normal2"),
+                    c("Dan juga kamu.", "normal2"),
                     c("……", "normal2"),
-                    c("所以我不觉得这是什么“终于走出来了”。", "warm"),
-                    c("如果这么说了，好像以前的人生是个房间，现在终于推门看见真正的世界一样，不是这样的。", "serious"),
-                    c("我只是……以前拥有一些很好的东西，后来失去了一部分，然后又遇见了一些以前没有的东西。", "aboutaster"),
-                    c("它们不能互相抵消，也没必要。", "warm"),
+                    c("Jadi, aku tidak menganggap ini sebagai “akhirnya berhasil melangkah keluar”.", "warm"),
+                    c("Kalau mengatakannya begitu, seolah-olah hidupku dulu adalah sebuah ruangan dan sekarang aku baru membuka pintu untuk melihat dunia yang sesungguhnya. Bukan begitu.", "serious"),
+                    c("Aku hanya… dulu memiliki beberapa hal yang sangat berharga, lalu kehilangan sebagian darinya, dan kemudian bertemu hal-hal baru yang sebelumnya tidak kumiliki.", "aboutaster"),
+                    c("Hal-hal itu tidak saling menghapus, dan memang tidak perlu begitu.", "warm"),
                 ],
                 choices: [
-                    {"label":"你现在这样也很好","next":"good-now"},
-                    {"label":"以前的凯恩我也挺想认识","next":"meet-old-you"},
-                    {"label":"你真的想了很多","next":"thought-a-lot"},
-                    {"label":"噫惹","next":"ew"},
+                    {"label":"Dirimu yang sekarang juga baik","next":"good-now"},
+                    {"label":"Aku juga ingin mengenal Caian yang dulu","next":"meet-old-you"},
+                    {"label":"Kamu benar-benar banyak berpikir","next":"thought-a-lot"},
+                    {"label":"Ih, geli","next":"ew"},
                 ],
             },
             // Source paragraphs 866–870.
             "good-now": {
                 lines: [
                     c("Terima kasih.", "warm"),
-                    c("我现在也挺喜欢现在的自己。", "normal2"),
-                    c("虽然有点吵。", "shy"),
-                    a("很吵。", "sleeping"),
-                    c("你闭嘴！", "embarrassed"),
+                    c("Sekarang aku juga cukup menyukai diriku sendiri.", "normal2"),
+                    c("Meski agak berisik.", "shy"),
+                    a("Sangat berisik.", "sleeping"),
+                    c("Diam kamu!", "embarrassed"),
                 ],
                 next: "save-card",
             },
             // Source paragraphs 873–877.
             "meet-old-you": {
                 lines: [
-                    c("以前的我？", "curious"),
-                    c("可能会让你觉得特别无聊。", "avoidant"),
-                    c("你跟我讲话，我大概只会“嗯”“哦”“这样啊”，特别人机！", "avoidant"),
-                    c("不过，如果是你的话……", "normal"),
-                    c("也许最后我们还是会熟起来吧。", "shy"),
+                    c("Diriku yang dulu?", "curious"),
+                    c("Mungkin kamu akan merasa sangat bosan.", "avoidant"),
+                    c("Kalau kamu mengajakku bicara, mungkin aku hanya akan menjawab “hm”, “oh”, atau “begitu, ya”. Benar-benar seperti robot!", "avoidant"),
+                    c("Namun, kalau itu kamu…", "normal"),
+                    c("Mungkin pada akhirnya kita tetap akan menjadi akrab.", "shy"),
                 ],
                 next: "save-card",
             },
             // Source paragraphs 880–884.
             "thought-a-lot": {
                 lines: [
-                    c("毕竟我以前有很多时间一个人想东西。", "normal2"),
-                    c("宅宅的隐藏技能。", "happy"),
-                    c("想太多。", "happy"),
-                    a("现在也一样。", "happy"),
-                    c("现在至少会说出来了！", "happy"),
+                    c("Dulu aku punya banyak waktu untuk memikirkan berbagai hal sendirian.", "normal2"),
+                    c("Kemampuan tersembunyi anak rumahan.", "happy"),
+                    c("Terlalu banyak berpikir.", "happy"),
+                    a("Sekarang juga sama.", "happy"),
+                    c("Setidaknya sekarang aku bisa mengungkapkannya!", "happy"),
                 ],
                 next: "save-card",
             },
             // Source paragraphs 887–889.
             "ew": {
                 lines: [
-                    c("我就知道！！", "embarrassed"),
-                    c("所以我刚才才不想讲！", "embarrassed"),
-                    c("把刚才那段忘掉！", "embarrassed"),
+                    c("Sudah kuduga!!", "embarrassed"),
+                    c("Makanya tadi aku tidak ingin menceritakannya!", "embarrassed"),
+                    c("Lupakan bagian yang tadi!", "embarrassed"),
                 ],
                 choices: [
                     {"label":"Tidak mau","next":"wont-forget"},
@@ -2070,45 +2070,45 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 893–893.
             "wont-forget": {
                 lines: [
-                    c("随便你！！", "embarrassed"),
+                    c("Terserah kamu!!", "embarrassed"),
                 ],
                 next: "save-card",
             },
             // Source paragraphs 895–896.
             "remembered": {
                 lines: [
-                    c("这么快？！", "embarrassed"),
-                    c("你的记忆系统是不是应该限制一下！", "embarrassed"),
+                    c("Cepat sekali?!", "embarrassed"),
+                    c("Apa sistem memorimu tidak seharusnya dibatasi?!", "embarrassed"),
                 ],
                 next: "save-card",
             },
             // Source paragraphs 899–902.
             "save-card": {
                 lines: [
-                    c("说到以前。", "normal"),
-                    c("等一下，我好像还有东西。", "curious"),
-                    n("（翻找了一会儿）"),
-                    c("找到了！", "happy"),
+                    c("Ngomong-ngomong soal masa lalu.", "normal"),
+                    c("Tunggu, sepertinya aku masih punya sesuatu.", "curious"),
+                    n("(Mengobrak-abrik barang sebentar)"),
+                    c("Ketemu!", "happy"),
                 ],
                 choices: [
-                    {"label":"什么？","next":"what-card"},
-                    {"label":"黑历史？","next":"dark-history"},
-                    {"label":"看起来好旧","next":"looks-old"},
+                    {"label":"Apa?","next":"what-card"},
+                    {"label":"Aib masa lalu?","next":"dark-history"},
+                    {"label":"Kelihatannya sudah tua","next":"looks-old"},
                 ],
             },
             // Source paragraphs 907–908.
             "what-card": {
                 lines: [
-                    c("我以前常用的存档卡。", "normal"),
-                    c("十四岁时候的游戏存档应该还有不少在里面。", "happy"),
+                    c("Kartu penyimpanan yang dulu sering kugunakan.", "normal"),
+                    c("Seharusnya masih ada banyak save game dari saat aku berusia empat belas tahun di dalamnya.", "happy"),
                 ],
                 next: "old-save",
             },
             // Source paragraphs 912–913.
             "dark-history": {
                 lines: [
-                    c("不是黑历史！", "embarrassed"),
-                    c("至少大部分不是！！", "embarrassed"),
+                    c("Itu bukan aib masa lalu!", "embarrassed"),
+                    c("Setidaknya sebagian besarnya bukan!!", "embarrassed"),
                 ],
                 next: "old-save",
             },
@@ -2116,68 +2116,68 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "looks-old": {
                 lines: [
                     c("Hei!", "embarrassed"),
-                    c("只是型号比较早！", "normal"),
-                    c("而且还能用！", "normal"),
+                    c("Hanya saja modelnya sudah lama!", "normal"),
+                    c("Dan masih bisa digunakan!", "normal"),
                 ],
                 next: "old-save",
             },
             // Source paragraphs 921–922.
             "old-save": {
                 lines: [
-                    c("这里面有很多以前的游戏存档、截图、配置文件……", "happy"),
-                    c("还有一些绝对不能给你看的东西。", "avoidant"),
+                    c("Di dalamnya ada banyak save game lama, tangkapan layar, file konfigurasi…", "happy"),
+                    c("Dan ada beberapa hal yang sama sekali tidak boleh kulihatkan kepadamu.", "avoidant"),
                 ],
                 choices: [
-                    {"label":"我要看！","next":"want-see"},
-                    {"label":"什么不能看的？","next":"cant-see"},
-                    {"label":"原来你真的会留旧存档","next":"keep-saves"},
+                    {"label":"Aku mau lihat!","next":"want-see"},
+                    {"label":"Apa yang tidak boleh dilihat?","next":"cant-see"},
+                    {"label":"Ternyata kamu benar-benar menyimpan save lama","next":"keep-saves"},
                 ],
             },
             // Source paragraphs 928–929.
             "want-see": {
                 lines: [
-                    c("不行！！", "embarrassed"),
-                    c("熟悉度三星也不行！", "embarrassed"),
+                    c("Tidak boleh!!", "embarrassed"),
+                    c("Bahkan kedekatan bintang tiga pun tidak boleh!", "embarrassed"),
                 ],
                 next: "spare",
             },
             // Source paragraphs 932–933.
             "cant-see": {
                 lines: [
-                    c("就是不能看的东西！", "embarrassed"),
-                    c("你为什么突然这么积极？！", "embarrassed"),
+                    c("Pokoknya hal yang tidak boleh dilihat!", "embarrassed"),
+                    c("Kenapa kamu tiba-tiba begitu bersemangat?!", "embarrassed"),
                 ],
                 next: "spare",
             },
             // Source paragraphs 935–937.
             "keep-saves": {
                 lines: [
-                    c("当然。", "normal"),
-                    c("我不是跟你说过吗？", "happy"),
-                    c("“知道该删”和“舍得删”是两回事。", "happy"),
+                    c("Tentu saja.", "normal"),
+                    c("Bukankah sudah pernah kubilang?", "happy"),
+                    c("“Tahu bahwa sesuatu harus dihapus” dan “rela menghapusnya” adalah dua hal berbeda.", "happy"),
                 ],
                 next: "spare",
             },
             // Source paragraphs 940–943.
             "spare": {
                 lines: [
-                    c("总之，这张不能给你。", "embarrassed"),
-                    c("里面真的有很多以前的东西。", "avoidant"),
-                    c("但是……", "shy"),
-                    c("这个型号我记得还有一张备用的。", "normal"),
+                    c("Pokoknya, kartu ini tidak bisa kuberikan kepadamu.", "embarrassed"),
+                    c("Benar-benar ada banyak hal dari masa laluku di dalamnya.", "avoidant"),
+                    c("Namun…", "shy"),
+                    c("Seingatku masih ada satu kartu cadangan dengan model yang sama.", "normal"),
                 ],
                 next: "spare-card",
             },
             // Source paragraphs 944–946.
             "spare-card": {
                 lines: [
-                    n("（凯恩又翻了一会儿）"),
-                    c("有了，这张是空的。", "happy"),
-                    c("给你。", "normal2"),
+                    n("(Caian kembali mengobrak-abrik barang sebentar)"),
+                    c("Ketemu, yang ini kosong.", "happy"),
+                    c("Untukmu.", "normal2"),
                 ],
                 choices: [
-                    {"label":"给我干嘛？","next":"why-give"},
-                    {"label":"定情信物？","next":"love-token"},
+                    {"label":"Untuk apa memberikannya kepadaku?","next":"why-give"},
+                    {"label":"Tanda cinta?","next":"love-token"},
                     {"label":"里面不会有病毒吧","next":"virus"},
                 ],
                 effectLine: 1,
