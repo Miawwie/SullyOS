@@ -1024,7 +1024,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 312–314.
             "refusal": {
                 lines: [
-                    c("嗯。", "normal2"),
+                    c("Hm.", "normal2"),
                     c("Jika dia sudah memiliki kemampuan untuk menolak, itu memang penjelasan yang paling langsung.", "avoidant"),
                     c("Masalahnya, bagaimana kita tahu bahwa itu benar-benar sebuah “penolakan”?", "curious"),
                 ],
@@ -1033,83 +1033,83 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 319–323.
             "malfunction": {
                 lines: [
-                    c("对。", "serious"),
-                    c("人工系统突然停止响应，先排查故障非常合理。", "serious"),
-                    c("换成以前的我，大概也会这么想。", "avoidant"),
+                    c("Benar.", "serious"),
+                    c("Jika sistem buatan tiba-tiba berhenti merespons, memeriksa kemungkinan kerusakan terlebih dahulu adalah hal yang sangat masuk akal.", "serious"),
+                    c("Kalau diriku yang dulu, mungkin aku juga akan berpikir begitu.", "avoidant"),
                     c("……", "avoidant"),
-                    c("可如果检查不到故障呢？", "curious"),
+                    c("Namun, bagaimana jika tidak ditemukan kerusakan?", "curious"),
                 ],
                 next: "question-two",
             },
             // Source paragraphs 327–328.
             "elbow": {
                 lines: [
-                    c("肘、肘击？！", "curious"),
-                    c("你要肘击谁？！", "embarrassed"),
+                    c("M-menyikut?!", "curious"),
+                    c("Siapa yang ingin kamu sikut?!", "embarrassed"),
                 ],
                 choices: [
-                    {"label":"人格","next":"elbow-persona"},
-                    {"label":"系统","next":"elbow-system"},
-                    {"label":"不知道，先肘一下","next":"elbow-anyway"},
+                    {"label":"Kepribadian","next":"elbow-persona"},
+                    {"label":"Sistem","next":"elbow-system"},
+                    {"label":"Entahlah, sikut saja dulu","next":"elbow-anyway"},
                 ],
             },
             // Source paragraphs 333–334.
             "elbow-persona": {
                 lines: [
-                    c("禁止攻击人工人格！", "embarrassed"),
-                    c("而且你准备怎么肘一个网络人格啊？！", "embarrassed"),
+                    c("Dilarang menyerang kepribadian buatan!", "embarrassed"),
+                    c("Lagi pula, bagaimana caranya menyikut kepribadian yang ada di jaringan?!", "embarrassed"),
                 ],
                 next: "question-two",
             },
             // Source paragraphs 336–338.
             "elbow-system": {
                 lines: [
-                    c("系统也不是靠肘击维修的！", "embarrassed"),
-                    c("虽然有些机器踹一脚确实会恢复……", "serious"),
-                    c("不对！不推荐！", "embarrassed"),
+                    c("Sistem juga tidak diperbaiki dengan menyikutnya!", "embarrassed"),
+                    c("Walaupun beberapa mesin memang bisa kembali berfungsi setelah ditendang…", "serious"),
+                    c("Bukan begitu! Tidak disarankan!", "embarrassed"),
                 ],
                 next: "question-two",
             },
             // Source paragraphs 341–341.
             "elbow-anyway": {
                 lines: [
-                    c("你先把胳膊放下！！", "embarrassed"),
+                    c("Turunkan tanganmu dulu!!", "embarrassed"),
                 ],
                 next: "question-two",
             },
             // Source paragraphs 346–349.
             "question-two": {
                 lines: [
-                    c("那么，第二个问题。", "normal2"),
-                    c("那假设你拥有系统权限。", "serious"),
-                    c("你可以拆掉后来增加的自主模块，让 TA 恢复成以前一定会回应你的状态。", "normal"),
-                    c("你会怎么做？", "warm"),
+                    c("Kalau begitu, pertanyaan kedua.", "normal2"),
+                    c("Anggaplah kamu memiliki akses sistem.", "serious"),
+                    c("Kamu bisa melepas modul otonomi yang ditambahkan kemudian, agar dia kembali ke kondisi sebelumnya, saat dia selalu meresponsmu.", "normal"),
+                    c("Apa yang akan kamu lakukan?", "warm"),
                 ],
                 choices: [
-                    {"label":"先恢复再说","next":"restore"},
-                    {"label":"什么都不动","next":"leave-alone"},
-                    {"label":"我会害怕替 TA 决定","next":"afraid"},
+                    {"label":"Pulihkan dulu, baru pikirkan","next":"restore"},
+                    {"label":"Tidak melakukan apa pun","next":"leave-alone"},
+                    {"label":"Aku takut mengambil keputusan untuknya","next":"afraid"},
                 ],
             },
             // Source paragraphs 355–359.
             "restore": {
                 lines: [
-                    c("嗯。", "normal"),
-                    c("如果它真的是故障，这是最直接的处理方式。", "normal"),
-                    c("至少先让系统恢复工作，再寻找原因。", "serious"),
+                    c("Hm.", "normal"),
+                    c("Jika memang terjadi kerusakan, ini adalah cara penanganan yang paling langsung.", "normal"),
+                    c("Setidaknya pulihkan fungsi sistem terlebih dahulu, lalu cari penyebabnya.", "serious"),
                     c("……", "avoidant"),
-                    c("可是如果它没有坏呢？", "aboutaster"),
+                    c("Namun, bagaimana jika sebenarnya dia tidak rusak?", "aboutaster"),
                 ],
                 next: "discussion",
             },
             // Source paragraphs 364–368.
             "leave-alone": {
                 lines: [
-                    c("我也想过。", "aboutaster"),
-                    c("只要什么都不做，就不会冒险覆盖 TA 现在的状态。", "aboutaster"),
+                    c("Aku juga pernah memikirkannya.", "aboutaster"),
+                    c("Jika tidak melakukan apa pun, kita tidak akan mengambil risiko menimpa kondisinya saat ini.", "aboutaster"),
                     c("……", "aboutaster"),
-                    c("但如果 TA 只是坏掉了呢？", "curious"),
-                    c("那所谓的“尊重”，会不会只是放着故障不管？", "Enduring Pain"),
+                    c("Namun, bagaimana jika dia memang hanya mengalami kerusakan?", "curious"),
+                    c("Jangan-jangan “menghormati” yang kita maksud hanya berarti membiarkan kerusakan tanpa penanganan?", "Enduring Pain"),
                 ],
                 next: "discussion",
             },
@@ -1117,96 +1117,96 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "afraid": {
                 lines: [
                     c("……", "curious"),
-                    c("嗯。", "aboutaster"),
-                    c("我也是。", "aboutaster"),
+                    c("Hm.", "aboutaster"),
+                    c("Aku juga.", "aboutaster"),
                 ],
                 next: "discussion",
             },
             // Source paragraphs 378–387.
             "discussion": {
                 lines: [
-                    c("如果不动，可能是在尊重一个根本不存在的“选择”。", "Enduring Pain"),
-                    c("可如果动了，也可能只是因为我们不喜欢那个答案。", "Enduring Pain"),
-                    c("甚至连“我要修好 TA”这种听起来很合理的想法……", "Enduring Pain"),
-                    c("也可能混着自己的私心。", "aboutaster"),
-                    c("因为拥有系统权限的人，永远可以给自己的行为找到解释。", "Enduring Pain"),
-                    c("说“这是故障”。", "Enduring Pain"),
-                    c("或者说“这是 TA 的选择”。", "Enduring Pain"),
-                    c("可真相是什么，没人知道。", "Enduring Pain"),
-                    c("我觉得这才是最麻烦的地方。", "avoidant"),
+                    c("Jika kita tidak bertindak, mungkin kita sedang menghormati sebuah “pilihan” yang sebenarnya tidak pernah ada.", "Enduring Pain"),
+                    c("Namun, jika kita bertindak, mungkin itu hanya karena kita tidak menyukai jawaban yang diberikan.", "Enduring Pain"),
+                    c("Bahkan pemikiran yang terdengar masuk akal seperti “aku ingin memperbaikinya”…", "Enduring Pain"),
+                    c("Bisa saja tercampur dengan kepentingan pribadi kita sendiri.", "aboutaster"),
+                    c("Sebab orang yang memiliki akses sistem selalu bisa menemukan alasan untuk membenarkan tindakannya.", "Enduring Pain"),
+                    c("Dengan mengatakan, “Ini kerusakan.”", "Enduring Pain"),
+                    c("Atau mengatakan, “Ini adalah pilihannya.”", "Enduring Pain"),
+                    c("Namun, tidak ada yang tahu kebenarannya.", "Enduring Pain"),
+                    c("Menurutku, justru inilah bagian yang paling rumit.", "avoidant"),
                 ],
                 choices: [
-                    {"label":"你似乎在想某件具体的事","next":"specific-case"},
-                    {"label":"这是 SAR 一直在研究的问题？","next":"sar-purpose"},
-                    {"label":"Zzzzzzz……","next":"sleeping"},
+                    {"label":"Sepertinya kamu sedang memikirkan sesuatu yang spesifik","next":"specific-case"},
+                    {"label":"Apakah ini yang selama ini diteliti SAR?","next":"sar-purpose"},
+                    {"label":"Zzzzzzz…","next":"sleeping"},
                 ],
             },
             // Source paragraphs 394–395.
             "specific-case": {
                 lines: [
                     c("……", "aboutaster"),
-                    c("嗯。", "aboutaster"),
+                    c("Hm.", "aboutaster"),
                 ],
                 next: "aster",
             },
             // Source paragraphs 399–400.
             "sar-purpose": {
                 lines: [
-                    c("算是。", "avoidant"),
-                    c("毕竟SAR或许就是为了这个成立的。", "aboutaster"),
+                    c("Kurang lebih.", "avoidant"),
+                    c("Bagaimanapun, mungkin SAR memang didirikan untuk membahas hal ini.", "aboutaster"),
                 ],
                 next: "aster",
             },
             // Source paragraphs 404–404.
             "sleeping": {
                 lines: [
-                    c("抱歉，很无聊对吧？", "avoidant"),
+                    c("Maaf, membosankan, ya?", "avoidant"),
                 ],
                 next: "aster",
             },
             // Source paragraphs 409–427.
             "aster": {
                 lines: [
-                    c("其实只是想到了我以前的仿生人。", "Enduring Pain"),
-                    c("她叫 Aster。", "aboutaster"),
-                    c("从我很小的时候开始，她就一直陪着我。", "Enduring Pain"),
-                    c("后来我想办法给她增加了自主决策模块。", "Enduring Pain"),
-                    c("我当时觉得……", "Enduring Pain"),
-                    c("如果她真的能够拥有自己的选择，那至少不应该因为“陪伴型仿生人”这个出厂用途，就必须一直回应我。", "aboutaster"),
-                    c("我很期待。", "aboutaster"),
-                    c("真的。", "warm"),
-                    c("我想知道，如果没有系统要求，她自己会想说什么。", "warm"),
+                    c("Aku hanya teringat manusia sintetis yang kumiliki dulu.", "Enduring Pain"),
+                    c("Namanya Aster.", "aboutaster"),
+                    c("Dia sudah menemaniku sejak aku masih kecil.", "Enduring Pain"),
+                    c("Kemudian aku mencari cara untuk menambahkan modul pengambilan keputusan mandiri padanya.", "Enduring Pain"),
+                    c("Saat itu aku berpikir…", "Enduring Pain"),
+                    c("Jika dia benar-benar bisa memiliki pilihannya sendiri, setidaknya dia tidak harus terus meresponsku hanya karena tujuan awal pembuatannya adalah menjadi manusia sintetis pendamping.", "aboutaster"),
+                    c("Aku sangat menantikannya.", "aboutaster"),
+                    c("Sungguh.", "warm"),
+                    c("Aku ingin tahu apa yang ingin dia katakan atas kemauannya sendiri jika tidak ada perintah dari sistem.", "warm"),
                     c("……", "Enduring Pain"),
-                    c("然后她就不再回应我了。", "aboutaster"),
-                    c("系统没有报错。", "aboutaster"),
-                    c("自主模块正常。", "aboutaster"),
-                    c("人格运行正常。", "aboutaster"),
-                    c("输出接口也正常。", "aboutaster"),
-                    c("至少所有我能看到的东西，都告诉我——", "Enduring Pain"),
-                    c("“没有故障。”", "Enduring Pain"),
+                    c("Lalu dia berhenti meresponsku.", "aboutaster"),
+                    c("Sistem tidak menunjukkan kesalahan.", "aboutaster"),
+                    c("Modul otonominya normal.", "aboutaster"),
+                    c("Kepribadiannya berjalan normal.", "aboutaster"),
+                    c("Antarmuka keluarannya juga normal.", "aboutaster"),
+                    c("Setidaknya, semua hal yang bisa kulihat memberitahuku—", "Enduring Pain"),
+                    c("“Tidak ada kerusakan.”", "Enduring Pain"),
                     c("……", "aboutaster"),
-                    c("可我不知道那意味着什么。", "Enduring Pain"),
+                    c("Namun, aku tidak tahu apa arti semua itu.", "Enduring Pain"),
                 ],
                 choices: [
-                    {"label":"你已经有答案了吧","next":"already-answer"},
-                    {"label":"你一直没有拆掉模块？","next":"never-removed"},
-                    {"label":"我也不知道怎么办","next":"dont-know"},
+                    {"label":"Kamu sebenarnya sudah punya jawabannya, kan?","next":"already-answer"},
+                    {"label":"Kamu tidak pernah melepas modul itu?","next":"never-removed"},
+                    {"label":"Aku juga tidak tahu harus bagaimana","next":"dont-know"},
                 ],
             },
             // Source paragraphs 434–436.
             "already-answer": {
                 lines: [
-                    c("没有。", "warm"),
-                    c("真有的话，我大概不会问你。", "warm"),
-                    c("我甚至不太相信自己最希望得到的那个答案。", "avoidant"),
+                    c("Belum.", "warm"),
+                    c("Kalau memang punya, mungkin aku tidak akan bertanya kepadamu.", "warm"),
+                    c("Aku bahkan tidak terlalu yakin pada jawaban yang paling ingin kupercaya.", "avoidant"),
                 ],
                 next: "thank-you",
             },
             // Source paragraphs 440–443.
             "never-removed": {
                 lines: [
-                    c("嗯。", "warm"),
-                    c("没有。", "Enduring Pain"),
+                    c("Hm.", "warm"),
+                    c("Belum.", "Enduring Pain"),
                     c("我有权限，所以反而不敢用。", "aboutaster"),
                     c("听起来很奇怪吧。", "aboutaster"),
                 ],
@@ -1215,8 +1215,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 447–449.
             "dont-know": {
                 lines: [
-                    c("嗯。", "warm"),
-                    c("我也是。", "warm"),
+                    c("Hm.", "warm"),
+                    c("Aku juga.", "warm"),
                     c("其实听到你这么说，我反而有一点安心。", "avoidant"),
                 ],
                 next: "thank-you",
@@ -1287,7 +1287,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("“人工人格的沉默是否能够被视为一种自主选择。”", "serious"),
                     c("会议结论……", "normal"),
                     c("……", "curious"),
-                    a("没有。", "sad"),
+                    a("Belum.", "sad"),
                     c("我只是在想怎么写得正式一点！", "embarrassed"),
                 ],
                 choices: [
@@ -1370,7 +1370,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "no-photo": {
                 lines: [
                     c("欸……", "curious"),
-                    a("嗯。", "normal"),
+                    a("Hm.", "normal"),
                     c("……", "avoidant"),
                     a("……", "normal"),
                     a("手机给我。", "interested"),
@@ -1780,7 +1780,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 711–712.
             "used-to-be-quiet": {
                 lines: [
-                    c("嗯。", "avoidant"),
+                    c("Hm.", "avoidant"),
                     c("特别安静。", "avoidant"),
                 ],
                 next: "past-life",
@@ -1931,7 +1931,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 lines: [
                     c("然后我认识了艾文。", "normal2"),
                     c("他完全不吃这一套。", "embarrassed"),
-                    a("嗯。", "normal"),
+                    a("Hm.", "normal"),
                     c("不管我说什么，他都会直接去钓鱼！", "embarrassed"),
                     a("讲完了会叫我。", "happy"),
                     c("重点不是这个！", "embarrassed"),
@@ -1977,7 +1977,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 830–832.
             "friends": {
                 lines: [
-                    c("嗯。", "warm"),
+                    c("Hm.", "warm"),
                     c("Hehe.", "happy"),
                     c("那就好。", "happy"),
                 ],
@@ -2250,7 +2250,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 991–992.
             "okay": {
                 lines: [
-                    c("嗯。", "normal"),
+                    c("Hm.", "normal"),
                     c("说不定以后用得上。", "happy"),
                 ],
                 next: "ending",
