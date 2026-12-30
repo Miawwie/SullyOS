@@ -1986,6 +1986,30 @@ const MessageItem = React.memo(({
         const itemCount = items.reduce((sum: number, item: any) => sum + (Number(item?.qty) || 0), 0);
         const amount = Number(bill?.total) || 0;
         const formatBillMoney = (value: number) => 'Rp ' + value.toLocaleString('id-ID');
+        if (bill?.kind === 'gift') {
+            return commonLayout(
+                <div className="w-[255px] max-w-full overflow-hidden rounded-2xl rounded-tr-sm bg-[#29282a] text-left text-white shadow-md">
+                    <div className="px-3 pt-3 text-sm font-semibold">🎁 Hadiah untuk {bill.recipient}</div>
+                    {items.map((item: any, index: number) => (
+                        <div key={index} className="flex items-center gap-3 px-3 pt-2.5">
+                            {item?.product?.image && (
+                                <img src={item.product.image} alt={item.product.name || 'Produk Tokomi'} className="h-[52px] w-[52px] shrink-0 rounded-md object-cover" />
+                            )}
+                            <span className="min-w-0 flex-1 text-xs">
+                                <span className="block line-clamp-2">{item?.product?.name}</span>
+                                <span className="mt-1 block text-white/55">{item?.qty} × {formatBillMoney(Number(item?.product?.price) || 0)}</span>
+                            </span>
+                        </div>
+                    ))}
+                    {bill.note && <div className="px-3 pt-2.5 text-xs text-white/70">“{bill.note}”</div>}
+                    <div className="mt-2.5 flex justify-between border-t border-white/[0.06] px-3 py-2.5 text-sm">
+                        <span className="text-white/55">Total</span>
+                        <span className="font-semibold text-[#ffad32]">{formatBillMoney(amount)}</span>
+                    </div>
+                </div>,
+                true,
+            );
+        }
         const billCard = (
             <button
                 type="button"

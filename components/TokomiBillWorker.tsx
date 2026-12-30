@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useOS } from '../context/OSContext';
 import { useChatAI } from '../hooks/useChatAI';
 import { DB } from '../utils/db';
+import { buildTokomiGiftContext } from '../utils/tokomiBillContext';
 
 type TokomiBillJob = {
   orderId: string;
@@ -95,7 +96,7 @@ const TokomiBillWorker: React.FC = () => {
         if (cancelled || startedJobs.current.has(job.orderId)) return;
         startedJobs.current.add(job.orderId);
         queuedJobs.current.delete(job.orderId);
-        await triggerAI(before, { payForMeContext: buildPayForMeContext(job) });
+        await triggerAI(before, { payForMeContext: (job.bill as { kind?: string }).kind === 'gift' ? buildTokomiGiftContext(job.bill) : buildPayForMeContext(job) });
       } catch (error) {
         console.error('[Tokomi] Background Pay for Me processing failed', error);
         addToast('AI gagal memproses permintaan pembayaran', 'error');
