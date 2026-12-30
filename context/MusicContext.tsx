@@ -1011,14 +1011,20 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const togglePlay = useCallback(() => {
     const a = audioRef.current; if (!a) return;
-    // 刷新后 audio 元素是新创建的、尚未设置 src；此时按播放键应根据持久化的队列按需加载当前曲目
+    const q = queueRef.current; const i = idxRef.current;
+    const cur = i >= 0 && i < q.length ? q[i] : null;
+    // 刷新后 audio 元素尚无 src；按播放键时按需恢复当前曲目。
     if (!a.src) {
-      const q = queueRef.current; const i = idxRef.current;
-      const cur = i >= 0 && i < q.length ? q[i] : null;
       if (cur) playSong(cur, { alsoSetQueue: false });
       return;
     }
-    if (a.paused) a.play().catch(() => {}); else a.pause();
+    if (a.paused) {
+      // SoundCloud 的签名 stream URL 会过期；恢复播放时重新解析，避免旧链接失效。
+      if (cur?.externalSource === 'soundcloud') playSong(cur, { alsoSetQueue: false });
+      else a.play().catch(() => {});
+    } else {
+      a.pause();
+    }
   }, [playSong]);
 
   const seek = useCallback((pct: number) => {
@@ -1053,9 +1059,9 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       ms.setActionHandler('play', () => {
         const a = audioRef.current; if (!a) return;
-        if (!a.src) {
-          const q = queueRef.current; const i = idxRef.current;
-          const cur = i >= 0 && i < q.length ? q[i] : null;
+        const q = queueRef.current; const i = idxRef.current;
+        const cur = i >= 0 && i < q.length ? q[i] : null;
+        if (!a.src || (a.paused && cur?.externalSource === 'soundcloud')) {
           if (cur) playSong(cur, { alsoSetQueue: false });
           return;
         }
