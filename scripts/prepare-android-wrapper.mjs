@@ -68,8 +68,16 @@ let appGradle = fs.readFileSync(appGradlePath, 'utf8');
 if (!appGradle.includes('androidx.webkit:webkit:')) {
   appGradle += '\n// WebView feature detection used by SullyOS desktop-pet integration.\ndependencies { implementation "androidx.webkit:webkit:$rootProject.ext.androidxWebkitVersion" }\n';
 }
-if (!appGradle.includes('versionCode 32300')) {
-  appGradle += '\nandroid { defaultConfig { versionCode 32300; versionName "3.23" } }\n';
+const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const versionParts = String(packageJson.version || '').split('.').map(Number);
+if (versionParts.length !== 3 || versionParts.some(part => !Number.isSafeInteger(part) || part < 0)) {
+  throw new Error('package.json must contain a numeric semver version for Android versioning');
+}
+const [major, minor, patch] = versionParts;
+const versionCode = major * 10000 + minor * 100 + patch;
+if (!Number.isSafeInteger(versionCode) || versionCode < 1) throw new Error('Invalid Android versionCode derived from package.json');
+if (!appGradle.includes(`versionCode ${versionCode}`)) {
+  appGradle += `\\nandroid { defaultConfig { versionCode ${versionCode}; versionName "${packageJson.version}" } }\\n`;
 }
 const keystoreBase64 = process.env.ANDROID_KEYSTORE_BASE64?.trim();
 if (keystoreBase64) {
