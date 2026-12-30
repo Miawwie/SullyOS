@@ -22,7 +22,7 @@ export default async function handler(req: any, res: any) {
     if (!text) return false;
     if (isFoodCategory && blockedFoodTerms.test(text)) return false;
     const matches = queryTerms.filter(term => text.includes(term)).length;
-    return matches >= (queryTerms.length > 1 ? 1 : 1);
+    return matches > 0;
   };
 
   const hashImageUrl = (value: string) => {
@@ -98,7 +98,7 @@ export default async function handler(req: any, res: any) {
       if (response.ok) {
         const data: any = await response.json();
         const photos: any[] = Array.isArray(data.results) ? data.results.filter((item: any) =>
-          item?.urls?.regular && item?.links?.html && !excluded.has(hashImageUrl(String(item.urls.regular))) && isRelevant(item.alt_description || item.description, item.user?.name)
+          item?.urls?.regular && item?.links?.html && !excluded.has(hashImageUrl(String(item.urls.regular))) && isRelevant(item.alt_description || item.description)
         ) : [];
         const photo = chooseRandom(photos);
         if (photo) {
