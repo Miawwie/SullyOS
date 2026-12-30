@@ -39,8 +39,8 @@ jobs:
         with:
           go-version: '1.22.x'
           cache: true
-      - name: Compile and test Go function
-        run: go test ./...
+      - name: Resolve Go dependencies and compile function
+        run: go mod tidy && cat go.sum && go test ./...
 
   app-typecheck:
     name: TypeScript typecheck
