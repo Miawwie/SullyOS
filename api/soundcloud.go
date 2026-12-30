@@ -85,7 +85,7 @@ func getSoundCloudAPI() (*scapi.API, error) {
 		return apiClient, nil
 	}
 
-	httpClient := &http.Client{Timeout: 12 * time.Second}
+	httpClient := &http.Client{Timeout: 7 * time.Second}
 	clientID, err := fetchSoundCloudClientID(httpClient)
 	if err != nil {
 		return nil, err
@@ -116,17 +116,16 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	api, err := getSoundCloudAPI()
-	if err != nil {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "SoundCloud client initialization failed"})
-		return
-	}
-
 	switch r.URL.Query().Get("action") {
 	case "search":
 		query := strings.TrimSpace(r.URL.Query().Get("q"))
 		if query == "" {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "q is required"})
+			return
+		}
+		api, err := getSoundCloudAPI()
+		if err != nil {
+			writeJSON(w, http.StatusBadGateway, map[string]string{"error": "SoundCloud client initialization failed"})
 			return
 		}
 
@@ -194,6 +193,11 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		api, err := getSoundCloudAPI()
+		if err != nil {
+			writeJSON(w, http.StatusBadGateway, map[string]string{"error": "SoundCloud client initialization failed"})
+			return
+		}
 		streamURL, resolveErr := api.GetDownloadURL(trackURL, "progressive")
 		if resolveErr != nil || streamURL == "" {
 			writeJSON(w, http.StatusBadGateway, map[string]string{"error": "This SoundCloud track has no available playable stream"})
