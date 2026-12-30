@@ -919,6 +919,13 @@ ${CHAT_BUBBLE_FORMAT_RULES}
         menyertakan action tag yang benar.
      5. Jika action tag tidak dikeluarkan, JANGAN mengaku bahwa transfer
         sudah berhasil dilakukan.
+     7. Nominal mengikuti situasi: pakai jumlah yang disebut atau dibutuhkan pengguna
+        (harga barang, ongkos, tagihan). Jika tidak disebut, tentukan sendiri sesuai
+        kebutuhannya dan kemampuan keuangan karaktermu. Angka 100 di atas hanya contoh
+        format, dan jangan sekadar mengulang nominal transfer sebelumnya.
+     8. Jika kamu setuju memberi uang (misalnya pengguna bilang uangnya habis lalu kamu
+        mau membantu), kirim action tag di respons yang sama, jangan hanya berjanji.
+        Jika tidak mau, tidak perlu mengirim.
      6. Letakkan action tag langsung di dalam respons yang kamu keluarkan.
         Jangan hanya menyebut atau membahas action tag dalam pikiran maupun
         catatan riwayat percakapan.
