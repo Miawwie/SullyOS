@@ -679,170 +679,170 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 202–202.
             "answer-1": {
                 lines: [
-                    c("对吧！这种东西会很可爱。", "happy"),
+                    c("Benar, kan! Hal-hal seperti ini memang lucu.", "happy"),
                 ],
             },
             // Source paragraphs 203–203.
             "answer-2": {
                 lines: [
-                    c("好残酷！", "embarrassed"),
+                    c("Kejam sekali!", "embarrassed"),
                 ],
             },
             // Source paragraphs 204–204.
             "answer-3": {
                 lines: [
-                    c("这叫生活感！", "happy"),
+                    c("Ini yang disebut nuansa kehidupan!", "happy"),
                 ],
             },
         },
     },
     {
         id: "C2-04", npc: 'caian', rank: 2, kind: "topic",
-        title: "旧存档", start: "start",
+        title: "Save lama", start: "start",
         nodes: {
             // Source paragraphs 206–206.
             "start": {
                 lines: [
-                    c("你会删旧存档吗？", "curious"),
+                    c("Kamu pernah menghapus save lama?", "curious"),
                 ],
                 choices: [
-                    {"label":"不删","next":"answer-1"},
-                    {"label":"会删","next":"answer-2"},
+                    {"label":"Tidak dihapus","next":"answer-1"},
+                    {"label":"Dihapus","next":"answer-2"},
                 ],
             },
             // Source paragraphs 209–209.
             "answer-1": {
                 lines: [
-                    c("我也是。哪怕永远不会再读。", "normal2"),
+                    c("Aku juga begitu. Meski mungkin tidak akan pernah membacanya lagi.", "normal2"),
                 ],
             },
             // Source paragraphs 210–210.
             "answer-2": {
                 lines: [
-                    c("好果断……", "embarrassed"),
+                    c("Tegas sekali…", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C2-05", npc: 'caian', rank: 2, kind: "topic",
-        title: "舍不得推进主线", start: "start",
+        title: "Enggan melanjutkan cerita utama", start: "start",
         nodes: {
             // Source paragraphs 212–212.
             "start": {
                 lines: [
-                    c("你有没有明知道下一步是主线，却故意不去的时候？", "curious"),
+                    c("Pernah tahu langkah berikutnya adalah misi utama, tetapi sengaja tidak melanjutkannya?", "curious"),
                 ],
                 choices: [
                     {"label":"Punya","next":"answer-1"},
                     {"label":"Tidak punya","next":"answer-2"},
-                    {"label":"先清支线","next":"answer-3"},
+                    {"label":"Selesaikan misi sampingan dulu","next":"answer-3"},
                 ],
             },
             // Source paragraphs 216–216.
             "answer-1": {
                 lines: [
-                    c("对吧！先钓鱼、逛街、绕地图三圈。", "happy"),
-                    c("不过我的话，有时候只是单纯的不想集中注意力。", "avoidant"),
+                    c("Benar, kan! Memancing dulu, jalan-jalan, lalu mengelilingi peta tiga kali.", "happy"),
+                    c("Kalau aku, terkadang memang hanya sedang tidak ingin memusatkan perhatian.", "avoidant"),
                 ],
             },
             // Source paragraphs 217–217.
             "answer-2": {
                 lines: [
-                    c("行动派，好可怕！", "embarrassed"),
+                    c("Kamu tipe orang yang langsung bertindak. Mengerikan!", "embarrassed"),
                 ],
             },
             // Source paragraphs 218–218.
             "answer-3": {
                 lines: [
-                    c("果然！地图上有感叹号就不能安心推进……", "happy", ["happy","normal"]),
+                    c("Benar, kan! Kalau masih ada tanda seru di peta, rasanya tidak bisa tenang melanjutkan cerita…", "happy", ["happy","normal"]),
                 ],
             },
         },
     },
     {
         id: "C2-06", npc: 'caian', rank: 2, kind: "topic",
-        title: "你和你的 Char", start: "start",
+        title: "Kamu dan Char-mu", start: "start",
         nodes: {
             // Source paragraphs 220–220.
             "start": {
                 lines: [
-                    c("我发现你和你的彼方朋友们的信件挺有意思的。", "normal"),
+                    c("Aku merasa surat-surat antara kamu dan teman-teman Kanata-mu cukup menarik.", "normal"),
                 ],
                 choices: [
-                    {"label":"哪里有意思","next":"answer-1"},
-                    {"label":"你观察我们？","next":"answer-2"},
-                    {"label":"不许研究！","next":"answer-3"},
+                    {"label":"Apa yang menarik?","next":"answer-1"},
+                    {"label":"Kamu mengamati kami?","next":"answer-2"},
+                    {"label":"Jangan jadikan kami bahan penelitian!","next":"answer-3"},
                 ],
             },
             // Source paragraphs 224–224.
             "answer-1": {
                 lines: [
-                    c("感觉很有默契，该说相处很久的人会被彼此同化吗？", "normal2"),
-                    c("明明没有在说一件事，但是很多时候感觉观念惊人地相似啊。", "warm"),
+                    c("Kalian terlihat sangat cocok. Apa orang-orang yang sudah lama bersama akan saling memengaruhi?", "normal2"),
+                    c("Padahal kalian tidak sedang membicarakan hal yang sama, tetapi sering kali pemikiran kalian terasa sangat mirip.", "warm"),
                 ],
             },
             // Source paragraphs 225–225.
             "answer-2": {
                 lines: [
-                    c("没有监视！", "embarrassed"),
+                    c("Aku tidak mengawasi kalian!", "embarrassed"),
                 ],
             },
             // Source paragraphs 226–226.
             "answer-3": {
                 lines: [
-                    c("好好好，不写报告！", "embarrassed"),
+                    c("Baik, baik, aku tidak akan menulis laporan!", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C2-07", npc: 'caian', rank: 2, kind: "topic",
-        title: "天气接口", start: "start",
+        title: "Antarmuka cuaca", start: "start",
         nodes: {
             // Source paragraphs 228–228.
             "start": {
                 lines: [
-                    c("我现在很喜欢看你那边的天气。", "normal"),
+                    c("Sekarang aku suka melihat cuaca di tempatmu.", "normal"),
                 ],
                 choices: [
-                    {"label":"为什么","next":"answer-1"},
-                    {"label":"你偷窥我天气！！","next":"answer-2"},
+                    {"label":"Kenapa","next":"answer-1"},
+                    {"label":"Kamu mengintip cuacaku!!","next":"answer-2"},
                 ],
             },
             // Source paragraphs 231–231.
             "answer-1": {
                 lines: [
-                    c("同一个活动室，窗外却可能完全不是一个季节。很有跨世界感。", "normal2", ["normal2","happy"]),
+                    c("Di ruang kegiatan yang sama, musim di luar jendela bisa saja benar-benar berbeda. Rasanya seperti lintas dunia.", "normal2", ["normal2","happy"]),
                 ],
             },
             // Source paragraphs 232–232.
             "answer-2": {
                 lines: [
-                    c("天气接口！合法接口！", "embarrassed"),
+                    c("Antarmuka cuaca! Antarmuka yang legal!", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C2-08", npc: 'caian', rank: 2, kind: "topic",
-        title: "给你推荐模块", start: "start",
+        title: "Merekomendasikan modul untukmu", start: "start",
         nodes: {
             // Source paragraphs 234–234.
             "start": {
                 lines: [
-                    c("如果让我给你推荐一个模块……", "normal"),
+                    c("Kalau aku boleh merekomendasikan satu modul untukmu…", "normal"),
                 ],
                 choices: [
-                    {"label":"推荐吧","next":"answer-1"},
-                    {"label":"喵","next":"answer-2"},
-                    {"label":"你自己先用","next":"answer-3"},
+                    {"label":"Rekomendasikan saja","next":"answer-1"},
+                    {"label":"Meong","next":"answer-2"},
+                    {"label":"Kamu pakai sendiri dulu","next":"answer-3"},
                 ],
             },
             // Source paragraphs 238–238.
             "answer-1": {
                 lines: [
-                    c("我觉得你适合随机事件警报。", "happy"),
+                    c("Menurutku, modul Peringatan Peristiwa Acak cocok untukmu.", "happy"),
                 ],
             },
             // Source paragraphs 239–239.
