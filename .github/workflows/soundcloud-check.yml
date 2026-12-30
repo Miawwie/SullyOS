@@ -6,6 +6,11 @@ on:
       - tokomi-gift-chat
     paths:
       - 'api/soundcloud.go'
+      - 'cmd/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'scripts/build-railway-api.mjs'
+      - 'server/railway-server.mjs'
       - 'go.mod'
       - 'go.sum'
       - 'apps/MusicApp.tsx'
@@ -31,7 +36,7 @@ permissions:
 
 jobs:
   go-function:
-    name: Compile Vercel Go Function
+    name: Compile Go APIs and Railway server
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +63,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build the Vercel frontend
         run: node scripts/build-chat-preview-css.mjs && pnpm run build:workers && pnpm exec vite build --config my-i18n/vite.config.ts
+      - name: Build Railway API handlers
+        run: node scripts/build-railway-api.mjs
       - name: Typecheck app
         env:
           NODE_OPTIONS: --max-old-space-size=6144

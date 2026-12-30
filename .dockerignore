@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+dist
+dist-server
+.vercel
+.wrangler
+.env
+.env.*
+*.log
