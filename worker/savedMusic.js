@@ -154,7 +154,7 @@ async function createUploadSession(env,owner,body) {
 }
 function publicTrack(row) { const t=trackFromRow(row); delete t.driveFileId; return t; }
 async function handle(request,env) {
-  const url=new URL(request.url),path=url.pathname.replace(/^\/api\/saved-music/,'').replace(/\/+$/,'')||'/';
+  const url=new URL(request.url),path=url.pathname.replace(/^\/(?:api\/)?saved-music/,'').replace(/\/+$/,'')||'/';
   const db=requireDb(env);
   if(path==='/auth/google'&&request.method==='GET'){
     if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.GOOGLE_REDIRECT_URI||!env.OWNER_EMAIL) return error('Google OAuth Worker belum dikonfigurasi.',503);
