@@ -77,7 +77,7 @@ const [major, minor, patch] = versionParts;
 const versionCode = major * 10000 + minor * 100 + patch;
 if (!Number.isSafeInteger(versionCode) || versionCode < 1) throw new Error('Invalid Android versionCode derived from package.json');
 if (!appGradle.includes(`versionCode ${versionCode}`)) {
-  appGradle += `\\nandroid { defaultConfig { versionCode ${versionCode}; versionName "${packageJson.version}" } }\\n`;
+  appGradle += `\nandroid { defaultConfig { versionCode ${versionCode}; versionName "${packageJson.version}" } }\n`;
 }
 const keystoreBase64 = process.env.ANDROID_KEYSTORE_BASE64?.trim();
 if (keystoreBase64) {
