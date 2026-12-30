@@ -183,90 +183,90 @@ const topics: FamiliarityScene[] = [
 
 const events: FamiliarityScene[] = [
     {
-        id: 'A1-SPECIAL', npc: 'aiven', rank: 1, kind: 'event', title: '不是鱼', start: 'start',
+        id: 'A1-SPECIAL', npc: 'aiven', rank: 1, kind: 'event', title: 'Bukan ikan', start: 'start',
         nodes: {
-            start: { lines: [a('……', 'normal'), a('刚才钓到一个东西。', 'interested')], choices: [
-                { label: 'Ikan?', next: 'fish' }, { label: 'Dinosaurus?', next: 'dinosaur' }, { label: '尸体？', next: 'body' },
+            start: { lines: [a('……', 'normal'), a('Tadi aku memancing sesuatu.', 'interested')], choices: [
+                { label: 'Ikan?', next: 'fish' }, { label: 'Dinosaurus?', next: 'dinosaur' }, { label: 'Mayat?', next: 'body' },
             ] },
-            fish: { lines: [a('不是。')], next: 'show' },
-            dinosaur: { lines: [a('不是。')], next: 'show' },
-            body: { lines: [a('鱼不喜欢尸体', "sleeping")], next: 'show' },
-            show: { lines: [a('这个。', "interested"), n('艾文拿出：猫科语法模块')], effectLine: 1, effect: { kind: 'notice', title: '猫科语法模块', text: '艾文从水里钓上来的模块。' }, choices: [
-                { label: '为什么模块会在水里？', next: 'water' }, { label: '还能用吗？', next: 'working' }, { label: '你钓鱼还能钓这个？！', next: 'catch' },
+            fish: { lines: [a('Bukan.')], next: 'show' },
+            dinosaur: { lines: [a('Bukan.')], next: 'show' },
+            body: { lines: [a('Ikan tidak suka mayat', "sleeping")], next: 'show' },
+            show: { lines: [a('Ini.', "interested"), n('Aiven mengeluarkan: Modul Tata Bahasa Kucing')], effectLine: 1, effect: { kind: 'notice', title: 'Modul Tata Bahasa Kucing', text: 'Modul yang dipancing Aiven dari dalam air.' }, choices: [
+                { label: 'Kenapa modul bisa ada di dalam air?', next: 'water' }, { label: 'Masih bisa digunakan?', next: 'working' }, { label: 'Kamu bisa memancing benda seperti ini juga?!', next: 'catch' },
             ] },
-            water: { lines: [a('不知道。', "sad")], next: 'give' },
-            working: { lines: [a('凯恩试过了。', 'normal'), c('为什么是我试啊喵？！', 'embarrassed'), a('能用。', 'happy')], next: 'give' },
-            catch: { lines: [a('现在看来可以。', 'interested')], next: 'give' },
-            give: { lines: [a('给你。', "happy")], choices: [
-                { label: '真的给我？', next: 'really' }, { label: '不会进水坏了吗？', next: 'wet' }, { label: '你不要？', next: 'want' },
+            water: { lines: [a('Tidak tahu.', "sad")], next: 'give' },
+            working: { lines: [a('Caian sudah mencobanya.', 'normal'), c('Kenapa harus aku yang mencobanya, meong?!', 'embarrassed'), a('Bisa digunakan.', 'happy')], next: 'give' },
+            catch: { lines: [a('Sepertinya sekarang bisa.', 'interested')], next: 'give' },
+            give: { lines: [a('Untukmu.', "happy")], choices: [
+                { label: 'Benarkah untukku?', next: 'really' }, { label: 'Apa tidak rusak karena kemasukan air?', next: 'wet' }, { label: 'Kamu tidak mau?', next: 'want' },
             ] },
             really: { lines: [a('Hm.', 'happy')], next: 'reward' },
-            wet: { lines: [a('防水。大概。', 'normal')], next: 'reward' },
-            want: { lines: [a('我不需要说喵。', "shy")], next: 'reward' },
-            reward: { lines: [c('我本来也不需要啊喵！！', 'embarrassed'), n('获得：猫科语法包 ×1')], rewards: [{ kind: 'module', title: '猫科语法包', count: 1 }, { kind: 'unlock', feature: 'abnormal-catch' }], next: 'end' },
-            end: { lines: [n('解锁彩蛋类型：异常钓获'), a('……下一个应该是鱼。', "normal")] },
+            wet: { lines: [a('Tahan air. Sepertinya.', 'normal')], next: 'reward' },
+            want: { lines: [a('Aku tidak membutuhkannya, meong.', "shy")], next: 'reward' },
+            reward: { lines: [c('Aku juga sebenarnya tidak membutuhkannya, meong!!', 'embarrassed'), n('Diperoleh: Paket Tata Bahasa Kucing ×1')], rewards: [{ kind: 'module', title: '猫科语法包', count: 1 }, { kind: 'unlock', feature: 'abnormal-catch' }], next: 'end' },
+            end: { lines: [n('Jenis easter egg terbuka: hasil pancingan abnormal'), a('…Seharusnya yang berikutnya ikan.', "normal")] },
         },
     },
     {
-        id: 'A2-SPECIAL', npc: 'aiven', rank: 2, kind: 'event', title: '今天的风儿很喧嚣啊', start: 'start',
+        id: 'A2-SPECIAL', npc: 'aiven', rank: 2, kind: 'event', title: 'Angin hari ini begitu gaduh', start: 'start',
         nodes: {
-            start: { lines: [a('今天的风儿很喧嚣啊。', "sleeping")], choices: [
-                { label: '你被文艺少年模块污染了吗', next: 'ordinary' }, { label: '活动室哪来的风', next: 'ordinary' }, { label: '可是风儿似乎又在哭泣啊', next: 'understood', flags: { 'aiven-understood-wind': true } },
+            start: { lines: [a('Angin hari ini begitu gaduh.', "sleeping")], choices: [
+                { label: 'Apa kamu terkontaminasi modul cowok puitis?', next: 'ordinary' }, { label: 'Dari mana datangnya angin di ruang kegiatan?', next: 'ordinary' }, { label: 'Namun, sepertinya angin kembali menangis', next: 'understood', flags: { 'aiven-understood-wind': true } },
             ] },
             ordinary: { lines: [a('……', "shy")], next: 'discount' },
             understood: { lines: [a('……', 'happy')], next: 'discount' },
-            discount: { lines: [c('诶诶！！', 'curious'), c('今天模块商店怎么突然打八折了？！', 'curious'), n('模块商店限时折扣 80%，剩余时间：？？？')], effectLine: 1, effect: { kind: 'discount', title: '模块商店限时折扣 80%', text: '剩余时间：？？？' }, rewards: [{ kind: 'discount', percent: 20, scope: 'all', minutes: 30 }], next: 'wind' },
-            wind: { lines: [c('为什么？！', 'curious'), a('风。', "happy"), c('什么风？！', 'curious'), a('喧嚣的风。', 'interested')], choices: [
-                { label: '你干的？', next: 'you' }, { label: '这是什么神秘仪式？', next: 'ritual' }, { label: '快！趁现在买！', next: 'buy' },
+            discount: { lines: [c('Eh, eh!!', 'curious'), c('Kenapa toko modul tiba-tiba memberi diskon 20% hari ini?!', 'curious'), n('Diskon terbatas toko modul 80%, waktu tersisa: ???')], effectLine: 1, effect: { kind: 'discount', title: '模块商店限时折扣 80%', text: 'Waktu tersisa: ???' }, rewards: [{ kind: 'discount', percent: 20, scope: 'all', minutes: 30 }], next: 'wind' },
+            wind: { lines: [c('Kenapa?!', 'curious'), a('Angin.', "happy"), c('Angin apa?!', 'curious'), a('Angin yang gaduh.', 'interested')], choices: [
+                { label: 'Kamu yang melakukannya?', next: 'you' }, { label: 'Ritual misterius apa ini?', next: 'ritual' }, { label: 'Cepat! Beli selagi ada kesempatan!', next: 'buy' },
             ] },
-            you: { lines: [a('谁知道呢。')], next: 'teacher' },
-            ritual: { lines: [a('或许是吧。', 'interested'), a('似乎有神秘力量驱使着我说出这种台词。', 'normal')], next: 'teacher' },
-            buy: { lines: [a('Hm.', 'normal'), a('你成长了。', 'happy')], next: 'teacher' },
-            teacher: { lines: [c('为什么这种时候突然像老师一样？！', 'embarrassed')], next: 'confetti' },
-            confetti: { lines: [n('砰！'), n('砰！砰！')], effect: { kind: 'confetti', title: '活动室礼炮突然启动' }, next: 'button' },
-            button: { lines: [c('谁装的礼炮？！', "embarrassed"), a('……', "happy"), c('艾文，你手里那个按钮是什么？', 'curious'), c('那就是你干的吧？！', 'embarrassed'), a('是吗。', "sleeping")], next: 'title' },
-            title: { lines: [n('获得隐藏称号：听懂风的人'), n('曾经与艾文完成过一次意义不明的交流。没有任何属性加成。')], effect: { kind: 'notice', title: '听懂风的人', text: '曾经与艾文完成过一次意义不明的交流。没有任何属性加成。' }, rewards: [{ kind: 'title', title: '听懂风的人' }, { kind: 'unlock', feature: 'titles' }, { kind: 'unlock', feature: 'environment' }], next: 'end' },
-            end: { lines: [n('解锁彩蛋类型：环境异常'), a('……风停了。', "happy"), c('商店折扣怎么还没停？！', 'curious'), a('可能有延迟。', 'interested')] },
+            you: { lines: [a('Siapa yang tahu.')], next: 'teacher' },
+            ritual: { lines: [a('Mungkin begitu.', 'interested'), a('Sepertinya ada kekuatan misterius yang mendorongku mengucapkan kalimat seperti ini.', 'normal')], next: 'teacher' },
+            buy: { lines: [a('Hm.', 'normal'), a('Kamu sudah berkembang.', 'happy')], next: 'teacher' },
+            teacher: { lines: [c('Kenapa tiba-tiba bicara seperti guru pada saat seperti ini?!', 'embarrassed')], next: 'confetti' },
+            confetti: { lines: [n('Dor!'), n('Dor! Dor!')], effect: { kind: 'confetti', title: 'Meriam konfeti ruang kegiatan tiba-tiba aktif' }, next: 'button' },
+            button: { lines: [c('Siapa yang memasang meriam konfeti?!', "embarrassed"), a('……', "happy"), c('Aiven, tombol apa yang ada di tanganmu?', 'curious'), c('Berarti kamu pelakunya, kan?!', 'embarrassed'), a('Begitukah.', "sleeping")], next: 'title' },
+            title: { lines: [n('Gelar tersembunyi diperoleh: Orang yang Memahami Angin'), n('Pernah melakukan percakapan yang tidak jelas maknanya dengan Aiven. Tidak memberikan bonus atribut apa pun.')], effect: { kind: 'notice', title: 'Orang yang Memahami Angin', text: 'Pernah melakukan percakapan yang tidak jelas maknanya dengan Aiven. Tidak memberikan bonus atribut apa pun.' }, rewards: [{ kind: 'title', title: 'Orang yang Memahami Angin' }, { kind: 'unlock', feature: 'titles' }, { kind: 'unlock', feature: 'environment' }], next: 'end' },
+            end: { lines: [n('Jenis easter egg terbuka: anomali lingkungan'), a('…Anginnya berhenti.', "happy"), c('Kenapa diskon tokonya belum berhenti?!', 'curious'), a('Mungkin ada keterlambatan.', 'interested')] },
         },
     },
     {
-        id: 'A3-SPECIAL', npc: 'aiven', rank: 3, kind: 'event', title: '今天有点多', start: 'start',
+        id: 'A3-SPECIAL', npc: 'aiven', rank: 3, kind: 'event', title: 'Hari ini jumlahnya agak banyak', start: 'start',
         nodes: {
-            start: { lines: [a('（User名）。', 'normal'), a('帮忙。', 'interested')], choices: [
-                { label: '怎么了？', next: 'what' }, { label: '你居然会主动叫我帮忙', next: 'help' }, { label: '鱼把你钓走了？', next: 'fished' },
+            start: { lines: [a('(Nama pengguna).', 'normal'), a('Bantu aku.', 'interested')], choices: [
+                { label: 'Ada apa?', next: 'what' }, { label: 'Kamu ternyata meminta bantuanku duluan', next: 'help' }, { label: 'Apa kamu dipancing ikan?', next: 'fished' },
             ] },
-            what: { lines: [a('今天有点多。', 'interested')], next: 'loot' },
+            what: { lines: [a('Hari ini jumlahnya agak banyak.', 'interested')], next: 'loot' },
             help: { lines: [a('嗯。所以帮忙。', "normal", ["normal","shy"])], next: 'loot' },
-            fished: { lines: [a('还没有。', 'normal')], next: 'loot' },
+            fished: { lines: [a('Belum.', 'normal')], next: 'loot' },
             // This heap is stage scenery. Only the explicitly gifted card and chimera are rewards.
-            loot: { lines: [], effect: { kind: 'loot-burst', title: '今天有点多', items: ['猫科语法包 ×1', '恶役大小姐协议 ×1', '一只雨靴', '三条鱼', '凯恩的管理员胸牌', '艾文的备用存档卡 ×1', '模块商店九折券 ×3'] }, choices: [
-                { label: '你到底在钓什么？', next: 'fishing' }, { label: '这水池下面是不是仓库？', next: 'warehouse' }, { label: '为什么凯恩的胸牌在里面？', next: 'badge' },
+            loot: { lines: [], effect: { kind: 'loot-burst', title: 'Hari ini jumlahnya agak banyak', items: ['Paket Tata Bahasa Kucing ×1', 'Protokol Nona Jahat ×1', 'Satu sepatu bot hujan', 'Tiga ekor ikan', 'Lencana administrator Caian', 'Kartu cadangan Aiven ×1', 'Kupon diskon 10% toko modul ×3'] }, choices: [
+                { label: 'Sebenarnya apa yang kamu pancing?', next: 'fishing' }, { label: 'Apa di bawah kolam ini ada gudang?', next: 'warehouse' }, { label: 'Kenapa lencana Caian ada di dalamnya?', next: 'badge' },
             ] },
-            fishing: { lines: [a('鱼。', 'interested')], next: 'caian' },
-            warehouse: { lines: [a('不知道。可能。', 'normal')], next: 'caian' },
-            badge: { lines: [a('它渴望自由。', 'happy')], next: 'caian' },
-            caian: { lines: [c('艾文！！我管理员胸牌呢？！', 'embarrassed'), a('找到了。', "happy"), c('为什么会在那里？！', 'curious'), a('这个是……', 'interested'), c('啊，这不是你的备用存档卡嘛！', 'curious'), c('你根本没有爱惜啊！早知道不帮你做了！', 'embarrassed'), a('（user名），这个给你。', 'shy')], choices: [
-                { label: '为什么给我？', next: 'why-card' }, { label: '你自己不用？', next: 'your-card' }, { label: '这是三星奖励？', next: 'three-stars' },
+            fishing: { lines: [a('Ikan.', 'interested')], next: 'caian' },
+            warehouse: { lines: [a('Tidak tahu. Mungkin.', 'normal')], next: 'caian' },
+            badge: { lines: [a('Dia mendambakan kebebasan.', 'happy')], next: 'caian' },
+            caian: { lines: [c('Aiven!! Di mana lencana administrator-ku?!', 'embarrassed'), a('Sudah ketemu.', "happy"), c('Kenapa bisa ada di sana?!', 'curious'), a('Yang ini…', 'interested'), c('Ah, bukankah ini kartu cadanganmu?!', 'curious'), c('Kamu sama sekali tidak merawatnya! Kalau tahu begini, aku tidak akan membantumu membuatnya!', 'embarrassed'), a('(Nama pengguna), ini untukmu.', 'shy')], choices: [
+                { label: 'Kenapa memberikannya kepadaku?', next: 'why-card' }, { label: 'Kamu sendiri tidak memakainya?', next: 'your-card' }, { label: 'Ini hadiah bintang tiga?', next: 'three-stars' },
             ] },
-            'why-card': { lines: [a('是你钓上来的。', "happy")], next: 'card' },
-            'your-card': { lines: [a('或许你能用到。', 'shy')], next: 'card' },
-            'three-stars': { lines: [a('或许放在五星事件比较合适。', 'normal'), a('开玩笑的，这是你的了。', 'happy')], next: 'card' },
-            card: { lines: [n('获得：艾文的备用存档卡 ×1'), a('还有一个。', 'interested')], effect: { kind: 'memory-card', title: '艾文的备用存档卡', text: '凯恩为艾文制作的备用存档卡。' }, rewards: [{ kind: 'souvenir', id: 'aiven-backup-card', title: '艾文的备用存档卡', description: '凯恩为艾文制作的备用存档卡。艾文说：「或许你能用到。」' }], next: 'chimera' },
-            chimera: { lines: [n('再次收线'), n('钓上来：？？？橡皮泥恐龙')], effectLine: 1, effect: { kind: 'chimera', title: '？？？', text: '霸王龙身体、三角龙角、剑龙骨板、腕龙脖子，配色异常。' }, choices: [
-                { label: '这是什么恐龙？', next: 'species' }, { label: '好丑', next: 'ugly' }, { label: '好可爱', next: 'cute' }, { label: '这是生物学犯罪', next: 'crime' },
+            'why-card': { lines: [a('Kamu yang memancingnya.', "happy")], next: 'card' },
+            'your-card': { lines: [a('Mungkin kamu akan membutuhkannya.', 'shy')], next: 'card' },
+            'three-stars': { lines: [a('Mungkin lebih cocok dijadikan hadiah event bintang lima.', 'normal'), a('Aku hanya bercanda. Ini milikmu.', 'happy')], next: 'card' },
+            card: { lines: [n('Diperoleh: Kartu Cadangan Aiven ×1'), a('Masih ada satu lagi.', 'interested')], effect: { kind: 'memory-card', title: '艾文的备用存档卡', text: 'Kartu cadangan yang dibuat Caian untuk Aiven.' }, rewards: [{ kind: 'souvenir', id: 'aiven-backup-card', title: '艾文的备用存档卡', description: '凯恩为艾文制作的备用存档卡。艾文说：「或许你能用到。」' }], next: 'chimera' },
+            chimera: { lines: [n('Menarik kail sekali lagi'), n('Terpancing: Dinosaurus plastisin ???')], effectLine: 1, effect: { kind: 'chimera', title: '？？？', text: '霸王龙身体、三角龙角、剑龙骨板、腕龙脖子，配色异常。' }, choices: [
+                { label: 'Dinosaurus apa ini?', next: 'species' }, { label: 'Jelek sekali', next: 'ugly' }, { label: 'Lucu sekali', next: 'cute' }, { label: 'Ini kejahatan biologis', next: 'crime' },
             ] },
-            species: { lines: [a('不知道。', 'interested')], next: 'give-chimera' },
-            ugly: { lines: [a('嗯。留着吧。', "shy", ["shy","normal"])], next: 'give-chimera' },
-            cute: { lines: [a('嗯。我也觉得。', 'happy')], next: 'give-chimera' },
-            crime: { lines: [a('已经发生了。', "sleeping")], next: 'give-chimera' },
-            'give-chimera': { lines: [a('给你。', 'shy'), n('获得特殊恐龙：？？？')], rewards: [{ kind: 'dinosaur', speciesId: 'aiven-chimera' }, { kind: 'unlock', feature: 'cross-system' }], next: 'record' },
-            record: { lines: [n('名称：？？？\n分类：橡皮泥恐龙\n发现地点：SAR 活动室水域\n发现者：Aiven / （User名）\n艾文备注：「不知道是什么。」「所以不用纠正。」'), n('解锁彩蛋类型：跨系统串线'), a('……', 'normal'), a('好了。', 'happy')], choices: [
-                { label: '今天到底怎么回事', next: 'today' }, { label: '下次还叫我', next: 'next-time' }, { label: '累死了', next: 'tired' },
+            species: { lines: [a('Tidak tahu.', 'interested')], next: 'give-chimera' },
+            ugly: { lines: [a('Hm. Simpan saja.', "shy", ["shy","normal"])], next: 'give-chimera' },
+            cute: { lines: [a('Hm. Menurutku juga begitu.', 'happy')], next: 'give-chimera' },
+            crime: { lines: [a('Itu sudah telanjur terjadi.', "sleeping")], next: 'give-chimera' },
+            'give-chimera': { lines: [a('Untukmu.', 'shy'), n('Dinosaurus spesial diperoleh: ???')], rewards: [{ kind: 'dinosaur', speciesId: 'aiven-chimera' }, { kind: 'unlock', feature: 'cross-system' }], next: 'record' },
+            record: { lines: [n('名称：？？？\n分类：橡皮泥恐龙\n发现地点：SAR 活动室水域\n发现者：Aiven / （User名）\n艾文备注：「不知道是什么。」「所以不用纠正。」'), n('Jenis easter egg terbuka: persilangan antarsistem'), a('……', 'normal'), a('Sudah.', 'happy')], choices: [
+                { label: 'Sebenarnya ada apa hari ini', next: 'today' }, { label: 'Ajak aku lagi lain kali', next: 'next-time' }, { label: 'Capek sekali', next: 'tired' },
             ] },
-            today: { lines: [a('不知道。但是挺好。', 'happy')], next: 'end' },
+            today: { lines: [a('Tidak tahu. Tapi menyenangkan.', 'happy')], next: 'end' },
             'next-time': { lines: [a('嗯。本来就打算。', 'shy')], next: 'end' },
-            tired: { lines: [a('辛苦了。', 'normal')], next: 'end' },
-            end: { lines: [a('……', 'normal'), a('明天应该会正常一点。', "happy"), c('你最好是！！', 'embarrassed')] },
+            tired: { lines: [a('Kamu sudah bekerja keras.', 'normal')], next: 'end' },
+            end: { lines: [a('……', 'normal'), a('Besok seharusnya akan sedikit lebih normal.', "happy"), c('Awas kalau tidak!!', 'embarrassed')] },
         },
     },
 ];
@@ -310,7 +310,7 @@ const easterEggs: FamiliarityScene[] = [
         id: 'A2-E01', npc: 'aiven', rank: 2, kind: 'easter', title: '安静的鱼与礼炮', start: 'start',
         nodes: {
             start: { lines: [a('今天鱼很安静。')], next: 'confetti' },
-            confetti: { lines: [n('砰！')], effect: { kind: 'confetti' }, next: 'end' },
+            confetti: { lines: [n('Dor!')], effect: { kind: 'confetti' }, next: 'end' },
             end: { lines: [a('……除了这个。', "sleeping")] },
         },
     },
@@ -327,7 +327,7 @@ const easterEggs: FamiliarityScene[] = [
         nodes: {
             start: { lines: [a('下雨了。', "interested")], next: 'rain' },
             rain: { lines: [], effect: { kind: 'coupon-rain', title: '模块优惠券', items: ['模块商店九折券', '模块商店九折券', '模块商店九折券'] }, rewards: [{ kind: 'coupon', percent: 10, count: 3 }], next: 'end' },
-            end: { lines: [a('这个。', "shy")] },
+            end: { lines: [a('Ini.', "shy")] },
         },
     },
     // Cross-system catches below are visual jokes, never actual modules, titles or discounts.
@@ -351,7 +351,7 @@ const easterEggs: FamiliarityScene[] = [
         nodes: {
             start: { lines: [a('刚才钓到一个按钮。')], next: 'button' },
             button: { lines: [], effect: { kind: 'mystery-button', title: '不要点', interactive: true }, next: 'confetti' },
-            confetti: { lines: [], effect: { kind: 'confetti', title: '砰！' } },
+            confetti: { lines: [], effect: { kind: 'confetti', title: 'Dor!' } },
         },
     },
     {
@@ -402,7 +402,7 @@ const sullyEncounter: FamiliarityScene = {
             { label: '你不觉得很奇怪吗？', next: 'odd' }, { label: '所以是平行世界 Sully？', next: 'parallel' }, { label: '说不定就是同一个', next: 'same' },
         ] },
         odd: { lines: [a('有一点。'), a('不过彼方本来就很奇怪。')] },
-        parallel: { lines: [a('不知道。'), a('可以问它。')] },
+        parallel: { lines: [a('Tidak tahu.'), a('可以问它。')] },
         same: { lines: [a('也有可能。'), a('它看起来不像会老实交代。')] },
     },
 };
