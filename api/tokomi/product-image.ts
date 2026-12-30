@@ -12,7 +12,18 @@ export default async function handler(req: any, res: any) {
     ? req.body.exclude.filter((value: unknown) => typeof value === 'string').slice(0, 500)
     : []);
   if (!query) return res.status(400).json({ error: 'Nama produk wajib diisi.' });
-  const searchQuery = [query, category].filter(Boolean).join(' ');
+  const isFoodCategory = /food|makanan|minuman|kuliner/i.test(category);
+  const searchQuery = [query, category, isFoodCategory ? 'food product photography' : 'product photo'].filter(Boolean).join(' ');
+  const blockedFoodTerms = /\\b(?:woman|man|person|people|portrait|headshot|selfie|face|model|influencer|girl|boy|human|celebrity)\\b/i;
+  const normalizeText = (value: unknown) => String(value || '').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const queryTerms = normalizeText(query).split(/\\s+/).filter(term => term.length >= 3 && !['premium', 'original', 'baru', 'new'].includes(term));
+  const isRelevant = (title: unknown, description: unknown = '') => {
+    const text = normalizeText(String(title || '') + ' ' + String(description || ''));
+    if (!text) return false;
+    if (isFoodCategory && blockedFoodTerms.test(text)) return false;
+    const matches = queryTerms.filter(term => text.includes(term)).length;
+    return matches >= (queryTerms.length > 1 ? 1 : 1);
+  };
 
   const hashImageUrl = (value: string) => {
     let a = 2166136261, b = 0x12345678;
@@ -60,7 +71,7 @@ export default async function handler(req: any, res: any) {
           // Ignore malformed image metadata and continue through Bing results.
         }
       }
-      const selected = chooseRandom(candidates);
+      const selected = candidates.length ? candidates[0] : null;
       if (selected) {
         return res.status(200).json({
           imageUrl: selected.imageUrl,
@@ -87,7 +98,7 @@ export default async function handler(req: any, res: any) {
       if (response.ok) {
         const data: any = await response.json();
         const photos: any[] = Array.isArray(data.results) ? data.results.filter((item: any) =>
-          item?.urls?.regular && item?.links?.html && !excluded.has(hashImageUrl(String(item.urls.regular)))
+          item?.urls?.regular && item?.links?.html && !excluded.has(hashImageUrl(String(item.urls.regular))) && isRelevant(item.alt_description || item.description, item.user?.name)
         ) : [];
         const photo = chooseRandom(photos);
         if (photo) {
@@ -123,7 +134,7 @@ export default async function handler(req: any, res: any) {
     const data: any = await response.json();
     const pages = (Object.values(data?.query?.pages || {}) as any[]).filter((item: any) => {
       const imageUrl = String(item?.imageinfo?.[0]?.thumburl || item?.imageinfo?.[0]?.url || '');
-      return imageUrl && !excluded.has(hashImageUrl(imageUrl));
+      return imageUrl && !excluded.has(hashImageUrl(imageUrl)) && isRelevant(item?.title, item?.description);
     });
     const page = chooseRandom(pages);
     if (page) {
