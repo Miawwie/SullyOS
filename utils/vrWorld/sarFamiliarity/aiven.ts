@@ -17,7 +17,7 @@ function topic(id: string, rank: FamiliarityRank, title: string, lines: Familiar
 }
 
 const topics: FamiliarityScene[] = [
-    topic('A1-01', 1, 'Mau duduk?', [a('要坐吗？')], [
+    topic('A1-01', 1, 'Mau duduk?', [a('Mau duduk?')], [
         ['Duduk', [a('Hm. Di sini tidak terkena sinar matahari.')]],
         ['Tidak duduk', [a('Hm.')]],
         ['Geser sedikit', [a('…Baik. Jangan menginjak pancing.')]],
@@ -29,7 +29,7 @@ const topics: FamiliarityScene[] = [
     ]),
     topic('A1-03', 1, 'Ikan tidak hanya punya ingatan tujuh detik', [a('Ikan bukan hanya punya ingatan selama tujuh detik.', 'interested'), a('Beberapa ikan bisa mengingat rute, lokasi makanan, dan membedakan individu lain.', 'interested')], [
         ['Kenapa tiba-tiba membahas ini', [a('Baru terpikir saja.')]],
-        ['Oh begitu', [a('嗯。七秒那个说法对鱼不太公平。', 'interested')]],
+        ['Oh begitu', [a('Hm. Anggapan soal tujuh detik itu kurang adil bagi ikan.', 'interested')]],
         ['Memangnya kamu siapa', [a('Memang ada juga ikan yang daya ingatnya kurang bagus.', "interested"), a('Kamu menirukannya dengan mirip.', "happy")]],
     ]),
     topic('A1-04', 1, 'Ikan juga tidur', [a('Ikan juga tidur. Hanya saja kebanyakan ikan tidak punya kelopak mata.', 'interested')], [
@@ -130,9 +130,9 @@ const topics: FamiliarityScene[] = [
     ]),
     topic('A3-01', 3, 'Tadinya ingin memancing sendirian', [a('Hari ini tadinya aku ingin memancing sendirian.')], [
         ['Kalau begitu aku pergi?', [a('Tidak perlu. Tidak apa-apa kalau kamu datang.')]],
-        ['Justru aku tidak mau!', [a('……嗯。'), a('Sudah kuduga.')]],
+        ['Justru aku tidak mau!', [a('…Hm.'), a('Sudah kuduga.')]],
         // The source marks this reply [哦], but its displayed choice repeats Aiven's line.
-        ['我今天本来想一个人钓', [a('Kalau begitu aku pergi?'), a('Rasanya kita masuk ke dalam lingkaran yang berulang.')]],
+        ['Hari ini tadinya aku ingin memancing sendirian', [a('Kalau begitu aku pergi?'), a('Rasanya kita masuk ke dalam lingkaran yang berulang.')]],
     ]),
     topic('A3-02', 3, 'Melihat ini membuatku teringat padamu', [a('Tadi aku memancing sebuah telur dinosaurus.', 'interested'), a('Saat melihatnya, kupikir kamu mungkin akan menyukainya.', 'shy')], [
         ['Untukku?', [a('Hm. Memang dari awal untukmu.')], [{ kind: 'egg' }, { kind: 'unlock', feature: 'eggs' }]],
@@ -170,7 +170,7 @@ const topics: FamiliarityScene[] = [
         ['Warna pelangi', [a('Untuk saat ini, dunia sains belum punya bukti untuk membantahmu.')]],
     ]),
     topic('A3-09', 3, 'Saat kamu tidak datang', [a('Kamu sempat offline beberapa waktu.')], [
-        ['Kamu menyadarinya?', [a('嗯。位置一直空着。')]],
+        ['Kamu menyadarinya?', [a('Hm. Tempatmu terus kosong.')]],
         ['Kamu merindukanku?', [a('…Aku sempat bertanya-tanya kapan kamu akan datang.', 'shy')]],
         ['Apa ikan merindukanku?', [a('Mereka sedang mencoba menulis surat untukmu.')]],
     ]),
@@ -203,7 +203,7 @@ const events: FamiliarityScene[] = [
             really: { lines: [a('Hm.', 'happy')], next: 'reward' },
             wet: { lines: [a('Tahan air. Sepertinya.', 'normal')], next: 'reward' },
             want: { lines: [a('Aku tidak membutuhkannya, meong.', "shy")], next: 'reward' },
-            reward: { lines: [c('Aku juga sebenarnya tidak membutuhkannya, meong!!', 'embarrassed'), n('Diperoleh: Paket Tata Bahasa Kucing ×1')], rewards: [{ kind: 'module', title: '猫科语法包', count: 1 }, { kind: 'unlock', feature: 'abnormal-catch' }], next: 'end' },
+            reward: { lines: [c('Aku juga sebenarnya tidak membutuhkannya, meong!!', 'embarrassed'), n('Diperoleh: Paket Tata Bahasa Kucing ×1')], rewards: [{ kind: 'module', title: 'Paket Tata Bahasa Kucing', count: 1 }, { kind: 'unlock', feature: 'abnormal-catch' }], next: 'end' },
             end: { lines: [n('Jenis easter egg terbuka: hasil pancingan abnormal'), a('…Seharusnya yang berikutnya ikan.', "normal")] },
         },
     },
@@ -215,7 +215,7 @@ const events: FamiliarityScene[] = [
             ] },
             ordinary: { lines: [a('……', "shy")], next: 'discount' },
             understood: { lines: [a('……', 'happy')], next: 'discount' },
-            discount: { lines: [c('Eh, eh!!', 'curious'), c('Kenapa toko modul tiba-tiba memberi diskon 20% hari ini?!', 'curious'), n('Diskon terbatas toko modul 80%, waktu tersisa: ???')], effectLine: 1, effect: { kind: 'discount', title: '模块商店限时折扣 80%', text: 'Waktu tersisa: ???' }, rewards: [{ kind: 'discount', percent: 20, scope: 'all', minutes: 30 }], next: 'wind' },
+            discount: { lines: [c('Eh, eh!!', 'curious'), c('Kenapa toko modul tiba-tiba memberi diskon 20% hari ini?!', 'curious'), n('Diskon terbatas toko modul 80%, waktu tersisa: ???')], effectLine: 1, effect: { kind: 'discount', title: 'Diskon terbatas toko modul 80%', text: 'Waktu tersisa: ???' }, rewards: [{ kind: 'discount', percent: 20, scope: 'all', minutes: 30 }], next: 'wind' },
             wind: { lines: [c('Kenapa?!', 'curious'), a('Angin.', "happy"), c('Angin apa?!', 'curious'), a('Angin yang gaduh.', 'interested')], choices: [
                 { label: 'Kamu yang melakukannya?', next: 'you' }, { label: 'Ritual misterius apa ini?', next: 'ritual' }, { label: 'Cepat! Beli selagi ada kesempatan!', next: 'buy' },
             ] },
@@ -236,7 +236,7 @@ const events: FamiliarityScene[] = [
                 { label: 'Ada apa?', next: 'what' }, { label: 'Kamu ternyata meminta bantuanku duluan', next: 'help' }, { label: 'Apa kamu dipancing ikan?', next: 'fished' },
             ] },
             what: { lines: [a('Hari ini jumlahnya agak banyak.', 'interested')], next: 'loot' },
-            help: { lines: [a('嗯。所以帮忙。', "normal", ["normal","shy"])], next: 'loot' },
+            help: { lines: [a('Hm. Jadi, bantu aku.', "normal", ["normal","shy"])], next: 'loot' },
             fished: { lines: [a('Belum.', 'normal')], next: 'loot' },
             // This heap is stage scenery. Only the explicitly gifted card and chimera are rewards.
             loot: { lines: [], effect: { kind: 'loot-burst', title: 'Hari ini jumlahnya agak banyak', items: ['Paket Tata Bahasa Kucing ×1', 'Protokol Nona Jahat ×1', 'Satu sepatu bot hujan', 'Tiga ekor ikan', 'Lencana administrator Caian', 'Kartu cadangan Aiven ×1', 'Kupon diskon 10% toko modul ×3'] }, choices: [
@@ -251,8 +251,8 @@ const events: FamiliarityScene[] = [
             'why-card': { lines: [a('Kamu yang memancingnya.', "happy")], next: 'card' },
             'your-card': { lines: [a('Mungkin kamu akan membutuhkannya.', 'shy')], next: 'card' },
             'three-stars': { lines: [a('Mungkin lebih cocok dijadikan hadiah event bintang lima.', 'normal'), a('Aku hanya bercanda. Ini milikmu.', 'happy')], next: 'card' },
-            card: { lines: [n('Diperoleh: Kartu Cadangan Aiven ×1'), a('Masih ada satu lagi.', 'interested')], effect: { kind: 'memory-card', title: '艾文的备用存档卡', text: 'Kartu cadangan yang dibuat Caian untuk Aiven.' }, rewards: [{ kind: 'souvenir', id: 'aiven-backup-card', title: '艾文的备用存档卡', description: '凯恩为艾文制作的备用存档卡。艾文说：「或许你能用到。」' }], next: 'chimera' },
-            chimera: { lines: [n('Menarik kail sekali lagi'), n('Terpancing: Dinosaurus plastisin ???')], effectLine: 1, effect: { kind: 'chimera', title: '？？？', text: '霸王龙身体、三角龙角、剑龙骨板、腕龙脖子，配色异常。' }, choices: [
+            card: { lines: [n('Diperoleh: Kartu Cadangan Aiven ×1'), a('Masih ada satu lagi.', 'interested')], effect: { kind: 'memory-card', title: 'Kartu Cadangan Aiven', text: 'Kartu cadangan yang dibuat Caian untuk Aiven.' }, rewards: [{ kind: 'souvenir', id: 'aiven-backup-card', title: 'Kartu Cadangan Aiven', description: 'Kartu cadangan yang dibuat Caian untuk Aiven. Aiven berkata: “Mungkin kamu akan membutuhkannya.”' }], next: 'chimera' },
+            chimera: { lines: [n('Menarik kail sekali lagi'), n('Terpancing: Dinosaurus plastisin ???')], effectLine: 1, effect: { kind: 'chimera', title: '？？？', text: 'Tubuh Tyrannosaurus, tanduk Triceratops, lempeng punggung Stegosaurus, leher Brachiosaurus, dengan warna yang aneh.' }, choices: [
                 { label: 'Dinosaurus apa ini?', next: 'species' }, { label: 'Jelek sekali', next: 'ugly' }, { label: 'Lucu sekali', next: 'cute' }, { label: 'Ini kejahatan biologis', next: 'crime' },
             ] },
             species: { lines: [a('Tidak tahu.', 'interested')], next: 'give-chimera' },
@@ -260,11 +260,11 @@ const events: FamiliarityScene[] = [
             cute: { lines: [a('Hm. Menurutku juga begitu.', 'happy')], next: 'give-chimera' },
             crime: { lines: [a('Itu sudah telanjur terjadi.', "sleeping")], next: 'give-chimera' },
             'give-chimera': { lines: [a('Untukmu.', 'shy'), n('Dinosaurus spesial diperoleh: ???')], rewards: [{ kind: 'dinosaur', speciesId: 'aiven-chimera' }, { kind: 'unlock', feature: 'cross-system' }], next: 'record' },
-            record: { lines: [n('名称：？？？\n分类：橡皮泥恐龙\n发现地点：SAR 活动室水域\n发现者：Aiven / （User名）\n艾文备注：「不知道是什么。」「所以不用纠正。」'), n('Jenis easter egg terbuka: persilangan antarsistem'), a('……', 'normal'), a('Sudah.', 'happy')], choices: [
+            record: { lines: [n('Nama: ???\nKlasifikasi: Dinosaurus plastisin\nLokasi penemuan: Perairan ruang kegiatan SAR\nPenemu: Aiven / (Nama pengguna)\nCatatan Aiven: “Tidak tahu ini apa.” “Jadi tidak perlu dikoreksi.”'), n('Jenis easter egg terbuka: persilangan antarsistem'), a('……', 'normal'), a('Sudah.', 'happy')], choices: [
                 { label: 'Sebenarnya ada apa hari ini', next: 'today' }, { label: 'Ajak aku lagi lain kali', next: 'next-time' }, { label: 'Capek sekali', next: 'tired' },
             ] },
             today: { lines: [a('Tidak tahu. Tapi menyenangkan.', 'happy')], next: 'end' },
-            'next-time': { lines: [a('嗯。本来就打算。', 'shy')], next: 'end' },
+            'next-time': { lines: [a('Hm. Memang sudah berencana begitu.', 'shy')], next: 'end' },
             tired: { lines: [a('Kamu sudah bekerja keras.', 'normal')], next: 'end' },
             end: { lines: [a('……', 'normal'), a('Besok seharusnya akan sedikit lebih normal.', "happy"), c('Awas kalau tidak!!', 'embarrassed')] },
         },
@@ -311,7 +311,7 @@ const easterEggs: FamiliarityScene[] = [
         nodes: {
             start: { lines: [a('Ikan hari ini sangat tenang.')], next: 'confetti' },
             confetti: { lines: [n('Dor!')], effect: { kind: 'confetti' }, next: 'end' },
-            end: { lines: [a('……除了这个。', "sleeping")] },
+            end: { lines: [a('…Kecuali yang ini.', "sleeping")] },
         },
     },
     {
@@ -369,7 +369,7 @@ const easterEggs: FamiliarityScene[] = [
     {
         id: 'A3-E06', npc: 'aiven', rank: 3, kind: 'easter', title: 'Perjalanan pulang kucing piksel', start: 'start',
         nodes: {
-            start: { lines: [a('Tadi aku memancing seekor kucing piksel.'), { speaker: 'sully', text: 'Kamu gila, ya!!! Kembalikan aku!!!' }, a('Dia memulai perjalanan pulang.', "sleeping")], rewards: [{ kind: 'sully-message', text: '艾文：刚才钓到一只像素猫。\nSully：你有病吧！！！放我回去！！！\n艾文：它踏上了回家的旅程。' }] },
+            start: { lines: [a('Tadi aku memancing seekor kucing piksel.'), { speaker: 'sully', text: 'Kamu gila, ya!!! Kembalikan aku!!!' }, a('Dia memulai perjalanan pulang.', "sleeping")], rewards: [{ kind: 'sully-message', text: 'Aiven: Tadi aku memancing seekor kucing piksel.\nSully: Kamu gila, ya!!! Kembalikan aku!!!\nAiven: Dia memulai perjalanan pulang.' }] },
         },
     },
 ];
