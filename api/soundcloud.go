@@ -2,8 +2,12 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 	"net/url"
+	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -27,6 +31,50 @@ var (
 	apiClient *scapi.API
 )
 
+func fetchSoundCloudClientID(client *http.Client) (string, error) {
+	if configured := strings.TrimSpace(os.Getenv("SOUNDCLOUD_CLIENT_ID")); configured != "" {
+		return configured, nil
+	}
+
+	home, err := client.Get("https://soundcloud.com")
+	if err != nil {
+		return "", err
+	}
+	defer home.Body.Close()
+	if home.StatusCode < 200 || home.StatusCode >= 300 {
+		return "", errors.New("SoundCloud homepage request failed")
+	}
+	homeHTML, err := io.ReadAll(home.Body)
+	if err != nil {
+		return "", err
+	}
+
+	assetPattern := regexp.MustCompile(`https://a-v2\\.sndcdn\\.com/assets/[^"'<space>]+\\.js`)
+	assets := assetPattern.FindAllString(string(homeHTML), -1)
+	if len(assets) == 0 {
+		return "", errors.New("SoundCloud client script was not found")
+	}
+
+	script, err := client.Get(assets[len(assets)-1])
+	if err != nil {
+		return "", err
+	}
+	defer script.Body.Close()
+	if script.StatusCode < 200 || script.StatusCode >= 300 {
+		return "", errors.New("SoundCloud client script request failed")
+	}
+	scriptBody, err := io.ReadAll(script.Body)
+	if err != nil {
+		return "", err
+	}
+
+	match := regexp.MustCompile(`,client_id:"([^"]+)"`).FindSubmatch(scriptBody)
+	if len(match) != 2 {
+		return "", errors.New("SoundCloud client ID was not found")
+	}
+	return string(match[1]), nil
+}
+
 func getSoundCloudAPI() (*scapi.API, error) {
 	apiMu.Lock()
 	defer apiMu.Unlock()
@@ -35,8 +83,14 @@ func getSoundCloudAPI() (*scapi.API, error) {
 		return apiClient, nil
 	}
 
+	httpClient := &http.Client{Timeout: 12 * time.Second}
+	clientID, err := fetchSoundCloudClientID(httpClient)
+	if err != nil {
+		return nil, err
+	}
 	client, err := scapi.New(scapi.APIOptions{
-		HTTPClient: &http.Client{Timeout: 20 * time.Second},
+		ClientID: clientID,
+		HTTPClient: httpClient,
 	})
 	if err != nil {
 		return nil, err
