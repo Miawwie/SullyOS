@@ -3088,11 +3088,13 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         };
         window.addEventListener('home-secrets-updated',refresh);
         window.addEventListener('friend-feed-history-updated',refresh);
+        window.addEventListener('tokomi:chat-updated',refresh);
         // 自定义 App 往私聊里写了消息或撤销了一笔（utils/customApps/writes.ts）
         window.addEventListener(CUSTOM_APP_CHAT_CHANGED_EVENT,refresh);
         return()=>{
             window.removeEventListener('home-secrets-updated',refresh);
             window.removeEventListener('friend-feed-history-updated',refresh);
+            window.removeEventListener('tokomi:chat-updated',refresh);
             window.removeEventListener(CUSTOM_APP_CHAT_CHANGED_EVENT,refresh);
         };
     },[char?.id,visibleCount,reloadMessages]);

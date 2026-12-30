@@ -14,7 +14,7 @@ import TokenImg from '../components/os/TokenImg';
 type Product={id:number;name:string;price:number;category:string;store:string;storeId?:string;sold:number;rating:number;image:string;images?:string[];description:string;stock?:number;sizes?:string[];variants?:string[];selectedSize?:string;selectedVariant?:string;featured?:boolean;imageSourceUrl?:string;imageSource?:string;imageCredit?:string;imageAttributionUrl?:string};
 const getTokomiStorage=():Storage|null=>{if(typeof window==='undefined')return null;try{return rawSpaceStorage?createSpaceStorage(rawSpaceStorage,SESSION_SPACE_ID):window.localStorage}catch{return window.localStorage}};
 const readTokomiState=<T,>(key:string,fallback:T):T=>{try{const raw=getTokomiStorage()?.getItem('tokomi:'+key);return raw?JSON.parse(raw) as T:fallback}catch{return fallback}};
-type Order={id:string;product:Product;items?:{product:Product;qty:number}[];qty:number;total:number;status:string;payer:string;recipient:string;message:string;nextStatusAt?:number;giftRecipientId?:string;giftNote?:string};
+type Order={id:string;product:Product;items?:{product:Product;qty:number}[];qty:number;total:number;status:string;payer:string;recipient:string;message:string;nextStatusAt?:number;giftRecipientId?:string;giftNote?:string;recipientId?:string};
 type TokomiBill={id:string;items:{product:Product;qty:number}[];total:number;payer:string;payerId:string;giftForPayer?:boolean;recipient:string;note:string;message:string;status:string;createdAt:number;messageId?:number};
 type WalletTransaction={id:string;direction:'in'|'out';amount:number;title:string;detail:string;createdAt:number};
 type TokomiWallet={balance:number;transactions:WalletTransaction[];createdAt:number};
@@ -153,7 +153,7 @@ return()=>window.removeEventListener('tokomi:open-bill',handleOpenBill);
 useEffect(()=>{
 let current=true;
 Promise.all(characters.map(character=>DB.getMessagesByCharId(character.id,true).catch(()=>[]))).then(groups=>{
-const loaded=groups.flat().filter(message=>message.type==='tokomi_bill'&&message.metadata?.tokomiBill&&message.metadata.tokomiBill.kind!=='gift').map(message=>({...message.metadata.tokomiBill,messageId:message.id}) as TokomiBill);
+const loaded=groups.flat().filter(message=>message.type==='tokomi_bill'&&message.metadata?.tokomiBill&&!message.metadata.tokomiBill.kind).map(message=>({...message.metadata.tokomiBill,messageId:message.id}) as TokomiBill);
 if(current)setBills(previous=>{
 const byId=new Map<string,TokomiBill>();
 [...loaded,...previous].forEach(item=>byId.set(item.id,item));
@@ -215,7 +215,7 @@ if(selectedPayer.isSelf){notify('Pilih orang lain sebagai pembayar');return}
 const message=phrase==='Atau tulis sendiri'?custom.trim():phrase;
 if(!message){notify('Tulis pesan terlebih dahulu');return}
 const billData:TokomiBill={id:orderId,items:items.map(({p,n})=>({product:p,qty:n})),total:items.reduce((sum,{p,n})=>sum+p.price*n,0),payer:selectedPayer.name,payerId:selectedPayer.id,recipient:selectedRecipient.name,note,message,status:'Belum bayar',createdAt,...(selectedPayer.id===selectedRecipient.id?{giftForPayer:true}:{})};
-const payForMeOrder:Order={id:orderId,product:items[0].p,items:items.map(({p,n})=>({product:p,qty:n})),qty:items.reduce((sum,item)=>sum+item.n,0),total:billData.total,status:'Belum bayar',payer:selectedPayer.name,recipient:selectedRecipient.name,message};
+const payForMeOrder:Order={id:orderId,product:items[0].p,items:items.map(({p,n})=>({product:p,qty:n})),qty:items.reduce((sum,item)=>sum+item.n,0),total:billData.total,status:'Belum bayar',payer:selectedPayer.name,recipient:selectedRecipient.name,message,...(selectedRecipient.isSelf?{}:{recipientId:selectedRecipient.id})};
 try{
 const messageId=await DB.saveMessage({charId:selectedPayer.id,role:'user',type:'tokomi_bill',content:message,timestamp:createdAt,metadata:{source:'tokomi',tokomiBill:billData}});
 const savedBill={...billData,messageId};
@@ -228,7 +228,7 @@ return;
 if(!selectedPayer.isSelf){notify('Pilih orang lain untuk meminta pembayaran');return}
 const orderTotal=items.reduce((sum,{p,n})=>sum+p.price*n,0);
 if(wallet.balance<orderTotal){notify('Saldo Dompet tidak mencukupi');return}
-const order:Order={id:orderId,product:items[0].p,items:items.map(({p,n})=>({product:p,qty:n})),qty:items.reduce((sum,item)=>sum+item.n,0),total:orderTotal,status:'Belum bayar',payer:userProfile.name||'Saya',recipient:selectedRecipient.name,message:'',...(selectedRecipient.isSelf?{}:{giftRecipientId:selectedRecipient.id,giftNote:note.trim()})};
+const order:Order={id:orderId,product:items[0].p,items:items.map(({p,n})=>({product:p,qty:n})),qty:items.reduce((sum,item)=>sum+item.n,0),total:orderTotal,status:'Belum bayar',payer:userProfile.name||'Saya',recipient:selectedRecipient.name,message:'',...(selectedRecipient.isSelf?{}:{recipientId:selectedRecipient.id,giftRecipientId:selectedRecipient.id,giftNote:note.trim()})};
 setOrders(previous=>[order,...previous]);setActive(order);setRequestOpen(false);setPage('order');payOrder(order);
 const purchasedIds=new Set(items.map(({p})=>p.id));setCart(current=>Object.fromEntries(Object.entries(current).filter(([id])=>!purchasedIds.has(Number(id)))));setSelectedCartIds(current=>current.filter(id=>!purchasedIds.has(id)));
 };

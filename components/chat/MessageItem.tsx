@@ -1986,6 +1986,28 @@ const MessageItem = React.memo(({
         const itemCount = items.reduce((sum: number, item: any) => sum + (Number(item?.qty) || 0), 0);
         const amount = Number(bill?.total) || 0;
         const formatBillMoney = (value: number) => 'Rp ' + value.toLocaleString('id-ID');
+        if (bill?.kind === 'arrival') {
+            // Sengaja beda dari kartu Pay for me: kartu kurir terang di tengah chat.
+            return (
+                <div className={`w-full relative ${selectionMode ? 'pl-8' : ''}`} {...interactionProps}>
+                    {timeDividerNode}
+                    {selectionMode && <button type="button" aria-label="Pilih notifikasi paket" aria-pressed={isSelected}
+                        className="absolute left-2 top-1/2 text-sm sully-chat-selection-check" onClick={event => { event.stopPropagation(); onToggleSelect(m.id); }}>
+                        {isSelected ? '☑' : '□'}
+                    </button>}
+                    <div className="mx-auto my-3 w-[270px] max-w-[85%] rounded-2xl border border-dashed border-emerald-500/40 bg-emerald-50 p-3 text-slate-700 shadow-sm">
+                        <div className="flex items-center gap-2 text-xs font-bold text-emerald-700">📦 Paket sudah sampai</div>
+                        {items.map((item: any, index: number) => (
+                            <div key={index} className="mt-2 flex items-center gap-2.5">
+                                {item?.product?.image && <img src={item.product.image} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />}
+                                <span className="min-w-0 flex-1 text-xs line-clamp-2">{item?.product?.name} ×{item?.qty}</span>
+                            </div>
+                        ))}
+                        <div className="mt-2 border-t border-emerald-500/20 pt-2 text-[10px] text-slate-500">Diterima oleh {bill.recipient} · {bill.id}</div>
+                    </div>
+                </div>
+            );
+        }
         if (bill?.kind === 'gift') {
             return commonLayout(
                 <div className="w-[255px] max-w-full overflow-hidden rounded-2xl rounded-tr-sm bg-[#29282a] text-left text-white shadow-md">
