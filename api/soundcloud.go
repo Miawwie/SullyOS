@@ -160,7 +160,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 
 		items := make([]trackResponse, 0, len(tracks))
 		for _, track := range tracks {
-			if track.ID == 0 || strings.TrimSpace(track.Title) == "" || track.PermalinkURL == "" {
+			if track.ID == 0 || strings.TrimSpace(track.Title) == "" || track.PermalinkURL == "" || !track.Streamable {
 				continue
 			}
 			items = append(items, trackResponse{
