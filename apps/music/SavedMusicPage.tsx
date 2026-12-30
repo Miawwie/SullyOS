@@ -23,11 +23,11 @@ const action='inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2
 const accepted=/\.(mp3|flac|wav|m4a|aac|ogg|opus)$/i;
 const playerSong=(s:SavedMusicTrack,url:string):Song=>({
   id:-Math.abs(s.id),name:s.title,artists:s.artist,album:s.album,albumPic:s.artworkUrl||'',
-  duration:s.duration,fee:0,streamUrl:url,savedMusicId:s.id,
+  duration:s.duration,fee:0,streamUrl:url,savedMusicId:s.id,localLyrics:s.lyricsText||'',lyricLineTimings:s.lyricTimings||[],
 });
 
 const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
-  const {playSong,current,playing,togglePlay,playMode,setPlayMode,queue,nextSong,prevSong,duration}=useMusic();
+  const {playSong,current,playing,togglePlay,playMode,setPlayMode,queue,nextSong,prevSong,duration,playbackRate,setPlaybackRate}=useMusic();
   const {progress}=useMusicProgress();
   const progressRef=useRef(progress);
   useEffect(()=>{progressRef.current=progress;},[progress]);
@@ -47,6 +47,8 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
   const [url,setUrl]=useState('');
   const [busy,setBusy]=useState(false);
   const [editing,setEditing]=useState<SavedMusicTrack|null>(null);
+  const [lyricEditing,setLyricEditing]=useState<SavedMusicTrack|null>(null);
+  const [lyricDraft,setLyricDraft]=useState('');
   const [shareLink,setShareLink]=useState('');
   const [shareId,setShareId]=useState<number|null>(null);
   const [shareDays,setShareDays]=useState(7);
@@ -186,6 +188,24 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
     try{await savedMusicApi.revokeShare(shareId);setShareLink('');setShareId(null);setShareTarget(null);toast('Link sharing berhasil dicabut.','success');}
     catch(e:any){toast(e.message,'error');}
   };
+  const saveLyrics=async()=>{
+    if(!lyricEditing)return;
+    const source=lyricDraft.trim();
+    const parsed=source.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
+      const match=line.match(/^\\[(\\d{1,2}):(\\d{2})(?:\\.(\\d{1,3}))?\\]\\s*(.*)$/);
+      if(!match)return {text:line,time:null as number|null};
+      const fraction=match[3]?Number('0.'+match[3]):0;
+      return {text:match[4].trim(),time:Number(match[1])*60+Number(match[2])+fraction};
+    }).filter(line=>line.text);
+    const hasLrc=parsed.some(line=>line.time!==null);
+    const lyricsText=parsed.map(line=>line.text).join('\\n');
+    const lyricTimings=hasLrc?parsed.map(line=>line.time??0):[];
+    try{
+      const result=await savedMusicApi.saveLyrics(lyricEditing.id,lyricsText,lyricTimings);
+      setSongs(prev=>prev.map(song=>song.id===lyricEditing.id?result.song:song));
+      setLyricEditing(null);setLyricDraft('');toast('Lyrics tersimpan.','success');
+    }catch(e:any){toast(e.message||'Gagal menyimpan lyrics.','error');}
+  };
   const saveEdit=async()=>{
     if(!editing)return;
     try{const result=await savedMusicApi.updateTrack(editing.id,{title:editing.title,artist:editing.artist,album:editing.album,genre:editing.genre,year:editing.year});setSongs(prev=>prev.map(s=>s.id===editing.id?result.song:s));setEditing(null);toast('Metadata disimpan.','success');}
@@ -218,7 +238,8 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
     <span className="w-10 text-right text-xs tabular-nums text-white/45">{formatAudioTime(track.duration)}</span>
     {activePlaylist!==null&&<><button onClick={()=>void movePlaylistTrack(track.id,-1)} className="p-1 text-white/35 hover:text-white"><ArrowUp size={14}/></button><button onClick={()=>void movePlaylistTrack(track.id,1)} className="p-1 text-white/35 hover:text-white"><ArrowDown size={14}/></button></>}
     <button onClick={()=>void toggleFavorite(track)} title="Favorite" className={'p-2 '+(track.favorite?'text-pink-300':'text-white/35 hover:text-pink-300')}><Heart size={17} weight={track.favorite?'fill':'regular'}/></button>
-    <button onClick={()=>setEditing(track)} title="Edit metadata" className="p-2 text-white/35 hover:text-white"><PencilSimple size={16}/></button>
+    <button onClick={()=>{setLyricEditing(track);setLyricDraft(track.lyricsText||'');}} title="Edit lyrics" className={'p-2 '+(track.lyricsText?'text-violet-200':'text-white/35 hover:text-violet-200')}><ListMusic size={16}/></button>
+    <button onClick={()=>setEditing(track)} title="Edit metadata and artwork" className="p-2 text-white/35 hover:text-white"><PencilSimple size={16}/></button>
     <button onClick={()=>void share('song',track.id)} title="Share" className="p-2 text-white/35 hover:text-white"><ShareNetwork size={16}/></button>
     <input type="checkbox" aria-label={'Select '+track.title} checked={selected.includes(track.id)} onChange={e=>setSelected(prev=>e.target.checked?[...prev,track.id]:prev.filter(id=>id!==track.id))} className="accent-violet-400"/>
   </div>;
@@ -325,7 +346,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
           </div>
         </div>}
         {section==='storage'&&<div className="mx-auto max-w-3xl space-y-4"><h1 className="text-xl font-semibold">Storage Manager</h1><div className={panel+' p-5'}><div className="flex items-end justify-between"><div><div className="text-xs text-white/45">Used storage</div><div className="mt-1 text-3xl font-semibold">{formatBytes(storage.usedBytes+storage.reservedBytes)}</div></div><div className="text-right"><div className="text-xs text-white/45">Available</div><div className="mt-1 text-xl font-semibold text-violet-200">{formatBytes(storage.availableBytes)}</div></div></div><div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400" style={{width:pct+'%'}}/></div><div className="mt-2 flex justify-between text-xs text-white/40"><span>{pct}%</span><span>10 GB limit</span></div></div><div className={panel+' divide-y divide-white/10'}>{[['Audio files',storage.audioBytes],['Artwork',storage.artworkBytes],['Pending uploads',storage.reservedBytes]].map(([name,value]:any)=><div key={name} className="flex justify-between p-4 text-xs"><span className="text-white/55">{name}</span><span>{formatBytes(value)}</span></div>)}</div></div>}
-        {section==='settings'&&<div className="mx-auto max-w-3xl space-y-4"><h1 className="text-xl font-semibold">Settings</h1><div className={panel+' p-5'}><div className="flex items-center gap-3"><GoogleLogo size={28} className="text-violet-200"/><div className="min-w-0 flex-1"><div className="text-sm font-semibold">Google Drive connection</div><div className="truncate text-xs text-white/45">{email||'Connected'}</div></div><span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] text-emerald-200">Connected</span></div><button onClick={()=>void disconnect()} className={action+' mt-4 border border-rose-300/20 text-rose-200'}><SignOut size={14}/> Disconnect</button></div><div className={panel+' p-5'}><div className="text-sm font-semibold">Library preferences</div><p className="mt-2 text-xs leading-5 text-white/45">Saved Music uses the existing SullyOS music player. Your private Drive folder is not made public; sharing links grant access only to the selected song or playlist.</p><div className="mt-3 flex items-center justify-between text-xs"><span className="text-white/50">Application storage limit</span><span>10 GB</span></div></div></div>}
+        {section==='settings'&&<div className="mx-auto max-w-3xl space-y-4"><h1 className="text-xl font-semibold">Settings</h1><div className={panel+' p-5'}><div className="flex items-center gap-3"><GoogleLogo size={28} className="text-violet-200"/><div className="min-w-0 flex-1"><div className="text-sm font-semibold">Google Drive connection</div><div className="truncate text-xs text-white/45">{email||'Connected'}</div></div><span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] text-emerald-200">Connected</span></div><button onClick={()=>void disconnect()} className={action+' mt-4 border border-rose-300/20 text-rose-200'}><SignOut size={14}/> Disconnect</button></div><div className={panel+' p-5'}><div className="text-sm font-semibold">Playback experience</div><p className="mt-1 text-xs text-white/40">Playback speed is applied to the existing SullyOS player.</p><div className="mt-4 flex flex-wrap items-center gap-2"><span className="mr-auto text-xs text-white/60">Playback speed</span>{[0.5,0.75,1,1.25,1.5,1.75,2].map(rate=><button key={rate} onClick={()=>setPlaybackRate(rate)} className={'rounded-xl border px-3 py-2 text-[11px] transition '+(playbackRate===rate?'border-violet-300/40 bg-violet-400/20 text-violet-100':'border-white/10 bg-white/[.03] text-white/55 hover:bg-white/10')}>{rate}×</button>)}</div></div><div className={panel+' p-5'}><div className="text-sm font-semibold">Library preferences</div><p className="mt-2 text-xs leading-5 text-white/45">Saved Music uses the existing SullyOS music player. Your private Drive folder is not made public; sharing links grant access only to the selected song or playlist.</p><div className="mt-3 flex items-center justify-between text-xs"><span className="text-white/50">Application storage limit</span><span>10 GB</span></div></div></div>}
       </main>
       </div></div>
     </>}
@@ -341,6 +362,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
       </div>
     </div>}
     {editing&&<div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4"><div className={panel+' w-full max-w-md p-5'}><div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold">Edit metadata</h2><button onClick={()=>setEditing(null)}><X size={18}/></button></div><label className="mb-3 flex items-center gap-3 text-xs text-white/60">{editing.artworkUrl?<img src={editing.artworkUrl} alt="" className="h-12 w-12 rounded-xl object-cover"/>:<div className="grid h-12 w-12 place-items-center rounded-xl bg-white/10"><MusicNote size={20}/></div>}<span>Change cover artwork<input type="file" accept="image/png,image/jpeg,image/webp" className="mt-1 block text-[10px]" onChange={e=>{const file=e.target.files?.[0];if(file)void updateSongArtwork(file);}}/></span></label>{(['title','artist','album','genre','year'] as const).map(field=><label key={field} className="mb-3 block text-[11px] capitalize text-white/50">{field}<input value={String(editing[field]??'')} onChange={e=>setEditing({...editing,[field]:field==='year'?(e.target.value?Number(e.target.value):null):e.target.value})} className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-white outline-none"/></label>)}<div className="flex justify-end gap-2"><button onClick={()=>setEditing(null)} className={action+' text-white/55'}>Cancel</button><button onClick={()=>void saveEdit()} className={action+' bg-violet-500 text-white'}><Check size={14}/> Save changes</button></div></div></div>}
+    {lyricEditing&&<div className="absolute inset-0 z-40 grid place-items-center bg-black/75 p-4 backdrop-blur-sm"><div className={panel+' w-full max-w-xl p-5 sm:p-6'}><div className="mb-1 flex items-center justify-between"><div><div className="text-[9px] font-bold uppercase tracking-[.22em] text-violet-200/55">Track editor</div><h2 className="mt-1 text-lg font-semibold">Lyrics Studio</h2><p className="mt-1 text-xs text-white/45">{lyricEditing.title} · {lyricEditing.artist||'Unknown artist'}</p></div><button onClick={()=>setLyricEditing(null)} className="rounded-xl p-2 text-white/50 hover:bg-white/10"><X size={18}/></button></div><div className="my-4 rounded-2xl border border-violet-200/10 bg-black/20 p-3"><div className="mb-2 text-[10px] font-semibold text-violet-100/75">Synced LRC or plain lyrics</div><textarea value={lyricDraft} onChange={e=>setLyricDraft(e.target.value)} placeholder={'[00:12.00] First line of the song\\n[00:17.50] Second line\\n\\nOr paste plain lyrics without timestamps.'} rows={12} className="w-full resize-y rounded-xl border border-white/10 bg-[#100b19]/80 p-3 font-mono text-xs leading-6 text-white outline-none placeholder:text-white/25 focus:border-violet-300/35"/><p className="mt-2 text-[10px] leading-4 text-white/35">LRC timestamps are synchronized with playback. Plain text lyrics will be distributed evenly across the track.</p></div><div className="flex justify-end gap-2"><button onClick={()=>setLyricEditing(null)} className={action+' text-white/55'}>Cancel</button><button onClick={()=>void saveLyrics()} className={action+' bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white'}><Check size={14}/> Save lyrics</button></div></div></div>}
     {shareLink&&<div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4"><div className={panel+' w-full max-w-md p-5'}><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Share link</h2><button onClick={()=>{setShareLink('');setShareTarget(null);setShareId(null);}}><X size={18}/></button></div><p className="mb-2 text-xs text-white/45">Anyone with this link can play the selected content. {activeShareDays===0?'This link does not expire.':'This link expires in '+activeShareDays+' days.'}</p><input readOnly value={shareLink} className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-violet-100"/><div className="mt-3 flex flex-wrap justify-between gap-2"><button onClick={()=>void navigator.clipboard.writeText(shareLink).then(()=>toast('Link copied.','success'))} className={action+' bg-violet-500 text-white'}>Copy link</button><button onClick={()=>void revokeShare()} className={action+' border border-rose-300/20 text-rose-200'}>Revoke link</button><button onClick={()=>{setShareLink('');setShareTarget(null);setShareId(null);}} className={action+' text-white/55'}>Close</button></div></div></div>}
   </div>;
 };
