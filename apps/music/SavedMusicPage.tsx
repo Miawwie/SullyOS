@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {
   ArrowLeft,ArrowUp,ArrowDown,ArrowRight,SkipBack,SkipForward,CloudArrowUp,MusicNote,Play,Pause,Heart,MagnifyingGlass,Plus,Trash,
   ShareNetwork,Disc,Users,ClockCounterClockwise,HardDrives,ListMusic,UploadSimple,LinkSimple,X,ChartLine,Queue,SlidersHorizontal,
-  CheckCircle,WarningCircle,PencilSimple,Shuffle,Repeat,GoogleLogo,SignOut,Check,
+  CheckCircle,WarningCircle,PencilSimple,Shuffle,Repeat,GoogleLogo,SignOut,Check,ListPlus,
 } from '@phosphor-icons/react';
 import {useMusic,useMusicProgress,type Song} from '../../context/MusicContext';
 import {connectSavedMusic,consumeSavedMusicSession,savedMusicApi,uploadWithProgress} from '../../utils/savedMusic/api';
@@ -27,7 +27,7 @@ const playerSong=(s:SavedMusicTrack,url:string):Song=>({
 });
 
 const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
-  const {playSong,current,playing,togglePlay,playMode,setPlayMode,queue,nextSong,prevSong,duration,playbackRate,setPlaybackRate}=useMusic();
+  const {playSong,current,playing,togglePlay,playMode,setPlayMode,queue,nextSong,prevSong,duration,playbackRate,setPlaybackRate,addNextSong,moveQueueItem}=useMusic();
   const {progress}=useMusicProgress();
   const progressRef=useRef(progress);
   useEffect(()=>{progressRef.current=progress;},[progress]);
@@ -106,6 +106,10 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
     }catch(e:any){toast(e.message||'Musik tidak dapat diputar.','error');}
   },[visibleSongs,playSong,onOpenPlayer,toast]);
 
+  const playNext=async(track:SavedMusicTrack)=>{
+    try{const result=await savedMusicApi.playbackUrl(track.id);addNextSong(playerSong(track,result.url));toast('Ditambahkan ke antrean berikutnya.','success');}
+    catch(e:any){toast(e.message||'Gagal menambahkan ke antrean.','error');}
+  };
   const toggleFavorite=async(track:SavedMusicTrack)=>{
     try{await savedMusicApi.favorite(track.id,!track.favorite);setSongs(prev=>prev.map(s=>s.id===track.id?{...s,favorite:!s.favorite}:s));}
     catch(e:any){toast(e.message,'error');}
@@ -237,6 +241,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
     <span className="hidden md:block text-[10px] text-white/35">{formatBytes(track.sizeBytes)}</span>
     <span className="w-10 text-right text-xs tabular-nums text-white/45">{formatAudioTime(track.duration)}</span>
     {activePlaylist!==null&&<><button onClick={()=>void movePlaylistTrack(track.id,-1)} className="p-1 text-white/35 hover:text-white"><ArrowUp size={14}/></button><button onClick={()=>void movePlaylistTrack(track.id,1)} className="p-1 text-white/35 hover:text-white"><ArrowDown size={14}/></button></>}
+    <button onClick={()=>void playNext(track)} title="Play next" className="p-2 text-white/35 hover:text-violet-200"><ListPlus size={16}/></button>
     <button onClick={()=>void toggleFavorite(track)} title="Favorite" className={'p-2 '+(track.favorite?'text-pink-300':'text-white/35 hover:text-pink-300')}><Heart size={17} weight={track.favorite?'fill':'regular'}/></button>
     <button onClick={()=>{setLyricEditing(track);setLyricDraft(track.lyricsText||'');}} title="Edit lyrics" className={'p-2 '+(track.lyricsText?'text-violet-200':'text-white/35 hover:text-violet-200')}><ListMusic size={16}/></button>
     <button onClick={()=>setEditing(track)} title="Edit metadata and artwork" className="p-2 text-white/35 hover:text-white"><PencilSimple size={16}/></button>
@@ -287,7 +292,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
           <div><div className="text-[10px] uppercase tracking-[.24em] text-violet-200/55">Now and next</div><h1 className="mt-1 text-2xl font-semibold">Play Queue</h1><p className="mt-1 text-xs text-white/40">{queue.length} tracks in the global SullyOS player queue.</p></div>
           <section className={panel+' p-3'}>
             {queue.map((item,i)=><div key={item.id+'-'+i} className={'flex items-center gap-3 rounded-xl px-3 py-3 '+(current?.id===item.id?'bg-violet-400/15':'hover:bg-white/5')}>
-              <span className="w-5 text-center text-xs text-white/35">{current?.id===item.id?'♪':i+1}</span><div className="h-10 w-10 overflow-hidden rounded-xl bg-violet-400/10">{item.albumPic?<img src={item.albumPic} alt="" className="h-full w-full object-cover"/>:<MusicNote className="m-3 text-violet-200"/>}</div><div className="min-w-0 flex-1"><div className="truncate text-xs font-medium">{item.name}</div><div className="truncate text-[10px] text-white/40">{item.artists||'Unknown artist'}</div></div>{current?.id===item.id&&<span className="text-[10px] text-violet-200">NOW PLAYING</span>}</div>)}
+              <span className="w-5 text-center text-xs text-white/35">{current?.id===item.id?'♪':i+1}</span><div className="h-10 w-10 overflow-hidden rounded-xl bg-violet-400/10">{item.albumPic?<img src={item.albumPic} alt="" className="h-full w-full object-cover"/>:<MusicNote className="m-3 text-violet-200"/>}</div><button onClick={()=>playSong(item,{alsoSetQueue:false})} className="min-w-0 flex-1 text-left"><div className="truncate text-xs font-medium">{item.name}</div><div className="truncate text-[10px] text-white/40">{item.artists||'Unknown artist'}</div></button>{current?.id===item.id&&<span className="text-[10px] text-violet-200">NOW PLAYING</span>}<div className="flex shrink-0 gap-1"><button disabled={i===0} onClick={()=>moveQueueItem(i,i-1)} title="Move up" className="rounded-lg p-2 text-white/35 hover:bg-white/10 hover:text-white disabled:opacity-20"><ArrowUp size={14}/></button><button disabled={i===queue.length-1} onClick={()=>moveQueueItem(i,i+1)} title="Move down" className="rounded-lg p-2 text-white/35 hover:bg-white/10 hover:text-white disabled:opacity-20"><ArrowDown size={14}/></button></div></div>)}
             {!queue.length&&<p className="py-12 text-center text-xs text-white/35">Your play queue is empty.</p>}
           </section>
           <div className="flex gap-2"><button onClick={prevSong} className={action+' border border-white/10 text-white/70'}>Previous</button><button onClick={togglePlay} className={action+' bg-violet-500 text-white'}>{playing?'Pause':'Resume'}</button><button onClick={nextSong} className={action+' border border-white/10 text-white/70'}>Next</button></div>
