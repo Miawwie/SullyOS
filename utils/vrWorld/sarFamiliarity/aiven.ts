@@ -132,32 +132,32 @@ const topics: FamiliarityScene[] = [
         ['那我走？', [a('不用。你来了也行。')]],
         ['我偏不！', [a('……Hm.'), a('猜到了。')]],
         // The source marks this reply [哦], but its displayed choice repeats Aiven's line.
-        ['我今天本来想一个人钓', [a('那我走？'), a('感觉进入了什么循环。')]],
+        ['我今天本来想一个人钓', [a('Kalau begitu aku pergi?'), a('Rasanya kita masuk ke dalam lingkaran yang berulang.')]],
     ]),
-    topic('A3-02', 3, '看到这个想到你', [a('刚才钓到一只恐龙蛋。', 'interested'), a('看到的时候觉得你可能会喜欢。', 'shy')], [
-        ['给我？', [a('Hm.本来就是给你的。')], [{ kind: 'egg' }, { kind: 'unlock', feature: 'eggs' }]],
-        ['你居然会想到我', [a('你也很喜欢恐龙的样子。', 'shy')], [{ kind: 'egg' }, { kind: 'unlock', feature: 'eggs' }]],
-        ['它会变成操盘手吗', [a('它也有可能只是想当一颗蛋。')], [{ kind: 'egg' }, { kind: 'unlock', feature: 'eggs' }]],
+    topic('A3-02', 3, 'Melihat ini membuatku teringat padamu', [a('Tadi aku memancing sebuah telur dinosaurus.', 'interested'), a('Saat melihatnya, kupikir kamu mungkin akan menyukainya.', 'shy')], [
+        ['Untukku?', [a('Hm. Memang dari awal untukmu.')], [{ kind: 'egg' }, { kind: 'unlock', feature: 'eggs' }]],
+        ['Kamu ternyata memikirkanku', [a('Sepertinya kamu juga sangat menyukai dinosaurus.', 'shy')], [{ kind: 'egg' }, { kind: 'unlock', feature: 'eggs' }]],
+        ['Apa dia akan menjadi trader?', [a('Bisa jadi dia hanya ingin menjadi sebutir telur.')], [{ kind: 'egg' }, { kind: 'unlock', feature: 'eggs' }]],
     ]),
-    topic('A3-03', 3, '凯恩以前很安静', [a('凯恩以前没这么吵。')], [
-        ['为什么变了？', [a('大概觉得不说话的话，有些东西就真的没声音了。', 'sad')]],
-        ['你更喜欢以前？', [a('都一样。'), a('只是现在比较吵。')]],
-        ['不信', [a('我有证人。'), a('我。')]],
+    topic('A3-03', 3, 'Caian dulu pendiam', [a('Dulu Caian tidak seberisik ini.')], [
+        ['Kenapa dia berubah?', [a('Mungkin dia merasa kalau tidak bicara, beberapa hal benar-benar akan kehilangan suaranya.', 'sad')]],
+        ['Kamu lebih suka dia yang dulu?', [a('Sama saja.'), a('Hanya saja sekarang dia lebih berisik.')]],
+        ['Tidak percaya', [a('Aku punya saksi.'), a('Aku.')]],
     ]),
-    topic('A3-04', 3, '为什么陪凯恩', [a('凯恩以前问过我，既然我对 SAR 没那么感兴趣，为什么还一直待在那里。'), a('因为活动室有插座。')], [
-        ['只是这样？', [a('还有，他准我在社团活动时间钓鱼')]],
-        ['我懂的！', [a('Hm.')]],
-        ['因为你预判到我以后会加入！', [a('被你猜到了。')]],
+    topic('A3-04', 3, 'Kenapa menemani Caian', [a('Dulu Caian pernah bertanya kepadaku: kalau aku tidak terlalu tertarik pada SAR, kenapa aku masih terus berada di sana?'), a('Karena ruang kegiatan punya stopkontak.')], [
+        ['Cuma itu?', [a('Selain itu, dia mengizinkanku memancing selama kegiatan klub.')]],
+        ['Aku mengerti!', [a('Hm.')]],
+        ['Karena kamu sudah meramalkan aku akan bergabung nanti!', [a('Tebakanmu benar.')]],
     ]),
-    topic('A3-05', 3, '今天不想说话？', [a('今天不想说话？')], [
-        ['嗯', [a('好。那就不说。')]],
-        ['只是在发呆', [a('Hm.发呆也很好。')]],
+    topic('A3-05', 3, 'Hari ini tidak ingin bicara?', [a('Hari ini tidak ingin bicara?')], [
+        ['Ya', [a('Baik. Kalau begitu kita tidak usah bicara.')]],
+        ['Aku hanya sedang melamun', [a('Hm. Melamun juga menyenangkan.')]],
         ['*发出恐龙的叫声', [a('嗯，和我想象中的叫法很像。', 'interested')]],
     ]),
-    topic('A3-06', 3, '最近还好吗', [a('最近还好吗？')], [
-        ['挺好', [a('嗯，那就好。')]],
-        ['一般', [a('那今天先普通一点。')]],
-        ['不太好', [a('可以在这里Duduk一会儿。'), a('天快亮的时候，河面会先变成很淡的灰色，然后对岸的树就能一点一点慢慢看清。'), a('太阳不会偏心。'), a('天会自己亮的。')]],
+    topic('A3-06', 3, 'Apa kabar belakangan ini', [a('Apa kabar belakangan ini?')], [
+        ['Baik', [a('Hm, baguslah.')]],
+        ['Biasa saja', [a('Kalau begitu, hari ini kita jalani biasa saja.')]],
+        ['Kurang baik', [a('Kamu bisa duduk di sini sebentar.'), a('Saat fajar hampir tiba, permukaan sungai lebih dulu berubah menjadi abu-abu pucat. Lalu pepohonan di seberang perlahan mulai terlihat jelas.'), a('Matahari tidak pilih kasih.'), a('Langit akan terang dengan sendirinya.')]],
     ]),
     topic('A3-07', 3, '坏掉的恐龙', [a('发现一只恐龙', 'interested'), a('它少了一只脚。', 'sad')], [
         ['要修吗', [a('不用。'), a('这是它的勋章。')]],
@@ -165,7 +165,7 @@ const topics: FamiliarityScene[] = [
         ['给它装轮子', [a('它看起来很期待。')]],
     ]),
     topic('A3-08', 3, '恐龙颜色', [a('大部分恐龙到底是什么颜色，我们不知道。', 'interested')], [
-        ['那我涂粉色', [a('可以。'), a('希望它们不会投诉。'), a('或许它们没有审美概念。')]],
+        ['那我涂粉色', [a('Boleh.'), a('希望它们不会投诉。'), a('或许它们没有审美概念。')]],
         ['你想涂什么', [a('灰蓝。', 'interested'), a('……或者不涂。', 'interested')]],
         ['彩虹色', [a('科学界暂时没有证据反对你。')]],
     ]),
@@ -385,7 +385,7 @@ const sullyEncounter: FamiliarityScene = {
         ] },
         'same-look': { lines: [a('Hm.'), a('像素猫。'), a('说话也差不多。')], next: 'common' },
         'one-cat': { lines: [a('……'), a('一个。'), a('但是长得像猫。')], next: 'common' },
-        breed: { lines: [a('可能。'), a('现在有两只了。', "happy")], next: 'common' },
+        breed: { lines: [a('Mungkin.'), a('现在有两只了。', "happy")], next: 'common' },
         wrong: { lines: [a('它刚才看了我一眼。'), a('没反应。'), a('我们那里的 Sully 认识我。')], choices: [
             { label: '可能忘了', next: 'forgot' }, { label: '因为不是同一个', next: 'different' }, { label: '你被猫无视了', next: 'ignored' },
         ] },
