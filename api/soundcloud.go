@@ -17,17 +17,17 @@ import (
 )
 
 type trackResponse struct {
-	ID          int64  `json:"id"`
-	Title       string `json:"title"`
-	Artist      string `json:"artist"`
-	ArtworkURL  string `json:"artworkUrl"`
-	DurationMS  int64  `json:"durationMs"`
+	ID           int64  `json:"id"`
+	Title        string `json:"title"`
+	Artist       string `json:"artist"`
+	ArtworkURL   string `json:"artworkUrl"`
+	DurationMS   int64  `json:"durationMs"`
 	PermalinkURL string `json:"permalinkUrl"`
-	Streamable  bool   `json:"streamable"`
+	Streamable   bool   `json:"streamable"`
 }
 
 var (
-	apiMu sync.Mutex
+	apiMu     sync.Mutex
 	apiClient *scapi.API
 )
 
@@ -44,12 +44,13 @@ func fetchSoundCloudClientID(client *http.Client) (string, error) {
 	if home.StatusCode < 200 || home.StatusCode >= 300 {
 		return "", errors.New("SoundCloud homepage request failed")
 	}
+
 	homeHTML, err := io.ReadAll(home.Body)
 	if err != nil {
 		return "", err
 	}
 
-	assetPattern := regexp.MustCompile(`https://a-v2\\.sndcdn\\.com/assets/[^"'<space>]+\\.js`)
+	assetPattern := regexp.MustCompile(`https://a-v2\.sndcdn\.com/assets/[^"'\s]+\.js`)
 	assets := assetPattern.FindAllString(string(homeHTML), -1)
 	if len(assets) == 0 {
 		return "", errors.New("SoundCloud client script was not found")
@@ -63,6 +64,7 @@ func fetchSoundCloudClientID(client *http.Client) (string, error) {
 	if script.StatusCode < 200 || script.StatusCode >= 300 {
 		return "", errors.New("SoundCloud client script request failed")
 	}
+
 	scriptBody, err := io.ReadAll(script.Body)
 	if err != nil {
 		return "", err
@@ -88,13 +90,15 @@ func getSoundCloudAPI() (*scapi.API, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	client, err := scapi.New(scapi.APIOptions{
-		ClientID: clientID,
+		ClientID:   clientID,
 		HTTPClient: httpClient,
 	})
 	if err != nil {
 		return nil, err
 	}
+
 	apiClient = client
 	return apiClient, nil
 }
@@ -142,7 +146,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		result, searchErr := api.Search(scapi.SearchOptions{
 			Query: query,
 			Limit: limit,
-			Kind: scapi.KindTrack,
+			Kind:  scapi.KindTrack,
 		})
 		if searchErr != nil {
 			writeJSON(w, http.StatusBadGateway, map[string]string{"error": "SoundCloud search failed"})
@@ -161,18 +165,19 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			items = append(items, trackResponse{
-				ID: track.ID,
-				Title: track.Title,
-				Artist: track.User.Username,
-				ArtworkURL: track.ArtworkURL,
-				DurationMS: track.DurationMS,
+				ID:           track.ID,
+				Title:        track.Title,
+				Artist:       track.User.Username,
+				ArtworkURL:   track.ArtworkURL,
+				DurationMS:   track.DurationMS,
 				PermalinkURL: track.PermalinkURL,
-				Streamable: track.Streamable,
+				Streamable:   track.Streamable,
 			})
 			if len(items) >= limit {
 				break
 			}
 		}
+
 		writeJSON(w, http.StatusOK, map[string]any{"tracks": items})
 
 	case "resolve":
@@ -182,6 +187,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a public SoundCloud track URL is required"})
 			return
 		}
+
 		host := strings.ToLower(parsed.Hostname())
 		if host != "soundcloud.com" && !strings.HasSuffix(host, ".soundcloud.com") {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "only SoundCloud URLs are supported"})
@@ -193,6 +199,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadGateway, map[string]string{"error": "This SoundCloud track has no available playable stream"})
 			return
 		}
+
 		writeJSON(w, http.StatusOK, map[string]string{"url": streamURL})
 
 	default:
