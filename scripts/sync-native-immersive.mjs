@@ -46,3 +46,5 @@ if (!source.includes(call)) {
 
 fs.copyFileSync(new URL('../native/android/immersive/main/java/com/aetheros/simulator/ImmersiveSystemBars.java', import.meta.url), helper);
 console.log('Installed immersive system-bar helper into generated Android project.');
+
+// Generated Android wrappers may omit onCreate; the installer adds it when needed.
