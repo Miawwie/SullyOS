@@ -390,6 +390,8 @@ interface MusicContextType {
   // 播放状态（播放进度不在这里，见 useMusicProgress）
   playing: boolean;
   duration: number;
+  playbackRate: number;
+  setPlaybackRate: (rate:number)=>void;
   loadingSong: boolean;
 
   // 歌词
@@ -595,6 +597,9 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const progressStore = useMemo(createMusicProgressStore, []);
   const setProgress = progressStore.set;
   const [duration, setDuration] = useState(0);
+  const [playbackRate,setPlaybackRateState]=useState(1);
+  const setPlaybackRate=useCallback((rate:number)=>setPlaybackRateState(Math.max(0.5,Math.min(2,Math.round(rate*4)/4))),[]);
+  useEffect(()=>{if(audioRef.current)audioRef.current.playbackRate=playbackRate;},[playbackRate]);
   const [loadingSong, setLoadingSong] = useState(false);
 
   // 歌词
@@ -1187,7 +1192,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const value: MusicContextType = {
     cfg, setCfg, effectiveWorkerUrl,
     queue, current,
-    playing, duration, loadingSong,
+    playing, duration, playbackRate, setPlaybackRate, loadingSong,
     lyric, tlyric,
     profile, profileLoading, setAccountViewOpen, likesStatus, retryAccount,
     playSong, togglePlay, nextSong, prevSong, seek,
