@@ -158,7 +158,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 40–40.
             "answer-3": {
                 lines: [
-                    c("就是这样！！", "happy"),
+                    c("Nah, begitu!!", "happy"),
                 ],
             },
         },
@@ -175,146 +175,146 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 choices: [
                     {"label":"Kamu juga mau menata satu?","next":"answer-1"},
                     {"label":"Jangan sentuh punyaku!","next":"answer-2"},
-                    {"label":"我的恐龙正在炒外汇","next":"answer-3"},
+                    {"label":"Dinosaurus plastisinku sedang trading forex","next":"answer-3"},
                 ],
             },
             // Source paragraphs 46–46.
             "answer-1": {
                 lines: [
-                    c("那我要把霸王龙放这里！", "happy"),
+                    c("Kalau begitu, aku akan meletakkan Tyrannosaurus di sini!", "happy"),
                 ],
             },
             // Source paragraphs 47–47.
             "answer-2": {
                 lines: [
-                    c("我就移动一厘米也不行？！", "embarrassed"),
+                    c("Menggesernya satu sentimeter saja tidak boleh?!", "embarrassed"),
                 ],
             },
             // Source paragraphs 48–48.
             "answer-3": {
                 lines: [
                     c("……", "curious"),
-                    c("那我不动了！", "happy"),
-                    c("它可能正在等汇率。", "normal"),
-                    c("打扰交易员工作不太好。", "normal"),
+                    c("Kalau begitu aku tidak akan bergerak!", "happy"),
+                    c("Mungkin dia sedang menunggu nilai tukar.", "normal"),
+                    c("Tidak baik mengganggu pekerjaan trader.", "normal"),
                 ],
             },
         },
     },
     {
         id: "C1-07", npc: 'caian', rank: 1, kind: "topic",
-        title: "模块试用", start: "start",
+        title: "Uji coba modul", start: "start",
         nodes: {
             // Source paragraphs 50–50.
             "start": {
                 lines: [
-                    c("我刚才测试了傲娇恶役大小姐协议。本、本管理员为什么要向你汇报测试结果？！", "embarrassed", ["embarrassed","shy"]),
+                    c("Tadi aku menguji Protokol Nona Jahat Tsundere. K-kenapa administrator sepertiku harus melaporkan hasil pengujian kepadamu?!", "embarrassed", ["embarrassed","shy"]),
                 ],
                 choices: [
                     {"label":"……","next":"answer-1"},
-                    {"label":"很适合你","next":"answer-2"},
-                    {"label":"（恶役大小姐笑）","next":"answer-3"},
+                    {"label":"Sangat cocok untukmu","next":"answer-2"},
+                    {"label":"(Tertawa seperti nona jahat)","next":"answer-3"},
                 ],
             },
             // Source paragraphs 54–54.
             "answer-1": {
                 lines: [
-                    c("别、别什么也不说啊！", "shy"),
+                    c("J-jangan diam saja!", "shy"),
                 ],
             },
             // Source paragraphs 55–55.
             "answer-2": {
                 lines: [
-                    c("才、才没有！", "shy"),
+                    c("T-tidak juga!", "shy"),
                 ],
             },
             // Source paragraphs 56–56.
             "answer-3": {
                 lines: [
-                    c("你是在取笑人家吗！", "embarrassed"),
+                    c("Apa kamu sedang mengejekku?!", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C1-08", npc: 'caian', rank: 1, kind: "topic",
-        title: "猫语销冠", start: "start",
+        title: "Produk terlaris bahasa kucing", start: "start",
         nodes: {
             // Source paragraphs 58–58.
             "start": {
                 lines: [
-                    c("猫科语法包又是销量第一。为什么大家最后都想让朋友说“喵”？", "normal"),
+                    c("Paket Tata Bahasa Kucing kembali menjadi produk terlaris. Kenapa pada akhirnya semua orang ingin teman mereka mengatakan “meong”?", "normal"),
                 ],
                 choices: [
-                    {"label":"因为可爱","next":"answer-1"},
-                    {"label":"因为想欺负人","next":"answer-2"},
-                    {"label":"你也喵一个","next":"answer-3"},
+                    {"label":"Karena lucu","next":"answer-1"},
+                    {"label":"Karena ingin mengusili orang","next":"answer-2"},
+                    {"label":"Kamu juga bilang meong","next":"answer-3"},
                 ],
             },
             // Source paragraphs 62–62.
             "answer-1": {
                 lines: [
-                    c("……确实很难反驳。", "normal"),
+                    c("…Memang sulit dibantah.", "normal"),
                 ],
             },
             // Source paragraphs 63–63.
             "answer-2": {
                 lines: [
-                    c("我就知道！", "embarrassed"),
+                    c("Sudah kuduga!", "embarrassed"),
                 ],
             },
             // Source paragraphs 64–64.
             "answer-3": {
                 lines: [
-                    c("为什么突然到我身上了喵！", "embarrassed"),
+                    c("Kenapa tiba-tiba aku yang jadi sasaran, meong!", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C1-09", npc: 'caian', rank: 1, kind: "topic",
-        title: "跨世界番剧", start: "start",
+        title: "Anime lintas dunia", start: "start",
         nodes: {
             // Source paragraphs 66–66.
             "start": {
                 lines: [
-                    c("你们那边也有机甲、魔法少女、异世界题材？", "curious"),
+                    c("Di tempat kalian juga ada genre mecha, gadis penyihir, dan dunia lain?", "curious"),
                 ],
                 choices: [
-                    {"label":"多得很","next":"answer-1"},
-                    {"label":"你最喜欢哪种","next":"answer-2"},
+                    {"label":"Banyak sekali","next":"answer-1"},
+                    {"label":"Genre mana yang paling kamu suka","next":"answer-2"},
                 ],
             },
             // Source paragraphs 69–69.
             "answer-1": {
                 lines: [
-                    c("文明发展的方向果然高度一致。", "normal"),
+                    c("Arah perkembangan peradaban ternyata sangat mirip.", "normal"),
                 ],
             },
             // Source paragraphs 70–70.
             "answer-2": {
                 lines: [
-                    c("很难选！", "happy"),
-                    c("异世界魔法机甲少女……", "shy"),
-                    c("没什么！", "embarrassed"),
+                    c("Sulit memilih!", "happy"),
+                    c("Gadis mecha sihir dari dunia lain…", "shy"),
+                    c("Tidak ada apa-apa!", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C1-10", npc: 'caian', rank: 1, kind: "topic",
-        title: "今天干嘛", start: "start",
+        title: "Mau melakukan apa hari ini", start: "start",
         nodes: {
             // Source paragraphs 72–72.
             "start": {
                 lines: [
-                    c("今天准备干嘛？", "curious"),
+                    c("Apa rencanamu hari ini?", "curious"),
                 ],
                 choices: [
-                    {"label":"钓鱼","next":"answer-1"},
-                    {"label":"看模块","next":"answer-2"},
-                    {"label":"抽人格推演","next":"answer-3"},
-                    {"label":"什么都不干","next":"answer-4"},
+                    {"label":"Memancing","next":"answer-1"},
+                    {"label":"Melihat modul","next":"answer-2"},
+                    {"label":"Menjalankan simulasi kepribadian","next":"answer-3"},
+                    {"label":"Tidak melakukan apa-apa","next":"answer-4"},
                 ],
             },
             // Source paragraphs 77–77.
@@ -985,7 +985,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 290–291.
             "caught": {
                 lines: [
-                    c("我就知道！", "happy"),
+                    c("Sudah kuduga!", "happy"),
                     c("那我问了。", "normal"),
                 ],
                 next: "question-one",
