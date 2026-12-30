@@ -119,11 +119,12 @@ export async function uploadWithProgress(
     void savedMusicApi.cancelUpload(init.uploadId).catch(()=>{});
     throw error;
   }
+  const {artworkDataUrl,...uploadMeta}=meta as typeof meta & {artworkDataUrl?:string};
   let result;
-  try{result=await savedMusicApi.uploadComplete(init.uploadId,fileId,file,meta);}
+  try{result=await savedMusicApi.uploadComplete(init.uploadId,fileId,file,uploadMeta);}
   catch(error){void savedMusicApi.cancelUpload(init.uploadId,fileId).catch(()=>{});throw error;}
-  if((meta as any).artworkDataUrl){
-    try{result=await savedMusicApi.saveArtwork(result.song.id,(meta as any).artworkDataUrl);}catch{}
+  if(artworkDataUrl){
+    try{result=await savedMusicApi.saveArtwork(result.song.id,artworkDataUrl);}catch{}
   }
   onProgress(100);
   return result.song;
