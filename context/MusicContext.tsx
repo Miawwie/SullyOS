@@ -979,9 +979,12 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const addNextSong=useCallback((song:Song)=>{
     const q=queueRef.current.slice(),cur=idxRef.current;
+    const currentSong=cur>=0?q[cur]:null;
     const existing=q.findIndex(item=>item.id===song.id);
+    if(existing===cur&&existing>=0)return;
     if(existing>=0)q.splice(existing,1);
-    const insertAt=Math.max(0,Math.min(q.length,cur+1));
+    const currentIndex=currentSong?q.indexOf(currentSong):-1;
+    const insertAt=currentIndex>=0?currentIndex+1:0;
     q.splice(insertAt,0,song);
     setQueueState(q);
     if(cur<0)setIdx(0);
