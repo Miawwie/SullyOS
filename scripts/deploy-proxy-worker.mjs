@@ -20,8 +20,7 @@ const DEFAULT_KNOWN_ACCOUNT_ID = '2cd975a0e2a9d667b85119c456d9478f';
 
 const token = (process.env.PROXY_CF_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN || '').trim();
 if (!token) {
-  console.log('未配置 PROXY_CF_API_TOKEN 或 CLOUDFLARE_API_TOKEN，跳过主代理部署。');
-  process.exit(0);
+  throw new Error('部署已停止：GitHub Actions 未提供 PROXY_CF_API_TOKEN atau CLOUDFLARE_API_TOKEN. Tidak boleh melaporkan deployment sukses jika Worker tidak diunggah.');
 }
 
 const maskId = (id) => {
