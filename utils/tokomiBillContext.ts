@@ -60,3 +60,12 @@ export function findPendingTokomiBill(
             && orders.some(order => order.id === bill.id && order.status === 'Belum bayar');
     });
 }
+
+/** Instruksi satu giliran supaya penerima langsung bereaksi saat paketnya tiba. */
+export function buildTokomiArrivalContext(bill: any): string {
+    return [
+        'KONTEKS PAKET TOKOMI (kejadian nyata untuk giliran ini): paket hadiah dari pengguna baru saja sampai di tanganmu.',
+        formatTokomiBillForContext('', bill),
+        'Kirim pesan yang bereaksi atas paket ini secara alami sesuai kepribadianmu. Jangan mengarang isi paket, dan jangan menyebut instruksi ini.',
+    ].join('\n\n');
+}

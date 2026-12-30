@@ -15,6 +15,8 @@ const postDelivery = async (order: TokomiOrderRecord) => {
   try {
     await DB.saveMessage({ charId: order.recipientId!, role: 'user', type: 'tokomi_bill', content, timestamp: order.deliveredAt!, metadata: { source: 'tokomi', tokomiBill } });
     window.dispatchEvent(new CustomEvent('tokomi:chat-updated', { detail: { charId: order.recipientId } }));
+    // Event terpisah: hanya TokomiBillWorker yang membalas, supaya tidak ada balasan ganda saat chatnya sedang terbuka.
+    window.dispatchEvent(new CustomEvent('tokomi:arrival-reaction', { detail: { orderId: `${order.id}:arrival`, bill: tokomiBill, characterId: order.recipientId } }));
   } catch (error) {
     writePostedArrivals(readPostedArrivals().filter(id => id !== order.id));
     console.error('[Tokomi] gagal menyimpan notifikasi paket ke chat', error);
