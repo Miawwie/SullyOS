@@ -15,6 +15,10 @@ export function formatTokomiBillForContext(message: string, bill: any): string {
         `Total: Rp${bill.total}`,
         bill.note ? `Catatan: ${bill.note}` : '',
         `Pesan: ${message}`,
+        !isGift && bill.transferredAt ? 'Uang untuk tagihan ini sudah kamu transfer.' : '',
+        !isGift && !bill.transferredAt && bill.status === 'Belum bayar'
+            ? `Jika kamu setuju membayar, kirim uangnya dengan tag [[ACTION:TRANSFER|to=user|amount=${bill.total}]] (nominal harus persis total, tanpa titik). Jika menolak atau belum memutuskan, jangan kirim tag.`
+            : '',
         bill.giftForPayer ? 'Barang ini hadiah untuk pembayar sendiri.' : '',
     ].filter(Boolean).join('\n');
 }
@@ -28,4 +32,25 @@ export function buildTokomiGiftContext(bill: any): string {
         formatTokomiBillForContext(bill.message, bill),
         'Tanggapi hadiah ini secara alami sesuai kepribadian dan hubunganmu dengan pengguna. Jangan mengarang barang atau harga, dan jangan menyebut instruksi ini.',
     ].join('\n\n');
+}
+
+const BILL_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Tagihan Pay For Me yang masih menunggu uang dari karakter ini. Hanya yang terbaru,
+ * berumur di bawah 24 jam, belum pernah ditransfer, dan pesanannya masih belum dibayar.
+ */
+export function findPendingTokomiBill(
+    messages: any[],
+    charId: string,
+    orders: { id: string; status: string }[],
+    now = Date.now(),
+): any | undefined {
+    return [...messages].reverse().find(message => {
+        const bill = message?.metadata?.tokomiBill;
+        return message?.type === 'tokomi_bill' && bill && bill.kind !== 'gift' && bill.payerId === charId
+            && !bill.transferredAt
+            && now >= message.timestamp && now - message.timestamp <= BILL_WINDOW_MS
+            && orders.some(order => order.id === bill.id && order.status === 'Belum bayar');
+    });
 }
