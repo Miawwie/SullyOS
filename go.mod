@@ -1,4 +1,4 @@
-module github.com/Miawwie/SullyOS
+module github.com/miawwie/sullyos
 
 go 1.22
 
