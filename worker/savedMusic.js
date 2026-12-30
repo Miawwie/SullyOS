@@ -9,7 +9,7 @@ const error = (message, status = 400) => json({ error: message }, status);
 const random = (n = 32) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return [...b].map(x => x.toString(16).padStart(2,'0')).join(''); };
 const sha = async value => [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(value)))].map(x => x.toString(16).padStart(2,'0')).join('');
 const bytesFromHex = value => new Uint8Array((String(value || '').match(/.{2}/g) || []).map(x => parseInt(x,16)));
-const safeName = value => String(value || 'Untitled').replace(/[\\/:*?"<>|]/g,'_').trim().slice(0,180) || 'Untitled';
+const safeName = value => String(value || 'Untitled').replaceAll('\\','_').replaceAll('/','_').replaceAll(':','_').replaceAll('*','_').replaceAll('?','_').replaceAll('"','_').replaceAll('<','_').replaceAll('>','_').replaceAll('|','_').trim().slice(0,180) || 'Untitled';
 const safeMime = value => String(value || '').toLowerCase().split(';')[0].trim();
 const escapeHtml = value => String(value || '').replace(/[&<>"']/g, c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;');
 const trackFromRow = row => ({
@@ -267,11 +267,11 @@ async function handle(request,env) {
     ]);
     return json({ok:true});
   }
-  const artwork=path.match(/^\\/artwork\\/(\\d+)$/);
+  const artwork=path.match(/^\/artwork\/(\d+)$/);
   if(artwork&&request.method==='POST'){
     const id=Number(artwork[1]),row=await getSong(env,owner,id);if(!row)return error('Lagu tidak ditemukan.',404);
     const body=await request.json(),dataUrl=String(body.dataUrl||'');
-    const match=dataUrl.match(/^data:(image\\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+    const match=dataUrl.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
     if(!match)return error('Artwork harus berupa PNG, JPEG, atau WebP.');
     const bytes=Uint8Array.from(atob(match[2]),ch=>ch.charCodeAt(0));
     if(bytes.length>512*1024)return error('Artwork maksimal 512 KB.',413);
@@ -323,7 +323,7 @@ async function handle(request,env) {
     if(typeof body.description==='string')await db.prepare('UPDATE sm_playlists SET description=? WHERE id=? AND owner_email=?').bind(body.description.slice(0,500),id,owner).run();
     if(typeof body.coverUrl==='string'){
       const dataUrl=body.coverUrl;
-      if(dataUrl && !/^data:image\\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl))return error('Format cover playlist tidak valid.');
+      if(dataUrl && !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl))return error('Format cover playlist tidak valid.');
       if(dataUrl.length>700000)return error('Cover playlist maksimal 512 KB.',413);
       const current=await storage(env,owner),old=await db.prepare('SELECT cover_url FROM sm_playlists WHERE id=?').bind(id).first();
       const oldBytes=Math.round(String(old?.cover_url||'').length*0.75),newBytes=Math.round(dataUrl.length*0.75);

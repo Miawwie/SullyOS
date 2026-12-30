@@ -162,7 +162,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
     }catch(e:any){toast(e.message||'Playlist gagal diputar.','error');}
   };
   const updatePlaylistCover=async(id:number,file:File)=>{
-    if(!/^image\\/(png|jpeg|webp)$/.test(file.type)||file.size>512*1024){toast('Cover harus PNG, JPEG, atau WebP maksimal 512 KB.','error');return;}
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>512*1024){toast('Cover harus PNG, JPEG, atau WebP maksimal 512 KB.','error');return;}
     const dataUrl=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Gagal membaca cover.'));reader.readAsDataURL(file);});
     try{await savedMusicApi.updatePlaylist(id,{coverUrl:dataUrl});await refresh();toast('Cover playlist diperbarui.','success');}
     catch(e:any){toast(e.message,'error');}
