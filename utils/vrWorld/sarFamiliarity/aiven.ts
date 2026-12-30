@@ -17,9 +17,9 @@ function topic(id: string, rank: FamiliarityRank, title: string, lines: Familiar
 }
 
 const topics: FamiliarityScene[] = [
-    topic('A1-01', 1, 'Mau duduk?', [a('Mau duduk?？')], [
+    topic('A1-01', 1, 'Mau duduk?', [a('Mau duduk?')], [
         ['Duduk', [a('Hm. Di sini tidak terkena sinar matahari.')]],
-        ['不Duduk', [a('Hm.')]],
+        ['Tidak duduk', [a('Hm.')]],
         ['Geser sedikit', [a('…Baik. Jangan menginjak pancing.')]],
     ]),
     topic('A1-02', 1, 'Tidak perlu bicara', [a('……'), a('Tidak perlu terus mencari bahan pembicaraan.')], [
@@ -29,7 +29,7 @@ const topics: FamiliarityScene[] = [
     ]),
     topic('A1-03', 1, 'Ikan tidak hanya punya ingatan tujuh detik', [a('Ikan bukan hanya punya ingatan selama tujuh detik.', 'interested'), a('Beberapa ikan bisa mengingat rute, lokasi makanan, dan membedakan individu lain.', 'interested')], [
         ['Kenapa tiba-tiba membahas ini', [a('Baru terpikir saja.')]],
-        ['Oh begitu', [a('Hm.Anggapan soal tujuh detik itu kurang adil bagi ikan.', 'interested')]],
+        ['Oh begitu', [a('Hm. Anggapan soal tujuh detik itu kurang adil bagi ikan.', 'interested')]],
         ['Memangnya kamu siapa', [a('Memang ada juga ikan yang daya ingatnya kurang bagus.', "interested"), a('Kamu menirukannya dengan mirip.', "happy")]],
     ]),
     topic('A1-04', 1, 'Ikan juga tidur', [a('Ikan juga tidur. Hanya saja kebanyakan ikan tidak punya kelopak mata.', 'interested')], [
@@ -40,27 +40,27 @@ const topics: FamiliarityScene[] = [
     topic('A1-05', 1, 'Tangan Tyrannosaurus', [a('Lengan depan Tyrannosaurus memang pendek, tetapi ototnya sebenarnya berkembang kuat.', 'interested')], [
         ['Kalau yang ini?', [a('Tangannya hanya dua gumpal plastisin.')]],
         ['Kamu suka Tyrannosaurus?', [a('Lumayan. Ikonik.', 'interested')]],
-        ['Dia sedang trading forex', [a('Hm.难怪一直不动。', "normal", ["normal","happy"])]],
+        ['Dia sedang trading forex', [a('Hm. Pantas saja dia tidak bergerak.', "normal", ["normal","happy"])]],
     ]),
-    topic('A1-06', 1, 'Tanduk Triceratops', [a('Tanduk Triceratops可能不只是用来打架，也可能用于展示或者识别同类。', 'interested')], [
+    topic('A1-06', 1, 'Tanduk Triceratops', [a('Tanduk Triceratops mungkin bukan hanya untuk bertarung, tetapi juga untuk pamer atau mengenali sesamanya.', 'interested')], [
         ['Kamu yakin?', [a('Tidak bisa dipastikan sepenuhnya. Dinosaurus tidak meninggalkan buku petunjuk.', 'interested')]],
         ['Dinosaurus juga melihat wajah?', [a('Mungkin mereka juga melihat tanduk.')]],
         ['Bisa juga dipakai untuk menggantung pakaian!', [a('Sepertinya dia punya perencanaan karier yang bagus.', "happy")]],
     ]),
-    topic('A1-07', 1, 'Hujan', [a('你那里在Hujan吗。')], [
-        ['你喜欢Hujan？', [a('Hm.雨在的时候，不说话也不会太安静。', 'happy')]],
-        ['Di sini bisa hujan?', [a('你那里Hujan的话，这里也会。')]],
+    topic('A1-07', 1, 'Hujan', [a('Di tempatmu sedang hujan?')], [
+        ['Kamu suka hujan?', [a('Hm. Saat hujan turun, diam pun tidak terasa terlalu sunyi.', 'happy')]],
+        ['Di sini bisa hujan?', [a('Kalau di tempatmu hujan, di sini juga akan hujan.')]],
         ['Benar, tempat kami sudah kebanjiran sampai jadi Laut Tengah.', [a('Kalau begitu, saat bicara kamu akan mengeluarkan gelembung.'), a('Seperti ikan.')]],
     ]),
     topic('A1-08', 1, 'Pulang tanpa hasil', [a('Hari ini tidak dapat apa-apa.', 'sad')], [
         ['Sayang sekali', [a('Besok datang lagi.', 'sad'), a('…Aku agak tidak rela.', 'sad')]],
         ['Sudahlah', [a('Hm.'), a('Besok lanjut lagi')]],
-        ['Ikannya menang', [a('Hm.今天它赢了。')]],
+        ['Ikannya menang', [a('Hm. Hari ini dia yang menang.')]],
     ]),
     topic('A1-09', 1, 'Kenapa ada dinosaurus plastisin', [a('Tadi aku memancing seekor dinosaurus lagi.', 'interested')], [
         ['Kenapa ada dinosaurus plastisin di dalam air?', [a('Tidak tahu. Karena itulah aku harus terus memancing.', 'interested')]],
         ['Lebih baik daripada ikan?', [a('Berbeda… tapi cukup bagus.', 'happy')]],
-        ['Berikan padaku!', [a('Hm.拿去。')], [{ kind: 'dinosaur' }]],
+        ['Berikan padaku!', [a('Hm. Ambillah.')], [{ kind: 'dinosaur' }]],
     ]),
     {
         id: 'A1-10', npc: 'aiven', rank: 1, kind: 'topic', title: 'Hasil pancingan hari ini…', start: 'start',
@@ -78,8 +78,8 @@ const topics: FamiliarityScene[] = [
     {
         id: 'A2-01', npc: 'aiven', rank: 2, kind: 'topic', title: 'Dinosaurus mana yang kamu suka', start: 'start',
         nodes: {
-            start: { lines: [a('你最喜欢哪只Dinosaurus?', 'interested')], choices: ['Tyrannosaurus', 'Triceratops', 'Stegosaurus', 'Tidak bisa menentukan'].map(label => ({ label, next: 'remember', flags: { 'aiven-favorite-dinosaur': label } })) },
-            remember: { lines: [a('Hm.记住了。', 'interested')], choices: [{ label: '为Apa?', next: 'why' }] },
+            start: { lines: [a('Dinosaurus mana yang paling kamu sukai?', 'interested')], choices: ['Tyrannosaurus', 'Triceratops', 'Stegosaurus', 'Tidak bisa menentukan'].map(label => ({ label, next: 'remember', flags: { 'aiven-favorite-dinosaur': label } })) },
+            remember: { lines: [a('Hm. Akan kuingat.', 'interested')], choices: [{ label: 'Kenapa?', next: 'why' }] },
             why: { lines: [a('Kalau nanti dapat yang sama lagi, akan kuberikan kepadamu dulu.')] },
         },
     },
@@ -119,7 +119,7 @@ const topics: FamiliarityScene[] = [
         ['另一个呢？', [a('在箱庭里。')], [{ kind: 'dinosaur' }]],
     ]),
     topic('A2-09', 2, '天气很好', [a('今天适合钓鱼。', 'interested')], [
-        ['为Apa?', [a('天气。', 'interested'), a('鱼会知道。', 'interested')]],
+        ['Kenapa?', [a('天气。', 'interested'), a('鱼会知道。', 'interested')]],
         ['你哪天不这么说？', [a('是这样吗？')]],
         ['搞快点！！！！我要钓鱼！！！', [a('好。')]],
     ]),
