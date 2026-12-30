@@ -2,8 +2,22 @@ name = "sully-proxy"
 main = "index.js"
 compatibility_date = "2026-03-01"
 compatibility_flags = ["enable_request_signal"]
-# /weibo relays client-owned credentials. No storage bindings required. Optional operator
-# fallback credentials: XHS_COOKIE, RNOTE_API_KEY, JINA_API_KEY (the worker runs without them).
-# Do not log request bodies or credentials.
+
 [observability]
 enabled = false
+
+[[d1_databases]]
+binding = "SAVED_MUSIC_DB"
+database_name = "sully-saved-music"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "saved-music/migrations"
+
+[vars]
+OWNER_EMAIL = "REPLACE_WITH_DEDICATED_GOOGLE_EMAIL"
+APP_ORIGIN = "https://sullyos.com"
+GOOGLE_REDIRECT_URI = "https://proxy.friedsully.com/saved-music/auth/callback"
+
+# Worker secrets (never commit values):
+# GOOGLE_CLIENT_ID
+# GOOGLE_CLIENT_SECRET
+# SAVED_MUSIC_ENCRYPTION_KEY (64 hex characters)

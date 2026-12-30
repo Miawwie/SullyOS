@@ -1,4 +1,5 @@
 // Standalone public proxy: copy this entire file into a Cloudflare ES Module Worker.
+import { handleSavedMusic } from './savedMusic.js';
 // Weibo implementation is scoped here so deployment needs no other files or session secret.
 export const weiboBridge = (() => {
 // Read-only Weibo bridge. No account store, no credential/content logging.
@@ -2210,6 +2211,17 @@ export default {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "*";
 
+    if (url.pathname.startsWith('/saved-music/') || url.pathname.startsWith('/api/saved-music/')) {
+      const savedMusicResponse = await handleSavedMusic(request, env);
+      if (savedMusicResponse) {
+        const headers = new Headers(savedMusicResponse.headers);
+        if (!headers.has('Access-Control-Allow-Origin')) Object.entries(corsHeaders(origin)).forEach(([k,v]) => headers.set(k,v));
+        headers.set('Access-Control-Allow-Methods','GET, POST, PATCH, DELETE, OPTIONS');
+        headers.set('Access-Control-Allow-Headers','Content-Type, Authorization, Accept, Range, Content-Range');
+        headers.set('Access-Control-Expose-Headers','Content-Length, Content-Range, Accept-Ranges, Content-Type');
+        return new Response(savedMusicResponse.body,{status:savedMusicResponse.status,statusText:savedMusicResponse.statusText,headers});
+      }
+    }
     if (url.pathname === '/doubao/asr') return handleDoubaoAsr(request);
     if (url.pathname === '/api/companion/ark-plan/chat/completions') return new Response('视频转发已停用，请更新同行并配置视频直连。', { status: 410, headers: { ...corsHeaders(origin), 'Cache-Control': 'no-store' } });
 
