@@ -5,6 +5,7 @@ on:
     branches: [master]
     paths:
       - 'worker/index.js'
+      - 'worker/savedMusic.js'
       - 'scripts/deploy-proxy-worker.mjs'
       - '.github/workflows/deploy-proxy-worker.yml'
   workflow_dispatch:
