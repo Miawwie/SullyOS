@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {
   ArrowLeft,ArrowUp,ArrowDown,CloudArrowUp,MusicNote,Play,Pause,Heart,MagnifyingGlass,Plus,Trash,
-  ShareNetwork,Disc,Users,ClockCounterClockwise,HardDrives,ListMusic,UploadSimple,LinkSimple,X,
+  ShareNetwork,Disc,Users,ClockCounterClockwise,HardDrives,ListMusic,UploadSimple,LinkSimple,X,ChartLine,Queue,SlidersHorizontal,
   CheckCircle,WarningCircle,PencilSimple,Shuffle,Repeat,GoogleLogo,SignOut,Check,
 } from '@phosphor-icons/react';
 import {useMusic,useMusicProgress,type Song} from '../../context/MusicContext';
@@ -15,7 +15,7 @@ const NAV:{id:SavedMusicSection;label:string;icon:React.ElementType}[]=[
   {id:'overview',label:'Overview',icon:Disc},{id:'songs',label:'All Songs',icon:MusicNote},
   {id:'favorites',label:'Favorites',icon:Heart},{id:'recent',label:'Recently Played',icon:ClockCounterClockwise},
   {id:'albums',label:'Albums',icon:Disc},{id:'artists',label:'Artists',icon:Users},
-  {id:'playlists',label:'Playlists',icon:ListMusic},{id:'upload',label:'Upload Music',icon:CloudArrowUp},
+  {id:'playlists',label:'Playlists',icon:ListMusic},{id:'queue',label:'Play Queue',icon:Queue},{id:'statistics',label:'Statistics',icon:ChartLine},{id:'upload',label:'Upload Music',icon:CloudArrowUp},
   {id:'storage',label:'Storage Manager',icon:HardDrives},{id:'settings',label:'Settings',icon:SignOut},
 ];
 const panel='rounded-2xl border border-white/10 bg-white/[.055] shadow-[0_12px_40px_rgba(28,12,55,.18)] backdrop-blur-xl';
@@ -27,7 +27,7 @@ const playerSong=(s:SavedMusicTrack,url:string):Song=>({
 });
 
 const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
-  const {playSong,current,playing,togglePlay,playMode,setPlayMode}=useMusic();
+  const {playSong,current,playing,togglePlay,playMode,setPlayMode,queue,nextSong,prevSong}=useMusic();
   const {progress}=useMusicProgress();
   const progressRef=useRef(progress);
   useEffect(()=>{progressRef.current=progress;},[progress]);
@@ -237,6 +237,28 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
         {NAV.map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>{setSection(item.id);setActivePlaylist(null);setSelected([]);}} className={'inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-[11px] transition '+(section===item.id?'bg-violet-400/20 text-violet-100 ring-1 ring-violet-300/20':'text-white/45 hover:bg-white/5 hover:text-white/80')}><Icon size={15}/>{item.label}</button>;})}
       </nav>
       <main className="flex-1 overflow-y-auto p-3 pb-24 sm:p-5">
+        {section==='statistics'&&<div className="mx-auto max-w-6xl space-y-4">
+          <div><div className="text-[10px] uppercase tracking-[.24em] text-violet-200/55">Your listening world</div><h1 className="mt-1 text-2xl font-semibold">Listening Statistics</h1><p className="mt-1 text-xs text-white/40">A snapshot of your personal music collection.</p></div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className={panel+' p-4'}><div className="text-xs text-white/45">Total plays</div><div className="mt-3 text-3xl font-semibold tabular-nums">{songs.reduce((n,s)=>n+(s.playCount||0),0).toLocaleString()}</div></div>
+            <div className={panel+' p-4'}><div className="text-xs text-white/45">Unique tracks played</div><div className="mt-3 text-3xl font-semibold tabular-nums">{songs.filter(s=>(s.playCount||0)>0).length}</div></div>
+            <div className={panel+' p-4'}><div className="text-xs text-white/45">Total library duration</div><div className="mt-3 text-3xl font-semibold tabular-nums">{formatAudioTime(songs.reduce((n,s)=>n+(s.duration||0),0))}</div></div>
+            <div className={panel+' p-4'}><div className="text-xs text-white/45">Favorites</div><div className="mt-3 text-3xl font-semibold tabular-nums">{songs.filter(s=>s.favorite).length}</div></div>
+          </div>
+          <section className={panel+' p-4'}><div className="mb-3 flex items-center gap-2"><ChartLine size={18} className="text-violet-200"/><h2 className="text-sm font-semibold">Most played</h2></div>
+            {([...songs].sort((a,b)=>(b.playCount||0)-(a.playCount||0)).slice(0,8)).map((s,i)=><div key={s.id} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/5"><span className="w-5 text-xs text-white/35">{i+1}</span><div className="h-9 w-9 overflow-hidden rounded-lg bg-violet-400/10">{s.artworkUrl?<img src={s.artworkUrl} alt="" className="h-full w-full object-cover"/>:<MusicNote className="m-2 text-violet-200"/>}</div><div className="min-w-0 flex-1"><div className="truncate text-xs font-medium">{s.title}</div><div className="truncate text-[10px] text-white/40">{s.artist||'Unknown artist'}</div></div><span className="text-xs tabular-nums text-violet-200">{s.playCount||0} plays</span></div>)}
+            {!songs.length&&<p className="py-8 text-center text-xs text-white/35">Your listening statistics will appear here.</p>}
+          </section>
+        </div>}
+        {section==='queue'&&<div className="mx-auto max-w-6xl space-y-4">
+          <div><div className="text-[10px] uppercase tracking-[.24em] text-violet-200/55">Now and next</div><h1 className="mt-1 text-2xl font-semibold">Play Queue</h1><p className="mt-1 text-xs text-white/40">{queue.length} tracks in the global SullyOS player queue.</p></div>
+          <section className={panel+' p-3'}>
+            {queue.map((item,i)=><div key={item.id+'-'+i} className={'flex items-center gap-3 rounded-xl px-3 py-3 '+(current?.id===item.id?'bg-violet-400/15':'hover:bg-white/5')}>
+              <span className="w-5 text-center text-xs text-white/35">{current?.id===item.id?'♪':i+1}</span><div className="h-10 w-10 overflow-hidden rounded-xl bg-violet-400/10">{item.albumPic?<img src={item.albumPic} alt="" className="h-full w-full object-cover"/>:<MusicNote className="m-3 text-violet-200"/>}</div><div className="min-w-0 flex-1"><div className="truncate text-xs font-medium">{item.name}</div><div className="truncate text-[10px] text-white/40">{item.artists||'Unknown artist'}</div></div>{current?.id===item.id&&<span className="text-[10px] text-violet-200">NOW PLAYING</span>}</div>)}
+            {!queue.length&&<p className="py-12 text-center text-xs text-white/35">Your play queue is empty.</p>}
+          </section>
+          <div className="flex gap-2"><button onClick={prevSong} className={action+' border border-white/10 text-white/70'}>Previous</button><button onClick={togglePlay} className={action+' bg-violet-500 text-white'}>{playing?'Pause':'Resume'}</button><button onClick={nextSong} className={action+' border border-white/10 text-white/70'}>Next</button></div>
+        </div>}
         {section==='overview'&&<div className="mx-auto max-w-6xl space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3"><div><div className="text-[10px] uppercase tracking-[.24em] text-violet-200/55">Your collection</div><h1 className="mt-1 text-2xl font-semibold">Music, saved beautifully.</h1><p className="mt-1 text-xs text-white/40">All your favorite sounds, in one private cloud library.</p></div><button onClick={()=>setSection('upload')} className={action+' bg-violet-500 text-white'}><UploadSimple size={15}/> Upload music</button></div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -268,6 +290,16 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
         {section==='settings'&&<div className="mx-auto max-w-3xl space-y-4"><h1 className="text-xl font-semibold">Settings</h1><div className={panel+' p-5'}><div className="flex items-center gap-3"><GoogleLogo size={28} className="text-violet-200"/><div className="min-w-0 flex-1"><div className="text-sm font-semibold">Google Drive connection</div><div className="truncate text-xs text-white/45">{email||'Connected'}</div></div><span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] text-emerald-200">Connected</span></div><button onClick={()=>void disconnect()} className={action+' mt-4 border border-rose-300/20 text-rose-200'}><SignOut size={14}/> Disconnect</button></div><div className={panel+' p-5'}><div className="text-sm font-semibold">Library preferences</div><p className="mt-2 text-xs leading-5 text-white/45">Saved Music uses the existing SullyOS music player. Your private Drive folder is not made public; sharing links grant access only to the selected song or playlist.</p><div className="mt-3 flex items-center justify-between text-xs"><span className="text-white/50">Application storage limit</span><span>10 GB</span></div></div></div>}
       </main>
     </>}
+    {connected&&current&&<div className="absolute bottom-0 left-0 right-0 z-20 border-t border-violet-200/15 bg-[#171026]/95 px-3 py-2 shadow-[0_-12px_40px_rgba(0,0,0,.35)] backdrop-blur-2xl">
+      <div className="mx-auto flex max-w-6xl items-center gap-3">
+        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-violet-400/15">{current.albumPic?<img src={current.albumPic} alt="" className="h-full w-full object-cover"/>:<MusicNote className="m-3 text-violet-200"/>}</div>
+        <button onClick={onOpenPlayer} className="min-w-0 flex-1 text-left"><div className="truncate text-xs font-semibold">{current.name}</div><div className="truncate text-[10px] text-white/45">{current.artists}</div></button>
+        <button onClick={prevSong} className="rounded-full p-2 text-white/65 hover:bg-white/10" aria-label="Previous track"><ArrowLeft size={16}/></button>
+        <button onClick={togglePlay} className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 text-white shadow-lg shadow-violet-950/40" aria-label={playing?'Pause':'Play'}>{playing?<Pause size={16} weight="fill"/>:<Play size={16} weight="fill"/>}</button>
+        <button onClick={nextSong} className="rounded-full p-2 text-white/65 hover:bg-white/10" aria-label="Next track"><ArrowUp size={16}/></button>
+        <button onClick={()=>setSection('queue')} className="rounded-xl p-2 text-violet-200 hover:bg-white/10" aria-label="Open queue"><Queue size={17}/></button>
+      </div>
+    </div>}
     {editing&&<div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4"><div className={panel+' w-full max-w-md p-5'}><div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold">Edit metadata</h2><button onClick={()=>setEditing(null)}><X size={18}/></button></div><label className="mb-3 flex items-center gap-3 text-xs text-white/60">{editing.artworkUrl?<img src={editing.artworkUrl} alt="" className="h-12 w-12 rounded-xl object-cover"/>:<div className="grid h-12 w-12 place-items-center rounded-xl bg-white/10"><MusicNote size={20}/></div>}<span>Change cover artwork<input type="file" accept="image/png,image/jpeg,image/webp" className="mt-1 block text-[10px]" onChange={e=>{const file=e.target.files?.[0];if(file)void updateSongArtwork(file);}}/></span></label>{(['title','artist','album','genre','year'] as const).map(field=><label key={field} className="mb-3 block text-[11px] capitalize text-white/50">{field}<input value={String(editing[field]??'')} onChange={e=>setEditing({...editing,[field]:field==='year'?(e.target.value?Number(e.target.value):null):e.target.value})} className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-white outline-none"/></label>)}<div className="flex justify-end gap-2"><button onClick={()=>setEditing(null)} className={action+' text-white/55'}>Cancel</button><button onClick={()=>void saveEdit()} className={action+' bg-violet-500 text-white'}><Check size={14}/> Save changes</button></div></div></div>}
     {shareLink&&<div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4"><div className={panel+' w-full max-w-md p-5'}><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Share link</h2><button onClick={()=>{setShareLink('');setShareTarget(null);setShareId(null);}}><X size={18}/></button></div><p className="mb-2 text-xs text-white/45">Anyone with this link can play the selected content. The link expires in 7 days.</p><input readOnly value={shareLink} className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-violet-100"/><div className="mt-3 flex flex-wrap justify-between gap-2"><button onClick={()=>void navigator.clipboard.writeText(shareLink).then(()=>toast('Link copied.','success'))} className={action+' bg-violet-500 text-white'}>Copy link</button><button onClick={()=>void revokeShare()} className={action+' border border-rose-300/20 text-rose-200'}>Revoke link</button><button onClick={()=>{setShareLink('');setShareTarget(null);setShareId(null);}} className={action+' text-white/55'}>Close</button></div></div></div>}
   </div>;
