@@ -1801,26 +1801,26 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 724–728.
             "past-life": {
                 lines: [
-                    c("以前我不怎么和人搭话的。", "normal"),
-                    c("每天就放学回家，打游戏，看动画，折腾设备。", "normal2"),
-                    c("和Aster 待在一起。", "warm"),
-                    c("除了上学以外，几乎不出门吧。", "normal2"),
-                    c("现在想起来，其实还挺开心的。", "happy"),
+                    c("Dulu aku jarang memulai percakapan dengan orang lain.", "normal"),
+                    c("Setiap hari aku hanya pulang sekolah, bermain game, menonton anime, dan mengutak-atik perangkat.", "normal2"),
+                    c("Menghabiskan waktu bersama Aster.", "warm"),
+                    c("Selain pergi ke sekolah, aku hampir tidak pernah keluar rumah.", "normal2"),
+                    c("Kalau diingat sekarang, masa itu sebenarnya cukup menyenangkan.", "happy"),
                 ],
                 choices: [
-                    {"label":"不会觉得那时候太封闭了吗？","next":"closed-off"},
-                    {"label":"听起来挺舒服的","next":"comfortable"},
-                    {"label":"Aster 是你以前最好的朋友？","next":"best-friend"},
+                    {"label":"Apa kamu tidak merasa dulu terlalu menutup diri?","next":"closed-off"},
+                    {"label":"Kedengarannya nyaman","next":"comfortable"},
+                    {"label":"Apakah Aster sahabat terbaikmu dulu?","next":"best-friend"},
                 ],
             },
             // Source paragraphs 735–739.
             "closed-off": {
                 lines: [
-                    c("从现在看，确实挺封闭的。", "normal"),
-                    c("这么说好像在可怜以前的自己一样…才没有。", "avoidant"),
-                    c("我那时候真的过得挺开心的。", "warm"),
-                    c("有喜欢的游戏，有想折腾的东西。还有 Aster。", "normal2", ["normal2","warm"]),
-                    c("这些又不是假的。", "warm"),
+                    c("Kalau dilihat dari sekarang, memang cukup tertutup.", "normal"),
+                    c("Kalau mengatakannya begitu, seolah-olah aku mengasihani diriku yang dulu… tidak, bukan begitu.", "avoidant"),
+                    c("Aku benar-benar bahagia saat itu.", "warm"),
+                    c("Ada game yang kusukai, hal-hal yang ingin kuutak-atik, dan juga Aster.", "normal2", ["normal2","warm"]),
+                    c("Semua itu bukan sesuatu yang palsu.", "warm"),
                 ],
                 next: "changes",
             },
@@ -1828,73 +1828,73 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "comfortable": {
                 lines: [
                     c("Benar, kan!", "happy"),
-                    c("周五晚上买一堆零食，第二天睡到中午。", "normal"),
-                    c("起来以后 Aster 已经在提醒我，昨天说好要更新设备。", "warm"),
-                    c("真的很开心。", "normal2"),
+                    c("Membeli banyak camilan pada Jumat malam, lalu tidur sampai siang keesokan harinya.", "normal"),
+                    c("Saat bangun, Aster sudah mengingatkanku bahwa kemarin aku berjanji akan memperbarui perangkat.", "warm"),
+                    c("Benar-benar menyenangkan.", "normal2"),
                 ],
                 next: "changes",
             },
             // Source paragraphs 748–752.
             "best-friend": {
                 lines: [
-                    c("嗯！", "happy"),
-                    c("或者说……", "normal"),
-                    c("那时候我其实根本没怎么想过“最好的朋友”这种分类。", "normal2"),
-                    c("她一直在那里。", "normal2"),
-                    c("所以我也一直觉得，以后大概就是这样。", "warm"),
+                    c("Ya!", "happy"),
+                    c("Atau lebih tepatnya…", "normal"),
+                    c("Saat itu aku sebenarnya tidak pernah terlalu memikirkan kategori seperti “sahabat terbaik”.", "normal2"),
+                    c("Dia selalu ada di sana.", "normal2"),
+                    c("Jadi aku selalu berpikir, mungkin ke depannya akan tetap seperti itu.", "warm"),
                 ],
                 next: "changes",
             },
             // Source paragraphs 755–761.
             "changes": {
                 lines: [
-                    c("后来 Aster 不再回应以后……", "aboutaster"),
-                    c("很多事情一下就变了。", "Enduring Pain"),
-                    c("我开始查各种资料，找类似案例，到处问人。", "Enduring Pain"),
-                    c("我开始学着主动跟别人讲话，去参加那些我以前看到就会绕路走的讨论会。", "Enduring Pain"),
-                    c("后来干脆成立了 SAR。", "avoidant"),
+                    c("Setelah Aster berhenti merespons…", "aboutaster"),
+                    c("Banyak hal langsung berubah.", "Enduring Pain"),
+                    c("Aku mulai mencari berbagai informasi, mencari kasus serupa, dan bertanya kepada banyak orang.", "Enduring Pain"),
+                    c("Aku mulai belajar menyapa orang lain lebih dulu dan menghadiri diskusi yang dulu selalu kuhindari.", "Enduring Pain"),
+                    c("Pada akhirnya, aku bahkan mendirikan SAR.", "avoidant"),
                     c("……", "avoidant"),
-                    c("第一次站在别人面前公开讲话的时候，我紧张得说错了好多词。", "shy"),
-                    c("然后我想调侃一下自己，缓和气氛，结果没人听懂我在说什么！更尴尬了……", "shy"),
+                    c("Saat pertama kali berbicara di depan umum, aku sangat gugup sampai salah mengucapkan banyak kata.", "shy"),
+                    c("Lalu aku mencoba bercanda tentang diriku sendiri untuk mencairkan suasana, tetapi tidak ada yang mengerti ucapanku! Malah jadi lebih canggung…", "shy"),
                 ],
                 choices: [
-                    {"label":"完全看不出来","next":"cant-tell"},
-                    {"label":"你演我？","next":"acting"},
-                    {"label":"笨蛋社长养成史","next":"president-growth"},
+                    {"label":"Sama sekali tidak terlihat","next":"cant-tell"},
+                    {"label":"Kamu berpura-pura?","next":"acting"},
+                    {"label":"Kisah pembentukan ketua klub bodoh","next":"president-growth"},
                 ],
             },
             // Source paragraphs 766–767.
             "cant-tell": {
                 lines: [
-                    c("那说明训练卓有成效！", "happy"),
-                    c("大概吧。", "embarrassed"),
+                    c("Berarti latihanku berhasil dengan sangat baik!", "happy"),
+                    c("Mungkin begitu.", "embarrassed"),
                 ],
                 next: "president",
             },
             // Source paragraphs 770–772.
             "acting": {
                 lines: [
-                    c("我没有！", "embarrassed"),
-                    c("我现在是真的会兴奋，也是真的想跟你讲话。", "shy"),
-                    c("只是最开始确实需要演一下。", "shy"),
+                    c("Tidak!", "embarrassed"),
+                    c("Sekarang aku benar-benar bersemangat dan sungguh ingin berbicara denganmu.", "shy"),
+                    c("Hanya saja, pada awalnya memang perlu sedikit berpura-pura.", "shy"),
                 ],
                 next: "president",
             },
             // Source paragraphs 776–777.
             "president-growth": {
                 lines: [
-                    c("什么叫笨蛋社长养成史？！", "embarrassed"),
-                    c("至少叫“热血社长成长记录”吧！", "embarrassed"),
+                    c("Apa maksudnya kisah pembentukan ketua klub bodoh?!", "embarrassed"),
+                    c("Setidaknya sebut saja “Catatan Pertumbuhan Ketua Klub Penuh Semangat”!", "embarrassed"),
                 ],
                 next: "president",
             },
             // Source paragraphs 780–783.
             "president": {
                 lines: [
-                    c("我那时候觉得。既然当了社长，就应该像个“有担当的人”。", "normal2", ["normal2","normal"]),
-                    c("说话要有底气，别人不说话的时候，我就先说。冷场的时候，我就想办法热起来。", "normal", ["normal","happy"]),
-                    c("哪怕不知道该怎么办的时候，我也该先说一句“交给我”。", "normal"),
-                    c("现在想想，多少有点虚张声势。", "normal2"),
+                    c("Dulu aku berpikir, karena sudah menjadi ketua klub, aku harus menjadi seseorang yang “bertanggung jawab”.", "normal2", ["normal2","normal"]),
+                    c("Aku harus berbicara dengan percaya diri. Saat orang lain diam, aku harus memulai bicara. Saat suasana canggung, aku harus mencairkannya.", "normal", ["normal","happy"]),
+                    c("Bahkan saat tidak tahu harus berbuat apa, aku harus lebih dulu berkata, “Serahkan padaku.”", "normal"),
+                    c("Kalau dipikir sekarang, itu sedikit banyak hanya gertakan.", "normal2"),
                 ],
                 choices: [
                     {"label":"Sedikit","next":"a-little"},
@@ -1905,8 +1905,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 788–789.
             "a-little": {
                 lines: [
-                    c("喂！", "embarrassed"),
-                    c("不过确实。", "normal2"),
+                    c("Hei!", "embarrassed"),
+                    c("Tapi memang benar.", "normal2"),
                 ],
                 next: "aiven",
             },
@@ -1914,63 +1914,63 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "cool": {
                 lines: [
                     c("Benarkah?", "curious"),
-                    c("那至少说明没白练。", "happy"),
+                    c("Setidaknya itu berarti latihanku tidak sia-sia.", "happy"),
                 ],
                 next: "aiven",
             },
             // Source paragraphs 797–798.
             "you-knew": {
                 lines: [
-                    c("我当然知道！", "embarrassed"),
-                    c("我又不是真的笨蛋！", "embarrassed"),
+                    c("Tentu saja aku tahu!", "embarrassed"),
+                    c("Aku bukan benar-benar orang bodoh!", "embarrassed"),
                 ],
                 next: "aiven",
             },
             // Source paragraphs 801–811.
             "aiven": {
                 lines: [
-                    c("然后我认识了艾文。", "normal2"),
-                    c("他完全不吃这一套。", "embarrassed"),
+                    c("Lalu aku bertemu Aiven.", "normal2"),
+                    c("Dia sama sekali tidak terpengaruh oleh sikap seperti itu.", "embarrassed"),
                     a("Hm.", "normal"),
-                    c("不管我说什么，他都会直接去钓鱼！", "embarrassed"),
-                    a("讲完了会叫我。", "happy"),
-                    c("重点不是这个！", "embarrassed"),
+                    c("Apa pun yang kukatakan, dia langsung pergi memancing!", "embarrassed"),
+                    a("Kalau sudah selesai bicara, dia akan memanggilku.", "happy"),
+                    c("Bukan itu intinya!", "embarrassed"),
                     c("……", "normal"),
-                    c("不过跟他待久了以后，我发现，感觉即使是以前那个性格，也不会发生什么。", "normal"),
-                    c("后来又到了彼方当管理员，然后认识了你！", "happy"),
-                    c("说起来，你应该算是我除了艾文以外，第一个不是因为 SAR，不是因为调查，也不是因为我主动跑去找人问问题……", "normal"),
-                    c("……而是就这么单纯地认识了，然后慢慢变熟的朋友。", "shy"),
+                    c("Namun setelah lama bersamanya, aku menyadari bahwa menjadi diriku yang dulu pun sepertinya tidak akan menimbulkan masalah.", "normal"),
+                    c("Kemudian aku datang ke Kanata sebagai administrator, lalu mengenalmu!", "happy"),
+                    c("Ngomong-ngomong, selain Aiven, kamu mungkin orang pertama yang kukenal bukan karena SAR, bukan karena penyelidikan, dan bukan karena aku sengaja mendatangi seseorang untuk bertanya…", "normal"),
+                    c("…Melainkan seseorang yang kukenal begitu saja, lalu perlahan menjadi teman dekat.", "shy"),
                 ],
                 choices: [
-                    {"label":"原来我们是朋友了？","next":"are-we-friends"},
-                    {"label":"嗯，我们是朋友","next":"friends"},
-                    {"label":"这什么，三星好感事件？","next":"three-stars"},
+                    {"label":"Jadi kita sudah berteman?","next":"are-we-friends"},
+                    {"label":"Ya, kita berteman","next":"friends"},
+                    {"label":"Apa ini, event kedekatan bintang tiga?","next":"three-stars"},
                 ],
             },
             // Source paragraphs 816–818.
             "are-we-friends": {
                 lines: [
-                    c("不是吗？！", "embarrassed"),
-                    c("难道只有我这么认为？！", "embarrassed"),
-                    c("这也太尴尬了吧！给我忘掉！", "shy"),
+                    c("Memangnya bukan?!", "embarrassed"),
+                    c("Jangan-jangan hanya aku yang menganggap begitu?!", "embarrassed"),
+                    c("Ini memalukan sekali! Lupakan saja!", "shy"),
                 ],
                 choices: [
-                    {"label":"是啦","next":"yes-friends"},
-                    {"label":"再观察一下","next":"observation"},
+                    {"label":"Iya, dong","next":"yes-friends"},
+                    {"label":"Kita lihat dulu","next":"observation"},
                 ],
             },
             // Source paragraphs 823–823.
             "yes-friends": {
                 lines: [
-                    c("那就好！！", "happy"),
+                    c("Syukurlah!!", "happy"),
                 ],
                 next: "now",
             },
             // Source paragraphs 826–827.
             "observation": {
                 lines: [
-                    c("怎么还要观察期啊！", "embarrassed"),
-                    c("我管理员考核期都通过了！", "normal"),
+                    c("Kenapa masih ada masa percobaan?!", "embarrassed"),
+                    c("Aku bahkan sudah lulus masa ujian administrator!", "normal"),
                 ],
                 next: "now",
             },
@@ -1979,25 +1979,25 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 lines: [
                     c("Hm.", "warm"),
                     c("Hehe.", "happy"),
-                    c("那就好。", "happy"),
+                    c("Syukurlah.", "happy"),
                 ],
                 next: "now",
             },
             // Source paragraphs 835–837.
             "three-stars": {
                 lines: [
-                    c("又来了？！", "embarrassed"),
-                    c("你二星的时候就想说这个吧！", "embarrassed"),
-                    c("这到底是什么啦！", "embarrassed"),
+                    c("Lagi?!", "embarrassed"),
+                    c("Kamu sudah ingin mengatakan ini sejak event bintang dua, kan!", "embarrassed"),
+                    c("Sebenarnya ini apa sih!", "embarrassed"),
                 ],
                 next: "now",
             },
             // Source paragraphs 840–859.
             "now": {
                 lines: [
-                    c("有时候我也会想。", "normal"),
-                    c("如果 Aster 没有停下来。", "avoidant"),
-                    c("我大概不会成立 SAR。", "avoidant"),
+                    c("Terkadang aku juga berpikir.", "normal"),
+                    c("Jika Aster tidak pernah berhenti merespons.", "avoidant"),
+                    c("Mungkin aku tidak akan mendirikan SAR.", "avoidant"),
                     c("不会认识艾文，也不会跑到这里当管理员，可能现在还窝在家里。", "avoidant"),
                     c("和以前一样。", "avoidant"),
                     c("……", "Enduring Pain"),
@@ -2115,7 +2115,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 916–918.
             "looks-old": {
                 lines: [
-                    c("喂！", "embarrassed"),
+                    c("Hei!", "embarrassed"),
                     c("只是型号比较早！", "normal"),
                     c("而且还能用！", "normal"),
                 ],
