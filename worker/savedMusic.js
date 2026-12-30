@@ -11,6 +11,7 @@ const sha = async value => [...new Uint8Array(await crypto.subtle.digest('SHA-25
 const bytesFromHex = value => new Uint8Array((String(value || '').match(/.{2}/g) || []).map(x => parseInt(x,16)));
 const safeName = value => String(value || 'Untitled').replace(/[\\/:*?"<>|]/g,'_').trim().slice(0,180) || 'Untitled';
 const safeMime = value => String(value || '').toLowerCase().split(';')[0].trim();
+const escapeHtml = value => String(value || '').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
 const trackFromRow = row => ({
   id:Number(row.id), title:row.title, artist:row.artist || '', album:row.album || '', genre:row.genre || '',
   year:row.year == null ? null : Number(row.year), duration:Number(row.duration || 0), mimeType:row.mime_type,
@@ -112,6 +113,7 @@ async function createUploadSession(env,owner,body) {
   const name=safeName(body.name), mime=safeMime(body.mimeType), size=Number(body.size);
   if(!AUDIO_TYPES.has(mime)) throw new Error('Format audio tidak didukung.');
   if(!Number.isSafeInteger(size)||size<=0||size>MAX_QUOTA) throw new Error('Ukuran file tidak valid.');
+  await requireDb(env).prepare('DELETE FROM sm_uploads WHERE created_at<?').bind(now()-86400).run();
   const current=await storage(env,owner);
   if(size>current.availableBytes) throw new Error('Kuota Saved Music 10 GB tidak mencukupi.');
   const uploadId=random(16),folder=await driveFolder(env),token=await accessToken(env);
@@ -122,7 +124,12 @@ async function createUploadSession(env,owner,body) {
   if(!response.ok) throw new Error('Gagal memulai upload Google Drive (HTTP '+response.status+').');
   const uploadUrl=response.headers.get('Location');
   if(!uploadUrl) throw new Error('Google Drive tidak mengembalikan upload session.');
-  await requireDb(env).prepare('INSERT INTO sm_uploads(id,owner_email,file_name,mime_type,size_bytes,upload_url,created_at) VALUES(?,?,?,?,?,?,?)').bind(uploadId,owner,name,mime,size,uploadUrl,now()).run();
+  const reservation=await requireDb(env).prepare(`INSERT INTO sm_uploads(id,owner_email,file_name,mime_type,size_bytes,upload_url,created_at)
+    SELECT ?,?,?,?,?,?,? WHERE
+    (SELECT COALESCE(SUM(size_bytes),0) FROM sm_songs WHERE owner_email=?) +
+    (SELECT COALESCE(SUM(size_bytes),0) FROM sm_uploads WHERE owner_email=?) + ? <= ?`)
+    .bind(uploadId,owner,name,mime,size,uploadUrl,now(),owner,owner,size,MAX_QUOTA).run();
+  if(!reservation.meta.changes) throw new Error('Kuota Saved Music 10 GB tidak mencukupi (upload lain sedang berjalan).');
   return {uploadId,uploadUrl};
 }
 function publicTrack(row) { const t=trackFromRow(row); delete t.driveFileId; return t; }
@@ -330,6 +337,7 @@ async function handle(request,env) {
 export async function handleSavedMusic(request,env) {
   try {
     const url=new URL(request.url);
+    if(request.method==='OPTIONS') return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':request.headers.get('Origin')||'*','Access-Control-Allow-Methods':'GET,POST,PATCH,DELETE,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization,Accept,Range,Content-Range','Access-Control-Expose-Headers':'Content-Length,Content-Range,Accept-Ranges,Content-Type'}});
     if(url.pathname==='/saved-music/auth/google') return handle(new Request(new URL('/api/saved-music/auth/google',url),request),env);
     if(url.pathname==='/saved-music/auth/callback') return handle(new Request(new URL('/api/saved-music/auth/callback',url),request),env);
     if(!url.pathname.startsWith('/api/saved-music/')) return null;
