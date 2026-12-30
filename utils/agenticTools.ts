@@ -76,7 +76,9 @@ export interface AgenticToolRealtimeConfig {
     feishuTableId?: string;
     xhsMcpConfig?: {
         enabled?: boolean;
+        mode?: 'local' | 'lite';
         serverUrl?: string;
+        cookie?: string;
         loggedInUserId?: string;
         loggedInNickname?: string;
         userXsecToken?: string;
@@ -90,7 +92,10 @@ export function resolveXhsConfig(
     realtimeConfig?: AgenticToolRealtimeConfig,
 ): XhsConfig {
     const mcpConfig = realtimeConfig?.xhsMcpConfig;
-    const mcpAvailable = !!(mcpConfig?.enabled && mcpConfig?.serverUrl);
+    // Lite Worker endpoints require the user's cookie. Do not expose XHS tools to
+    // chat/agentic callers when Lite is enabled but its credential is missing.
+    const hasRequiredAuth = mcpConfig?.mode !== 'lite' || !!mcpConfig.cookie?.trim();
+    const mcpAvailable = !!(mcpConfig?.enabled && mcpConfig?.serverUrl && hasRequiredAuth);
     const mcpUrl = mcpConfig?.serverUrl || '';
     const loggedInUserId = mcpConfig?.loggedInUserId;
     const loggedInNickname = mcpConfig?.loggedInNickname;
