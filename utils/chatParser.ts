@@ -8,6 +8,8 @@ import { IS_IOS_PACKAGE } from './iosPackage';
 import { CharPlaylistSong,type Task } from '../types';
 import { hasVisibleBubbleText, sanitizeForBubble } from './sanitize';
 import { extractTransferCommands } from './transferFormat';
+import { findPendingTokomiBill } from './tokomiBillContext';
+import { readTokomiOrders } from './tokomiPayForMe';
 import { executeLifeDirectives } from './lifeRecords';
 import { contractTimestamp, deviceContractMinute, deviceContractTimeZone } from './contractAppointments';
 import { getLocalDateKey, parseLocalDateKey } from './localDate';
@@ -341,7 +343,20 @@ export const ChatParser = {
             if (ev.kind === 'send') {
                 // role 固定 'assistant' —— 方向不由文本决定，文本里的方向信息只在
                 // transferFormat 里做过校验（伪造的已被丢弃）。
-                await replyStep(async () => persist({ charId, role: 'assistant', type: 'transfer', content: '[转账]', metadata: { amount: ev.amount, status: 'pending' } }));
+                // Tagihan Tokomi yang sedang ditunggu: nominal mengikuti total tagihan, bukan tebakan model.
+                let bill: any;
+                try {
+                    const all = await replyStep(async () => DB.getMessagesByCharId(charId, true));
+                    bill = findPendingTokomiBill(all, charId, readTokomiOrders(), messageTimestamp ?? Date.now());
+                } catch (e) {
+                    replyRun?.check();
+                    console.warn('[Tokomi] gagal mencari tagihan, nominal dari karakter dipakai:', e);
+                }
+                const amount = bill ? String(bill.metadata.tokomiBill.total) : ev.amount;
+                await replyStep(async () => persist({ charId, role: 'assistant', type: 'transfer', content: '[转账]', metadata: { amount, status: 'pending' } }));
+                if (bill) {
+                    await replyStep(async () => DB.updateMessageMetadata(bill.id, (prev) => ({ ...(prev || {}), tokomiBill: { ...prev?.tokomiBill, transferredAt: Date.now() } })));
+                }
             } else {
                 await replyStep(async () => resolveUserTransfer(ev.kind === 'accept' ? 'accepted' : 'returned'));
             }

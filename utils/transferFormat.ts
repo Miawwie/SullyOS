@@ -108,7 +108,10 @@ export function parseTransferAmount(raw: unknown): number | null {
     s = s
         .replace(/[¥￥$＄]/g, '')
         .replace(/(?:元|块钱|块|圆|RMB|CNY|credits?)/gi, '')
-        .replace(/[,，\s]/g, '');
+        .replace(/[,，\s]/g, '')
+        .replace(/^Rp\.?/i, '');
+    // Rupiah memakai titik sebagai pemisah ribuan: 200.000 = dua ratus ribu.
+    if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
 
     if (!/^\d+(?:\.\d+)?$/.test(s)) return null;
     const n = Number(s);

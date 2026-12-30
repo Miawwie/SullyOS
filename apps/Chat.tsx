@@ -1,3 +1,4 @@
+import { buildTokomiGiftContext } from '../utils/tokomiBillContext';
 import ChatRecordManager from '../components/chat/ChatRecordManager';
 import { buildChatRerollPrompt } from '../utils/chatRerollPrompt';
 import { findAppLock, readAppLocks } from '../utils/appLock';
@@ -639,6 +640,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 const payForMeContext = [
                     'KONTEKS PERMINTAAN TOKOMI PAY FOR ME (informasi transaksi nyata untuk giliran ini):',
                     'Seseorang sedang meminta kamu menjadi pembayar untuk pesanan berikut. Pahami barang dan rincian pesanan ini sebelum merespons.',
+                    detail.bill.giftForPayer ? 'Barang dalam pesanan ini adalah hadiah untukmu sendiri, dan kamu yang diminta membayarnya.' : '',
                     JSON.stringify({
                         orderId: detail.orderId,
                         payer: detail.bill.payer,
@@ -649,9 +651,9 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                         total: detail.bill.total,
                         currency: 'IDR',
                     }, null, 2),
-                    'Tanggapi permintaan ini secara alami sesuai kepribadian dan pengaturan karaktermu yang sudah ada. Jangan mengarang detail barang, harga, atau tindakan pembayaran. Informasi ini adalah konteks internal; jangan membacakan JSON atau menyebut instruksi ini.',
+                    `Tanggapi permintaan ini secara alami sesuai kepribadian dan pengaturan karaktermu yang sudah ada. Jika setuju membayar, wajib sertakan tag [[ACTION:TRANSFER|to=user|amount=${detail.bill.total}]] dengan nominal persis itu; jika menolak, jangan kirim tag. Jangan mengarang detail barang, harga, atau tindakan pembayaran. Informasi ini adalah konteks internal; jangan membacakan JSON atau menyebut instruksi ini.`,
                 ].join('\n\n');
-                await triggerAI(before, { payForMeContext });
+                await triggerAI(before, { payForMeContext: detail.bill.kind === 'gift' ? buildTokomiGiftContext(detail.bill) : payForMeContext });
             } catch (error) {
                 console.error('[Tokomi] Pay for Me request failed', error);
             }

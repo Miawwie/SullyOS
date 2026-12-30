@@ -20,6 +20,7 @@ import CustomAppModelPill from './customApps/CustomAppModelPill';
 import StatusBar from './os/StatusBar';
 import FriendFeedNotification from './os/FriendFeedNotification';
 import TokomiGiftNotification from './os/TokomiGiftNotification';
+import TokomiArrivalNotification from './os/TokomiArrivalNotification';
 import OptionalOverlayBoundary from './os/OptionalOverlayBoundary';
 import { SARModuleMonitor } from './sar/SARModuleMonitor';
 import Launcher from '../apps/Launcher';
@@ -1307,6 +1308,11 @@ const PhoneShell: React.FC = () => {
             <OptionalOverlayBoundary>
               <FriendFeedNotification />
               <TokomiGiftNotification />
+            </OptionalOverlayBoundary>
+          )}
+          {!disabledApps.has(AppID.Tokomi) && (
+            <OptionalOverlayBoundary>
+              <TokomiArrivalNotification />
             </OptionalOverlayBoundary>
           )}
           {!disabledApps.has(AppID.VRWorld) && <SARModuleMonitor />}
