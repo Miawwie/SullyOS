@@ -1,0 +1,62 @@
+name: SoundCloud integration checks
+
+on:
+  push:
+    branches:
+      - tokomi-gift-chat
+    paths:
+      - 'api/soundcloud.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'apps/MusicApp.tsx'
+      - 'context/MusicContext.tsx'
+      - 'tsconfig*.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/soundcloud-check.yml'
+  pull_request:
+    paths:
+      - 'api/soundcloud.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'apps/MusicApp.tsx'
+      - 'context/MusicContext.tsx'
+      - 'tsconfig*.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/soundcloud-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  go-function:
+    name: Compile Vercel Go Function
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+          cache: true
+      - name: Compile and test Go function
+        run: go test ./...
+
+  app-typecheck:
+    name: TypeScript typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck app
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: pnpm typecheck
