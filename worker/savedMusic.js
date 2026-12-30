@@ -127,7 +127,7 @@ async function verifyDriveFile(env,fileId,mime) {
   if(!validAudioSignature(head,mime)) throw new Error('Isi file tidak cocok dengan format audio yang diizinkan.');
 }
 async function getSong(env,owner,id) {
-  return requireDb(env).prepare('SELECT * FROM sm_songs WHERE id=? AND owner_email=?').bind(id,owner).first();
+  return requireDb(env).prepare('SELECT * FROM sm_songs WHERE id=? AND owner_email=? AND deleted_at IS NULL').bind(id,owner).first();
 }
 async function createUploadSession(env,owner,body) {
   const name=safeName(body.name), mime=safeMime(body.mimeType), size=Number(body.size);
@@ -194,8 +194,31 @@ async function handle(request,env) {
   }
   const owner=await requireOwner(request,env);
   if(path==='/library'&&request.method==='GET'){
-    const rows=await db.prepare('SELECT * FROM sm_songs WHERE owner_email=? ORDER BY uploaded_at DESC').bind(owner).all();
+    const rows=await db.prepare('SELECT * FROM sm_songs WHERE owner_email=? AND deleted_at IS NULL ORDER BY uploaded_at DESC').bind(owner).all();
     return json({songs:(rows.results||[]).map(publicTrack)});
+  }
+  if(path==='/trash'&&request.method==='GET'){
+    const rows=await db.prepare('SELECT * FROM sm_songs WHERE owner_email=? AND deleted_at IS NOT NULL ORDER BY deleted_at DESC').bind(owner).all();
+    return json({songs:(rows.results||[]).map(publicTrack)});
+  }
+  const trashAction=path.match(/^\/trash\/(\d+)$/);
+  if(trashAction&&request.method==='POST'){
+    const id=Number(trashAction[1]),row=await db.prepare('SELECT id FROM sm_songs WHERE id=? AND owner_email=? AND deleted_at IS NOT NULL').bind(id,owner).first();
+    if(!row)return error('Lagu tidak ditemukan di Recently Deleted.',404);
+    await db.prepare('UPDATE sm_songs SET deleted_at=NULL WHERE id=? AND owner_email=?').bind(id,owner).run();
+    return json({ok:true});
+  }
+  if(trashAction&&request.method==='DELETE'){
+    const id=Number(trashAction[1]),row=await db.prepare('SELECT * FROM sm_songs WHERE id=? AND owner_email=? AND deleted_at IS NOT NULL').bind(id,owner).first();
+    if(!row)return error('Lagu tidak ditemukan di Recently Deleted.',404);
+    await drive(env,'/files/'+encodeURIComponent(row.drive_file_id),{method:'DELETE'});
+    await db.batch([
+      db.prepare('DELETE FROM sm_playlist_items WHERE song_id=?').bind(id),
+      db.prepare('DELETE FROM sm_shares WHERE target_id=? AND kind=?').bind(id,'song'),
+      db.prepare('DELETE FROM sm_history WHERE song_id=? AND owner_email=?').bind(id,owner),
+      db.prepare('DELETE FROM sm_songs WHERE id=? AND owner_email=?').bind(id,owner)
+    ]);
+    return json({ok:true,permanentlyDeleted:true});
   }
   if(path==='/storage'&&request.method==='GET') return json({storage:await storage(env,owner)});
   if(path==='/upload/init'&&request.method==='POST'){
@@ -258,14 +281,8 @@ async function handle(request,env) {
   }
   if(match&&request.method==='DELETE'){
     const id=Number(match[1]),row=await getSong(env,owner,id);if(!row)return error('Lagu tidak ditemukan.',404);
-    await drive(env,'/files/'+encodeURIComponent(row.drive_file_id),{method:'DELETE'});
-    await db.batch([
-      db.prepare('DELETE FROM sm_playlist_items WHERE song_id=?').bind(id),
-      db.prepare('DELETE FROM sm_shares WHERE target_id=? AND kind=?').bind(id,'song'),
-      db.prepare('DELETE FROM sm_history WHERE song_id=? AND owner_email=?').bind(id,owner),
-      db.prepare('DELETE FROM sm_songs WHERE id=? AND owner_email=?').bind(id,owner)
-    ]);
-    return json({ok:true});
+    await db.prepare('UPDATE sm_songs SET deleted_at=? WHERE id=? AND owner_email=? AND deleted_at IS NULL').bind(new Date().toISOString(),id,owner).run();
+    return json({ok:true,trashed:true});
   }
   const artwork=path.match(/^\/artwork\/(\d+)$/);
   if(artwork&&request.method==='POST'){
