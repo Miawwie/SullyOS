@@ -6,3 +6,8 @@
 
   [headers.values]
     Service-Worker-Allowed = "/"
+
+[[redirects]]
+  from = "/api/bandcamp-resolve"
+  to = "/.netlify/functions/bandcamp-resolve"
+  status = 200
