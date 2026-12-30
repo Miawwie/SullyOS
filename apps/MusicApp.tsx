@@ -253,7 +253,7 @@ const MusicApp: React.FC = () => {
           </button>
         </div>
       )}
-      {!cfg.cookie && (
+      {!cfg.cookie && musicSource === 'netease' && (
         <div className="px-5 -mt-1 mb-1.5 relative z-10">
           <button
             onClick={() => setView('profile')}
