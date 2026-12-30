@@ -1,0 +1,60 @@
+import React, { useEffect, useState } from 'react';
+import { X } from '@phosphor-icons/react';
+import { useOS } from '../../context/OSContext';
+import { AppID } from '../../types';
+import { advanceTokomiOrderTimers, readSeenArrivals, readTokomiOrders, writeSeenArrivals, TokomiOrderRecord } from '../../utils/tokomiPayForMe';
+import { formatArrivalAge, listNewArrivals } from '../../utils/tokomiArrival';
+
+/** Notifikasi paket sampai: dihitung dari data pesanan lokal, tanpa API. Tetap ada sampai dibuka atau ditutup. */
+export default function TokomiArrivalNotification() {
+  const { openApp } = useOS();
+  const [arrivals, setArrivals] = useState<TokomiOrderRecord[]>([]);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const check = () => {
+      const time = Date.now();
+      const orders = advanceTokomiOrderTimers(readTokomiOrders(), time);
+      setNow(time);
+      setArrivals(listNewArrivals(orders, readSeenArrivals()));
+    };
+    check();
+    const timer = window.setInterval(check, 5000);
+    document.addEventListener('visibilitychange', check);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', check); };
+  }, []);
+
+  const dismiss = (id: string) => {
+    writeSeenArrivals([...readSeenArrivals(), id]);
+    setArrivals(current => current.filter(order => order.id !== id));
+  };
+
+  if (!arrivals.length) return null;
+  return (
+    <div className="absolute left-3 right-3 top-[calc(var(--safe-area-top,0px)+42px)] z-[67] mx-auto flex max-w-[420px] flex-col gap-2">
+      {arrivals.slice(0, 3).map(order => {
+        const items = order.items?.length ? order.items : [{ product: order.product, qty: order.qty }];
+        const names = items.map((item: any) => item.product?.name).filter(Boolean).join(', ');
+        return (
+          <aside key={order.id} role="status" className="relative rounded-[22px] border border-white/20 bg-[#2c2c2e]/70 text-white shadow-lg backdrop-blur-2xl backdrop-saturate-150">
+            <button
+              type="button"
+              className="flex w-full items-center gap-3 p-3 pr-9 text-left"
+              onClick={() => { dismiss(order.id); openApp(AppID.Tokomi); }}
+            >
+              {order.product?.image && <img src={order.product.image} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-semibold">Pesanan anda sudah sampai</span>
+                <span className="mt-0.5 block text-xs leading-snug text-white/75 line-clamp-2">{names}</span>
+                <span className="mt-1 block text-right text-[10px] text-white/50">{formatArrivalAge(order.deliveredAt!, now)}</span>
+              </span>
+            </button>
+            <button type="button" aria-label="Tutup notifikasi" onClick={() => dismiss(order.id)} className="absolute right-2 top-2 p-1 text-white/50">
+              <X size={14} />
+            </button>
+          </aside>
+        );
+      })}
+    </div>
+  );
+}

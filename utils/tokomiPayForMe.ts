@@ -10,6 +10,8 @@ export interface TokomiOrderRecord {
   recipient: string;
   message: string;
   nextStatusAt?: number;
+  deliveredAt?: number;
+  items?: { product: any; qty: number }[];
 }
 export interface TokomiReturnRecord {
   id: string;
@@ -47,28 +49,35 @@ const writeList = <T,>(key: string, value: T[]) => {
 const randomMinutes = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
 export const readTokomiOrders = (): TokomiOrderRecord[] => readList<TokomiOrderRecord>('orders');
 export const writeTokomiOrders = (orders: TokomiOrderRecord[]) => writeList('orders', orders);
+export const readSeenArrivals = (): string[] => readList<string>('arrivalSeen');
+export const writeSeenArrivals = (ids: string[]) => writeList('arrivalSeen', ids.slice(-200));
 export const readTokomiReturns = (): TokomiReturnRecord[] => readList<TokomiReturnRecord>('returns');
 export const writeTokomiReturns = (returns: TokomiReturnRecord[]) => writeList('returns', returns);
 export const readTokomiReviews = (): TokomiReviewRecord[] => readList<TokomiReviewRecord>('reviews');
 export const writeTokomiReviews = (reviews: TokomiReviewRecord[]) => writeList('reviews', reviews);
+
+// Lama pengiriman diturunkan dari nomor pesanan, supaya aplikasi Tokomi dan notifikasi global menghitung waktu yang sama.
+const shippingMinutes = (id: string) => 10 + [...id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 9973, 0) % 11;
 
 export const advanceTokomiOrderTimers = (orders: TokomiOrderRecord[], now = Date.now()): TokomiOrderRecord[] => {
   let changed = false;
   const updated = orders.map(order => {
     let status = order.status;
     let nextStatusAt = order.nextStatusAt;
+    let deliveredAt = order.deliveredAt;
     while (nextStatusAt && nextStatusAt <= now) {
       if (status === 'Dikemas') {
         status = 'Dikirim';
-        nextStatusAt += randomMinutes(10, 20) * 60_000;
+        nextStatusAt += shippingMinutes(order.id) * 60_000;
       } else if (status === 'Dikirim') {
         status = 'Sudah Diterima';
+        deliveredAt = nextStatusAt;
         nextStatusAt = undefined;
       } else break;
     }
     if (status === order.status && nextStatusAt === order.nextStatusAt) return order;
     changed = true;
-    return { ...order, status, nextStatusAt };
+    return { ...order, status, nextStatusAt, deliveredAt };
   });
   if (changed) writeTokomiOrders(updated);
   return updated;
