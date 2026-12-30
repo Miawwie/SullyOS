@@ -64,7 +64,10 @@ export default async function handler(req: any, res: any) {
           const metadata = JSON.parse(decode(match[1]));
           const imageUrl = String(metadata?.murl || '');
           const sourceUrl = String(metadata?.purl || '');
+          const title = String(metadata?.t || metadata?.alt || '');
+          const description = String(metadata?.desc || '');
           if (!/^https:\/\//i.test(imageUrl) || excluded.has(hashImageUrl(imageUrl))) continue;
+          if (!isRelevant(title, description)) continue;
           if (/\.(?:svg|gif)(?:[?#]|$)/i.test(imageUrl)) continue;
           if (!candidates.some(item => hashImageUrl(item.imageUrl) === hashImageUrl(imageUrl))) candidates.push({ imageUrl, sourceUrl });
         } catch {
