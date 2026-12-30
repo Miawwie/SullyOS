@@ -320,19 +320,19 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 77–77.
             "answer-1": {
                 lines: [
-                    c("回来告诉我钓到了什么！", "happy"),
+                    c("Nanti ceritakan apa yang kamu dapat dari memancing!", "happy"),
                 ],
             },
             // Source paragraphs 78–78.
             "answer-2": {
                 lines: [
-                    c("名字越可疑越要看说明哦。", "normal"),
+                    c("Semakin mencurigakan namanya, semakin wajib membaca petunjuknya.", "normal"),
                 ],
             },
             // Source paragraphs 79–79.
             "answer-3": {
                 lines: [
-                    c("……就一次？", "curious"),
+                    c("…Cuma sekali?", "curious"),
                 ],
             },
             // Source paragraphs 80–80.
@@ -345,122 +345,122 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
     },
     {
         id: "C1-SPECIAL", npc: 'caian', rank: 1, kind: "event",
-        title: "管理员证", start: "start",
+        title: "Kartu administrator", start: "start",
         nodes: {
             // Source paragraphs 82–84.
             "start": {
                 lines: [
                     c("Kamu datang tepat waktu!", "normal"),
-                    c("我终于通过管理员考核了！", "happy"),
-                    c("看！", "happy"),
+                    c("Akhirnya aku lulus ujian administrator!", "happy"),
+                    c("Lihat!", "happy"),
                 ],
                 choices: [
-                    {"label":"让我看看！","next":"photo"},
-                    {"label":"恭喜！","next":"congratulate"},
-                    {"label":"原来我一直在和实习生说话？！","next":"trainee"},
+                    {"label":"Coba kulihat!","next":"photo"},
+                    {"label":"Selamat!","next":"congratulate"},
+                    {"label":"Jadi selama ini aku bicara dengan anak magang?!","next":"trainee"},
                 ],
             },
             // Source paragraphs 89–91.
             "photo": {
                 lines: [
-                    c("请看！", "normal"),
-                    c("先说好，照片是系统拍的。", "shy"),
-                    c("我本人比这个精神多了。", "normal"),
+                    c("Silakan lihat!", "normal"),
+                    c("Sebelumnya, perlu kujelaskan bahwa foto ini diambil oleh sistem.", "shy"),
+                    c("Aslinya aku terlihat jauh lebih segar daripada ini.", "normal"),
                 ],
                 choices: [
-                    {"label":"挺可爱的","next":"cute"},
-                    {"label":"好呆","next":"dork"},
-                    {"label":"你不就长这样？","next":"looks-same"},
+                    {"label":"Lumayan imut","next":"cute"},
+                    {"label":"Kelihatan bodoh","next":"dork"},
+                    {"label":"Bukankah memang wajahmu seperti ini?","next":"looks-same"},
                 ],
-                effect: {"kind":"admin-card","title":"正式管理员证","text":"Caian / SAR 彼方活动室","items":["管理员：Caian","状态：正式管理员"]},
+                effect: {"kind":"admin-card","title":"Kartu Administrator Resmi","text":"Caian / SAR 彼方活动室","items":["管理员：Caian","Status: Administrator resmi"]},
             },
             // Source paragraphs 96–97.
             "cute": {
                 lines: [
-                    c("可、可爱是什么评价证件照的词啊！", "shy"),
-                    c("至少说“很有管理员气质”吧！", "embarrassed"),
+                    c("I-imut itu bukan kata yang tepat untuk menilai foto identitas!", "shy"),
+                    c("Setidaknya bilang “aura administratornya kuat”!", "embarrassed"),
                 ],
                 next: "closing",
             },
             // Source paragraphs 99–100.
             "dork": {
                 lines: [
-                    c("哪里呆了？！", "embarrassed"),
-                    c("我拍的时候很认真！", "normal"),
+                    c("Bagian mana yang terlihat bodoh?!", "embarrassed"),
+                    c("Aku sangat serius saat mengambil foto!", "normal"),
                 ],
                 next: "closing",
             },
             // Source paragraphs 102–102.
             "looks-same": {
                 lines: [
-                    c("倒也确实如此……？", "embarrassed"),
+                    c("Kalau dipikir-pikir, memang begitu…?", "embarrassed"),
                 ],
                 next: "closing",
             },
             // Source paragraphs 104–107.
             "congratulate": {
                 lines: [
-                    c("嘿嘿，谢谢！", "happy"),
-                    c("我看到通过通知的时候还确认了两遍。", "happy"),
-                    c("以后就不是“暂时负责这里的人”了。", "normal"),
-                    c("是正式管理员！", "happy"),
+                    c("Hehe, terima kasih!", "happy"),
+                    c("Saat melihat pemberitahuan kelulusan, aku sampai memeriksanya dua kali.", "happy"),
+                    c("Mulai sekarang aku bukan lagi “orang yang sementara bertanggung jawab di sini”.", "normal"),
+                    c("Aku administrator resmi!", "happy"),
                 ],
                 choices: [
-                    {"label":"听起来也没什么区别","next":"no-difference"},
-                    {"label":"凯恩管理员","next":"administrator"},
-                    {"label":"今天可以全场免费吗","next":"free"},
+                    {"label":"Kedengarannya tidak ada bedanya","next":"no-difference"},
+                    {"label":"Administrator Caian","next":"administrator"},
+                    {"label":"Hari ini boleh gratis untuk semua orang?","next":"free"},
                 ],
             },
             // Source paragraphs 112–115.
             "no-difference": {
                 lines: [
-                    c("区别很大！", "normal"),
-                    c("现在我乱改活动室的时候有正式权限了！", "happy"),
-                    c("等等，这句不能写进考核记录。", "embarrassed"),
+                    c("Bedanya besar!", "normal"),
+                    c("Sekarang aku punya wewenang resmi untuk mengubah ruang kegiatan sesuka hati!", "happy"),
+                    c("Tunggu, kalimat itu tidak boleh dimasukkan ke catatan ujian.", "embarrassed"),
                 ],
                 next: "closing",
             },
             // Source paragraphs 118–120.
             "administrator": {
                 lines: [
-                    c("到！", "happy"),
+                    c("Hadir!", "happy"),
                     c("……", "shy"),
-                    c("再叫一次？", "shy"),
+                    c("Panggil sekali lagi?", "shy"),
                 ],
                 next: "closing",
             },
             // Source paragraphs 123–123.
             "free": {
                 lines: [
-                    c("别让我第一天就犯错啊？！", "embarrassed"),
+                    c("Jangan membuatku melakukan kesalahan di hari pertama?!", "embarrassed"),
                 ],
                 next: "closing",
             },
             // Source paragraphs 126–127.
             "trainee": {
                 lines: [
-                    c("什么实习生！", "shy"),
-                    c("是见习管理员！", "embarrassed"),
+                    c("Anak magang apanya!", "shy"),
+                    c("Aku administrator trainee!", "embarrassed"),
                 ],
                 choices: [
-                    {"label":"有区别吗？","next":"difference"},
-                    {"label":"实习生管理员","next":"intern-admin"},
-                    {"label":"好的，前实习生","next":"former-intern"},
+                    {"label":"Memangnya ada bedanya?","next":"difference"},
+                    {"label":"Administrator magang","next":"intern-admin"},
+                    {"label":"Baiklah, mantan anak magang","next":"former-intern"},
                 ],
             },
             // Source paragraphs 133–135.
             "difference": {
                 lines: [
-                    c("当然有！", "embarrassed"),
+                    c("Tentu saja ada!", "embarrassed"),
                     c("……", "embarrassed"),
-                    c("大概。", "shy"),
+                    c("Kurasa begitu.", "shy"),
                 ],
                 next: "closing",
             },
             // Source paragraphs 138–138.
             "intern-admin": {
                 lines: [
-                    c("不许创造这种职位！", "embarrassed"),
+                    c("Jangan menciptakan jabatan seperti itu!", "embarrassed"),
                 ],
                 next: "closing",
             },
@@ -468,22 +468,22 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "former-intern": {
                 lines: [
                     c("……", "embarrassed"),
-                    c("算了。", "embarrassed"),
-                    c("“前”至少说明我转正了。", "happy"),
+                    c("Sudahlah.", "embarrassed"),
+                    c("Setidaknya kata “mantan” berarti aku sudah diangkat menjadi pegawai tetap.", "happy"),
                 ],
                 next: "closing",
             },
             // Source paragraphs 145–147.
             "closing": {
                 lines: [
-                    c("对了", "normal"),
-                    c("既然你刚好在", "normal"),
-                    c("管理员证第一次正式使用，要不要留个记录？", "normal2"),
+                    c("Oh ya", "normal"),
+                    c("Kebetulan kamu sedang di sini", "normal"),
+                    c("Karena ini pertama kalinya aku menggunakan kartu administrator resmi, mau kita abadikan?", "normal2"),
                 ],
                 choices: [
-                    {"label":"什么记录？","next":"record-explanation"},
-                    {"label":"好啊","next":"accept"},
-                    {"label":"不要","next":"decline"},
+                    {"label":"Catatan apa?","next":"record-explanation"},
+                    {"label":"Boleh","next":"accept"},
+                    {"label":"Tidak mau","next":"decline"},
                 ],
             },
             // Source paragraphs 154–156.
@@ -494,8 +494,8 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("就只是觉得想给你点什么头衔？", "normal2"),
                 ],
                 choices: [
-                    {"label":"好啊","next":"accept"},
-                    {"label":"不要","next":"decline"},
+                    {"label":"Boleh","next":"accept"},
+                    {"label":"Tidak mau","next":"decline"},
                 ],
             },
             // Source paragraphs 158–158.
@@ -946,7 +946,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                 choices: [
                     {"label":"好！","next":"yes"},
                     {"label":"这什么，二星好感事件？","next":"two-stars"},
-                    {"label":"不要","next":"no"},
+                    {"label":"Tidak mau","next":"no"},
                 ],
             },
             // Source paragraphs 269–271.
@@ -1794,7 +1794,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     a("我听得见。", "normal"),
                     c("你什么时候在那里的？！", "embarrassed"),
                     c("……", "embarrassed"),
-                    c("算了。", "embarrassed"),
+                    c("Sudahlah.", "embarrassed"),
                 ],
                 next: "past-life",
             },
@@ -2063,7 +2063,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("把刚才那段忘掉！", "embarrassed"),
                 ],
                 choices: [
-                    {"label":"不要","next":"wont-forget"},
+                    {"label":"Tidak mau","next":"wont-forget"},
                     {"label":"已经记住了","next":"remembered"},
                 ],
             },
