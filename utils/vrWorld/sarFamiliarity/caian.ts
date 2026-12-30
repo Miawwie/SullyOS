@@ -848,145 +848,145 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             // Source paragraphs 239–239.
             "answer-2": {
                 lines: [
-                    c("我还没说！", "embarrassed"),
+                    c("Aku belum selesai bicara!", "embarrassed"),
                 ],
             },
             // Source paragraphs 240–240.
             "answer-3": {
                 lines: [
-                    c("为什么最后又变成测试管理员？！", "embarrassed"),
+                    c("Kenapa akhirnya aku lagi yang menjadi administrator penguji?!", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C2-09", npc: 'caian', rank: 2, kind: "topic",
-        title: "如果你写我的角色卡", start: "start",
+        title: "Kalau kamu menulis kartu karaktermu tentangku", start: "start",
         nodes: {
             // Source paragraphs 242–242.
             "start": {
                 lines: [
-                    c("如果让你给我写角色卡，你会先写什么性格特质？", "curious"),
+                    c("Kalau kamu diminta menulis kartu karakter untukku, sifat apa yang akan kamu tulis pertama kali?", "curious"),
                 ],
                 choices: [
-                    {"label":"很吵","next":"answer-1"},
-                    {"label":"热血宅宅","next":"answer-2"},
+                    {"label":"Berisik","next":"answer-1"},
+                    {"label":"Otaku penuh semangat","next":"answer-2"},
                     {"label":"Administrator","next":"answer-3"},
                 ],
             },
             // Source paragraphs 246–246.
             "answer-1": {
                 lines: [
-                    c("第一条就这个？！", "embarrassed"),
-                    c("我以前没有很吵啦。", "shy"),
+                    c("Itu yang pertama kamu tulis?!", "embarrassed"),
+                    c("Dulu aku tidak seberisik ini, lho.", "shy"),
                 ],
             },
             // Source paragraphs 247–247.
             "answer-2": {
                 lines: [
-                    c("……没法反驳。", "embarrassed"),
+                    c("…Tidak bisa kubantah.", "embarrassed"),
                 ],
             },
             // Source paragraphs 248–248.
             "answer-3": {
                 lines: [
-                    c("终于有人尊重我的职业身份！", "happy"),
+                    c("Akhirnya ada yang menghormati identitas profesiku!", "happy"),
                 ],
             },
         },
     },
     {
         id: "C2-10", npc: 'caian', rank: 2, kind: "topic",
-        title: "你最近来得挺勤", start: "start",
+        title: "Belakangan kamu sering datang", start: "start",
         nodes: {
             // Source paragraphs 250–250.
             "start": {
                 lines: [
-                    c("你最近来得挺勤的。", "normal"),
+                    c("Belakangan ini kamu cukup sering datang.", "normal"),
                 ],
                 choices: [
-                    {"label":"因为好玩","next":"answer-1"},
-                    {"label":"因为来看你","next":"answer-2"},
-                    {"label":"那我走了","next":"answer-3"},
+                    {"label":"Karena menyenangkan","next":"answer-1"},
+                    {"label":"Karena ingin menemuimu","next":"answer-2"},
+                    {"label":"Kalau begitu aku pergi","next":"answer-3"},
                 ],
             },
             // Source paragraphs 254–254.
             "answer-1": {
                 lines: [
-                    c("那就好！", "happy"),
+                    c("Kalau begitu bagus!", "happy"),
                 ],
             },
             // Source paragraphs 255–255.
             "answer-2": {
                 lines: [
-                    c("诶？那我是不是该准备点更有意思的话题。", "curious", ["curious","shy"]),
-                    c("实际上我一直在准备哦。", "happy"),
+                    c("Eh? Apa aku harus menyiapkan topik yang lebih menarik?", "curious", ["curious","shy"]),
+                    c("Sebenarnya aku sudah menyiapkannya dari tadi.", "happy"),
                 ],
             },
             // Source paragraphs 256–256.
             "answer-3": {
                 lines: [
-                    c("等等啊！", "embarrassed"),
+                    c("Tunggu dulu!", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C2-SPECIAL", npc: 'caian', rank: 2, kind: "event",
-        title: "这个答案对我而言很有意义", start: "start",
+        title: "Jawaban ini sangat berarti bagiku", start: "start",
         nodes: {
             // Source paragraphs 260–263.
             "start": {
                 lines: [
-                    c("（User名）！你来啦！", "normal"),
-                    c("正好，我有件事想问你。", "normal2"),
-                    c("不过可能有点奇怪。", "avoidant"),
-                    c("别紧张！这不是测试，也没有标准答案。", "happy", ["happy","normal2"]),
+                    c("(Nama pengguna)! Kamu datang!", "normal"),
+                    c("Kebetulan, ada sesuatu yang ingin kutanyakan.", "normal2"),
+                    c("Tapi mungkin agak aneh.", "avoidant"),
+                    c("Jangan tegang! Ini bukan ujian dan tidak ada jawaban yang benar.", "happy", ["happy","normal2"]),
                 ],
                 choices: [
                     {"label":"Baik!","next":"yes"},
-                    {"label":"这什么，二星好感事件？","next":"two-stars"},
+                    {"label":"Apa ini, event kedekatan bintang dua?","next":"two-stars"},
                     {"label":"Tidak mau","next":"no"},
                 ],
             },
             // Source paragraphs 269–271.
             "yes": {
                 lines: [
-                    c("太好了！", "happy"),
-                    c("我就知道你会愿意和我聊。", "normal2"),
-                    c("那我直接问了！", "normal"),
+                    c("Bagus sekali!", "happy"),
+                    c("Aku tahu kamu mau mengobrol denganku.", "normal2"),
+                    c("Kalau begitu langsung kutanyakan!", "normal"),
                 ],
                 next: "question-one",
             },
             // Source paragraphs 275–278.
             "two-stars": {
                 lines: [
-                    c("二星？", "curious"),
-                    c("嗯……", "curious"),
-                    c("是不是呢？", "normal2"),
-                    c("既然都点进来了，就不许跳过剧情！", "embarrassed"),
+                    c("Bintang dua?", "curious"),
+                    c("Hm…", "curious"),
+                    c("Benarkah?", "normal2"),
+                    c("Karena kamu sudah membukanya, dilarang melewati ceritanya!", "embarrassed"),
                 ],
                 next: "question-one",
             },
             // Source paragraphs 282–285.
             "no": {
                 lines: [
-                    c("欸！", "curious"),
-                    c("别这样啊！", "embarrassed"),
-                    c("这次轮到我说“不要”了！", "shy"),
-                    c("你只是单纯想这么说试试，对吧？", "avoidant"),
+                    c("Eh!", "curious"),
+                    c("Jangan begitu!", "embarrassed"),
+                    c("Sekarang giliranku mengatakan “tidak mau”!", "shy"),
+                    c("Kamu hanya ingin mencoba mengatakannya, kan?", "avoidant"),
                 ],
                 choices: [
-                    {"label":"被你发现了","next":"caught"},
-                    {"label":"我是认真的","next":"serious-no"},
-                    {"label":"不好说","next":"hard-to-say"},
+                    {"label":"Kamu ketahuan","next":"caught"},
+                    {"label":"Aku serius","next":"serious-no"},
+                    {"label":"Sulit dikatakan","next":"hard-to-say"},
                 ],
             },
             // Source paragraphs 290–291.
             "caught": {
                 lines: [
                     c("Sudah kuduga!", "happy"),
-                    c("那我问了。", "normal"),
+                    c("Kalau begitu, aku bertanya.", "normal"),
                 ],
                 next: "question-one",
             },
@@ -994,39 +994,39 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "serious-no": {
                 lines: [
                     c("……", "avoidant"),
-                    c("好吧。", "avoidant"),
-                    c("那我换个问法。", "curious"),
-                    c("不用认真回答我，随便告诉我第一反应就行。", "normal"),
+                    c("Baiklah.", "avoidant"),
+                    c("Kalau begitu, kuganti cara bertanyanya.", "curious"),
+                    c("Tidak perlu menjawab dengan serius. Katakan saja apa reaksi pertamamu.", "normal"),
                 ],
                 next: "question-one",
             },
             // Source paragraphs 299–300.
             "hard-to-say": {
                 lines: [
-                    c("你这个回答已经很像今天这个问题了。", "happy"),
-                    c("总之，听一下嘛。", "embarrassed"),
+                    c("Jawabanmu sudah sangat mirip dengan pertanyaan hari ini.", "happy"),
+                    c("Pokoknya, dengarkan dulu.", "embarrassed"),
                 ],
                 next: "question-one",
             },
             // Source paragraphs 304–306.
             "question-one": {
                 lines: [
-                    c("如果一个人工人格突然不再回应你。", "warm"),
-                    c("系统没有报错，其他功能看起来也都正常。", "warm"),
-                    c("你第一反应会是什么？", "normal2"),
+                    c("Jika suatu kepribadian buatan tiba-tiba berhenti meresponsmu.", "warm"),
+                    c("Sistem tidak menunjukkan kesalahan dan fungsi lainnya tampak berjalan normal.", "warm"),
+                    c("Apa reaksi pertamamu?", "normal2"),
                 ],
                 choices: [
-                    {"label":"TA 不想说话","next":"refusal"},
-                    {"label":"系统可能坏了","next":"malfunction"},
-                    {"label":"我得去肘击一下","next":"elbow"},
+                    {"label":"Dia tidak ingin bicara","next":"refusal"},
+                    {"label":"Mungkin sistemnya rusak","next":"malfunction"},
+                    {"label":"Aku harus menyikutnya","next":"elbow"},
                 ],
             },
             // Source paragraphs 312–314.
             "refusal": {
                 lines: [
                     c("嗯。", "normal2"),
-                    c("如果 TA 已经拥有拒绝的能力，这确实是最直接的解释。", "avoidant"),
-                    c("问题是，我们怎么知道那真的是“拒绝”？", "curious"),
+                    c("Jika dia sudah memiliki kemampuan untuk menolak, itu memang penjelasan yang paling langsung.", "avoidant"),
+                    c("Masalahnya, bagaimana kita tahu bahwa itu benar-benar sebuah “penolakan”?", "curious"),
                 ],
                 next: "question-two",
             },
