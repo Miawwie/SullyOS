@@ -1399,203 +1399,203 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
             "photo-reward": {
                 lines: [],
                 next: "ending",
-                effect: {"kind":"notice","title":"获得纪念照片「第一次 SAR 会议」","text":"Caian 笑得非常明显。\nAiven 看着镜头，表情和平时没有太大区别。\n（User名）也在照片里。\n照片背面后来多了一行凯恩的字：\n「没有得到答案。不过是一次很好的会议！」"},
+                effect: {"kind":"notice","title":"Memperoleh foto kenangan “Rapat SAR Pertama”","text":"Caian 笑得非常明显。\nAiven 看着镜头，表情和平时没有太大区别。\n（User名）也在照片里。\n照片背面后来多了一行凯恩的字：\n「没有得到答案。不过是一次很好的会议！」"},
             },
             // Source paragraphs 604–604.
             "ending": {
                 lines: [
-                    c("拍得还不错嘛！", "happy"),
+                    c("Hasil fotonya lumayan bagus!", "happy"),
                 ],
             },
         },
     },
     {
         id: "C3-01", npc: 'caian', rank: 3, kind: "topic",
-        title: "以前其实很宅", start: "start",
+        title: "Dulu sebenarnya aku anak rumahan", start: "start",
         nodes: {
             // Source paragraphs 609–609.
             "start": {
                 lines: [
-                    c("你是不是默认我一直都这么吵了？", "curious"),
+                    c("Apa kamu mengira aku memang selalu seribut ini?", "curious"),
                 ],
                 choices: [
-                    {"label":"是啊","next":"answer-1"},
-                    {"label":"艾文说你以前很安静","next":"answer-2"},
+                    {"label":"Iya","next":"answer-1"},
+                    {"label":"Aiven bilang dulu kamu pendiam","next":"answer-2"},
                 ],
             },
             // Source paragraphs 612–612.
             "answer-1": {
                 lines: [
-                    c("完了，形象固定了。", "normal"),
+                    c("Waduh, citraku sudah telanjur melekat.", "normal"),
                 ],
             },
             // Source paragraphs 613–613.
             "answer-2": {
                 lines: [
-                    c("他怎么什么都说！", "embarrassed"),
-                    c("不过, 是真的。", "embarrassed"),
+                    c("Kenapa dia menceritakan semuanya!", "embarrassed"),
+                    c("Tapi, memang benar.", "embarrassed"),
                 ],
             },
         },
     },
     {
         id: "C3-02", npc: 'caian', rank: 3, kind: "topic",
-        title: "Aster 的游戏", start: "start",
+        title: "Game Aster", start: "start",
         nodes: {
             // Source paragraphs 615–615.
             "start": {
                 lines: [
-                    c("Aster 以前动作游戏很菜。我教会她以后，她开始嫌我菜。", "aboutaster"),
+                    c("Dulu Aster payah dalam game aksi. Setelah kuajari, dia malah mulai menganggapku payah.", "aboutaster"),
                 ],
                 choices: [
-                    {"label":"活该","next":"answer-1"},
-                    {"label":"她学得很快？","next":"answer-2"},
+                    {"label":"Rasain","next":"answer-1"},
+                    {"label":"Dia belajar dengan cepat?","next":"answer-2"},
                 ],
             },
             // Source paragraphs 618–618.
             "answer-1": {
                 lines: [
-                    c("你站哪边的？！", "embarrassed"),
+                    c("Kamu berpihak ke siapa?!", "embarrassed"),
                 ],
             },
             // Source paragraphs 619–619.
             "answer-2": {
                 lines: [
-                    c("特别快。", "normal"),
+                    c("Sangat cepat.", "normal"),
                 ],
             },
         },
     },
     {
         id: "C3-03", npc: 'caian', rank: 3, kind: "topic",
-        title: "充电线", start: "start",
+        title: "Kabel pengisi daya", start: "start",
         nodes: {
             // Source paragraphs 621–621.
             "start": {
                 lines: [
-                    c("我现在会把充电线收好。", "normal"),
+                    c("Sekarang aku selalu merapikan kabel pengisi daya.", "normal"),
                 ],
                 choices: [
-                    {"label":"终于学会了","next":"answer-1"},
-                    {"label":"因为 Aster？","next":"answer-2"},
+                    {"label":"Akhirnya kamu belajar juga","next":"answer-1"},
+                    {"label":"Karena Aster?","next":"answer-2"},
                 ],
             },
             // Source paragraphs 624–624.
             "answer-1": {
                 lines: [
-                    c("迟到很多年的生活技能。", "normal"),
+                    c("Keterampilan hidup yang terlambat kupelajari bertahun-tahun.", "normal"),
                 ],
             },
             // Source paragraphs 625–625.
             "answer-2": {
                 lines: [
-                    c("嗯。她以前总提醒。", "aboutaster"),
+                    c("Hm. Dulu dia selalu mengingatkanku.", "aboutaster"),
                 ],
             },
         },
     },
     {
         id: "C3-04", npc: 'caian', rank: 3, kind: "topic",
-        title: "今天不强行热血", start: "start",
+        title: "Hari ini tidak perlu memaksakan semangat", start: "start",
         nodes: {
             // Source paragraphs 627–627.
             "start": {
                 lines: [
-                    c("你今天好像没平时有精神。", "normal"),
+                    c("Hari ini kamu tampak kurang bersemangat dari biasanya.", "normal"),
                 ],
                 choices: [
-                    {"label":"有一点","next":"answer-1"},
-                    {"label":"没事","next":"answer-2"},
+                    {"label":"Sedikit","next":"answer-1"},
+                    {"label":"Tidak apa-apa","next":"answer-2"},
                 ],
             },
             // Source paragraphs 630–630.
             "answer-1": {
                 lines: [
-                    c("那今天不强行热血了。想在这里混时间也行。", "normal"),
+                    c("Kalau begitu, hari ini tidak perlu memaksakan diri untuk bersemangat. Kalau mau menghabiskan waktu di sini juga boleh.", "normal"),
                 ],
             },
             // Source paragraphs 631–631.
             "answer-2": {
                 lines: [
-                    c("好。那我不追问。", "normal"),
+                    c("Baik. Kalau begitu aku tidak akan bertanya lebih jauh.", "normal"),
                 ],
             },
         },
     },
     {
         id: "C3-05", npc: 'caian', rank: 3, kind: "topic",
-        title: "已经有点知道你会怎么选", start: "start",
+        title: "Aku mulai bisa menebak pilihanmu", start: "start",
         nodes: {
             // Source paragraphs 633–633.
             "start": {
                 lines: [
-                    c("我发现我已经有点知道你会选哪个选项了。", "normal"),
+                    c("Aku sadar bahwa aku mulai bisa menebak pilihan mana yang akan kamu pilih.", "normal"),
                 ],
                 choices: [
-                    {"label":"那你猜","next":"answer-1"},
-                    {"label":"别擅自了解我","next":"answer-2"},
+                    {"label":"Coba tebak","next":"answer-1"},
+                    {"label":"Jangan sok mengenalku","next":"answer-2"},
                 ],
             },
             // Source paragraphs 636–636.
             "answer-1": {
                 lines: [
-                    c("不猜。猜错很丢人。", "embarrassed"),
+                    c("Tidak mau menebak. Memalukan kalau salah.", "embarrassed"),
                 ],
             },
             // Source paragraphs 637–637.
             "answer-2": {
                 lines: [
-                    c("认识久了当然会记住一点嘛。", "shy"),
+                    c("Kalau sudah lama saling mengenal, tentu ada hal-hal yang kuingat.", "shy"),
                 ],
             },
         },
     },
     {
         id: "C3-06", npc: 'caian', rank: 3, kind: "topic",
-        title: "管理员证照片后续", start: "start",
+        title: "Kelanjutan foto kartu administrator", start: "start",
         nodes: {
             // Source paragraphs 639–639.
             "start": {
                 lines: [
-                    c("你还记得我管理员证那张照片吗？", "curious"),
+                    c("Kamu masih ingat foto di kartu administrator-ku?", "curious"),
                 ],
                 choices: [
-                    {"label":"记得","next":"answer-1"},
-                    {"label":"忘了","next":"answer-2"},
+                    {"label":"Ingat","next":"answer-1"},
+                    {"label":"Lupa","next":"answer-2"},
                 ],
             },
             // Source paragraphs 642–642.
             "answer-1": {
                 lines: [
-                    c("……你不会还记得你当时怎么评价的吧。", "shy"),
+                    c("…Jangan-jangan kamu masih ingat komentarmu waktu itu?", "shy"),
                 ],
             },
             // Source paragraphs 643–643.
             "answer-2": {
                 lines: [
-                    c("很好！请继续保持。", "happy"),
+                    c("Bagus! Pertahankan terus.", "happy"),
                 ],
             },
         },
     },
     {
         id: "C3-07", npc: 'caian', rank: 3, kind: "topic",
-        title: "如果我消失几天", start: "start",
+        title: "Kalau aku menghilang beberapa hari", start: "start",
         nodes: {
             // Source paragraphs 645–645.
             "start": {
                 lines: [
-                    c("如果我哪天几天没来活动室，你会发现吗？", "curious"),
+                    c("Kalau suatu hari aku tidak datang ke ruang kegiatan selama beberapa hari, apa kamu akan menyadarinya?", "curious"),
                 ],
                 choices: [
-                    {"label":"会","next":"answer-1"},
-                    {"label":"不一定","next":"answer-2"},
+                    {"label":"Ya","next":"answer-1"},
+                    {"label":"Belum tentu","next":"answer-2"},
                 ],
             },
             // Source paragraphs 648–648.
             "answer-1": {
                 lines: [
-                    c("……好。那我尽量别无故消失。", "shy"),
+                    c("…Baik. Kalau begitu, sebisa mungkin aku tidak akan menghilang tanpa alasan.", "shy"),
                 ],
             },
             // Source paragraphs 649–649.
@@ -1644,7 +1644,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("你会记住别人那些完全没用的小事吗？", "curious"),
                 ],
                 choices: [
-                    {"label":"会","next":"answer-1"},
+                    {"label":"Ya","next":"answer-1"},
                     {"label":"不会","next":"answer-2"},
                 ],
             },
@@ -1897,7 +1897,7 @@ export const CAIAN_SCENES: FamiliarityScene[] = [
                     c("现在想想，多少有点虚张声势。", "normal2"),
                 ],
                 choices: [
-                    {"label":"有一点","next":"a-little"},
+                    {"label":"Sedikit","next":"a-little"},
                     {"label":"我觉得挺帅的","next":"cool"},
                     {"label":"原来你自己也知道","next":"you-knew"},
                 ],
