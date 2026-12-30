@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = fs.realpathSync(process.argv[2]);
-const config = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
+const config = JSON.parse(fs.readFileSync(path.join(root, 'app/src/main/assets/capacitor.config.json'), 'utf8'));
 if (config.appId !== 'com.aetheros.simulator') throw new Error('Unexpected Capacitor application ID');
 
-const dir = fs.realpathSync(path.join(root, 'android/app/src/main/java/com/aetheros/simulator'));
+const dir = fs.realpathSync(path.join(root, 'app/src/main/java/com/aetheros/simulator'));
 const activity = fs.realpathSync(path.join(dir, 'MainActivity.java'));
 const helper = path.join(dir, 'ImmersiveSystemBars.java');
 for (const target of [activity, fs.existsSync(helper) ? fs.realpathSync(helper) : helper]) {
