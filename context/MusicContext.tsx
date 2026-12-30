@@ -41,6 +41,10 @@ export interface Song {
   duration: number;
   fee: number;
   // ── Local-source extensions (used for AI-generated songs from 写歌 App) ──
+  /** SoundCloud track stream URL; only populated after resolving a playable public track. */
+  externalStreamUrl?: string;
+  externalSource?: 'soundcloud';
+  externalPermalinkUrl?: string;
   /** True for songs not from netease — play them via blob from IndexedDB. */
   local?: boolean;
   /** IndexedDB key (under DB.assets) where the audio Blob lives. */
@@ -880,6 +884,26 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               title: song.name,
               artist: song.artists,
               album: song.album,
+            });
+          } catch {}
+        }
+        setLoadingSong(false);
+        return;
+      }
+
+      // External provider branch: SoundCloud tracks resolve their own stream URL and never call NetEase.
+      if (song.externalSource === 'soundcloud' && song.externalStreamUrl) {
+        const a = audioRef.current!;
+        if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src);
+        a.src = song.externalStreamUrl;
+        a.play().catch(() => {});
+        setLyric([]);
+        setTlyric([]);
+        if ('mediaSession' in navigator) {
+          try {
+            (navigator as any).mediaSession.metadata = new (window as any).MediaMetadata({
+              title: song.name, artist: song.artists, album: song.album,
+              artwork: song.albumPic ? [{ src: song.albumPic, sizes: '512x512', type: 'image/jpeg' }] : [],
             });
           } catch {}
         }
