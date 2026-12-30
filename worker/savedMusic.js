@@ -102,10 +102,10 @@ async function requireOwner(request,env) {
 async function storage(env,owner) {
   const db=requireDb(env);
   await db.prepare('DELETE FROM sm_uploads WHERE created_at<?').bind(now()-86400).run();
-  const used=await db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS n FROM sm_songs WHERE owner_email=?').bind(owner).first();
+  const used=await db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS audio,COALESCE(SUM(artwork_bytes),0) AS artwork FROM sm_songs WHERE owner_email=?').bind(owner).first();
   const pending=await db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS n FROM sm_uploads WHERE owner_email=?').bind(owner).first();
-  const usedBytes=Number(used?.n||0), reservedBytes=Number(pending?.n||0);
-  return {usedBytes,reservedBytes,limitBytes:MAX_QUOTA,audioBytes:usedBytes,artworkBytes:0,availableBytes:Math.max(0,MAX_QUOTA-usedBytes-reservedBytes)};
+  const audioBytes=Number(used?.audio||0),artworkBytes=Number(used?.artwork||0),usedBytes=audioBytes+artworkBytes,reservedBytes=Number(pending?.n||0);
+  return {usedBytes,reservedBytes,limitBytes:MAX_QUOTA,audioBytes,artworkBytes,availableBytes:Math.max(0,MAX_QUOTA-usedBytes-reservedBytes)};
 }
 function validAudioSignature(bytes,mime) {
   const b=new Uint8Array(bytes), s=(a,z)=>String.fromCharCode(...b.slice(a,z));
@@ -266,6 +266,21 @@ async function handle(request,env) {
       db.prepare('DELETE FROM sm_songs WHERE id=? AND owner_email=?').bind(id,owner)
     ]);
     return json({ok:true});
+  }
+  const artwork=path.match(/^\\/artwork\\/(\\d+)$/);
+  if(artwork&&request.method==='POST'){
+    const id=Number(artwork[1]),row=await getSong(env,owner,id);if(!row)return error('Lagu tidak ditemukan.',404);
+    const body=await request.json(),dataUrl=String(body.dataUrl||'');
+    const match=dataUrl.match(/^data:(image\\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if(!match)return error('Artwork harus berupa PNG, JPEG, atau WebP.');
+    const bytes=Uint8Array.from(atob(match[2]),ch=>ch.charCodeAt(0));
+    if(bytes.length>512*1024)return error('Artwork maksimal 512 KB.',413);
+    const valid=match[1]==='image/png'?bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71:match[1]==='image/jpeg'?bytes[0]===255&&bytes[1]===216&&bytes[2]===255:bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';
+    if(!valid)return error('Signature artwork tidak valid.');
+    const current=await storage(env,owner),oldBytes=Number(row.artwork_bytes||0);
+    if(bytes.length-oldBytes>current.availableBytes)return error('Kuota Saved Music 10 GB tidak mencukupi untuk artwork.',413);
+    await db.prepare('UPDATE sm_songs SET artwork_url=?,artwork_bytes=? WHERE id=? AND owner_email=?').bind(dataUrl,bytes.length,id,owner).run();
+    const updated=await getSong(env,owner,id);return json({song:publicTrack(updated)});
   }
   const favorite=path.match(/^\/favorites\/(\d+)$/);
   if(favorite&&(request.method==='POST'||request.method==='DELETE')){

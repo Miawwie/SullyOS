@@ -39,6 +39,7 @@ export const savedMusicApi={
   uploadComplete:(uploadId:string,driveFileId:string,file:File,meta:{title:string;artist:string;album:string;genre:string;year:number|null;duration:number})=>
     request<{song:SavedMusicTrack}>('/upload/complete',{method:'POST',body:JSON.stringify({uploadId,driveFileId,...meta})}),
   importUrl:(url:string)=>request<{song:SavedMusicTrack}>('/import-url',{method:'POST',body:JSON.stringify({url})}),
+  saveArtwork:(id:number,dataUrl:string)=>request<{song:SavedMusicTrack}>('/artwork/'+id,{method:'POST',body:JSON.stringify({dataUrl})}),
   updateTrack:(id:number,patch:Partial<Pick<SavedMusicTrack,'title'|'artist'|'album'|'genre'|'year'|'duration'>>)=>request<{song:SavedMusicTrack}>('/library/'+id,{method:'PATCH',body:JSON.stringify(patch)}),
   deleteTrack:(id:number)=>request<{ok:boolean}>('/library/'+id,{method:'DELETE'}),
   favorite:(id:number,favorite:boolean)=>request<{ok:boolean}>('/favorites/'+id,{method:favorite?'POST':'DELETE'}),
@@ -81,7 +82,8 @@ export async function uploadWithProgress(
     void savedMusicApi.cancelUpload(init.uploadId).catch(()=>{});
     throw error;
   }
-  const result=await savedMusicApi.uploadComplete(init.uploadId,uploaded.id,file,meta);
+  let result=await savedMusicApi.uploadComplete(init.uploadId,uploaded.id,file,meta);
+  if((meta as any).artworkDataUrl){result=await savedMusicApi.saveArtwork(result.song.id,(meta as any).artworkDataUrl);}
   onProgress(100);
   return result.song;
 }

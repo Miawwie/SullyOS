@@ -1,0 +1,1 @@
+ALTER TABLE sm_songs ADD COLUMN artwork_bytes INTEGER NOT NULL DEFAULT 0;
