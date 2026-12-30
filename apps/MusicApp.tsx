@@ -515,7 +515,7 @@ const MusicApp: React.FC = () => {
             onClick={() => {
               try {
                 const parsed = new URL(bandcampInput.trim());
-                if (parsed.protocol !== 'https:' || !/(^|\\.)bandcamp\\.com$/i.test(parsed.hostname) || !parsed.pathname.includes('/EmbeddedPlayer/')) {
+                if (parsed.protocol !== 'https:' || !(parsed.hostname === 'bandcamp.com' || parsed.hostname.endsWith('.bandcamp.com')) || !parsed.pathname.includes('/EmbeddedPlayer/')) {
                   setBandcampError('Gunakan URL HTTPS player resmi Bandcamp (EmbeddedPlayer).');
                   return;
                 }
