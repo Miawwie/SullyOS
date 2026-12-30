@@ -3,7 +3,7 @@
  * 将主代理 worker/index.js 安全同步到 Cloudflare Workers（默认对应 proxy.friedsully.com / sully-n）。
  *
  * 安全护栏：
- *   1. 只更新已存在的目标 Worker：先遍历当前 Token 可见的全部账号，通过自定义域名绑定
+ *   1. 以多模块格式上传 index.js 与 savedMusic.js，并只更新已存在的目标 Worker：先遍历当前 Token 可见的全部账号，通过自定义域名绑定
  *      （proxy.friedsully.com）或既有脚本设置（sully-n / sully-proxy）定位目标；找不到时绝不新建孤儿 Worker。
  *   2. 走 Cloudflare Script Upload API（PUT /accounts/:id/workers/scripts/:name）并携带
  *      keep_bindings: ['secret_text', 'secret_key', 'plain_text']，只替换脚本正文，保留面板已有的环境变量、
@@ -154,9 +154,11 @@ if (!located) {
 }
 
 const codePath = resolve(process.cwd(), 'worker/index.js');
+const savedMusicPath = resolve(process.cwd(), 'worker/savedMusic.js');
 const code = readFileSync(codePath, 'utf8');
-if (code.length < 20_000) {
-  throw new Error(`worker/index.js 体积异常 (${code.length} bytes)，中止上传`);
+const savedMusicCode = readFileSync(savedMusicPath, 'utf8');
+if (code.length < 20_000 || savedMusicCode.length < 10_000) {
+  throw new Error(`Worker 模块体积异常 (index.js: ${code.length}, savedMusic.js: ${savedMusicCode.length})，中止上传`);
 }
 
 // 保留除 secret_text / secret_key / plain_text 外已在 settings 中声明的资源绑定（KV / D1 / R2 等），
@@ -181,6 +183,7 @@ const metadata = {
 const form = new FormData();
 form.set('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
 form.set('index.js', new Blob([code], { type: 'application/javascript+module' }), 'index.js');
+form.set('savedMusic.js', new Blob([savedMusicCode], { type: 'application/javascript+module' }), 'savedMusic.js');
 
 const upload = await cfFetch(
   `/accounts/${located.accountId}/workers/scripts/${encodeURIComponent(located.scriptName)}`,
@@ -192,5 +195,5 @@ if (!upload.ok) {
 }
 
 console.log(
-  `已成功更新账号 ${maskId(located.accountId)} 下的 "${located.scriptName}" (${code.length} bytes, 匹配方式: ${located.matchedBy})`,
+  `已成功更新账号 ${maskId(located.accountId)} 下的 "${located.scriptName}" (${code.length} + ${savedMusicCode.length} bytes, multi-module, 匹配方式: ${located.matchedBy})`,
 );
