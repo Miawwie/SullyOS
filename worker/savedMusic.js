@@ -17,7 +17,7 @@ const trackFromRow = row => ({
   year:row.year == null ? null : Number(row.year), duration:Number(row.duration || 0), mimeType:row.mime_type,
   sizeBytes:Number(row.size_bytes || 0), uploadedAt:row.uploaded_at, favorite:!!row.favorite,
   playCount:Number(row.play_count || 0), lastPlayedAt:row.last_played_at || null,
-  artworkUrl:row.artwork_url || null, driveFileId:row.drive_file_id
+  artworkUrl:row.artwork_url || null, lyricsText:row.lyrics_text || '', lyricTimings:(()=>{try{return JSON.parse(row.lyric_timings||'[]')}catch{return []}})(), driveFileId:row.drive_file_id
 });
 function requireDb(env) { if (!env.SAVED_MUSIC_DB) throw Object.assign(new Error('Saved Music database belum dikonfigurasi.'),{status:503}); return env.SAVED_MUSIC_DB; }
 async function encrypt(value, env) {
@@ -301,6 +301,16 @@ async function handle(request,env) {
     if(bytes.length-oldBytes>current.availableBytes)return error('Kuota Saved Music 10 GB tidak mencukupi untuk artwork.',413);
     await db.prepare('UPDATE sm_songs SET artwork_url=?,artwork_bytes=? WHERE id=? AND owner_email=?').bind(dataUrl,bytes.length,id,owner).run();
     const updated=await getSong(env,owner,id);return json({song:publicTrack(updated)});
+  }
+  const lyrics=path.match(/^\/lyrics\/(\d+)$/);
+  if(lyrics&&request.method==='PUT'){
+    const id=Number(lyrics[1]),row=await getSong(env,owner,id);if(!row)return error('Lagu tidak ditemukan.',404);
+    const body=await request.json(),lyricsText=String(body.lyricsText||'').slice(0,50000);
+    const timings=Array.isArray(body.lyricTimings)?body.lyricTimings.slice(0,3000).map(v=>Math.max(0,Math.min(86400,Number(v)||0))):[];
+    const nonEmpty=lyricsText.split(/\\r?\\n/).filter(line=>line.trim()&&!/^\\[[^\\]]+\\]$/.test(line.trim()));
+    if(timings.length&&timings.length!==nonEmpty.length)return error('Jumlah timestamp harus sama dengan jumlah baris lirik.');
+    await db.prepare('UPDATE sm_songs SET lyrics_text=?,lyric_timings=? WHERE id=? AND owner_email=?').bind(lyricsText,JSON.stringify(timings),id,owner).run();
+    return json({song:publicTrack(await getSong(env,owner,id))});
   }
   const favorite=path.match(/^\/favorites\/(\d+)$/);
   if(favorite&&(request.method==='POST'||request.method==='DELETE')){
