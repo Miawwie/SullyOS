@@ -203,7 +203,7 @@ const withoutNeteaseSongs = (state: { queue: Song[]; idx: number }) => {
  * 不知道在放哪首时按网页版原样放行。
  */
 export const canAddSongToCharPlaylist = (song?: Song | null): boolean =>
-  packageHas('neteaseMusic') && song?.localFileId == null;
+  packageHas('neteaseMusic') && song?.localFileId == null && song?.externalSource !== 'soundcloud';
 
 const saveState = async (queue: Song[], idx: number, album: Song[]) => {
   const stored = localStorage.getItem(LS_STATE_KEY);
