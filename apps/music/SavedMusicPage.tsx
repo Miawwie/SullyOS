@@ -242,12 +242,12 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
     <span className="hidden md:block text-[10px] text-white/35">{formatBytes(track.sizeBytes)}</span>
     <span className="w-10 text-right text-xs tabular-nums text-white/45">{formatAudioTime(track.duration)}</span>
     {activePlaylist!==null&&<><button onClick={()=>void movePlaylistTrack(track.id,-1)} className="p-1 text-white/35 hover:text-white"><ArrowUp size={14}/></button><button onClick={()=>void movePlaylistTrack(track.id,1)} className="p-1 text-white/35 hover:text-white"><ArrowDown size={14}/></button></>}
-    <button onClick={()=>void playNext(track)} title="Play next" className="p-2 text-white/35 hover:text-violet-200"><ListPlus size={16}/></button>
-    <button onClick={()=>void toggleFavorite(track)} title="Favorite" className={'p-2 '+(track.favorite?'text-pink-300':'text-white/35 hover:text-pink-300')}><Heart size={17} weight={track.favorite?'fill':'regular'}/></button>
-    <button onClick={()=>{setLyricEditing(track);setLyricDraft(track.lyricsText||'');}} title="Edit lyrics" className={'p-2 '+(track.lyricsText?'text-violet-200':'text-white/35 hover:text-violet-200')}><ListMusic size={16}/></button>
-    <button onClick={()=>setEditing(track)} title="Edit metadata and artwork" className="p-2 text-white/35 hover:text-white"><PencilSimple size={16}/></button>
-    <button onClick={()=>void share('song',track.id)} title="Share" className="p-2 text-white/35 hover:text-white"><ShareNetwork size={16}/></button>
-    <input type="checkbox" aria-label={'Select '+track.title} checked={selected.includes(track.id)} onChange={e=>setSelected(prev=>e.target.checked?[...prev,track.id]:prev.filter(id=>id!==track.id))} className="accent-violet-400"/>
+    <button onClick={()=>void playNext(track)} title="Play next" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl p-2 text-white/50 hover:bg-white/5 hover:text-[#f2c17e]"><ListPlus size={16}/></button>
+    <button onClick={()=>void toggleFavorite(track)} title="Favorite" className={'grid h-10 w-10 shrink-0 place-items-center rounded-xl '+(track.favorite?'text-pink-300':'text-white/35 hover:text-pink-300')}><Heart size={17} weight={track.favorite?'fill':'regular'}/></button>
+    <button onClick={()=>{setLyricEditing(track);setLyricDraft(track.lyricsText||'');}} title="Edit lyrics" className={'hidden sm:inline-flex p-2 '+(track.lyricsText?'text-violet-200':'text-white/35 hover:text-violet-200')}><ListMusic size={16}/></button>
+    <button onClick={()=>setEditing(track)} title="Edit metadata and artwork" className="hidden sm:inline-flex p-2 text-white/35 hover:text-white"><PencilSimple size={16}/></button>
+    <button onClick={()=>void share('song',track.id)} title="Share" className="hidden sm:inline-flex p-2 text-white/35 hover:text-white"><ShareNetwork size={16}/></button>
+    <input type="checkbox" aria-label={'Select '+track.title} checked={selected.includes(track.id)} onChange={e=>setSelected(prev=>e.target.checked?[...prev,track.id]:prev.filter(id=>id!==track.id))} className="hidden accent-violet-400 sm:block"/>
   </div>;
 
   if(loading)return <div className="absolute inset-0 grid place-items-center bg-[#100b1c] text-white/60">Memuat Saved Music…</div>;
