@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {
-  ArrowLeft,ArrowUp,ArrowDown,ArrowRight,SkipBack,SkipForward,CloudArrowUp,MusicNote,Play,Pause,Heart,MagnifyingGlass,Plus,Trash,
+  ArrowLeft,ArrowUp,ArrowDown,CloudArrowUp,MusicNote,Play,Pause,Heart,MagnifyingGlass,Plus,Trash,
   ShareNetwork,Disc,Users,ClockCounterClockwise,HardDrives,ListMusic,UploadSimple,LinkSimple,X,ChartLine,Queue,SlidersHorizontal,
   CheckCircle,WarningCircle,PencilSimple,Shuffle,Repeat,GoogleLogo,SignOut,Check,
 } from '@phosphor-icons/react';
@@ -18,7 +18,7 @@ const NAV:{id:SavedMusicSection;label:string;icon:React.ElementType}[]=[
   {id:'playlists',label:'Playlists',icon:ListMusic},{id:'queue',label:'Play Queue',icon:Queue},{id:'statistics',label:'Statistics',icon:ChartLine},{id:'upload',label:'Upload Music',icon:CloudArrowUp},
   {id:'storage',label:'Storage Manager',icon:HardDrives},{id:'trash',label:'Recently Deleted',icon:Trash},{id:'settings',label:'Settings',icon:SignOut},
 ];
-const panel='rounded-[22px] border border-violet-200/[.12] bg-gradient-to-br from-[#2b1d3d]/80 to-[#1b1228]/85 shadow-[0_18px_55px_rgba(5,2,15,.28)] backdrop-blur-2xl';
+const panel='rounded-2xl border border-white/10 bg-white/[.055] shadow-[0_12px_40px_rgba(28,12,55,.18)] backdrop-blur-xl';
 const action='inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition active:scale-[.98] disabled:opacity-40';
 const accepted=/\.(mp3|flac|wav|m4a|aac|ogg|opus)$/i;
 const playerSong=(s:SavedMusicTrack,url:string):Song=>({
@@ -34,8 +34,7 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
   const [section,setSection]=useState<SavedMusicSection>('overview');
   const [connected,setConnected]=useState(false);
   const [email,setEmail]=useState('');
-  const [songs,setSongs]=useState<SavedMusicTrack[]>([]);
-  const [trashedSongs,setTrashedSongs]=useState<SavedMusicTrack[]>([]);
+  const [songs,setSongs]=useState<SavedMusicTrack[]>([]);\n  const [trashedSongs,setTrashedSongs]=useState<SavedMusicTrack[]>([]);
   const [playlists,setPlaylists]=useState<any[]>([]);
   const [storage,setStorage]=useState<SavedMusicStorage>({usedBytes:0,reservedBytes:0,limitBytes:SAVED_MUSIC_LIMIT_BYTES,audioBytes:0,artworkBytes:0,availableBytes:SAVED_MUSIC_LIMIT_BYTES});
   const [loading,setLoading]=useState(true);
@@ -68,8 +67,8 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
       const session=await savedMusicApi.session();
       setConnected(session.connected);setEmail(session.email||'');
       if(!session.connected){setSongs([]);setPlaylists([]);setTrashedSongs([]);return;}
-      const [library,storageData,playlistData,trashData]=await Promise.all([savedMusicApi.library(),savedMusicApi.storage(),savedMusicApi.playlists(),savedMusicApi.trash()]);
-      setSongs(library.songs||[]);setStorage(storageData.storage);setPlaylists(playlistData.playlists||[]);setTrashedSongs(trashData.songs||[]);
+      const [library,storageData,playlistData]=await Promise.all([savedMusicApi.library(),savedMusicApi.storage(),savedMusicApi.playlists()]);
+      setSongs(library.songs||[]);setStorage(storageData.storage);setPlaylists(playlistData.playlists||[]);
     }catch(e:any){toast(e.message||'Gagal memuat koleksi Saved Music.','error');}
     finally{setLoading(false);}
   },[toast]);
@@ -219,11 +218,11 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
 
   if(loading)return <div className="absolute inset-0 grid place-items-center bg-[#100b1c] text-white/60">Memuat Saved Music…</div>;
   return <div className="absolute inset-0 flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_15%_0%,#39245f_0%,#171026_42%,#0e0a18_100%)] text-white">
-    <header className="relative z-10 flex h-[68px] shrink-0 items-center gap-3 border-b border-violet-200/10 bg-[#120b1c]/75 px-4 shadow-[0_8px_32px_rgba(0,0,0,.18)] backdrop-blur-2xl sm:px-6">
-      <button onClick={onBack} className="grid h-10 w-10 place-items-center rounded-2xl border border-white/10 bg-white/[.045] text-white/70 transition hover:border-violet-300/30 hover:bg-violet-400/10"><ArrowLeft size={18}/></button>
-      <div className="flex min-w-0 items-center gap-2.5"><div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-violet-400 to-fuchsia-500 shadow-lg shadow-violet-950/50"><MusicNote size={19} weight="fill"/></div><div><div className="text-[13px] font-bold tracking-[.12em]">SULLY<span className="text-violet-300">MUSIC</span></div><div className="text-[9px] tracking-[.18em] text-white/35">YOUR PRIVATE SOUNDSPACE</div></div></div>
-      <div className="mx-auto hidden w-full max-w-xl items-center gap-2 rounded-2xl border border-white/10 bg-black/20 px-4 lg:flex"><MagnifyingGlass size={16} className="text-violet-200/60"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your songs, albums and artists…" className="h-10 min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-white/30"/><span className="rounded-md border border-white/10 px-1.5 py-0.5 text-[9px] text-white/25">⌘ K</span></div>
-      <div className="ml-auto flex items-center gap-2"><span className="hidden max-w-40 truncate text-[10px] text-violet-100/60 sm:block">{connected?email:'Not connected'}</span><button onClick={()=>void refresh()} title="Refresh library" className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[.04] text-white/55 hover:bg-white/10"><ArrowRight size={15}/></button><button onClick={()=>setSection('settings')} title="Settings" className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[.04] text-white/55 hover:bg-white/10"><SlidersHorizontal size={15}/></button></div>
+    <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+      <button onClick={onBack} className="rounded-xl p-2 text-white/70 hover:bg-white/10"><ArrowLeft size={19}/></button>
+      <div className="min-w-0 flex-1"><div className="text-sm font-semibold tracking-wide">Saved Music</div><div className="text-[10px] text-white/40">Your personal cloud library</div></div>
+      {connected&&<span className="hidden sm:block max-w-40 truncate text-[10px] text-emerald-200/80">{email}</span>}
+      <button onClick={()=>void refresh()} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-white/70 hover:bg-white/10">Refresh</button>
     </header>
     {!connected?<div className="flex-1 overflow-y-auto p-5">
       <div className="mx-auto mt-8 max-w-lg rounded-3xl border border-white/10 bg-white/[.06] p-7 text-center shadow-2xl backdrop-blur-xl">
@@ -234,15 +233,10 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
         <p className="mt-4 text-[10px] text-white/35">Akses Drive hanya untuk file yang dibuat atau dipilih oleh aplikasi.</p>
       </div>
     </div>:<>
-      <div className="flex min-h-0 flex-1">
-      <aside className="hidden w-[218px] shrink-0 flex-col border-r border-violet-200/10 bg-[#130c20]/55 px-3 py-5 backdrop-blur-xl lg:flex">
-        <div className="mb-3 px-3 text-[9px] font-bold uppercase tracking-[.24em] text-violet-200/35">Your space</div>
-        <nav className="space-y-1">{NAV.map((item,i)=>{const Icon=item.icon;return <button key={item.id} onClick={()=>{setSection(item.id);setActivePlaylist(null);setSelected([]);}} className={'group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[11px] transition '+(section===item.id?'bg-gradient-to-r from-violet-500/25 to-fuchsia-500/10 text-violet-100 shadow-[inset_2px_0_0_#c4a5ff]':'text-white/45 hover:bg-white/[.045] hover:text-white/85')}><Icon size={16} weight={section===item.id?'fill':'regular'}/><span className="flex-1">{item.label}</span>{section===item.id&&<span className="h-1.5 w-1.5 rounded-full bg-violet-300 shadow-[0_0_10px_#c4a5ff]"/>}</button>;})}</nav>
-        <div className="mt-auto rounded-2xl border border-violet-300/10 bg-gradient-to-br from-violet-500/15 to-fuchsia-500/[.06] p-3"><div className="mb-2 flex items-center gap-2 text-[10px] font-semibold text-violet-100"><HardDrives size={14}/> Cloud space</div><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-300 to-fuchsia-400" style={{width:pct+'%'}}/></div><div className="mt-2 flex justify-between text-[9px] text-white/40"><span>{pct}% used</span><span>10 GB</span></div></div>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-      <nav className="flex gap-1 overflow-x-auto border-b border-white/10 bg-[#160e24]/55 px-3 py-2 [scrollbar-width:none] lg:hidden">{NAV.map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>{setSection(item.id);setActivePlaylist(null);setSelected([]);}} className={'inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-[11px] transition '+(section===item.id?'bg-violet-400/20 text-violet-100 ring-1 ring-violet-300/20':'text-white/45 hover:bg-white/5 hover:text-white/80')}><Icon size={15}/>{item.label}</button>;})}</nav>
-      <main className="flex-1 overflow-y-auto p-3 pb-24 sm:p-5 xl:p-7">
+      <nav className="flex gap-1 overflow-x-auto border-b border-white/10 px-3 py-2 [scrollbar-width:none]">
+        {NAV.map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>{setSection(item.id);setActivePlaylist(null);setSelected([]);}} className={'inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-[11px] transition '+(section===item.id?'bg-violet-400/20 text-violet-100 ring-1 ring-violet-300/20':'text-white/45 hover:bg-white/5 hover:text-white/80')}><Icon size={15}/>{item.label}</button>;})}
+      </nav>
+      <main className="flex-1 overflow-y-auto p-3 pb-24 sm:p-5">
         {section==='statistics'&&<div className="mx-auto max-w-6xl space-y-4">
           <div><div className="text-[10px] uppercase tracking-[.24em] text-violet-200/55">Your listening world</div><h1 className="mt-1 text-2xl font-semibold">Listening Statistics</h1><p className="mt-1 text-xs text-white/40">A snapshot of your personal music collection.</p></div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -307,15 +301,14 @@ const SavedMusicPage:React.FC<Props>=({onBack,onOpenPlayer,onToast})=>{
         {section==='storage'&&<div className="mx-auto max-w-3xl space-y-4"><h1 className="text-xl font-semibold">Storage Manager</h1><div className={panel+' p-5'}><div className="flex items-end justify-between"><div><div className="text-xs text-white/45">Used storage</div><div className="mt-1 text-3xl font-semibold">{formatBytes(storage.usedBytes+storage.reservedBytes)}</div></div><div className="text-right"><div className="text-xs text-white/45">Available</div><div className="mt-1 text-xl font-semibold text-violet-200">{formatBytes(storage.availableBytes)}</div></div></div><div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400" style={{width:pct+'%'}}/></div><div className="mt-2 flex justify-between text-xs text-white/40"><span>{pct}%</span><span>10 GB limit</span></div></div><div className={panel+' divide-y divide-white/10'}>{[['Audio files',storage.audioBytes],['Artwork',storage.artworkBytes],['Pending uploads',storage.reservedBytes]].map(([name,value]:any)=><div key={name} className="flex justify-between p-4 text-xs"><span className="text-white/55">{name}</span><span>{formatBytes(value)}</span></div>)}</div></div>}
         {section==='settings'&&<div className="mx-auto max-w-3xl space-y-4"><h1 className="text-xl font-semibold">Settings</h1><div className={panel+' p-5'}><div className="flex items-center gap-3"><GoogleLogo size={28} className="text-violet-200"/><div className="min-w-0 flex-1"><div className="text-sm font-semibold">Google Drive connection</div><div className="truncate text-xs text-white/45">{email||'Connected'}</div></div><span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] text-emerald-200">Connected</span></div><button onClick={()=>void disconnect()} className={action+' mt-4 border border-rose-300/20 text-rose-200'}><SignOut size={14}/> Disconnect</button></div><div className={panel+' p-5'}><div className="text-sm font-semibold">Library preferences</div><p className="mt-2 text-xs leading-5 text-white/45">Saved Music uses the existing SullyOS music player. Your private Drive folder is not made public; sharing links grant access only to the selected song or playlist.</p><div className="mt-3 flex items-center justify-between text-xs"><span className="text-white/50">Application storage limit</span><span>10 GB</span></div></div></div>}
       </main>
-      </div></div>
     </>}
     {connected&&current&&<div className="absolute bottom-0 left-0 right-0 z-20 border-t border-violet-200/15 bg-[#171026]/95 px-3 py-2 shadow-[0_-12px_40px_rgba(0,0,0,.35)] backdrop-blur-2xl">
       <div className="mx-auto flex max-w-6xl items-center gap-3">
         <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-violet-400/15">{current.albumPic?<img src={current.albumPic} alt="" className="h-full w-full object-cover"/>:<MusicNote className="m-3 text-violet-200"/>}</div>
         <button onClick={onOpenPlayer} className="min-w-0 flex-1 text-left"><div className="truncate text-xs font-semibold">{current.name}</div><div className="truncate text-[10px] text-white/45">{current.artists}</div></button>
-        <button onClick={prevSong} className="rounded-full p-2 text-white/65 hover:bg-white/10" aria-label="Previous track"><SkipBack size={16}/></button>
+        <button onClick={prevSong} className="rounded-full p-2 text-white/65 hover:bg-white/10" aria-label="Previous track"><ArrowLeft size={16}/></button>
         <button onClick={togglePlay} className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 text-white shadow-lg shadow-violet-950/40" aria-label={playing?'Pause':'Play'}>{playing?<Pause size={16} weight="fill"/>:<Play size={16} weight="fill"/>}</button>
-        <button onClick={nextSong} className="rounded-full p-2 text-white/65 hover:bg-white/10" aria-label="Next track"><SkipForward size={16}/></button>
+        <button onClick={nextSong} className="rounded-full p-2 text-white/65 hover:bg-white/10" aria-label="Next track"><ArrowUp size={16}/></button>
         <button onClick={()=>setSection('queue')} className="rounded-xl p-2 text-violet-200 hover:bg-white/10" aria-label="Open queue"><Queue size={17}/></button>
       </div>
     </div>}
