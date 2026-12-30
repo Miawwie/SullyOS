@@ -38,6 +38,7 @@ interface Props {
   onOpenSettings: () => void;
   onOpenLocal: () => void;
   onVisitChar: (charId: string) => void;
+  onOpenBandcamp: () => void;
 }
 
 const LocalLibraryEntry: React.FC<{ onOpen: () => void }> = ({ onOpen }) => (
@@ -166,7 +167,7 @@ const LocalAlbumCard: React.FC<LocalAlbumCardProps> = ({ songs, expanded, setExp
   </div>
 );
 
-const NeteaseProfilePage: React.FC<Props> = ({ onBack, onOpenPlayer, onOpenSearch, onOpenSettings, onOpenLocal, onVisitChar }) => {
+const NeteaseProfilePage: React.FC<Props> = ({ onBack, onOpenPlayer, onOpenSearch, onOpenSettings, onOpenLocal, onVisitChar, onOpenBandcamp }) => {
   const { addToast, characters, userProfile } = useOS();
   const { requestConfirm, confirmDialog } = useConfirmDialog({ portal: true });
   const {
@@ -345,7 +346,7 @@ const NeteaseProfilePage: React.FC<Props> = ({ onBack, onOpenPlayer, onOpenSearc
   // ⚠️ 所有 hooks 必须在这个 early-return **之前** 声明完。
   if (profileLoading) return (
     <div className="sully-side-inset flex flex-col h-full">
-      <MizuHeader title="My Cloud" onBack={onBack} />
+      <MizuHeader title="My Cloud" onBack={onBack} right={<div className="flex items-center"><button onClick={onOpenBandcamp} className="px-2 py-1 rounded-full text-xs transition-all shizuku-glass" style={{ color: C.primary }} title="Bandcamp">Bandcamp</button></div>} />
       <p role="status" className="m-auto text-sm" style={{ color: C.muted }}>正在读取网易云账号…</p>
     </div>
   );
@@ -433,6 +434,7 @@ const NeteaseProfilePage: React.FC<Props> = ({ onBack, onOpenPlayer, onOpenSearc
         onBack={onBack}
         right={
           <div className="flex items-center gap-2">
+            <button onClick={onOpenBandcamp} className="px-2 py-1 rounded-full text-xs transition-all shizuku-glass" style={{ color: C.primary }} title="Bandcamp">Bandcamp</button>
             <button
               onClick={onOpenSearch}
               className="relative before:absolute before:-inset-y-1.5 before:-left-2 before:-right-1 before:content-[''] p-1.5 rounded-full transition-all"
