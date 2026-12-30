@@ -307,7 +307,7 @@ async function handle(request,env) {
     const id=Number(lyrics[1]),row=await getSong(env,owner,id);if(!row)return error('Lagu tidak ditemukan.',404);
     const body=await request.json(),lyricsText=String(body.lyricsText||'').slice(0,50000);
     const timings=Array.isArray(body.lyricTimings)?body.lyricTimings.slice(0,3000).map(v=>Math.max(0,Math.min(86400,Number(v)||0))):[];
-    const nonEmpty=lyricsText.split(/\\r?\\n/).filter(line=>line.trim()&&!/^\\[[^\\]]+\\]$/.test(line.trim()));
+    const nonEmpty=lyricsText.split(/\r?\n/).filter(line=>line.trim()&&!/^\[[^\]]+\]$/.test(line.trim()));
     if(timings.length&&timings.length!==nonEmpty.length)return error('Jumlah timestamp harus sama dengan jumlah baris lirik.');
     await db.prepare('UPDATE sm_songs SET lyrics_text=?,lyric_timings=? WHERE id=? AND owner_email=?').bind(lyricsText,JSON.stringify(timings),id,owner).run();
     return json({song:publicTrack(await getSong(env,owner,id))});
