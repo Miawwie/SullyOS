@@ -2,7 +2,7 @@ name: Deploy proxy Worker to Cloudflare
 
 on:
   push:
-    branches: [master]
+    branches: [master, tokomi-gift-chat]
     paths:
       - 'worker/index.js'
       - 'worker/savedMusic.js'
