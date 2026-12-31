@@ -63,7 +63,7 @@ const [adminPin,setAdminPin]=useState(()=>{try{return window.localStorage.getIte
 const [generateOpen,setGenerateOpen]=useState(false),[generationInstruction,setGenerationInstruction]=useState(''),[generationMinPrice,setGenerationMinPrice]=useState(''),[generationMaxPrice,setGenerationMaxPrice]=useState('');
 const [productMenuId,setProductMenuId]=useState<number|null>(null),[editingProduct,setEditingProduct]=useState<SellerProduct|null>(null);
 const [editName,setEditName]=useState(''),[editPrice,setEditPrice]=useState(''),[editCategory,setEditCategory]=useState(categories[0]),[editStock,setEditStock]=useState(''),[editSold,setEditSold]=useState(''),[editDescription,setEditDescription]=useState(''),[editSizes,setEditSizes]=useState(''),[editVariants,setEditVariants]=useState(''),[editImages,setEditImages]=useState<string[]>([]);
-const [page,setPage]=useState<'list'|'detail'>(()=>{const saved=read('sellerPage','list');return saved==='detail'?'detail':'list'});
+const [page,setPage]=useState<'list'|'detail'>(()=>{const shouldRestore=read('sellerReturnFromProduct',false)===true;if(shouldRestore){save('sellerReturnFromProduct',false);const saved=read('sellerPage','list');return saved==='detail'?'detail':'list'}return 'list'});
 const sellerScrollRef=useRef<HTMLDivElement>(null);
 useEffect(()=>{save('sellerPage',page)},[page]);
 useEffect(()=>{const frame=requestAnimationFrame(()=>{if(sellerScrollRef.current)sellerScrollRef.current.scrollTop=Number(read('sellerScrollTop',0))||0});return()=>cancelAnimationFrame(frame)},[]);
