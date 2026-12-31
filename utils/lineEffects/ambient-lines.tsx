@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { AMBIENT_BUBBLE, AMBIENT_FIREFLY, AMBIENT_SHAPES } from "./ambient-shapes";
 import { AMBIENT_DECORATIONS } from "./ambient-decorations";
 
-export type LineEffect = "none" | "snow" | "rain" | "heart" | "leaf" | "butterfly" | "star" | "bubble" | "glow" | "paw" | "sun" | "moon" | "cat" | "ribbon" | "cloud" | "flower" | "planet" | "fireworks" | "pumpkin";
+export type LineEffect = "none" | "snow" | "rain" | "heart" | "leaf" | "butterfly" | "star" | "bubble" | "glow" | "paw" | "sun" | "moon" | "cat" | "ribbon" | "cloud" | "flower" | "planet" | "fireworks" | "pumpkin" | "dandelion" | "flowerBuds" | "musicNotes" | "feathers" | "paperPlane";
 type AnimatedEffect = Exclude<LineEffect, "none">;
 
 const EFFECTS: Record<AnimatedEffect, { count: number; size: [number, number]; alpha: [number, number] }> = {
@@ -26,6 +26,11 @@ const EFFECTS: Record<AnimatedEffect, { count: number; size: [number, number]; a
   planet: { count: 9, size: [16, 27], alpha: [.25, .55] },
   fireworks: { count: 8, size: [17, 28], alpha: [.25, .55] },
   pumpkin: { count: 8, size: [17, 27], alpha: [.25, .55] },
+  dandelion: { count: 13, size: [13, 23], alpha: [.28, .62] },
+  flowerBuds: { count: 11, size: [15, 25], alpha: [.28, .58] },
+  musicNotes: { count: 15, size: [11, 21], alpha: [.3, .62] },
+  feathers: { count: 10, size: [17, 29], alpha: [.3, .62] },
+  paperPlane: { count: 4, size: [27, 39], alpha: [.38, .72] },
 };
 
 const RATE = [.55, .75, 1, 1.28, 1.75] as const;
@@ -118,6 +123,27 @@ function AmbientEffectLayer({ effect, density, speed, color, intensity }: { effe
           p.x0 = rand(width * .04, width * .96); p.y0 = first ? rand(0, height) : rand(-height * .12, -12);
           p.vy = rand(8, 19); p.amp = rand(8, 30); p.f = rand(.2, .55); p.spin = rand(-9, 9); p.rot = rand(-18, 18);
           p.life = rand(0, 6.28); p.age = 0; break;
+        case "dandelion":
+          p.x0 = rand(width * .08, width * .92); p.y = first ? rand(height * .15, height) : height + rand(10, 70);
+          p.vy = rand(9, 22); p.vx = rand(-12, 12); p.amp = rand(12, 42); p.f = rand(.25, .7);
+          p.spin = rand(-28, 28); p.rot = rand(-35, 35); p.life = rand(0, 6.28); break;
+        case "flowerBuds":
+          p.x0 = rand(width * .06, width * .94); p.y = first ? rand(0, height) : height + rand(20, 90);
+          p.vy = rand(10, 23); p.vx = rand(-5, 5); p.amp = rand(7, 24); p.f = rand(.35, .8);
+          p.spin = rand(-12, 12); p.rot = rand(-18, 18); p.life = rand(0, 6.28); p.sc = rand(.86, 1.05); break;
+        case "musicNotes":
+          p.x0 = rand(width * .06, width * .94); p.y = first ? rand(0, height) : height + rand(10, 80);
+          p.vy = rand(18, 36); p.amp = rand(14, 42); p.f = rand(.5, 1.05); p.spin = rand(-24, 24);
+          p.rot = rand(-18, 18); p.life = rand(0, 6.28); break;
+        case "feathers":
+          p.x0 = rand(width * .05, width * .95); p.y = first ? rand(-30, height) : rand(-65, -12);
+          p.vy = rand(17, 34); p.vx = rand(-9, 9); p.amp = rand(18, 58); p.f = rand(.28, .68);
+          p.spin = rand(18, 58) * (Math.random() < .5 ? -1 : 1); p.rot = rand(-50, 50); p.gust = rand(12, 34);
+          p.flipF = rand(.45, 1.1); p.life = rand(0, 6.28); break;
+        case "paperPlane":
+          p.x = first ? rand(-width * .25, width * .45) : -rand(45, 130);
+          p.y0 = rand(height * .48, height * .88); p.vx = rand(58, 88); p.vy = rand(22, 38);
+          p.amp = rand(12, 28); p.f = rand(.7, 1.2); p.rot = rand(-8, 8); p.life = rand(0, 6.28); break;
         case "glow":
           p.x0 = rand(width * .1, width * .9); p.y0 = rand(height * .08, height * .92); p.ax = rand(22, 95); p.ay = rand(16, 72);
           p.f1 = rand(.1, .32); p.f2 = rand(.09, .3); p.f3 = rand(.5, 1.15); p.bf = rand(.45, 1.35);
@@ -204,6 +230,36 @@ function AmbientEffectLayer({ effect, density, speed, color, intensity }: { effe
             if (p.y < p.popY) p.pop = 0;
           }
           break;
+        case "dandelion":
+          p.y -= p.vy * dt; p.x0 += p.vx * dt + Math.sin(time * .7 + p.ph) * p.gust * .12;
+          p.x = p.x0 + Math.sin(time * p.f + p.ph) * p.amp; p.rot += p.spin * dt;
+          p.op = p.a * (.72 + .28 * Math.sin(time * 1.1 + p.ph));
+          if (p.y < -55 || p.x < -60 || p.x > width + 60) seed(p, false); break;
+        case "flowerBuds":
+          p.y -= p.vy * dt; p.x0 += p.vx * dt; p.x = p.x0 + Math.sin(time * p.f + p.ph) * p.amp;
+          p.rot = Math.sin(time * p.f * .8 + p.ph) * 18 + Math.sin(time * .3 + p.life) * 5;
+          p.sc = .88 + .1 * (0.5 + 0.5 * Math.sin(time * .65 + p.life));
+          p.op = p.a * (.82 + .18 * Math.sin(time * .9 + p.ph));
+          if (p.y < -60) seed(p, false); break;
+        case "musicNotes":
+          p.y -= p.vy * dt; p.x = p.x0 + Math.sin(time * p.f + p.ph) * p.amp + Math.sin(time * p.f * .43) * 8;
+          p.rot = Math.sin(time * p.f * .75 + p.ph) * 17 + Math.sin(time * .35 + p.life) * 5;
+          p.sc = .92 + .08 * Math.sin(time * 1.8 + p.ph); p.op = p.a * (.78 + .22 * Math.sin(time * 1.4 + p.ph));
+          if (p.y < -55) seed(p, false); break;
+        case "feathers":
+          p.y += p.vy * dt; p.x0 += p.vx * dt;
+          const featherGust = Math.sin(time * p.f + p.ph) * p.gust + Math.sin(time * .31 + p.life) * p.gust * .45;
+          p.x = p.x0 + Math.sin(time * p.f + p.ph) * p.amp + featherGust;
+          p.rot += (p.spin + Math.sin(time * p.f * 1.7 + p.ph) * 48) * dt;
+          p.sx = .58 + .42 * Math.abs(Math.sin(time * p.flipF + p.ph));
+          p.op = p.a * (.78 + .22 * Math.sin(time * .8 + p.ph));
+          if (p.y > height + 60) seed(p, false); break;
+        case "paperPlane":
+          p.x += p.vx * dt; p.y0 -= p.vy * dt;
+          p.y = p.y0 + Math.sin(time * p.f + p.life) * p.amp;
+          p.rot = -Math.atan2(p.vy - Math.cos(time * p.f + p.life) * p.amp * p.f, p.vx) * 180 / Math.PI;
+          p.op = p.a * Math.min(1, Math.max(0, (p.x + 40) / 90)) * (p.x > width - 50 ? Math.max(0, (width + 50 - p.x) / 100) : 1);
+          if (p.x > width + 70 || p.y < -70) seed(p, false); break;
         case "sun": case "moon": case "cat": case "ribbon": case "cloud": case "flower": case "planet": case "fireworks": case "pumpkin":
           p.y0 += p.vy * dt; p.x = p.x0 + Math.sin(time * p.f + p.ph) * p.amp;
           p.y = p.y0 + Math.sin(time * p.f * .72 + p.life) * 5; p.rot += p.spin * dt;
