@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { AppID } from '../types';
 
 export const REDUCED_BLUR_ATTR = 'data-reduced-blur';
@@ -12,7 +13,8 @@ export const isGeckoEngine = (ua: string): boolean =>
     /\bGecko\/\d/i.test(ua) && !/\blike Gecko\b/i.test(ua);
 
 /**
- * 「外观 → 动画与过场 → 减弱模糊」的本机开关：值为 '1' 是开，没有这个键是关（默认）。
+ * 「外观 → 动画与过场 → 减弱模糊」的本机开关：值为 '1' 是开。没有这个键时，安卓安装包默认开
+ *（WebView 里实时模糊很吃性能），其他环境默认关；安卓上手动关掉会存 '0'。
  * index.html 的内联脚本在首屏画出来之前按同一个键名直接读 localStorage，
  * 所以它在 userSpaces.ts 里登记为各用户空间共用的键；改键名要三处一起改。
  */
@@ -23,7 +25,8 @@ const prefListeners = new Set<() => void>();
 
 export const getReducedBlurPreference = (): boolean => {
     try {
-        return localStorage.getItem(REDUCED_BLUR_PREF_KEY) === '1';
+        const stored = localStorage.getItem(REDUCED_BLUR_PREF_KEY);
+        return stored === null ? Capacitor.getPlatform() === 'android' : stored === '1';
     } catch {
         return false;
     }
@@ -32,6 +35,7 @@ export const getReducedBlurPreference = (): boolean => {
 export const setReducedBlurPreference = (enabled: boolean): void => {
     try {
         if (enabled) localStorage.setItem(REDUCED_BLUR_PREF_KEY, '1');
+        else if (Capacitor.getPlatform() === 'android') localStorage.setItem(REDUCED_BLUR_PREF_KEY, '0');
         else localStorage.removeItem(REDUCED_BLUR_PREF_KEY);
     } catch {
         // 存储不可写时读回来仍是关，界面保持原样。

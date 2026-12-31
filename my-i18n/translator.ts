@@ -190,27 +190,42 @@ async function start() {
         names.push(m[1]);
         return '(.+?)';
       }).join('');
-      return { re: new RegExp('^' + src + '$'), names, out: dict[k][i] };
+      // Potongan teks tetap terpanjang: kalau tidak ada di kalimat, regex pasti gagal.
+      const literal = k.split(/\{\w+\}/).reduce((a, b) => (b.length > a.length ? b : a), '');
+      return { re: new RegExp('^' + src + '$'), literal, names, out: dict[k][i] };
     });
 
-  const tr = (text: string): string | null => {
-    if (!CJK.test(text)) return null;
-    const n = text.trim().replace(/\s+/g, ' ');
+  // Teks yang sama muncul berulang setiap layar dirender; simpan hasilnya (termasuk yang tidak ketemu).
+  const cache = new Map<string, string | undefined>();
+  const lookup = (n: string): string | undefined => {
+    if (cache.has(n)) return cache.get(n);
     let out: string | undefined = dict[n]?.[i];
     if (!out) for (const p of patterns) {
+      if (!n.includes(p.literal)) continue;
       const m = n.match(p.re);
       if (m && p.out) { out = p.names.reduce((o, name, j) => o.split('{' + name + '}').join(m[j + 1]), p.out); break; }
     }
+    if (cache.size >= 5000) cache.clear();
+    cache.set(n, out);
+    return out;
+  };
+
+  const tr = (text: string): string | null => {
+    if (!CJK.test(text)) return null;
+    const out = lookup(text.trim().replace(/\s+/g, ' '));
     if (!out) return null;
     return text.match(/^\s*/)![0] + out + text.match(/\s*$/)![0];
   };
 
   const doText = (node: Node) => {
+    // Cek murah dulu: kebanyakan teks tidak berhuruf Mandarin, tidak perlu menelusuri induknya.
+    if (!CJK.test(node.nodeValue || '')) return;
     if (node.parentElement?.closest(SKIP)) return;
     const out = tr(node.nodeValue || '');
     if (out !== null && out !== node.nodeValue) node.nodeValue = out;
   };
   const doAttrs = (el: Element) => {
+    if (!ATTRS.some((a) => CJK.test(el.getAttribute(a) || ''))) return;
     if (el.closest('[data-no-translate]')) return;
     for (const a of ATTRS) {
       const v = el.getAttribute(a);

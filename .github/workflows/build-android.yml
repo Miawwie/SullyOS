@@ -1,0 +1,103 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - MasterClaude
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BRANCH: ${{ github.ref_name }}
+      VITE_NATIVE_TARGET: android
+      VITE_AMSG_NATIVE_PUSH: 'false'
+      VITE_APK_UPDATE_MANIFEST_URL: ''
+      NODE_OPTIONS: --max-old-space-size=6144
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.1
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test keyboard and blur behaviour
+        run: pnpm vitest run utils/iosStandalone.keyboard.test.ts utils/blurPolicy
+
+      # 不缓存的话每次构建的调试签名都不同，新 APK 覆盖不了旧的
+      - name: Keep the same debug signing key between builds
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
+      - name: Build web assets and prepare Android project
+        run: |
+          node scripts/build-chat-preview-css.mjs
+          node scripts/fetch-live2d-core.mjs
+          COMMIT_REF=$(git rev-parse HEAD) ./node_modules/.bin/vite build --config my-i18n/vite.config.ts --mode capacitor
+          node scripts/prepare-android-wrapper.mjs
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then task=assembleRelease; else task=assembleDebug; fi
+          ./gradlew --no-daemon $task
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-apk-${{ github.ref_name }}
+          path: android/app/build/outputs/apk/*/*.apk
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-build-log-${{ github.ref_name }}
+          path: android/app/build/outputs/
+          retention-days: 7
+          if-no-files-found: ignore
