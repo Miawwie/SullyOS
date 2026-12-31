@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { AMBIENT_BUBBLE, AMBIENT_FIREFLY, AMBIENT_SHAPES } from "./ambient-shapes";
+import { AMBIENT_DECORATIONS } from "./ambient-decorations";
 
-export type LineEffect = "none" | "snow" | "rain" | "heart" | "leaf" | "butterfly" | "star" | "bubble" | "glow" | "paw";
+export type LineEffect = "none" | "snow" | "rain" | "heart" | "leaf" | "butterfly" | "star" | "bubble" | "glow" | "paw" | "sun" | "moon" | "cat" | "ribbon" | "cloud" | "flower" | "planet" | "fireworks" | "pumpkin";
 type AnimatedEffect = Exclude<LineEffect, "none">;
 
 const EFFECTS: Record<AnimatedEffect, { count: number; size: [number, number]; alpha: [number, number] }> = {
@@ -16,6 +17,15 @@ const EFFECTS: Record<AnimatedEffect, { count: number; size: [number, number]; a
   bubble: { count: 15, size: [9, 34], alpha: [.2, .5] },
   glow: { count: 18, size: [3.5, 7], alpha: [.5, .95] },
   paw: { count: 14, size: [13, 18], alpha: [.3, .58] },
+  sun: { count: 9, size: [15, 25], alpha: [.25, .55] },
+  moon: { count: 10, size: [13, 23], alpha: [.25, .55] },
+  cat: { count: 7, size: [17, 27], alpha: [.25, .55] },
+  ribbon: { count: 10, size: [14, 24], alpha: [.25, .55] },
+  cloud: { count: 9, size: [20, 34], alpha: [.22, .48] },
+  flower: { count: 12, size: [14, 24], alpha: [.25, .55] },
+  planet: { count: 9, size: [16, 27], alpha: [.25, .55] },
+  fireworks: { count: 8, size: [17, 28], alpha: [.25, .55] },
+  pumpkin: { count: 8, size: [17, 27], alpha: [.25, .55] },
 };
 
 const RATE = [.55, .75, 1, 1.28, 1.75] as const;
@@ -41,6 +51,8 @@ function particle(kind: AnimatedEffect, el: HTMLSpanElement, size: number, alpha
 function particleMarkup(kind: AnimatedEffect): string {
   if (kind === "bubble") return AMBIENT_BUBBLE;
   if (kind === "glow") return AMBIENT_FIREFLY;
+  const decoration = AMBIENT_DECORATIONS[kind as keyof typeof AMBIENT_DECORATIONS];
+  if (decoration) return decoration;
   const shapes = AMBIENT_SHAPES[kind as keyof typeof AMBIENT_SHAPES];
   return shapes?.[Math.floor(Math.random() * shapes.length)] ?? "";
 }
@@ -100,6 +112,10 @@ function AmbientEffectLayer({ effect, density, speed, color }: { effect: Animate
         case "bubble":
           p.x0 = rand(0, width); p.y = first ? rand(height * .1, height) : height + rand(12, 140); p.vy = rand(15, 42);
           p.amp = rand(5, 26); p.f = rand(.4, 1.05); p.popY = rand(height * .04, height * .5); p.pop = -1; break;
+        case "sun": case "moon": case "cat": case "ribbon": case "cloud": case "flower": case "planet": case "fireworks": case "pumpkin":
+          p.x0 = rand(width * .04, width * .96); p.y0 = first ? rand(0, height) : rand(-height * .12, -12);
+          p.vy = rand(8, 19); p.amp = rand(8, 30); p.f = rand(.2, .55); p.spin = rand(-9, 9); p.rot = rand(-18, 18);
+          p.life = rand(0, 6.28); p.age = 0; break;
         case "glow":
           p.x0 = rand(width * .1, width * .9); p.y0 = rand(height * .08, height * .92); p.ax = rand(22, 95); p.ay = rand(16, 72);
           p.f1 = rand(.1, .32); p.f2 = rand(.09, .3); p.f3 = rand(.5, 1.15); p.bf = rand(.45, 1.35);
@@ -185,6 +201,11 @@ function AmbientEffectLayer({ effect, density, speed, color }: { effect: Animate
             if (p.y < p.popY) p.pop = 0;
           }
           break;
+        case "sun": case "moon": case "cat": case "ribbon": case "cloud": case "flower": case "planet": case "fireworks": case "pumpkin":
+          p.y0 += p.vy * dt; p.x = p.x0 + Math.sin(time * p.f + p.ph) * p.amp;
+          p.y = p.y0 + Math.sin(time * p.f * .72 + p.life) * 5; p.rot += p.spin * dt;
+          p.op = p.a * (.78 + .22 * Math.sin(time * .8 + p.ph));
+          if (p.y0 > height + 55) seed(p, false); break;
         case "glow":
           p.x0 += p.mx * dt; p.y0 += p.my * dt;
           if (p.x0 < width * .06 || p.x0 > width * .94) p.mx = -p.mx;
