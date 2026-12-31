@@ -13,16 +13,20 @@ export default async function handler(req: any, res: any) {
     : []);
   if (!query) return res.status(400).json({ error: 'Nama produk wajib diisi.' });
   const isFoodCategory = /food|makanan|minuman|kuliner/i.test(category);
-  const searchQuery = [query, category, isFoodCategory ? 'food product photography' : 'product photo'].filter(Boolean).join(' ');
-  const blockedFoodTerms = /\b(?:woman|man|person|people|portrait|headshot|selfie|face|model|influencer|girl|boy|human|celebrity)\b/i;
   const normalizeText = (value: unknown) => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const queryTerms = normalizeText(query).split(/\s+/).filter(term => term.length >= 3 && !['premium', 'original', 'baru', 'new'].includes(term));
-  const isRelevant = (title: unknown, description: unknown = '') => {
-    const text = normalizeText(String(title || '') + ' ' + String(description || ''));
-    if (!text) return false;
-    if (isFoodCategory && blockedFoodTerms.test(text)) return false;
-    const matches = queryTerms.filter(term => text.includes(term)).length;
-    return matches > 0;
+  const clean = (value: unknown) => normalizeText(String(value || '').slice(0, 80));
+  // Dicoba dari yang paling spesifik ke jenis umumnya. Nama produk dipakai kalau AI tidak memberi kata kunci.
+  const searches = [...new Set([clean(req.body?.keyword), clean(req.body?.type)].filter(Boolean))];
+  if (!searches.length) searches.push(normalizeText(query).split(' ').filter(term => !['premium', 'original', 'baru', 'new'].includes(term)).join(' '));
+  const blockedTerms = ['car', 'cars', 'vehicle', 'truck', 'motorcycle', 'automobile', 'mobil', 'motor', ...(isFoodCategory
+    ? ['woman', 'man', 'person', 'people', 'portrait', 'headshot', 'selfie', 'face', 'model', 'influencer', 'girl', 'boy', 'skin', 'skincare', 'cosmetic', 'toy']
+    : [])];
+  // Semua kata pencarian harus ada sebagai kata utuh (boleh jamak); satu kata yang kebetulan sama tidak cukup.
+  const isRelevant = (search: string, title: unknown) => {
+    const words = new Set(normalizeText(title).split(' '));
+    const terms = search.split(' ').filter(Boolean);
+    const has = (term: string) => words.has(term) || words.has(term + 's') || words.has(term + 'es') || words.has(term.replace(/s$/, ''));
+    return terms.length > 0 && terms.every(has) && !blockedTerms.some(term => words.has(term) && !terms.includes(term));
   };
 
   const hashImageUrl = (value: string) => {
@@ -39,6 +43,13 @@ export default async function handler(req: any, res: any) {
     ? items[Math.floor(Math.random() * items.length)]
     : null;
 
+  const deadline = Date.now() + 25000;
+  const limit = () => AbortSignal.timeout(Math.max(1, Math.min(6000, deadline - Date.now())));
+
+  for (const search of searches) {
+  if (Date.now() >= deadline) break;
+  const searchQuery = isFoodCategory ? search + ' food' : search;
+
   // Bing Images is attempted first. It does not require an API key, but its
   // public HTML response can change or be rate-limited; fallbacks remain available.
   try {
@@ -47,6 +58,7 @@ export default async function handler(req: any, res: any) {
     url.searchParams.set('form', 'HDRSC3');
     url.searchParams.set('first', '1');
     const response = await fetch(url.toString(), {
+      signal: limit(),
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml'
@@ -65,9 +77,8 @@ export default async function handler(req: any, res: any) {
           const imageUrl = String(metadata?.murl || '');
           const sourceUrl = String(metadata?.purl || '');
           const title = String(metadata?.t || metadata?.alt || '');
-          const description = String(metadata?.desc || '');
           if (!/^https:\/\//i.test(imageUrl) || excluded.has(hashImageUrl(imageUrl))) continue;
-          if (!isRelevant(title, description)) continue;
+          if (!isRelevant(search, title)) continue;
           if (/\.(?:svg|gif)(?:[?#]|$)/i.test(imageUrl)) continue;
           if (!candidates.some(item => hashImageUrl(item.imageUrl) === hashImageUrl(imageUrl))) candidates.push({ imageUrl, sourceUrl });
         } catch {
@@ -96,12 +107,13 @@ export default async function handler(req: any, res: any) {
       url.searchParams.set('per_page', '30');
       url.searchParams.set('orientation', 'squarish');
       const response = await fetch(url.toString(), {
-        headers: { Authorization: 'Client-ID ' + accessKey, 'Accept-Version': 'v1' }
+        headers: { Authorization: 'Client-ID ' + accessKey, 'Accept-Version': 'v1' },
+        signal: limit()
       });
       if (response.ok) {
         const data: any = await response.json();
         const photos: any[] = Array.isArray(data.results) ? data.results.filter((item: any) =>
-          item?.urls?.regular && item?.links?.html && !excluded.has(hashImageUrl(String(item.urls.regular))) && isRelevant(item.alt_description || item.description)
+          item?.urls?.regular && item?.links?.html && !excluded.has(hashImageUrl(String(item.urls.regular))) && isRelevant(search, item.alt_description || item.description)
         ) : [];
         const photo = chooseRandom(photos);
         if (photo) {
@@ -125,19 +137,19 @@ export default async function handler(req: any, res: any) {
     const url = new URL('https://commons.wikimedia.org/w/api.php');
     url.searchParams.set('action', 'query');
     url.searchParams.set('generator', 'search');
-    url.searchParams.set('gsrsearch', searchQuery);
+    url.searchParams.set('gsrsearch', search);
     url.searchParams.set('gsrnamespace', '6');
     url.searchParams.set('gsrlimit', '30');
     url.searchParams.set('prop', 'imageinfo');
     url.searchParams.set('iiprop', 'url|extmetadata');
     url.searchParams.set('iiurlwidth', '900');
     url.searchParams.set('format', 'json');
-    const response = await fetch(url.toString(), { headers: { 'Api-User-Agent': 'Tokomi/1.0' } });
+    const response = await fetch(url.toString(), { headers: { 'Api-User-Agent': 'Tokomi/1.0' }, signal: limit() });
     if (!response.ok) throw new Error('Wikimedia Commons returned ' + response.status);
     const data: any = await response.json();
     const pages = (Object.values(data?.query?.pages || {}) as any[]).filter((item: any) => {
       const imageUrl = String(item?.imageinfo?.[0]?.thumburl || item?.imageinfo?.[0]?.url || '');
-      return imageUrl && !excluded.has(hashImageUrl(imageUrl)) && isRelevant(item?.title, item?.description);
+      return imageUrl && !excluded.has(hashImageUrl(imageUrl)) && isRelevant(search, String(item?.title || '').replace(/^File:|\.\w+$/g, ''));
     });
     const page = chooseRandom(pages);
     if (page) {
@@ -157,6 +169,7 @@ export default async function handler(req: any, res: any) {
     }
   } catch (error) {
     console.warn('[Tokomi] Wikimedia Commons lookup failed', error);
+  }
   }
 
   return res.status(200).json({ imageUrl: '', sourceUrl: '', imageSource: '', imageCredit: '', attributionUrl: '' });
