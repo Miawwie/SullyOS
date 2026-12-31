@@ -61,7 +61,10 @@ for (const helper of [
   'sync-native-companion-video.mjs',
   'sync-native-desktop-pet.mjs',
   'sync-native-android-complete.mjs',
-]) {\n  const helperRoot = helper === 'sync-native-immersive.mjs' ? androidDir : root;\n  run(process.execPath, [path.join(root, 'scripts', helper), helperRoot]);\n}
+]) {
+  const helperRoot = helper === 'sync-native-immersive.mjs' ? androidDir : root;
+  run(process.execPath, [path.join(root, 'scripts', helper), helperRoot]);
+}
 
 const appGradlePath = path.join(appDir, 'build.gradle');
 let appGradle = fs.readFileSync(appGradlePath, 'utf8');
