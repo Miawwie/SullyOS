@@ -18,7 +18,6 @@ const EFFECTS: Record<AnimatedEffect, { count: number; size: [number, number]; a
   paw: { count: 14, size: [13, 18], alpha: [.3, .58] },
 };
 
-const DENSITY = [.45, .72, 1, 1.38, 1.9] as const;
 const RATE = [.55, .75, 1, 1.28, 1.75] as const;
 
 type Particle = {
@@ -57,7 +56,7 @@ function AmbientEffectLayer({ effect, density, speed, color }: { effect: Animate
     const kind = effect;
     const conf = EFFECTS[kind]!;
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
-    const safeDensity = Math.max(1, Math.min(5, Math.round(density)));
+    const safeDensity = Math.max(1, Math.min(20, Math.round(density)));
     const safeSpeed = Math.max(1, Math.min(5, Math.round(speed)));
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     let width = layer.clientWidth || 560;
@@ -118,7 +117,8 @@ function AmbientEffectLayer({ effect, density, speed, color }: { effect: Animate
       host.replaceChildren();
       parts = [];
       const fragment = document.createDocumentFragment();
-      const count = Math.max(2, Math.round(conf.count * (DENSITY[safeDensity - 1] ?? 1)));
+      const densityScale = 0.45 + ((safeDensity - 1) / 19) * 4.85;
+      const count = Math.max(2, Math.round(conf.count * densityScale));
       const tint = tintColor;
       for (let index = 0; index < count; index += 1) {
         const el = document.createElement("span");
