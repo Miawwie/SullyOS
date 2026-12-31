@@ -11,9 +11,16 @@ const heightBaselines = new Map<number, number>();
 const assumedHeightWidths = new Set<number>();
 // 安卓安装包里键盘插件报来的高度（px），0 是已收起。null 表示没有报过（网页、iOS、不带插件的旧包），按可视高度判断。
 let nativeKeyboardHeight: number | null = null;
+// 键盘动画结束、且给窗口留够缩小的时间之后才为 true。在这之前不按报来的高度扣，
+// 否则页面先被脚本抬一次、原生窗口缩小时又跳一次。
+let nativeKeyboardSettled = false;
+const NATIVE_KEYBOARD_SETTLE_MS = 150;
 // 仅在移动端装载。由同一次视口测量同步键盘态标记和外层滚动拦截；covers 表示键盘盖住了窗口的一截，浏览器会推动整页。
 let syncKeyboardMode: ((open: boolean, covers: boolean) => void) | undefined;
 let nativeAndroidDvh = false;
+// 带键盘插件的安卓安装包：原生层自己缩放窗口，页面高度只交给 100dvh。
+// 键盘动画期间 visualViewport 会报中间值，按它写像素会让弹窗先被压扁、顶到最上面再弹回来。
+let nativeKeyboardListening = false;
 // 安全区只在旋转 / 窗口尺寸变化时才变，缓存探测结果，避免 visualViewport 滚动、聚焦时反复同步重排。
 // 上下各自独立缓存：某边读到非 0 才锁定；iOS 启动早期某边可能瞬时为 0，此时该边不锁、下次继续探测，
 // 避免「一边真值、一边瞬时 0」被整体锁死（否则 home 条避让会失效，直到旋转/尺寸变化才恢复）。
@@ -230,6 +237,11 @@ const isPinchZoomed = () => Math.abs((window.visualViewport?.scale ?? 1) - 1) > 
  */
 const followVisibleTop = () => {
     if (isPinchZoomed()) return;
+    // 页面跟着原生窗口走时不做整页位移
+    if (document.documentElement.style.getPropertyValue('--app-height') === '100dvh' && nativeKeyboardListening) {
+        setRootLength('--visible-page-top', '0px');
+        return;
+    }
     const viewport = window.visualViewport;
     // 写回之后 window.scrollY 也跟着变，但 fixed 元素仍差着整整 pageTop，不能再减
     setRootLength('--visible-page-top', `${isSoftKeyboardOpen() && viewport ? Math.max(0, Math.round(viewport.pageTop || 0)) : 0}px`);
@@ -297,8 +309,8 @@ const setViewportVars = (keepBaseline = false) => {
 
     let fullAppHeight: number;
     if (keyboardOpen) {
-        // app 高度收到键盘上方（home 条已被键盘盖，不再叠加 safe）。插件报了键盘、窗口却一点没变矮时，按报来的高度扣。
-        fullAppHeight = nativeKeyboardHeight && viewportHeight >= baseline && heightBaselines.has(window.innerWidth) ? baseline - nativeKeyboardHeight : viewportHeight;
+        // app 高度收到键盘上方（home 条已被键盘盖，不再叠加 safe）。动画结束后窗口仍一点没变矮时，才按插件报来的高度扣。
+        fullAppHeight = nativeKeyboardSettled && nativeKeyboardHeight && viewportHeight >= baseline && heightBaselines.has(window.innerWidth) ? baseline - nativeKeyboardHeight : viewportHeight;
         // iOS 26 和部分安卓浏览器弹键盘会把整页顶上去，拉回顶部对齐可视区；
         // 配合 ios-keyboard-open 下的 touchmove 拦截（见 installIOSStandaloneWorkaround），把外层滚动锁死。
         // 没拉回去的部分由 followVisibleTop 补上。
@@ -318,8 +330,10 @@ const setViewportVars = (keepBaseline = false) => {
 
     // 安卓原生窗口随键盘等量缩放时，用 CSS 直接跟随窗口，避免每帧修改三条全树继承的变量。
     // 浏览器平移、只缩可视区或高度异常时仍按实际像素避让。
-    const followWindow = nativeAndroidDvh && !invalidViewport && viewportOffsetTop === 0 && viewportHeight === innerHeight
-        && fullAppHeight === innerHeight;
+    // 带插件时只有一种情况写像素：键盘弹完、窗口却没缩到位。
+    const followWindow = nativeAndroidDvh && (nativeKeyboardListening
+        ? !(keyboardOpen && nativeKeyboardSettled && fullAppHeight !== innerHeight)
+        : !invalidViewport && viewportOffsetTop === 0 && viewportHeight === innerHeight && fullAppHeight === innerHeight);
     const appHeight = followWindow ? '100dvh' : `${fullAppHeight}px`;
     // 比较像素高度：安卓安装包里 --app-height 一直写着 100dvh，看不出变化
     if (keyboardOpen && fullAppHeight !== revealedHeight) revealFocusedField();
@@ -476,13 +490,24 @@ export const installIOSStandaloneWorkaround = () => {
     }
     // 插件的事件比可视高度可靠：不受输入法高矮、分屏和开着键盘转屏的影响。第一次事件之前按可视高度判断。
     if (nativeAndroid && Capacitor.isPluginAvailable('Keyboard')) {
-        const report = (height: number) => { nativeKeyboardHeight = height; setViewportVars(true); };
+        nativeKeyboardListening = true;
+        let settleTimer: number | undefined;
+        const report = (height: number, shown = false) => {
+            window.clearTimeout(settleTimer);
+            nativeKeyboardHeight = height;
+            nativeKeyboardSettled = false;
+            setViewportVars(true);
+            if (shown) settleTimer = window.setTimeout(() => {
+                nativeKeyboardSettled = true;
+                setViewportVars(true);
+            }, NATIVE_KEYBOARD_SETTLE_MS);
+        };
         // 切到后台期间键盘可能被系统收走而没有事件，回来先按可视高度判断，等下一次事件
         document.addEventListener('visibilitychange', () => { if (document.hidden) nativeKeyboardHeight = null; });
         // 弹出、收起在动画前后各报一次，两次都听，高度以后一次为准
         void Promise.all([
             Keyboard.addListener('keyboardWillShow', info => report(info.keyboardHeight)),
-            Keyboard.addListener('keyboardDidShow', info => report(info.keyboardHeight)),
+            Keyboard.addListener('keyboardDidShow', info => report(info.keyboardHeight, true)),
             Keyboard.addListener('keyboardWillHide', () => report(0)),
             Keyboard.addListener('keyboardDidHide', () => report(0)),
         ]).catch(error => console.warn('[Keyboard] 监听键盘事件失败，按可视高度判断', error));
