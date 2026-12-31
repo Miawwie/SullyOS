@@ -202,6 +202,8 @@ export interface LauncherLayout {
 }
 
 export interface OSTheme {
+  /** Independent Fuyue-derived floating effects, separate from visual skins. */
+  lineEffectConfig?: import('./utils/lineEffects/config').LineEffectConfig;
   /** 时光契约 App 与桌面月历共用；缺省兼容旧 schedule_app_theme。 */
   timeContractPinnedCovers?: Record<string, string>;
   scheduleAppTheme?: 'system' | 'cyber' | 'soft' | 'minimal';
