@@ -46,6 +46,7 @@ import { ElementPickOrigin, usePickReopen } from '../utils/elementPickSession';
 import OverflowRow from '../components/os/OverflowRow';
 import { FIELD_CLASS, FIELD_LABEL_CLASS } from '../components/os/fieldStyles';
 import { getReducedBlurPreference, setReducedBlurPreference, useReducedBlur } from '../utils/blurPolicy';
+import LineEffectSettings from '../components/appearance/LineEffectSettings';
 
 const CustomIconImage: React.FC<{ value: string; alt: string; preserveOutline?: boolean }> = ({ value, alt, preserveOutline = false }) => {
     const url = useBlobRefUrl(value);
@@ -979,6 +980,7 @@ const Appearance: React.FC = () => {
       <div className={fullPage ? `sully-side-inset flex-1 overflow-y-auto min-h-0 no-scrollbar ${activeTab === 'sharing' ? 'bg-[#f5f5f5]' : ''}` : 'flex-1 overflow-y-auto p-5 space-y-6 no-scrollbar'}>
         {activeTab === 'theme' ? (
             <>
+                <LineEffectSettings value={theme.lineEffectConfig} onChange={lineEffectConfig => { void updateTheme({ lineEffectConfig }); }} />
                 <section className={CARD_CLASS}>
                     <button type="button" onClick={() => setActiveTab('system-style')} className={ROW_CLASS}>
                         <span className="min-w-0 flex-1"><span className={ROW_TITLE_CLASS}>系统样式</span></span>
