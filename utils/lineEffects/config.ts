@@ -1,8 +1,8 @@
-export type SullyLineEffect = "snow" | "rain" | "heart" | "leaf" | "butterfly" | "star" | "bubble" | "glow" | "paw";
+export type SullyLineEffect = "snow" | "rain" | "heart" | "leaf" | "butterfly" | "star" | "bubble" | "glow" | "paw" | "sun" | "moon" | "cat" | "ribbon" | "cloud" | "flower" | "planet" | "fireworks" | "pumpkin";
 export interface LineEffectConfig { enabled:boolean; effects:SullyLineEffect[]; keyColor:string; density:number; speed:number; }
 export const DEFAULT_LINE_EFFECT_CONFIG:LineEffectConfig={enabled:false,effects:[],keyColor:"#9bbce2",density:2,speed:2};
 export const LINE_EFFECT_OPTIONS:readonly {id:SullyLineEffect;label:string;glyph:string}[]=[
-{id:"snow",label:"Snow",glyph:"❄"},{id:"rain",label:"Rain",glyph:"☂"},{id:"heart",label:"Love",glyph:"♡"},{id:"leaf",label:"Leaves",glyph:"❧"},{id:"butterfly",label:"Butterfly",glyph:"🦋"},{id:"star",label:"Stardust",glyph:"✧"},{id:"glow",label:"Fireflies",glyph:"☼"},{id:"bubble",label:"Bubbles",glyph:"◌"},{id:"paw",label:"Cat paw prints",glyph:"🐾"}];
+{id:"snow",label:"Snow",glyph:"❄"},{id:"rain",label:"Rain",glyph:"☂"},{id:"heart",label:"Love",glyph:"♡"},{id:"leaf",label:"Leaves",glyph:"❧"},{id:"butterfly",label:"Butterfly",glyph:"🦋"},{id:"star",label:"Stardust",glyph:"✧"},{id:"glow",label:"Fireflies",glyph:"☼"},{id:"bubble",label:"Bubbles",glyph:"◌"},{id:"paw",label:"Cat paw prints",glyph:"⌘"},{id:"sun",label:"Sun",glyph:"☼"},{id:"moon",label:"Moon",glyph:"☾"},{id:"cat",label:"Cat",glyph:"⌃⌃"},{id:"ribbon",label:"Ribbon",glyph:"∞"},{id:"cloud",label:"Cloud",glyph:"☁"},{id:"flower",label:"Flower",glyph:"✿"},{id:"planet",label:"Planet",glyph:"◎"},{id:"fireworks",label:"Fireworks",glyph:"✣"},{id:"pumpkin",label:"Pumpkin",glyph:"◉"}];
 export const LINE_EFFECT_COLORS=[{name:"Clear Blue",value:"#9bbce2"},{name:"Cherry Pink",value:"#d99bad"},{name:"Wisteria",value:"#b8a5d5"},{name:"Tide Green",value:"#91c7b8"},{name:"Honey Amber",value:"#d6b477"},{name:"Paper Rose",value:"#c98787"}] as const;
 export function normalizeLineEffectConfig(value?:Partial<LineEffectConfig>|null):LineEffectConfig{
 const allowed=new Set(LINE_EFFECT_OPTIONS.map(x=>x.id));
