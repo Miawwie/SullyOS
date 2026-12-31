@@ -829,11 +829,11 @@ describe('iOS 全屏 PWA 键盘态', () => {
             });
             afterEach(() => { vi.doUnmock('@capacitor/core'); vi.doUnmock('@capacitor/keyboard'); });
 
-            it('插件报弹出就避让，窗口还没变矮时先按报来的高度扣，变矮后跟窗口', async () => {
+            it('插件报弹出就避让，动画期间只跟窗口，不按报来的高度提前扣', async () => {
                 await install();
                 keyboard('keyboardWillShow', KEYBOARD_H);
                 expect(inKeyboardMode()).toBe(true);
-                expect(pixels()).toBe(`${SCREEN_H - KEYBOARD_H}px`);
+                expect(pixels()).toBe(`${SCREEN_H}px`);
                 resizeWindow(SCREEN_H - KEYBOARD_H - 10);
                 keyboard('keyboardDidShow', KEYBOARD_H);
                 expect(pixels()).toBe(`${SCREEN_H - KEYBOARD_H - 10}px`);
@@ -843,6 +843,28 @@ describe('iOS 全屏 PWA 键盘态', () => {
                 keyboard('keyboardDidHide');
                 expect(inKeyboardMode()).toBe(false);
                 expect(pixels()).toBe(`${SCREEN_H}px`);
+            });
+
+            it('键盘动画期间可视区报中间值，不写进页面高度', async () => {
+                vi.stubGlobal('CSS', { supports: () => true });
+                try {
+                    await install();
+                    keyboard('keyboardWillShow', KEYBOARD_H);
+                    emitViewportResize(200);
+                    expect(appHeight()).toBe('100dvh');
+                } finally {
+                    vi.unstubAllGlobals();
+                }
+            });
+
+            it('键盘弹完窗口仍没变矮时，稍后按报来的高度扣', async () => {
+                await install();
+                vi.useFakeTimers();
+                keyboard('keyboardDidShow', KEYBOARD_H);
+                expect(pixels()).toBe(`${SCREEN_H}px`);
+                vi.advanceTimersByTime(150);
+                expect(pixels()).toBe(`${SCREEN_H - KEYBOARD_H}px`);
+                vi.useRealTimers();
             });
 
             it('开着键盘第一次转横屏也认得出，不会把键盘高度扣两遍', async () => {
