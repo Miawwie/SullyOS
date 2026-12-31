@@ -9,6 +9,7 @@ import { useFirstUseGuideStep } from '../utils/firstUseGuide';
 
 
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, Suspense } from 'react';
+import LineEffectOverlay from './os/LineEffectOverlay';
 import { IMPORT_IN_PROGRESS_KEY, useOS } from '../context/OSContext';
 import { useOSStatus } from '../context/osStatus';
 import { importPhaseLabel, type ImportProgressMarker } from '../utils/backupImportPolicy';
@@ -1236,6 +1237,7 @@ const PhoneShell: React.FC = () => {
             内容只画到可见 viewport 内，home 条上方留出 safe-bottom 视觉间隙。
           - 已迁移 App（彼方/聊天/群聊/桌面）：自理安全区。外壳直接把底边收回到可见 viewport
             （bottom = --standalone-safe-area-bottom），不让那多出来的 34px 把 App 底部控件压到 home 条上。 */}
+      <LineEffectOverlay config={theme.lineEffectConfig} />
       <div
         key="shell-content"
         className="sully-shell-content absolute top-0 left-0 right-0 z-10 overflow-hidden bg-transparent overscroll-none flex flex-col"
