@@ -42,10 +42,6 @@ if (!manifest.includes('android.intent.action.SET_ALARM')) {
   const query = '    <queries><intent><action android:name="android.intent.action.SET_ALARM" /></intent></queries>';
   manifest = manifest.replace('</manifest>', `  ${query}\n</manifest>`);
 }
-// SmoothKeyboard needs keyboard insets on Android 10 and older, which requires adjustResize.
-if (!manifest.includes('android:windowSoftInputMode=')) {
-  manifest = manifest.replace(/<activity\b/, '<activity android:windowSoftInputMode="adjustResize"');
-}
 fs.writeFileSync(manifestPath, manifest);
 
 const mainActivity = path.join(appDir, 'src/main/java', ...config.appId.split('.'), 'MainActivity.java');

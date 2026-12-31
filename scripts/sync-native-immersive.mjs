@@ -45,7 +45,6 @@ if (!source.includes(call)) {
 }
 
 fs.copyFileSync(new URL('../native/android/immersive/main/java/com/aetheros/simulator/ImmersiveSystemBars.java', import.meta.url), helper);
-fs.copyFileSync(new URL('../native/android/immersive/main/java/com/aetheros/simulator/SmoothKeyboard.java', import.meta.url), path.join(javaDir, 'SmoothKeyboard.java'));
 console.log('Installed immersive system-bar helper into generated Android project.');
 
 // Generated Android wrappers may omit onCreate; the installer adds it when needed.

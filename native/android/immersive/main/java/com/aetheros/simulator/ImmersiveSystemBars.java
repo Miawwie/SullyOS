@@ -19,14 +19,8 @@ final class ImmersiveSystemBars {
             controller.hide(WindowInsetsCompat.Type.systemBars());
         };
         decor.getViewTreeObserver().addOnWindowFocusChangeListener(focused -> {
-            if (focused) {
-                hideBars.run();
-                decor.post(() -> SmoothKeyboard.install(activity));
-            }
+            if (focused) hideBars.run();
         });
-        if (decor.hasWindowFocus()) {
-            hideBars.run();
-            decor.post(() -> SmoothKeyboard.install(activity));
-        }
+        if (decor.hasWindowFocus()) hideBars.run();
     }
 }
