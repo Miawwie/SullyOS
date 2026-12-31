@@ -84,12 +84,20 @@ jobs:
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then task=assembleRelease; else task=assembleDebug; fi
           ./gradlew --no-daemon $task
 
+      - name: Check APK integrity
+        run: |
+          apk=$(ls android/app/build/outputs/apk/*/*.apk | head -n 1)
+          unzip -tq "$apk"
+          cp "$apk" "SullyOS-${GITHUB_REF_NAME}-${GITHUB_RUN_NUMBER}.apk"
+          sha256sum SullyOS-*.apk
+          ls -l SullyOS-*.apk
+
+      # archive: false = diunduh sebagai .apk, tidak dibungkus zip
       - name: Upload APK
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
-          name: android-apk-${{ github.ref_name }}
-          path: android/app/build/outputs/apk/*/*.apk
-          compression-level: 0
+          path: SullyOS-*.apk
+          archive: false
           retention-days: 7
           if-no-files-found: error
 
