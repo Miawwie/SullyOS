@@ -13,16 +13,20 @@ export default async function handler(req: any, res: any) {
     : []);
   if (!query) return res.status(400).json({ error: 'Nama produk wajib diisi.' });
   const isFoodCategory = /food|makanan|minuman|kuliner/i.test(category);
-  const searchQuery = [query, category, isFoodCategory ? 'food product photography' : 'product photo'].filter(Boolean).join(' ');
+  const searchQuery = isFoodCategory
+    ? '"' + query + '" Indonesian food dish food photography'
+    : '"' + query + '" ' + category + ' product photo';
   const blockedFoodTerms = /\b(?:woman|man|person|people|portrait|headshot|selfie|face|model|influencer|girl|boy|human|celebrity)\b/i;
   const normalizeText = (value: unknown) => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const queryTerms = normalizeText(query).split(/\s+/).filter(term => term.length >= 3 && !['premium', 'original', 'baru', 'new'].includes(term));
+  const queryTerms = normalizeText(query).split(/\s+/).filter(term => term.length >= 3 && !['premium', 'original', 'baru', 'new', 'pcs', 'gram', 'grams', 'kg', 'ml', 'liter'].includes(term));
   const isRelevant = (title: unknown, description: unknown = '') => {
     const text = normalizeText(String(title || '') + ' ' + String(description || ''));
     if (!text) return false;
     if (isFoodCategory && blockedFoodTerms.test(text)) return false;
     const matches = queryTerms.filter(term => text.includes(term)).length;
-    return matches > 0;
+    const minimumMatches = isFoodCategory ? queryTerms.length : Math.max(1, Math.ceil(queryTerms.length * 0.75));
+    if (isFoodCategory && /\b(?:car|cars|truck|vehicle|motorcycle|motorbike|suv|sedan|automotive|wheel|engine)\b/i.test(text)) return false;
+    return matches >= minimumMatches;
   };
 
   const hashImageUrl = (value: string) => {
