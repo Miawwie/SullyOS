@@ -57,7 +57,7 @@ function particleMarkup(kind: AnimatedEffect): string {
   return shapes?.[Math.floor(Math.random() * shapes.length)] ?? "";
 }
 
-function AmbientEffectLayer({ effect, density, speed, color }: { effect: AnimatedEffect; density: number; speed: number; color: string }) {
+function AmbientEffectLayer({ effect, density, speed, color, intensity }: { effect: AnimatedEffect; density: number; speed: number; color: string; intensity: number }) {
   const layerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -70,6 +70,8 @@ function AmbientEffectLayer({ effect, density, speed, color }: { effect: Animate
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
     const safeDensity = Math.max(1, Math.min(20, Math.round(density)));
     const safeSpeed = Math.max(1, Math.min(5, Math.round(speed)));
+    const safeIntensity = Math.max(1, Math.min(10, Math.round(intensity)));
+    const intensityScale = 0.48 + ((safeIntensity - 1) / 9) * 1.2;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     let width = layer.clientWidth || 560;
     let height = layer.clientHeight || 700;
@@ -139,7 +141,8 @@ function AmbientEffectLayer({ effect, density, speed, color }: { effect: Animate
       for (let index = 0; index < count; index += 1) {
         const el = document.createElement("span");
         const size = rand(conf.size[0], conf.size[1]);
-        const p = particle(kind, el, size, readableAlpha(rand(conf.alpha[0], conf.alpha[1])));
+        const baseAlpha = rand(conf.alpha[0], conf.alpha[1]);
+        const p = particle(kind, el, size, Math.min(1, readableAlpha(baseAlpha) * intensityScale));
         el.className = "ambient-particle ambient-particle-" + kind;
         el.style.width = size.toFixed(2) + "px";
         el.style.height = size.toFixed(2) + "px";
@@ -260,11 +263,11 @@ function AmbientEffectLayer({ effect, density, speed, color }: { effect: Animate
   return <div ref={layerRef} className="ambient-effect-layer" data-effect={effect} aria-hidden="true" />;
 }
 
-export function AmbientLines({ effect, effects, density, speed, color }: { effect?: LineEffect; effects?: readonly LineEffect[]; density: number; speed: number; color: string }) {
+export function AmbientLines({ effect, effects, density, speed, color, intensity = 7 }: { effect?: LineEffect; effects?: readonly LineEffect[]; density: number; speed: number; color: string; intensity?: number }) {
   const supplied = effects ?? (effect ? [effect] : []);
   const selected = [...new Set(supplied.filter((item): item is AnimatedEffect => item !== "none"))];
   const layerDensity = Math.max(1, density - Math.ceil(Math.log2(Math.max(1, selected.length))));
   return <div className="ambient-lines" data-effect={selected.join(",") || "none"} aria-hidden="true">
-    {selected.map((item) => <AmbientEffectLayer key={item} effect={item} density={layerDensity} speed={speed} color={color} />)}
+    {selected.map((item) => <AmbientEffectLayer key={item} effect={item} density={layerDensity} speed={speed} color={color} intensity={intensity} />)}
   </div>;
 }
