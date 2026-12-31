@@ -9,7 +9,8 @@ function parseProducts(raw){let parsed;const text=String(raw||'').trim().replace
 // Naikkan angka ini setiap perilaku worker yang dipakai aplikasi berubah.
 const WORKER_VERSION=2;
 function parsePriceRange(value){if(value===null)return null;const {min,max}=value||{};if(!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||min<=0||max<min)throw new Error('Rentang harga tidak valid atau tidak terbaca. Produk tidak dibuat.');return {min,max}}
-function randomPrice(range){return range?range.min+Math.floor(Math.random()*(range.max-range.min+1)):Math.floor((10000+Math.random()*490001)/1000)*1000}
+// Harga acak di dalam rentang, dibulatkan ke ribuan (atau ratusan) kalau rentangnya memungkinkan.
+function randomPrice(range){const {min,max}=range||{min:10000,max:500000};for(const step of [1000,100,1]){const low=Math.ceil(min/step),high=Math.floor(max/step);if(low<=high)return (low+Math.floor(Math.random()*(high-low+1)))*step}}
 // Cadangan terakhir kalau pencarian foto tidak menemukan yang cocok: foto tetap dari kategori yang sama.
 const unsplash=(id)=>'https://images.unsplash.com/photo-'+id+'?w=700&q=85';
 const commons=(file)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+file+'?width=900';
