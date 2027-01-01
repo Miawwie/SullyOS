@@ -4,6 +4,8 @@ import { buildChatRerollPrompt } from '../utils/chatRerollPrompt';
 import { findAppLock, readAppLocks } from '../utils/appLock';
 import { clearLocationPin } from '../utils/userLocation';
 import {avatarFrameLayer} from '../utils/avatarFrameTarget';
+import { rememberVoiceCues } from '../utils/speechCues';
+import type { SpeechTone } from '../utils/companion/doubaoProtocol';
 import ChatRuntimeStyle from '../components/chat/ChatRuntimeStyle';
 import { ChatSubtitleLayer } from '../components/chat/ChatSubtitleLayer';
 import { readChatTranslationStyle, readSubtitleSettings, saveSubtitleSettings, type ChatTranslationStyle } from '../utils/chatTranslationStyle';
@@ -16,7 +18,7 @@ import { usePetChatView } from '../utils/desktopPet/chatActivity';
 import { stopInstantChat } from '../utils/amsgInstantChat';
 import {resolvePsycheAppearance} from '../utils/psycheAppearance';
 import { readThinkingTranslation, translateThinkingMessage } from '../utils/thinkingTranslation';
-import { isRunnableLlmApi, resolveAuxiliaryApi, resolveMemoryApi } from '../utils/apiSlots';
+import { isRunnableLlmApi, resolveAuxiliaryApi } from '../utils/apiSlots';
 import { resolveDialogueApi } from '../utils/characterApi';
 import { startsNewTimeSegment } from '../utils/chatMessageGrouping';
 import ChatMessageRows from '../components/chat/ChatMessageRows';
@@ -40,7 +42,7 @@ import { describeGenerationError, getGenerationState, runGeneration, type Genera
 import { useGeneration, useGenerationsSettled, type GenerationView } from '../hooks/useGeneration';
 import { translateVoiceText } from '../utils/voiceTranslation';
 import { voiceTranslationKey } from '../components/chat/VoiceTranslationStatus';
-import { isOutputLimitReason, outputLimitShortMessage, readFinishReason } from '../utils/outputLimit';
+import { isOutputLimitReason, outputLimitShortMessage, readFinishReason, taskMaxTokens } from '../utils/outputLimit';
 import { buildChatFineTuneCss, mergeChatFineTune } from '../utils/chatFineTuneCss';
 import TokenImg from '../components/os/TokenImg';
 import { subscribeCloudGenJobs, updateCloudGenJob } from '../utils/cloudGen/registry';
@@ -1622,7 +1624,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
     // --- Actions ---
 
-    const sendText = async (customContent?: string, customType?: MessageType, metadata?: any, recording?: Blob) => {
+    const sendText = async (customContent?: string, customType?: MessageType, metadata?: any, recording?: Blob, tones?: SpeechTone[]) => {
         const input = draft.read();
         if (!char || (!input.trim() && !customContent)) return;
         // 输入框的字取自闭包里的 input，清空要等重渲染才生效：同一任务里连点两下会把同一段字存两遍。
@@ -1712,6 +1714,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         let savedUserMsgId: number;
         try {
             savedUserMsgId = await DB.saveMessage(msgPayload, recording ? { blob: recording, originalText: text } : undefined);
+            if (recording && tones?.length) rememberVoiceCues(savedUserMsgId, char.id, text, tones);
         } catch (error) {
             // 输入框在写库前就清空了（防连点重复发送），没存进去要把字和引用还回去，不能让用户打的字凭空消失。
             console.warn('[Chat] 发送写库失败', error); // 下面已弹「发送失败」，不再用 console.error 点亮报错胶囊
@@ -1834,12 +1837,13 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         return true;
     };
 
-    const handleSendText = async (customContent?: string, customType?: MessageType, metadata?: any, recording?: Blob) => {
+    const handleSendText = async (customContent?: string, customType?: MessageType, metadata?: any, recording?: Blob, tones?: SpeechTone[]) => {
         // 只在 iOS 安装包里生效。只看用户在输入框里亲手打的字；只在本机判断，原文和结果不进记录、不发给模型。
         if (IS_IOS_PACKAGE && customContent === undefined && customType === undefined) void selfHarmNotice.check(draft.read());
         const finish = autoReply.beginSend(char?.id || null);
         try {
-            const sent = await sendText(customContent, customType, metadata, recording);
+            const sent = await sendText(customContent, customType, metadata, recording, tones);
+            if (recording && sent === false) throw new Error('语音条未能保存');
             finish(sent === true && (!customType || ['text', 'image', 'emoji'].includes(customType)));
         } catch (error) {
             finish(false);
@@ -2639,7 +2643,8 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         } as any);
         setInputPreferences(settingsInputPreferences);
         // 模糊匹配在查找页里改，设置面板的草稿可能是改之前的
-        saveChatInputPreferences({ ...settingsInputPreferences, fuzzyHistorySearch: loadChatInputPreferences().fuzzyHistorySearch });
+        const { fuzzyHistorySearch, actionOrders } = loadChatInputPreferences();
+        saveChatInputPreferences({ ...settingsInputPreferences, fuzzyHistorySearch, actionOrders });
         setModalType('none');
         addToast('设置已保存', 'success');
     };
@@ -2728,7 +2733,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
     const handleForceVectorize = async () => {
         if (!char || !char.memoryPalaceEnabled || isVectorizing) return;
         const mpEmb = memoryPalaceConfig?.embedding;
-        const mpLLM = resolveMemoryApi(memoryPalaceConfig?.lightLLM, apiConfig, apiPresets);
+        const mpLLM = resolveAuxiliaryApi(memoryPalaceConfig?.lightLLM, apiConfig, apiPresets);
         if (!mpEmb?.baseUrl || !mpEmb?.apiKey || !isRunnableLlmApi(mpLLM)) {
             addToast('请先在记忆宫殿设置中配置向量 API，并配置对话 API 或记忆副 API', 'error');
             return;
@@ -3006,7 +3011,6 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         trackEvent('归档聊天记录');
 
         let processedCount = 0;
-        let hiddenCount = 0;
         const unfinishedIds = new Set(allMessagesToArchive.map(m => m.id));
         const savedMemoryIds = new Set((char.memories || []).map(m => m.id));
         let hitOutputLimit = false;
@@ -3044,7 +3048,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                     model: apiConfig.model,
                     messages: [{ role: "user", content: prompt }],
                     temperature: 0.5,
-                    max_tokens: 8000
+                    max_tokens: taskMaxTokens(apiConfig, 8000),
                 }),
             }, 0, 0, { appId: 'chat', appName: '消息', charId: char.id, charName: char.name, purpose: '单日记忆归档' });
             // 达到输出上限的这天不存：空的没东西存，有正文的是半句摘要，存成记忆之后就补不回来了
@@ -3061,11 +3065,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 const memory: MemoryFragment = { id: memoryId, date: dateStr, summary: summary, mood: 'archive' };
                 const remaining = new Set(unfinishedIds);
                 dayMsgs.forEach(m => remaining.delete(m.id));
-                await updateCharacter(char.id, prev => {
-                    const landed = landArchivedDay(prev, memory, allMessagesToArchive, remaining);
-                    if (landed.hideBeforeMessageId) hiddenCount = allMessagesToArchive.filter(m => m.id < landed.hideBeforeMessageId!).length;
-                    return landed;
-                });
+                await updateCharacter(char.id, prev => landArchivedDay(prev, memory, allMessagesToArchive, remaining));
                 dayMsgs.forEach(m => unfinishedIds.delete(m.id));
                 processedCount++;
             }
@@ -3073,11 +3073,11 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
         }
 
         const total = datesToProcess.length;
-        const advice = hitOutputLimit ? outputLimitShortMessage(true) : '请检查 API 与模型后重试。';
+        const advice = hitOutputLimit ? outputLimitShortMessage() : '请检查 API 与模型后重试。';
         if (processedCount === 0) throw new Error(`全部 ${total} 天均未生成摘要。${advice}`);
         if (processedCount < total) throw new Error(`有 ${total - processedCount} 天未生成摘要，其余 ${processedCount} 天已归档。${advice}`);
-        return `归档完成：成功归档 ${processedCount} 天${hiddenCount > 0
-            ? `（已隐藏 ${hiddenCount} 条旧消息，保留最近 ${allMessagesToArchive.length - hiddenCount} 条可见）` : ''}`;
+        // 归档不改变私聊发给模型的原文范围，那由条数设置和用户断点决定（utils/chatContextRange.ts）
+        return `归档完成：成功归档 ${processedCount} 天。聊天原文的发送范围不变，可在「设置 → 上下文与记忆」中设置用户断点`;
     };
 
     useEffect(() => {
@@ -3488,7 +3488,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
 
         if (char.memoryPalaceEnabled) {
             const embedding = memoryPalaceConfig.embedding;
-            const lightLLM = resolveMemoryApi(memoryPalaceConfig.lightLLM, apiConfig, apiPresets);
+            const lightLLM = resolveAuxiliaryApi(memoryPalaceConfig.lightLLM, apiConfig, apiPresets);
             if (!embedding?.baseUrl || !embedding?.apiKey || !embedding?.model || !isRunnableLlmApi(lightLLM)) {
                 throw new Error('角色已开启记忆宫殿，但宫殿的向量 API 或对话/副 LLM API 尚未配置完整');
             }
@@ -3752,18 +3752,18 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
     // Memoize ChatInputArea callbacks
     const handleSendCallback = () => handleSendText();
     const toggleVoicePanel = useCallback(() => setShowPanel(panel => panel === 'voice' ? 'none' : 'voice'), []);
-    const sendVoiceRef = useRef<(text: string, blob?: Blob) => Promise<void>>(async () => {});
-    sendVoiceRef.current = async (text, blob) => {
+    const sendVoiceRef = useRef<(text: string, blob?: Blob, tones?: SpeechTone[]) => Promise<void>>(async () => {});
+    sendVoiceRef.current = async (text, blob, tones) => {
         if (!char || activeCharIdRef.current !== char.id) throw new Error('对话已切换');
         // 语音面板里不录音、直接打字发出的，也是亲手打的字；录音转写的文字不看，转写错了会误判
         if (IS_IOS_PACKAGE && !blob) void selfHarmNotice.check(text);
-        await handleSendText(text, 'text', { userVoice: blob ? 'recorded' : 'typed' }, blob);
+        await handleSendText(text, 'text', { userVoice: blob ? 'recorded' : 'typed' }, blob, tones);
         if (activeCharIdRef.current === char.id) setShowPanel('none');
     };
     const voiceCharId = char?.id;
-    const sendVoice = useCallback((text: string, blob?: Blob) => {
+    const sendVoice = useCallback((text: string, blob?: Blob, tones?: SpeechTone[]) => {
         if (activeCharIdRef.current !== voiceCharId) return Promise.reject(new Error('对话已切换'));
-        return sendVoiceRef.current(text, blob);
+        return sendVoiceRef.current(text, blob, tones);
     }, [voiceCharId]);
     const handleCharSelectCallback = useCallback((id: string) => { setActiveCharacterId(id); setShowPanel('none'); }, []);
     const autoReply = useChatAutoReply({

@@ -13,7 +13,7 @@ import '../components/call/callLandscape.css';
 import type { CallRolePlacement } from '../types';
 import { allowedLive2DCallActions, roleCameraReplyFormat, roleChibi } from '../utils/roleCamera';
 import { resolveCharacterUser } from '../utils/userPersona';
-import { resolveDialogueApi } from '../utils/characterApi';
+import { dialogueMaxTokens, resolveDialogueApi } from '../utils/characterApi';
 import { loadCharacterContextMessages } from '../utils/chatContextRange';
 import { canAnalyzeVoiceSource, isVoiceAudioPriming, primeVoiceAudio, voicePlaybackErrorMessage } from '../utils/voicePlayback';
 import React, { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -23,7 +23,7 @@ import { resolveAuxiliaryApi } from '../utils/apiSlots';
 import { extractContent, safeFetchJson } from '../utils/safeApi';
 import { withReasoningEffort } from '../utils/reasoningEffort';
 import { fitChatImagesToBudget } from '../utils/chatImageBudget';
-import { isTruncatedCompletionAtOutputLimit, outputLimitTruncatedNote } from '../utils/outputLimit';
+import { isTruncatedCompletionAtOutputLimit, outputLimitTruncatedNote, taskMaxTokens } from '../utils/outputLimit';
 import { formatUnknownError } from '../utils/errorSelfCheck';
 import { minimaxFetch } from '../utils/minimaxEndpoint';
 import { resolveMiniMaxApiKey } from '../utils/minimaxApiKey';
@@ -144,6 +144,7 @@ import {
   resolveCompanionPortrait,
 } from '../utils/companionAvatar';
 import VoiceFavoriteActionSheet from '../components/voice/VoiceFavoriteActionSheet';
+import { speechToneHint, shiftedTones, type SpeechTone } from '../utils/companion/doubaoProtocol';
 import { useSttInput } from '../hooks/useSttInput';
 import { useStreamingVoice } from '../hooks/useStreamingVoice';
 import { useLlmRetryNotice } from '../hooks/useLlmRetryNotice';
@@ -603,6 +604,10 @@ const CallApp: React.FC = () => {
   useEffect(() => () => { callTextAbortRef.current?.abort(); }, [selectedCharId, currentSessionId, viewMode]);
   useEffect(() => () => { streamedCallAudio.current.clear(); streamedAutoPlayed.current.clear(); }, [selectedCharId, currentSessionId]);
   const [draftInput, setDraftInput] = useState('');
+  const latestDraft = useRef(draftInput);
+  latestDraft.current = draftInput;
+  const draftVoice = useRef<{ text: string; tones: SpeechTone[] }>({ text: '', tones: [] });
+  const retryVoice = useRef<{ id: string; hint: string }>();
   const stt = useSttInput();
   const { isListening, isTranscribing } = stt;
   const activeSttProvider = resolveSttProvider(apiConfig);
@@ -1381,9 +1386,15 @@ const CallApp: React.FC = () => {
     try {
       await stt.start(voiceLang === 'yue' ? 'yue' : 'zh-CN', {
         onPartial: (t) => setDraftInput(draftPrefix + t),
-        onFinal: (t) => {
-          if (activeSttProvider === 'doubao') setDraftInput(draftPrefix + t);
-          else setDraftInput(prev => (prev.trim() ? `${prev.trim()} ${t}` : t));
+        onFinal: (t, tones) => {
+          const before = (activeSttProvider === 'doubao' ? draftInput : latestDraft.current).trim();
+          const prefix = before ? before + ' ' : '';
+          const previous = draftVoice.current;
+          const text = prefix + t;
+          draftVoice.current = { text, tones: [
+            ...(previous.text === before ? previous.tones : []), ...shiftedTones(tones, prefix.length),
+          ] };
+          setDraftInput(text);
         },
         onError: (m) => { if (m) addToast(m, 'info'); },
       }, apiConfig);
@@ -1532,6 +1543,8 @@ const CallApp: React.FC = () => {
     setCallState('idle');
     setBubbles([]);
     setDraftInput('');
+    draftVoice.current = { text: '', tones: [] };
+    retryVoice.current = undefined;
     setReplyFailure(null);
     setErrorMessage('');
     setAvatarEmotion('calm');
@@ -1789,10 +1802,9 @@ const CallApp: React.FC = () => {
             model: directorApi.model,
             messages: (await ContextBuilder.buildCharacterRequest({ ...characterContextInput, scene: 'offline.call' }, [{ role: 'user', content: prompt }])),
             temperature: 0.25,
-            max_tokens: AVATAR_PERFORMANCE_PERSONA_MAX_TOKENS,
+            max_tokens: taskMaxTokens(directorApi, AVATAR_PERFORMANCE_PERSONA_MAX_TOKENS),
             stream: false,
           }, directorApi)),
-          __sullyFixedOutputLimit: true,
           __sullyAutoRetries: 0, // 理由同「视频动作排练」
         }, 1, 30_000, {
           appName: '电话',
@@ -1871,10 +1883,9 @@ ${sentencePlan}`;
         model: directorApi.model,
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.45,
-        max_tokens: AVATAR_PERFORMANCE_REHEARSAL_MAX_TOKENS,
+        max_tokens: taskMaxTokens(directorApi, AVATAR_PERFORMANCE_REHEARSAL_MAX_TOKENS),
         stream: false,
       }, directorApi)),
-      __sullyFixedOutputLimit: true,
       // 台词已经写好、正等着说出来：失败就用本机动作，不为重试多等几秒
       __sullyAutoRetries: 0,
     }, 1, 30_000, {
@@ -1902,6 +1913,7 @@ ${sentencePlan}`;
     pendingTouches: AvatarTouchRecord[] = [],
     includeUserCameraContext = false,
     userCameraSnapshotForTurn = '',
+    voiceHint = '',
   ): Promise<ParsedCallReply> => {
     callTextAbortRef.current?.abort();
     const dialogueApi = resolveDialogueApi(apiConfig, selectedChar);
@@ -1925,7 +1937,7 @@ ${sentencePlan}`;
       const touchContext = selectedChar
         ? buildPendingAvatarTouchContext(pendingTouches, selectedChar.name, userName)
         : '';
-      const messages = await buildHistoryMessages(input, skipDbIds, touchContext);
+      const messages = await buildHistoryMessages(voiceHint ? input + '\n[' + voiceHint + ']' : input, skipDbIds, touchContext);
       const thinkingPrompt = selectedChar
         ? buildThinkingChainPrompt(selectedChar.name, userName, getThinkingChainSettings(selectedChar, userProfile), '【用户追加的 THINKING 要求】')
         : '';
@@ -1989,10 +2001,9 @@ ${sentencePlan}`;
           temperature: dialogueApi.temperature ?? 0.85,
           // max_tokens 是 Claude 原生 API 的必填字段；缺了它，OpenAI→Claude 中转会被
           // 上游打回，包成 502 / bad_response_status_code。与私聊 (useChatAI.ts) 对齐。
-          max_tokens: 8000,
+          max_tokens: dialogueMaxTokens(dialogueApi),
           stream: liveSpeech ? true : dialogueApi.stream ?? false,
         }, dialogueApi)),
-        __sullyFixedOutputLimit: true,
       }, maxRetries, 0, { appName: '电话', charId: selectedChar?.id, charName: selectedChar?.name, purpose }, sentenceStream ? {
         onDelta: (_delta, fullText) => {
           receivedTextDelta = true;
@@ -2558,8 +2569,8 @@ ${sentencePlan}`;
     }
   };
   const runTurn = async (retrying: boolean) => {
-    if (isListening) stt.finish();
-    const typedInput = retrying ? '' : draftInput.trim(); // 重试发原来那句，输入框里新写的留着
+    if (isListening && !await stt.finishAndWait()) return;
+    const typedInput = retrying ? '' : isListening ? draftVoice.current.text : draftInput.trim(); // 重试发原来那句，输入框里新写的留着
     const retryInput = getPendingReplyText(bubbles);
     const input = typedInput || retryInput;
     if (!input) return addToast('说点什么吧', 'info');
@@ -2606,7 +2617,12 @@ ${sentencePlan}`;
     } else if (!isRetry) {
       setBubbles(prev => [...prev, userBubble]);
     }
-    if (!retrying) setDraftInput('');
+    if (!isRetry) retryVoice.current = { id: userBubble.id, hint: draftVoice.current.text === input ? speechToneHint(draftVoice.current.tones) : '' };
+    const voiceHint = retryVoice.current?.id === userBubble.id ? retryVoice.current.hint : '';
+    if (!retrying) {
+      draftVoice.current = { text: '', tones: [] };
+      setDraftInput('');
+    }
     setShowInputPanel(false);
     let userDbId: number | undefined = isRetry ? userBubble.dbId : undefined;
     if (selectedChar?.id) {
@@ -2672,7 +2688,7 @@ ${sentencePlan}`;
     try {
       setCallState('thinking');
       const reply = prepareCallAssistantReply(
-        await requestAssistantReply(input, [userDbId], pendingTouchesForTurn, true, userCameraSnapshotForTurn),
+        await requestAssistantReply(input, [userDbId], pendingTouchesForTurn, true, userCameraSnapshotForTurn, voiceHint),
         callMode === 'video' && roleCamera.view === 'model' && selectedChar?.videoCallPerformanceQuality !== 'high',
       );
       if (pendingTouchesForTurn.length) {
@@ -4026,7 +4042,8 @@ ${sentencePlan}`;
             <input
               ref={draftInputRef}
               value={draftInput}
-              onChange={(e) => setDraftInput(e.target.value)}
+              readOnly={isListening && activeSttProvider === 'doubao'}
+              onChange={(e) => { draftVoice.current = { text: '', tones: [] }; setDraftInput(e.target.value); }}
               className="flex-1 min-w-0 bg-transparent px-2 text-sm outline-none placeholder:text-white/35"
               placeholder={isTranscribing ? `正在转写语音（${getSttProviderLabel(activeSttProvider)}）……` : isListening ? (stt.isMicReady ? '正在聆听，点击麦克风结束……' : '正在打开麦克风……') : sendingBusy ? `${selectedChar?.name || '对方'}正在想……` : pendingCallRetryText ? '上次回复中断，可直接重试' : `想对${selectedChar?.name || '对方'}说什么？`}
             />

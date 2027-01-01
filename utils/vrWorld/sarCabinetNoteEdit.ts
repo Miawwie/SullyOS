@@ -1,5 +1,6 @@
 import { explicitProtocol } from '../llmEndpoint';
 import type { APIConfig, CharacterProfile, Message, SARCharacterCabinetNoteMeta, UserProfile } from '../../types';
+import { ownOutputLimit } from '../outputLimit';
 import { ContextBuilder } from '../context';
 import { openDB } from '../db';
 import { injectMemoryPalace } from '../memoryPalace/pipeline';
@@ -20,7 +21,7 @@ export async function rewriteCabinetNote(actor: CharacterProfile, user: UserProf
     const data = await safeFetchJson(normalizeLlmBaseUrl(api.baseUrl, explicitProtocol(api)) + '/chat/completions', {
         method: 'POST', signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (api.apiKey || 'sk-none') },
-        body: JSON.stringify(withReasoningEffort({ model: api.model, messages, temperature: api.temperature ?? 0.9, stream: false }, api)),
+        body: JSON.stringify(withReasoningEffort({ model: api.model, messages, temperature: api.temperature ?? 0.9, stream: false, ...ownOutputLimit(api) }, api)),
     }, 0, 0, { appId: 'vrworld', appName: '彼方', charId: actor.id, charName: actor.name, purpose: '重写芯片随笔' });
     const text = extractContent(data);
     if (!text) throw new Error('模型未返回随笔正文，请重试。');
