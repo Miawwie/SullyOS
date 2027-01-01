@@ -1,4 +1,5 @@
 import CharacterLinkActions from '../components/character/CharacterLinkActions';
+import CharacterAtelier from '../components/character/CharacterAtelier';
 import CharacterApiPanel from '../components/character/CharacterApiPanel';
 import CharacterSettingsSection from '../components/character/CharacterSettingsSection';
 import ProfileTextField from '../components/character/ProfileTextField';
@@ -146,6 +147,7 @@ const Character: React.FC<{ profileCharacterId?: string }> = ({ profileCharacter
   const { pickCardBackgrounds, cardBackgroundsDialog } = useCardBackgroundsDialog();
   const launchIntent = profileCharacterId ? null : characterLaunch.peek();
   const [view, setView] = useState<'list' | 'detail'>(() => profileCharacterId || launchIntent ? 'detail' : 'list');
+  const [showAtelier, setShowAtelier] = useState(false);
   const [charPage, setCharPage] = useState(0); // 角色列表分页（每页 6 个，仅未建分组时）
   // 搜索时跨分组、跨分页列出结果，不动页码和分组展开状态，清空后回到原处
   const [charSearch, setCharSearch] = useState('');
@@ -1278,6 +1280,11 @@ ${isInitialGeneration ? `
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
                             </svg>
                         </ToolButton>
+                        <ToolButton label="创作" title="Character Atelier · 创作角色" onClick={() => setShowAtelier(true)}>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3.75 13.8 9.2 19.25 11 13.8 12.8 12 18.25 10.2 12.8 4.75 11 10.2 9.2 12 3.75Z M19 16.5l.7 2.05 2.05.7-2.05.7L19 22l-.7-2.05-2.05-.7 2.05-.7L19 16.5Z"/>
+                            </svg>
+                        </ToolButton>
                         <ToolButton label="导入" title="导入角色卡" onClick={() => cardImportRef.current?.click()}>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
@@ -2383,6 +2390,7 @@ ${isInitialGeneration ? `
                 </p>
             </div>
         </Modal>
+        {showAtelier && !profileCharacterId && <CharacterAtelier onClose={() => setShowAtelier(false)} />}
         {avatarPicker.element}
         {confirmDialog}
         {cardBackgroundsDialog}
