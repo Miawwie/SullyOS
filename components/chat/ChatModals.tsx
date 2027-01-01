@@ -1,5 +1,6 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import CompanionExtrasSettings from './CompanionExtrasSettings';
 import Modal, { MODAL_DANGER_BUTTON_CLASS, MODAL_PRIMARY_BUTTON_CLASS, MODAL_SECONDARY_BUTTON_CLASS } from '../os/Modal';
 import TokenImg from '../os/TokenImg';
 import EmojiImage from './EmojiImage';
@@ -670,6 +671,8 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                                 Pada hari jadi yang dicatat di app Jadwal untuk karakter ini, dia menghubungimu duluan. Hanya saat aplikasi terbuka, sekali sehari.
                             </p>
                         </div>
+
+                        <CompanionExtrasSettings />
 
                         {/* HTML 模块模式 */}
                         <div className="pt-2 border-t border-slate-100">
