@@ -34898,5 +34898,18 @@
   "的消费习惯 输出JSON格式： { \"categories\": { \"消费备注1\": \"类别\", \"消费备注2\": \"类别\" }, \"summary\": \"总结文字\" }": [
     " kebiasaan belanja. Keluarkan JSON: { \"categories\": { \"消费备注1\": \"类别\", \"消费备注2\": \"类别\" }, \"summary\": \"总结文字\" }",
     " spending habits. Output JSON: { \"categories\": { \"消费备注1\": \"类别\", \"消费备注2\": \"类别\" }, \"summary\": \"总结文字\" }"
-  ]
+  ],
+  "来电": ["Panggilan masuk", "Incoming call"],
+  "接听": ["Angkat", "Answer"],
+  "回拨": ["Telepon balik", "Call back"],
+  "赴约": ["Datang", "Go"],
+  "见面邀请": ["Ajakan ketemu", "Meet invite"],
+  "邀请见面": ["Ajak ketemu", "Invite to meet"],
+  "主动来电": ["Telepon duluan", "Proactive calls"],
+  "来电已接听": ["Panggilan diangkat", "Call answered"],
+  "来电已拒接": ["Panggilan ditolak", "Call declined"],
+  "来电已回拨": ["Sudah ditelepon balik", "Called back"],
+  "[来电]": ["[Panggilan masuk]", "[Incoming call]"],
+  "[邀请]": ["[Undangan]", "[Invite]"],
+  "[见面邀请] {place}": ["[Ajakan ketemu] {place}", "[Meet invite] {place}"]
 }
