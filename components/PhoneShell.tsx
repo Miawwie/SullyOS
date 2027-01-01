@@ -45,6 +45,7 @@ const lazyApp = createPreloadableLazy;
 
 const Settings = lazyApp(() => import('../apps/Settings'));
 const Character = lazyApp(() => import('../apps/Character'));
+const CharacterAtelier = lazyApp(() => import('../apps/CharacterAtelier'));
 const Chat = lazyApp(() => import('../apps/Chat'));
 const GroupChat = lazyApp(() => import('../apps/GroupChat'));
 const ThemeMaker = lazyApp(() => import('./chat/LegacyBubbleMakerEntry'));
@@ -98,7 +99,7 @@ const SpecialMomentsApp = lazyApp(() => import('./ValentineEvent').then(m => ({ 
 // 仅供「桌面稳定后的空闲串行预热」。严格 await 前一个再取下一个，且任何用户操作都会停止队列。
 // 高频 App 在前；低端设备/省流量/2G 由 shouldUseIdleAppPreload 整体跳过。
 const APP_IDLE_PRELOAD_ORDER: PreloadableLazy[] = [
-  Chat, Character, Settings, Appearance, GroupChat, RoomApp, CheckPhone,
+  Chat, Character, CharacterAtelier, Settings, Appearance, GroupChat, RoomApp, CheckPhone,
   JournalApp, ScheduleApp, SocialApp, MusicApp, CallApp, Gallery, DateApp, UserApp, LifeRecordApp, TokomiApp,
   StudyApp, GameApp, NovelApp, BankApp, WorldbookApp, MemoryPalaceApp, HandbookApp,
   VRWorldApp, LifeSimApp, SongwritingApp, GuidebookApp, FAQApp, HotNewsApp,
@@ -115,7 +116,7 @@ let idlePreloadCursor = 0;
 const APP_BY_ID: Partial<Record<AppID, PreloadableLazy>> = {
   [AppID.Companion]: CompanionApp,
   [AppID.SpaceManager]: SpaceManager,
-  [AppID.Settings]: Settings, [AppID.Character]: Character, [AppID.Chat]: Chat,
+  [AppID.Settings]: Settings, [AppID.Character]: Character, [AppID.CharacterAtelier]: CharacterAtelier, [AppID.Chat]: Chat,
   [AppID.GroupChat]: GroupChat, [AppID.ThemeMaker]: ThemeMaker, [AppID.Appearance]: Appearance,
   [AppID.Gallery]: Gallery, [AppID.Date]: DateApp, [AppID.User]: UserApp, [AppID.LifeRecord]: LifeRecordApp, [AppID.Tokomi]: TokomiApp, [AppID.Dapur]: DapurApp, [AppID.Photobooth]: PhotoboothApp,
   [AppID.Journal]: JournalApp, [AppID.Schedule]: ScheduleApp, [AppID.Room]: RoomApp,
@@ -1120,6 +1121,7 @@ const PhoneShell: React.FC = () => {
     switch (activeApp) {
       case AppID.Settings: return <Settings />;
       case AppID.Character: return <Character />;
+      case AppID.CharacterAtelier: return <CharacterAtelier />;
       case AppID.Chat: {
         // 和 Chat 内部同一条规则算出会显示的角色；被锁时 Chat 不能挂载，它一挂载就清未读、跑自动回复。
         const chatCharId = (characters.find(c => c.id === activeCharacterId) || characters[0])?.id;
