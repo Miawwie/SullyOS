@@ -49,6 +49,8 @@ export enum AppID {
   AppMarket = 'app_market', // 应用市场 — 浏览、搜索和安装过审的自定义 App（docs/custom-apps.md）
   LifeRecord = 'life_record', // 生活记录 — 独立全景日历与日常健康轻打卡（饮食/锻炼跟练/饮水/睡眠/生理期/药盒/待办/记账）
   Tokomi = 'tokomi', // Tokomi shopping and payment-request app
+  Dapur = 'dapur', // Dapur bareng
+  Photobooth = 'photobooth', // Foto strip bersama karakter
 }
 
 export interface SystemLogContext {

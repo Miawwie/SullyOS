@@ -55,6 +55,8 @@ const DateApp = lazyApp(() => import('../apps/DateApp'));
 const UserApp = lazyApp(() => import('../apps/UserApp'));
 const LifeRecordApp = lazyApp(() => import('../apps/LifeRecordApp'));
 const TokomiApp = lazyApp(() => import('../apps/TokomiApp'));
+const DapurApp = lazyApp(() => import('../apps/DapurApp'));
+const PhotoboothApp = lazyApp(() => import('../apps/PhotoboothApp'));
 const JournalApp = lazyApp(() => import('../apps/JournalApp'));
 const ScheduleApp = lazyApp(() => import('../apps/ScheduleApp'));
 const RoomApp = lazyApp(() => import('../apps/RoomApp'));
@@ -115,7 +117,7 @@ const APP_BY_ID: Partial<Record<AppID, PreloadableLazy>> = {
   [AppID.SpaceManager]: SpaceManager,
   [AppID.Settings]: Settings, [AppID.Character]: Character, [AppID.Chat]: Chat,
   [AppID.GroupChat]: GroupChat, [AppID.ThemeMaker]: ThemeMaker, [AppID.Appearance]: Appearance,
-  [AppID.Gallery]: Gallery, [AppID.Date]: DateApp, [AppID.User]: UserApp, [AppID.LifeRecord]: LifeRecordApp, [AppID.Tokomi]: TokomiApp,
+  [AppID.Gallery]: Gallery, [AppID.Date]: DateApp, [AppID.User]: UserApp, [AppID.LifeRecord]: LifeRecordApp, [AppID.Tokomi]: TokomiApp, [AppID.Dapur]: DapurApp, [AppID.Photobooth]: PhotoboothApp,
   [AppID.Journal]: JournalApp, [AppID.Schedule]: ScheduleApp, [AppID.Room]: RoomApp,
   [AppID.CheckPhone]: CheckPhone, [AppID.Social]: SocialApp, [AppID.Study]: StudyApp,
   [AppID.DesktopPet]: DesktopPetApp,
@@ -1133,6 +1135,8 @@ const PhoneShell: React.FC = () => {
       case AppID.User: return <UserApp />;
       case AppID.LifeRecord: return <LifeRecordApp />;
       case AppID.Tokomi: return <TokomiApp />;
+      case AppID.Dapur: return <DapurApp />;
+      case AppID.Photobooth: return <PhotoboothApp />;
       case AppID.Journal: return <JournalApp />; 
       case AppID.Schedule: return <ScheduleApp />;
       case AppID.Room: return <RoomApp />; 
