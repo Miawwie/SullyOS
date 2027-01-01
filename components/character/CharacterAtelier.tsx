@@ -54,11 +54,13 @@ const CharacterAtelier: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     setBusy(true);
     try {
       const detailInstruction = detail === 'balanced' ? 'ringkas tetapi tetap lengkap' : detail === 'deep' ? 'sangat mendalam dan spesifik' : 'lengkap dan seimbang';
+      let selectedLanguage = 'id';
+      try { selectedLanguage = localStorage.getItem('sully_os_language') || 'id'; } catch { /* Use Indonesian when storage is unavailable. */ }
       const system = [
         'Kamu adalah Character Atelier, perancang karakter fiksi profesional.',
         'Kembangkan kata kunci pengguna menjadi karakter orisinal yang konsisten, hidup, dan siap dipakai sebagai persona AI dalam chat.',
         'Pertahankan semua inti kata kunci. Jangan menambahkan kontradiksi tanpa alasan psikologis yang jelas.',
-        'Gunakan bahasa Indonesia. Kembalikan JSON valid saja tanpa Markdown.',
+        'Gunakan bahasa yang dipilih di pengaturan SullyOS. Kode bahasa aktif: ' + selectedLanguage + '. id=Bahasa Indonesia, en=English, zh=简体中文. Kembalikan JSON valid saja tanpa Markdown.',
         'Schema: {"name":"...","identity":"...","description":"...","appearance":"...","outfit":"...","personality":"...","psychology":"...","speakingStyle":"...","background":"...","habits":"...","likes":"...","dislikes":"...","relationship":"...","openingMessage":"..."}.',
         'Isi setiap properti dengan detail konkret. Nama dan description singkat; bagian lain berupa uraian yang cukup untuk menjadi konteks karakter.',
         'Tingkat detail: ' + detailInstruction + '.',
