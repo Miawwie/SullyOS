@@ -4544,6 +4544,10 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                 htmlModeEnabled={!!(char as any).htmlModeEnabled}
                 transferGuardEnabled={!!(char as any).transferGuardEnabled}
                 onToggleTransferGuard={() => updateCharacter(char.id, { transferGuardEnabled: !(char as any).transferGuardEnabled } as any)}
+                wishlistEnabled={!!char.wishlistEnabled}
+                onToggleWishlist={() => updateCharacter(char.id, { wishlistEnabled: !char.wishlistEnabled })}
+                specialMomentMode={char.specialMomentMode}
+                onSetSpecialMomentMode={(mode) => updateCharacter(char.id, { specialMomentMode: mode })}
                 onToggleHtmlMode={() => updateCharacter(char.id, { htmlModeEnabled: !((char as any).htmlModeEnabled) } as any)}
                 htmlModeCustomPrompt={settingsHtmlModeCustomPrompt}
                 setHtmlModeCustomPrompt={setSettingsHtmlModeCustomPrompt}

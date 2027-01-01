@@ -1,5 +1,6 @@
 import { stripHtmlCardPlaceholder } from './htmlPlaceholder';
 import { formatTokomiBillForContext } from './tokomiBillContext';
+import { buildWishlistPrompt } from './wishlist';
 import { CHAT_BUBBLE_FORMAT_RULES } from './chatOutputStylePrompt';
 import { resolveCharacterUser } from './userPersona';
 import { isMonthlyRecallEnabled } from './monthlyRecall';
@@ -1241,6 +1242,7 @@ ${xhsEnabled ? `${[notionEnabled, feishuEnabled, notionNotesEnabled].filter(Bool
         baseSystemPrompt += appLockTeaching;
         // 来电与见面邀请同样只有私聊认得标签（docs/character-invites.md）；云端快照由 activeMsgClient 自己接上。
         if (plainPrivateChat) baseSystemPrompt += buildCharInviteTeaching(char);
+        if (plainPrivateChat && char.wishlistEnabled) baseSystemPrompt += buildWishlistPrompt(char.id);
 
         // 特殊模式结束后的第一轮必须把输出格式重新锚定到 ChatApp。
         // returningFromMode 由调用方从完整 DB 历史算好传入：界面状态会隐藏 date/call/story
