@@ -29,7 +29,7 @@ export function mountHomeEditor(host:HTMLElement,options:{assetBase:string;first
 
 export interface HomeEditor {getResidentAnchor?(id?:string):{x:number;y:number;width:number;height:number;headTopY?:number;insetLeft?:number;insetRight?:number}|null}
 
-export interface HomeEditor {greetOwner?():void;summonOwner?():boolean;getResidentPosture?(id:string):string;standResident?(id:string):boolean;setResidentBedMode?(id:string,mode:string):boolean;controlResident?(id:string):boolean}
+export interface HomeEditor {greetOwner?():void;summonOwner?():boolean;getResidentPosture?(id:string):string;standResident?(id:string):boolean;setResidentBedMode?(id:string,mode:string):boolean;playBedCuddle?(action:'bed-hug'|'bed-forehead-kiss'|'bed-cheek-kiss'|'bed-kiss',actorId:string):boolean;controlResident?(id:string):boolean}
 
 export interface HomeEditor {setResidentPortraits(entries:Array<{id:string;label:string;avatar?:string}>):void}
 
