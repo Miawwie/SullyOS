@@ -8,7 +8,11 @@ const translator: Plugin = {
     order: 'pre',
     handler: (_html, ctx) =>
       /(^|\/)index\.html$/.test(ctx.path)
-        ? [{ tag: 'script', attrs: { type: 'module', src: '/my-i18n/translator.ts' }, injectTo: 'body' }]
+        ? [
+            // Harus dimuat sebelum aplikasi, supaya fetch sudah terbungkus.
+            { tag: 'script', attrs: { type: 'module', src: '/my-i18n/aiLanguage.ts' }, injectTo: 'head-prepend' },
+            { tag: 'script', attrs: { type: 'module', src: '/my-i18n/translator.ts' }, injectTo: 'body' },
+          ]
         : [],
   },
 };
