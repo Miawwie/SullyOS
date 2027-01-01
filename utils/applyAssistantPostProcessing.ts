@@ -72,6 +72,7 @@ import { trackAppLockResults } from './appLockAnalytics';
 import { extractAppLockDirectives, formatAppLockTag, type AppLockKind } from './appLockParse';
 import { extractCharInviteDirectives, formatCharInviteTag, type CharInviteDirective } from './charInviteParse';
 import { deliverCharInvites } from './charInvites';
+import { addWish, extractWishTags } from './wishlist';
 import {consumeFriendFeedMainReply} from './friendFeedMain';
 import {consumeHomeVisitReply} from './homeVisitReply';
 import { parseCustomAppShortcutTags, saveCustomAppShortcutCards, type CustomAppShortcutTags } from './customApps/shortcuts';
@@ -1378,6 +1379,10 @@ export async function applyAssistantPostProcessing(
         aiContent = invites.cleanedText;
         pendingInvites.push(...invites.directives);
         malformedInvites += invites.malformedCount;
+        // Tag wishlist selalu dibuang; disimpan hanya kalau fiturnya aktif.
+        const wished = extractWishTags(aiContent);
+        aiContent = wished.cleanedText;
+        if (wished.wish && char.wishlistEnabled) addWish(char.id, wished.wish.name, wished.wish.price);
         // 只给云端回放的空回复兜底用（见 Step 6）。
         const recallMatch = aiContent.match(/\[\[RECALL:\s*(\d{4})[-/年](\d{1,2})\]\]/);
         const searchMatch = aiContent.match(/\[\[SEARCH:\s*(.+?)\]\]/);

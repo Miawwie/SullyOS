@@ -132,6 +132,10 @@ interface ChatModalsProps {
     onToggleHtmlMode?: () => void;
     transferGuardEnabled?: boolean;
     onToggleTransferGuard?: () => void;
+    wishlistEnabled?: boolean;
+    onToggleWishlist?: () => void;
+    specialMomentMode?: 'call' | 'meet';
+    onSetSpecialMomentMode?: (mode: 'call' | 'meet' | undefined) => void;
     htmlModeCustomPrompt?: string;
     setHtmlModeCustomPrompt?: (v: string) => void;
     // Voice TTS
@@ -295,7 +299,7 @@ const ChatModals: React.FC<ChatModalsProps> = ({
     allCharacters = [], onSaveCategoryVisibility,
     translationEnabled, onToggleTranslation, translationExpanded, onSetTranslationMode, translationStyle = 'bubble', subtitleSettings = DEFAULT_SUBTITLE_SETTINGS, onSetSubtitleSettings, translateSourceLang, translateTargetLang, onSetTranslateSourceLang, onSetTranslateLang,
     appearanceFonts, appearanceFontId, xhsEnabled, onToggleXhs,
-    htmlModeEnabled, onToggleHtmlMode, transferGuardEnabled, onToggleTransferGuard, htmlModeCustomPrompt, setHtmlModeCustomPrompt,
+    htmlModeEnabled, onToggleHtmlMode, transferGuardEnabled, onToggleTransferGuard, wishlistEnabled, onToggleWishlist, specialMomentMode, onSetSpecialMomentMode, htmlModeCustomPrompt, setHtmlModeCustomPrompt,
     chatVoiceEnabled, chatVoiceAutoPlay, onToggleChatVoiceAutoPlay, chatVoiceLang, onSetChatVoiceLang,
     onGenerateVoice, voiceAvailable, onDownloadVoice, voiceDownloadable, voiceCollectable, onToggleVoiceFavorite, voiceFavorited,
     scheduleData, isScheduleGenerating, isReplyHoldingSchedule, scheduleGeneration, onScheduleAdd, onScheduleEdit, onScheduleDelete, onScheduleReroll, onScheduleCoverChange,
@@ -642,6 +646,28 @@ const ChatModals: React.FC<ChatModalsProps> = ({
                             <SettingSwitchRow label="Pengaman transfer" checked={transferGuardEnabled} onToggle={onToggleTransferGuard} />
                             <p className="text-xs text-slate-500 mt-2 leading-relaxed sully-chat-dialog-desc">
                                 Kalau karakter bilang sudah transfer, menerima, atau mengembalikan uang tapi lupa menulis tag, aplikasi memprosesnya sendiri. Menambah satu panggilan API hanya saat obrolan membahas kirim uang, atau balasannya terdengar menerima/mengembalikan transfer yang menunggu.
+                            </p>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-100">
+                            <SettingSwitchRow label="Wishlist karakter" checked={wishlistEnabled} onToggle={onToggleWishlist} />
+                            <p className="text-xs text-slate-500 mt-2 leading-relaxed sully-chat-dialog-desc">
+                                Karakter bisa menambah barang yang dia mau ke wishlist dan sesekali mengodenya. Lihat dan belikan di Tokomi, menu Saya, Wishlist karakter.
+                            </p>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-100">
+                            <SettingSwitchRow label="Momen spesial" checked={!!specialMomentMode} onToggle={() => onSetSpecialMomentMode?.(specialMomentMode ? undefined : 'call')} />
+                            {specialMomentMode && (
+                                <div className="mt-2 flex gap-2">
+                                    {([['call', 'Telepon'], ['meet', 'Ajak ketemu']] as const).map(([mode, label]) => (
+                                        <button key={mode} type="button" aria-pressed={specialMomentMode === mode} onClick={() => onSetSpecialMomentMode?.(mode)}
+                                            className={`rounded-full px-3 py-1.5 text-xs ${specialMomentMode === mode ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>{label}</button>
+                                    ))}
+                                </div>
+                            )}
+                            <p className="text-xs text-slate-500 mt-2 leading-relaxed sully-chat-dialog-desc">
+                                Pada hari jadi yang dicatat di app Jadwal untuk karakter ini, dia menghubungimu duluan. Hanya saat aplikasi terbuka, sekali sehari.
                             </p>
                         </div>
 

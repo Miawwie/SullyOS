@@ -3270,6 +3270,10 @@ export interface CharacterProfile {
   /** 能不能主动来电，不写跟随「通话偏好」的默认值；meetInviteEnabled 是能不能在聊天里邀请见面，默认关（docs/character-invites.md）。 */
   proactiveCall?: 'allow' | 'deny';
   meetInviteEnabled?: boolean;
+  /** Wishlist Tokomi (utils/wishlist.ts). */
+  wishlistEnabled?: boolean;
+  /** Hari istimewa: karakter menelepon / mengundang duluan (utils/specialMoments.ts). */
+  specialMomentMode?: 'call' | 'meet';
   id: string;
   name: string;
   avatar: string;
