@@ -1,4 +1,5 @@
 import {BED_LEISURE} from './chibi/bedLeisure';
+import {BED_CUDDLE} from './chibi/bedCuddle';
 import {socialPostureAllowed} from './socialPosture';
 import {Button} from './islandComponents';
 import React,{useEffect,useRef,useState} from 'react';
@@ -36,6 +37,7 @@ export function HomeSocialWheel({editor,actor,name,selfOnly=false,body,busy,stat
  if(selfOnly&&!category&&postures[0]==='standing'&&editor.summonAll)items.unshift({id:'summon',label:'把大家叫过来',Icon:HandWaving,disabled:false,run:()=>{editor.summonAll();onClose();}});
  if(selfOnly&&!category&&['seated','lying'].includes(postures[0])&&editor.standResident)items.unshift({id:'stand',label:'起身',Icon:PersonSimpleRun,disabled:false,run:()=>{editor.standResident?.('user');onClose();}});
  if(selfOnly&&!category&&postures[0]==='lying'&&body==='blank'&&editor.setResidentBedMode)items.push(...[...BED_LEISURE,['sleep','睡一会儿']].map(([id,label])=>({id,label,Icon:id==='bed-talk'?ChatCircle:Moon,disabled:false,run:()=>{editor.setResidentBedMode?.('user',id);onClose();}})));
+ if(!selfOnly&&postures[0]==='lying'&&postures[1]==='lying'&&editor.playBedCuddle&&editor.canPlaySocial?.('home-kiss','user',actor)===true)items.push(...BED_CUDDLE.map(([id,label])=>({id,label,Icon:Heart,disabled:false,run:()=>{editor.playBedCuddle!(id,actor);onClose();}})));
  const perPage=anchor.height<560?3:4,pages=Math.max(1,Math.ceil(items.length/perPage)),currentPage=Math.min(page,pages-1),shown=items.slice(currentPage*perPage,currentPage*perPage+perPage),layout=socialWheelLayout(anchor.x,anchor.y,anchor.width,anchor.height,shown.length,anchor.insetLeft,anchor.insetRight);
  const backLabel=currentPage>0?'上一组互动':category?'返回互动分类':'返回家园';
  const goBack=()=>{if(currentPage>0)setPage(currentPage-1);else if(category){setCategory(null);setPage(0);}else onClose();};
