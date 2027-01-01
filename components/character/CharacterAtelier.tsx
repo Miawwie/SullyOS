@@ -6,8 +6,10 @@ import type { CharacterProfile } from '../types';
 
 type GeneratedCharacter = {
   name?: string;
+  identity?: string;
   description?: string;
   appearance?: string;
+  outfit?: string;
   personality?: string;
   psychology?: string;
   speakingStyle?: string;
@@ -57,7 +59,7 @@ const CharacterAtelier: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         'Kembangkan kata kunci pengguna menjadi karakter orisinal yang konsisten, hidup, dan siap dipakai sebagai persona AI dalam chat.',
         'Pertahankan semua inti kata kunci. Jangan menambahkan kontradiksi tanpa alasan psikologis yang jelas.',
         'Gunakan bahasa Indonesia. Kembalikan JSON valid saja tanpa Markdown.',
-        'Schema: {"name":"...","description":"...","appearance":"...","personality":"...","psychology":"...","speakingStyle":"...","background":"...","habits":"...","likes":"...","dislikes":"...","relationship":"...","openingMessage":"..."}.',
+        'Schema: {"name":"...","identity":"...","description":"...","appearance":"...","outfit":"...","personality":"...","psychology":"...","speakingStyle":"...","background":"...","habits":"...","likes":"...","dislikes":"...","relationship":"...","openingMessage":"..."}.',
         'Isi setiap properti dengan detail konkret. Nama dan description singkat; bagian lain berupa uraian yang cukup untuk menjadi konteks karakter.',
         'Tingkat detail: ' + detailInstruction + '.',
       ].join(' ');
@@ -93,7 +95,9 @@ const CharacterAtelier: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     try {
       const characterName = name.trim();
       const sections = [
+        ['Identitas', asText(profile.identity)],
         ['Penampilan', asText(profile.appearance)],
+        ['Pakaian dan aksesori', asText(profile.outfit)],
         ['Kepribadian', asText(profile.personality)],
         ['Psikologi dan emosi', asText(profile.psychology)],
         ['Gaya bicara', asText(profile.speakingStyle)],
@@ -151,6 +155,7 @@ const CharacterAtelier: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <button disabled={!keywords.trim() || busy} onClick={() => void generate()} className="mt-3 w-full rounded-xl bg-violet-500 hover:bg-violet-400 disabled:opacity-40 py-3 text-sm font-semibold flex items-center justify-center gap-2">
             <span>✧</span>{busy ? 'Sedang merancang karakter...' : profile ? 'Generate ulang' : 'Instant Prompt'}
           </button>
+          <button onClick={() => { setProfile({ identity: '', description: '', appearance: '', outfit: '', personality: '', psychology: '', speakingStyle: '', background: '', habits: '', likes: '', dislikes: '', relationship: '', openingMessage: '' }); setName(''); }} className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs text-white/70">Buat karakter manual</button>
         </div>
         {profile && (
           <div className="space-y-3 pb-6">
@@ -165,8 +170,10 @@ const CharacterAtelier: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               <input value={avatar} onChange={event => setAvatar(event.target.value)} placeholder="https://..." className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white outline-none focus:border-violet-300/50" />
             </label>
             {([
+              ['identity', 'Identitas · umur, gender, pekerjaan'],
               ['description', 'Deskripsi singkat'],
-              ['appearance', 'Penampilan'],
+              ['appearance', 'Penampilan fisik'],
+              ['outfit', 'Pakaian, outfit, dan aksesori'],
               ['personality', 'Kepribadian'],
               ['psychology', 'Psikologi dan emosi'],
               ['speakingStyle', 'Gaya bicara'],
