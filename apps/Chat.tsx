@@ -1285,6 +1285,7 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
                         metadata: { source: 'character_opening_message' },
                     }).then(id => {
                         localStorage.setItem(openingKey, 'sent');
+                        if (activeCharIdRef.current !== charIdAtStart) return;
                         setMessages(previous => previous.some(message => message.id === id) ? previous : [
                             ...previous,
                             { id, charId: charIdAtStart, role: 'assistant', type: 'text', content: opening, timestamp: Date.now(), metadata: { source: 'character_opening_message' } },
