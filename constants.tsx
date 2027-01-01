@@ -48,6 +48,7 @@ import {
 // SVG 图标库 - Phosphor Icons
 export const Icons: Record<string, React.FC<{ className?: string }>> = {
   Character: ({ className }) => <UserCircle className={className} weight="regular" />,
+  CharacterAtelier: ({ className }) => <Sparkle className={className} weight="regular" />,
   User: ({ className }) => <IdentificationCard className={className} weight="regular" />,
   Chat: ({ className }) => <ChatTeardrop className={className} weight="regular" />,
   GroupChat: ({ className }) => <UsersThree className={className} weight="regular" />,
@@ -116,6 +117,7 @@ export const isAppInPackage = (appId: AppID): boolean => {
 /** 所有构建的内置 App。 */
 const ALL_APPS: AppConfig[] = [
   { id: AppID.Character, name: '神经链接', icon: 'Character', color: 'indigo' },
+  { id: AppID.CharacterAtelier, name: 'Character Atelier', icon: 'CharacterAtelier', color: 'violet' },
   { id: AppID.MemoryPalace, name: '记忆宫殿', icon: 'MemoryPalace', color: 'violet' },
   { id: AppID.Chat, name: 'Message', icon: 'Chat', color: 'green' },
   { id: AppID.Call, name: '电话', icon: 'Call', color: 'emerald' },
