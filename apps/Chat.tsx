@@ -1269,8 +1269,32 @@ const Chat: React.FC<{homePhone?:HomePhoneChatProps}> = ({homePhone}) => {
             const exhausted = recent.length < fetchLimit;
             setTotalMsgCount(exhausted ? chatScopeMsgs.length : totalCount);
             const shown = chatScopeMsgs.slice(-requestedVisibleCount);
-            // 跳转前就发出的读取可能在跳转后才回来，它只有末尾一截
+            // Character Atelier 的开场白只在该角色第一次进入空聊天时落库一次。
+            // 用角色级 localStorage 标记防止多标签页 / 多次刷新重复插入。
             setMessages(prev => historyWindow.isOpen() && requestedVisibleCount < HISTORY_FULL_COUNT ? mergeRecentMessages(prev, shown) : shown);
+            const opening = currentChar?.openingMessage?.trim();
+            if (totalCount === 0 && opening && typeof localStorage !== 'undefined') {
+                const openingKey = `sully_character_opening_${charIdAtStart}`;
+                if (!localStorage.getItem(openingKey)) {
+                    localStorage.setItem(openingKey, 'pending');
+                    void DB.saveMessage({
+                        charId: charIdAtStart,
+                        role: 'assistant',
+                        type: 'text',
+                        content: opening,
+                        metadata: { source: 'character_opening_message' },
+                    }).then(id => {
+                        localStorage.setItem(openingKey, 'sent');
+                        setMessages(previous => previous.some(message => message.id === id) ? previous : [
+                            ...previous,
+                            { id, charId: charIdAtStart, role: 'assistant', type: 'text', content: opening, timestamp: Date.now(), metadata: { source: 'character_opening_message' } },
+                        ]);
+                    }).catch(error => {
+                        localStorage.removeItem(openingKey);
+                        console.warn('[Character Atelier] Gagal menyimpan opening message', error);
+                    });
+                }
+            }
         };
         try {
             const { messages: recent, totalCount } = await DB.getRecentMessagesWithCount(activeCharacterId, fetchLimit, accept);
