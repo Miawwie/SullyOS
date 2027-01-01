@@ -1,4 +1,4 @@
-import catalog from './chibi/selectedMotionCatalog.json';
+import {selectedMotions as catalog} from './chibi/selectedMotions';
 import {isChristmasMotion} from './chibi/christmasMotions';
 import photoPairs from './chibi/photoPairCatalog.json';
 import type {Home3DState} from './types';
