@@ -3,6 +3,7 @@ export enum AppID {
   Launcher = 'launcher',
   Settings = 'settings',
   Character = 'character',
+  CharacterAtelier = 'character_atelier',
   Chat = 'chat',
   GroupChat = 'group_chat', 
   Gallery = 'gallery',
@@ -3443,6 +3444,10 @@ export interface CharacterProfile {
    */
   videoCallPerformancePersona?: string;
   description: string;
+  /** One-time greeting shown when a newly created character's chat is empty. */
+  openingMessage?: string;
+  /** Character Atelier archive flag; archived characters remain stored and restorable. */
+  archived?: boolean;
   /** Only the chat title uses the remark; the canonical name stays unchanged. */
   chatShowRemark?: boolean;
   systemPrompt: string;
