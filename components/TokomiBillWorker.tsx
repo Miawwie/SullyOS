@@ -96,10 +96,12 @@ const TokomiBillWorker: React.FC = () => {
     window.addEventListener('tokomi:pay-for-me-request', receive);
     window.addEventListener('tokomi:arrival-reaction', receive);
     window.addEventListener('sully:special-moment', receive);
+    window.addEventListener('sully:tokomi-context', receive);
     return () => {
       window.removeEventListener('tokomi:pay-for-me-request', receive);
       window.removeEventListener('tokomi:arrival-reaction', receive);
       window.removeEventListener('sully:special-moment', receive);
+      window.removeEventListener('sully:tokomi-context', receive);
     };
   }, []);
 
@@ -119,7 +121,7 @@ const TokomiBillWorker: React.FC = () => {
         startedJobs.current.add(job.orderId);
         queuedJobs.current.delete(job.orderId);
         const lastId = before.reduce((max, message) => Math.max(max, message.id), 0);
-        await triggerAI(before, { payForMeContext: moment ? moment.context : (job.bill as { kind?: string }).kind === 'arrival' ? buildTokomiArrivalContext(job.bill) : (job.bill as { kind?: string }).kind === 'gift' ? buildTokomiGiftContext(job.bill) : buildPayForMeContext(job) });
+        await triggerAI(before, { payForMeContext: moment ? moment.context : (job.bill as { kind?: string }).kind === 'context' ? (job.bill as unknown as { context: string }).context : (job.bill as { kind?: string }).kind === 'arrival' ? buildTokomiArrivalContext(job.bill) : (job.bill as { kind?: string }).kind === 'gift' ? buildTokomiGiftContext(job.bill) : buildPayForMeContext(job) });
         if (moment) {
           const added = (await DB.getRecentMessagesByCharId(job.characterId, 30)).filter(message => message.id > lastId);
           if (!added.some(message => message.role === 'assistant')) {

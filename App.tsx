@@ -8,6 +8,7 @@ import { MusicProvider } from './context/MusicContext';
 import PhoneShell from './components/PhoneShell';
 import TokomiBillWorker from './components/TokomiBillWorker';
 import SpecialMomentScheduler from './components/SpecialMomentScheduler';
+import MysteryParcelHost from './components/MysteryParcelHost';
 import BuildBadge from './components/BuildBadge';
 import CanaryDot from './components/CanaryDot';
 import DevDebugPanel from './components/DevDebugPanel';
@@ -41,6 +42,7 @@ const App: React.FC = () => {
               <PhoneShell />
               <TokomiBillWorker />
               <SpecialMomentScheduler />
+              <MysteryParcelHost />
             </MusicProvider>
           </ContractActivityProvider>
           {/* 挂在 Provider 里面才能直接读 characters（省掉轮询 IndexedDB），
