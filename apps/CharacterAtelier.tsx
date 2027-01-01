@@ -106,10 +106,10 @@ const CharacterAtelier: React.FC = () => {
   const duplicate = async (character: CharacterProfile) => {
     try {
       const created = await addCharacter();
-      await updateCharacter(created.id, { ...fromCharacter(character), ...{
+      await updateCharacter(created.id, {
         name: character.name + ' (salinan)', avatar: character.avatar, description: character.description,
         systemPrompt: character.systemPrompt, openingMessage: character.openingMessage,
-      } });
+      });
       addToast?.('Karakter berhasil diduplikasi.', 'success');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Gagal menduplikasi karakter.'); }
   };
