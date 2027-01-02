@@ -1,2 +1,2 @@
-日记
-baris-uji
+æ¥è®°
+baris-ok
