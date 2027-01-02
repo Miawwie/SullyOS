@@ -1150,6 +1150,7 @@ const PhoneShell: React.FC = () => {
       case AppID.FriendFeed: return <FriendFeedApp />;
       case AppID.Forum: return <ForumApp />;
       case AppID.Moments: return <MomentsApp />;
+      case AppID.Family: return <FamilyApp />;
       case AppID.Social: return <SocialApp />;
       case AppID.Study: return <StudyApp />; 
       case AppID.FAQ: return <FAQApp />; 
