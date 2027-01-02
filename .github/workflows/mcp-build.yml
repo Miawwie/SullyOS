@@ -1,16 +1,6 @@
 name: MCP Build
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - ClaudeSyg
-    paths:
-      - "src/**"
-      - "scripts/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "vite.config.*"
-      - ".github/workflows/mcp-build.yml"
 
 permissions:
   contents: read
