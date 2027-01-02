@@ -163,6 +163,7 @@ const ALL_APPS: AppConfig[] = [
   { id: AppID.Tokomi, name: 'Tokomi', icon: 'Tokomi', color: 'pink' },
   { id: AppID.Dapur, name: 'Dapur', icon: 'Dapur', color: 'orange' },
   { id: AppID.Photobooth, name: 'Photobooth', icon: 'Photobooth', color: 'violet' },
+  { id: AppID.Family, name: 'Rumah Kecil', icon: 'Date', color: 'rose' },
   { id: AppID.AppMarket, name: '应用市场', icon: 'AppMarket', color: 'blue' },
   // { id: AppID.QQBridge, name: 'QQ 桥', icon: 'QQBridge', color: 'sky' }, // Hidden temporarily
 ];
