@@ -94,6 +94,27 @@ const MomentsApp: React.FC = () => {
         };
     }, [characters, userName]);
 
+    // Posting otomatis: saat Moments dibuka, paling banyak satu karakter tiap 6 jam
+    const autoPosted = useRef(false);
+    useEffect(() => {
+        if (autoPosted.current || characters.length === 0) return;
+        autoPosted.current = true;
+        void (async () => {
+            const last = (await MomentsDB.getSetting<number>('lastAutoPostAt')) ?? 0;
+            if (Date.now() - last < 6 * 60 * 60_000) return;
+            const char = pickPoster(characters);
+            if (!char) return;
+            const api = resolveDialogueApi(apiConfig, char, undefined, apiPresets);
+            if (!api.baseUrl || !api.model) return;
+            await MomentsDB.saveSetting('lastAutoPostAt', Date.now());
+            const recent = await DB.getMessagesByCharId(char.id).catch(() => []);
+            const record = await writeMomentPost(char, userName, api, recent);
+            await updateCharacter(char.id, latest => ({
+                phoneState: { ...latest.phoneState, records: [...(latest.phoneState?.records ?? []), record] },
+            }));
+        })().catch(error => console.warn('[Moments] posting otomatis gagal:', error));
+    }, [characters, apiConfig, apiPresets, userName, updateCharacter]);
+
     const feed = useMemo(() => buildFeed(userPosts, characters), [userPosts, characters]);
     const interOf = useCallback((postId: string) => interactions[postId] ?? emptyInteractions(postId), [interactions]);
 
