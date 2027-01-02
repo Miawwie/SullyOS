@@ -90,25 +90,65 @@ export function parseDirectorActions(raw: string, members: ReadonlyArray<{id: st
     const text = stripFences(raw);
     if (!text) return [];
 
+    // Some OpenAI-compatible providers (including Gemini gateways) return a valid
+    // JSON object envelope or use speaker/name + text/message instead of SullyOS's
+    // charId + content pair. Accept only explicit member identities; never guess.
+    const memberIds = new Map(members.map(member => [member.id, member.id]));
+    const memberNames = new Map<string, string | null>();
+    for (const member of members) {
+        const name = member.name.trim();
+        if (name) memberNames.set(name, memberNames.has(name) ? null : member.id);
+    }
+    const normalizeProviderAction = (value: any): DirectorAction | null => {
+        const direct = normalizeAction(value);
+        if (direct && (!members.length || memberIds.has(direct.charId))) return direct;
+        if (!value || typeof value !== 'object') return null;
+        const rawId = value.charId ?? value.characterId ?? value.character_id ?? value.memberId ?? value.member_id;
+        const rawName = value.speaker ?? value.speakerName ?? value.character ?? value.characterName ?? value.name;
+        const id = rawId == null ? '' : String(rawId).trim();
+        const name = rawName == null ? '' : String(rawName).trim();
+        const charId = id && memberIds.has(id) ? id : (name ? memberNames.get(name) : undefined);
+        const rawContent = value.content ?? value.text ?? value.message ?? value.reply;
+        const content = typeof rawContent === 'string' ? rawContent.trim() : '';
+        if (!charId || !content) return null;
+        const psyche = typeof value[GROUP_PSYCHE_FIELD] === 'string' ? value[GROUP_PSYCHE_FIELD].trim() : '';
+        return psyche ? { charId, content, psyche } : { charId, content };
+    };
+    const unwrapActions = (value: any, depth = 0): any[] | null => {
+        if (depth > 3 || value == null) return null;
+        if (Array.isArray(value)) return value;
+        if (typeof value !== 'object') return null;
+        for (const key of ['actions', 'messages', 'replies', 'responses', 'result', 'output', 'data']) {
+            if (value[key] !== undefined) {
+                const found = unwrapActions(value[key], depth + 1);
+                if (found) return found;
+            }
+        }
+        return null;
+    };
+
     const first = text.indexOf('[');
     const last = text.lastIndexOf(']');
     if (first !== -1 && last > first) {
         try {
             const arr = JSON.parse(text.substring(first, last + 1));
-            if (Array.isArray(arr)) {
-                const normalized = arr.map(normalizeAction).filter((a): a is DirectorAction => a !== null);
-                if (normalized.length > 0) return normalized;
-            }
+            const normalized = unwrapActions(arr)?.map(normalizeProviderAction).filter((a): a is DirectorAction => a !== null) ?? [];
+            if (normalized.length > 0) return normalized;
         } catch { /* 掉进第二层 */ }
     }
+    try {
+        const parsed = JSON.parse(text);
+        const normalized = (unwrapActions(parsed) ?? [parsed]).map(normalizeProviderAction).filter((a): a is DirectorAction => a !== null);
+        if (normalized.length > 0) return normalized;
+    } catch { /* 掉进逐对象抢救 */ }
 
-    const objMatches = text.match(/\{[^{}]*?["']charId["'][\s\S]*?\}/g) || [];
+    const objMatches = text.match(/\{[^{}]*?(?:["']charId["']|["']characterId["']|["']character_id["']|["']speaker["']|["']name["'])\s*:[\s\S]*?\}/g) || [];
     const rescued: DirectorAction[] = [];
     for (const m of objMatches) {
         try {
-            const action = normalizeAction(JSON.parse(m));
+            const action = normalizeProviderAction(JSON.parse(m));
             if (action) rescued.push(action);
-        } catch { /* 这个对象坏了，跳过它救别的 */ }
+        } catch { /* 这个对象坏了，跳过别的 */ }
     }
     if (rescued.length) return rescued;
     return parseNamedDialogue(text, members);
