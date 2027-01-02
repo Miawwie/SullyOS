@@ -22,6 +22,7 @@ export enum AppID {
   FriendFeed = 'friend_feed',
   Forum = 'forum',
   Moments = 'lilium_moments',
+  Family = 'family',
   Social = 'social',
   Study = 'study',
   FAQ = 'faq',
