@@ -20,6 +20,7 @@ import {
 } from '../utils/moments';
 import { MomentsDB } from '../utils/momentsDb';
 import { runCharacterLook } from '../utils/momentsLook';
+import { pickPoster, writeMomentPost } from '../utils/momentsAutoPost';
 import { DB } from '../utils/db';
 import { refreshMomentsCache } from '../utils/emMomentsContext';
 import { disconnectMomentsBackend, isMomentsBackendPaired, pairMomentsBackend } from '../utils/emMomentsBackend';
