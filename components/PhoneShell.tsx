@@ -1344,7 +1344,7 @@ const PhoneShell: React.FC = () => {
 
           {/* Overlays: 人格模拟生成全局指示条 */}
           <PersonaSimIndicator />
-
+          <Suspense fallback={null}><FamilyWatcher /></Suspense>
           {/* Overlays: 梦境生成全局指示条 */}
           <DreamSimIndicator />
 
