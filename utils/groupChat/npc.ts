@@ -1,5 +1,5 @@
 // 群友（GroupNpc）：只活在某个群里的氛围成员，不是角色。纯函数，设计见 docs/group-chat.md「群友 NPC」。
-import type { CharacterProfile, GroupNpc, GroupProfile } from '../../types';
+import type { CharacterProfile, GroupNpc, GroupParticipantMode, GroupProfile } from '../../types';
 import { createLocalId } from '../localId';
 import { splitInlineThinking } from '../assistantThinking';
 
@@ -14,8 +14,9 @@ export function createGroupNpc(name = '', persona = '', now = Date.now()): Group
     return { id: `npc_${createLocalId()}`, name, persona, createdAt: now };
 }
 
-/** 还在群里的群友（删除的只留墓碑，用来认旧消息的名字）。 */
-export function activeGroupNpcs(group: Pick<GroupProfile, 'npcs'> | null | undefined): GroupNpc[] {
+/** 还在群里、会参与聊天的群友（删除的只留墓碑，用来认旧消息的名字）。「只有角色」的群里群友不参与。 */
+export function activeGroupNpcs(group: Pick<GroupProfile, 'npcs' | 'participantMode'> | null | undefined): GroupNpc[] {
+    if (group?.participantMode === 'characters') return [];
     return (group?.npcs || []).filter(npc => !npc.removedAt && npc.name.trim());
 }
 
@@ -70,9 +71,36 @@ const NPC_STYLE_RULES = `- 说话像 QQ 群里的普通网友：短、随意、�
 - 群友是配角，不抢成员的戏，也不替用户或成员说话；大多数轮次只有零到两位群友开口。
 - 群友不发私聊（PRIVATE），不发、不抢、不退红包。`;
 
+const NPC_COMMON_RULES = `- 按各自的人设说话，口语化，可以接梗、吐槽、发表情包。
+- 群友不发私聊（PRIVATE），不发、不抢、不退红包。`;
+
+/** 群友和角色同等参与时的规则。 */
+const NPC_EQUAL_RULES = `- 群友和角色一样是这个群的正式参与者，不是配角：不用等用户或别人点名，话题接得上就直接开口，也可以主动起话头。
+- 每轮通常至少有一位群友开口，角色照常参与；不要求人人都说。
+${NPC_COMMON_RULES}`;
+
+/** 没有角色、只有群友时的规则。 */
+const NPC_ONLY_RULES = `- 这个群没有角色，所有发言都由群友完成，上面针对「角色」的要求都用在群友身上。
+- 群友不用等点名：自然回应用户，也彼此接话。用户说了话一定要有人接，每轮通常两到四位开口。
+${NPC_COMMON_RULES}`;
+
 /** 导演模式稳定段里的群友块：带 ID，群友和成员在同一次请求里一起安排，不额外发请求。 */
-export function buildDirectorNpcBlock(npcs: readonly GroupNpc[]): string {
+export function buildDirectorNpcBlock(
+    npcs: readonly GroupNpc[],
+    mode?: GroupParticipantMode,
+    /** 只有群友时没有角色档案和共享场景，用户是谁写在这里。 */
+    user?: { name: string; bio?: string },
+): string {
     if (!npcs.length) return '';
+    if (mode === 'mixed' || mode === 'npc') {
+        const userLine = mode === 'npc' && user ? `\n群里的用户是「${user.name}」${user.bio?.trim() ? `：${user.bio.trim()}` : ''}\n` : '';
+        return `
+### 【群友】
+${npcs.map(npc => rosterLine(npc, true)).join('\n')}
+${userLine}- 群友发言时 charId 写上面的 ID。
+${mode === 'npc' ? NPC_ONLY_RULES : NPC_EQUAL_RULES}
+`;
+    }
     return `
 ### 【群友：由你顺手安排的配角】
 群里还有几位普通群友，不是主角：
@@ -135,6 +163,22 @@ export function parseGeneratedGroupNpcs(raw: string): { name: string; persona: s
         result.push({ name, persona: clip(o.persona ?? o['人设'], GROUP_NPC_PERSONA_MAX) });
     }
     return result;
+}
+
+/** 群列表和聊天顶栏上的人数。 */
+export function describeGroupSize(group: Pick<GroupProfile, 'members' | 'npcs' | 'participantMode'>): string {
+    const npcCount = activeGroupNpcs(group).length;
+    if (group.participantMode === 'npc') return `${npcCount} 群友`;
+    if (group.participantMode === 'mixed') return `${group.members.length} 成员 · ${npcCount} 群友`;
+    return `${group.members.length} 成员`;
+}
+
+/** 建群和改群设置时的人数要求，不够时返回提示，够了返回空串。 */
+export function checkGroupParticipants(mode: GroupParticipantMode | undefined, memberCount: number, npcs: readonly GroupNpc[]): string {
+    const npcCount = npcs.filter(npc => !npc.removedAt && npc.name.trim()).length;
+    if (mode === 'npc') return npcCount >= 2 ? '' : '请至少添加2位群友';
+    if (mode === 'mixed') return memberCount >= 1 && npcCount >= 1 ? '' : '请至少选择1名成员并添加1位群友';
+    return '';
 }
 
 /** 不能和群友重名的名字：成员的名字与备注名、用户名。第三层按名字恢复时重名会两个都认不出。 */

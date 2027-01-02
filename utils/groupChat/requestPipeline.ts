@@ -108,6 +108,8 @@ export function resolveGroupHistoryClock(members: CharacterProfile[], userName: 
     hideTimestamps: boolean;
     note: string;
 } {
+    // 只有群友的群：没有角色的时间开关可参照，按用户的钟标。
+    if (members.length === 0) return { hideTimestamps: false, note: '' };
     const aware = members.filter(member => member.timeAwarenessEnabled !== false);
     if (aware.length === 0) return { hideTimestamps: true, note: '' };
     const zones = new Set(aware.map(member => resolveCharTimeZone(member) ?? ''));

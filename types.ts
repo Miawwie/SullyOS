@@ -3809,6 +3809,8 @@ export interface CharacterGroup {
     createdAt?: number;
 }
 
+export type GroupParticipantMode = 'characters' | 'mixed' | 'npc';
+
 export interface GroupProfile {
     id: string;
     name: string;
@@ -3836,6 +3838,11 @@ export interface GroupProfile {
      * roundRobin = 每位成员单独调用一次 API，按成员顺序逐个发言（更真实、防串号，token ≈ 成员数倍）。
      */
     replyMode?: 'director' | 'roundRobin';
+    /**
+     * 谁参与聊天：characters = 只有角色；mixed = 角色和群友同等参与；npc = 只有群友（members 为空）。
+     * 缺省 = 旧行为（群友是偶尔插话的配角）。见 docs/group-chat.md「参与者」。
+     */
+    participantMode?: GroupParticipantMode;
     /**
      * 成员独立气泡：true = 每位成员的气泡用其私聊 bubbleStyle 主题的 AI 侧；
      * false/undefined = 全员统一（现状白色）。

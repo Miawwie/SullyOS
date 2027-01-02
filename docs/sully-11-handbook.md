@@ -532,7 +532,7 @@ iOS 安装包（iOS 16.2 及以上）：通话接通后离开 App，灵动岛和
 核对：[GroupChat.tsx](../apps/GroupChat.tsx)、[group-chat.md](group-chat.md#入口与操作)、[群友](../utils/groupChat/npc.ts)、[收藏](../utils/contentFavorites.ts)、[转发弹窗](../components/chat/ForwardTargetModal.tsx)、[表情库](../components/chat/StickerLibrary.tsx)、[角色名片](../components/chat/ChatCharacterProfile.tsx)、[范围清理](../utils/chatHistoryCleanup.ts)
 
 ### 建群与轮询
-新建群 → 选成员 → 进群发送消息并触发生成。想让每位成员用自己的 API 各自决定说不说 → 在这段群聊点「＋ → 群设置」→「回复生成模式 → 轮询模式」→ 底部「保存设置」，只改这个群；输入与发送习惯与私聊共用。
+新建群 → 选「只有角色」「角色＋群友」或「只有群友」→ 选成员、添加群友 → 进群发送消息并触发生成。「角色＋群友」和「只有群友」里群友不用点名也会接话；有成员的群可在「群设置 → 参与者」改。想让每位成员用自己的 API 各自决定说不说 → 在这段群聊点「＋ → 群设置」→「回复生成模式 → 轮询模式」→ 底部「保存设置」，只改这个群；输入与发送习惯与私聊共用。
 
 ### 导演模式
 导演模式 → 一次请求决定哪些成员参与，可能只有部分人说话。中途停止 → 已发出的消息保留。这一轮没有生成出回复时，原因显示在聊天记录末尾，点「重试」再来一次。

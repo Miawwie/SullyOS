@@ -440,7 +440,7 @@ interface OSContextType {
 
   // Groups
   groups: GroupProfile[];
-  createGroup: (name: string, members: string[], npcs?: GroupNpc[]) => void;
+  createGroup: (name: string, members: string[], npcs?: GroupNpc[], participantMode?: GroupProfile['participantMode']) => void;
   /** 按库里最新的群合并；群已解散时不写回，返回 undefined。 */
   updateGroup: (id: string, updates: Partial<GroupProfile> | ((latest: GroupProfile) => Partial<GroupProfile>)) => Promise<GroupProfile | undefined>;
   deleteGroup: (id: string) => void;
@@ -4104,7 +4104,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       }
   };
 
-  const createGroup = async (name: string, members: string[], npcs?: GroupNpc[]) => {
+  const createGroup = async (name: string, members: string[], npcs?: GroupNpc[], participantMode?: GroupProfile['participantMode']) => {
       const newGroup: GroupProfile = {
           id: `group-${Date.now()}`,
           name,
@@ -4112,6 +4112,7 @@ export const OSProvider: React.FC<{ children: React.ReactNode }> = ({ children }
           avatar: generateAvatar(name),
           createdAt: Date.now(),
           ...(npcs?.length ? { npcs } : {}),
+          ...(participantMode ? { participantMode } : {}),
       };
       await DB.saveGroup(newGroup);
       setGroups(prev => [...prev, newGroup]);

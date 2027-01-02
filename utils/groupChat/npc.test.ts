@@ -5,6 +5,7 @@ import {
     activeGroupNpcs,
     buildDirectorNpcBlock,
     buildGroupNpcGenerationPrompt,
+    checkGroupParticipants,
     createGroupNpc,
     finalizeGroupNpcs,
     groupNpcAvatar,
@@ -65,6 +66,14 @@ describe('提示词', () => {
         expect(block).toContain('阿杰（ID: npc_a）：阿杰的人设');
         expect(block).not.toContain('老王');
         expect(buildDirectorNpcBlock([])).toBe('');
+    });
+
+    it('三种参与方式：只有角色时群友不参与，另外两种不用点名', () => {
+        expect(activeGroupNpcs({ ...group, participantMode: 'characters' })).toEqual([]);
+        expect(buildDirectorNpcBlock(npcs, 'mixed')).toContain('不用等用户或别人点名');
+        expect(buildDirectorNpcBlock(npcs, 'npc', { name: '小明' })).toContain('群里的用户是「小明」');
+        expect(checkGroupParticipants('npc', 0, npcs)).not.toBe('');
+        expect(checkGroupParticipants('mixed', 1, npcs)).toBe('');
     });
 
     it('生成提示词带群名、成员、已有群友和方向', () => {

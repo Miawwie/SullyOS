@@ -141,6 +141,8 @@ import { getCurrentScheduleSlotIndex, getScheduleWallClock } from '../utils/sche
 import {
     activeGroupNpcs,
     buildDirectorNpcBlock,
+    checkGroupParticipants,
+    describeGroupSize,
     buildGroupNpcRosterBlock,
     finalizeGroupNpcs,
     groupNpcAvatarValue,
@@ -148,6 +150,7 @@ import {
     reservedGroupNpcNames,
 } from '../utils/groupChat/npc';
 import GroupNpcEditor from '../components/chat/GroupNpcEditor';
+import GroupParticipantPicker from '../components/chat/GroupParticipantPicker';
 import { safeFetchJson } from '../utils/safeApi';
 import { withMemoryLlmParams } from '../utils/memoryPalace/requestParams';
 import { completeGroupChatWithMcp } from '../utils/groupChat/mcp';
@@ -376,6 +379,7 @@ const GroupChat: React.FC = () => {
     // 群友草稿：建群弹窗和群设置共用（两个弹窗不会同时开），点创建 / 保存时才落库
     const [tempNpcs, setTempNpcs] = useState<GroupNpc[]>([]);
     const [selectedMembers, setSelectedMembers] = useState<Set<string>>(new Set());
+    const [tempParticipantMode, setTempParticipantMode] = useState<GroupProfile['participantMode']>('characters');
     const [memberGroupId, setMemberGroupId] = useState(GROUP_FILTER_ALL); // 建群选成员的分组筛选
     const [transferAmount, setTransferAmount] = useState('');
     // 红包 2.0：发送弹窗的 tab / 份数 / 专属目标 / 祝福语；明细弹层锁定的红包消息 id
@@ -814,12 +818,24 @@ const GroupChat: React.FC = () => {
         reservedGroupNpcNames(members.map(m => ({ name: m.name, displayName: chatCharacterDisplayName(m) })), userProfile.name || '');
 
     const handleCreateGroup = () => {
-        if (!tempGroupName.trim() || selectedMembers.size < 2) {
-            addToast('请输入群名并至少选择2名成员', 'error');
+        const mode = tempParticipantMode ?? 'characters';
+        const memberIds = mode === 'npc' ? [] : Array.from(selectedMembers);
+        if (!tempGroupName.trim()) {
+            addToast('请输入群名', 'error');
             return;
         }
-        const { npcs, renamed } = finalizeGroupNpcs(tempNpcs, [], npcReservedNames(characters.filter(c => selectedMembers.has(c.id))));
-        createGroup(tempGroupName, Array.from(selectedMembers), npcs);
+        if (mode === 'characters' && memberIds.length < 2) {
+            addToast('请至少选择2名成员', 'error');
+            return;
+        }
+        const { npcs, renamed } = finalizeGroupNpcs(mode === 'characters' ? [] : tempNpcs, [], npcReservedNames(characters.filter(c => memberIds.includes(c.id))));
+        const shortage = checkGroupParticipants(mode, memberIds.length, npcs);
+        if (shortage) {
+            addToast(shortage, 'error');
+            return;
+        }
+        createGroup(tempGroupName, memberIds, npcs, mode);
+        trackEvent('创建群聊', { 参与者: mode });
         setModalType('none');
         setTempGroupName('');
         setSelectedMembers(new Set());
@@ -830,7 +846,13 @@ const GroupChat: React.FC = () => {
     const handleUpdateGroupInfo = async () => {
         if (!activeGroup) return;
         const finalizedNpcs = finalizeGroupNpcs(tempNpcs, activeGroup.npcs, npcReservedNames(characters.filter(c => activeGroup.members.includes(c.id))));
+        const shortage = checkGroupParticipants(tempParticipantMode, activeGroup.members.length, finalizedNpcs.npcs);
+        if (shortage) {
+            addToast(shortage, 'error');
+            return;
+        }
         const updates = {
+            participantMode: tempParticipantMode,
             name: tempGroupName || activeGroup.name,
             privateContextCap: tempPrivateContextCap,
             memberTimelineCap: tempMemberTimelineCap,
@@ -1262,6 +1284,7 @@ const GroupChat: React.FC = () => {
         setTempVoiceEnabled(activeGroup?.voiceEnabled === true);
         setTempUserBubbleThemeId(activeGroup?.userBubbleThemeId ?? '');
         setTempNpcs(activeGroup?.npcs ?? []);
+        setTempParticipantMode(activeGroup?.participantMode);
         if (activeGroup) void loadTopicBoxStats(activeGroup);
         setModalType('settings');
         setShowPanel('none');
@@ -1588,7 +1611,7 @@ const GroupChat: React.FC = () => {
             }
             // 群友跟成员在同一次请求里一起安排，不额外发请求（docs/group-chat.md「群友 NPC」）
             const npcs = activeGroupNpcs(activeGroup);
-            context += buildDirectorNpcBlock(npcs);
+            context += buildDirectorNpcBlock(npcs, activeGroup.participantMode, userProfile);
 
             // 3. Group History + 导演任务指令（模板原文照搬进 utils/groupChat/prompts.ts）
             const liveHistoryMsgs = currentMsgs.filter(m => m.id > (activeGroup.archivedThroughMessageId || 0));
@@ -1965,6 +1988,7 @@ const GroupChat: React.FC = () => {
                                         hint: (groupMembers.find(m => m.id === draft.charId)?.description || '').split('\n')[0].trim().slice(0, 40),
                                     })),
                                     npcs,
+                                    equalNpcs: group.participantMode === 'mixed',
                                     // 群友只能用没限定角色的表情分类
                                     emojiContextStr: buildEmojiContextStr(emojis, categories, []),
                                     mixedClock: !!historyClock.note,
@@ -2126,7 +2150,8 @@ const GroupChat: React.FC = () => {
             const promptCap = Math.max(contextLimit, group.memberTimelineCap ?? DEFAULT_MEMBER_TIMELINE_CAP, GROUP_TOPIC_HOT_ZONE);
             const { messages: freshMsgs } = await readGroupWindow(group.id, promptCap);
             if (abort.signal.aborted) return;
-            if (group.replyMode === 'roundRobin') {
+            // 轮询是按角色各发一次请求，没有角色的群只能走导演模式
+            if (group.replyMode === 'roundRobin' && group.members.length > 0) {
                 outcome = await triggerRoundRobin(freshMsgs, abort, opts?.rerollOriginals);
             } else {
                 outcome = await triggerDirector(freshMsgs, abort, opts?.rerollOriginals);
@@ -2191,7 +2216,7 @@ const GroupChat: React.FC = () => {
                         <BackButton onClick={closeApp} className="sully-group-list-back text-slate-600" />
                     <span className="sully-group-list-title font-medium text-slate-700 text-lg tracking-wide pl-2">群聊列表</span>
                     <div className="flex-1"></div>
-                    <button onClick={() => { setModalType('create'); setSelectedMembers(new Set()); setTempGroupName(''); setTempNpcs([]); setMemberGroupId(GROUP_FILTER_ALL); trackEvent('打开创建群聊弹窗'); }} className="sully-group-list-create p-2 -mr-2 text-primary bg-primary/10 hover:bg-primary/15 rounded-full transition-colors">
+                    <button onClick={() => { setModalType('create'); setSelectedMembers(new Set()); setTempGroupName(''); setTempNpcs([]); setTempParticipantMode('characters'); setMemberGroupId(GROUP_FILTER_ALL); trackEvent('打开创建群聊弹窗'); }} className="sully-group-list-create p-2 -mr-2 text-primary bg-primary/10 hover:bg-primary/15 rounded-full transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
                     </button>
                     </div>
@@ -2208,7 +2233,7 @@ const GroupChat: React.FC = () => {
                                 <div className="sully-group-list-name font-bold text-slate-700 truncate text-base">{g.name}</div>
                                 <div className="sully-group-list-note text-xs text-slate-400 mt-1 flex items-center gap-1">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3"><path d="M7 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM14.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.615 16.428a1.224 1.224 0 0 1-.569-1.175 6.002 6.002 0 0 1 11.908 0c.058.467-.172.92-.57 1.174A9.953 9.953 0 0 1 7 18a9.953 9.953 0 0 1-5.385-1.572ZM14.5 16h-.106c.07-.297.088-.611.048-.933a7.47 7.47 0 0 0-1.588-3.755 4.502 4.502 0 0 1 5.874 2.636.818.818 0 0 1-.36.98A7.465 7.465 0 0 1 14.5 16Z" /></svg>
-                                    {g.members.length} 成员
+                                    {describeGroupSize(g)}
                                 </div>
                             </div>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-slate-300"><path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
@@ -2225,7 +2250,8 @@ const GroupChat: React.FC = () => {
                 <Modal isOpen={modalType === 'create'} title="创建群聊" onClose={() => setModalType('none')} footer={<button onClick={handleCreateGroup} className={MODAL_PRIMARY_BUTTON_CLASS}>创建</button>}>
                     <div className="space-y-4">
                         <input value={tempGroupName} onChange={e => setTempGroupName(e.target.value)} placeholder="群聊名称" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all" />
-                        <div>
+                        <GroupParticipantPicker value={tempParticipantMode} onChange={setTempParticipantMode} />
+                        {tempParticipantMode !== 'npc' && <div>
                             <label className="text-xs font-bold text-slate-500 mb-2 block">选择成员</label>
                             {/* 分组筛选（没建分组时不渲染）：只影响可选项的显示，不影响已勾选成员 */}
                             <CharacterGroupFilterBar characters={characters} groups={characterGroups} value={memberGroupId} onChange={setMemberGroupId} className="mb-2" />
@@ -2237,12 +2263,12 @@ const GroupChat: React.FC = () => {
                                     </div>
                                 ))}
                             </div>
-                        </div>
-                        <div>
+                        </div>}
+                        {tempParticipantMode !== 'characters' && <div>
                             <label className="text-xs font-bold text-slate-500 mb-2 block">群友</label>
                             <GroupNpcEditor npcs={tempNpcs} onChange={setTempNpcs} groupName={tempGroupName}
-                                members={characters.filter(c => selectedMembers.has(c.id))} />
-                        </div>
+                                members={tempParticipantMode === 'npc' ? [] : characters.filter(c => selectedMembers.has(c.id))} />
+                        </div>}
                     </div>
                 </Modal>
             </div>
@@ -2363,7 +2389,7 @@ const GroupChat: React.FC = () => {
                 memoryPalaceStatusText={topicArchive.label}
                 lastTokenUsage={lastTokenUsage}
                 tokenBreakdown={tokenBreakdown}
-                statusText={`${activeGroup?.members.length ?? 0} 成员`}
+                statusText={activeGroup ? describeGroupSize(activeGroup) : ''}
                 extraAction={{
                     label: '群聊记忆规则',
                     icon: <Question className="w-5 h-5" weight="bold" />,
@@ -2740,6 +2766,10 @@ const GroupChat: React.FC = () => {
                                 <Switch className="sully-chat-dialog-switch" size="sm" checked={tempVoiceEnabled} onChange={next => { setTempVoiceEnabled(next); trackGroupVoiceToggle(next); }} aria-label="语音" />
                             </div>
                         </ChatSettingsSection>
+
+                        {!!activeGroup?.members.length && <ChatSettingsSection title="参与者" summary="角色和群友谁发言">
+                            <GroupParticipantPicker value={tempParticipantMode} onChange={setTempParticipantMode} allowNpcOnly={false} />
+                        </ChatSettingsSection>}
 
                         <ChatSettingsSection title="群友" summary={(() => { const count = tempNpcs.filter(npc => !npc.removedAt && npc.name.trim()).length; return count ? `${count} 位` : '暂无群友'; })()}>
                             <GroupNpcEditor npcs={tempNpcs} onChange={setTempNpcs} groupName={tempGroupName || activeGroup?.name || ''}
