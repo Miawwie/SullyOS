@@ -80,6 +80,33 @@ export function extractStreamingDirectorActions(fullText: string): DirectorActio
 }
 
 /**
+ * 修常见的「差一点就是 JSON」：字符串里的裸换行 / 制表符、没转义的引号、结尾多余逗号。
+ * 引号只有后面接着 JSON 结构（: } ] 或逗号加下一项）时才算字符串结束。只在严格解析失败后用。
+ */
+function repairJson(text: string): string {
+    let out = '';
+    let inString = false;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (!inString) {
+            if (ch === ',' && /^\s*[}\]]/.test(text.slice(i + 1))) continue;
+            if (ch === '"') inString = true;
+            out += ch;
+        } else if (ch === '\\') {
+            out += ch + (text[++i] ?? '');
+        } else if (ch === '"') {
+            if (/^\s*(?:$|[:}\]]|,\s*["{\[}\]])/.test(text.slice(i + 1))) {
+                inString = false;
+                out += ch;
+            } else out += '\\"';
+        } else if (ch < ' ') {
+            out += JSON.stringify(ch).slice(1, -1);
+        } else out += ch;
+    }
+    return out;
+}
+
+/**
  * 解析导演模式输出的 JSON 动作数组。
  * 第一层（严格）：剥围栏 → 截取最外层 [ ... ] → JSON.parse 整体。
  * 第二层（宽松）：正则逐个抠出含 "charId" 的对象逐个 parse，能救一个是一个。
@@ -107,7 +134,8 @@ export function parseDirectorActions(raw: string, members: ReadonlyArray<{id: st
         const rawName = value.speaker ?? value.speakerName ?? value.character ?? value.characterName ?? value.name;
         const id = rawId == null ? '' : String(rawId).trim();
         const name = rawName == null ? '' : String(rawName).trim();
-        const charId = id && memberIds.has(id) ? id : (name ? memberNames.get(name) : undefined);
+        // Gemini sometimes puts the member's name in charId.
+        const charId = id && memberIds.has(id) ? id : (memberNames.get(name) ?? memberNames.get(id));
         const rawContent = value.content ?? value.text ?? value.message ?? value.reply;
         const content = typeof rawContent === 'string' ? rawContent.trim() : '';
         if (!charId || !content) return null;
@@ -131,7 +159,9 @@ export function parseDirectorActions(raw: string, members: ReadonlyArray<{id: st
     const last = text.lastIndexOf(']');
     if (first !== -1 && last > first) {
         try {
-            const arr = JSON.parse(text.substring(first, last + 1));
+            const slice = text.substring(first, last + 1);
+            let arr: any;
+            try { arr = JSON.parse(slice); } catch { arr = JSON.parse(repairJson(slice)); }
             const normalized = unwrapActions(arr)?.map(normalizeProviderAction).filter((a): a is DirectorAction => a !== null) ?? [];
             if (normalized.length > 0) return normalized;
         } catch { /* 掉进第二层 */ }

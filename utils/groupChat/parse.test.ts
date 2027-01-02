@@ -56,6 +56,15 @@ describe('parseDirectorActions', () => {
         ]);
     });
 
+    it('accepts a member name in charId', () => {
+        expect(parseDirectorActions('[{"charId":"聂廷","content":"早"}]', members)).toEqual([{ charId: 'c1', content: '早' }]);
+    });
+
+    it('repairs raw newlines, unescaped quotes and trailing commas', () => {
+        const raw = '[{"charId":"c1","content":"他说 "早", 然后\n走了",},]';
+        expect(parseDirectorActions(raw, members)).toEqual([{ charId: 'c1', content: '他说 "早", 然后\n走了' }]);
+    });
+
     it('accepts provider aliases for member IDs but rejects unknown speakers', () => {
         const raw = JSON.stringify([
             { character_id: 'c1', reply: '收到' },
