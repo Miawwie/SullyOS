@@ -67,6 +67,8 @@ const DesktopPetOverlay = React.lazy(() => import('./desktopPet/DesktopPetOverla
 const FriendFeedApp = lazyApp(() => import('../apps/FriendFeedApp'));
 const ForumApp = lazyApp(() => import('../apps/ForumApp'));
 const MomentsApp = lazyApp(() => import('../apps/MomentsApp'));
+const FamilyApp = lazyApp(() => import('../apps/FamilyApp'));
+const FamilyWatcher = React.lazy(() => import('./family/FamilyWatcher'));
 const YearReviewIntro = React.lazy(() => import('./yearReview/YearReviewIntro'));
 const SocialApp = lazyApp(() => import('../apps/SocialApp'));
 const StudyApp = lazyApp(() => import('../apps/StudyApp'));
