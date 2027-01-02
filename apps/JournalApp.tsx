@@ -34,6 +34,7 @@ import { matchesSearch } from '../utils/textSearch';
 import { findHitLine } from '../utils/searchHighlight';
 import { twemojiUrl } from '../utils/twemoji';
 import paperFibers from '../assets/textures/paper-fibers.png';
+import SecretDiary from '../components/journal/SecretDiary';
 
 // --- Assets & Constants ---
 
