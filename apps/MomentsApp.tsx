@@ -48,7 +48,7 @@ const Avatar: React.FC<{ name: string; src?: string; size: number }> = ({ name, 
     );
 
 const MomentsApp: React.FC = () => {
-    const { closeApp, characters, userProfile, apiConfig, apiPresets, addToast } = useOS();
+    const { closeApp, characters, userProfile, apiConfig, apiPresets, addToast, updateCharacter } = useOS();
     const [screen, setScreen] = useState<Screen>('feed');
     const [userPosts, setUserPosts] = useState<UserMomentPost[]>([]);
     const [interactions, setInteractions] = useState<Record<string, MomentInteractions>>({});
