@@ -479,6 +479,13 @@ canary 是给新功能找问题、判断值不值的地方，光知道「开了�
 
 ## 完整事件清单
 
+### Nonton Bareng 与 Koran Harian
+
+| 事件 | 属性 | 时机 |
+|---|---|---|
+| 一起看评论 | `trigger`: manual / auto；`result`: ok / failed | 一轮评论请求结束 |
+| 生成每日报纸 | `result`: ok / failed | 一次出刊请求结束 |
+
 ### 世界书文档导入
 
 - `选择世界书文档` 是分母，表示用户选取文件尝试导入；`格式` 仅取 `TXT` 或 `DOCX`。

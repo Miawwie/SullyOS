@@ -68,6 +68,8 @@ const FriendFeedApp = lazyApp(() => import('../apps/FriendFeedApp'));
 const ForumApp = lazyApp(() => import('../apps/ForumApp'));
 const MomentsApp = lazyApp(() => import('../apps/MomentsApp'));
 const FamilyApp = lazyApp(() => import('../apps/FamilyApp'));
+const WatchApp = lazyApp(() => import('../apps/WatchApp'));
+const PaperApp = lazyApp(() => import('../apps/PaperApp'));
 const FamilyWatcher = React.lazy(() => import('./family/FamilyWatcher'));
 const YearReviewIntro = React.lazy(() => import('./yearReview/YearReviewIntro'));
 const SocialApp = lazyApp(() => import('../apps/SocialApp'));
@@ -128,6 +130,7 @@ const APP_BY_ID: Partial<Record<AppID, PreloadableLazy>> = {
   [AppID.Forum]: ForumApp,
   [AppID.Moments]: MomentsApp,
   [AppID.Family]: FamilyApp,
+  [AppID.Watch]: WatchApp, [AppID.Newspaper]: PaperApp,
   [AppID.FAQ]: FAQApp, [AppID.Game]: GameApp, [AppID.Worldbook]: WorldbookApp,
   [AppID.Novel]: NovelApp, [AppID.Bank]: BankApp, [AppID.XhsStock]: XhsStockApp,
   [AppID.XhsFreeRoam]: XhsFreeRoamApp, [AppID.Browser]: BrowserApp, [AppID.Songwriting]: SongwritingApp,
@@ -1151,6 +1154,8 @@ const PhoneShell: React.FC = () => {
       case AppID.Forum: return <ForumApp />;
       case AppID.Moments: return <MomentsApp />;
       case AppID.Family: return <FamilyApp />;
+      case AppID.Watch: return <WatchApp />;
+      case AppID.Newspaper: return <PaperApp />;
       case AppID.Social: return <SocialApp />;
       case AppID.Study: return <StudyApp />; 
       case AppID.FAQ: return <FAQApp />; 

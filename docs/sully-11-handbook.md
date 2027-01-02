@@ -1202,6 +1202,20 @@ AI 草稿会替换下方动作列表，列表已改动过时先确认；生成�
 ### 刷新时段
 右上刷新 → 强制重拉当前时段；失败时可沿用上次结果。想让角色在聊天里知道新闻 → 查设置「扩展连接 → 实时感知」里的热点来源，看到日报不保证每轮都提及。
 
+## Nonton Bareng | nonton bareng | 一起看 | 看视频 | 看片
+能力：选最多 3 位角色一起看，本机视频或只写片名，手动或定时评论，结束后存进私聊
+核对：[WatchApp.tsx](../apps/WatchApp.tsx)
+
+### 开始与评论
+打开 Nonton → 选角色，填片名或从手机选视频（视频只在本机播放，不保存）→ Mulai nonton。Minta komentar 要一轮评论；打开「Otomatis tiap 2 menit」后视频播放中每两分钟要一轮（会消耗调用次数，默认关）。有视频时附带当前画面截图，模型看不了图时去掉图片重试。只有单独和一位角色看时才带上和 TA 的最近私聊。Selesai & simpan 往每位角色私聊写一条记录。评论记录离开应用就清掉。
+
+## Koran Harian | Koran | 报纸 | 日报 koran
+能力：用所选角色的人设和最近聊天生成一期虚构小报、翻看往期、把文章发到私聊
+核对：[PaperApp.tsx](../apps/PaperApp.tsx)
+
+### 出刊与分享
+打开 Koran → 选最多 6 位角色 → Terbitkan edisi baru。默认带上各角色的最近私聊做素材，不想让内容混进同一份报纸就关掉开关。最多保留 30 期。「Bahas di chat」把这篇发进所选角色的私聊。
+
 ## 使用帮助 | 客服 | 更新日志 | 更新说明 | Sully-11
 能力：常见问题、版本变更、询问客服、询问配置、所有角色与指定角色、冬日更新、冬日来信、雪落，故事未完
 核对：[FAQApp.tsx](../apps/FAQApp.tsx)、[SullyHelpDesk.tsx](../components/SullyHelpDesk.tsx)、[冬日来信](../components/os/WinterLetter.tsx)、[来信跳转](../components/UpdateNotificationEvent.tsx)

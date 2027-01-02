@@ -53,6 +53,8 @@ export enum AppID {
   Tokomi = 'tokomi', // Tokomi shopping and payment-request app
   Dapur = 'dapur', // Dapur bareng
   Photobooth = 'photobooth', // Foto strip bersama karakter
+  Watch = 'watch_together', // Nonton bareng karakter
+  Newspaper = 'daily_paper', // Koran harian dunia karakter
 }
 
 export interface SystemLogContext {

@@ -43,7 +43,7 @@ import {
   SquaresFour,
   Leaf,
   ShoppingBag,
-  Storefront, CookingPot } from '@phosphor-icons/react';
+  Storefront, CookingPot, MonitorPlay, NewspaperClipping } from '@phosphor-icons/react';
 
 // SVG 图标库 - Phosphor Icons
 export const Icons: Record<string, React.FC<{ className?: string }>> = {
@@ -95,6 +95,8 @@ export const Icons: Record<string, React.FC<{ className?: string }>> = {
   Tokomi: ({ className }) => <ShoppingBag className={className} weight="regular" />,
   Dapur: ({ className }) => <CookingPot className={className} weight="regular" />,
   Photobooth: ({ className }) => <Camera className={className} weight="regular" />,
+  Watch: ({ className }) => <MonitorPlay className={className} weight="regular" />,
+  Newspaper: ({ className }) => <NewspaperClipping className={className} weight="regular" />,
 };
 
 /**
@@ -164,6 +166,8 @@ const ALL_APPS: AppConfig[] = [
   { id: AppID.Dapur, name: 'Dapur', icon: 'Dapur', color: 'orange' },
   { id: AppID.Photobooth, name: 'Photobooth', icon: 'Photobooth', color: 'violet' },
   { id: AppID.Family, name: 'Rumah Kecil', icon: 'Date', color: 'rose' },
+  { id: AppID.Watch, name: 'Nonton', icon: 'Watch', color: 'violet' },
+  { id: AppID.Newspaper, name: 'Koran', icon: 'Newspaper', color: 'orange' },
   { id: AppID.AppMarket, name: '应用市场', icon: 'AppMarket', color: 'blue' },
   // { id: AppID.QQBridge, name: 'QQ 桥', icon: 'QQBridge', color: 'sky' }, // Hidden temporarily
 ];
