@@ -1,4 +1,5 @@
 import { isAnthropicEndpoint, nativeRequestUrl, readLlmResponseText, type LlmRequestInit } from './llmEndpoint';
+import { mergeSystemForGemini } from './systemMessageMerge';
 import { modelRejectsSamplingParams } from './samplingParamCompat';
 import { isAdaptiveThinkingClaude, sendWithThinkingFallback, withThinkingSummary } from './thinkingCompat';
 
@@ -237,7 +238,7 @@ function convertAnthropicStream(response: Response): Response {
 export async function fetchLlm(resource: RequestInfo | URL, init?: LlmRequestInit, transport: typeof fetch = globalThis.fetch, browser = typeof window !== 'undefined'): Promise<Response> {
     if ((transport as FetchTransport).__sullyAnthropic) return transport(resource,init);
     const inputUrl = typeof resource === 'string' ? resource : resource instanceof URL ? resource.href : resource.url;
-    if (!isAnthropicEndpoint(inputUrl)) return sendWithThinkingFallback(inputUrl, init?.body,
+    if (!isAnthropicEndpoint(inputUrl)) return sendWithThinkingFallback(inputUrl, mergeSystemForGemini(inputUrl, init?.body),
         body => transport(resource, body === undefined ? init : { ...init, body }));
     const request = resource instanceof Request ? resource : undefined;
     const method=(init?.method || request?.method || 'GET').toUpperCase();

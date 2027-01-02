@@ -30,3 +30,16 @@ export function mergeSystemMessages<T extends ChatMessageLike>(messages: T[]): T
     const rest = messages.filter(m => m.role !== 'system');
     return [{ ...systems[0], content: merged }, ...rest];
 }
+
+/**
+ * Google 的 OpenAI 兼容端点在多条 system 时只认最后一条，稳定段（人设、输出格式）会整个丢掉，
+ * 所以直连它时发送前合并成一条。只按域名认；中转站怎么归并由它自己决定。
+ */
+export function mergeSystemForGemini(url: string, body: unknown): any {
+    if (typeof body !== 'string' || !/^https:\/\/generativelanguage\.googleapis\.com\/[^?#]*\/chat\/completions/i.test(url)) return body;
+    let parsed: any;
+    try { parsed = JSON.parse(body); } catch { return body; /* 不是 JSON 就原样发出，由接口报错。 */ }
+    if (!Array.isArray(parsed?.messages)) return body;
+    const messages = mergeSystemMessages(parsed.messages);
+    return messages === parsed.messages ? body : JSON.stringify({ ...parsed, messages });
+}

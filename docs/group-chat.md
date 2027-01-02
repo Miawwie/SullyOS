@@ -6,6 +6,8 @@
 
 拼装代码在 [`utils/groupChat/requestPipeline.ts`](../utils/groupChat/requestPipeline.ts)，两种模式共用；测试在同目录的 `requestPipeline.test.ts` 和 `groupRecall.test.ts`。
 
+直连 Google 的 OpenAI 兼容端点时，公共出口 `fetchLlm` 会把多条 system 合并成开头一条（`mergeSystemForGemini`）：该端点只认最后一条。私聊和其他请求同样适用。
+
 ### 生成参数
 
 | 项 | 导演模式 | 轮询模式 |

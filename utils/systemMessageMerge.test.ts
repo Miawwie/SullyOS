@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeSystemMessages } from './systemMessageMerge';
+import { mergeSystemForGemini, mergeSystemMessages } from './systemMessageMerge';
 
 describe('mergeSystemMessages', () => {
     it('三段式请求：稳定前缀 + 易变尾段 + 提醒条合并成开头一条，历史顺序不动', () => {
@@ -40,5 +40,22 @@ describe('mergeSystemMessages', () => {
             { role: 'system', content: 'B' },
         ];
         expect(mergeSystemMessages(messages)[0].content).toBe('A\n\nB');
+    });
+});
+
+describe('mergeSystemForGemini', () => {
+    const body = JSON.stringify({ model: 'm', messages: [
+        { role: 'system', content: 'A' },
+        { role: 'user', content: 'hi' },
+        { role: 'system', content: 'B' },
+    ] });
+
+    it('直连 Gemini 时把 system 合并成一条', () => {
+        const sent = JSON.parse(mergeSystemForGemini('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', body));
+        expect(sent).toEqual({ model: 'm', messages: [{ role: 'system', content: 'A\n\nB' }, { role: 'user', content: 'hi' }] });
+    });
+
+    it('其他接口原样发出', () => {
+        expect(mergeSystemForGemini('https://api.openai.com/v1/chat/completions', body)).toBe(body);
     });
 });
