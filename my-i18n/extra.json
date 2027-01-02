@@ -34899,112 +34899,31 @@
     " kebiasaan belanja. Keluarkan JSON: { \"categories\": { \"消费备注1\": \"类别\", \"消费备注2\": \"类别\" }, \"summary\": \"总结文字\" }",
     " spending habits. Output JSON: { \"categories\": { \"消费备注1\": \"类别\", \"消费备注2\": \"类别\" }, \"summary\": \"总结文字\" }"
   ],
-  "来电": [
-    "Panggilan masuk",
-    "Incoming call"
-  ],
-  "接听": [
-    "Angkat",
-    "Answer"
-  ],
-  "回拨": [
-    "Telepon balik",
-    "Call back"
-  ],
-  "赴约": [
-    "Datang",
-    "Go"
-  ],
-  "见面邀请": [
-    "Ajakan ketemu",
-    "Meet invite"
-  ],
-  "邀请见面": [
-    "Ajak ketemu",
-    "Invite to meet"
-  ],
-  "主动来电": [
-    "Telepon duluan",
-    "Proactive calls"
-  ],
-  "来电已接听": [
-    "Panggilan diangkat",
-    "Call answered"
-  ],
-  "来电已拒接": [
-    "Panggilan ditolak",
-    "Call declined"
-  ],
-  "来电已回拨": [
-    "Sudah ditelepon balik",
-    "Called back"
-  ],
-  "[来电]": [
-    "[Panggilan masuk]",
-    "[Incoming call]"
-  ],
-  "[邀请]": [
-    "[Undangan]",
-    "[Invite]"
-  ],
-  "[见面邀请] {place}": [
-    "[Ajakan ketemu] {place}",
-    "[Meet invite] {place}"
-  ],
-  "只有角色": [
-    "Hanya Karakter",
-    "Characters only"
-  ],
-  "只有选中的角色发言。": [
-    "Hanya karakter yang dipilih yang berbicara.",
-    "Only the selected characters talk."
-  ],
-  "角色＋群友": [
-    "Karakter + NPC",
-    "Characters + NPCs"
-  ],
-  "角色和群友都会接话，不用点名。": [
-    "Karakter dan NPC ikut nimbrung tanpa perlu dipanggil.",
-    "Characters and NPCs both reply without being called."
-  ],
-  "只有群友": [
-    "Hanya NPC",
-    "NPCs only"
-  ],
-  "不选角色，全部由群友聊天。": [
-    "Tanpa karakter, semua obrolan dari NPC.",
-    "No characters, only NPCs chat."
-  ],
-  "参与者": [
-    "Peserta",
-    "Participants"
-  ],
-  "角色和群友谁发言": [
-    "Siapa yang bicara: karakter atau NPC",
-    "Who talks: characters or NPCs"
-  ],
-  "请输入群名": [
-    "Masukkan nama grup",
-    "Enter a group name"
-  ],
-  "请至少选择2名成员": [
-    "Pilih minimal 2 anggota",
-    "Select at least 2 members"
-  ],
-  "请至少添加2位群友": [
-    "Tambahkan minimal 2 NPC",
-    "Add at least 2 NPCs"
-  ],
-  "请至少选择1名成员并添加1位群友": [
-    "Pilih minimal 1 karakter dan 1 NPC",
-    "Select at least 1 character and 1 NPC"
-  ],
-  "{a} 成员 · {b} 群友": [
-    "{a} anggota · {b} NPC",
-    "{a} members · {b} NPCs"
-  ],
-  "{a} 群友": [
-    "{a} NPC",
-    "{a} NPCs"
-  ]
+  "来电": ["Panggilan masuk", "Incoming call"],
+  "接听": ["Angkat", "Answer"],
+  "回拨": ["Telepon balik", "Call back"],
+  "赴约": ["Datang", "Go"],
+  "见面邀请": ["Ajakan ketemu", "Meet invite"],
+  "邀请见面": ["Ajak ketemu", "Invite to meet"],
+  "主动来电": ["Telepon duluan", "Proactive calls"],
+  "来电已接听": ["Panggilan diangkat", "Call answered"],
+  "来电已拒接": ["Panggilan ditolak", "Call declined"],
+  "来电已回拨": ["Sudah ditelepon balik", "Called back"],
+  "[来电]": ["[Panggilan masuk]", "[Incoming call]"],
+  "[邀请]": ["[Undangan]", "[Invite]"],
+  "[见面邀请] {place}": ["[Ajakan ketemu] {place}", "[Meet invite] {place}"],
+  "只有角色": ["Hanya Karakter","Characters only"],
+  "只有选中的角色发言。": ["Hanya karakter yang dipilih yang berbicara.","Only the selected characters talk."],
+  "角色＋群友": ["Karakter + NPC","Characters + NPCs"],
+  "角色和群友都会接话，不用点名。": ["Karakter dan NPC ikut nimbrung tanpa perlu dipanggil.","Characters and NPCs both reply without being called."],
+  "只有群友": ["Hanya NPC","NPCs only"],
+  "不选角色，全部由群友聊天。": ["Tanpa karakter, semua obrolan dari NPC.","No characters, only NPCs chat."],
+  "参与者": ["Peserta","Participants"],
+  "角色和群友谁发言": ["Siapa yang bicara: karakter atau NPC","Who talks: characters or NPCs"],
+  "请输入群名": ["Masukkan nama grup","Enter a group name"],
+  "请至少选择2名成员": ["Pilih minimal 2 anggota","Select at least 2 members"],
+  "请至少添加2位群友": ["Tambahkan minimal 2 NPC","Add at least 2 NPCs"],
+  "请至少选择1名成员并添加1位群友": ["Pilih minimal 1 karakter dan 1 NPC","Select at least 1 character and 1 NPC"],
+  "{a} 成员 · {b} 群友": ["{a} anggota · {b} NPC","{a} members · {b} NPCs"],
+  "{a} 群友": ["{a} NPC","{a} NPCs"]
 }
