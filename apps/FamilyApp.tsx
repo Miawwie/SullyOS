@@ -70,7 +70,7 @@ const FamilyApp: React.FC = () => {
 
     const page = (children: React.ReactNode) => (
         <div className="h-full flex flex-col bg-rose-50 text-slate-700">
-            <div className="shrink-0 flex items-center justify-between px-4 pb-2" style={{ paddingTop: 'var(--chrome-top)' }}>
+            <div className="shrink-0 flex items-center justify-between px-4 pb-2" style={{ paddingTop: 8 }}>
                 <button className="min-h-[44px] px-2 font-bold" onClick={closeApp}>‹ Kembali</button>
                 <span className="font-bold">Rumah Kecil</span>
                 {f ? <button className="min-h-[44px] px-2 text-xs font-bold text-rose-600" onClick={() => { setReply(''); void updateStore(s => { s.active = null; }); }}>Log out profil</button> : <span className="w-16" />}
