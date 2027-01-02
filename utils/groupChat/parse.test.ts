@@ -43,6 +43,34 @@ describe('parseDirectorActions', () => {
         ]);
     });
 
+    it('accepts Gemini-style JSON envelope with speaker/name and text/message fields', () => {
+        const raw = JSON.stringify({
+            actions: [
+                { speaker: '聂廷', text: '早啊' },
+                { name: '阿.青(二)', message: '我也醒了' },
+            ],
+        });
+        expect(parseDirectorActions(raw, members)).toEqual([
+            { charId: 'c1', content: '早啊' },
+            { charId: 'c2', content: '我也醒了' },
+        ]);
+    });
+
+    it('accepts provider aliases for member IDs but rejects unknown speakers', () => {
+        const raw = JSON.stringify([
+            { character_id: 'c1', reply: '收到' },
+            { speaker: '陌生人', text: '不应归给任何成员' },
+        ]);
+        expect(parseDirectorActions(raw, members)).toEqual([
+            { charId: 'c1', content: '收到' },
+        ]);
+    });
+
+    it('unwraps a nested result object without assigning unknown members', () => {
+        const raw = JSON.stringify({ result: { messages: [{ characterName: '聂廷', content: '来了' }] } });
+        expect(parseDirectorActions(raw, members)).toEqual([{ charId: 'c1', content: '来了' }]);
+    });
+
     it('带 markdown 围栏也能解析', () => {
         const raw = '```json\n[{"charId": "c1", "content": "哈哈哈"}]\n```';
         expect(parseDirectorActions(raw)).toEqual([{ charId: 'c1', content: '哈哈哈' }]);
