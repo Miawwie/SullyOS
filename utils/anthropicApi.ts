@@ -238,8 +238,13 @@ function convertAnthropicStream(response: Response): Response {
 export async function fetchLlm(resource: RequestInfo | URL, init?: LlmRequestInit, transport: typeof fetch = globalThis.fetch, browser = typeof window !== 'undefined'): Promise<Response> {
     if ((transport as FetchTransport).__sullyAnthropic) return transport(resource,init);
     const inputUrl = typeof resource === 'string' ? resource : resource instanceof URL ? resource.href : resource.url;
-    if (!isAnthropicEndpoint(inputUrl)) return sendWithThinkingFallback(inputUrl, mergeSystemForGemini(inputUrl, init?.body),
-        body => transport(resource, body === undefined ? init : { ...init, body }));
+    if (!isAnthropicEndpoint(inputUrl)) {
+        // send() 不带参数时用的是这里的 init，改过的请求体要写回 init 才会真正发出去。
+        const merged = mergeSystemForGemini(inputUrl, init?.body);
+        const outbound = merged === init?.body ? init : { ...init, body: merged };
+        return sendWithThinkingFallback(inputUrl, merged,
+            body => transport(resource, body === undefined ? outbound : { ...outbound, body }));
+    }
     const request = resource instanceof Request ? resource : undefined;
     const method=(init?.method || request?.method || 'GET').toUpperCase();
     const body=init?.body ?? (request && method==='POST' ? await request.clone().text() : undefined);

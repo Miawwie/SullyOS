@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { fetchLlm } from './anthropicApi';
 import { mergeSystemForGemini, mergeSystemMessages } from './systemMessageMerge';
 
 describe('mergeSystemMessages', () => {
@@ -57,5 +58,20 @@ describe('mergeSystemForGemini', () => {
 
     it('其他接口原样发出', () => {
         expect(mergeSystemForGemini('https://api.openai.com/v1/chat/completions', body)).toBe(body);
+    });
+});
+
+describe('fetchLlm 直连 Gemini', () => {
+    it('实际发出的请求体只有一条 system', async () => {
+        let sent: any;
+        const transport = (async (_: unknown, init?: RequestInit) => {
+            sent = JSON.parse(String(init?.body));
+            return new Response('{}');
+        }) as typeof fetch;
+        await fetchLlm('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
+            method: 'POST',
+            body: JSON.stringify({ messages: [{ role: 'system', content: 'A' }, { role: 'user', content: 'hi' }, { role: 'system', content: 'B' }] }),
+        }, transport);
+        expect(sent.messages).toEqual([{ role: 'system', content: 'A\n\nB' }, { role: 'user', content: 'hi' }]);
     });
 });
